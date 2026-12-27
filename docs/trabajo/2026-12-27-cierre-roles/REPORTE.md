@@ -66,6 +66,23 @@ Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimient
 | e13 H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3 | TODO | Otra tanda |
 | e13 H4.S1.M1, M5, M11 | TODO | Otra tanda (M1 y M11 piden cambio de esquema) |
 
+## Séptima tanda (corte 00:30 UTC del 28/12)
+
+**Hecho, con pruebas propias de cada lote** (la corrida completa sobre la punta unida se anota en «Evidencia»):
+- Rutas por permiso fuera de identidad y conversaciones (`f468a7e65`, `c53b0641e`); quedan líneas con su motivo en `rutas-por-rol.txt`.
+- Excepción temporal de segregación con segunda persona (`7e93f96fe`) y su pantalla (`4774da6b0`; las pruebas del backoffice no se volvieron a correr tras la unión).
+- D-1 (`9ec7b703f`): los administradores dejan las tareas de dinero y de restablecimiento; cuatro pasan a Tesorería. Solo se aplica con 2 personas activas en Seguridad y 1 en Tesorería; si faltan, nada cambia y la siembra dice cuál. Nada se devuelve solo.
+- Reclamo de entrega con dos personas, segundo factor y permiso propio; publicidad apagada (`PUBLICIDAD_RECLAMOS_HABILITADOS=false`).
+- Observaciones de la revisora: rutas de plataforma con prueba negativa, reclamo propio, aviso de corte del padrón, recuperación asistida sin cuentas del personal, prueba de «otra persona aprueba».
+
+**No hecho (octava):** D-2, parámetros del tarifario, propuesta → publicación del tarifario y H2.S1.M9. Mientras tanto los administradores **siguen publicando y administrando tarifas**. También H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3, H4.S1.M1, H4.S1.M5 y H4.S1.M11.
+
+**Bloqueado:** vencimiento de las descargas del padrón. Decide el dueño si el sistema guarda el archivo y lo entrega con un enlace que venza, con qué vigencia y cuántas descargas.
+
+**Para el dueño:** Tesorería no tiene un par incompatible con lo que recibe (da de alta al proveedor de pago y paga en el ERP). La compra ya pide otra persona para aprobar y otra para confirmar la cuenta. Se puede bloquear por seguridad a la penúltima persona de Seguridad, con la alarma ALR-78. La siembra marca el permiso de confirmar reclamos con motivo obligatorio y confirmar no lo pide.
+
+**Despliegue:** `sql/aplicar.sql` → dar los cargos → `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql` (repetir si avisó que faltaba gente) → identidad → conversaciones y backoffice → demás servicios. Publicidad, según `docs/operacion/Encendido del reclamo de entrega.md`.
+
 ## Cambios de base, contratos y despliegue
 Orden: `sql/aplicar.sql` → `sql/60_semillas/sembrar.sql` → `identidad` → `cumplimiento` y `conversaciones` → `aportes`, `tarifas`, `notificaciones`, `auditoria` → gateway (rutas públicas nuevas de identidad) → backoffice y app.
 
