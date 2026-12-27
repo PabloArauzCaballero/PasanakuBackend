@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
@@ -41,8 +42,13 @@ public class CU212ArchivoDeFactura {
     }
 
     public List<ArchivoSubido> subir(UUID facturaId, InputStream contenido, long bytes, ContextoSesion ctx) {
-        registro.exigirQueAdmita(facturaId, ctx);
-        ArchivoGuardado guardado = guardar(facturaId, contenido, bytes);
+        byte[] datos = recibir(contenido);
+        // El mismo papel otra vez: se contesta lo que hay, sin subirlo de nuevo, aunque la factura ya este llena.
+        var repetido = registro.siYaEsta(facturaId, huella(datos), ctx);
+        if (repetido.isPresent()) {
+            return publicos(repetido.get());
+        }
+        ArchivoGuardado guardado = guardar(facturaId, new ByteArrayInputStream(datos), Math.max(bytes, datos.length));
         return publicos(registro.anotar(facturaId, guardado, ctx));
     }
 
@@ -73,6 +79,19 @@ public class CU212ArchivoDeFactura {
                 .toList();
     }
 
+    /** Hasta un byte mas que lo que admite: con eso alcanza para que el almacen lo rechace por su tamano. */
+    private static byte[] recibir(InputStream contenido) {
+        try {
+            return contenido.readNBytes((int) AmbitoArchivo.FACTURA.tamanoMaximo() + 1);
+        } catch (IOException e) {
+            throw noAdmitido();
+        }
+    }
+
+    private static ErrorDeNegocio noAdmitido() {
+        return new ErrorDeNegocio(CodigoError.de(212, 2), "Tiene que ser un PDF, JPG o PNG de hasta 8 MB.");
+    }
+
     private ArchivoGuardado guardar(UUID facturaId, InputStream contenido, long bytes) {
         try {
             // El nombre que trae el archivo no se guarda: puede decir de quien es.
@@ -84,7 +103,7 @@ public class CU212ArchivoDeFactura {
             if (e.getCause() != null) {
                 throw almacenCaido();
             }
-            throw new ErrorDeNegocio(CodigoError.de(212, 2), "Tiene que ser un PDF, JPG o PNG de hasta 8 MB.");
+            throw noAdmitido();
         }
     }
 

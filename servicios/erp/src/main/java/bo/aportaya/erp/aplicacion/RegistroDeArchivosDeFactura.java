@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -36,18 +37,25 @@ public class RegistroDeArchivosDeFactura {
         this.reloj = reloj;
     }
 
-    /** Antes de subir ocho megas. La base repite el tope bajo el candado de la factura. */
+    /**
+     * Antes de subir ocho megas: los archivos de la factura si este ya es uno de ellos, vacio si hay que guardarlo. La base repite
+     * los rechazos bajo el candado de la factura.
+     */
     @Transactional(readOnly = true)
-    public void exigirQueAdmita(UUID facturaId, ContextoSesion ctx) {
-        datos.conContexto(ctx, dsl -> {
+    public Optional<List<Archivo>> siYaEsta(UUID facturaId, String huella, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
             var factura = existente(dsl, facturaId);
             if (factura.anulada()) {
-                throw new ErrorDeNegocio(CodigoError.de(212, 1), "La factura esta anulada: no recibe archivos.");
+                throw anulada();
+            }
+            var subidos = archivos.de(dsl, facturaId);
+            if (subidos.stream().anyMatch(a -> a.hash().equals(huella))) {
+                return Optional.of(subidos);
             }
             if (factura.llena()) {
                 throw lleno();
             }
-            return null;
+            return Optional.empty();
         });
     }
 
@@ -59,6 +67,9 @@ public class RegistroDeArchivosDeFactura {
             } catch (org.jooq.exception.DataAccessException | org.springframework.dao.DataAccessException e) {
                 if (String.valueOf(e.getMessage()).contains("ya tiene cinco archivos")) {
                     throw lleno();
+                }
+                if (String.valueOf(e.getMessage()).contains("está anulada y no recibe archivos")) {
+                    throw anulada();
                 }
                 throw e;
             }
@@ -99,6 +110,10 @@ public class RegistroDeArchivosDeFactura {
     private ArchivosDeFacturaRepositorio.Factura existente(DSLContext dsl, UUID facturaId) {
         return archivos.factura(dsl, facturaId)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(212, 1), "Esa factura no existe."));
+    }
+
+    private static ErrorDeNegocio anulada() {
+        return new ErrorDeNegocio(CodigoError.de(212, 1), "La factura esta anulada: no recibe archivos.");
     }
 
     private static ErrorDeNegocio lleno() {

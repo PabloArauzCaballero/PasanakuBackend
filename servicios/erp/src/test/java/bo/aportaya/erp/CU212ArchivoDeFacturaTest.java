@@ -9,6 +9,10 @@ import bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura.ArchivoSubido;
 import bo.aportaya.erp.aplicacion.RegistroDeArchivosDeFactura;
 import bo.aportaya.erp.infraestructura.ArchivosDeFacturaRepositorio;
 import bo.aportaya.erp.infraestructura.BitacoraDeAccesos;
+import bo.aportaya.plataforma.archivos.AmbitoArchivo;
+import bo.aportaya.plataforma.archivos.ArchivoGuardado;
+import bo.aportaya.plataforma.archivos.ContenidoEntrante;
+import bo.aportaya.plataforma.archivos.DestinoDeObjeto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -131,6 +135,46 @@ class CU212ArchivoDeFacturaTest extends EscenarioDeAnulacion {
         rechazaCon(1, () -> subir(anulada, pdf("tarde")));
         rechazaCon(1, () -> subir(UUID.randomUUID(), pdf("de nadie")));
         assertThat(almacen.objetos).hasSize(guardados);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una factura con cinco archivos · Cuando se repite el quinto · Entonces recibe la misma lista y no se guarda"
+                    + " otra copia")
+    void repetirElQuinto() {
+        UUID factura = factura();
+        for (int i = 0; i < 5; i++) {
+            subir(factura, pdf("hoja " + i));
+        }
+        List<ArchivoSubido> antes = transaccion.execute(t -> cu212.listar(factura, tesoreria));
+
+        assertThat(subir(factura, pdf("hoja 4"))).isEqualTo(antes).hasSize(5);
+        assertThat(almacen.objetos).hasSize(5);
+        // Dos envios a la vez del quinto pasan los dos el control previo: el que llega segundo tampoco es un sexto.
+        var repetido = guardado(factura, pdf("hoja 4"));
+        transaccion.execute(t -> registro.anotar(factura, repetido, cargador));
+        assertThat(contar("SELECT count(*)::int FROM erp.archivo_de_factura WHERE factura_proveedor_id = ?", factura))
+                .isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una factura que se anula mientras su archivo sube · Cuando se lo anota · Entonces se rechaza y no queda")
+    void anuladaMientrasSube() {
+        UUID factura = factura();
+        var subiendo = guardado(factura, pdf("en camino"));
+        anular(Tipo.FACTURA, factura);
+
+        rechazaCon(1, () -> transaccion.execute(t -> registro.anotar(factura, subiendo, cargador)));
+        assertThat(contar("SELECT count(*)::int FROM erp.archivo_de_factura WHERE factura_proveedor_id = ?", factura))
+                .isZero();
+    }
+
+    private ArchivoGuardado guardado(UUID factura, byte[] datos) {
+        return almacen.guardar(
+                new ContenidoEntrante(new ByteArrayInputStream(datos), datos.length, null),
+                AmbitoArchivo.FACTURA,
+                new DestinoDeObjeto(factura.toString(), "factura"));
     }
 
     private boolean entra(UUID factura, String texto) {

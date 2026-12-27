@@ -5990,7 +5990,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-55 | Desde el importe del tope, una factura de compra lleva una segunda aprobación, de una persona que no la cargó, pidió, aprobó ni dio de alta al proveedor; sin ella no se paga, y quien la da no paga | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-56 | El tope de compra se cambia entre dos personas y rige desde su fecha, nunca hacia atrás. La última decisión confirmada cancela la que estaba programada y no había empezado | Control interno | [[CU-211 Fijar el tope de la segunda aprobación]] |
 | R-CTB-57 | Un pago cargado con un dato equivocado se vuelve a cargar una sola vez, en la misma factura; el nuevo dice a cuál reemplaza y es el único que puede repetir su comprobante. Lo pide otra persona que quien lo registró, salvo que deje dicho que no hay otra | Control interno · segregación | [[CU-210 Anular un documento de compra o de cobro]] |
-| R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
+| R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -7347,7 +7347,15 @@ BEGIN
   IF NEW.clave_objeto NOT LIKE 's3://factura/' || NEW.factura_proveedor_id || '/%' OR NEW.hash_sha256 !~ '^[0-9a-f]{64}$' THEN
     RAISE EXCEPTION 'R-CTB-58: el archivo va en la carpeta de su factura y con su huella';
   END IF;
-  IF erp.fn_ctb_sin_lugar_para_archivos(NEW.factura_proveedor_id) THEN
+  -- Con el candado tomado: la anulación que se confirma mientras el archivo sube ya se ve.
+  IF erp.fn_ctb_anulado('FACTURA', NEW.factura_proveedor_id)
+     OR EXISTS (SELECT 1 FROM erp.factura_proveedor f WHERE f.id = NEW.factura_proveedor_id AND f.estado = 'ANULADA') THEN
+    RAISE EXCEPTION 'R-CTB-58: la factura % está anulada y no recibe archivos', NEW.factura_proveedor_id;
+  END IF;
+  -- El mismo papel otra vez no ocupa lugar: lo descarta el ON CONFLICT de quien inserta, o la unicidad.
+  IF erp.fn_ctb_sin_lugar_para_archivos(NEW.factura_proveedor_id)
+     AND NOT EXISTS (SELECT 1 FROM erp.archivo_de_factura a
+                      WHERE a.factura_proveedor_id = NEW.factura_proveedor_id AND a.hash_sha256 = NEW.hash_sha256) THEN
     RAISE EXCEPTION 'R-CTB-58: la factura % ya tiene cinco archivos', NEW.factura_proveedor_id;
   END IF;
   RETURN NEW;

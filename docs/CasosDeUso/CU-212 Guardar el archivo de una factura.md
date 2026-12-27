@@ -122,6 +122,14 @@ Dada una factura con cinco archivos, o anulada
 Cuando se sube otro
 Entonces se rechaza antes de guardarlo
 
+Dada una factura con cinco archivos
+Cuando se repite el quinto
+Entonces recibe la misma lista y no se guarda otra copia
+
+Dada una factura que se anula mientras su archivo sube
+Cuando se lo anota
+Entonces se rechaza y no queda
+
 Dado un archivo que ya no es el que se subió, o que es de otra factura
 Cuando se pide
 Entonces no se entrega ni deja rastro

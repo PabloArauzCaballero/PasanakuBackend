@@ -7448,7 +7448,15 @@ BEGIN
   IF NEW.clave_objeto NOT LIKE 's3://factura/' || NEW.factura_proveedor_id || '/%' OR NEW.hash_sha256 !~ '^[0-9a-f]{64}$' THEN
     RAISE EXCEPTION 'R-CTB-58: el archivo va en la carpeta de su factura y con su huella';
   END IF;
-  IF erp.fn_ctb_sin_lugar_para_archivos(NEW.factura_proveedor_id) THEN
+  -- Con el candado tomado: la anulación que se confirma mientras el archivo sube ya se ve.
+  IF erp.fn_ctb_anulado('FACTURA', NEW.factura_proveedor_id)
+     OR EXISTS (SELECT 1 FROM erp.factura_proveedor f WHERE f.id = NEW.factura_proveedor_id AND f.estado = 'ANULADA') THEN
+    RAISE EXCEPTION 'R-CTB-58: la factura % está anulada y no recibe archivos', NEW.factura_proveedor_id;
+  END IF;
+  -- El mismo papel otra vez no ocupa lugar: lo descarta el ON CONFLICT de quien inserta, o la unicidad.
+  IF erp.fn_ctb_sin_lugar_para_archivos(NEW.factura_proveedor_id)
+     AND NOT EXISTS (SELECT 1 FROM erp.archivo_de_factura a
+                      WHERE a.factura_proveedor_id = NEW.factura_proveedor_id AND a.hash_sha256 = NEW.hash_sha256) THEN
     RAISE EXCEPTION 'R-CTB-58: la factura % ya tiene cinco archivos', NEW.factura_proveedor_id;
   END IF;
   RETURN NEW;
