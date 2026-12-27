@@ -3157,6 +3157,11 @@ ALTER TABLE registro_acceso_datos
   ADD CONSTRAINT ck_acceso_justificacion
   CHECK (justificacion IS NOT NULL AND length(btrim(justificacion)) >= 10);
 
+-- R-SEG-02 · el rastro nombra a un afectado y solo a uno: una persona, o un negocio cuando lo leido es su cuenta
+ALTER TABLE registro_acceso_datos
+  ADD CONSTRAINT ck_acceso_un_afectado
+  CHECK (num_nonnulls(usuario_afectado_id, socio_afectado_id) = 1);
+
 -- R-SEG-03 · seguridad a nivel de fila
 --
 -- Tres condiciones tienen que cumplirse a la vez para que la RLS sirva de algo,

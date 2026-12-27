@@ -58,7 +58,7 @@
    "descripcion": "Bitácoras transversales append-only: todo servicio inserta su rastro y solo el rol auditor las lee.",
    "tablas": 2,
    "tablasDeNegocio": 2,
-   "columnas": 31,
+   "columnas": 32,
    "relaciones": 5,
    "appendOnly": 2,
    "conDatosPersonales": 0
@@ -14427,7 +14427,8 @@
    },
    "notaDeSistema": "Consultas masivas por un mismo consultor disparan alerta_cumplimiento de categoría RED_SOSPECHOSA.",
    "reglas": [
-    "ck_acceso_justificacion"
+    "ck_acceso_justificacion",
+    "ck_acceso_un_afectado"
    ],
    "columnas": [
     {
@@ -14455,14 +14456,24 @@
     {
      "nombre": "usuario_afectado_id",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Referencia por clave foránea a la entidad usuario.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "socio_afectado_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de socio afectado en registro_acceso_datos.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "tipo_dato",
@@ -14555,12 +14566,12 @@
       "restriccion": "fk_registro_acceso_datos_usuario_afectado_id",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema comun: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de rol_auditor (excepción enumerada en COMPARTIDAS_ESCRITURA). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario. Reglas nombradas: ck_acceso_justificacion.",
+   "sistema": "Vive en el esquema comun: todo servicio INSERTA su rastro y ninguno lee ni edita el de otro; el SELECT es de rol_auditor (excepción enumerada en COMPARTIDAS_ESCRITURA). Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario. Reglas nombradas: ck_acceso_justificacion, ck_acceso_un_afectado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -68234,7 +68245,7 @@
       "restriccion": "fk_registro_acceso_datos_usuario_afectado_id",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "solicitado_por",

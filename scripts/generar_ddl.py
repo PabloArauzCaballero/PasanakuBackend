@@ -103,6 +103,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
+    ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
     ("movimiento_contable", "auxiliar_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
@@ -1061,7 +1063,9 @@ def generar():
              "-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el",
              "-- modelo quede corregido al reaplicar.", ""]
         for tabla, col, destino, nulo in sorted(set(fks_mod)):
-            accion = "ON DELETE SET NULL" if nulo else "ON DELETE RESTRICT"
+            # El rastro de lectura es append-only: aunque el afectado pueda ser un negocio, borrar a la persona sigue prohibido.
+            fija = (tabla, col) == ("registro_acceso_datos", "usuario_afectado_id")
+            accion = "ON DELETE SET NULL" if nulo and not fija else "ON DELETE RESTRICT"
             L.append(f"ALTER TABLE {q(tabla)} "
                      f"DROP CONSTRAINT IF EXISTS {ident('fk', tabla, col)};")
             L.append(f"ALTER TABLE {q(tabla)}")

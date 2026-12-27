@@ -128,7 +128,8 @@ package "Bitacora y Trazabilidad" {
   class RegistroAccesoDatos {
     - id: UUID
     - usuarioConsultorId: UUID
-    - usuarioAfectadoId: UUID
+    - usuarioAfectadoId: UUID <<NULL>>
+    - socioAfectadoId: UUID <<NULL, IDX, polimorfica>>
     - tipoDato: String <<DOCUMENTO_IDENTIDAD | CUENTA_BANCARIA | HISTORIAL_PAGOS | TELEFONO | FICHA_PARTICIPANTE | CORREO>>
     - operacion: String <<LECTURA | BUSQUEDA | EXPORTACION>>
     - justificacion: String
@@ -716,7 +717,8 @@ entity "registro_acceso_datos" as accdatos {
   * id : UUID <<PK>>
   --
   # usuario_consultor_id : UUID <<FK, IDX>>
-  # usuario_afectado_id : UUID <<FK, IDX>>
+  # usuario_afectado_id : UUID <<FK, NULL, IDX>>
+  socio_afectado_id : UUID <<NULL, IDX, polimorfica>>
   tipo_dato : VARCHAR(30) <<CK>>
   operacion : VARCHAR(15) <<CK>>
   justificacion : VARCHAR(300)

@@ -34,6 +34,9 @@ CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_usuario_consultor_id
 CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_usuario_afectado_id
   ON comun.registro_acceso_datos (usuario_afectado_id);
 
+CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_socio_afectado_id
+  ON comun.registro_acceso_datos (socio_afectado_id);
+
 CREATE INDEX IF NOT EXISTS ix_registro_acceso_datos_fecha_hora
   ON comun.registro_acceso_datos (fecha_hora);
 

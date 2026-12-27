@@ -135,6 +135,20 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         assertThat(nombre).isNotBlank();
         assertThat(lista.crudo()).as("la lista general no lleva nombres").doesNotContain(nombre);
         assertThat(lecturasDe(orden)).isOne();
+        // La cuenta de destino de un negocio nace sin usuario (CuentaDelNegocioRepositorio).
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.instrumento_fondeo SET usuario_id = NULL, socio_comercial_id = ? WHERE id = (SELECT instrumento_destino_id FROM nucleo_financiero.orden_retiro WHERE id = ?)",
+                socio,
+                orden);
+        var detalle = pedirComo(ana, "AUDITOR", get("/billetera/retiros/" + orden), "AUDITORIA_LEER");
+        assertThat(detalle.estado()).as(detalle.crudo()).isEqualTo(200);
+        assertThat(dslFixtura
+                        .fetchOne(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE socio_afectado_id = ? AND usuario_afectado_id IS NULL",
+                                socio)
+                        .get(0, Integer.class))
+                .as("el titular y el detalle dejan rastro con el negocio, no con una persona")
+                .isEqualTo(2);
         assertThat(firmar(post(proponer), ana, orden, "TESORERIA_OPERAR").codigo())
                 .as("publicidad no contesta: nadie firma")
                 .isEqualTo("AP-CU11-26");

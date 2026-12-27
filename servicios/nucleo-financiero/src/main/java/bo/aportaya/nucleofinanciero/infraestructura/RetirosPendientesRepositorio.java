@@ -64,7 +64,7 @@ public class RetirosPendientesRepositorio {
     public Optional<Titular> titularPorFirmar(DSLContext dsl, UUID orden) {
         return dsl.fetchOptional(
                         """
-                        SELECT i.titular_nombre, o.solicitada_por
+                        SELECT i.titular_nombre, c.socio_comercial_id
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
                           JOIN nucleo_financiero.instrumento_fondeo i ON i.id = o.instrumento_destino_id
@@ -72,11 +72,11 @@ public class RetirosPendientesRepositorio {
                            AND o.estado = 'AUTORIZADA' AND o.liberada_por IS NULL
                         """,
                         orden)
-                .map(f -> new Titular(f.get("titular_nombre", String.class), f.get("solicitada_por", UUID.class)));
+                .map(f -> new Titular(f.get("titular_nombre", String.class), f.get("socio_comercial_id", UUID.class)));
     }
 
-    /** @param pedidoPor quien lo pidio: es la persona afectada del rastro (la cuenta de un negocio no tiene usuario). */
-    public record Titular(String nombre, UUID pedidoPor) {}
+    /** @param negocio el afectado del rastro. */
+    public record Titular(String nombre, UUID negocio) {}
 
     /** La primera firma. La precondicion va en la escritura: solo si nadie la propuso y todavia no salio. */
     public int proponer(DSLContext dsl, UUID orden, UUID actor) {

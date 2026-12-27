@@ -52,6 +52,8 @@ ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCH
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
+ALTER TABLE comun.registro_acceso_datos ADD COLUMN IF NOT EXISTS socio_afectado_id UUID;
+COMMENT ON COLUMN comun.registro_acceso_datos.socio_afectado_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE conversaciones.boleto_tiempo_real ADD COLUMN IF NOT EXISTS ambito VARCHAR(20);
 ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_ambito;
 ALTER TABLE conversaciones.boleto_tiempo_real ADD CONSTRAINT ck_boleto_tiempo_real_ambito CHECK (ambito IN ('CHAT', 'SOPORTE_OPERADOR', 'SOPORTE_PERSONA'));

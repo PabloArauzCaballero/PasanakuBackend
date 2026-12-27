@@ -42,7 +42,7 @@ public class ConsultarTitularDeRetiro {
                     lecturas.registrarLectura(
                             dsl,
                             ctx.usuarioId(),
-                            titular.pedidoPor(),
+                            new LecturaDeRetiroRepositorio.Afectado(null, titular.negocio()),
                             "Liberacion del retiro " + ordenId + " (CU-149)",
                             ip,
                             reloj.ahora().atOffset(ZoneOffset.UTC));
