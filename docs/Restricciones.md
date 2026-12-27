@@ -7880,7 +7880,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
 | R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
-| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado o con un reclamo decidido a favor del negocio (CU-162), y queda quién y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 | R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
@@ -8633,8 +8633,9 @@ CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigge
 BEGIN
   IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
      AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
-          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
-                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+          OR (NEW.reclamo_decision IS DISTINCT FROM 'NEGOCIO'
+              AND NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                               WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL))) THEN
     RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
   END IF;
   RETURN NEW;
@@ -9073,7 +9074,7 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
-| R-TKT-05 | La resolución de un reclamo de entrega se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-05 | La resolución de un reclamo de entrega la propone una persona y la confirma otra, se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
 | R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
@@ -9183,6 +9184,26 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
       cliente_id <> abierto_por
   AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+-- Dos personas: la propuesta esta entera o no esta, y solo se resuelve lo que propuso OTRA. NOT VALID: lo resuelto
+-- antes de la regla no se reescribe.
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_dos_personas CHECK (
+      ((propuesta_resolucion IS NULL) = (propuesta_motivo IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_por IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_en IS NULL))
+  AND (propuesta_por IS NULL OR (propuesta_por <> cliente_id AND propuesta_por <> abierto_por))
+  AND (estado <> 'RESUELTO' OR (propuesta_por IS NOT NULL AND resuelto_por <> propuesta_por
+       AND resolucion = propuesta_resolucion AND motivo_resolucion = propuesta_motivo))) NOT VALID;
+
+-- R-TKT-05 (lado de la compra): la decision es una de dos y no hay reclamo a medias sin su motivo.
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_reclamo CHECK (
+      (reclamo_decision IS NULL OR reclamo_decision IN ('NEGOCIO', 'CLIENTE'))
+  AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
+       AND reclamo_terminado_en IS NULL)));
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN

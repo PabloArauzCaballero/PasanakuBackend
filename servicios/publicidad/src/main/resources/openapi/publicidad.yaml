@@ -115,7 +115,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.6.0
+  version: 5.7.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -148,6 +148,9 @@ info:
     acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
     valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
     moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
+
+
+    5.7.0 (2026-12-27) · ADITIVO. `reclamarEntregaDeVenta` (CU-162). Con un reclamo abierto, `cancelar` responde AP-CU139-06.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -2819,6 +2822,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { description: 'Sin sesion' }
 
+  /socios/{socioId}/ventas/{compraId}/reclamo-de-entrega:
+    post:
+      operationId: reclamarEntregaDeVenta        # CU-162 (5.7.0)
+      summary: 'El negocio dice que entrego y quien compro no dio su codigo'
+      description: >-
+        PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio. Solo sobre una venta retenida. Primero `nucleo-financiero`
+        congela la retencion (con el reclamo abierto no vence y la persona no puede cancelar) y recien despues se avisa.
+        No paga nada: paga o devuelve la decision que confirman dos personas en soporte, o el codigo de la persona.
+        Uno por compra: repetirlo devuelve el mismo. Si nucleo no responde, 503 y se reintenta.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeEntrega' }
+      responses:
+        '200':
+          description: 'El reclamo abierto'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReclamoDeVenta' }
+        '404': { description: 'No existe, es de otro socio o la persona no lo representa' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU162-08 YA_NO_ADMITE_RECLAMO · AP-CU162-09 SIN_CALENDARIO
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: 'AP-CU167-06 ROL_INSUFICIENTE (ATENCION)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
   /socios/{socioId}/sucursales:
     get:
       operationId: listarSucursalesDelPortal     # CU-168 (4.0.0)
@@ -3665,6 +3705,20 @@ components:
       properties:
         clicId: { type: string, format: uuid }
         costo: { $ref: '#/components/schemas/MontoFino' }
+    EntradaReclamoDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 1000 }
+    ReclamoDeVenta:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, compraId, responderHasta]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        compraId: { type: string, format: uuid }
+        responderHasta: { type: string, format: date-time, description: 'Hasta cuando puede contestar quien compro' }
     EntradaConversion:
       type: object
       additionalProperties: false

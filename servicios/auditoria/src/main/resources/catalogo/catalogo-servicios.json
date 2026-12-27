@@ -102,7 +102,7 @@
         "titulo": "conversaciones",
         "version": "0.6.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
-        "rutas": 51
+        "rutas": 52
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -139,7 +139,7 @@
       "contrato": {
         "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
         "titulo": "cumplimiento",
-        "version": "3.8.0",
+        "version": "3.9.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 38
       },
@@ -328,7 +328,7 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.41.0",
+        "version": "2.42.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 100
       },
@@ -554,9 +554,9 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "5.6.0",
+        "version": "5.7.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 94
+        "rutas": 95
       },
       "fuentes": {
         "contrato": "openapi info",

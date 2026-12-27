@@ -5445,6 +5445,13 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS '[NEGOCIO] At
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS '[NEGOCIO] Marca temporal o fecha de proximo intento en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.pago_revertido_en IS '[NEGOCIO] cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.ultimo_error IS '[NEGOCIO] con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje. [SISTEMA] varchar(20), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_id IS '[NEGOCIO] Identificador de referencia para el concepto de reclamo en `compra_a_aliado`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_motivo IS '[NEGOCIO] Atributo que representa reclamo motivo en el modelo de `compra_a_aliado`. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_abierto_por IS '[NEGOCIO] Atributo que representa reclamo abierto por en el modelo de `compra_a_aliado`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_abierto_en IS '[NEGOCIO] Marca temporal o fecha de reclamo abierto en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS '[NEGOCIO] Atributo que representa reclamo responder hasta en el modelo de `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_decision IS '[NEGOCIO] Atributo que representa reclamo decision en el modelo de `compra_a_aliado`. [SISTEMA] varchar(10), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS '[NEGOCIO] Marca temporal o fecha de reclamo terminado en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.sucursal_socio IS '[NEGOCIO] un local de un negocio verificado, con dirección, ubicación, horario y estado.
 
 **Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.. sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`, porque sus compras la siguen nombrando (R-PUB-17).
@@ -6474,6 +6481,10 @@ COMMENT ON COLUMN conversaciones.reclamo_entrega.resolucion IS '[NEGOCIO] Atribu
 COMMENT ON COLUMN conversaciones.reclamo_entrega.motivo_resolucion IS '[NEGOCIO] Atributo que representa motivo resolucion en el modelo de `reclamo_entrega`. [SISTEMA] varchar(1000), opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.resuelto_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.resuelto_en IS '[NEGOCIO] Marca temporal o fecha de resuelto en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_resolucion IS '[NEGOCIO] Atributo que representa propuesta resolucion en el modelo de `reclamo_entrega`. [SISTEMA] varchar(10), opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_motivo IS '[NEGOCIO] Atributo que representa propuesta motivo en el modelo de `reclamo_entrega`. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_en IS '[NEGOCIO] Marca temporal o fecha de propuesta en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.causa_cierre IS '[NEGOCIO] Atributo que representa causa cierre en el modelo de `reclamo_entrega`. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.cerrado_en IS '[NEGOCIO] Marca temporal o fecha de cerrado en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.abierto_en IS '[NEGOCIO] Marca temporal o fecha de abierto en `reclamo_entrega`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

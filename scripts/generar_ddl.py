@@ -104,6 +104,19 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-162: el reclamo de entrega de una compra. NULL en las que no tienen.
+    ("compra_a_aliado", "reclamo_id"),
+    ("compra_a_aliado", "reclamo_motivo"),
+    ("compra_a_aliado", "reclamo_abierto_por"),
+    ("compra_a_aliado", "reclamo_abierto_en"),
+    ("compra_a_aliado", "reclamo_responder_hasta"),
+    ("compra_a_aliado", "reclamo_decision"),
+    ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
+    ("reclamo_entrega", "propuesta_resolucion"),
+    ("reclamo_entrega", "propuesta_motivo"),
+    ("reclamo_entrega", "propuesta_por"),
+    ("reclamo_entrega", "propuesta_en"),
     # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
     # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
     ("rol", "clase_catalogo"),

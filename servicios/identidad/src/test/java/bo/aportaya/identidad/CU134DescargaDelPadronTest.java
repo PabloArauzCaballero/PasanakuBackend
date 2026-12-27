@@ -86,12 +86,35 @@ class CU134DescargaDelPadronTest extends EscenarioDeCU134 {
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
+    @Test
+    @DisplayName("Dado un padrón mayor que el tope · Cuando se descarga · Entonces el archivo dice que está cortado")
+    void elCorteSeDice() {
+        persona();
+        persona();
+        UUID operador = persona();
+        long todas = descargar(padron(120), operador, Optional.empty()).lines().count() - 1;
+
+        String justo = descargar(padron(120, (int) todas), operador, Optional.empty());
+        String cortado = descargar(padron(120, (int) todas - 1), operador, Optional.empty());
+
+        assertThat(justo).doesNotContain("AVISO");
+        assertThat(justo.lines()).hasSize((int) todas + 1);
+        assertThat(cortado.lines()).hasSize((int) todas + 1);
+        assertThat(cortado)
+                .endsWith("filtra por estado.\n")
+                .contains("\nAVISO: archivo recortado a " + (todas - 1) + " filas.");
+    }
+
     private static String descargar(CU134ExportarPadron padron, UUID operador, Optional<String> estado) {
         return comoServicio(
                 () -> padron.exportar(CU134ExportarPadron.pedido(estado, MOTIVO, null), "10.0.0.1", como(operador)));
     }
 
     private static CU134ExportarPadron padron(int porHora) {
+        return padron(porHora, 5000);
+    }
+
+    private static CU134ExportarPadron padron(int porHora, int filasMaximas) {
         var repositorio = new ParticipantesRepositorio();
         var consulta = new CU134ConsultarParticipante(
                 new Datos(dsl),
@@ -102,7 +125,7 @@ class CU134DescargaDelPadronTest extends EscenarioDeCU134 {
                 new AvisoDeAcceso(new Outbox("identidad"), new SimpleMeterRegistry()),
                 porHora,
                 porHora);
-        return new CU134ExportarPadron(new Datos(dsl), repositorio, consulta, Reloj.delSistema());
+        return new CU134ExportarPadron(new Datos(dsl), repositorio, consulta, Reloj.delSistema(), filasMaximas);
     }
 
     private static int rastros(UUID operador, int cantidad) {

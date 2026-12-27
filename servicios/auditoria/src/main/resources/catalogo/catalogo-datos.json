@@ -68,8 +68,8 @@
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 243,
-   "relaciones": 43,
+   "columnas": 247,
+   "relaciones": 44,
    "appendOnly": 6,
    "conDatosPersonales": 0,
    "servicio": "conversaciones"
@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 44,
    "tablasDeNegocio": 39,
-   "columnas": 412,
+   "columnas": 419,
    "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -17326,7 +17326,8 @@
    "notaDeSistema": "Su id es el reclamoId de publicidad: el mismo evento dos veces no abre otro. Cuelga de un ticket del cliente. La resolución se escribe una vez (R-TKT-05) y sale por conversaciones.reclamo_de_entrega_resuelto; este servicio no mueve dinero.",
    "reglas": [
     "ck_reclamo_entrega_coherente",
-    "ck_reclamo_entrega_no_es_parte"
+    "ck_reclamo_entrega_no_es_parte",
+    "ck_reclamo_entrega_dos_personas"
    ],
    "columnas": [
     {
@@ -17499,6 +17500,48 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "propuesta_resolucion",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa propuesta resolucion en el modelo de reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_motivo",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa propuesta motivo en el modelo de reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de propuesta en reclamo_entrega.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "causa_cierre",
      "tipo": "VARCHAR(40)",
      "nulable": true,
@@ -17570,11 +17613,21 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "propuesta_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_propuesta_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, ticket_atencion. Reglas nombradas: ck_reclamo_entrega_coherente, ck_reclamo_entrega_no_es_parte.",
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, ticket_atencion. Reglas nombradas: ck_reclamo_entrega_coherente, ck_reclamo_entrega_no_es_parte, ck_reclamo_entrega_dos_personas.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -70236,6 +70289,16 @@
       "obligatoria": false
      },
      {
+      "columna": "propuesta_por",
+      "tabla": "reclamo_entrega",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_reclamo_entrega_propuesta_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "operador_id",
       "tabla": "operador_soporte",
       "esquema": "conversaciones",
@@ -94948,7 +95011,8 @@
     "ck_compra_a_aliado_cancelacion",
     "ck_compra_a_aliado_intentos",
     "ix_compra_a_aliado_cancelandose",
-    "ix_compra_a_aliado_por_revisar"
+    "ix_compra_a_aliado_por_revisar",
+    "ck_compra_a_aliado_reclamo"
    ],
    "columnas": [
     {
@@ -95204,6 +95268,76 @@
      "origenNegocio": "ficha",
      "sistema": "VARCHAR(20), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de reclamo en compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_motivo",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa reclamo motivo en el modelo de compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_abierto_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa reclamo abierto por en el modelo de compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_abierto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reclamo abierto en compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_responder_hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa reclamo responder hasta en el modelo de compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_decision",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa reclamo decision en el modelo de compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_terminado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reclamo terminado en compra_a_aliado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -95312,7 +95446,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, pieza_creativa, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose, ix_compra_a_aliado_por_revisar.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, pieza_creativa, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose, ix_compra_a_aliado_por_revisar, ck_compra_a_aliado_reclamo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

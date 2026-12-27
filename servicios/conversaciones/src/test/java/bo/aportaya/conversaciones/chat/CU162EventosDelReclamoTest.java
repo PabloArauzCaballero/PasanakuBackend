@@ -69,7 +69,7 @@ class CU162EventosDelReclamoTest extends BaseDeReclamoDeEntrega {
         assertThat(v.reclamo().resolucion()).isNull();
         assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
         CU160PedirAyudaTest.rechaza(
-                () -> resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(operador)), "AP-CU162-02");
+                () -> resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(operador)), "AP-CU162-02");
     }
 
     @Test
@@ -79,7 +79,7 @@ class CU162EventosDelReclamoTest extends BaseDeReclamoDeEntrega {
     void fueraDeOrden() {
         assertThatThrownBy(this::cierra).isInstanceOf(IllegalStateException.class);
         UUID t = tomado();
-        resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(operador));
+        decide(t, Resolucion.CLIENTE);
         cierra();
         assertThat(delCliente().reclamo().estado()).isEqualTo("RESUELTO");
     }

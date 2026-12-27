@@ -2309,7 +2309,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Sin caso ni plazo, el dinero vuelve solo al cliente al vencer la retención aunque el negocio haya entregado.
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `ticket_atencion`. Reglas nombradas: `ck_reclamo_entrega_coherente`, `ck_reclamo_entrega_no_es_parte`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `ticket_atencion`. Reglas nombradas: `ck_reclamo_entrega_coherente`, `ck_reclamo_entrega_no_es_parte`, `ck_reclamo_entrega_dos_personas`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2329,6 +2329,10 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `motivo_resolucion` | VARCHAR(1000) | Atributo que representa motivo resolucion en el modelo de `reclamo_entrega`. | VARCHAR(1000), opcional. | NINGUNA |
 | `resuelto_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `propuesta_resolucion` | VARCHAR(10) | Atributo que representa propuesta resolucion en el modelo de `reclamo_entrega`. | VARCHAR(10), opcional. | NINGUNA |
+| `propuesta_motivo` | VARCHAR(1000) | Atributo que representa propuesta motivo en el modelo de `reclamo_entrega`. | VARCHAR(1000), opcional. | NINGUNA |
+| `propuesta_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesta en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `causa_cierre` | VARCHAR(40) | Atributo que representa causa cierre en el modelo de `reclamo_entrega`. | VARCHAR(40), opcional. | NINGUNA |
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `abierto_en` | TIMESTAMPTZ | Marca temporal o fecha de abierto en `reclamo_entrega`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -11459,7 +11463,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-140 Explorar la tienda por categorías, búsqueda y filtros (`listarCatalogoDeAliados`) · CU-141 Calificar y reseñar una compra (`responderResenaDesdeElPortal`) · CU-142 Sugerir al socio · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-167 Entregar una compra con un código de un solo uso · CU-168 Administrar las sucursales del socio · CU-176 Reclamar una compra entregada sin confirmar
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `pieza_creativa`, `publicacion_comercial`, `socio_comercial`, `sucursal_socio`. La referencian `codigo_de_entrega`, `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`, `ck_compra_a_aliado_cancelacion`, `ck_compra_a_aliado_intentos`, `ix_compra_a_aliado_cancelandose`, `ix_compra_a_aliado_por_revisar`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `pieza_creativa`, `publicacion_comercial`, `socio_comercial`, `sucursal_socio`. La referencian `codigo_de_entrega`, `compra_a_aliado_operacion`, `resena_compra`, `sugerencia_socio`. Reglas nombradas: `ck_compra_a_aliado_moneda`, `ck_compra_a_aliado_retenida`, `ix_compra_a_aliado_pendientes`, `ck_compra_a_aliado_cancelacion`, `ck_compra_a_aliado_intentos`, `ix_compra_a_aliado_cancelandose`, `ix_compra_a_aliado_por_revisar`, `ck_compra_a_aliado_reclamo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -11487,6 +11491,13 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `proximo_intento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo intento en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `pago_revertido_en` | TIMESTAMPTZ | cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `ultimo_error` | VARCHAR(20) | con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje. | VARCHAR(20), opcional. | NINGUNA |
+| `reclamo_id` | UUID | Identificador de referencia para el concepto de reclamo en `compra_a_aliado`. | UUID, opcional. | NINGUNA |
+| `reclamo_motivo` | VARCHAR(1000) | Atributo que representa reclamo motivo en el modelo de `compra_a_aliado`. | VARCHAR(1000), opcional. | NINGUNA |
+| `reclamo_abierto_por` | UUID | Atributo que representa reclamo abierto por en el modelo de `compra_a_aliado`. | UUID, opcional. | NINGUNA |
+| `reclamo_abierto_en` | TIMESTAMPTZ | Marca temporal o fecha de reclamo abierto en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reclamo_responder_hasta` | TIMESTAMPTZ | Atributo que representa reclamo responder hasta en el modelo de `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `reclamo_decision` | VARCHAR(10) | Atributo que representa reclamo decision en el modelo de `compra_a_aliado`. | VARCHAR(10), opcional. | NINGUNA |
+| `reclamo_terminado_en` | TIMESTAMPTZ | Marca temporal o fecha de reclamo terminado en `compra_a_aliado`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `compra_a_aliado_operacion`
 
