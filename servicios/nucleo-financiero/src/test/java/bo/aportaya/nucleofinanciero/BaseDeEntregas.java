@@ -244,9 +244,12 @@ abstract class BaseDeEntregas extends BaseDeAportes {
                 importe,
                 hecho.prefijoDeClave() + origen,
                 Optional.empty(),
-                java.util.List.of(Pata.debito(sale, importe, "clave vieja"), Pata.credito(entra, importe, "clave vieja")),
+                java.util.List.of(
+                        Pata.debito(sale, importe, "clave vieja"), Pata.credito(entra, importe, "clave vieja")),
                 new Vinculos(
-                        Optional.of(UUID.fromString(evento.carga().get("grupoId").asText())), Optional.of(asiento)),
+                        Optional.of(
+                                UUID.fromString(evento.carga().get("grupoId").asText())),
+                        Optional.of(asiento)),
                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)));
     }
 

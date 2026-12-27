@@ -184,7 +184,8 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("cuadre: una entrega guardada con la clave vieja no sale otra vez cuando su aviso se repite con otro mensaje")
+    @DisplayName(
+            "cuadre: una entrega guardada con la clave vieja no sale otra vez cuando su aviso se repite con otro mensaje")
     void conLaClaveVieja() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();

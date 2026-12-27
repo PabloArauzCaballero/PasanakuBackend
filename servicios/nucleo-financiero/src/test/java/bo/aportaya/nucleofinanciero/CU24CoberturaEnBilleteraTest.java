@@ -144,7 +144,8 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("cuadre: una cobertura guardada con la clave vieja no cubre otra vez cuando su aviso se repite con otro mensaje")
+    @DisplayName(
+            "cuadre: una cobertura guardada con la clave vieja no cubre otra vez cuando su aviso se repite con otro mensaje")
     void conLaClaveVieja() {
         var a = grupoConFaltante();
         UUID id = UUID.randomUUID();

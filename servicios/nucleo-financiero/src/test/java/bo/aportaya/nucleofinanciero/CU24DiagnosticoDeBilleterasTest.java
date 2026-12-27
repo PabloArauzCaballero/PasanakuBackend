@@ -39,7 +39,8 @@ class CU24DiagnosticoDeBilleterasTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("cuadre: un pago nuevo sin movimiento figura aunque el primero, ya devuelto, lo tuviera; el contra-asiento no")
+    @DisplayName(
+            "cuadre: un pago nuevo sin movimiento figura aunque el primero, ya devuelto, lo tuviera; el contra-asiento no")
     void trasUnaDevolucion() throws IOException {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
@@ -56,7 +57,9 @@ class CU24DiagnosticoDeBilleterasTest extends BaseDeEntregas {
                 .doesNotContain(
                         primero.asientoId().orElseThrow(), devuelta.asientoId().orElseThrow());
         assertThat(sinBilletera(HechoConBilletera.ENTREGA)).contains(segundo);
-        assertThat(repetidos()).as("pagar de nuevo lo que el banco devolvio no es repetir").doesNotContain(id);
+        assertThat(repetidos())
+                .as("pagar de nuevo lo que el banco devolvio no es repetir")
+                .doesNotContain(id);
     }
 
     @Test
