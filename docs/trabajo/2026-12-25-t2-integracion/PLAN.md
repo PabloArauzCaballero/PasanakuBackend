@@ -94,7 +94,7 @@
 | H3.S3.M4 | Ensayo igual a TEST | falla ante una diferencia sin motivo o una entrega sin asiento | `control.py cuadre` y `control.py variables` | HECHO |
 | H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | HECHO |
 | H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado, con el importe, y uno solo aunque el evento se repita | ciclo hasta la entrega con #1114 | HECHO |
-| H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | TODO |
+| H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | HECHO (2026-12-27, dev `84c61c883`): con asientos de 400 días atrás se sella un bloque con los 3 eventos y las colas muertas quedan en 0 ([salida](../2026-12-27-cierre-recorridos/evidencia/sello-mas-de-un-anio.txt)) |
 | H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | A MEDIAS: la compilación web se cortó al reiniciarse el contenedor |
 
 ### H3.S4 — Vuelta 7: lo que pidieron F1 y la orquestadora
