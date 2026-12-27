@@ -21,7 +21,7 @@
 | M13 | Operaciones | `kyc`, `notificaciones` | PASS |
 | M15 | Comercial | `grupos` | PASS |
 | M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts`, `AreasVisiblesTest` | PASS |
-| M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió lo ve y lo apaga | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
+| M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió no lo recibe | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
 | M18 | La descarga respeta las áreas y CU-58 recorta y oculta | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | PASS |
 
 ## A medias
@@ -81,6 +81,8 @@ Kafka real y servicios levantados. Envío real del correo. Backoffice contra el 
 - Dos expectativas cambiaron en `PublicacionDeIndicadoresRepositorioTest`.
 
 ## Riesgos residuales
+
+- Quien se queda sin ningún permiso de tablero deja de recibir el aviso de umbral, pero no puede verlo ni apagarlo por la API: las rutas de avisos piden un permiso de tablero. Abrirlas a todo operador dejaba tareas sin pantalla (`tareas-por-rol.spec.ts`); falta una pantalla para eso.
 - **Ya estaba en `dev` y no se cambió:** `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO` se compara con el rol del token, que para el personal es `BACKOFFICE` u `OPERADOR`. Hoy ningún cargo ve las cifras reservadas al libro, `INGRESOS_PUBLICIDAD` incluido. Corregirlo muestra más importes: lo decide quien revisa o el dueño.
 - **Las metas las aprueba Dirección** (dueño, 2026-12-27). Hasta unir `claude/f1-cierre-roles-20261227`, que crea `DIRECCION` con `TABLERO_META_APROBAR`, nadie puede aprobar. **Al unir las dos ramas hay que borrar** la línea `nadie POST /indicadores/metas/{metaId}/aprobacion` de `tareas-que-no-cierran.txt`, o `tareas-por-rol.spec.ts` falla.
 - Los cargos que solo tienen `AUDITORIA_LEER` dejan de ver indicadores.

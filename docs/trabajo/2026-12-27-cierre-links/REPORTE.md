@@ -166,3 +166,7 @@ Unida `dev` en `01862b914`, sin conflictos; trajo documentos y una prueba de `nu
 pruebas no se repitieron, salvo `tareas-por-rol.spec.ts` (6 de 6).
 
 Nada quedó a medio hacer en el código: los fallidos del outbox (A medias) no tienen nada a medias en la rama ni bandera.
+
+## Nota de la unión de la sexta tanda
+
+E10 H5 (una conexión ociosa por servicio) **no quedó aplicado**: el control `scripts/auditoria/verificar_limites_compose.py` exige `minimumIdle` 0 en TEST y la unión lo devolvió a ese valor. La mejora queda para una tanda posterior, con la decisión sobre ese límite.

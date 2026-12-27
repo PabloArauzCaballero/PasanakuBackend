@@ -1635,7 +1635,6 @@ def main():
             # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
-            # En TEST no quedan conexiones ociosas (lo exige scripts/auditoria/verificar_limites_compose.py).
             lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"0\"")
             if tope_de_java(servicio):
                 lineas.append(f"      JDK_JAVA_OPTIONS: \"{tope_de_java(servicio)}\"")

@@ -27,7 +27,8 @@
         "version": 1,
         "creadoPor": "d442b4f5-58fa-4049-8cb8-04bc2d3d653e",
         "creadoEn": "2026-01-15T10:30:00Z",
-        "actualizadoEn": "2026-01-15T10:30:00Z"
+        "actualizadoEn": "2026-01-15T10:30:00Z",
+        "sinApp": "WEB"
       }
     },
     "vacio": {
@@ -53,7 +54,8 @@
         "version": 0,
         "creadoPor": "d442b4f5-58fa-4049-8cb8-04bc2d3d653e",
         "creadoEn": "2026-01-15T10:30:00Z",
-        "actualizadoEn": "2026-01-15T10:30:00Z"
+        "actualizadoEn": "2026-01-15T10:30:00Z",
+        "sinApp": "WEB"
       }
     },
     "adverso": {
@@ -79,7 +81,8 @@
         "version": 1,
         "creadoPor": "d442b4f5-58fa-4049-8cb8-04bc2d3d653e",
         "creadoEn": "2026-01-15T10:30:00Z",
-        "actualizadoEn": "2026-01-15T10:30:00Z"
+        "actualizadoEn": "2026-01-15T10:30:00Z",
+        "sinApp": "WEB"
       }
     },
     "aceptado": {
@@ -105,7 +108,8 @@
         "version": 1,
         "creadoPor": "d442b4f5-58fa-4049-8cb8-04bc2d3d653e",
         "creadoEn": "2026-01-15T10:30:00Z",
-        "actualizadoEn": "2026-01-15T10:30:00Z"
+        "actualizadoEn": "2026-01-15T10:30:00Z",
+        "sinApp": "WEB"
       }
     },
     "intermitente": {
