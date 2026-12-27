@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 9 — 77,8 %.** Filas de `PENDIENTES.txt` de contabilidad: 26 de 30 hechas, 4 bloqueadas.
+> **AVANCE: 9 / 9 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 28 de 30 hechas, 2 bloqueadas.
 
 # Reporte — Cierre de contabilidad, extracto y libro de asientos
 
@@ -10,6 +10,8 @@
 |---|---|---|---|
 | H1.S1.M1 | Control diario del libro (CU-230), con su caso y las alarmas ALR-73 y ALR-74 | `integrationTest`, `webTest`, `probar_con_el_rol.py` | PASS |
 | H1.S1.M3 | El preaviso de tarifas puede correr desde que consta (apagado por defecto) | suites de `tarifas` | PASS |
+| H1.S1.M2 | El reembolso con saldo queda «en camino» hasta que el libro confirma; la cuota lo muestra; ALR-75 (`753c1eb4f`) | `CU19ConfirmacionDelLibroTest`, `devolucion_en_camino_test.dart` | PASS |
+| H1.S1.M4 | Un mes con notas de crédito sin asentar no se cierra, R-CTB-61 (`5fd8f321a`) | `CU100CierreConNotasSinAsentarTest` | PASS |
 | H1.S1.M5 | Diario, mayor y sumas y saldos descargables (CU-193); cada línea de una transferencia dice su billetera | `integrationTest`, pruebas del backoffice, Playwright | PASS |
 | H1.S1.M6 | Revisión del extracto (ver abajo) | pruebas de app, web, backoffice, documentos, gateway y núcleo | PASS |
 | H1.S1.M9 | Un mes cerrado no cambia: los reportes usan el período contable y muestran la fecha del hecho (`8c149e3ae`) | `CU193MesCerradoTest` | PASS |
@@ -43,9 +45,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M2 · e15 H2.S1.M8 | BLOQUEADO | El dueño: si alcanza con reembolsar solo lo pagado con saldo, o se trae `-h19` |
 | e15 H2.S1.M7 | BLOQUEADO | El dueño: a dónde vuelve la plata de una cuota pagada por QR |
-| H1.S1.M4 · e15 H3.S1.M9 | BLOQUEADO | E14 (publicidad): publicar el evento de nota de crédito con fecha obligatoria |
 | e15 H3.S1.M6 | BLOQUEADO | E12 (notificaciones): emitir la constancia del aviso; el dueño: a quiénes se avisa |
 
 ## Evidencia
@@ -87,7 +87,16 @@ comun-pruebas contractTest   2 fallas: AlarmasContrato y AlarmasEsperadas (ALR-7
 scripts/verificar_*.py       0 fallan (con los dos nombres de prueba corregidos)
 ```
 
+Reembolso en camino (punta `753c1eb4f`):
+```text
+./gradlew :servicios:aportes:{test,webTest,integrationTest} :plataforma:comun-pruebas:contractTest   exit 0
+flutter analyze                                                        No issues found!
+flutter test test/pasanaku/devolucion_en_camino_test.dart              +3: All tests passed!
+```
+
 ## No cubierto
+- El reembolso no se probó con `aportes` y `nucleo-financiero` corriendo juntos ni con la cola real; el pacto prueba cada lado.
+- Un pago que no salió de la billetera (canales apagados) quedaría en camino sin confirmación posible: lo marcaría ALR-75.
 - Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
 - Servicios reales corriendo juntos y caída de un dependido (regla 98.8).
 - El CI no corrió sobre los commits intermedios (llevan `[skip ci]`); su resultado sobre el último no está leído.
@@ -95,7 +104,7 @@ scripts/verificar_*.py       0 fallan (con los dos nombres de prueba corregidos)
 
 ## Desvíos del plan
 - La parte de «cada línea dice su billetera» de `1d0483716` se portó a mano: unir el commit entero chocaba con la base.
-- ALR-75 y ALR-76 quedan sin usar.
+- ALR-76 queda sin usar. `-h19` no se trajo: la confirmación se hizo sobre el aviso que el libro ya publicaba.
 - Dos aserciones de `PdfDeDocumentoTest` cambiaron de `-1250,00` a `-1.250,00` porque la observación 8 pide separar los miles.
 - Los instantes de `movimientos_del_periodo_test` pasaron a hora de La Paz, con las mismas aserciones, y se regeneraron cuatro imágenes de referencia donde solo cambia la hora.
 
@@ -109,7 +118,8 @@ scripts/verificar_*.py       0 fallan (con los dos nombres de prueba corregidos)
 |---|---|---|
 | `TARIFAS_PREAVISO_DESDE_CONSTANCIA` | `tarifas` | `false`, hasta que `notificaciones` emita la constancia |
 
-SQL, todo dentro de `sql/aplicar.sql` (no hay pasos manuales):
+SQL: `sql/aplicar.sql` y después `sql/sembrar.sql` (sin la semilla nadie tiene permiso para explicar ni cerrar casos):
+- R-CTB-61 (no se cierra un mes con notas de crédito sin asentar) y la función `aportes.fn_ops_reembolsos_sin_confirmar`.
 - Función nueva `fn_ctb_inicios_de_periodo` (tiene que estar antes de desplegar `nucleo-financiero`); permisos nuevos `CONTABILIDAD_CASOS_EXPLICAR` y `CONTABILIDAD_CASOS_RESOLVER` en la semilla de roles.
 - Tablas nuevas: `nucleo_financiero.control_contable`, `resultado_control_contable`, `caso_contable`, `paso_caso_contable`.
 - Columna nueva: `nucleo_financiero.movimiento_contable.auxiliar_id` (opcional, con índice; en `COLUMNAS_AGREGADAS`).
@@ -121,12 +131,15 @@ Orden:
 3. Borde (Kong regenerado), backoffice, web y app.
 
 El CSV del mayor suma la columna de la fecha del hecho.
-4. Reglas de alarmas (ALR-73 y ALR-74).
+4. Reglas de alarmas (ALR-73, ALR-74 y ALR-75).
 
-Lo bloqueado no deja nada a medias en la rama: no hay código de notas de crédito ni de los P3, y `-h19` no entró.
+Reembolso: `nucleo-financiero` no cambia; `aportes` (contrato 4.16.0) empieza a consumir `nucleo_financiero.reembolso_aplicado` al mismo tiempo
+que deja de marcar ejecutado al aprobar, así que va en un solo despliegue. Si se vuelve atrás con reembolsos en APROBADO, la versión
+anterior no los reconoce como ejecutados: esperar a que no quede ninguno (`fn_ops_reembolsos_sin_confirmar(0)` = 0). La app vieja ignora el
+campo nuevo.
+
+Lo bloqueado no deja nada a medias en la rama.
 
 ## Decisiones y ambigüedades
-- Choque entre la regla 65 y la 00 en H1.S1.M4: no existe evento ni pacto de nota de crédito que simular, e inventarlo está prohibido por la regla 00, que manda. Queda BLOQUEADO.
-- El candado de la regla 65 da por declarado todo el plan si encuentra una decisión de negocio en cualquier fila. H1.S1.M2 la tiene, así que el candado ya no señala H1.S1.M4: eso no significa que esté simulada.
 - Las alarmas que E15 llamaba ALR-47 y ALR-48 quedaron como ALR-73 y ALR-74 (rango asignado a este trabajo).
 - `notificaciones.aviso_de_tarifario_guardado` quedó declarado como hecho sin emisor, con dueño.
