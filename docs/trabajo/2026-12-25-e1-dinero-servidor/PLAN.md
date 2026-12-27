@@ -146,7 +146,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 |---|---|---|---|---|
 | H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
 | H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: al día gateway, compose, postman, catálogos, simulado, flujos y clientes Dart; 32 esquemas de eventos con deriva que ya estaban en `dev` |
-| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12, M6 y M7 |
+| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12 y M6 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

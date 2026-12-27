@@ -239,7 +239,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     EXPEDIENTES),
             hecho(
                     "RESTRICCION_POR_DEUDA",
-                    "Hay novedades sobre tu cuenta",
+                    "Hay un cambio en tu cuenta",
                     "Mirá qué pasó y cómo seguir en la app.",
                     EXPEDIENTES),
             hecho(
