@@ -1681,7 +1681,16 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
-        }
+        },
+        {"codigo": "INCIDENTE_SEGURIDAD_GESTIONAR", "descripcion": "Registrar un incidente de seguridad y reportarlo al organismo", "recurso": "incidente_seguridad", "accion": "GESTIONAR_SEGURIDAD", "requiere_mfa": false, "nivel_riesgo": "ALTO", "exige_motivo": true},
+        {"codigo": "AVISO_INTERNO_EMITIR", "descripcion": "Emitir un aviso interno a una persona o un cargo", "recurso": "aviso_interno", "accion": "EMITIR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "PLANTILLA_MENSAJE_PROPONER", "descripcion": "Proponer una plantilla de mensaje o una version", "recurso": "plantilla_mensaje", "accion": "PROPONER", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "PLANTILLA_MENSAJE_DECIDIR", "descripcion": "Aprobar o rechazar la version de plantilla que propuso otra persona", "recurso": "plantilla_mensaje", "accion": "DECIDIR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "PROVEEDOR_MENSAJERIA_PROPONER", "descripcion": "Dar de alta un proveedor de mensajeria y proponer su cambio", "recurso": "proveedor_mensajeria", "accion": "PROPONER", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "PROVEEDOR_MENSAJERIA_DECIDIR", "descripcion": "Aprobar o rechazar el cambio de proveedor que propuso otra persona", "recurso": "proveedor_mensajeria", "accion": "DECIDIR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "REPUTACION_CALCULAR", "descripcion": "Registrar eventos de reputacion, recalcular puntajes, tomar instantaneas y evaluar insignias", "recurso": "reputacion", "accion": "CALCULAR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": true},
+        {"codigo": "RESENA_MODERAR", "descripcion": "Moderar una resena", "recurso": "resena", "accion": "MODERAR", "requiere_mfa": false, "nivel_riesgo": "MEDIO", "exige_motivo": false},
+        {"codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR", "descripcion": "Confirmar, como segunda persona, el reclamo de una entrega publicitaria", "recurso": "reclamo_entrega", "accion": "CONFIRMAR", "requiere_mfa": true, "nivel_riesgo": "ALTO", "exige_motivo": true}
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
     },
@@ -5502,7 +5511,18 @@
             "$ref": "permiso",
             "codigo": "TABLERO_META_APROBAR"
           }
-        }
+        },
+        {"rol_id": {"$ref": "rol", "codigo": "RESPONSABLE_SEGURIDAD"}, "permiso_id": {"$ref": "permiso", "codigo": "INCIDENTE_SEGURIDAD_GESTIONAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "AVISO_INTERNO_EMITIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PLANTILLA_MENSAJE_PROPONER"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PLANTILLA_MENSAJE_DECIDIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PROVEEDOR_MENSAJERIA_PROPONER"}},
+        {"rol_id": {"$ref": "rol", "codigo": "ADMIN_PLATAFORMA"}, "permiso_id": {"$ref": "permiso", "codigo": "PROVEEDOR_MENSAJERIA_DECIDIR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "SOPORTE"}, "permiso_id": {"$ref": "permiso", "codigo": "REPUTACION_CALCULAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "MODERADOR_CONTENIDO"}, "permiso_id": {"$ref": "permiso", "codigo": "RESENA_MODERAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "SUPPORT_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "RESPONSABLE_RIESGOS"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}},
+        {"rol_id": {"$ref": "rol", "codigo": "RISK_MANAGER"}, "permiso_id": {"$ref": "permiso", "codigo": "RECLAMO_DE_ENTREGA_CONFIRMAR"}}
       ]
     },
     {
