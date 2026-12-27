@@ -73,17 +73,13 @@ public class DifusionDeMiembrosRepositorio {
 
     /** Lo mismo para todos los negocios que tienen ese paquete vigente, que quedan tomados: ninguno cambia de paquete en el medio. */
     public void redifundirPaquete(DSLContext dsl, UUID paqueteId) {
-        String socios = String.join(
-                ",",
-                Datos.comoSistema(
-                        dsl,
-                        () -> dsl.fetch(
-                                        """
+        String socios = String.join(",", Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
                                         SELECT socio_comercial_id::text FROM publicidad.paquete_asignado_socio
                                          WHERE paquete_socio_id = ?::uuid AND vigente_hasta IS NULL ORDER BY id FOR UPDATE
                                         """,
-                                        paqueteId)
-                                .map(f -> f.get(0, String.class))));
+                        paqueteId)
+                .map(f -> f.get(0, String.class))));
         Datos.comoSistema(dsl, () -> subirVersion(dsl, socios));
     }
 
