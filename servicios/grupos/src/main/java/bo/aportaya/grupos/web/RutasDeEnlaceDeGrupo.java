@@ -75,15 +75,17 @@ abstract class RutasDeEnlaceDeGrupo extends RutasDeInvitacion {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<DetalleEnlaceDelGrupo> consultarEnlaceDelGrupo(EntradaCodigoDeEnlace cuerpo) {
-        var d = enlacesDeGrupo.consultar(cuerpo.getCodigo(), sesion.actual());
+        var ctx = sesion.actual();
+        var d = enlacesDeGrupo.consultar(cuerpo.getCodigo(), ctx);
         return ResponseEntity.ok(new DetalleEnlaceDelGrupo(
-                d.grupoId(),
-                d.nombre(),
-                d.montoAporte().toPlainString(),
-                d.moneda(),
-                d.periodicidad(),
-                d.cuposLibres(),
-                d.expiraEn()));
+                        d.grupoId(),
+                        d.nombre(),
+                        d.montoAporte().toPlainString(),
+                        d.moneda(),
+                        d.periodicidad(),
+                        d.cuposLibres(),
+                        d.expiraEn())
+                .yaPediste(enlacesDeGrupo.pendienteDe(d.grupoId(), ctx).isPresent()));
     }
 
     @Override

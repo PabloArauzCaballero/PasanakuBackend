@@ -144,11 +144,9 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
             spacing: Espacio.s2,
             runSpacing: Espacio.s2,
             children: [
-              if (s.puntaje != null)
-                ChipEstado(
-                  texto: TextosEnlaceDelGrupo.conPuntaje(s.puntaje!),
-                  tono: Tono.info,
-                ),
+              if (TextosEnlaceDelGrupo.compatibilidad(s.puntaje)
+                  case final afin?)
+                ChipEstado(texto: afin, tono: Tono.info),
               ChipEstado(
                 texto: TextosEnlaceDelGrupo.cuposPedidos(s.cuposSolicitados),
                 tono: Tono.neutro,
@@ -173,20 +171,30 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
           Row(
             children: [
               Expanded(
-                child: Boton(
-                  texto: TextosEnlaceDelGrupo.rechazar,
-                  variante: BotonVariante.secundario,
-                  cargando: _decidiendo == false,
-                  onPressed: _decidiendo == null ? () => _decidir(false) : null,
+                child: _Decision(
+                  etiqueta: TextosEnlaceDelGrupo.rechazarA(nombre),
+                  boton: Boton(
+                    texto: TextosEnlaceDelGrupo.rechazar,
+                    variante: BotonVariante.secundario,
+                    cargando: _decidiendo == false,
+                    onPressed: _decidiendo == null
+                        ? () => _decidir(false)
+                        : null,
+                  ),
                 ),
               ),
               const SizedBox(width: Espacio.s2),
               Expanded(
-                child: Boton(
-                  texto: TextosEnlaceDelGrupo.aceptar,
-                  variante: BotonVariante.primario,
-                  cargando: _decidiendo == true,
-                  onPressed: _decidiendo == null ? () => _decidir(true) : null,
+                child: _Decision(
+                  etiqueta: TextosEnlaceDelGrupo.aceptarA(nombre),
+                  boton: Boton(
+                    texto: TextosEnlaceDelGrupo.aceptar,
+                    variante: BotonVariante.primario,
+                    cargando: _decidiendo == true,
+                    onPressed: _decidiendo == null
+                        ? () => _decidir(true)
+                        : null,
+                  ),
                 ),
               ),
             ],
@@ -195,4 +203,22 @@ class _TarjetaDeSolicitudState extends ConsumerState<_TarjetaDeSolicitud> {
       ),
     );
   }
+}
+
+/// Un solo botón para el lector de pantalla, con el nombre de la persona: lo que se ve sigue
+/// siendo el texto corto.
+class _Decision extends StatelessWidget {
+  const _Decision({required this.etiqueta, required this.boton});
+  final String etiqueta;
+  final Boton boton;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: etiqueta,
+    button: true,
+    enabled: boton.onPressed != null,
+    onTap: boton.onPressed,
+    excludeSemantics: true,
+    child: boton,
+  );
 }

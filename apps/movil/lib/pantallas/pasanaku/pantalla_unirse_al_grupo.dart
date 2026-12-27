@@ -92,7 +92,16 @@ class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
                 Alerta(titulo: error, tono: Tono.error),
                 const SizedBox(height: Espacio.s3),
               ],
-              if (d.cuposLibres == 0)
+              // Primero: ni un grupo lleno ni la identidad cambian que el pedido ya está.
+              if (d.yaPediste ?? false) ...[
+                const Alerta(
+                  titulo: TextosEnlaceDelGrupo.yaPediste,
+                  detalle: TextosEnlaceDelGrupo.yaPedisteDetalle,
+                  tono: Tono.info,
+                ),
+                const SizedBox(height: Espacio.s4),
+                ..._irAMisGrupos(context),
+              ] else if (d.cuposLibres == 0)
                 const Alerta(
                   titulo: TextosEnlaceDelGrupo.grupoLleno,
                   tono: Tono.aviso,
@@ -150,6 +159,10 @@ class _PantallaUnirseAlGrupoState extends ConsumerState<PantallaUnirseAlGrupo> {
       tono: Tono.ok,
     ),
     const SizedBox(height: Espacio.s4),
+    ..._irAMisGrupos(context),
+  ];
+
+  List<Widget> _irAMisGrupos(BuildContext context) => [
     Boton(
       texto: TextosEnlaceDelGrupo.verMisGrupos,
       variante: BotonVariante.primario,

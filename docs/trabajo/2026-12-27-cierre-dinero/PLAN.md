@@ -31,7 +31,7 @@
 | H1.S1.M7 | El correo del código dice qué se autoriza (e1 H4.S2.M7) | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` → verde | HECHO |
 | H1.S1.M8 | «Ver cómo va» en una cuota en proceso (e4 suspendida H1.S2.M5) | No se ofrece un segundo pago | `flutter test test/cuenta_suspendida` → verde | HECHO |
 | H1.S1.M9 | Botón de soporte según el servidor (e4 suspendida H1.S2.M6) | 403 `AP-SEG-02`: sin botón; encendido: abre, lee y contesta | `flutter test test/cuenta_suspendida` → verde | HECHO |
-| H1.S1.M10 | El enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) | Se ve al abrirlo | pruebas de `grupos` y de la app → verde | TODO |
+| H1.S1.M10 | El enlace avisa si ya hay un pedido tuyo (e4 288 H1.S1.M6) | Se ve al abrirlo | pruebas de `grupos` y de la app → verde | HECHO |
 | H1.S1.M11 | Avisos de restricción y levantada (e12q H2.S1.M1) | Un aviso por restricción | prueba con el pacto → verde | TODO |
 | H1.S1.M12 | Aviso de recargo (e12q H2.S1.M2) | Uno por recargo; importe solo en la app y el correo | prueba con el pacto → verde | TODO |
 | H1.S1.M13 | Cierre | 0 fallos nuevos | módulos enteros y `scripts/verificar_*.py` | TODO |
