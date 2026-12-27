@@ -88,6 +88,7 @@ ESQUEMA = {
 LIBRO_CONTABLE = {
     "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
     "hecho_contable_recibido",
+    "control_contable", "resultado_control_contable", "caso_contable", "paso_caso_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -589,6 +590,8 @@ APPEND_ONLY = {
     "control_saldo_contable",
     # ALR-62 · la constancia de cada corrida del pago automatico: retocarla esconderia cuotas sin pedir.
     "corrida_pago_automatico",
+    # R-CTB-25 y 26 · que se comparo, que dio y quien miro cada caso.
+    "control_contable", "resultado_control_contable", "paso_caso_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.

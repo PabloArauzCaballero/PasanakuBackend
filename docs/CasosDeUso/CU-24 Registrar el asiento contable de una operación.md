@@ -232,3 +232,4 @@ Entonces la plata vuelve por el banco y autorizarlo después se rechaza
 ## Ver también
 
 [[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-174 Resolver una recarga sin acreditar]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-192 Controlar que toda operación con plata tenga su asiento]] · [[CU-193 Exportar el libro de asientos]] · [[CU-210 Anular un documento de compra o de cobro]]
+[[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-103 Registrar y pagar una factura de proveedor]] · [[CU-230 Controlar el libro contable todos los días]]
