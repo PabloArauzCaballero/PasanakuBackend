@@ -688,6 +688,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-27 · CU-241: se comparte con cualquiera de las areas por cargo; la base ya aplicada solo tenia tres.
+    "area_de_tablero": ["area"],
     # 2026-12-25 · CU-25 (condicion 261): el recargo de un descargo aceptado se devuelve. Sin esta entrada la base ya aplicada lo
     # rechaza.
     "reembolso": ["monto", "motivo"],

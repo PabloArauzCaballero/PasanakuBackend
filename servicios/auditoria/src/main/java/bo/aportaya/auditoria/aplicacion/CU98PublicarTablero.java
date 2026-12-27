@@ -1,6 +1,6 @@
 package bo.aportaya.auditoria.aplicacion;
 
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas;
 import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
@@ -61,15 +61,15 @@ public class CU98PublicarTablero {
 
     @Transactional(readOnly = true)
     public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx) {
-        return ejecutar(entrada, ctx, FamiliasVisibles.TODAS, Publico.AREAS);
+        return ejecutar(entrada, ctx, AreasVisibles.TODAS, Publico.AREAS);
     }
 
     /**
-     * Tableros por rol: solo las familias que quien pregunta puede ver. El filtro es del servidor y va ANTES de decidir
+     * Tableros por rol: solo las areas que quien pregunta puede ver. El filtro es del servidor y va ANTES de decidir
      * si el tablero es provisorio: lo que no se ve no condiciona la lectura de lo que si.
      */
     @Transactional(readOnly = true)
-    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> familias, Publico publico) {
+    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> duenos, Publico publico) {
         Dimension dimension = Dimension.de(entrada.dimension());
 
         if (dimension != Dimension.GLOBAL && entrada.dimensionId().isEmpty()) {
@@ -82,7 +82,7 @@ public class CU98PublicarTablero {
         return datos.conContexto(ctx, dsl -> {
             List<Indicador> publicados =
                     indicadores.delPeriodo(dsl, entrada.periodo(), dimension.name(), dimensionId, publico).stream()
-                            .filter(fila -> familias.contains(fila.familia()))
+                            .filter(fila -> duenos.contains(fila.duenoFamilia()))
                             .map(fila -> publicar(dsl, fila, entrada, dimension, dimensionId, publico))
                             .toList();
 
@@ -98,15 +98,15 @@ public class CU98PublicarTablero {
                     entrada.dimensionId(),
                     provisorio,
                     publicados,
-                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), familias, publicados) : List.of());
+                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), duenos, publicados) : List.of());
         });
     }
 
-    /** Los huecos del periodo con su motivo, solo de las familias que quien pregunta puede ver. */
+    /** Los huecos del periodo con su motivo, solo de las areas que quien pregunta puede ver. */
     private List<SinValor> sinValor(
-            org.jooq.DSLContext dsl, String periodo, Set<String> familias, List<Indicador> publicados) {
+            org.jooq.DSLContext dsl, String periodo, Set<String> duenos, List<Indicador> publicados) {
         return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
-                .filter(s -> familias.contains(s.familia()))
+                .filter(s -> duenos.contains(s.duenoFamilia()))
                 // Lo ya publicado a las areas no se retira: el hueco no se dice al lado del valor.
                 .filter(s -> publicados.stream().noneMatch(p -> p.codigo().equals(s.codigo())))
                 .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn(), s.corregido()))

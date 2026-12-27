@@ -145,15 +145,15 @@ class CURegistroDeIndicadoresTest extends BaseDeRegistroDeIndicadores {
         // Lo que dice una foto pedida dias despues no tapa el motivo de verdad.
         sinValor(codigo, "2026-11-07", "SIN_HISTORIA");
 
-        assertThat(tableroDe("2026-11-07", Set.of("RIESGO")).sinValor())
+        assertThat(tableroDe("2026-11-07", Set.of("Riesgos")).sinValor())
                 .extracting(SinValor::codigo, SinValor::motivo)
                 .contains(tuple(codigo, "SIN_DATOS"));
-        assertThat(tableroDe("2026-11-07", Set.of("NEGOCIO")).sinValor())
+        assertThat(tableroDe("2026-11-07", Set.of("Comercial")).sinValor())
                 .extracting(SinValor::codigo)
                 .doesNotContain(codigo);
 
         registrar(calculado(codigo, "3.00", "BOB", "2026-11-07", 6, true));
-        assertThat(tableroDe("2026-11-07", Set.of("RIESGO")).sinValor())
+        assertThat(tableroDe("2026-11-07", Set.of("Riesgos")).sinValor())
                 .extracting(SinValor::codigo)
                 .doesNotContain(codigo);
         assertThat(publicados(codigo, "2026-11-07")).hasSize(1);

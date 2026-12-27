@@ -8,6 +8,12 @@ import java.util.Set;
 /** Con quien se comparte un tablero (CU-241): quienes tienen el permiso del area, no una lista de personas. */
 public enum AreaDeTablero {
     FINANCIERO,
+    CONTABILIDAD,
+    RIESGOS,
+    CUMPLIMIENTO,
+    OPERACIONES,
+    SOPORTE,
+    MARKETING,
     COMERCIAL,
     SISTEMAS;
 
@@ -15,21 +21,19 @@ public enum AreaDeTablero {
         return "TABLERO_" + name() + "_VER";
     }
 
-    /** Las familias de indicadores que ve cualquiera de esa area. */
-    public Set<String> familias() {
-        return FamiliasVisibles.para(permiso(), Set.of());
+    /** Las areas de indicadores que ve cualquiera de esa area. */
+    public Set<String> duenos() {
+        return AreasVisibles.de(permiso());
     }
 
-    /** Que areas ven esa familia: se le dice a quien comparte ANTES de elegir. */
-    public static List<AreaDeTablero> queVen(String familia) {
-        return Arrays.stream(values())
-                .filter(a -> a.familias().contains(familia))
-                .toList();
+    /** Que areas ven los indicadores de ese dueño: se le dice a quien comparte ANTES de elegir. */
+    public static List<AreaDeTablero> queVen(String dueno) {
+        return Arrays.stream(values()).filter(a -> a.duenos().contains(dueno)).toList();
     }
 
-    /** Las areas de quien pregunta. Quien lee la auditoria ve lo de todas. */
-    public static Set<AreaDeTablero> de(Set<String> permisos) {
-        if (permisos.contains("AUDITORIA_LEER")) {
+    /** Las areas de quien pregunta. Los cargos que ven todo ven lo compartido con cualquiera. */
+    public static Set<AreaDeTablero> de(String rol, Set<String> permisos, Set<String> cargosQueVenTodo) {
+        if (cargosQueVenTodo.contains(rol)) {
             return EnumSet.allOf(AreaDeTablero.class);
         }
         var suyas = EnumSet.noneOf(AreaDeTablero.class);

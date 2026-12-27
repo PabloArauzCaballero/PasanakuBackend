@@ -9,7 +9,7 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.0.1
+  version: 1.1.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -811,9 +811,9 @@ paths:
           # AP-CU98-05 INDICADOR_DUPLICADO
         '403':
           description: >-
-            Sin AUDITORIA_LEER ni ningun permiso de tablero. Con un permiso de tablero solo
-            vuelven sus familias (TABLERO_FINANCIERO_VER: FINANZAS y RIESGO;
-            TABLERO_COMERCIAL_VER: NEGOCIO; TABLERO_SISTEMAS_VER: OPERACION): el filtro es del servidor.
+            Sin AUDITORIA_LEER ni ningun permiso de tablero. Solo vuelven las areas del permiso de tablero
+            (1.1.0: AUDITORIA_LEER ya no abre ninguna; los cargos de Direccion y Auditoria ven todas): el filtro
+            es del servidor.
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1363,7 +1363,7 @@ components:
   schemas:
     GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
     FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
-    AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }
+    AreaDeTablero: { type: string, enum: [FINANCIERO, CONTABILIDAD, RIESGOS, CUMPLIMIENTO, OPERACIONES, SOPORTE, MARKETING, COMERCIAL, SISTEMAS] }
     EntradaTarjeta:
       type: object
       additionalProperties: false

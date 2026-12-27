@@ -103,23 +103,23 @@ class IndicadoresPermisosWebTest {
     }
 
     @Test
-    @DisplayName("tableros · TABLERO_FINANCIERO_VER entra y el servidor le pide SOLO finanzas y riesgo")
+    @DisplayName("tableros · TABLERO_FINANCIERO_VER entra y el servidor le pide SOLO Tesorería, Contabilidad y Riesgos")
     void financiero() throws Exception {
         assertThat(familiasPedidasCon("TESORERIA", "TABLERO_FINANCIERO_VER"))
-                .containsExactlyInAnyOrder("FINANZAS", "RIESGO");
+                .containsExactlyInAnyOrder("Tesorería", "Contabilidad", "Riesgos");
     }
 
     @Test
-    @DisplayName("tableros · TABLERO_COMERCIAL_VER entra y el servidor le pide SOLO negocio")
+    @DisplayName("tableros · TABLERO_COMERCIAL_VER entra y el servidor le pide SOLO Comercial")
     void comercial() throws Exception {
-        assertThat(familiasPedidasCon("COMERCIAL", "TABLERO_COMERCIAL_VER")).containsExactly("NEGOCIO");
+        assertThat(familiasPedidasCon("COMERCIAL", "TABLERO_COMERCIAL_VER")).containsExactly("Comercial");
     }
 
     @Test
-    @DisplayName("tableros · TABLERO_SISTEMAS_VER entra y el servidor le pide SOLO operacion")
+    @DisplayName("tableros · TABLERO_SISTEMAS_VER entra y el servidor le pide SOLO Plataforma")
     void sistemas() throws Exception {
         assertThat(familiasPedidasCon("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER"))
-                .containsExactly("OPERACION");
+                .containsExactly("Plataforma");
     }
 
     @Test

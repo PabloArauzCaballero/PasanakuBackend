@@ -6,7 +6,7 @@ import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
@@ -124,7 +124,7 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
                     .ejecutar(
                             new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 24),
                             contexto(),
-                            FamiliasVisibles.TODAS,
+                            AreasVisibles.TODAS,
                             publico)
                     .indicadores();
         });

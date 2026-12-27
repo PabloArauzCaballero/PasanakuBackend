@@ -5,7 +5,7 @@ import bo.aportaya.auditoria.aplicacion.CU240ArmarTablero.Lector;
 import bo.aportaya.auditoria.aplicacion.CU240ArmarTablero.Vista;
 import bo.aportaya.auditoria.aplicacion.CU241CompartirTablero;
 import bo.aportaya.auditoria.dominio.AreaDeTablero;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.Tablero.Armado;
 import bo.aportaya.auditoria.dominio.Tablero.Tarjeta;
 import bo.aportaya.auditoria.web.generado.IndicadoresApi;
@@ -27,9 +27,11 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -39,6 +41,12 @@ abstract class RutasDeTableros implements IndicadoresApi {
     private ObjectProvider<CU240ArmarTablero> cu240;
     private ObjectProvider<CU241CompartirTablero> cu241;
     private SesionDeLaPeticion quien;
+    private Set<String> cargosQueVenTodo = Set.of();
+
+    @Autowired
+    void conCargosQueVenTodo(@Value("${aportaya.indicadores.cargos-que-ven-todo}") Set<String> cargos) {
+        this.cargosQueVenTodo = Set.copyOf(cargos);
+    }
 
     /** Por setter, como la ficha de servicio: las pruebas que montan este controlador quedan como estaban. */
     @Autowired
@@ -53,18 +61,38 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<IndicadoresDisponibles> listarIndicadoresDisponibles() {
         Traza.marcarCasoDeUso("CU-240", "disponibles");
         return ResponseEntity.ok(new IndicadoresDisponibles(cu240.getObject().disponibles(lector()).stream()
                 .map(d -> new IndicadorDisponible(
-                        d.codigo(), d.familia(), areas(AreaDeTablero.queVen(d.familia())), d.formula()))
+                        d.codigo(), d.familia(), areas(AreaDeTablero.queVen(d.duenoFamilia())), d.formula()))
                 .toList()));
     }
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<PaginaDeTableros> listarTableros(Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-240", "listar");
         var hallados = cu240.getObject().listar(lector(), pagina, limite);
@@ -77,7 +105,17 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<Tablero> crearTablero(UUID idempotencyKey, EntradaTableroNuevo e) {
         Traza.marcarCasoDeUso("CU-240", "crear");
         var creado = cu240.getObject()
@@ -87,7 +125,17 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<Tablero> verTablero(UUID tableroId) {
         Traza.marcarCasoDeUso("CU-240", tableroId.toString());
         return ResponseEntity.ok(aContrato(cu240.getObject().ver(tableroId, lector())));
@@ -95,7 +143,17 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<Tablero> cambiarTablero(UUID tableroId, EntradaTableroCambiado e) {
         Traza.marcarCasoDeUso("CU-240", tableroId.toString());
         return ResponseEntity.ok(aContrato(cu240.getObject()
@@ -108,7 +166,17 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<Void> borrarTablero(UUID tableroId, Integer version) {
         Traza.marcarCasoDeUso("CU-240", tableroId.toString());
         cu240.getObject().borrar(tableroId, version, lector());
@@ -117,7 +185,17 @@ abstract class RutasDeTableros implements IndicadoresApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"TABLERO_FINANCIERO_VER", "TABLERO_COMERCIAL_VER", "TABLERO_SISTEMAS_VER"})
+    @PermisoAlternativo({
+        "TABLERO_FINANCIERO_VER",
+        "TABLERO_CONTABILIDAD_VER",
+        "TABLERO_RIESGOS_VER",
+        "TABLERO_CUMPLIMIENTO_VER",
+        "TABLERO_OPERACIONES_VER",
+        "TABLERO_SOPORTE_VER",
+        "TABLERO_MARKETING_VER",
+        "TABLERO_COMERCIAL_VER",
+        "TABLERO_SISTEMAS_VER"
+    })
     public ResponseEntity<Tablero> copiarTablero(UUID tableroId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-240", tableroId.toString());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -152,7 +230,10 @@ abstract class RutasDeTableros implements IndicadoresApi {
     private Lector lector() {
         var ctx = quien.actual();
         var permisos = quien.permisos();
-        return new Lector(ctx, FamiliasVisibles.para(ctx.rol(), permisos), AreaDeTablero.de(permisos));
+        return new Lector(
+                ctx,
+                AreasVisibles.para(ctx.rol(), permisos, cargosQueVenTodo),
+                AreaDeTablero.de(ctx.rol(), permisos, cargosQueVenTodo));
     }
 
     private static Armado armado(String nombre, GranularidadDeTablero granularidad, List<EntradaTarjeta> tarjetas) {

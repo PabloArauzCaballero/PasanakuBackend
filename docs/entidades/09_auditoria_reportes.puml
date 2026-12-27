@@ -363,7 +363,7 @@ package "Reportes y Explotacion" {
   class AreaDeTablero {
     - id: UUID
     - tableroId: UUID
-    - area: String <<FINANCIERO | COMERCIAL | SISTEMAS>>
+    - area: String <<FINANCIERO | CONTABILIDAD | RIESGOS | CUMPLIMIENTO | OPERACIONES | SOPORTE | MARKETING | COMERCIAL | SISTEMAS>>
   }
 
   Tablero "1" *-- "1..*" TarjetaDeTablero : muestra
