@@ -9,6 +9,7 @@ filas() { q 'select (select count(*) from identidad.usuario)||$$ personas, $$||(
 listo() { for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
 sed -i -E "s/^(MFA_LLAVES)=.*/\1=1:$(printf 'k%.0s' $(seq 40))/; s/^MFA_LLAVE_VIGENTE=.*/MFA_LLAVE_VIGENTE=1/; s/^SEGURIDAD_PIMIENTA=.*/SEGURIDAD_PIMIENTA=$(printf 'p%.0s' $(seq 40))/" sim/coolify.env
 for x in GRUPOS ENTREGAS INVERSIONES GARANTIA KYC NUCLEO_FINANCIERO ERP CUMPLIMIENTO PUBLICIDAD TRANSPARENCIA APORTES NOTIFICACIONES ALARMAS; do sed -i "s/^${x}_SERVICIO_\(.*\)=(cargada)/${x}_SERVICIO_\1=x/" sim/coolify.env; done
+sed -i "s/_SERVICIO_TOTP_SEMILLA=x$/_SERVICIO_TOTP_SEMILLA=JBSWY3DPEHPK3PXP/" sim/coolify.env
 cat > sim/identidad.py <<'P'
 import http.server, json
 class H(http.server.BaseHTTPRequestHandler):
