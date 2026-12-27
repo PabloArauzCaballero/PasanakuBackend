@@ -457,6 +457,7 @@ ALTER TABLE erp.periodo_contable ALTER COLUMN cierre_en_curso DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_en DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN creado_por DROP NOT NULL;
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor ALTER COLUMN pagable_desde DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN creado_por DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN cuenta_contable_id DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN email DROP NOT NULL;

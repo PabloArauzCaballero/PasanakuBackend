@@ -133,7 +133,7 @@ export const ErroresCU104 = {
 
 ## Evidencia que deja
 
-[[cuenta_por_cobrar]] · [[cobro_cuenta_por_cobrar]] · `nota_de_credito` · [[asiento_contable]]
+[[cuenta_por_cobrar]] · [[cobro_cuenta_por_cobrar]] · [[nota_de_credito]] · [[asiento_contable]]
 
 ## Criterios de aceptación
 

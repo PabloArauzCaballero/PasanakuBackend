@@ -31970,6 +31970,584 @@
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarCuentasDeProveedor",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/terceros/{terceroId}/cuentas",
+    "operationId": "listarCuentasDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Las cuentas bancarias de un proveedor, de la mas nueva a la mas vieja",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Del numero solo salen sus ultimos cuatro digitos.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarCuentasDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ejercicio_fiscal` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCuentasDeProveedor",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentasDeProveedor",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las ultimas veinte (vacia si no tiene ninguna)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-08",
+        "http": null,
+        "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-proponerCuentaDeProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/terceros/{terceroId}/cuentas",
+    "operationId": "proponerCuentaDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Propone la cuenta donde cobra un proveedor, que confirma otra persona",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. El numero se guarda cifrado y no se devuelve. Una sola propuesta a la vez por proveedor (422 AP-CU102-11).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `proponerCuentaDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "ejercicio_fiscal",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ejercicio_fiscal` al invocar `proponerCuentaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCuentaDeProveedor",
+      "campos": [
+        {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo entidadFinanciera de la operación"
+        },
+        {
+          "nombre": "tipoCuenta",
+          "tipo": "TipoDeCuentaBancaria",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CORRIENTE, AHORRO",
+          "descripcion": "Campo tipoCuenta de la operación"
+        },
+        {
+          "nombre": "numeroCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{6,20}$",
+          "descripcion": "Se guarda cifrado y no se devuelve"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCuentaDeProveedor",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entidadFinanciera": "Ejemplo de texto",
+      "tipoCuenta": "CORRIENTE",
+      "numeroCuenta": "Ejemplo de texto",
+      "moneda": "BOB",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Propuesta, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU102-14. Falta la llave que las cifra. No escribio nada.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-08",
+        "http": null,
+        "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverCuentaDeProveedor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/terceros/{terceroId}/cuentas/{cuentaId}/resolucion",
+    "operationId": "resolverCuentaDeProveedor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Confirma o descarta la cuenta propuesta",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la confirma quien la propuso (422 AP-CU102-12). Confirmada, reemplaza a la anterior, y al proveedor no se le paga hasta `pagableDesde` (422 AP-CU103-17).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverCuentaDeProveedor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_tope",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_tope` al invocar `resolverCuentaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_cuenta_de_proveedor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_cuenta_de_proveedor` al invocar `resolverCuentaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverCuentaDeProveedor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeCuenta",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU102-14. Falta definir la espera antes de pagarle. No escribio nada.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-08",
+        "http": null,
+        "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -32170,6 +32748,36 @@
         "codigo": "AP-CU102-09",
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32374,6 +32982,12 @@
         "codigo": "AP-CU103-16",
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32975,9 +33589,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_cuenta_de_proveedor",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDePago`.",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_cuenta_de_proveedor` al invocar `resolverAnulacionDePago`.",
         "principal": true,
         "auditoria": false
       },
@@ -33673,17 +34287,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "anulacion_de_documento",
+        "tabla": "resolucion_de_cuenta_de_proveedor",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDeCobro`.",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_cuenta_de_proveedor` al invocar `resolverAnulacionDeCobro`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_anulacion",
+        "tabla": "anulacion_de_documento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverAnulacionDeCobro`.",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDeCobro`.",
         "principal": true,
         "auditoria": false
       },
@@ -34145,6 +34759,36 @@
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -34272,6 +34916,36 @@
         "codigo": "AP-CU102-09",
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -34641,6 +35315,36 @@
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -34820,6 +35524,36 @@
         "codigo": "AP-CU102-09",
         "http": null,
         "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ADMITIDA · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-11",
+        "http": null,
+        "condicion": "CUENTA_YA_PROPUESTA · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-12",
+        "http": null,
+        "condicion": "MISMA_PERSONA_EN_LA_CUENTA · R-CTB-60: la confirma otra persona que quien la propuso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-13",
+        "http": null,
+        "condicion": "CUENTA_SIN_RESOLVER · esa cuenta no existe o ya se respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-14",
+        "http": 503,
+        "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -35303,6 +36037,12 @@
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -35557,6 +36297,12 @@
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -35810,6 +36556,12 @@
         "codigo": "AP-CU103-16",
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -36789,6 +37541,12 @@
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -37067,6 +37825,12 @@
         "codigo": "AP-CU103-16",
         "http": null,
         "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-17",
+        "http": null,
+        "condicion": "PROVEEDOR_EN_ESPERA · R-CTB-60: su cuenta cambio y todavia no paso la espera",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

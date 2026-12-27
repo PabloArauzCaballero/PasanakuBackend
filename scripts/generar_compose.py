@@ -168,6 +168,9 @@ DE_DESARROLLO = {
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
+    # erp · CU-102: la llave que cifra la cuenta de un proveedor y la espera antes de pagarle a una nueva. Valores de desarrollo.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-de-proveedor-no-es-la-de-produccion",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "PT24H",
     "ERP_SERVICIO_TELEFONO": "",
     "ERP_SERVICIO_CLAVE": "",
     "ERP_SERVICIO_TOTP_SEMILLA": "",
@@ -653,6 +656,9 @@ DE_ENTORNO = {
     # CU-114: apagado hasta que Contabilidad diga el plazo de vencimiento. Encendido sin plazo, erp no arranca.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}",
+    # CU-102: vacias, cargar o confirmar la cuenta de un proveedor responde 503 y no escribe; el resto de erp anda.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "${ERP_LLAVE_CIFRADO_CUENTAS:-}",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "${ERP_ESPERA_CUENTA_PROVEEDOR:-}",
     "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
     "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
     "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",

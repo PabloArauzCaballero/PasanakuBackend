@@ -35,7 +35,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /** CU-103 · Cargar, aprobar y pagar una factura de proveedor. Abstracta por lo mismo que {@link ListadosDeErpController}. */
-abstract class FacturasDeProveedorController extends ArchivosDeFacturaController {
+abstract class FacturasDeProveedorController extends CuentasDeProveedorController {
 
     private final CU103FacturaDeProveedor cu103;
     private final CU103AprobarFactura aprobarFactura;

@@ -133,6 +133,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_tope_tope_de_compra_id
 CREATE INDEX IF NOT EXISTS ix_resolucion_de_tope_resuelto_por
   ON erp.resolucion_de_tope (resuelto_por);
 
+CREATE INDEX IF NOT EXISTS ix_cuenta_de_proveedor_tercero_comercial_id
+  ON erp.cuenta_de_proveedor (tercero_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_cuenta_de_proveedor_propuesta_por
+  ON erp.cuenta_de_proveedor (propuesta_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id
+  ON erp.resolucion_de_cuenta_de_proveedor (cuenta_de_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_cuenta_de_proveedor_resuelta_por
+  ON erp.resolucion_de_cuenta_de_proveedor (resuelta_por);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_archivo_de_factura_hash_sha256_factura_proveedor_id
   ON erp.archivo_de_factura (hash_sha256, factura_proveedor_id);
 

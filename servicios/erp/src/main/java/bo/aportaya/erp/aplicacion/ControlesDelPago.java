@@ -6,12 +6,16 @@ import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.FacturaBloqueada;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
 /** CU-103 · Lo que un pago tiene que cumplir contra su factura, ya bloqueada. La base los repite: aca se explican, alla se cumplen. */
 final class ControlesDelPago {
+
+    private static final DateTimeFormatter DIA_Y_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private ControlesDelPago() {}
 
@@ -101,6 +105,15 @@ final class ControlesDelPago {
             throw new ErrorDeNegocio(CodigoError.de(103, 9), "Falta el numero de la transferencia o del cheque.");
         }
         UUID reemplazaA = aCualReemplaza(compras, dsl, entrada);
+        // AP-CU103-17 · R-CTB-60. Un pago que se vuelve a cargar no espera: esa plata ya salio.
+        if (reemplazaA == null) {
+            compras.esperaDeLaCuenta(dsl, entrada.facturaId()).ifPresent(hasta -> {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(103, 17),
+                        "La cuenta del proveedor cambio: no se le paga hasta el %s, hora de La Paz."
+                                .formatted(DIA_Y_HORA.format(hasta.atZoneSameInstant(Reloj.ZONA))));
+            });
+        }
         if (compras.comprobanteUsado(dsl, entrada.formaPago(), comprobante, reemplazaA)) {
             throw new ErrorDeNegocio(CodigoError.de(103, 9), "Ese comprobante ya respalda otro pago.");
         }

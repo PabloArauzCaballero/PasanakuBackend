@@ -61,6 +61,9 @@ class ReconfirmarAutorWebTest {
     private bo.aportaya.erp.aplicacion.CU211FijarTopeDeCompra topes;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102CuentaDeProveedor cuentas;
+
+    @MockitoBean
     private bo.aportaya.erp.aplicacion.CU212ArchivoDeFactura archivos;
 
     @MockitoBean

@@ -271,6 +271,12 @@ public class ComprasRepositorio {
         return id;
     }
 
+    /** Hasta cuando no se le paga al proveedor de esa factura porque cambio su cuenta (R-CTB-60). */
+    public Optional<OffsetDateTime> esperaDeLaCuenta(DSLContext dsl, UUID facturaId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT erp.fn_ctb_espera_de_la_cuenta(?)", facturaId)
+                .get(0, OffsetDateTime.class));
+    }
+
     public record Pago(
             BigDecimal monto,
             String moneda,

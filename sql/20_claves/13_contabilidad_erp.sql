@@ -94,6 +94,16 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar
   ADD CONSTRAINT fk_cobro_cuenta_por_cobrar_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_cuenta_de_proveedor_propuesta_por;
+ALTER TABLE erp.cuenta_de_proveedor
+  ADD CONSTRAINT fk_cuenta_de_proveedor_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_cuenta_de_proveedor_tercero_comercial_id;
+ALTER TABLE erp.cuenta_de_proveedor
+  ADD CONSTRAINT fk_cuenta_de_proveedor_tercero_comercial_id
+  FOREIGN KEY (tercero_comercial_id) REFERENCES erp.tercero_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.cuenta_por_cobrar DROP CONSTRAINT IF EXISTS fk_cuenta_por_cobrar_tercero_comercial_id;
 ALTER TABLE erp.cuenta_por_cobrar
   ADD CONSTRAINT fk_cuenta_por_cobrar_tercero_comercial_id
@@ -287,6 +297,16 @@ ALTER TABLE erp.resolucion_de_anulacion
 ALTER TABLE erp.resolucion_de_anulacion DROP CONSTRAINT IF EXISTS fk_resolucion_de_anulacion_resuelta_por;
 ALTER TABLE erp.resolucion_de_anulacion
   ADD CONSTRAINT fk_resolucion_de_anulacion_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id;
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
+  ADD CONSTRAINT fk_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id
+  FOREIGN KEY (cuenta_de_proveedor_id) REFERENCES erp.cuenta_de_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_resolucion_de_cuenta_de_proveedor_resuelta_por;
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
+  ADD CONSTRAINT fk_resolucion_de_cuenta_de_proveedor_resuelta_por
   FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_resuelto_por;

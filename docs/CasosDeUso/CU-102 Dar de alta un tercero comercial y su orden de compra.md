@@ -44,6 +44,9 @@ normas: [Código de Comercio, control interno]
 | 3a | Se intenta aprobar una orden ya `CANCELADA` | Se rechaza |
 | — | El tercero se bloquea (`tercero_comercial.estado = 'BLOQUEADO'`) | Ninguna orden de compra nueva puede crearse contra él; las abiertas se resuelven caso por caso |
 | — | El proveedor, la orden o la factura es de antes y no dice quién lo cargó | Queda en «Por reconfirmar»: no se aprueba ni se paga hasta que otra persona lo revise y responda por él ([[reconfirmacion_de_autor]], `R-CTB-15`). Quien reconfirma ya no lo aprueba ni lo paga |
+| — | Se carga o se cambia la cuenta bancaria del proveedor | La propone una persona y la confirma otra (`R-CTB-60`). Desde ahí hay una espera antes de pagarle; la anterior queda reemplazada, no se borra |
+| — | El pago se vuelve a cargar por un dato equivocado durante la espera | Entra: esa plata ya salió |
+| — | Falta la llave que cifra las cuentas, o nadie definió la espera | No se carga o no se confirma ninguna, y lo dice. El resto anda |
 | — | Se recibe menos de lo pedido | La orden queda `RECIBIDA_PARCIAL`; puede generar más de una `factura_proveedor` |
 
 ## Postcondiciones
@@ -82,6 +85,11 @@ export const ErroresCU102 = {
   RECONFIRMACION_NO_ADMITIDA: 'AP-CU102-07',
   ORDEN_REPETIDA: 'AP-CU102-08',
   DOCUMENTO_SIN_IDENTIFICAR: 'AP-CU102-09',
+  CUENTA_NO_ADMITIDA: 'AP-CU102-10',
+  CUENTA_YA_PROPUESTA: 'AP-CU102-11',
+  MISMA_PERSONA_EN_LA_CUENTA: 'AP-CU102-12',
+  CUENTA_SIN_RESOLVER: 'AP-CU102-13',
+  CUENTAS_NO_DISPONIBLES: 'AP-CU102-14',
 } as const
 ```
 
@@ -96,10 +104,17 @@ export const ErroresCU102 = {
 | `RECONFIRMACION_NO_ADMITIDA` | El documento ya tiene autor o no existe, falta el motivo, o esa persona ya aprobó o pagó con él |
 | `ORDEN_REPETIDA` | Ya hay una orden de compra con ese número |
 | `DOCUMENTO_SIN_IDENTIFICAR` | El documento no tiene letras ni números, o son todos ceros (`R-CTB-04`) |
+| `CUENTA_NO_ADMITIDA` | El número no lleva entre 6 y 20 dígitos, falta la entidad o el motivo, o el tercero no es un proveedor |
+| `CUENTA_YA_PROPUESTA` | Ese proveedor ya tiene una cuenta esperando respuesta |
+| `MISMA_PERSONA_EN_LA_CUENTA` | La confirma quien la propuso |
+| `CUENTA_SIN_RESOLVER` | Esa cuenta no existe, es de otro proveedor o ya se respondió |
+| `CUENTAS_NO_DISPONIBLES` | 503: falta la llave que las cifra o la espera antes de pagarles |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 
 **Proveedores.** `GET /erp/proveedores` (`listarProveedores`) devuelve a quienes se les compra (`PROVEEDOR` y `AMBOS`), del más nuevo al más viejo, por cursor `(creadoEn, id)`. Se busca por razón social, sin acentos ni mayúsculas. El documento no viaja en la dirección ni sale entero: solo sus últimos tres caracteres. Exige los mismos permisos que las órdenes.
+
+**Cuenta bancaria.** `GET /erp/terceros/{terceroId}/cuentas` (`listarCuentasDeProveedor`) devuelve las últimas veinte: del número, solo sus últimos cuatro dígitos. `POST` en la misma ruta (`proponerCuentaDeProveedor`) propone una y `POST …/{cuentaId}/resolucion` (`resolverCuentaDeProveedor`) la confirma o la descarta. Las dos exigen `CONTABILIDAD_ERP_COMPRAS` o `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`; la lectura, también `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. El número se guarda cifrado y ninguna ruta lo devuelve entero: quién puede leerlo para hacer la transferencia está por definir. La espera se fija en `ERP_ESPERA_CUENTA_PROVEEDOR` y no tiene valor supuesto.
 
 **Documentos sin autor.** `GET /erp/documentos-sin-autor` (`listarDocumentosSinAutor`) devuelve los proveedores, órdenes y facturas con saldo que no dicen quién los cargó, por cursor `(documentoTipo, documentoId)`. `POST /erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion` (`reconfirmarAutor`) la hace el sujeto del token, con un motivo. Exige `CONTABILIDAD_ERP_COMPRAS` o `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`; la lectura, también `CONTABILIDAD_ERP_REPORTES`.
 
@@ -110,6 +125,8 @@ export const ErroresCU102 = {
 | Átomo | `validarDocumentoTercero` | Formato de NIT; puro |
 | Molécula | `TerceroComercialRepositorio` | Alta y bloqueo de terceros |
 | Molécula | `OrdenCompraRepositorio` | Alta, aprobación y recepción de órdenes |
+| Molécula | `CuentasDeProveedorRepositorio` | Alta de cuentas y sus respuestas |
+| Organismo | `CU102CuentaDeProveedor` | Cifra, propone y resuelve la cuenta |
 | Organismo | `CU102AltaTerceroYOrden` | Transacción de alta de tercero + orden |
 | Página | `apps/backoffice` — pantalla de proveedores y órdenes de compra | Alta de tercero, listado de órdenes por estado |
 
@@ -124,20 +141,22 @@ export const ErroresCU102 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: gestión administrativa interna.
-- **Backoffice:** «Proveedores», con su alta: si el documento ya estaba, dice de quién es y no crea otro. «Órdenes de
+- **Backoffice:** «Proveedores», con su alta: si el documento ya estaba, dice de quién es y no crea otro. Desde cada uno se abre su cuenta
+  bancaria: la vigente, la que espera y quién falta que responda. «Órdenes de
   compra», con filtro por estado y centro de costo, y la orden nueva, que elige el proveedor por su nombre. Cada orden
   dice cuánto le queda por facturar, y quien la creó no ve «Aprobar».
 
 ## Restricciones aplicables
 
-`R-CTB-04` · `R-CTB-14` · `R-CTB-15`
+`R-CTB-04` · `R-CTB-14` · `R-CTB-15` · `R-CTB-60`
 
 Es compra administrativa de la empresa a un tercero, fuera del circuito de
 custodia del pasanaku: no aplican las restricciones de billetera.
 
 ## Evidencia que deja
 
-[[tercero_comercial]] · [[orden_compra]] · [[reconfirmacion_de_autor]]
+[[tercero_comercial]] · [[orden_compra]] · [[reconfirmacion_de_autor]] · [[cuenta_de_proveedor]] ·
+[[resolucion_de_cuenta_de_proveedor]]
 
 ## Criterios de aceptación
 
@@ -165,6 +184,30 @@ Entonces pasa a estado APROBADA con aprobada_por registrado
 Dado un tercero_comercial en estado BLOQUEADO
 Cuando se intenta crear una orden_compra nueva contra él
 Entonces el sistema rechaza la operación
+
+Dada una cuenta nueva propuesta por Ana
+Cuando la confirma Ana
+Entonces el sistema devuelve MISMA_PERSONA_EN_LA_CUENTA; con otra persona queda confirmada y empieza la espera
+
+Dada una cuenta confirmada que todavía espera
+Cuando Tesorería paga al proveedor
+Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
+
+Dado un proveedor con su cuenta vigente
+Cuando se confirma otra
+Entonces la anterior queda reemplazada, no se borra, y la espera empieza de nuevo; si se descarta, sigue la de antes
+
+Dada una cuenta con su número
+Cuando se guarda
+Entonces queda cifrada, atada a su fila, y nadie recibe más que sus últimos cuatro dígitos
+
+Dado un número que no es de una cuenta, o un tercero que no es proveedor
+Cuando se propone
+Entonces el sistema devuelve CUENTA_NO_ADMITIDA
+
+Dado un servidor sin la llave o sin la espera definida
+Cuando se carga o se confirma una cuenta
+Entonces el sistema devuelve CUENTAS_NO_DISPONIBLES y no escribe; descartar se puede
 
 # Listado del backoffice (backoffice carril A)
 Dados dos proveedores, un cliente y un nombre con acentos

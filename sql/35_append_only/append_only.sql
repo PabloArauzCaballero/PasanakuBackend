@@ -128,6 +128,11 @@ CREATE TRIGGER tg_corrida_pago_automatico_append_only
   BEFORE UPDATE OR DELETE ON aportes.corrida_pago_automatico
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_cuenta_de_proveedor_append_only ON erp.cuenta_de_proveedor;
+CREATE TRIGGER tg_cuenta_de_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON erp.cuenta_de_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_append_only ON erp.cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cuenta_por_cobrar
@@ -421,6 +426,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
 DROP TRIGGER IF EXISTS tg_resolucion_de_anulacion_append_only ON erp.resolucion_de_anulacion;
 CREATE TRIGGER tg_resolucion_de_anulacion_append_only
   BEFORE UPDATE OR DELETE ON erp.resolucion_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_resolucion_de_cuenta_de_proveedor_append_only ON erp.resolucion_de_cuenta_de_proveedor;
+CREATE TRIGGER tg_resolucion_de_cuenta_de_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON erp.resolucion_de_cuenta_de_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_resolucion_de_tope_append_only ON erp.resolucion_de_tope;

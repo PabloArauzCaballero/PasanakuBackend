@@ -296,6 +296,29 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - resueltoEn: DateTime
   }
 
+  class CuentaDeProveedor {
+    - id: UUID
+    - terceroComercialId: UUID
+    - entidadFinanciera: String
+    - tipoCuenta: String <<CORRIENTE | AHORRO>>
+    - numeroCuentaCifrado: String
+    - versionLlave: Integer
+    - numeroEnmascarado: String
+    - moneda: String
+    - motivo: String
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+  }
+
+  class ResolucionDeCuentaDeProveedor {
+    - id: UUID
+    - cuentaDeProveedorId: UUID
+    - resultado: String <<CONFIRMADA | DESCARTADA>>
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+    - pagableDesde: DateTime
+  }
+
   class ArchivoDeFactura {
     - id: UUID
     - facturaProveedorId: UUID
@@ -829,6 +852,31 @@ entity "resolucion_de_tope" as restop {
   resuelto_en : TIMESTAMPTZ
 }
 
+entity "cuenta_de_proveedor" as ctaprov {
+  * id : UUID <<PK>>
+  --
+  # tercero_comercial_id : UUID <<FK, IDX>>
+  entidad_financiera : VARCHAR(60)
+  tipo_cuenta : VARCHAR(15) <<CK>>
+  numero_cuenta_cifrado : VARCHAR(255)
+  version_llave : SMALLINT
+  numero_enmascarado : VARCHAR(30)
+  moneda : CHAR(3)
+  motivo : VARCHAR(300)
+  # propuesta_por : UUID <<FK, IDX>>
+  propuesta_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_cuenta_de_proveedor" as resctaprov {
+  * id : UUID <<PK>>
+  --
+  # cuenta_de_proveedor_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelta_por : UUID <<FK, IDX>>
+  resuelta_en : TIMESTAMPTZ
+  pagable_desde : TIMESTAMPTZ <<NULL>>
+}
+
 entity "archivo_de_factura" as archfac {
   * id : UUID <<PK>>
   --
@@ -907,6 +955,8 @@ facprov ||--o{ pagprov : "se paga con"
 facprov ||--o| aprfac : "se aprueba con"
 facprov ||--o| segapr : "y desde el tope, con otra"
 topcom ||--o| restop : "lo confirma"
+tercom ||--o{ ctaprov : "cobra en"
+ctaprov ||--o| resctaprov : "la confirma"
 facprov ||--o{ archfac : "respaldada por"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
