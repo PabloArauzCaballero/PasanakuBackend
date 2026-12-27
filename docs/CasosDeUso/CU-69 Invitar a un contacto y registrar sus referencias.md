@@ -110,6 +110,12 @@ anule.
 | E3 | Quien pide ya participa del grupo | `YA_ES_PARTICIPANTE` |
 | E4 | Quien genera o anula no administra ese grupo | `EMISOR_NO_HABILITADO` |
 
+## Anular después: la lista de invitaciones sin usar — 2026-12-27
+
+Quien administra el grupo pide `GET /grupos/{grupoId}/invitaciones` y ve las invitaciones que emitió, enviadas y sin vencer:
+las que puede revocar, también después de cerrar la app o desde otro teléfono. El celular sale enmascarado y no se devuelve el
+enlace ni su secreto. Quien no administra ese grupo recibe `AP-CU69-07`.
+
 ## Postcondiciones
 
 - Toda incorporación por invitación tiene emisor identificado y token consumido una
@@ -495,6 +501,10 @@ Entonces el grupo sigue abierto a inscripción
 Dado un grupo completo y transparencia sin responder
 Cuando corre el trabajo de inicio automático
 Entonces el grupo no cambia, queda para reintento y los demás grupos no se frenan
+
+Dado quien administra un grupo con invitaciones enviadas y sin vencer
+Cuando pide la lista de las que puede anular
+Entonces ve solo las suyas vivas, con tope, y la que anula deja de figurar
 ```
 
 ## Ver también

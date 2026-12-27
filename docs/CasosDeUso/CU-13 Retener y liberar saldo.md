@@ -106,6 +106,8 @@ export const ErroresCU13 = {
 | `SOLO_SERVICIO` | Quien llama no es la identidad de servicio que esta operación exige |
 | `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
 | `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
+| `SEGUNDO_FACTOR_REQUERIDO` | Se apartó saldo para comprar a un aliado sin la confirmación |
+| `SEGUNDO_FACTOR_INVALIDO` | La confirmación venció, ya se usó o es de otra compra o importe |
 | `RECLAMO_DE_OTRA_COMPRA` | La compra ya tiene otro reclamo, no tiene ninguno, o ese reclamo es de otra compra |
 | `COMPRA_EN_RECLAMO` | Se quiso cancelar una compra con un reclamo de entrega abierto |
 
