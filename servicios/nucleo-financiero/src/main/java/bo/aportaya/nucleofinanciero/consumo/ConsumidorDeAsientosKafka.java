@@ -70,7 +70,17 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.recargo_anulado",
                 "aportaya.garantia.fondo_cerrado",
                 // CU-173: plata confirmada por la pasarela que no se pudo acreditar: D custodia / H pagos por aplicar.
-                "aportaya.aportes.pago_por_aplicar_registrado"
+                "aportaya.aportes.pago_por_aplicar_registrado",
+                // Los mismos hechos, vueltos a mandar desde la bandeja porque Kafka ya no los guardaba. Tema aparte: en el comun,
+                // notificaciones y transparencia los tomarian por nuevos.
+                "aportaya.garantia.fondo_devuelto.atrasados",
+                "aportaya.garantia.cobertura_aplicada.atrasados",
+                "aportaya.garantia.deuda_abonada.atrasados",
+                "aportaya.garantia.recargo_aplicado.atrasados",
+                "aportaya.garantia.recargo_anulado.atrasados",
+                "aportaya.garantia.fondo_cerrado.atrasados",
+                "aportaya.aportes.pago_por_aplicar_registrado.atrasados",
+                "aportaya.tarifas.comision_devengada.atrasados"
             },
             groupId = GRUPO)
     public void alRecibir(ConsumerRecord<String, String> registro) {
@@ -82,7 +92,13 @@ public class ConsumidorDeAsientosKafka {
      * otro tema. En un mismo oyente, los reintentos de la entrega no dejaban leer la cobertura, y la entrega terminaba en la cola
      * muerta. Mismo grupo que el otro, para seguir desde donde ya se habia leido.
      */
-    @KafkaListener(topics = "aportaya.entregas.desembolso_acreditado", groupId = GRUPO)
+    @KafkaListener(
+            topics = {
+                "aportaya.entregas.desembolso_acreditado",
+                // La reenviada tambien espera su cobertura: por el mismo motivo no va con las demas.
+                "aportaya.entregas.desembolso_acreditado.atrasados"
+            },
+            groupId = GRUPO)
     public void alEntregar(ConsumerRecord<String, String> registro) {
         asentar(registro);
     }
@@ -99,7 +115,10 @@ public class ConsumidorDeAsientosKafka {
      * asiento que deshace se reintenta, y mientras tanto el hilo no lee los demas temas, tampoco el que esta esperando.
      */
     @KafkaListener(
-            topics = "aportaya.aportes.pago_por_aplicar_reversada",
+            topics = {
+                "aportaya.aportes.pago_por_aplicar_reversada",
+                "aportaya.aportes.pago_por_aplicar_reversada.atrasados"
+            },
             groupId = "${spring.application.name}-pagos-por-aplicar")
     public void alResolverUnPagoPorAplicar(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
@@ -113,7 +132,7 @@ public class ConsumidorDeAsientosKafka {
      * terminaba en la cola muerta con la devolucion ya publicada y sin leer.
      */
     @KafkaListener(
-            topics = "aportaya.entregas.entrega_reversada",
+            topics = {"aportaya.entregas.entrega_reversada", "aportaya.entregas.entrega_reversada.atrasados"},
             groupId = "${spring.application.name}-entregas-devueltas")
     public void alDevolver(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);

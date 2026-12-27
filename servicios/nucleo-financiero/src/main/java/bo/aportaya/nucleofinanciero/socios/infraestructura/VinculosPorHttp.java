@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.socios.infraestructura;
 
 import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -73,5 +74,6 @@ public class VinculosPorHttp implements VinculosDelNegocio {
         return Vinculo.NO_SE_SABE;
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     record Cuerpo(UUID socioId, UUID usuarioId, Boolean vinculado) {}
 }

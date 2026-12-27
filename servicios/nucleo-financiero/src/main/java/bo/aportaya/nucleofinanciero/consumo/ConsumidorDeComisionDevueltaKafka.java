@@ -36,7 +36,7 @@ public class ConsumidorDeComisionDevueltaKafka {
     }
 
     @KafkaListener(
-            topics = "aportaya.tarifas.comision_devuelta",
+            topics = {"aportaya.tarifas.comision_devuelta", "aportaya.tarifas.comision_devuelta.atrasados"},
             groupId = "${spring.application.name}-comision-devuelta")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         ComisionDevueltaEvento evento = leer(registro);
