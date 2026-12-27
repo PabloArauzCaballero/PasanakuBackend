@@ -72,6 +72,11 @@ aportaya:
     # Cumplimiento. Se controla en el servidor (AP-CU20-09); 0 = pausa de altas sin tocar lo ya comprometido.
     max-grupos-vivos: ${PILOTO_MAX_GRUPOS:10}
   grupos:
+    trabajos:
+      reparto-del-cierre:
+        # Vacio = no se vuelve a mandar nada. Con fecha, hora y zona, los avisos del cierre con entregas devueltas anteriores a ese
+        # momento salen otra vez, una sola. Ver AvisoDelRepartoDelCierre.
+        reemitir-desde: ${GRUPOS_REPARTO_REEMITIR_DESDE:}
     # Fraccion, no porcentaje: quorum_decisiones es numeric(4,3). Del catalogo
     # cuando exista; por ahora configuracion, nunca una constante en el codigo.
     quorum-por-omision: 0.600

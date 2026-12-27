@@ -40,7 +40,7 @@ retiró después de cobrar y espera su pago nuevo no figura además entre quiene
 | Punto | Qué cambió | Prueba |
 |---|---|---|
 | De quién es un turno devuelto | Lo dice `solicitud_retiro.ya_habia_cobrado`, guardado al irse, y no la posición. Neutra o deudora sin cobrar ya no quedan como dueñas | `CU65DeQuienEsElTurnoDevueltoTest`: 8 filas sin haber cobrado y 4 habiendo cobrado, con el dato y sin él |
-| Volver a mandar el aviso del cierre | `aportaya.grupos.trabajos.reparto-del-cierre.reemitir-desde` | `volverAMandar`: uno más, una sola vez |
+| Volver a mandar el aviso del cierre | `GRUPOS_REPARTO_REEMITIR_DESDE`, vacía por omisión | `volverAMandar`: uno más, una sola vez; `AvisoDelRepartoDelCierreTest` lee el `application.yml` real |
 | Un pago devuelto frena a los demás | Tesorería lo ve: `FALTA_PAGAR_UNA_ENTREGA_DEVUELTA` en los cierres por revisar | `CU215CierreQueSeRetomaTest` y la pantalla del backoffice |
 | Segundo aviso con alguien ya liquidado | Solo la prueba que faltaba: el código ya lo hacía bien | `CU215SinNuevaEntregaTest` |
 | Restricción de `ANULADO` | Se quita una sola vez | Esquema aplicado dos veces |
@@ -71,7 +71,7 @@ trabado y no se destraba solo**, ni al volver a subir la versión: la plata no s
 
 Para destrabarlo, con `nucleo-financiero` ya en esta versión:
 
-1. En `grupos`, poner `APORTAYA_GRUPOS_TRABAJOS_REPARTO_DEL_CIERRE_REEMITIR_DESDE` con la hora en que `nucleo-financiero` quedó arriba, con
+1. En `grupos`, poner `GRUPOS_REPARTO_REEMITIR_DESDE` con la hora en que `nucleo-financiero` quedó arriba, con
    zona: `2026-12-28T10:00:00-04:00`. Mal escrita, `grupos` no levanta. Una hora futura espera a que llegue.
 2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo, aunque
    el servicio se reinicie o haya varias réplicas.
@@ -171,16 +171,18 @@ Qué hacer:
 | Módulo | Unidad | Web | Contrato | Integración |
 |---|---|---|---|---|
 | entregas | 115 | 132 | 12 | 328 (CU-28 207; CU-18, CU-133 y lectores 121) |
-| nucleo-financiero | 301 | 246 | 30 | 526 (CU-24 y CU-215 210; CU-12, CU-14, consumidores y todo movimiento con asiento 316) |
-| grupos | 161 | 265 | 13 | 510 (la suite completa) |
+| nucleo-financiero | 301 | 246 | 30 | 528 (CU-24 y CU-215 212; CU-12, CU-14, consumidores y todo movimiento con asiento 316) |
+| grupos | 163 | 265 | 13 | 524 (la suite completa) |
 | notificaciones | 217 | 109 | 1 | 152 (CU-80 y movimientos) |
 
 Además: backoffice, cuentas destino, 36; `packages/simulado`, 820. `notificaciones`, backoffice y simulado son de la primera
-revisión: no se tocaron después. En `entregas` y `nucleo-financiero` la integración es la de lo tocado, no la suite completa.
+revisión; en la tercera se repitieron los del simulado (820) y los de repartos y cierres del backoffice (8). `entregas` no se tocó en la tercera. En `entregas` y `nucleo-financiero` la integración es la de lo tocado, no la suite completa.
 
 Pruebas que fallan sin el cambio: 7 de 21 de la devolución con otros intentos; 8 de CU-24 y CU-215 sin la anotación; 28 de 36 de la
 tabla antes de la regla única; 6 de 14 del pago de otro importe antes de separarlo; la del foco en el backoffice. En la segunda revisión, con el código
 anterior: 10 de 25 en `entregas` (2 del pago, 5 de la aclaración y 3 de la referencia), 1 de 4 en `nucleo-financiero` y 2 de 3 en `grupos`.
+En la tercera, quitando cada arreglo: 8 de 14 en `grupos` y 2 de 12 en `nucleo-financiero`. Las de quien sí había cobrado y la de `ACREEDORA` pasan
+con y sin el cambio, como corresponde.
 
 `scripts/regenerar.sh --rapido` al día, esquema aplicado dos veces sin error y los 17 `scripts/verificar_*.py` en verde.
 
