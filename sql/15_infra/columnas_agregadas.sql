@@ -304,6 +304,8 @@ ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia 
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS vista_cobrada UUID;
 COMMENT ON COLUMN publicidad.clic_anuncio.vista_cobrada IS 'NULL';
+ALTER TABLE publicidad.cobro_de_factura_publicidad ADD COLUMN IF NOT EXISTS acreditada_en TIMESTAMPTZ;
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.acreditada_en IS 'cuándo confirmó erp que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar).';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS cancelacion_pedida_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.cancelacion_pedida_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_en TIMESTAMPTZ;

@@ -16,4 +16,3 @@ Para qué sirve: no dejar corregir una factura que ya tiene un cobro.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.factura_publicidad_id IS 'la factura; vacío si el cobro llegó antes que el aviso de su cuenta.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.cobrado_en IS 'cuándo se supo del primer cobro; vacío si todavía no hubo.';
-COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.acreditada_en IS 'NULL';
