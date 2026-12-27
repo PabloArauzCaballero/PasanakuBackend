@@ -140,6 +140,8 @@ pruebas web de 301–302 líneas pasan su doble repetido a `DoblesDeCorreccionDe
 Kong con ellas; probado el generador, no un Kong andando). En verde en todo el repo: `spotlessCheck`, `testBarrido` y
 `comun-pruebas:contractTest`.
 
+El tope de la bandeja de colas muertas sale de `aportaya.kafka.colas-muertas.ultimos-por-particion` (100 si no se define).
+
 `erp` ya consume la corrección en `claude/f1-cierre-erp-20261227` (`66fc06065`): encender
 `PUBLICIDAD_APROBAR_CORRECCIONES` solo cuando ese commit esté desplegado.
 

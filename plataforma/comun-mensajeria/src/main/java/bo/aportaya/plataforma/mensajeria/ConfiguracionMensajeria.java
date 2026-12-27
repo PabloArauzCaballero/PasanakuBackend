@@ -118,8 +118,9 @@ public class ConfiguracionMensajeria {
     @ConditionalOnBean(org.springframework.kafka.core.ConsumerFactory.class)
     public LectorDeColasMuertas lectorDeColasMuertas(
             org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores,
-            @Value("${aportaya.kafka.reproceso.tope:3}") int tope) {
-        return new LectorDeColasMuertas(consumidores, tope);
+            @Value("${aportaya.kafka.reproceso.tope:3}") int tope,
+            @Value("${aportaya.kafka.colas-muertas.ultimos-por-particion:100}") int ultimos) {
+        return new LectorDeColasMuertas(consumidores, tope, ultimos);
     }
 
     /** R12-02 · el reproceso como proceso de una vez ({@link ReprocesoPorArranque}); solo con la propiedad. */

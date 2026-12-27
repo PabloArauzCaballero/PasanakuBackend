@@ -59,7 +59,7 @@ class CU191Test extends BaseDeAuditoria {
                 new StringDeserializer(),
                 new StringDeserializer());
         var cu191 = new CU191AtenderColasMuertas(
-                con(new LectorDeColasMuertas(consumidores, 3)),
+                con(new LectorDeColasMuertas(consumidores, 3, 100)),
                 con(new ReprocesoDeColaMuerta(plantilla, consumidores, 3, null)),
                 new Datos(dsl),
                 new BitacoraRepositorio(),
