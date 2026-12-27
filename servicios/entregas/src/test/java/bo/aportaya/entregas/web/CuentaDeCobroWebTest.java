@@ -54,6 +54,9 @@ class CuentaDeCobroWebTest {
     private VerificacionDeCuentaDePrueba prueba;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
+
+    @MockitoBean
     private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;
 
     @MockitoBean

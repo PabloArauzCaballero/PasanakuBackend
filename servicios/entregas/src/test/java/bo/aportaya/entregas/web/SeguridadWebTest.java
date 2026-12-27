@@ -66,6 +66,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
+
+    @MockitoBean
     private MedidaDeCuenta medidaDeCuenta;
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean

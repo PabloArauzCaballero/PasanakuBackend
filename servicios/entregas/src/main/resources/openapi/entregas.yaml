@@ -28,6 +28,7 @@
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
 #   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)
+#   AP-CU18-20  CUENTA_CAMBIADA       · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
 #
 # CU-22 · Liquidar y entregar el fondo
@@ -101,7 +102,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.4.0
+  version: 7.0.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -305,6 +306,12 @@ info:
     no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
     mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
     mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+    7.0.0 (2026-12-27) · SE DECIDE LO QUE SE VIO. CAMBIO INCOMPATIBLE (regla 98.1.3) para quien decide una cuenta destino; la app no
+    cambia. `consultarCuentaPorVerificar` (operacion nueva) devuelve los datos de la cuenta y su `huella`; `verificarCuentaPorOperador`
+    exige esa `huella` en `huellaRevisada` (sin ella, 400) y, si la cuenta cambio desde entonces, responde 409 AP-CU18-20 sin decidir
+    ni gastar la evidencia. El backoffice y este servicio se despliegan juntos. La `ligadura` de una revision nombra el rechazo que
+    se revisa: pedir otra revision despues de otro rechazo lleva un codigo nuevo. Se copia sin interpretar, como siempre.
+
     6.4.0 (2026-12-26) · COMPATIBLE. Volver a registrar una cuenta RECHAZADA con otro banco, tipo o moneda la corrige y pide su
     revision, con su confirmacion: queda EN_REVISION y la decide otro operador. En cualquier otro estado sigue siendo AP-CU18-19.
 
@@ -512,6 +519,45 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /cuentas-bancarias/{cuentaId}/verificacion-operador:
+    get:
+      operationId: consultarCuentaPorVerificar  # CU-18 (7.0.0)
+      summary: Los datos de una cuenta destino que un operador va a decidir
+      description: >-
+        Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`.
+        Solo una cuenta PENDIENTE o EN_REVISION. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del
+        titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en
+        `comun.registro_acceso_datos` (90.2.7).
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La cuenta por decidir
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaPorVerificar' }
+        '404':
+          description: AP-CU18-04 la cuenta no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU18-12 la cuenta ya fue decidida y no tiene revision pedida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-10 el titular no decide sobre su propia cuenta
+        '403':
+          description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
     post:
       operationId: verificarCuentaPorOperador   # CU-18 (2.8.0, P-25)
       summary: Un operador de backoffice decide la titularidad de una cuenta destino
@@ -528,7 +574,8 @@ paths:
         el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO
         operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir
         otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision,
-        409 AP-CU18-16 (R10-30).
+        409 AP-CU18-16 (R10-30). Se decide lo que se vio (7.0.0): `huellaRevisada` es la `huella` de
+        `consultarCuentaPorVerificar`, y si la cuenta cambio desde entonces es 409 AP-CU18-20 sin efecto.
       parameters:
         - name: cuentaId
           in: path
@@ -559,7 +606,8 @@ paths:
         '409':
           description: >-
             AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso
-            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision
+            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision · AP-CU18-20 la cuenta
+            cambio desde que se miro (7.0.0): no se decidio nada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1548,11 +1596,30 @@ components:
           format: date-time
           description: el fin de la ventana de enfriamiento; se GUARDA, no se recalcula
         esNueva: { type: boolean }
+    CuentaPorVerificar:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, numeroEnmascarado, entidadFinanciera, tipoCuenta, moneda, estado, huella]
+      properties:
+        cuentaId:          { type: string, format: uuid }
+        numeroEnmascarado: { type: string, maxLength: 30, description: lo unico que se muestra del numero }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        tipoCuenta:        { type: string, enum: [AHORRO, CORRIENTE, BILLETERA] }
+        moneda:            { type: string, enum: [BOB, USD] }
+        estado:            { type: string, enum: [PENDIENTE, EN_REVISION] }
+        huella:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`.
     EntradaVerificacionOperador:
       type: object
       additionalProperties: false
-      required: [decision, motivo]
+      required: [decision, motivo, huellaRevisada]
       properties:
+        huellaRevisada:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: La `huella` de la cuenta que se miro para decidir (`consultarCuentaPorVerificar`, 7.0.0).
         decision: { type: string, enum: [VERIFICADA, RECHAZADA] }
         motivo:
           type: string

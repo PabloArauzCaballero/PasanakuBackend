@@ -2,6 +2,8 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
+import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.Dinero;
 import bo.aportaya.entregas.web.generado.modelo.EntregaDetenida;
 import bo.aportaya.entregas.web.generado.modelo.EntregaEnLista;
@@ -29,6 +31,18 @@ final class MapeoDeEntregas {
         return bo.aportaya.plataforma.dominio.Dinero.de(
                 new BigDecimal(valor.getMonto()),
                 Moneda.valueOf(valor.getMoneda().getValue()));
+    }
+
+    static CuentaPorVerificar cuenta(CuentaPorDecidir c) {
+        var salida = new CuentaPorVerificar();
+        salida.setCuentaId(c.id());
+        salida.setNumeroEnmascarado(c.numeroEnmascarado());
+        salida.setEntidadFinanciera(c.entidad());
+        salida.setTipoCuenta(CuentaPorVerificar.TipoCuentaEnum.fromValue(c.tipo()));
+        salida.setMoneda(CuentaPorVerificar.MonedaEnum.fromValue(c.moneda()));
+        salida.setEstado(CuentaPorVerificar.EstadoEnum.fromValue(c.estado()));
+        salida.setHuella(c.huella());
+        return salida;
     }
 
     static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero valor) {

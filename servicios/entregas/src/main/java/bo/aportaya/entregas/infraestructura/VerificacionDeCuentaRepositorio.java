@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.infraestructura;
 
+import bo.aportaya.entregas.dominio.CuentaPorDecidir;
 import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -60,21 +61,46 @@ public class VerificacionDeCuentaRepositorio {
         return dsl.fetchExists(TABLA, DSL.field("jti", UUID.class).eq(jti));
     }
 
+    /** La cuenta como la ve quien la va a decidir. */
+    public Optional<CuentaPorDecidir> ver(DSLContext dsl, UUID cuentaId) {
+        return laCuenta(dsl, cuentaId).fetchOptional(VerificacionDeCuentaRepositorio::aCuenta);
+    }
+
     /** Bloquea la cuenta para decidir sobre ella (dos operadores a la vez: uno decide, el otro ve la decision). */
-    public Optional<Bloqueada> bloquear(DSLContext dsl, UUID cuentaId) {
+    public Optional<CuentaPorDecidir> bloquear(DSLContext dsl, UUID cuentaId) {
+        return laCuenta(dsl, cuentaId).forUpdate().fetchOptional(VerificacionDeCuentaRepositorio::aCuenta);
+    }
+
+    private static org.jooq.SelectConditionStep<?> laCuenta(DSLContext dsl, UUID cuentaId) {
         return dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("usuario_id", UUID.class),
-                        DSL.field("estado_verificacion", String.class),
-                        DSL.field("verificacion_ref", String.class))
+                        DSL.field("id"),
+                        DSL.field("usuario_id"),
+                        DSL.field("hash_numero_cuenta"),
+                        DSL.field("numero_enmascarado"),
+                        DSL.field("entidad_financiera"),
+                        DSL.field("tipo_cuenta"),
+                        DSL.field("moneda"),
+                        DSL.field("titular_nombre"),
+                        DSL.field("titular_documento"),
+                        DSL.field("estado_verificacion"),
+                        DSL.field("verificacion_ref"))
                 .from(CUENTA)
-                .where(DSL.field("id", UUID.class).eq(cuentaId))
-                .forUpdate()
-                .fetchOptional(r -> new Bloqueada(
-                        r.get("id", UUID.class),
-                        r.get("usuario_id", UUID.class),
-                        r.get("estado_verificacion", String.class),
-                        r.get("verificacion_ref", String.class)));
+                .where(DSL.field("id", UUID.class).eq(cuentaId));
+    }
+
+    private static CuentaPorDecidir aCuenta(org.jooq.Record r) {
+        return new CuentaPorDecidir(
+                r.get("id", UUID.class),
+                r.get("usuario_id", UUID.class),
+                r.get("hash_numero_cuenta", String.class),
+                r.get("numero_enmascarado", String.class),
+                r.get("entidad_financiera", String.class),
+                r.get("tipo_cuenta", String.class),
+                r.get("moneda", String.class),
+                r.get("titular_nombre", String.class),
+                r.get("titular_documento", String.class),
+                r.get("estado_verificacion", String.class),
+                r.get("verificacion_ref", String.class));
     }
 
     /** {@code true} si se guardo; {@code false} si choco con otra decision de la cuenta, la revision, el jti o la clave. */
@@ -172,8 +198,6 @@ public class VerificacionDeCuentaRepositorio {
                 r.get("bloqueada_hasta", OffsetDateTime.class),
                 r.get("revisa_a_id", UUID.class));
     }
-
-    public record Bloqueada(UUID id, UUID titularId, String estado, String verificacionRef) {}
 
     public record Decision(
             UUID id,

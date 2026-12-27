@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio.Cuenta;
 import bo.aportaya.entregas.infraestructura.PedidoDeRevision;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -19,6 +20,18 @@ final class CuentaYaRegistrada {
 
     static boolean rechazada(Cuenta previa) {
         return "RECHAZADA".equals(previa.estadoVerificacion());
+    }
+
+    /**
+     * AP-CU18-18: la revision se pide con lo que la persona confirmo para ESTE rechazo. Si la rechazaron entre que se preparo y se
+     * registra, la confirmacion era de otra cosa, o no la hubo.
+     */
+    static void exigirConfirmada(Cuenta rechazada, String claveConfirmada) {
+        if (!LigaduraDeCuenta.claveDeRevision(rechazada.verificacionRef()).equals(claveConfirmada)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(18, 18),
+                    "La cuenta cambio mientras la registrabas. Volve a confirmarla. No se cambio nada.");
+        }
     }
 
     /** AP-CU18-19, salvo que este rechazada. */

@@ -40,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
  * bloqueada (R10-29: la clave se vuelve a mirar despues del {@code FOR UPDATE}). La misma clave sobre otra cuenta
  * (AP-CU18-14), o de otro operador o con otra decision (AP-CU18-16, R10-30), se rechaza sin efecto. Una cuenta
  * VERIFICADA, o RECHAZADA sin revision pedida, no se vuelve a decidir (409 AP-CU18-12).
+ *
+ * <p>Se decide lo que se vio: la huella de {@link RevisarCuentaPorDecidir} se compara con la fila bloqueada (409 AP-CU18-20).
  */
 @Service
 public class CU18VerificarPorOperador {
@@ -105,6 +107,7 @@ public class CU18VerificarPorOperador {
                     "Explica que revisaste para decidir (entre " + MOTIVO_MINIMO + " y " + MOTIVO_MAXIMO
                             + " caracteres), sin el numero de la cuenta.");
         }
+        RevisarCuentaPorDecidir.exigirRevisada(entrada.huellaRevisada());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var previa = verificaciones.porClave(dsl, clave);
@@ -137,6 +140,7 @@ public class CU18VerificarPorOperador {
             } else if (!"PENDIENTE".equals(cuenta.estado())) {
                 throw new YaDecidida(cuentaId, cuenta.estado());
             }
+            RevisarCuentaPorDecidir.exigirLaMisma(cuenta, entrada.huellaRevisada());
             var valida = stepUp.exigirSinMonto(
                     ctx, cuentaId, entrada.evidenciaMfa(), ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO);
             if (verificaciones.jtiUsado(dsl, valida.jti())) {
@@ -224,7 +228,7 @@ public class CU18VerificarPorOperador {
         return Salida.de(previa, false);
     }
 
-    public record Entrada(String decision, String motivo, String evidenciaMfa) {}
+    public record Entrada(String decision, String motivo, String evidenciaMfa, String huellaRevisada) {}
 
     public record Salida(
             UUID cuentaId, UUID verificacionId, String estado, OffsetDateTime disponibleDesde, boolean esNueva) {

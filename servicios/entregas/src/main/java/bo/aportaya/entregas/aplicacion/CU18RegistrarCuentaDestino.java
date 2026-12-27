@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
@@ -98,8 +99,15 @@ public class CU18RegistrarCuentaDestino {
                 EnfriamientoDeCuentas.fijo(ventanaDeEnfriamiento));
     }
 
+    /** Sin confirmacion: registra una cuenta o devuelve la que ya esta, pero no pide la revision de una rechazada. */
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, ContextoSesion ctx) {
+        return registrar(entrada, LigaduraDeCuenta.REGISTRAR, ctx);
+    }
+
+    /** @param claveConfirmada la {@code clave} de la ligadura que la persona confirmo ({@link CuentaDestinoConfirmada}) */
+    @Transactional
+    public SalidaRegistro registrar(EntradaRegistro entrada, String claveConfirmada, ContextoSesion ctx) {
         // El enmascarado y el hash se calculan ANTES de tocar la base: el numero en
         // claro no entra a ninguna consulta, ni siquiera a una que vaya a fallar.
         // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
@@ -124,6 +132,7 @@ public class CU18RegistrarCuentaDestino {
             if (repetida.isPresent()) {
                 var previa = repetida.get();
                 if (CuentaYaRegistrada.rechazada(previa)) {
+                    CuentaYaRegistrada.exigirConfirmada(previa, claveConfirmada);
                     return pedirRevision(dsl, previa, entrada, ctx);
                 }
                 CuentaYaRegistrada.exigirMismosDatos(previa, entrada);
@@ -187,7 +196,7 @@ public class CU18RegistrarCuentaDestino {
         if (PedidoDeRevision.aplicar(dsl, previa.id(), pedida)) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
             PedidoDeRevision.bitacora(
-                    dsl, previa, pedida, ctx.rol(), correlacion, reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+                    dsl, previa, pedida, ctx.rol(), correlacion, reloj.ahora().atOffset(ZoneOffset.UTC));
             outbox.emitir(
                     dsl,
                     new EventoDominio(

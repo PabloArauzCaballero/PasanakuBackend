@@ -4,11 +4,13 @@ import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
 import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
+import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.entregas.web.generado.CuentasBancariasApi;
 import bo.aportaya.entregas.web.generado.modelo.CuentaPorConfirmar;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.DesignarCuentaPrincipal200Response;
 import bo.aportaya.entregas.web.generado.modelo.Disponibilidad;
 import bo.aportaya.entregas.web.generado.modelo.EntradaCuentaPrincipal;
@@ -57,6 +59,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     private final SesionDeLaPeticion sesion;
     private final ConsultarMiCuentaDeCobro miCuenta;
     private final VerificacionDeCuentaDePrueba verificacionDePrueba;
+    private final RevisarCuentaPorDecidir porDecidir;
 
     public CuentasBancariasController(
             CU18RegistrarCuentaDestino cu18,
@@ -65,7 +68,8 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             TitularDeLaBilletera titular,
             SesionDeLaPeticion sesion,
             ConsultarMiCuentaDeCobro miCuenta,
-            VerificacionDeCuentaDePrueba verificacionDePrueba) {
+            VerificacionDeCuentaDePrueba verificacionDePrueba,
+            RevisarCuentaPorDecidir porDecidir) {
         this.cu18 = cu18;
         this.confirmadas = confirmadas;
         this.verificacionPorOperador = verificacionPorOperador;
@@ -73,6 +77,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         this.sesion = sesion;
         this.miCuenta = miCuenta;
         this.verificacionDePrueba = verificacionDePrueba;
+        this.porDecidir = porDecidir;
     }
 
     /**
@@ -128,6 +133,14 @@ public class CuentasBancariasController implements CuentasBancariasApi {
                 .getRemoteAddr();
     }
 
+    /** P-25 · lo que el operador mira antes de decidir. Sin el nombre ni el documento del titular (regla 96.5.3). */
+    @Override
+    @Permiso("VERIFICACION_RESOLVER")
+    public ResponseEntity<CuentaPorVerificar> consultarCuentaPorVerificar(UUID cuentaId) {
+        Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
+        return ResponseEntity.ok(MapeoDeEntregas.cuenta(porDecidir.ver(cuentaId, ip(), sesion.actual())));
+    }
+
     /**
      * P-25 · un OPERADOR de backoffice decide la titularidad de una cuenta destino. El permiso lo exige la pagina; que la
      * sesion sea de operador, que no sea el titular, el segundo factor, la idempotencia y el enfriamiento, el caso de
@@ -145,7 +158,8 @@ public class CuentasBancariasController implements CuentasBancariasApi {
                                 ? null
                                 : cuerpo.getDecision().getValue(),
                         cuerpo.getMotivo(),
-                        cuerpo.getEvidenciaMfa()),
+                        cuerpo.getEvidenciaMfa(),
+                        cuerpo.getHuellaRevisada()),
                 idempotencyKey.toString(),
                 sesion.actual());
         var respuesta = new SalidaVerificacionOperador();

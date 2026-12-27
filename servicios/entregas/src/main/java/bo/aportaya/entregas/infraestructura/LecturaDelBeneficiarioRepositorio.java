@@ -64,12 +64,23 @@ public class LecturaDelBeneficiarioRepositorio {
 
     /** CORR-A H2 · quien leyo su propia cuenta de cobro desde el perfil, cuando y desde donde. Nunca el dato en si. */
     public void registrarLecturaDeCuenta(DSLContext dsl, UUID usuarioId, String ip, OffsetDateTime ahora) {
+        lecturaDeCuenta(dsl, usuarioId, usuarioId, "Mi cuenta de cobro en el perfil (CORR-A H2)", ip, ahora);
+    }
+
+    /** CU-18 · que operador miro la cuenta de quien para decidirla. */
+    public void registrarRevisionDeCuenta(
+            DSLContext dsl, UUID operadorId, UUID titularId, String ip, OffsetDateTime ahora) {
+        lecturaDeCuenta(dsl, operadorId, titularId, "Verificacion de la cuenta destino (P-25)", ip, ahora);
+    }
+
+    private static void lecturaDeCuenta(
+            DSLContext dsl, UUID consultorId, UUID afectadoId, String motivo, String ip, OffsetDateTime ahora) {
         dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
-                .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), usuarioId)
-                .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), usuarioId)
+                .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), consultorId)
+                .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectadoId)
                 .set(DSL.field(DSL.name("tipo_dato"), String.class), "CUENTA_BANCARIA")
                 .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
-                .set(DSL.field(DSL.name("justificacion"), String.class), "Mi cuenta de cobro en el perfil (CORR-A H2)")
+                .set(DSL.field(DSL.name("justificacion"), String.class), motivo)
                 .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
                 .set(
                         DSL.field(DSL.name("ip_origen"), String.class),
