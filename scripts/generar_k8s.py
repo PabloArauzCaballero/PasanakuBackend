@@ -56,9 +56,10 @@ CABECERA = ("# GENERADO por scripts/generar_k8s.py desde despliegue/infra.yml y\
 # ── lectura ────────────────────────────────────────────────────────────────
 
 def tope_de_java(d):
-    """Lo mismo que en generar_compose.py: solo si el descriptor baja el tope de la imagen."""
-    p = d["recursos"].get("java_porcentaje")
-    return f'\n            - name: JDK_JAVA_OPTIONS\n              value: "-XX:MaxRAMPercentage={p}"' if p else ""
+    """Lo mismo que en generar_compose.py: solo lo que el descriptor cambia de Java."""
+    p, opciones = d["recursos"].get("java_porcentaje"), d["recursos"].get("java_opciones")
+    valor = " ".join(([f"-XX:MaxRAMPercentage={p}"] if p else []) + ([opciones] if opciones else []))
+    return f'\n            - name: JDK_JAVA_OPTIONS\n              value: "{valor}"' if valor else ""
 
 
 def cargar():

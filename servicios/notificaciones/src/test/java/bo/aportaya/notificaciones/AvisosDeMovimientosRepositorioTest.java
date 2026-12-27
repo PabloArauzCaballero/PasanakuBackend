@@ -90,6 +90,24 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
     }
 
     @Test
+    @DisplayName(
+            "la cuenta rechazada que se vuelve a pedir avisa a su titular, y otra vez si la piden despues de otro rechazo")
+    void cuentaEnRevision() {
+        UUID persona = fixtura.usuario();
+        UUID cuenta = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        String tema = "entregas.cuenta_destino_revision_pedida";
+        String cuerpo = "{\"titularId\":\"%s\"}".formatted(persona);
+
+        llega(tema, evento, cuenta, DE_NOCHE, cuerpo);
+        assertThat(llega(tema, evento, cuenta, DE_NOCHE, cuerpo)).isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(bandeja(persona)).singleElement().asString().contains("¿No fuiste vos?", "no recibe dinero");
+
+        llega(tema, UUID.randomUUID(), cuenta, DE_NOCHE, cuerpo);
+        assertThat(bandeja(persona)).hasSize(2);
+    }
+
+    @Test
     @DisplayName("un aporte que no quedo se avisa a quien pago: no se desconto nada y la cuota sigue pendiente")
     void aporteNoAplicado() {
         UUID persona = fixtura.usuario();

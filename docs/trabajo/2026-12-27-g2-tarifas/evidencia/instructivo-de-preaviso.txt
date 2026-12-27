@@ -1,0 +1,105 @@
+== 7 INCREMENTO 30 g2-cambios.sql
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:26: ERROR:  No hay una versión 7 de GENERAL en preaviso: no se cambió nada
+rc=3
+== 2 REDUCCION 0 g2-cambios.sql
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:73: ERROR:  La versión cobra más que la que rige: va como INCREMENTO, con su preaviso
+rc=3
+== 2 INCREMENTO 0 g2-cambios.sql
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:52: ERROR:  INCREMENTO lleva de 1 a 90 días de preaviso, no 0
+rc=3
+== 2 INCREMENTO 30 g2-cambios2.sql
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:73: ERROR:  A la versión le falta precio, para algún importe, en: RETIRO_EJECUTADO
+rc=3
+== ensayo
+BEGIN
+ version |    tipo    | dias |    acta    |        url         |                               hash                               | canal  | notificados | aprobado_por 
+---------+------------+------+------------+--------------------+------------------------------------------------------------------+--------+-------------+--------------
+ 2       | INCREMENTO | 30   | ACTA-NUEVA | https://nuevo.test | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | CORREO | 0           | 
+(1 row)
+
+UPDATE 1
+  concepto   |          hecho           |   metodo   | fijo | porcentual | minimo | maximo | tramo | desde | hasta | fijo_del_tramo | porcentual_del_tramo 
+-------------+--------------------------+------------+------+------------+--------+--------+-------+-------+-------+----------------+----------------------
+ COM_APORTE  | APORTE_ACREDITADO        | GRATUITO   |      |            |        |        |       |       |       |                |                     
+ COM_COMPRA  | COMPRA_A_ALIADO          | GRATUITO   |      |            |        |        |       |       |       |                |                     
+ COM_ENTREGA | ENTREGA_FONDO_ACREDITADA | PORCENTUAL |      |     0.3000 |  10.00 |  50.00 |       |       |       |                |                     
+ COM_INSCRIP | PARTICIPANTE_INSCRITO    | GRATUITO   |      |            |        |        |       |       |       |                |                     
+ COM_RECARGA | RECARGA_ACREDITADA       | GRATUITO   |      |            |        |        |       |       |       |                |                     
+ COM_RETIRO  | RETIRO_EJECUTADO         | FIJO       | 1.50 |            |        |        |       |       |       |                |                     
+ COM_TRANSF  | TRANSFERENCIA_EJECUTADA  | GRATUITO   |      |            |        |        |       |       |       |                |                     
+(7 rows)
+
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:73: NOTICE:  La versión cobra más que la que rige
+UPDATE 1
+UPDATE 1
+ codigo  | version |   estado    | tipo_cambio | dias_preaviso |          fecha_aviso          |         vigente_desde         | acta_aprobacion |  url_publicacion   | precios_guardados 
+---------+---------+-------------+-------------+---------------+-------------------------------+-------------------------------+-----------------+--------------------+-------------------
+ GENERAL |       2 | EN_PREAVISO | INCREMENTO  |            30 | 2026-12-27 09:47:19.426047+00 | 2027-01-26 09:47:19.426047+00 | ACTA-NUEVA      | https://nuevo.test | t
+(1 row)
+
+ROLLBACK
+Era un ensayo: no se guardo nada. Para guardarlo, el mismo comando con -v confirmar=si.
+rc=0
+sigue: EN_PREAVISO ACTA-VIEJA
+== confirmado
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:73: NOTICE:  La versión cobra más que la que rige
+DO
+UPDATE 1
+UPDATE 1
+ codigo  | version |   estado    | tipo_cambio | dias_preaviso |          fecha_aviso          |         vigente_desde         | acta_aprobacion |  url_publicacion   | precios_guardados 
+---------+---------+-------------+-------------+---------------+-------------------------------+-------------------------------+-----------------+--------------------+-------------------
+ GENERAL |       2 | EN_PREAVISO | INCREMENTO  |            30 | 2026-12-27 09:47:19.621544+00 | 2027-01-26 09:47:19.621544+00 | ACTA-NUEVA      | https://nuevo.test | t
+(1 row)
+
+COMMIT
+Hecho.
+rc=0
+queda: EN_PREAVISO ACTA-NUEVA https://nuevo.test bbb 30
+== el diagnostico con esa version en preaviso: AVISO, y SEGUIR
+ efecto | version | estado | falta 
+ efecto | version |   estado    |       hecho        |  concepto   | orden |  metodo  | tramo | desde | hasta | fijo | porcentual | minimo | maximo | moneda |   redondeo    | iva | it | incluye_impuesto 
+        |       2 | EN_PREAVISO | COMPRA_A_ALIADO    | COM_COMPRA  |    15 | GRATUITO |       |       |       |      |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+        |       2 | EN_PREAVISO | RECARGA_ACREDITADA | COM_RECARGA |    11 | GRATUITO |       |       |       |      |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ AVISO  |       2 | EN_PREAVISO | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ SEGUIR    |                    1 |      0 |      0 | 
+== antes del plazo
+ERROR:  R-TAR-08: el preaviso de 30 días todavía no se cumple
+== cumplido el plazo
+1|SUSTITUIDO
+2|VIGENTE
+
+== H1.S11, sobre una versión en preaviso
+== confirmar='no'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar='SI'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar='1'
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== confirmar=''
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:12: ERROR:  confirmar solo admite «si»; para ensayar, sin confirmar
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== ensayo
+Era un ensayo: no se guardo nada. Para guardarlo, el mismo comando con -v confirmar=si.
+salida=0 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (commit), confirmado
+psql:c-commit.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (begin), confirmado
+psql:c-begin.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (nueva), confirmado
+psql:c-nueva.sql:1: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (off), confirmado
+psql:c-off.sql:2: ERROR:  insert or update on table "tarifario_pendiente" violates foreign key constraint "tarifario_pendiente_cambio_sin_begin_ni_commit_fkey"
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:53: ERROR:  El archivo de cambios cortó la transacción: sáquele BEGIN, COMMIT y ROLLBACK
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== el archivo de cambios corta la transacción (rollback), confirmado
+psql:docs/operacion/corregir-tarifario-en-preaviso.sql:53: ERROR:  El archivo de cambios cortó la transacción: sáquele BEGIN, COMMIT y ROLLBACK
+salida=3 · queda EN_PREAVISO ACTA-VIEJA, retiro GRATUITO -
+== una versión que quedó en BORRADOR, confirmado
+Hecho.
+salida=0 · queda EN_PREAVISO ACTA-NUEVA, retiro FIJO 1.50

@@ -3,6 +3,7 @@ package bo.aportaya.tarifas;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 
@@ -19,7 +20,7 @@ abstract class EscenarioDeDevolucion extends BaseDeTarifas {
     }
 
     protected String corto() {
-        return UUID.randomUUID().toString().substring(0, 8);
+        return SufijoUnico.nuevo();
     }
 
     protected record Caso(UUID devengoId, UUID usuario, UUID conceptoId, ContextoSesion ctx) {}

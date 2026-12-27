@@ -45,7 +45,7 @@ class CU69CanjeConRolRealTest extends BaseDeEmisionDeInvitacion {
             bo.aportaya.identidad.aplicacion.EmitirTokenDeInvitacion.Emitido token, UUID usuario) {
         AHORA.set(AHORA.get().plusSeconds(1));
         return tx.execute(s -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return consumir.ejecutar(token.tokenId(), grupo, UUID.randomUUID(), token.token(), ORIGEN, ctx(usuario));
         });
     }

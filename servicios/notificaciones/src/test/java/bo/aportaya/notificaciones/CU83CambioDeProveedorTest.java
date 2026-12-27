@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones;
 
+import static bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.recursoDelPedido;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.Accion;
@@ -77,20 +78,21 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
             "rechaza: sin evidencia, vencida, de otra clave, de otra persona, de otro servicio, de otro acto, de otro recurso o con monto es AP-CU83-16 y no deja nada")
     void segundoFactorInvalido() {
         UUID a = ana.usuarioId();
+        UUID apagar = recursoDelPedido(proveedor, Accion.APAGAR, null);
         for (String mala : List.of(
                 "",
                 "no-es-un-jwt",
-                IDENTIDAD.vencida(a, proveedor),
-                IDENTIDAD.deOtraClave(a, proveedor),
-                IDENTIDAD.correcta(beto.usuarioId(), proveedor),
+                IDENTIDAD.vencida(a, apagar),
+                IDENTIDAD.deOtraClave(a, apagar),
+                IDENTIDAD.correcta(beto.usuarioId(), apagar),
                 IDENTIDAD.correcta(a, UUID.randomUUID()),
-                IDENTIDAD.con(a, proveedor, Map.of("aud", "aportaya-entregas")),
-                IDENTIDAD.con(a, proveedor, Map.of("iss", "otro")),
-                IDENTIDAD.con(a, proveedor, Map.of("proposito", "RETIRO")),
-                IDENTIDAD.con(a, proveedor, Map.of("acr", "pwd")),
-                IDENTIDAD.con(a, proveedor, Map.of("acto", "EDITAR_ROL")),
-                IDENTIDAD.con(a, proveedor, Map.of("jti", "no-es-uuid")),
-                IDENTIDAD.con(a, proveedor, Map.of("monto", "1.00", "moneda", "BOB")))) {
+                IDENTIDAD.con(a, apagar, Map.of("aud", "aportaya-entregas")),
+                IDENTIDAD.con(a, apagar, Map.of("iss", "otro")),
+                IDENTIDAD.con(a, apagar, Map.of("proposito", "RETIRO")),
+                IDENTIDAD.con(a, apagar, Map.of("acr", "pwd")),
+                IDENTIDAD.con(a, apagar, Map.of("acto", "EDITAR_ROL")),
+                IDENTIDAD.con(a, apagar, Map.of("jti", "no-es-uuid")),
+                IDENTIDAD.con(a, apagar, Map.of("monto", "1.00", "moneda", "BOB")))) {
             rechaza("AP-CU83-16", () -> proponer(ana, Accion.APAGAR, null, mala, UUID.randomUUID()));
         }
         assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
@@ -100,10 +102,10 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
     @Test
     @DisplayName("rechaza: la evidencia de proponer no aprueba, y una ya usada no sirve otra vez (AP-CU83-16)")
     void evidenciaDeUnSoloUso() {
-        String usada = IDENTIDAD.correcta(ana.usuarioId(), proveedor);
+        String usada = firma(ana, Accion.APAGAR, null);
         Cambio c = proponer(ana, Accion.APAGAR, null, usada, UUID.randomUUID());
 
-        rechaza("AP-CU83-16", () -> aprobar(beto, c.id(), IDENTIDAD.correcta(beto.usuarioId(), proveedor)));
+        rechaza("AP-CU83-16", () -> aprobar(beto, c.id(), firma(beto, Accion.APAGAR, null)));
         COMO_SERVICIO.execute(t -> gobierno.rechazar(c.id(), "no hace falta", beto));
         rechaza("AP-CU83-16", () -> proponer(ana, Accion.APAGAR, null, usada, UUID.randomUUID()));
         assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
@@ -115,7 +117,7 @@ class CU83CambioDeProveedorTest extends BaseDeCambiosDeProveedor {
     @DisplayName("reintento: el mismo pedido dos veces con la misma clave deja un solo cambio y devuelve el mismo")
     void reintento() {
         UUID clave = UUID.randomUUID();
-        String e = IDENTIDAD.correcta(ana.usuarioId(), proveedor);
+        String e = firma(ana, Accion.APAGAR, null);
 
         assertThat(proponer(ana, Accion.APAGAR, null, e, clave).id())
                 .isEqualTo(proponer(ana, Accion.APAGAR, null, e, clave).id());

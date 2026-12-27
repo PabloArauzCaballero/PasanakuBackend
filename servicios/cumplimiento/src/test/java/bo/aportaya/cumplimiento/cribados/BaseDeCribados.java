@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -93,7 +94,7 @@ abstract class BaseDeCribados {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "CRB-" + id.toString().substring(0, 8),
+                "CRB-" + SufijoUnico.nuevo(),
                 "+591" + TELEFONO.incrementAndGet());
         return id;
     }

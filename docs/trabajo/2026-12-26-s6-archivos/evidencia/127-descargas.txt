@@ -1,0 +1,129 @@
+# Descargas y subidas de 10 MB mezcladas, imagen real y limites del compose. Datos sinteticos. 2026-12-27.
+# python3 medir_subidas.py <imagen> <memoria> <opciones> [servicio=conversaciones | sin-catalogo] descargas
+
+######## ANTES (conversaciones en 3b9be8c2c)
+10 archivos para bajar
+== mezcla 1: lo guardado limpio · 40 descargas y 20 subidas en 1.2 s
+   descargas ConnectionError: 40  (la mas lenta 1.1 s)  
+   subidas 429: 1  (la mas lenta 0.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 1.1 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   subidas ConnectionError: 2  (la mas lenta 1.2 s)  
+   pedidos comunes mientras tanto: 4, estados ['200', 'ConnectionError'], el mas lento 1.02 s
+   vivo=False OOMKilled=False salida=3 · contenedor: -
+
+######## AHORA: conversaciones
+imagen s6/conversaciones:127 · 512m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=35 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 423 MB, ahora 425 MB (102 de cache de disco, recuperable), de 512m
+   foto sintetica de 9.9 MB
+10 archivos para bajar
+== mezcla 1: lo guardado limpio · 40 descargas y 20 subidas en 2.0 s
+   descargas 200: 40  (la mas lenta 1.9 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.38 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 498 MB (47 de cache de disco, recuperable), de 512m
+== mezcla 2: lo guardado limpio · 40 descargas y 20 subidas en 1.6 s
+   descargas 200: 40  (la mas lenta 1.5 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 1.1 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.59 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 495 MB (42 de cache de disco, recuperable), de 512m
+== mezcla 3: lo guardado limpio · 40 descargas y 20 subidas en 1.5 s
+   descargas 200: 40  (la mas lenta 1.4 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 1.2 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.60 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 492 MB (38 de cache de disco, recuperable), de 512m
+== mezcla 4: lo guardado limpio · 40 descargas y 20 subidas en 1.4 s
+   descargas 200: 40  (la mas lenta 1.4 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 1.0 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.51 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 500 MB (38 de cache de disco, recuperable), de 512m
+20 objetos reescritos sin la marca
+== mezcla 1: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.7 s
+   descargas 200: 22  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.6 s)  0.0 MB
+   subidas 429: 4  (la mas lenta 0.8 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 42, estados ['200'], el mas lento 0.32 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 496 MB (36 de cache de disco, recuperable), de 512m
+== mezcla 2: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.7 s
+   descargas 200: 23  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 17  (la mas lenta 4.6 s)  0.0 MB
+   subidas 429: 4  (la mas lenta 0.8 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 44, estados ['200'], el mas lento 0.35 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 493 MB (32 de cache de disco, recuperable), de 512m
+== mezcla 3: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.7 s
+   descargas 200: 25  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 15  (la mas lenta 4.6 s)  0.0 MB
+   subidas 429: 2  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 46, estados ['200'], el mas lento 0.28 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 493 MB (32 de cache de disco, recuperable), de 512m
+== mezcla 4: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 22  (la mas lenta 4.5 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.5 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 2.3 s)  {"adjuntoId":"86d70724-454a-4d0d-a848-d4fb14d51ac0","tipoDet
+   subidas 503: 18  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 44, estados ['200'], el mas lento 0.43 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 492 MB (31 de cache de disco, recuperable), de 512m
+== mezcla 5: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.9 s
+   descargas 200: 22  (la mas lenta 4.8 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.8 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 3.5 s)  {"adjuntoId":"4eaf0711-d265-4870-9dd9-60878f3af9e6","tipoDet
+   subidas 503: 18  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 44, estados ['200'], el mas lento 0.52 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 492 MB (31 de cache de disco, recuperable), de 512m
+== mezcla 6: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 24  (la mas lenta 4.2 s)  9.9 MB
+   descargas 503: 16  (la mas lenta 4.5 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 4.6 s)  {"adjuntoId":"3d156750-0c8b-4659-829b-608e968c6a44","tipoDet
+   subidas 503: 19  (la mas lenta 4.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 48, estados ['200'], el mas lento 0.34 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 497 MB (30 de cache de disco, recuperable), de 512m
+== mezcla 7: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.9 s
+   descargas 200: 23  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 17  (la mas lenta 4.6 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 4.9 s)  {"adjuntoId":"a3f1830f-6387-4d1f-a135-cf2347726d80","tipoDet
+   subidas 503: 18  (la mas lenta 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 48, estados ['200'], el mas lento 0.40 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 488 MB (25 de cache de disco, recuperable), de 512m
+== mezcla 8: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 25  (la mas lenta 4.5 s)  9.9 MB
+   descargas 503: 15  (la mas lenta 4.5 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 3.0 s)  {"adjuntoId":"a3bef499-98d7-4928-9713-cb6c98f65ac0","tipoDet
+   subidas 503: 19  (la mas lenta 4.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 46, estados ['200'], el mas lento 0.19 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 512 MB, ahora 488 MB (25 de cache de disco, recuperable), de 512m
+
+######## AHORA: publicidad (documentos)
+imagen s6/publicidad:127 · 640m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=30 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 407 MB, ahora 407 MB (74 de cache de disco, recuperable), de 640m
+
+45 archivos para bajar
+== mezcla 1: lo guardado limpio · 40 descargas y 20 subidas en 2.9 s
+   descargas 200: 40  (la mas lenta 2.2 s)  10.0 MB
+   subidas 201: 3  (la mas lenta 2.9 s)  {"documentoId":"b9b30a00-2ec3-3a99-a52a-69dce98b77c0","tipo"
+   subidas 503: 17  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 24, estados ['200'], el mas lento 0.50 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 577 MB, ahora 546 MB (77 de cache de disco, recuperable), de 640m
+== mezcla 2: lo guardado limpio · 40 descargas y 20 subidas en 2.0 s
+   descargas 200: 40  (la mas lenta 1.7 s)  10.0 MB
+   subidas 201: 3  (la mas lenta 2.0 s)  {"documentoId":"be96c4cd-0af8-39ef-a709-1f9b03b88942","tipo"
+   subidas 503: 17  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.61 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 579 MB, ahora 549 MB (77 de cache de disco, recuperable), de 640m
+== mezcla 3: lo guardado limpio · 40 descargas y 20 subidas en 2.0 s
+   descargas 200: 40  (la mas lenta 1.4 s)  10.0 MB
+   subidas 201: 3  (la mas lenta 2.0 s)  {"documentoId":"f3282671-232f-37aa-9746-3201789237c6","tipo"
+   subidas 503: 17  (la mas lenta 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.47 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 579 MB, ahora 550 MB (77 de cache de disco, recuperable), de 640m
+== mezcla 4: lo guardado limpio · 40 descargas y 20 subidas en 1.8 s
+   descargas 200: 40  (la mas lenta 1.4 s)  10.0 MB
+   subidas 201: 3  (la mas lenta 1.8 s)  {"documentoId":"0ebe064b-4450-3c78-bbbe-1054b12dcb00","tipo"
+   subidas 503: 17  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subien
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.72 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 582 MB, ahora 553 MB (77 de cache de disco, recuperable), de 640m

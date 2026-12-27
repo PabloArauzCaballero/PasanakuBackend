@@ -142,9 +142,25 @@ class CU13PactoTarifasTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName("cuadre · pacto limite: sin concepto la comision es 0 y el aliado recibe el precio entero")
+    @DisplayName(
+            "rechaza · pacto: si a la compra le falta su tarifa no se paga, no hay asiento y al cargarla se paga una vez")
     void sinConcepto() {
         contesta = "sin-concepto";
+        var falla = catchThrowable(() -> pagar("pago-" + compra, retencion, publicidad));
+        assertThat(codigo(falla)).isEqualTo("AP-CU13-11");
+        assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+        assertThat(asientosDe(retencion)).isZero();
+
+        contesta = "gratuita";
+        pagar("pago-" + compra, retencion, publicidad);
+        assertThat(asientosDe(retencion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · pacto limite: una compra gratuita en el tarifario cotiza 0 y el aliado recibe el precio entero")
+    void gratuita() {
+        contesta = "gratuita";
 
         assertThat(pagar("pago-" + compra, retencion, publicidad)
                         .montoAlAliado()

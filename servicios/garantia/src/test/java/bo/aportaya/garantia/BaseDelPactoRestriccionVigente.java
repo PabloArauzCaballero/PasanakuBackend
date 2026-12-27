@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -166,7 +167,7 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
         return transaccion
                 .execute(t -> expedienteCU.declarar(
                         new EntradaDeclaracion(
-                                "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                                "EXP-" + SufijoUnico.nuevo(),
                                 usuario,
                                 escenario.participanteId(),
                                 escenario.grupoId(),

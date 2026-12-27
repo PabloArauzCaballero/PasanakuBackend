@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** El aviso de que un grupo termino, como se guarda para volver a leerlo. Los importes van como cadena decimal. */
 final class AvisoDeCierre {
@@ -18,6 +19,31 @@ final class AvisoDeCierre {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private AvisoDeCierre() {}
+
+    /** El aviso guardado con lo que trae de nuevo otro posterior. Lo que ya se sabia no cambia; sin nada nuevo, es el mismo. */
+    static GrupoTerminado juntar(GrupoTerminado guardado, GrupoTerminado otro) {
+        var nuevas = otro.sinNuevaEntrega().stream()
+                .filter(e -> !guardado.sinNuevaEntrega().contains(e))
+                .toList();
+        if (nuevas.isEmpty()) {
+            return guardado;
+        }
+        var conocidos = guardado.retirados().stream().map(Retirado::solicitudId).toList();
+        return new GrupoTerminado(
+                guardado.eventoId(),
+                guardado.correlationId(),
+                guardado.grupoId(),
+                guardado.bolsa(),
+                guardado.turnos().stream()
+                        .filter(t -> !nuevas.contains(t.entregaId()))
+                        .toList(),
+                Stream.concat(
+                                guardado.retirados().stream(),
+                                otro.retirados().stream().filter(r -> !conocidos.contains(r.solicitudId())))
+                        .toList(),
+                Stream.concat(guardado.sinNuevaEntrega().stream(), nuevas.stream())
+                        .toList());
+    }
 
     static String escribir(GrupoTerminado g) {
         var raiz = JSON.createObjectNode()
@@ -44,6 +70,8 @@ final class AvisoDeCierre {
                     .put("maximo", r.maximo().monto().toPlainString());
             r.deuda().ifPresent(d -> nodo.put("deuda", d.monto().toPlainString()));
         }
+        var devueltas = raiz.putArray("sinNuevaEntrega");
+        g.sinNuevaEntrega().forEach(e -> devueltas.add(e.toString()));
         return raiz.toString();
     }
 
@@ -66,13 +94,17 @@ final class AvisoDeCierre {
                             uuid(r, "usuarioId"),
                             Dinero.de(r.get("maximo").asText(), moneda),
                             Optional.ofNullable(r.get("deuda")).map(d -> Dinero.de(d.asText(), moneda)))));
+            // Los avisos guardados antes de este campo no lo traen.
+            var devueltas = new ArrayList<UUID>();
+            n.path("sinNuevaEntrega").forEach(e -> devueltas.add(UUID.fromString(e.asText())));
             return new GrupoTerminado(
                     uuid(n, "eventoId"),
                     uuid(n, "correlationId"),
                     uuid(n, "grupoId"),
                     Dinero.de(n.get("bolsa").asText(), moneda),
                     turnos,
-                    retirados);
+                    retirados,
+                    devueltas);
         } catch (JsonProcessingException ilegible) {
             throw new IllegalStateException("El aviso guardado no se puede leer", ilegible);
         }

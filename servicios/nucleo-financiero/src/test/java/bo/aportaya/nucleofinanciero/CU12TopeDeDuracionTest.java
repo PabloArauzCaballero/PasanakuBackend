@@ -17,7 +17,7 @@ class CU12TopeDeDuracionTest extends BaseDeTransferenciaConfirmada {
     void otroServicioLento() {
         UUID clave = UUID.randomUUID();
         String codigo = evidencia(destino(), "40.00", clave, UUID.randomUUID());
-        otros.tarda(ALIAS, 2_000);
+        otros.tarda(COMPANERO, 2_000);
 
         var r = transferir("40.00", clave, codigo);
         assertThat(r.estado()).as(r.crudo()).isEqualTo(503);
@@ -25,7 +25,7 @@ class CU12TopeDeDuracionTest extends BaseDeTransferenciaConfirmada {
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
 
-        otros.tarda(ALIAS, 0);
+        otros.tarda(COMPANERO, 0);
         assertThat(transferir("40.00", clave, codigo).estado()).isEqualTo(201);
         assertThat(saldos(billetera)).isEqualTo("960.00/0.00");
         assertThat(consumidas()).isEqualTo(1);

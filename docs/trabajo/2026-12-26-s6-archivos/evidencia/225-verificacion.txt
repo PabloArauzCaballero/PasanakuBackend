@@ -1,0 +1,13 @@
+$ flutter test test/pasanaku/detalle_ux_del_grupo_test.dart test/pasanaku/detalle_del_grupo_test.dart
+00:02 +27: /home/user/PasanakuBackend/apps/movil/test/pasanaku/detalle_del_grupo_test.dart: acceso a cobrar mi turno aparece para el integrante de un grupo conformado
+00:02 +28: /home/user/PasanakuBackend/apps/movil/test/pasanaku/detalle_del_grupo_test.dart: acceso a cobrar mi turno no aparece mientras el grupo está en inscripción
+00:02 +29: All tests passed!
+
+# con el texto de antes de e28d0a563
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "En curso": []>
+00:01 +5 -1: UX-M-11: un solo primario, el del siguiente paso el orden de cobro se muestra, no es una acción que compita [E]
+00:01 +10 -1: Some tests failed.
+
+$ ./gradlew :servicios:grupos:integrationTest --tests *CU69CicloRolReal*
+grupos/integrationTest                     pruebas=4 omitidas=0 fallas=0 errores=0

@@ -1,0 +1,459 @@
+# Conversaciones, imagen real, 640 MB, Java 27 % en serie, 4 mezclas limpias y 60 con fotos de antes (10 MB). 2026-12-27
+imagen s6/conversaciones:ajuste · 640m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=27 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 327 MB, ahora 327 MB (0 de cache de disco, recuperable), de 640m
+== una sola, para saber que entra · 1 pedidos en 1.4 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 389 MB, ahora 380 MB (0 de cache de disco, recuperable), de 640m
+== 40 archivos de 9.9 MB a la vez · 40 pedidos en 1.7 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 438 MB, ahora 419 MB (0 de cache de disco, recuperable), de 640m
+== los mismos 40, otra vez · 40 pedidos en 1.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 439 MB, ahora 421 MB (0 de cache de disco, recuperable), de 640m
+== 40 sin declarar el peso · 40 pedidos en 1.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 442 MB, ahora 423 MB (0 de cache de disco, recuperable), de 640m
+== 40 de quien no tiene permiso · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 443 MB, ahora 424 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 1 de 12 · 40 pedidos en 1.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 444 MB, ahora 424 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 2 de 12 · 40 pedidos en 1.4 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 451 MB, ahora 432 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 3 de 12 · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 452 MB, ahora 432 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 4 de 12 · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 453 MB, ahora 433 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 5 de 12 · 40 pedidos en 0.5 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 453 MB, ahora 434 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 6 de 12 · 40 pedidos en 0.7 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 454 MB, ahora 435 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 7 de 12 · 40 pedidos en 0.5 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 455 MB, ahora 436 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 8 de 12 · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 455 MB, ahora 437 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 9 de 12 · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 455 MB, ahora 437 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 10 de 12 · 40 pedidos en 0.5 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 455 MB, ahora 438 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 11 de 12 · 40 pedidos en 0.6 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 456 MB, ahora 439 MB (0 de cache de disco, recuperable), de 640m
+== insistiendo, vuelta 12 de 12 · 40 pedidos en 0.4 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 458 MB, ahora 439 MB (0 de cache de disco, recuperable), de 640m
+== al final, una sola · 1 pedidos en 0.0 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 458 MB, ahora 439 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 459 MB, ahora 439 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 459 MB, ahora 440 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 459 MB, ahora 440 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 459 MB, ahora 440 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 459 MB, ahora 441 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 440 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 441 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 441 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 441 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 442 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 462 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 464 MB, ahora 445 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 445 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 447 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 446 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.1 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 447 MB (0 de cache de disco, recuperable), de 640m
+== subidas para despues bajar · 8 pedidos en 0.2 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 447 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 1: lo guardado limpio · 40 descargas y 20 subidas en 2.0 s
+   descargas 200: 40  (la mas lenta 1.9 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 470 MB, ahora 451 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 2: lo guardado limpio · 40 descargas y 20 subidas en 1.6 s
+   descargas 200: 40  (la mas lenta 1.5 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 1.1 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 470 MB, ahora 453 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 3: lo guardado limpio · 40 descargas y 20 subidas en 1.5 s
+   descargas 200: 40  (la mas lenta 1.4 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.9 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 470 MB, ahora 453 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 4: lo guardado limpio · 40 descargas y 20 subidas en 1.6 s
+   descargas 200: 40  (la mas lenta 1.5 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 1.1 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 471 MB, ahora 454 MB (0 de cache de disco, recuperable), de 640m
+24 objetos reescritos sin la marca
+== mezcla 1: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.7 s
+   descargas 200: 22  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.4 s)  0.0 MB
+   subidas 429: 3  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 482 MB, ahora 463 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 2: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.8 s
+   descargas 200: 22  (la mas lenta 4.8 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.8 s)  0.0 MB
+   subidas 429: 5  (la mas lenta 0.9 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 15  (la mas lenta 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 451 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 3: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.8 s
+   descargas 200: 22  (la mas lenta 4.7 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.6 s)  0.0 MB
+   subidas 503: 20  (la mas lenta 4.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 451 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 4: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.9 s
+   descargas 200: 19  (la mas lenta 4.8 s)  9.9 MB
+   descargas 503: 21  (la mas lenta 4.6 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 3.4 s)  {"adjuntoId":"3b264af4-6d39-4750-b300-e36fbf39393f","tipoDet
+   subidas 503: 18  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 452 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 5: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.8 s
+   descargas 200: 23  (la mas lenta 4.7 s)  9.9 MB
+   descargas 503: 17  (la mas lenta 4.7 s)  0.0 MB
+   subidas 503: 20  (la mas lenta 4.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 452 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 6: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.9 s
+   descargas 200: 22  (la mas lenta 4.8 s)  9.9 MB
+   descargas 503: 18  (la mas lenta 4.7 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 4.5 s)  {"adjuntoId":"0d55ed9a-1e2a-48ea-886c-e14e1bf71c43","tipoDet
+   subidas 503: 19  (la mas lenta 4.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 453 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 7: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.8 s
+   descargas 200: 27  (la mas lenta 4.7 s)  9.9 MB
+   descargas 503: 13  (la mas lenta 4.7 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 2.1 s)  {"adjuntoId":"10c8bc45-c4e5-4996-acc7-173e288ea329","tipoDet
+   subidas 503: 19  (la mas lenta 4.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 453 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 8: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 25  (la mas lenta 4.5 s)  9.9 MB
+   descargas 503: 15  (la mas lenta 4.5 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 1.9 s)  {"adjuntoId":"3ee1861a-0283-4099-8e6f-c3377e90dcbb","tipoDet
+   subidas 503: 19  (la mas lenta 4.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 454 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 9: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 25  (la mas lenta 4.2 s)  9.9 MB
+   descargas 503: 15  (la mas lenta 4.4 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 4.6 s)  {"adjuntoId":"628bec0c-81c0-4e8b-b8e4-1b6966aaec43","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 454 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 10: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.7 s
+   descargas 200: 31  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 9  (la mas lenta 4.6 s)  0.0 MB
+   subidas 201: 1  (la mas lenta 2.0 s)  {"adjuntoId":"c41818f9-2142-4ee6-8ba6-1a9411a5e5fc","tipoDet
+   subidas 503: 19  (la mas lenta 4.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 483 MB, ahora 454 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 11: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.5 s
+   descargas 200: 28  (la mas lenta 4.4 s)  9.9 MB
+   descargas 503: 12  (la mas lenta 4.4 s)  0.0 MB
+   subidas 201: 2  (la mas lenta 4.2 s)  {"adjuntoId":"49147095-c0a8-4fb5-adc1-72688902beae","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 465 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 12: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 37  (la mas lenta 4.5 s)  9.9 MB
+   descargas 503: 3  (la mas lenta 4.5 s)  0.0 MB
+   subidas 429: 4  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 455 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 13: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.4 s
+   descargas 200: 34  (la mas lenta 4.3 s)  9.9 MB
+   descargas 503: 6  (la mas lenta 4.3 s)  0.0 MB
+   subidas 429: 3  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 14: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.6 s
+   descargas 200: 34  (la mas lenta 4.6 s)  9.9 MB
+   descargas 503: 6  (la mas lenta 4.5 s)  0.0 MB
+   subidas 429: 3  (la mas lenta 0.7 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 15: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.6 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 16: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 17: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.2 s
+   descargas 200: 40  (la mas lenta 4.2 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 2.5 s)  {"adjuntoId":"9c1dc34d-205f-40db-8b64-c3b412f732f8","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 18: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.6 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 19: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.6 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 429: 2  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 20: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.1 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 4.1 s)  {"adjuntoId":"b0bb1a34-2451-4eb0-b677-18f3a3e7a5e1","tipoDet
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 21: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 22: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 201: 1  (la mas lenta 1.6 s)  {"adjuntoId":"c255c8bf-53d3-46c0-a675-b19f894acea2","tipoDet
+   subidas 429: 1  (la mas lenta 3.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 461 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 23: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.1 s
+   descargas 200: 40  (la mas lenta 4.0 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.4 s)  {"adjuntoId":"c4c230cc-a21b-4b04-be89-f3e2c8eeeadf","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 485 MB, ahora 462 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 24: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.3 s
+   descargas 200: 40  (la mas lenta 4.2 s)  9.9 MB
+   subidas 201: 1  (la mas lenta 2.7 s)  {"adjuntoId":"eb95174d-b648-450e-b275-0f1603be9950","tipoDet
+   subidas 429: 1  (la mas lenta 4.2 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 463 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 25: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.1 s
+   descargas 200: 40  (la mas lenta 3.6 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 4.0 s)  {"adjuntoId":"37a65ba1-9af8-42c5-8289-2dc42725a763","tipoDet
+   subidas 429: 2  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 463 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 26: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 463 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 27: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.3 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 465 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 28: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.3 s
+   descargas 200: 40  (la mas lenta 3.2 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 467 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 29: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.3 s
+   descargas 200: 40  (la mas lenta 3.2 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 467 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 30: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 467 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 31: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 467 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 32: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 467 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 33: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.6 s
+   descargas 200: 40  (la mas lenta 3.6 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.0 s)  {"adjuntoId":"3d7c717e-c0c4-4a78-8f09-561c0c0f325e","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 489 MB, ahora 468 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 34: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 489 MB, ahora 468 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 35: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.3 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 489 MB, ahora 468 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 36: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.8 s
+   descargas 200: 40  (la mas lenta 3.7 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.2 s)  {"adjuntoId":"30d56cd4-bd96-49e2-ab66-77ff856af1d3","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 490 MB, ahora 465 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 37: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 490 MB, ahora 468 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 38: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.7 s)  9.9 MB
+   subidas 201: 1  (la mas lenta 1.3 s)  {"adjuntoId":"b1a39ab3-e3d9-44d9-8f65-02c07afd1c14","tipoDet
+   subidas 429: 1  (la mas lenta 2.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 490 MB, ahora 469 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 39: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.7 s)  {"adjuntoId":"3d79b8a6-56d3-479e-b4a6-8295862aa76c","tipoDet
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 490 MB, ahora 469 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 40: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 4.3 s
+   descargas 200: 40  (la mas lenta 4.2 s)  9.9 MB
+   subidas 201: 1  (la mas lenta 1.3 s)  {"adjuntoId":"0265b76e-d89e-4be6-b3fc-a0af32810281","tipoDet
+   subidas 429: 1  (la mas lenta 1.7 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 18  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 500 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 41: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.3 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 42: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.6 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.4 s)  {"adjuntoId":"3563f625-01e6-4078-a8e3-7196aac64772","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 43: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.3 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 44: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.3 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 45: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.2 s
+   descargas 200: 40  (la mas lenta 3.2 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 46: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.2 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 47: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.2 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 429: 5  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 15  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 48: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.2 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 478 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 49: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.6 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.6 s)  {"adjuntoId":"2ce2b06f-85ec-4869-b5bc-f32ef4c4cc21","tipoDet
+   subidas 429: 1  (la mas lenta 0.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 479 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 50: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.6 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 479 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 51: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.1 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 429: 5  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 15  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 479 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 52: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.3 s
+   descargas 200: 40  (la mas lenta 3.2 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 479 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 53: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.0 s)  {"adjuntoId":"9b1adffb-bbf9-449a-bda0-e6107b97857f","tipoDet
+   subidas 503: 18  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 479 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 54: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.1 s
+   descargas 200: 40  (la mas lenta 3.0 s)  9.9 MB
+   subidas 429: 3  (la mas lenta 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 17  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 55: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.7 s
+   descargas 200: 40  (la mas lenta 3.5 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.7 s)  {"adjuntoId":"d398697f-7a51-41ed-ad02-55a2f817c75a","tipoDet
+   subidas 503: 18  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 56: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.5 s
+   descargas 200: 40  (la mas lenta 3.4 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 2.0 s)  {"adjuntoId":"70f9bd4b-0c43-490a-a1ec-eaf8d0d87e8c","tipoDet
+   subidas 503: 18  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 57: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.0 s
+   descargas 200: 40  (la mas lenta 2.9 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 58: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.0 s
+   descargas 200: 40  (la mas lenta 2.9 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 59: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.1 s)  9.9 MB
+   subidas 201: 2  (la mas lenta 3.4 s)  {"adjuntoId":"cf7f8a7c-49b0-445b-be3b-5f2a2d3e997d","tipoDet
+   subidas 429: 3  (la mas lenta 0.3 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 15  (la mas lenta 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m
+== mezcla 60: con lo de antes, que se limpia al entregar · 40 descargas y 20 subidas en 3.4 s
+   descargas 200: 40  (la mas lenta 3.3 s)  9.9 MB
+   subidas 429: 4  (la mas lenta 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensa
+   subidas 503: 16  (la mas lenta 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos en cur
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 517 MB, ahora 480 MB (0 de cache de disco, recuperable), de 640m

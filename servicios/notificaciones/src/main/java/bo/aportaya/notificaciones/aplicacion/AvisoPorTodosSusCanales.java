@@ -17,8 +17,8 @@ final class AvisoPorTodosSusCanales {
     /** Salen por fuera aunque lleguen tarde: enterarse tarde de un acceso ajeno o de un plazo para defenderse sigue sirviendo. */
     private static final Set<String> SALEN_SIEMPRE = Set.of("SEGURIDAD", "REGULATORIA");
 
-    /** Siguen siendo ciertos y evitan una mora aunque lleguen dias despues: quien no lo lee cree que su cuota se paga sola. */
-    private static final Set<String> VALEN_AUNQUE_TARDEN = Set.of("PAGO_AUTOMATICO_APAGADO");
+    /** Siguen siendo ciertos y piden algo a la persona aunque lleguen dias despues: que su cuota no se paga sola, o que tiene que corregir su cuenta. */
+    private static final Set<String> VALEN_AUNQUE_TARDEN = Set.of("PAGO_AUTOMATICO_APAGADO", "ENTREGA_DEVUELTA");
 
     /** Los canales encendidos por omision, en orden estable. */
     private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()

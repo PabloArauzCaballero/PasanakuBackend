@@ -42,7 +42,12 @@ class AlarmasPorMetricasContratoTest {
             // entregas (E5, en su -h11).
             "entregas_titularidad_sin_comprobar_total",
             // identidad (E13).
-            "identidad_avisos_sin_superusuario_total");
+            "identidad_avisos_sin_superusuario_total",
+            // erp (control diario contra el libro, ADR-096).
+            "aportaya_erp_libro_control_total",
+            "aportaya_erp_libro_control_ultimo_exito_epoch_segundos",
+            // conversaciones: cambios de acceso que no se pudieron aplicar ni marcar (ALR-69).
+            "aportaya_chat_accesos_sin_marcar_total");
 
     private static final Pattern METRICA =
             Pattern.compile("\\b(?:http|aportaya|entregas|identidad|process|jvm|hikaricp)_[a-z_]+\\b");
@@ -73,7 +78,7 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(13);
+        assertThat(porMetricas).hasSize(15);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
             String consulta = r.get("detector") + " " + r.getOrDefault("requiere", "");

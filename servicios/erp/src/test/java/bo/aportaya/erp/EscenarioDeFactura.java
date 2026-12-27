@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.SalidaFactura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -62,7 +63,7 @@ abstract class EscenarioDeFactura extends BaseDeErp {
     }
 
     protected EntradaFactura factura(String monto, LocalDate emision) {
-        return factura("F-" + UUID.randomUUID().toString().substring(0, 8), monto, emision);
+        return factura("F-" + SufijoUnico.nuevo(), monto, emision);
     }
 
     /** La carga una persona y la aprueba otra (R-CTB-15). */
@@ -91,7 +92,7 @@ abstract class EscenarioDeFactura extends BaseDeErp {
                     """,
                     id,
                     proveedor,
-                    "VIEJA-" + id.toString().substring(0, 8),
+                    "VIEJA-" + SufijoUnico.nuevo(),
                     moneda,
                     aprobadaPor == null ? "REGISTRADA" : "APROBADA",
                     registradaPor,

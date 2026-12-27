@@ -1,0 +1,40 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (postgres:16: primero el esquema de c210b37d7, después este, dos veces)
+c210b37d7: rc=0
+este, primera: rc=0
+este, segunda: rc=0
+
+$ psql -f sql/50_verificacion/prueba_humo.sql
+193 OK, 0 FALLA
+
+$ psql -f sql/60_semillas/sembrar.sql, dos veces: rc=0
+
+$ probar_con_el_rol.py
+54 consultas con rol_alarmas: 0 fallas
+
+                       Table "aportes.corrida_pago_automatico"
+     Column     |           Type           | Collation | Nullable |      Default      
+----------------+--------------------------+-----------+----------+-------------------
+ id             | uuid                     |           | not null | gen_random_uuid()
+ dia            | date                     |           | not null | 
+ corrida_en     | timestamp with time zone |           | not null | 
+ terminada      | boolean                  |           | not null | false
+ pedidas        | integer                  |           | not null | 
+ no_corresponde | integer                  |           | not null | 
+ sin_datos      | integer                  |           | not null | 
+ fallidas       | integer                  |           | not null | 
+ inicio_id      | uuid                     |           |          | 
+Indexes:
+    "pk_corrida_pago_automatico" PRIMARY KEY, btree (id)
+    "ix_corrida_pago_automatico_dia" btree (dia)
+    "ix_corrida_pago_automatico_inicio_id" btree (inicio_id)
+Foreign-key constraints:
+    "fk_corrida_pago_automatico_inicio_id" FOREIGN KEY (inicio_id) REFERENCES aportes.corrida_pago_automatico(id) ON UPDATE CASCADE ON DELETE SET NULL
+Referenced by:
+    TABLE "aportes.corrida_pago_automatico" CONSTRAINT "fk_corrida_pago_automatico_inicio_id" FOREIGN KEY (inicio_id) REFERENCES aportes.corrida_pago_automatico(id) ON UPDATE CASCADE ON DELETE SET NULL
+Triggers:
+    tg_corrida_pago_automatico_append_only BEFORE DELETE OR UPDATE ON aportes.corrida_pago_automatico FOR EACH ROW EXECUTE FUNCTION aportes.fn_aud_bloquear_mutacion()
+
+cierres que apuntan a algo que no es un comienzo: 0
+
+Índice de ALR-61:
+CREATE INDEX ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero.evento_dominio USING btree (ocurrido_en) WHERE ((tipo)::text = 'nucleo_financiero.aporte_aplicado'::text)

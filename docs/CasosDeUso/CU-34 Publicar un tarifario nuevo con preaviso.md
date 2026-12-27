@@ -37,7 +37,9 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
    `NUEVO_CONCEPTO`, `requiere_preaviso=true` y `dias_preaviso` conforme a la
    norma (`R-TAR-08`).
 5. El tarifario pasa a `EN_PREAVISO`; se notifica por los canales registrados y se
-   guardan `fecha_aviso`, `canal_aviso` y `usuarios_notificados`.
+   guardan `fecha_aviso`, `canal_aviso`, `usuarios_notificados` y `precios_avisados`: los
+   precios, tramos, impuestos, moneda y redondeo que se avisaron. Desde ahí la versión no
+   se edita (`R-TAR-02`), y la fecha, el tipo y los días del aviso tampoco (`R-TAR-08`).
 6. Se publica el documento: [[documento_publicado]] `tipo='TARIFARIO'` con
    `url_publica`, `hash_documento` y `vigente_desde`.
 7. Cumplido el preaviso, el tarifario pasa a `VIGENTE` y el anterior a
@@ -50,6 +52,10 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
+| 4c | Se publicó sin preaviso y cobra más, o algo nuevo, respecto de la versión que rige (por ejemplo, rebaja una versión que todavía no entró) | `AP-CU34-01`: se publica como `INCREMENTO`, con su preaviso, o espera a que entre la anterior |
+| 4d | Hay que corregir una versión ya avisada | Vuelve a `BORRADOR`, pierde su aviso, se corrige y se avisa otra vez: el plazo arranca de nuevo. Pasos en `docs/operacion/corregir-tarifario-en-preaviso.md` |
+| 4e | Lo que va a entrar cobra más de lo que se avisó (por ejemplo, subió un impuesto que se suma) | `AP-CU34-01`: hace falta un aviso nuevo |
+| 4f | Se edita una versión a la vez que se la avisa o se la pone en vigencia | La segunda operación espera a la primera y se resuelve con lo que ella dejó |
 | 5a | El cambio habilita rescisión sin costo | `permite_rescision_sin_costo=true`; el usuario puede cerrar su cuenta sin cargos ([[CU-16 Cerrar billetera y devolver saldo]]) |
 | 7a | Se detecta un error después de publicar | No se edita: se emite la versión N+2 con la corrección |
 
@@ -84,16 +90,22 @@ export const ErroresCU34 = {
   SIN_ACTA_DE_APROBACION: 'AP-CU34-03',
   VIGENCIAS_SOLAPADAS: 'AP-CU34-04',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU34-05',
+  APROBADOR_EN_EL_CUERPO: 'AP-CU34-06',
+  VERSION_SIGUIENTE_EXISTENTE: 'AP-CU34-07',
+  VERSION_INCOMPLETA: 'AP-CU34-08',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `PREAVISO_NO_CUMPLIDO` | Falta el plazo de aviso para un incremento (R-TAR-08) |
+| `PREAVISO_NO_CUMPLIDO` | Falta el plazo de aviso para un incremento, o cobra más que la que rige sin aviso, o más de lo que se avisó (R-TAR-08). Otra moneda cuenta como suba; un concepto nuevo gratuito, no |
 | `TARIFARIO_VIGENTE_INMUTABLE` | Se intentó editar uno ya vigente (R-TAR-02) |
 | `SIN_ACTA_DE_APROBACION` | Falta el acta del comité (R-LIC-03) |
 | `VIGENCIAS_SOLAPADAS` | Ya hay un tarifario vigente en ese rango (R-TAR-01) |
 | `FILTRO_DE_LISTADO_INVALIDO` | El historial recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `APROBADOR_EN_EL_CUERPO` | Reservado: desde la 2.0.0 el aprobador inventado en el cuerpo es 400 AP-VAL-02 |
+| `VERSION_SIGUIENTE_EXISTENTE` | La versión base ya tiene una posterior: se publica desde la última |
+| `VERSION_INCOMPLETA` | A la versión que va a regir le falta la tarifa de una operación que hoy la tiene, o de algún importe: sigue rigiendo la de antes |
 
 **Historial de tarifarios (backoffice carril A · A6).** `GET /tarifas/tarifarios` (`listarTarifarios`,
 `TARIFARIO_PUBLICAR` o `AUDITORIA_LEER`) lista las versiones de los tarifarios —filtrables por `codigo` y
@@ -188,6 +200,34 @@ Entonces AP-CU34-07 y nada se escribe
 Dado una base ya SUSTITUIDA por una version vigente
 Cuando se publica desde la base vieja
 Entonces AP-CU34-07
+
+Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra
+Cuando se la quiere poner en vigencia
+Entonces AP-CU34-08, sigue rigiendo la de antes y dice cual falta
+
+Dado un incremento con el preaviso sin cumplir y encima una rebaja que sigue mas cara que la que rige
+Cuando se pone en vigencia la rebaja
+Entonces AP-CU34-01 y sigue rigiendo la de antes
+
+Dado un incremento con su preaviso cumplido y una rebaja publicada encima
+Cuando entran una despues de la otra
+Entonces rige la rebaja
+
+Dado una rebaja respecto de la version que rige con un incremento sin entrar en el medio
+Cuando se la pone en vigencia
+Entonces entra sin preaviso
+
+Dado un incremento ya avisado
+Cuando se cambian sus precios durante el preaviso
+Entonces la base lo rechaza, y corregirlo pide un aviso nuevo con su plazo entero
+
+Dado un escalonado al que la version nueva le saca un tramo
+Cuando se la pone en vigencia
+Entonces AP-CU34-08 y sigue rigiendo la de antes
+
+Dado un tarifario que no reemplaza a ninguno
+Cuando se lo pone en vigencia
+Entonces entra sin preaviso
 ```
 
 ## Ver también

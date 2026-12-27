@@ -127,7 +127,7 @@ class CU134CausalReservadaTest extends EscenarioDeCU134 {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU134-04"));
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(*)::int FROM identidad.expediente_medida_cuenta WHERE usuario_id = ?", ana))
                 .isEqualTo(0);
         UUID comun = proponer(analista, ana, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false)

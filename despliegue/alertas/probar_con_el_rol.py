@@ -81,11 +81,73 @@ INSERT INTO nucleo_financiero.transaccion_billetera (tipo, estado, moneda, monto
        clave_idempotencia, hash_registro, registrada_en)
 SELECT 'RECARGA', 'APLICADA', 'BOB', 1, 'AJUSTE', gen_random_uuid(), 'APP', 'prueba-alr07', repeat('0', 64),
        now() - make_interval(mins => :uif_sin_recibir_minutos + ({minutos}));"""
+DEBITO_SIN_PAGO = """
+INSERT INTO nucleo_financiero.evento_dominio (id, tipo, agregado, agregado_id, payload, correlation_id)
+VALUES (gen_random_uuid(), 'nucleo_financiero.aporte_aplicado', 'obligacion_aporte', gen_random_uuid(),
+        jsonb_build_object('pagoId', gen_random_uuid(), 'transaccionId', gen_random_uuid()), gen_random_uuid());"""
+CORRIDA = """
+INSERT INTO aportes.preferencia_pago_automatico (participante_id, activo, actualizado_en, encendido_por)
+VALUES (gen_random_uuid(), true, now(), gen_random_uuid());
+WITH empezo AS (
+  INSERT INTO aportes.corrida_pago_automatico (dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
+  VALUES ((now() AT TIME ZONE 'America/La_Paz')::date, now(), false, 0, 0, 0, 0) RETURNING id, dia)
+INSERT INTO aportes.corrida_pago_automatico (inicio_id, dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
+SELECT id, dia, now(), true, 5, 1, {sin_datos}, 0 FROM empezo;"""
+AVISOS = """
+INSERT INTO grupos.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, intentos, proximo_intento_en)
+VALUES ('prueba.alr54', 'grupo', md5('alr54')::uuid, '{{}}', gen_random_uuid(),
+        now() - make_interval(mins => :cola_minutos + 1), 'PENDIENTE', {intentos}, {proximo}),
+       ('prueba.alr54', 'grupo', md5('alr54' || {otro_caso})::uuid, '{{}}', gen_random_uuid(), now(), 'PENDIENTE', 0, NULL);"""
+AVISO_DE_MORA = """
+INSERT INTO garantia.aviso_de_mora (obligacion_id, evento_id, correlation_id, grupo_id, periodo_id, cupo_id, participante_id, registro_id,
+       estado, espera, proximo_intento_en, esperando_desde, actualizado_en)
+VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+       gen_random_uuid(), {expediente}, '{estado}', {espera}, now() + interval '{proximo}', {desde}, now());"""
+LOGRO = """
+INSERT INTO transparencia.logro_pendiente (grupo_id, ciclo, codigo, estado, correlation_id, pendiente_desde)
+VALUES (gen_random_uuid(), 1, 'GRUPO_PERFECTO', '{estado}', gen_random_uuid(),
+       now() - make_interval(days => :logro_dias) + interval '{minutos} minutes');"""
+# ALR-72: un turno devuelto de alguien que se retiro. {sabe}: si quedo guardado que ya habia cobrado. {duenos}: cuantos tienen hoy el cupo.
+DEVUELTA = """
+INSERT INTO grupos.turno (id, grupo_id, periodo_id, cupo_id, orden_asignado, estado, criterio_asignacion, moneda, cobrado_por, devuelto_en)
+VALUES (md5('alr72:t')::uuid, md5('alr72:g')::uuid, md5('alr72:p')::uuid, md5('alr72:c')::uuid, 1, 'PROGRAMADO', 'SORTEO', 'BOB',
+       md5('alr72:s')::uuid, now() - interval '1 hour');
+INSERT INTO grupos.solicitud_retiro (participante_id, motivo, solicitado_en, estado, posicion, liquidacion_calculada, moneda, ya_habia_cobrado)
+VALUES (md5('alr72:s')::uuid, 'prueba', now() - interval '2 days', 'APROBADA', 'NEUTRA', 0, 'BOB', {sabe});
+INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+SELECT md5('alr72:d')::uuid, md5('alr72:g')::uuid, md5('alr72:u')::uuid, 'ACTIVO', 0, 0, 0 FROM generate_series(1, {duenos});
+INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion)
+SELECT md5('alr72:c')::uuid, md5('alr72:g')::uuid, 1, md5('alr72:d')::uuid, 'OCUPADO', 1 FROM generate_series(1, {duenos});"""
 CASOS = [
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
     ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),
     ("ALR-07", "una que todavia esta a tiempo", OPERACION.format(minutos=-1), 0),
+    ("ALR-61", "un debito cuyo pago no existe", DEBITO_SIN_PAGO, 1),
+    ("ALR-62", "dos cuotas que grupos no dejo pedir", CORRIDA.format(sin_datos=2), 2),
+    ("ALR-62", "una corrida que pidio todas", CORRIDA.format(sin_datos=0), 0),
+    ("ALR-54", "un aviso que fallo y otro de su caso esperandolo", AVISOS.format(intentos=3, proximo="now()", otro_caso="''"), 1),
+    ("ALR-54", "uno recien rescatado, con los intentos en cero", AVISOS.format(intentos=0, proximo="now()", otro_caso="''"), 1),
+    ("ALR-54", "uno que fallo y no retiene a nadie", AVISOS.format(intentos=3, proximo="now()", otro_caso="'b'"), 0),
+    ("ALR-54", "uno que espera sin haber fallado (Kafka no responde)", AVISOS.format(intentos=0, proximo="NULL", otro_caso="''"), 0),
+    ("ALR-70", "un aviso que espera a aportes hace 25 horas",
+     AVISO_DE_MORA.format(expediente="gen_random_uuid()", estado="POR_CONFIRMAR", espera="'SIN_RESPUESTA'", proximo="1 hour",
+                          desde="now() - interval '25 hours'"), 1),
+    ("ALR-70", "uno que nadie retoma hace 25 horas",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="NULL", proximo="-25 hours", desde="NULL"), 1),
+    ("ALR-70", "uno que espera hace 23 horas",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="'SIN_RESPUESTA'", proximo="1 hour",
+                          desde="now() - interval '23 hours'"), 0),
+    ("ALR-70", "uno que espera el fin de la gracia",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="'GRACIA'", proximo="3 days", desde="NULL"), 0),
+    ("ALR-70", "uno viejo que ya se aviso",
+     AVISO_DE_MORA.format(expediente="gen_random_uuid()", estado="AVISADO", espera="NULL", proximo="-25 hours", desde="NULL"), 0),
+    ("ALR-71", "un grupo que espera de mas", LOGRO.format(estado="PENDIENTE", minutos=-1), 1),
+    ("ALR-71", "uno que todavia esta a tiempo", LOGRO.format(estado="PENDIENTE", minutos=1), 0),
+    ("ALR-71", "uno viejo que ya se resolvio", LOGRO.format(estado="NO_CORRESPONDE", minutos=-1), 0),
+    ("ALR-72", "un pago devuelto que no se sabe de quien es", DEVUELTA.format(sabe="NULL", duenos=0), 1),
+    ("ALR-72", "uno de quien se sabe que no habia cobrado", DEVUELTA.format(sabe="false", duenos=0), 0),
+    ("ALR-72", "uno cuyo cupo ya tiene otro dueño", DEVUELTA.format(sabe="NULL", duenos=1), 0),
 ]
 
 
@@ -93,7 +155,7 @@ def suenan(dueno, config):
     parametros = {k: str(v) for k, v in config["parametros"].items()}
     fallas = []
     for codigo, que, poner, suma in CASOS:
-        detector = next(r for r in config["reglas"] if r["id"] == codigo)["detector"]
+        detector = ev.sql_de(next(r for r in config["reglas"] if r["id"] == codigo), "detector", config)
         def con(datos):
             sql = f"BEGIN;\nSET LOCAL session_replication_role = replica;\n{datos}\nSET LOCAL ROLE {ROL};\n{detector};\nROLLBACK;"
             return int(ev.consultar(dueno, sql, parametros)[-1][0])

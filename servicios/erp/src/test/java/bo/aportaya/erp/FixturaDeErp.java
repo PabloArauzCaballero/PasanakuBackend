@@ -1,5 +1,6 @@
 package bo.aportaya.erp;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -27,7 +28,7 @@ class FixturaDeErp {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "ERP-" + id.toString().substring(0, 8),
+                "ERP-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }

@@ -26,7 +26,7 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
     }
 
     private String estadoDe(UUID usuario) {
-        return dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                 .get(0, String.class);
     }
 

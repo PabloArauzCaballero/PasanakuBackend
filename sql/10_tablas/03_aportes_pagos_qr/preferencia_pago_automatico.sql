@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS aportes.preferencia_pago_automatico (
   participante_id                    UUID NOT NULL,
   activo                             BOOLEAN DEFAULT FALSE NOT NULL,
   actualizado_en                     TIMESTAMPTZ NOT NULL,
+  encendido_por                      UUID,
   CONSTRAINT pk_preferencia_pago_automatico PRIMARY KEY (id)
 );
 

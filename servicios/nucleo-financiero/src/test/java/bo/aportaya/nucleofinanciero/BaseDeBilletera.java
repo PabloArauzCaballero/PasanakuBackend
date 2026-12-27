@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -288,9 +289,9 @@ abstract class BaseDeBilletera {
      * runner del CI recien encendido tiene ONCE digitos y pedirle el caracter 14 se va
      * del final. En una laptop con dias de encendida tiene dieciseis y nunca fallo, que
      * es exactamente la clase de prueba que rompe el CI y a nadie le falla en su
-     * maquina. Un UUID mide siempre lo mismo.
+     * maquina. Este mide siempre lo mismo y no se repite en la corrida.
      */
     protected String codigoCorto() {
-        return UUID.randomUUID().toString().substring(0, 6);
+        return SufijoUnico.nuevo();
     }
 }

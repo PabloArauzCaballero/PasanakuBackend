@@ -19,8 +19,10 @@ class CU155MiembrosPorEventoTest extends BaseDelChat {
 
     @BeforeEach
     void prepararConsumidor() {
-        consumidor =
-                new ConsumidorDeMiembrosKafka(new MiembrosDelSocioPorReplica(dsl, transacciones), Reloj.delSistema());
+        consumidor = new ConsumidorDeMiembrosKafka(
+                new MiembrosDelSocioPorReplica(dsl, transacciones),
+                Reloj.delSistema(),
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
     }
 
     private static String aviso(UUID socio, UUID usuario, String rol, boolean activo, long version) {

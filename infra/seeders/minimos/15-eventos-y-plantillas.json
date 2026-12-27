@@ -168,6 +168,19 @@
           "activo": true
         },
         {
+          "tipo": "CUENTA_DE_COBRO_EN_REVISION",
+          "descripcion": "Pediste que revisemos una cuenta para cobrar que habíamos rechazado",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "RETIRO_DEL_NEGOCIO_SOLICITADO",
           "descripcion": "Se pidió un retiro del saldo de un negocio",
           "categoria": "SEGURIDAD",
@@ -374,6 +387,19 @@
         {
           "tipo": "ENTREGA_ACREDITADA",
           "descripcion": "Cobraste tu turno: la bolsa está acreditada",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "ENTREGA_DEVUELTA",
+          "descripcion": "El banco devolvió la plata de tu turno: hay que corregir la cuenta",
           "categoria": "TRANSACCIONAL",
           "es_obligatorio": true,
           "prioridad": "CRITICA",
@@ -989,6 +1015,32 @@
           "categoria": "TRANSACCIONAL",
           "es_obligatorio": true,
           "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_AUTOMATICO_ENCENDIDO",
+          "descripcion": "Se encendió el pago automático de las cuotas de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_AUTOMATICO_DESACTIVADO",
+          "descripcion": "La persona apagó el pago automático de las cuotas de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
           "es_transaccional": true,
           "permite_agrupacion": false,
           "ventana_deduplicacion_min": 0,
@@ -1884,6 +1936,45 @@
           },
           "canal": "CORREO",
           "descripcion": "¡Te tocó la bolsa!",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu cobro volvió del banco",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu cobro volvió del banco",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_DEVUELTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_DEVUELTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu cobro volvió del banco",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -2885,6 +2976,45 @@
           },
           "canal": "CORREO",
           "descripcion": "Registraste una cuenta para retirar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "CUENTA_DE_COBRO_EN_REVISION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "CUENTA_DE_COBRO_EN_REVISION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pediste revisar tu cuenta para cobrar",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -4042,6 +4172,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Apagamos el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Apagaste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Apagaste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Apagaste el pago automático",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -5777,6 +5985,72 @@
             "grupo": "string",
             "turno": "number",
             "saldo": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_DEVUELTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cobro volvió del banco",
+          "cuerpo": "El banco devolvió {{monto}} de tu turno. {{que_corregir}} Tu plata no se perdió: sigue reservada para tu turno.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "que_corregir": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -7534,6 +7808,69 @@
           "variables": {
             "cuenta": "string",
             "entidad": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/soporte/ayuda"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "CUENTA_DE_COBRO_EN_REVISION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pediste revisar tu cuenta para cobrar",
+          "cuerpo": "{{fecha}} · Vamos a revisar tu cuenta para cobrar con los datos que mandaste. Hasta que la verifiquemos no recibe dinero. ¿No fuiste vos? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
             "fecha": "string"
           },
           "botones": null,
@@ -9687,6 +10024,108 @@
           "idioma": "es-BO",
           "asunto": "Apagamos el pago automático",
           "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string"
           },

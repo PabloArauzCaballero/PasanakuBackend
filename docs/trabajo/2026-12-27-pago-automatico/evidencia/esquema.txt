@@ -1,0 +1,22 @@
+# Base sembrada con el esquema de 59570f1f7 y una preferencia ya guardada; despues, sql/aplicar.sql de esta rama dos veces.
+vuelta 1: rc=0
+vuelta 2: rc=0
+   column_name   |        data_type         | is_nullable 
+-----------------+--------------------------+-------------
+ id              | uuid                     | NO
+ participante_id | uuid                     | NO
+ activo          | boolean                  | NO
+ actualizado_en  | timestamp with time zone | NO
+ encendido_por   | uuid                     | YES
+(5 rows)
+
+ filas_de_antes | con_persona 
+----------------+-------------
+              1 |           0
+(1 row)
+
+   grantee   |      string_agg      
+-------------+----------------------
+ svc_aportes | INSERT,SELECT,UPDATE
+(1 row)
+

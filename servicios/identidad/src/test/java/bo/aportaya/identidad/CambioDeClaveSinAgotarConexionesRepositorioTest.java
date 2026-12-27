@@ -34,8 +34,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /** CU-09 §1 · con la aplicacion, el pool y los turnos de produccion: inundar una cuenta no deja sin conexiones a las demas. */
 @TestPropertySource(
@@ -63,9 +61,6 @@ class CambioDeClaveSinAgotarConexionesRepositorioTest extends BaseDeCorreoDelAlt
 
     @Autowired
     private HikariDataSource fuente;
-
-    @Autowired
-    private PlatformTransactionManager gestor;
 
     private final ExecutorService hilos = Executors.newCachedThreadPool();
     private final List<UUID> creadas = new ArrayList<>();
@@ -254,8 +249,8 @@ class CambioDeClaveSinAgotarConexionesRepositorioTest extends BaseDeCorreoDelAlt
         String existe = persona("x").telefono();
         var tomado = new CountDownLatch(1);
         var soltar = new CountDownLatch(1);
-        hilos.submit(() -> new TransactionTemplate(gestor).executeWithoutResult(t -> {
-            CandadoDePersona.tomar(dsl, ana.id());
+        hilos.submit(() -> dsl.transaction(t -> {
+            CandadoDePersona.tomar(t.dsl(), ana.id());
             tomado.countDown();
             try {
                 soltar.await();

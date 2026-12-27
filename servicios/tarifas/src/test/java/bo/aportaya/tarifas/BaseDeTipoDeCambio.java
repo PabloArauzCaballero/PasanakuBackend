@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
 import bo.aportaya.tarifas.aplicacion.CargarTipoDeCambioOficial;
 import bo.aportaya.tarifas.aplicacion.RegistroDeTipoDeCambioOficial;
@@ -85,7 +86,7 @@ abstract class BaseDeTipoDeCambio extends BaseDeTarifas {
 
     /** 0,3% con piso 1 y techo 50, en un tarifario cuya moneda base es BOB. */
     protected Escenario escenarioEnBob() {
-        String sufijo = UUID.randomUUID().toString().substring(0, 8);
+        String sufijo = SufijoUnico.nuevo();
         String codigo = "TAR-" + sufijo;
         String hecho = "ENTREGA-" + sufijo;
         UUID tarifario = fixtura.tarifarioVigente(codigo, "BOB");

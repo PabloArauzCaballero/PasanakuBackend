@@ -80,6 +80,14 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     }
 
     @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.CompaneroIdentificado> identificarCompanero(
+            bo.aportaya.grupos.web.generado.modelo.EntradaIdentificarCompanero entrada) {
+        Traza.marcarCasoDeUso("CU-12", sesion.actual().usuarioId().toString());
+        return respuestas.identificarCompanero(entrada.getAlias(), entrada.getParticipanteId(), sesion.actual());
+    }
+
+    @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {
@@ -120,6 +128,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
     public ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-25", participanteId.toString());
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
+    }
+
+    /** CU-21, pago automatico: solo la identidad de servicio de aportes, que de madrugada no tiene la sesion de nadie (98.6). */
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", participanteId.toString());
+        return respuestas.consultarTitularParaCobro(participanteId, periodoId, sesion.actual());
     }
 
     /** Condicion 105: solo la identidad de servicio de nucleo-financiero pregunta quien es de un grupo (regla 98.6). */

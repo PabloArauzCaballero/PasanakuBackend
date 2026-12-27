@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -30,7 +31,7 @@ final class FixturaDeCumplimiento {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "CUM-" + id.toString().substring(0, 8),
+                "CUM-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -103,7 +104,7 @@ final class FixturaDeCumplimiento {
                 VALUES (?, ?, ?, ?, ?, 'https://aportaya.bo/contrato.pdf', ?, false, now() - interval '1 day')
                 """,
                 id,
-                "CTO-" + id.toString().substring(0, 8),
+                "CTO-" + SufijoUnico.nuevo(),
                 (short) version,
                 tipo,
                 estado,
@@ -128,11 +129,13 @@ final class FixturaDeCumplimiento {
                 INSERT INTO catalogo.tarifario
                     (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
                      publicado_en, url_publicacion, hash_documento)
-                VALUES (?, ?, 1, 'Tarifario de prueba', 'VIGENTE', 'BOB', current_date - 10, 30,
+                VALUES (?, ?, 1, 'Tarifario de prueba', 'BORRADOR', 'BOB', current_date - 10, 30,
                         now() - interval '10 days', 'https://aportaya.bo/tarifario', repeat('t', 64))
                 """,
                 id,
-                "TAR-" + id.toString().substring(0, 8));
+                "TAR-" + SufijoUnico.nuevo());
+        // R-TAR-08: una version no nace rigiendo; entra por el cambio de estado.
+        dsl.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", id);
         return id;
     }
 

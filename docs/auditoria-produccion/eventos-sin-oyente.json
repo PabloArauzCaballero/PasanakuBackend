@@ -236,7 +236,7 @@
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 129,
+ "tope_sin_revisar": 128,
  "sin_revisar": [
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
@@ -263,7 +263,6 @@
   "cumplimiento.requerimiento_recibido",
   "cumplimiento.requerimiento_respondido",
   "cumplimiento.servicio_rechazado_por_alcance",
-  "entregas.cuenta_destino_revision_pedida",
   "entregas.cuenta_destino_verificada",
   "entregas.entrega_autorizada",
   "entregas.pozo_con_faltante",

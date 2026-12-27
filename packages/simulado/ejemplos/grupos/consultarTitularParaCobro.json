@@ -1,0 +1,50 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarTitularParaCobro",
+  "metodo": "get",
+  "ruta": "/grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "25904c13-fcbc-4aa1-892c-d6b2224ce6b4",
+        "periodoId": "d053dc51-3502-443d-8551-786c0556808e",
+        "usuarioId": "a1757357-87df-4689-86aa-65de295489e0",
+        "periodoAbierto": true,
+        "grupoNombre": "grupoNombre",
+        "periodoNumero": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "25904c13-fcbc-4aa1-892c-d6b2224ce6b4",
+        "periodoId": "d053dc51-3502-443d-8551-786c0556808e",
+        "usuarioId": "a1757357-87df-4689-86aa-65de295489e0",
+        "periodoAbierto": false,
+        "grupoNombre": "grupoNombre",
+        "periodoNumero": 1
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "25904c13-fcbc-4aa1-892c-d6b2224ce6b4",
+        "periodoId": "d053dc51-3502-443d-8551-786c0556808e",
+        "usuarioId": "a1757357-87df-4689-86aa-65de295489e0",
+        "periodoAbierto": true,
+        "grupoNombre": "grupoNombre",
+        "periodoNumero": 1
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU69-02",
+        "mensaje": "Destinatario suprimido",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularParaCobro-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# CU152MemoriaMinioRealTest con el heap del contenedor (174 MB), cinco corridas
+salida=0 MEMORIA fotos=40 de 10 MB (400 MB en total) heap=174 MB cupo=58 MB base=34 MB maximo_ocupado=91 MB en 8181 ms
+salida=0 MEMORIA fotos=40 de 10 MB (400 MB en total) heap=174 MB cupo=58 MB base=34 MB maximo_ocupado=91 MB en 8512 ms
+salida=0 MEMORIA fotos=40 de 10 MB (400 MB en total) heap=174 MB cupo=58 MB base=34 MB maximo_ocupado=83 MB en 7773 ms
+salida=0 MEMORIA fotos=40 de 10 MB (400 MB en total) heap=174 MB cupo=58 MB base=34 MB maximo_ocupado=91 MB en 9032 ms
+salida=0 MEMORIA fotos=40 de 10 MB (400 MB en total) heap=174 MB cupo=58 MB base=34 MB maximo_ocupado=91 MB en 8762 ms

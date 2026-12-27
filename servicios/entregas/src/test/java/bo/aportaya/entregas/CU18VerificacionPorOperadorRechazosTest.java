@@ -126,7 +126,7 @@ class CU18VerificacionPorOperadorRechazosTest extends BaseDeVerificacionPorOpera
         falla(
                 () -> comoServicio(() -> verificacionCU.decidir(
                         c.cuentaId(),
-                        new Entrada("VERIFICADA", "corto", evidencia(op, c.cuentaId())),
+                        new Entrada("VERIFICADA", "corto", evidencia(op, c.cuentaId()), huella(c.cuentaId())),
                         "m-" + c.cuentaId(),
                         op)),
                 "AP-CU18-13");

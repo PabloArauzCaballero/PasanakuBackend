@@ -15,6 +15,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +39,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
         // Pasivo exigible, de naturaleza acreedora: el saldo de los usuarios y el de los grupos es plata que se les
         // debe.
         // Solo en bolivianos, como el plan MINIMO sembrado: en dolares NO hay mapeo y un aporte en USD se rechaza.
-        String sufijo = UUID.randomUUID().toString().substring(0, 6);
+        String sufijo = SufijoUnico.nuevo();
         contable.cuentaDeMovimiento("SU.BOB." + sufijo, "PASIVO", "ACREEDORA", "BOB");
         contable.cuentaDeMovimiento("SG.BOB." + sufijo, "PASIVO", "ACREEDORA", "BOB");
         MAPEO.put("SALDO_USUARIOS.BOB", "SU.BOB." + sufijo);
@@ -99,7 +100,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 VALUES (?, ?, 'GRUPO', ?, ?, 'ACTIVA', 'ESTANDAR', 0, 0, ?, now(), 0)
                 """,
                 id,
-                "GRP-" + id.toString().substring(0, 12),
+                "GRP-" + SufijoUnico.nuevo(),
                 grupo,
                 moneda,
                 sobregiro);
@@ -117,7 +118,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 VALUES (?, ?, 'USUARIO', ?, 'USD', 'ACTIVA', 'ESTANDAR', 0, 0, true, now(), 0)
                 """,
                 id,
-                "USD-" + id.toString().substring(0, 12),
+                "USD-" + SufijoUnico.nuevo(),
                 usuario);
         return id;
     }

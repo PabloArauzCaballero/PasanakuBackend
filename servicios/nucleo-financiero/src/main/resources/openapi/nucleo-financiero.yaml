@@ -67,10 +67,22 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.46.0
+  version: 3.49.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.49.0 (2026-12-27) · COMPATIBLE (condicion 159): destino `PARTICIPANTE` en las transferencias, y `nombreEnElGrupo` y `grupoNombre`
+    en el destino por confirmar. Con dos companeros del mismo nombre, AP-CU12-20 antes de mover nada (antes, AP-CU12-02). Si
+    `grupos` no tiene la 3.17.0, por nombre se resuelve como antes.
+
+    3.48.0 (2026-12-27) · COMPATIBLE. Cargar y retirar se cotizan en `tarifas` con el hecho del catalogo (`RECARGA_ACREDITADA`,
+    `RETIRO_EJECUTADO`). El pago con QR en el local no lleva comision por una politica escrita (`QR_COMISION_EN_EL_LOCAL`). El
+    AP-CU11-03 por la espera de seguridad agrega `detalle.disponibleDesde`. Los precios no cambian.
+
+    3.47.0 (2026-12-27) · ADITIVO. AP-CU40-02 (supera un limite) dice en `detalle` cuanto se puede todavia: `disponible`, cadena con dos
+    decimales, y `moneda`. Es el menor entre las ventanas; "0.00" si ya se uso todo o no quedan operaciones. Es el limite de quien paga.
+    El importe deja de venir en `mensaje`.
 
 
     3.46.0 (2026-12-26) · COMPATIBLE (condicion 286). `transferirSaldo`: si ya se mando el mismo importe, en la misma moneda, de la
@@ -1040,7 +1052,8 @@ paths:
   # CU-40 Evaluar limites NO tiene endpoint propio: corre DENTRO de la transaccion
   # de la operacion que evalua. Exponerlo dejaria que alguien consulte el limite,
   # vea que entra, y opere despues contra un acumulado ya cambiado.
-  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO
+  #   AP-CU40-01 SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO: `detalle` trae `disponible` (cadena, dos decimales) y
+  #   `moneda`, lo que todavia se puede mover; "0.00" si ya se uso todo
   #   AP-CU40-03 CANTIDAD_EXCEDIDA
   #
   # CU-57 Operar un punto de atencion quedo OBSOLETO con su numero reservado:
@@ -1076,6 +1089,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU11-01 SALDO_INSUFICIENTE          · AP-CU11-02 MFA_REQUERIDO
           # AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO · AP-CU11-04 TITULAR_NO_COINCIDE
+          #   (AP-CU11-03 por la espera de seguridad trae `detalle.disponibleDesde`, ISO-8601 en UTC: desde cuando se puede)
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)
@@ -1390,6 +1404,7 @@ paths:
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+          # AP-CU12-20 ALIAS_AMBIGUO: mas de una persona con ese nombre; no se movio nada, elegirla como PARTICIPANTE
           # AP-CU12-21 DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO
           # AP-CU12-23 LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO
           # AP-CU12-25 TRANSFERENCIA_IGUAL_RECIENTE (con `transaccionId` y `ejecutadaEn` de la otra)
@@ -1408,8 +1423,9 @@ paths:
       operationId: consultarDestinoDeTransferencia   # CU-12 (3.0.0)
       summary: A quien va una transferencia, antes de confirmarla
       description: >-
-        No mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo
-        factor. El destino viaja en el cuerpo, nunca en la URL.
+        No mueve nada. Resuelve el alias o el companero elegido (PARTICIPANTE, con el `participanteId` del detalle del grupo) a su
+        cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.
+        Una participacion inexistente, no activa, propia o de un grupo ajeno es AP-CU12-02, sin distinguirlas.
       requestBody:
         required: true
         content:
@@ -1423,7 +1439,7 @@ paths:
               schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU12-02 DESTINO_INEXISTENTE · AP-CU12-21 DESTINO_PROPIO
+          # AP-CU12-02 DESTINO_INEXISTENTE · AP-CU12-20 ALIAS_AMBIGUO · AP-CU12-21 DESTINO_PROPIO
           # AP-CU12-24 DESTINO_GRUPO
         '503':
           description: >-
@@ -2110,7 +2126,8 @@ paths:
       summary: Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero
       description: >-
         CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma
-        solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.
+        solo. FALTA_PAGAR_UNA_ENTREGA_DEVUELTA = el banco devolvio una entrega: hay que pagarla de nuevo o confirmar de quien
+        es, y los demas del grupo esperan. Si al pedir el pago entregas contesta que ese turno no tiene dueño, no se insiste. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
         - { name: despuesDe, in: query, required: false, description: El cierreId de la ultima fila recibida, schema: { type: string, format: uuid } }
@@ -3220,7 +3237,7 @@ components:
           additionalProperties: false
           required: [tipo, valor]
           properties:
-            tipo:  { type: string, enum: [ALIAS, GRUPO], description: '`GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24.' }
+            tipo:  { type: string, enum: [ALIAS, GRUPO, PARTICIPANTE], description: '`PARTICIPANTE`: el `participanteId` del detalle del grupo. `GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24.' }
             valor: { type: string }
         monto:        { $ref: '#/components/schemas/Importe' }
         concepto:     { type: string, maxLength: 140, pattern: '^[^\x00-\x1F]*$' }
@@ -3244,7 +3261,7 @@ components:
       additionalProperties: false
       required: [tipo, valor]
       properties:
-        tipo:  { type: string, enum: [ALIAS, GRUPO], description: '`GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24.' }
+        tipo:  { type: string, enum: [ALIAS, GRUPO, PARTICIPANTE], description: '`PARTICIPANTE`: el `participanteId` del detalle del grupo. `GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24.' }
         valor: { type: string, maxLength: 120 }
     EntradaDestinoDeCompra:
       type: object
@@ -3266,6 +3283,11 @@ components:
           format: uuid
           description: Va como `instrumentoDestinoId` en la ligadura del desafio de identidad
         destinatario: { type: string, maxLength: 20, description: 'Numero de cuenta enmascarado; solo en una transferencia' }
+        nombreEnElGrupo:
+          type: [string, 'null']
+          maxLength: 60
+          description: Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo
+        grupoNombre: { type: [string, 'null'], maxLength: 120, description: El grupo que comparten }
     SalidaTransferencia:
       type: object
       additionalProperties: false
@@ -4060,7 +4082,7 @@ components:
       properties:
         cierreId:   { type: string, format: uuid }
         grupoId:    { type: string, format: uuid }
-        motivo:     { type: string, enum: [FALTA_EL_ASIENTO_DE_UNA_ENTREGA, QUEDA_PLATA_SIN_DUENO] }
+        motivo:     { type: string, enum: [FALTA_EL_ASIENTO_DE_UNA_ENTREGA, FALTA_PAGAR_UNA_ENTREGA_DEVUELTA, QUEDA_PLATA_SIN_DUENO] }
         queda:      { $ref: '#/components/schemas/Dinero' }
         recibidoEn: { type: string, format: date-time }
     PaginaDeCierresPorRevisar:

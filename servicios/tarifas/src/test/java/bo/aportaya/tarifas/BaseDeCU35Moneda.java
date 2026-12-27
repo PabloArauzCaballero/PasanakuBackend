@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -19,7 +20,7 @@ abstract class BaseDeCU35Moneda extends BaseDeTarifas {
     }
 
     protected String corto() {
-        return UUID.randomUUID().toString().substring(0, 8);
+        return SufijoUnico.nuevo();
     }
 
     protected String periodoDe(int indice) {
@@ -60,7 +61,7 @@ abstract class BaseDeCU35Moneda extends BaseDeTarifas {
                 values (?, ?, 'sintetico', 'PASARELA', 'https://pasarela.test', 'vault://x', 0, 0, false, false, true, 99)
                 """,
                 proveedor,
-                "C" + proveedor.toString().substring(0, 8));
+                "C" + SufijoUnico.nuevo());
         dslFixtura.execute(
                 """
                 insert into tarifas.costo_proveedor_operacion (proveedor_id, tipo_operacion, costo_total, moneda, periodo)

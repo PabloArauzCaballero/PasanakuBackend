@@ -111,6 +111,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Un envío no se completó. Mirá qué corregir.",
                     BANDEJA),
             hecho(
+                    "ENTREGA_DEVUELTA",
+                    "Corregí tu cuenta de cobro",
+                    "Hay algo que corregir. Miralo en la app.",
+                    BANDEJA),
+            hecho(
                     "RECARGA_SIN_ACREDITAR",
                     "Recibimos tu recarga",
                     "La estamos revisando: no pagues de nuevo.",
@@ -123,6 +128,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "CUENTA_DE_RETIRO_REGISTRADA",
                     "Hay una cuenta nueva para retirar",
                     "¿No la registraste vos? Tocá acá y avisanos ahora.",
+                    AYUDA),
+            hecho(
+                    "CUENTA_DE_COBRO_EN_REVISION",
+                    "Pediste revisar una cuenta",
+                    "¿No fuiste vos? Tocá acá y avisanos ahora.",
                     AYUDA),
             hecho(
                     "CUENTA_DE_NEGOCIO_CAMBIADA",
@@ -224,6 +234,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Revisá cómo pagás tus cuotas",
                     "Cambió algo. Miralo en la app.",
                     MI_ESTADO),
+            hecho("PAGO_AUTOMATICO_ENCENDIDO", "Cambiaste cómo pagás tus cuotas", "Miralo en la app.", MI_ESTADO),
+            hecho("PAGO_AUTOMATICO_DESACTIVADO", "Volvés a pagar tus cuotas a mano", "Miralo en la app.", MI_ESTADO),
             hecho(
                     "RECLAMO_DE_ENTREGA_ABIERTO",
                     "Necesitamos tu respuesta",

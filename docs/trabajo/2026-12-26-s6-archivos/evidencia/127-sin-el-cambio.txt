@@ -1,0 +1,43 @@
+PesoAntesDeLeerTest > un byte pasado y declarado: se rechaza sin leer ni un byte FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 0
+4 tests completed, 1 failed
+CupoDeMemoriaTest > sin lugar: 503 reintentable y el archivo no se lee FAILED
+CupoDeMemoriaTest > 40 archivos a la vez: lo que hay en memoria nunca pasa del cupo, y todos terminan FAILED
+    java.lang.AssertionError: 
+    Expecting actual:
+4 tests completed, 2 failed
+CU07PesoAntesDeLeerTest > rechaza un byte pasado del tope, o un archivo vacio, sin leer ni tocar el almacen ni la base FAILED
+    java.lang.AssertionError: 
+    Expecting actual throwable to be an instance of:
+2 tests completed, 1 failed
+CU152PermisoAntesDeLeerTest > concurrencia: 40 fotos de 10 MB a la vez entran todas, sin mas en memoria que el cupo del proceso FAILED
+    java.lang.AssertionError: 
+    Expecting actual:
+CU152PermisoAntesDeLeerTest > rechaza un byte pasado de 10 MB, y el vacio, sin leerlo; justo 10 MB si se lee y entra FAILED
+    java.lang.ClassCastException: class java.lang.ArrayIndexOutOfBoundsException cannot be cast to class bo.aportaya.plataforma.dominio.ErrorDeNegocio (java.lang.ArrayIndexOutOfBoundsException is in module java.base of loader 'bootstrap'; bo.aportaya.plataforma.dominio.ErrorDeNegocio is in unnamed module of loader 'app')
+CU152PermisoAntesDeLeerTest > rechaza la conversacion y el ticket de otra persona sin leer el archivo FAILED
+    java.lang.AssertionError: 
+    Expecting AtomicInteger(2) to have value:
+3 tests completed, 3 failed
+ArranqueSubidaAjenaTest > rechaza a quien no es el titular con 403, aunque el archivo pase del tope; un id mal formado es 400 FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: 403
+CU02PesoAntesDeLeerTest > rechaza un byte pasado del tope, o un archivo vacio, sin leer ni tocar el almacen ni la base FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+3 tests completed, 2 failed
+CU183ImagenDePiezaTest > rechaza lo que pasa de 2 MB por un byte, y lo vacio, sin leerlo FAILED
+    java.lang.AssertionError: 
+    Expecting actual throwable to be an instance of:
+CU147PermisoAntesDeLeerTest > rechaza lo pasado de peso por un byte (413) sin leerlo; justo en el limite, lo lee FAILED
+    java.lang.AssertionError: 
+    Expecting AtomicInteger(1) to have value:
+CU147PermisoAntesDeLeerTest > rechaza a quien no es de ese negocio (404) sin leer lo que subio FAILED
+    java.lang.AssertionError: 
+    Expecting AtomicInteger(1) to have value:
+SubidasSinPermisoPorHttpRepositorioTest > rechaza sin permiso con 403 aunque el archivo pase del tope, declare o no su peso, y con clave o sin ella FAILED
+    org.opentest4j.AssertionFailedError: [declarado true, clave true] 
+    expected: 403
+11 tests completed, 4 failed
+BUILD FAILED in 49s

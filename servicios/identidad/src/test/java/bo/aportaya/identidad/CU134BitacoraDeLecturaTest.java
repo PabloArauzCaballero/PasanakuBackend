@@ -25,7 +25,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
     private static final String CORREO = "d9.lectura@ejemplo.bo";
 
     private long filas(String tabla) {
-        return dsl.fetchCount(DSL.table(tabla));
+        return siembra.fetchCount(DSL.table(tabla));
     }
 
     @Test
@@ -34,14 +34,14 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
     void rastroSinContenido() {
         UUID operador = persona();
         UUID participante = persona();
-        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", CORREO, participante);
+        siembra.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", CORREO, participante);
         String telefono = telefonoDe(participante);
 
         var ficha = transaccion.execute(e -> consulta.ficha(
                 participante, "Ticket de soporte D9 por cobro duplicado", null, "10.0.0.7", como(operador)));
         assertThat(ficha).isPresent();
 
-        var fila = dsl.fetchOne(
+        var fila = siembra.fetchOne(
                 """
                 SELECT row_to_json(r)::text AS j, usuario_consultor_id, tipo_dato, operacion, cantidad_registros
                   FROM comun.registro_acceso_datos r
@@ -64,7 +64,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
         UUID operador = persona();
         UUID participante = persona();
         long escrituraAntes = filas("comun.bitacora_evento");
-        long lecturaAntes = dsl.fetchCount(
+        long lecturaAntes = siembra.fetchCount(
                 DSL.table("comun.registro_acceso_datos"),
                 DSL.field("usuario_afectado_id").eq(participante));
 
@@ -72,7 +72,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
                 participante, "Ticket de soporte D9 separacion de bitacoras", null, "10.0.0.7", como(operador)));
 
         assertThat(filas("comun.bitacora_evento")).isEqualTo(escrituraAntes);
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("comun.registro_acceso_datos"),
                         DSL.field("usuario_afectado_id").eq(participante)))
                 .isEqualTo(lecturaAntes + 1);
@@ -84,7 +84,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
     void sinRastroNoHayLectura() {
         UUID operador = persona();
         UUID participante = persona();
-        long antes = dsl.fetchCount(
+        long antes = siembra.fetchCount(
                 DSL.table("comun.registro_acceso_datos"),
                 DSL.field("usuario_afectado_id").eq(participante));
 
@@ -92,7 +92,7 @@ class CU134BitacoraDeLecturaTest extends EscenarioDeCU134 {
                         e -> consulta.ficha(participante, "corta", null, "10.0.0.7", como(operador))))
                 .isInstanceOf(RuntimeException.class);
 
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("comun.registro_acceso_datos"),
                         DSL.field("usuario_afectado_id").eq(participante)))
                 .isEqualTo(antes);

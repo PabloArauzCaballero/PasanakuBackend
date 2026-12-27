@@ -107,6 +107,13 @@ final class PoliticaDeAmbito {
                             "titular.exigir\\(usuarioId, null\\)",
                             "CU-02 diferido: cada quien envia su propio documento; la sesion de otra persona es 403")),
             Map.entry(
+                    "identificarCompanero",
+                    Ambito.control(
+                            "servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CompaneroRepositorio.java",
+                            "p.id = ANY \\(\\?::uuid\\[\\]\\)",
+                            "CU-12: solo companeros activos de un grupo en comun, los que su politica de fila le deja ver; todo lo "
+                                    + "demas contesta NINGUNA")),
+            Map.entry(
                     "consultarSiCompartenGrupo",
                     Ambito.control(
                             "servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/ConsultarDetalleDelGrupo.java",

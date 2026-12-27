@@ -7,7 +7,7 @@ clase: Grupo
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 27
+columnas: 28
 fk_salientes: 1
 fk_entrantes: 49
 append_only: false
@@ -44,6 +44,7 @@ append_only: false
 | `reputacion_minima` | DECIMAL(6,2) | — | no | — |
 | `dias_gracia` | SMALLINT | — | no | — |
 | `aplica_recargo_mora` | BOOLEAN | — | no | — |
+| `tope_recargo_mora` | DECIMAL(14,2) | — | sí | NULL |
 | `usa_fondo_garantia` | BOOLEAN | — | no | — |
 | `porcentaje_fondo_garantia` | DECIMAL(5,2) | — | no | — |
 | `quorum_decisiones` | DECIMAL(4,3) | — | no | — |

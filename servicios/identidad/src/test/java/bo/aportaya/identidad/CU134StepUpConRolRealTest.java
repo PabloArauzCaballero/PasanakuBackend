@@ -132,13 +132,13 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
 
     private static int consumidas(UUID jti) {
-        return (Integer)
-                dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
+        return (Integer) siembra.fetchValue(
+                "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
     }
 }

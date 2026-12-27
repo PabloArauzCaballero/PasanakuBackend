@@ -154,7 +154,7 @@ public class ManejadorGlobalDeErrores {
      */
     @ExceptionHandler({DataAccessException.class, org.jooq.exception.DataAccessException.class})
     public ResponseEntity<ErrorApi> restriccionDeLaBase(RuntimeException e) {
-        String mensajeCrudo = raiz(e).getMessage();
+        String mensajeCrudo = CausasDeLaFalla.raiz(e).getMessage();
         String restriccion = RastroSeguro.restriccionDe(mensajeCrudo);
         String sqlState = FallaDeLaBase.sqlState(e).orElse("-");
         var regla = traduccion.traducir(mensajeCrudo);
@@ -279,6 +279,9 @@ public class ManejadorGlobalDeErrores {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorApi> falloNoPrevisto(Exception e) {
+        if (CausasDeLaFalla.seFueElCliente(e)) {
+            return null; // no hay a quien contestarle y no es una falla nuestra
+        }
         BITACORA.error("fallo no previsto trazaId={} causa={}", Traza.actual(), RastroSeguro.de(e));
         return sinPrevision();
     }
@@ -287,13 +290,5 @@ public class ManejadorGlobalDeErrores {
     private ResponseEntity<ErrorApi> sinPrevision() {
         return ResponseEntity.internalServerError()
                 .body(ErrorApi.de("AP-INT-01", "No pudimos completar la operacion. Volve a intentar.", Traza.actual()));
-    }
-
-    private Throwable raiz(Throwable e) {
-        Throwable actual = e;
-        while (actual.getCause() != null && actual.getCause() != actual) {
-            actual = actual.getCause();
-        }
-        return actual;
     }
 }

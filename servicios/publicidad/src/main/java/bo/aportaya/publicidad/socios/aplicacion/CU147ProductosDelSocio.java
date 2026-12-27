@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -167,7 +168,8 @@ public class CU147ProductosDelSocio {
         });
     }
 
-    public ProductoDelSocio imagen(UUID socioId, UUID publicacionId, byte[] datos, ContextoSesion ctx, boolean op) {
+    public ProductoDelSocio imagen(
+            UUID socioId, UUID publicacionId, ArchivoPorLeer foto, ContextoSesion ctx, boolean op) {
         tx.en(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
@@ -176,13 +178,7 @@ public class CU147ProductosDelSocio {
             }
             return p;
         });
-        FotosDelProducto.Archivo archivo = FotosDelProducto.admitida(datos);
-        String clave;
-        try {
-            clave = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
-        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.fotoNoGuardada();
-        }
+        String clave = FotosDelProducto.guardar(almacen, socioId, foto);
         return tx.en(ctx, dsl -> {
             if (productos.editarContenido(dsl, socioId, publicacionId, null, null, clave) != 1) {
                 throw transicionNoAdmitida();

@@ -42,6 +42,10 @@ aportaya:
         tanda: 200                  # SINTETICO: periodos por corrida; el resto va en la siguiente
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
+    # El pago automatico de la cuota. APAGADO por omision: encenderlo exige que grupos tenga desplegada consultarTitularParaCobro y la
+    # cuenta de servicio de abajo; sin la cuenta, aportes no arranca. Apagado, nadie puede activarlo y a quien lo tenia se le avisa.
+    pago-automatico:
+      habilitado: ${PAGO_AUTOMATICO_HABILITADO:false}
     # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
     # sin credencial: el cuadre del recaudo con el mayor dice SIN_MAYOR (falla cerrado). A medias (telefono sin clave) no arranca.
     mayor:
@@ -99,6 +103,8 @@ aportaya:
     # que el sorteo exige pagada (R-GRP-20). ENCENDIDO por omision: es el camino normal de todo grupo que arranca;
     # apagado, ningun grupo nuevo puede llegar al sorteo.
     consumo-habilitado: ${GRUPO_INICIADO_CONSUMO_HABILITADO:true}
+    # R-GRP-24: el mismo maximo que valida grupos al crear, en la moneda del grupo. La base lo sostiene.
+    tope-recargo-mora-maximo: "100.00"
   participante-retirado:
     # grupos.participante_retirado: se anulan las cuotas que vencian desde el retiro. ENCENDIDO: apagado, quien se fue
     # acumula mora.

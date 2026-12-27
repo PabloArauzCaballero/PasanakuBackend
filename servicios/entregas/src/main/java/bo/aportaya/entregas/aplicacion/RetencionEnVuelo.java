@@ -5,11 +5,12 @@ import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaIntento;
 import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.IntFunction;
 import org.jooq.DSLContext;
 
 /**
@@ -33,6 +34,7 @@ final class RetencionEnVuelo {
 
     private final DesembolsoRepositorio desembolsos;
     private final RetencionDeOrdenRepositorio retenciones;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final int slaHoras;
 
     RetencionEnVuelo(DesembolsoRepositorio desembolsos, RetencionDeOrdenRepositorio retenciones, int slaHoras) {
@@ -135,9 +137,12 @@ final class RetencionEnVuelo {
             Orden orden,
             EntradaRespuesta entrada,
             OffsetDateTime ahora,
-            Supplier<SalidaIntento> acreditar) {
-        cerrarIntento(dsl, orden, entrada, ahora);
-        var salida = acreditar.get();
+            IntFunction<SalidaIntento> acreditar) {
+        // El pago ya informado cerro su intento: repetido, no aclara ningun otro.
+        int numero = retenciones.pagoInformado(dsl, orden.id()).isPresent()
+                ? desembolsos.intentosDe(dsl, orden.id())
+                : cerrarIntento(dsl, orden, entrada, ahora);
+        var salida = acreditar.apply(numero);
         String resolucion = "R10-37: el proveedor confirmo el pago (referencia " + entrada.referenciaProveedor()
                 + "); la orden quedo ACREDITADA."
                 + (CU28AnularOrden.PENDIENTE.equals(orden.estado())
@@ -161,17 +166,19 @@ final class RetencionEnVuelo {
     /** No se acredita: la orden queda RETENIDA con el pago anotado e incidencia CRITICA (una por referencia). */
     SalidaIntento pagoDiscrepante(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         String referencia = entrada.referenciaProveedor();
-        if (retenciones.hayIncidenciaDeReferencia(
-                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_MONTO, referencia)) {
+        if (devoluciones.pagoAnotado(dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_MONTO, referencia, true)) {
             return new SalidaIntento(orden.id(), "RETENIDA", desembolsos.intentosDe(dsl, orden.id()), null, false);
         }
-        int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        // El pago ya informado cerro su intento: dicho otra vez, por otro importe, no es un pago mas.
+        int numero = retenciones.pagoInformado(dsl, orden.id()).equals(Optional.ofNullable(referencia))
+                ? desembolsos.intentosDe(dsl, orden.id())
+                : cerrarIntento(dsl, orden, entrada, ahora);
         // R10-40: con la anulacion pedida, el pago informado la deja sin objeto: vuelve a RETENIDA sin datos de
         // anulacion.
         retenciones.volverARetenida(dsl, orden.id());
         retenciones.retener(dsl, orden.id(), VIVAS, referencia);
         retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
-        retenciones.abrirIncidencia(
+        var incidencia = retenciones.abrirIncidencia(
                 dsl,
                 orden.entregaId(),
                 orden.id(),
@@ -182,6 +189,7 @@ final class RetencionEnVuelo {
                         + " por un monto distinto del ordenado. No se acredito: conciliar con el proveedor.",
                 slaHoras,
                 ahora);
+        devoluciones.decirQueFue(dsl, incidencia, DevolucionRepositorio.Hecho.PAGO_DE_OTRO_IMPORTE);
         BITACORA.warn("CU-28 · R10-37 pago con monto distinto, retenido: orden={}", orden.id());
         return new SalidaIntento(orden.id(), "RETENIDA", numero, null, true);
     }
@@ -202,9 +210,11 @@ final class RetencionEnVuelo {
         if (!entrada.exitoso()
                 || (informado.isPresent() && informado.get().equals(referencia))
                 || (referencia != null
-                        && retenciones.hayIncidenciaDeReferencia(
-                                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_CUENTA, referencia))) {
-            if (!entrada.exitoso()) {
+                        && devoluciones.pagoAnotado(
+                                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_CUENTA, referencia, false))) {
+            // «No se si pague», otra vez, sobre algo que ya no se sabe no es un pago posible mas: a una detenida no se
+            // la reenvia.
+            if (!entrada.exitoso() && (AclaracionDeIntento.noEjecutada(entrada) || !desenlaceDesconocido(dsl, orden))) {
                 cerrarIntento(dsl, orden, entrada, ahora);
             }
             return new SalidaIntento(orden.id(), orden.estado(), desembolsos.intentosDe(dsl, orden.id()), null, false);
@@ -236,27 +246,35 @@ final class RetencionEnVuelo {
         return new SalidaIntento(orden.id(), estado, numero, null, true);
     }
 
+    /** Otro pago informado de la misma orden: si quedaba un intento sin desenlace, es ese. Si no, no se inventa una fila. */
+    void aclararConOtroPago(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        desembolsos.cerrarIntentoAclarado(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null);
+    }
+
     int cerrarIntento(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         // R10-23: un TIMEOUT es desenlace desconocido (la orden pudo pagarse), no un fallo.
         String resultado =
                 entrada.exitoso() ? "EXITOSO" : ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError());
         String codigo = entrada.exitoso() ? null : entrada.codigoError();
-        return desembolsos
-                .cerrarIntentoPendiente(dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null)
-                .orElseGet(() -> {
-                    int numero = desembolsos.intentosDe(dsl, orden.id()) + 1;
-                    desembolsos.registrarIntento(
-                            dsl,
-                            orden.id(),
-                            numero,
-                            entrada.iniciado(),
-                            ahora,
-                            resultado,
-                            codigo,
-                            entrada.mensajeProveedor(),
-                            null);
-                    return numero;
-                });
+        var cerrado = entrada.exitoso()
+                ? desembolsos.cerrarIntentoAclarado(
+                        dsl, orden.id(), ahora, resultado, null, entrada.mensajeProveedor(), null)
+                : desembolsos.cerrarIntentoPendiente(
+                        dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null);
+        return cerrado.orElseGet(() -> {
+            int numero = desembolsos.intentosDe(dsl, orden.id()) + 1;
+            desembolsos.registrarIntento(
+                    dsl,
+                    orden.id(),
+                    numero,
+                    entrada.iniciado(),
+                    ahora,
+                    resultado,
+                    codigo,
+                    entrada.mensajeProveedor(),
+                    null);
+            return numero;
+        });
     }
 
     private void abrir(DSLContext dsl, Orden orden, String severidad, String que, OffsetDateTime ahora) {

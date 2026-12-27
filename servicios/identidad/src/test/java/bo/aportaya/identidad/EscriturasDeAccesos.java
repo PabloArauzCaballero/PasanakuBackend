@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -37,7 +38,7 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
     }
 
     protected UUID rolCon(String permiso) {
-        UUID rol = fixtura.rolGlobal("E13_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID rol = fixtura.rolGlobal("E13_" + SufijoUnico.nuevo());
         fixtura.darPermisoAlRol(rol, fixtura.permisoDelCatalogo(permiso, "segregacion", "SEGREGAR"));
         return rol;
     }
@@ -97,7 +98,7 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
     }
 
     protected int vivas() {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.asignacion_rol"),
                 org.jooq
                         .impl

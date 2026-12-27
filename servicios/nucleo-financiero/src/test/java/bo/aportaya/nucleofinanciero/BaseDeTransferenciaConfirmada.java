@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeTransferenciaConfirmada extends BaseConRolReal {
 
     protected static final String ALIAS = "/grupos/participantes/resolver-alias";
+    protected static final String COMPANERO = "/grupos/participantes/companero";
 
     protected UUID suBilletera;
 
@@ -23,7 +24,14 @@ abstract class BaseDeTransferenciaConfirmada extends BaseConRolReal {
         aliasDe(recibe);
     }
 
+    /** Como contesta {@code grupos}: por el companero no cuenta a quien pregunta; por el alias, si. */
     protected void aliasDe(UUID quien) {
+        otros.contesta(
+                COMPANERO,
+                200,
+                quien.equals(persona)
+                        ? "{\"resultado\":\"NINGUNA\"}"
+                        : "{\"resultado\":\"UNA\",\"usuarioId\":\"" + quien + "\"}");
         otros.contesta(ALIAS, 200, "{\"existe\":true,\"usuarioId\":\"" + quien + "\"}");
     }
 

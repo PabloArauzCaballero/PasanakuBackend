@@ -68,6 +68,7 @@ class CU215RepartoDelCierreTest extends BaseDeReparto {
                 a.grupo(),
                 bs("200.00"),
                 base.turnos().subList(0, 1),
+                List.of(),
                 List.of()));
 
         assertThat(salida.nuevo()).isTrue();

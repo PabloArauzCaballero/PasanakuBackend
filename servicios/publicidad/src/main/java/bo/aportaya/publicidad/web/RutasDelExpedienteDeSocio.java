@@ -1,5 +1,7 @@
 package bo.aportaya.publicidad.web;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -96,8 +98,8 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
         var vista = cu144.getObject()
                 .cargar(
                         socioId,
-                        bytes(planilla),
-                        imagenes == null ? null : bytes(imagenes),
+                        porLeer(planilla),
+                        imagenes == null ? null : porLeer(imagenes),
                         idempotencyKey.toString(),
                         sesion.actual(),
                         operador());
@@ -158,7 +160,9 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                         HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"documento-" + documentoId + "." + extension + "\"")
                 .header("X-Content-Type-Options", "nosniff")
-                .body(new ByteArrayResource(contenido.datos()));
+                .contentLength(contenido.abierto().bytes())
+                .body(new org.springframework.core.io.InputStreamResource(
+                        contenido.abierto().datos()));
     }
 
     @Override
@@ -217,8 +221,9 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
     public ResponseEntity<DocumentoDeSocio> subirDocumentoDeSocio(
             UUID socioId, UUID idempotencyKey, String tipo, MultipartFile archivo) {
         Traza.marcarCasoDeUso("CU-143", "documento");
-        var documento =
-                documentos.getObject().subir(socioId, tipo, bytes(archivo), idempotencyKey.toString(), sesion.actual());
+        var documento = documentos
+                .getObject()
+                .subir(socioId, tipo, porLeer(archivo), idempotencyKey.toString(), sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeExpedientes.documento(documento));
     }
 
@@ -255,11 +260,20 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
                 : "DOCUMENTO_IDENTIDAD_VER";
     }
 
-    /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */
-    static byte[] bytes(MultipartFile archivo) {
+    /** El archivo subido, sin leerlo todavia; si el contenedor no entrega sus bytes, 400 (nunca un 500). */
+    private static ArchivoPorLeer porLeer(MultipartFile archivo) {
+        return archivo == null
+                ? ArchivoPorLeer.de(null)
+                : new ArchivoPorLeer(
+                        archivo.getSize(),
+                        () -> leido(() -> LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize())),
+                        () -> leido(archivo::getInputStream));
+    }
+
+    private static <T> T leido(java.util.concurrent.Callable<T> lectura) {
         try {
-            return archivo == null ? new byte[0] : archivo.getBytes();
-        } catch (java.io.IOException ilegible) {
+            return lectura.call();
+        } catch (Exception ilegible) {
             throw new ErrorDeSocio(400, "AP-VAL-02", "No pudimos leer el archivo enviado.", Map.of("campo", "archivo"));
         }
     }

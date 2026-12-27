@@ -1,5 +1,6 @@
 package bo.aportaya.grupos;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +25,8 @@ final class FixturaDeGrupos {
     }
 
     /**
-     * Un usuario real en {@code identidad}. La clave foranea de {@code ejecutado_por}
-     * cruza esquemas y la verifica el motor: es una de las 325 que el modelo conserva
-     * a proposito por estar todo en un solo cluster.
+     * Un usuario real en {@code identidad}: la clave foranea de {@code ejecutado_por} cruza esquemas y la verifica el
+     * motor (el modelo la conserva a proposito, por estar todo en un solo cluster).
      */
     UUID usuario() {
         UUID id = UUID.randomUUID();
@@ -39,7 +39,7 @@ final class FixturaDeGrupos {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "GRU-" + id.toString().substring(0, 8),
+                "GRU-" + SufijoUnico.nuevo(),
                 telefonoUnico());
         return id;
     }
@@ -61,7 +61,7 @@ final class FixturaDeGrupos {
                         'PRIVADO', true, 'BASICO', 0, 3, true, false, 0.00, 0.600)
                 """,
                 id,
-                "GR-" + id.toString().substring(0, 8),
+                "GR-" + SufijoUnico.nuevo(),
                 cupos,
                 cupos,
                 cupos);

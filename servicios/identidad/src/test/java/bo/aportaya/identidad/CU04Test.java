@@ -43,7 +43,7 @@ class CU04Test extends BaseDeCU04 {
     void cuentaPendientePuedeIniciarSesionSinAutoaprobarse() {
         String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
                 usuario);
         ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-pendiente"));
@@ -53,7 +53,7 @@ class CU04Test extends BaseDeCU04 {
                 .isTrue();
         assertThat(sesionesDe(usuario)).isEqualTo(1);
         assertThat(dispositivoConfiable(usuario, "huella-pendiente")).isFalse();
-        assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        assertThat(siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                         .get("estado", String.class))
                 .isEqualTo("PENDIENTE_VERIFICACION");
     }

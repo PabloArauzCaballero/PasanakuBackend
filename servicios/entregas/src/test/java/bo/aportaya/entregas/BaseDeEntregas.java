@@ -62,6 +62,7 @@ abstract class BaseDeEntregas {
     protected static DoblesDelPozo.Titulares titularesDoble;
     protected static CU22EntregarPozoCompleto pozoCU;
     protected static CU28EmitirDesembolso desembolsoCU;
+    protected static bo.aportaya.entregas.aplicacion.DevolucionDelBanco devolucionCU;
     protected static ExigenciaDeStepUp stepUpEnConvivencia;
 
     @BeforeAll
@@ -151,6 +152,15 @@ abstract class BaseDeEntregas {
                         turno)
                 .map(f -> f.get(0, java.util.UUID.class)));
         pozoCU = new CU22EntregarPozoCompleto(aportesDoble, registroDelFondeo, titularesDoble);
+        devolucionCU = new bo.aportaya.entregas.aplicacion.DevolucionDelBanco(
+                datos,
+                new DesembolsoRepositorio(),
+                new bo.aportaya.entregas.infraestructura.DevolucionRepositorio(),
+                entregas,
+                new bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio(),
+                outbox,
+                Reloj.delSistema(),
+                Duration.ofHours(24));
         desembolsoCU = new CU28EmitirDesembolso(
                 datos,
                 new DesembolsoRepositorio(),

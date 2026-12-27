@@ -152,7 +152,9 @@ class CU41EnElUmbralPorHttpTest {
     void transferencia() throws Exception {
         UUID amiga = FIXTURA.usuario();
         UUID deAmiga = FIXTURA.billetera(amiga, "ESTANDAR", BigDecimal.ZERO);
-        when(afuera.usuarioDelAlias(anyString())).thenReturn(Optional.of(amiga));
+        when(afuera.companero(org.mockito.ArgumentMatchers.any(), anyString()))
+                .thenReturn(new HechosDeOtrosServicios.Companero(
+                        HechosDeOtrosServicios.Cuantas.UNA, Optional.of(amiga), Optional.empty(), Optional.empty()));
         cargar("9000.00");
         cargar("9000.00");
 

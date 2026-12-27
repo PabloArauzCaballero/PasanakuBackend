@@ -72,7 +72,10 @@ public class LecturaDeMisExpedientes {
     }
 
     private static Condition de(UUID usuarioId) {
-        return DSL.field("usuario_id", UUID.class).eq(usuarioId);
+        return DSL.field("usuario_id", UUID.class)
+                .eq(usuarioId)
+                .and(ExpedientesConfirmados.CONFIRMADO)
+                .and(ExpedientesConfirmados.SIN_ANULAR_ANTES);
     }
 
     public record VistaApelacion(

@@ -1,0 +1,22 @@
+PASS scripts/verificar_boveda.py
+PASS scripts/verificar_carriles.py
+PASS scripts/verificar_contratos_limites.py
+PASS scripts/verificar_criterios.py
+PASS scripts/verificar_dinero_del_erp.py
+PASS scripts/verificar_estados_frontend.py
+PASS scripts/verificar_eventos_sin_oyente.py
+PASS scripts/verificar_frontend.py
+PASS scripts/verificar_identidad_local.py
+PASS scripts/verificar_maqueta.py
+PASS scripts/verificar_matriz_negativa.py
+PASS scripts/verificar_narrativas.py
+PASS scripts/verificar_porcentajes.py
+PASS scripts/verificar_pruebas_web.py
+PASS scripts/verificar_rol_real.py
+PASS scripts/verificar_rutas_frontend.py
+PASS scripts/verificar_seguridad.py
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 4d162bbba47dc5d6360f4620990938c989d1131c.
+
+$ bash scripts/regenerar.sh   (completo, segunda corrida)
+
+Todo al dia: no cambio ningun archivo generado.

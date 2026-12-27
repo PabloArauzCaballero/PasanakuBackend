@@ -86,7 +86,7 @@ public class RepartoRepositorio {
         return dsl.fetch(
                         """
                         SELECT * FROM nucleo_financiero.reparto_del_cierre
-                         WHERE usuario_id = ? AND (?::uuid IS NULL OR (creado_en, id) <
+                         WHERE usuario_id = ? AND estado <> 'ANULADO' AND (?::uuid IS NULL OR (creado_en, id) <
                                (SELECT u.creado_en, u.id FROM nucleo_financiero.reparto_del_cierre u WHERE u.id = ?))
                          ORDER BY creado_en DESC, id DESC LIMIT ?
                         """,
@@ -141,6 +141,66 @@ public class RepartoRepositorio {
                 """,
                 cuentaDelGrupo,
                 grupoId);
+    }
+
+    /**
+     * Las entregas que el banco devolvio y todavia no se pagaron de nuevo: esa plata esta en la billetera del grupo y es de quien
+     * la tenia que cobrar. Con el pago nuevo hecho, vuelve a cero. No cuentan las que {@code grupos} dijo que no se hacen de nuevo.
+     */
+    public BigDecimal devueltoSinPagar(DSLContext dsl, UUID grupoId, UUID cuentaDelGrupo, List<UUID> sinNuevaEntrega) {
+        return dsl.fetchOne(
+                        """
+                        SELECT coalesce(sum(m.monto), 0) FROM nucleo_financiero.transaccion_billetera t
+                          JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = t.id AND r.tipo = 'REVERSO'
+                          JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = r.id
+                         WHERE t.grupo_id = ? AND t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_tipo = 'ENTREGA_FONDO'
+                           AND m.cuenta_billetera_id = ? AND m.sentido = 'CREDITO' AND t.origen_id <> ALL (?::uuid[])
+                           AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera n
+                                            WHERE n.origen_id = t.origen_id AND n.origen_tipo = t.origen_tipo AND n.tipo = t.tipo
+                                              AND n.secuencia > t.secuencia)
+                        """,
+                        grupoId,
+                        cuentaDelGrupo,
+                        sinNuevaEntrega.toArray(UUID[]::new))
+                .get(0, BigDecimal.class);
+    }
+
+    /** Si el libro ya muestra de vuelta la plata de todas esas entregas. Antes de eso el saldo del grupo miente. */
+    public boolean volvieron(DSLContext dsl, List<UUID> entregas) {
+        return entregas.stream().allMatch(entrega -> dsl.fetchOne(
+                        """
+                                SELECT EXISTS (
+                                    SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                                      JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = t.id AND r.tipo = 'REVERSO'
+                                     WHERE t.origen_id = ? AND t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_tipo = 'ENTREGA_FONDO'
+                                       AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera n
+                                                        WHERE n.origen_id = t.origen_id AND n.origen_tipo = t.origen_tipo
+                                                          AND n.tipo = t.tipo AND n.secuencia > t.secuencia))
+                                """,
+                        entrega)
+                .get(0, Boolean.class));
+    }
+
+    /** Completar la bolsa de una entrega que no se hace de nuevo ya no corresponde: lo que no se pago, no se paga. */
+    public void anularBolsasDe(DSLContext dsl, List<UUID> entregas) {
+        dsl.execute(
+                """
+                UPDATE nucleo_financiero.reparto_del_cierre SET estado = 'ANULADO', motivo_espera = NULL
+                 WHERE tipo = 'COMPLETA_BOLSA' AND estado = 'PENDIENTE' AND referencia_id = ANY (?::uuid[])
+                """,
+                (Object) entregas.toArray(UUID[]::new));
+    }
+
+    /** Lo que esa persona ya recibio para completar la bolsa de una entrega que despues no se hace de nuevo. */
+    public BigDecimal bolsasPagadas(DSLContext dsl, UUID participanteId, List<UUID> entregas) {
+        return dsl.fetchOne(
+                        """
+                        SELECT coalesce(sum(monto), 0) FROM nucleo_financiero.reparto_del_cierre
+                         WHERE tipo = 'COMPLETA_BOLSA' AND estado = 'PAGADO' AND participante_id = ? AND referencia_id = ANY (?::uuid[])
+                        """,
+                        participanteId,
+                        entregas.toArray(UUID[]::new))
+                .get(0, BigDecimal.class);
     }
 
     /** El efecto neto de unas transacciones sobre esa cuenta, siguiendo sus reversos (y los reversos de esos reversos). */

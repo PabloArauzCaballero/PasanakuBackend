@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -21,7 +21,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,18 +43,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUConsultarTitularesConRolRealTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
     private static ConsultarTitulares consulta;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
         consulta = new ConsultarTitulares(
                 new Datos(dsl), new TitularesRepositorio(), new ParticipantesRepositorio(), Reloj.delSistema());
     }
@@ -147,13 +147,13 @@ class CUConsultarTitularesConRolRealTest {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
 
     private static int rastroDe(UUID consultor) {
-        return (Integer) dsl.fetchValue(
+        return (Integer) siembra.fetchValue(
                 """
                 SELECT count(*)::int FROM comun.registro_acceso_datos
                 WHERE usuario_consultor_id = ? AND tipo_dato = 'FICHA_PARTICIPANTE' AND operacion = 'LECTURA'
@@ -162,7 +162,7 @@ class CUConsultarTitularesConRolRealTest {
     }
 
     private static int rastroDe(UUID consultor, UUID afectado) {
-        return (Integer) dsl.fetchValue(
+        return (Integer) siembra.fetchValue(
                 """
                 SELECT count(*)::int FROM comun.registro_acceso_datos
                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
@@ -172,6 +172,6 @@ class CUConsultarTitularesConRolRealTest {
     }
 
     private static long rastroTotal() {
-        return (Long) dsl.fetchValue("SELECT count(*) FROM comun.registro_acceso_datos");
+        return (Long) siembra.fetchValue("SELECT count(*) FROM comun.registro_acceso_datos");
     }
 }

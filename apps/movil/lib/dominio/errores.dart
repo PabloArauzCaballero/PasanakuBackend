@@ -55,7 +55,8 @@ const Map<String, String> _catalogo = {
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
-  'AP-CU20-02': 'Tu cuenta todavía no está habilitada para organizar grupos.',
+  'AP-CU20-02':
+      'Puede que el grupo ya se haya creado. Miralo en Grupos antes de crear otro.',
   'AP-CU20-03':
       'El precio de este grupo ya estaba fijado. Revisá tus grupos antes de repetirlo.',
   'AP-CU20-04':

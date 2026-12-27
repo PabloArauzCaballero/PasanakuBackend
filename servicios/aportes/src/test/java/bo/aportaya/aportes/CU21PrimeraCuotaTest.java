@@ -44,7 +44,8 @@ class CU21PrimeraCuotaTest extends BaseDeCalendario {
                         new FeriadosRepositorio(),
                         new CalendarioDeObligacionesRepositorio(),
                         new ObligacionRepositorio(),
-                        new Outbox("aportes")));
+                        new Outbox("aportes")),
+                new java.math.BigDecimal("100.00"));
     }
 
     private static GrupoIniciado inicioDe(FixturaDeAportes.PeriodoDePrueba p, UUID eventoId, String monto) {

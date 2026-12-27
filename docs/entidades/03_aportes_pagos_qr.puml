@@ -607,6 +607,17 @@ package "Contabilidad de doble partida" {
     - detalle: List<Diferencia> <<cuenta, saldo guardado y saldo segun el mayor>>
   }
 
+  class CorridaPagoAutomatico {
+    - id: UUID
+    - dia: Date
+    - corridaEn: DateTime
+    - terminada: Boolean
+    - pedidas: Integer
+    - noCorresponde: Integer
+    - sinDatos: Integer
+    - fallidas: Integer
+  }
+
   class ServicioConciliacion <<Svc>> {
     --
     + procesarWebhook(payload): Pago
@@ -794,6 +805,20 @@ entity "preferencia_pago_automatico" as prefpa {
   # participante_id : UUID <<FK, UQ>>
   activo : BOOLEAN
   actualizado_en : TIMESTAMPTZ
+  encendido_por : UUID <<NULL>>
+}
+
+entity "corrida_pago_automatico" as corridapa {
+  * id : UUID <<PK>>
+  --
+  # inicio_id : UUID <<FK, NULL, IDX>>
+  dia : DATE <<IDX>>
+  corrida_en : TIMESTAMPTZ
+  terminada : BOOLEAN
+  pedidas : INTEGER
+  no_corresponde : INTEGER
+  sin_datos : INTEGER
+  fallidas : INTEGER
 }
 
 entity "plan_regularizacion" as plan {

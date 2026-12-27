@@ -170,6 +170,18 @@ Dado un destinatario en lista de supresión
 Cuando se procesa el evento
 Entonces el estado es SUPRIMIDA con su motivo y no hay envío
 
+Dado un pedido de aviso de soporte
+Cuando se registra
+Entonces queda un solo evento para el despacho
+
+Dado alguien que pidió no recibir una categoría
+Cuando quien administra un grupo consulta
+Entonces se le dice que sí para esa y que no para otra
+
+Dado alguien que pidió no recibir nada
+Cuando quien administra un grupo consulta por cualquier categoría
+Entonces se le dice que sí
+
 Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil
@@ -359,6 +371,14 @@ Entonces el primero ve un solo aviso y el segundo no lo ve, no lo cuenta ni lo p
 Dado un aviso dirigido a un permiso que una persona ya marcó
 Cuando lo mira otra con el mismo permiso
 Entonces figura leído también para ella y conserva quién lo leyó primero
+
+Dado un cobro que el banco devolvió porque la cuenta está cerrada
+Cuando notificaciones lo consume
+Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue reservada
+
+Dado un cobro devuelto y vuelto a pagar
+Cuando se acredita el segundo pago
+Entonces el beneficiario también recibe ese aviso
 ```
 
 ## Ver también

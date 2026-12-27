@@ -27,7 +27,7 @@ class CU134Test extends EscenarioDeCU134 {
     void criterio1() {
         UUID operador = persona();
         UUID participante = persona();
-        dsl.execute("UPDATE identidad.usuario SET correo = 'juana@ejemplo.bo' WHERE id = ?", participante);
+        siembra.execute("UPDATE identidad.usuario SET correo = 'juana@ejemplo.bo' WHERE id = ?", participante);
 
         var ficha = transaccion.execute(e -> consulta.ficha(
                 participante, "Ticket de soporte por cobro duplicado", null, "10.0.0.1", como(operador)));
@@ -38,7 +38,7 @@ class CU134Test extends EscenarioDeCU134 {
                 .doesNotContain(telefonoDe(participante).substring(5));
         assertThat(ficha.get().correoEnmascarado()).isEqualTo("j•••@e•••.bo");
         // R-SEG-02: la lectura deja rastro con justificacion, en la misma transaccion.
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("comun.registro_acceso_datos"),
                         DSL.field("usuario_afectado_id")
                                 .eq(participante)
@@ -149,7 +149,7 @@ class CU134Test extends EscenarioDeCU134 {
         assertThat(vista.expediente().estado()).isEqualTo("CAUTELAR");
         assertThat(estadoDe(participante)).isEqualTo("BLOQUEADO_SEGURIDAD");
         // R-SEG-09: ninguna sesion ni refresco sigue vivo tras el bloqueo.
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.sesion"),
                         DSL.field("usuario_id")
                                 .eq(participante)

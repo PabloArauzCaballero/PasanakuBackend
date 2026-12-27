@@ -64,4 +64,13 @@ describe('DialogoDeActo · código por correo (factor de mensaje)', () => {
     backend.expectOne(`${GW}/sesiones/desafios`).flush({ desafioId: 'd4', expiraEn: VENCE(), tipoDeFactor: 'CORREO' })
     await f.whenStable()
   })
+
+  it('correo: dos toques seguidos en «Mandarme otro código» piden uno solo', async () => {
+    const { f, el } = await abrir(undefined, undefined, 'CORREO')
+    const otro = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Mandarme otro código')) as HTMLButtonElement
+    otro.click()
+    otro.click()
+    backend.expectOne(`${GW}/sesiones/desafios`).flush({ desafioId: 'd5', expiraEn: VENCE(), tipoDeFactor: 'CORREO' })
+    await f.whenStable()
+  })
 })

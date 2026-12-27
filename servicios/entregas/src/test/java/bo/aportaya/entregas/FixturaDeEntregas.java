@@ -1,5 +1,6 @@
 package bo.aportaya.entregas;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -52,7 +53,7 @@ class FixturaDeEntregas {
                         'SORTEO_ALEATORIO', 'PRIVADO', true, 'BASICO', 0, 3, true, false, 0.00, 0.600)
                 """,
                 grupo,
-                "GRP-" + grupo.toString().substring(0, 8));
+                "GRP-" + SufijoUnico.nuevo());
 
         UUID participante = UUID.randomUUID();
         dsl.execute(

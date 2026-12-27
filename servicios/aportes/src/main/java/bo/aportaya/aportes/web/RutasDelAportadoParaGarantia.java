@@ -66,7 +66,9 @@ abstract class RutasDelAportadoParaGarantia extends RutasDeObligacionesDelPartic
                         .saldoPendiente(o.saldoPendiente().toPlainString())
                         .moneda(ObligacionParaDeclaracion.MonedaEnum.fromValue(o.moneda()))
                         .diasMora(o.diasMora())
-                        .estado(o.estado()))
+                        .estado(o.estado())
+                        .finDeGracia(o.finDeGracia())
+                        .pagoEnProceso(o.pagoEnProceso()))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

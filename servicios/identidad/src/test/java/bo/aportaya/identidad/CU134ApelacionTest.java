@@ -48,7 +48,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
                 proponerConClave(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false, clave);
 
         assertThat(segunda.expediente().id()).isEqualTo(primera.expediente().id());
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.expediente_medida_cuenta"),
                         DSL.field("usuario_id").eq(participante)))
                 .isEqualTo(1);
@@ -77,7 +77,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
         assertThat(revocada.expediente().estado()).isEqualTo("REVOCADA");
         assertThat(estadoDe(participante)).isEqualTo("ACTIVO");
         // R-AUD-04: el evento sale en la misma transaccion; R-AUD-01: el historial no se borra.
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.evento_dominio"),
                         DSL.field("tipo")
                                 .eq("identidad.medida_cuenta_revocada")
@@ -99,7 +99,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
         var vista =
                 transaccion.execute(e -> medidas.apelar(id, "Apelo con los respaldos de acceso.", como(participante)));
         assertThat(vista.apelacion().orElseThrow().fechaLimiteResolucion()).isAfter(OffsetDateTime.now());
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.apelacion_medida_cuenta
                 SET fecha_limite_resolucion = now() - interval '1 second'
@@ -118,7 +118,7 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
         assertThat(cerrada.apelacion().orElseThrow().estado()).isEqualTo("ACEPTADA_POR_VENCIMIENTO");
         assertThat(cerrada.expediente().estado()).isEqualTo("REVOCADA");
         assertThat(estadoDe(participante)).isEqualTo("ACTIVO");
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.evento_dominio"),
                         DSL.field("tipo")
                                 .eq("identidad.medida_cuenta_revocada")

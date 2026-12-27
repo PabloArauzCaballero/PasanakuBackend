@@ -20,6 +20,7 @@
     "monto": {
       "type": "string"
     },
+    "numeroDePago": {},
     "referenciaProveedor": {},
     "usuarioId": {
       "type": "string"
@@ -32,6 +33,7 @@
     "grupoId",
     "moneda",
     "monto",
+    "numeroDePago",
     "referenciaProveedor"
   ],
   "additionalProperties": false

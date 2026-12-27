@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -27,7 +28,7 @@ final class FixturaDeNotificaciones {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "NOT-" + id.toString().substring(0, 8),
+                "NOT-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }

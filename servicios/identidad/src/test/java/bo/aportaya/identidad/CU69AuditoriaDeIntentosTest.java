@@ -26,7 +26,7 @@ class CU69AuditoriaDeIntentosTest extends BaseDeEmisionDeInvitacion {
         assertThat(resultados(token)).containsExactly("CANAL_NO_COINCIDE", "CODIGO_INCORRECTO", "VALIDO");
         canjearConSecreto(token, grupo, destinatario, token.token());
         assertThat(resultados(token)).last().isEqualTo("YA_CONSUMIDO");
-        var texto = dsl.fetch("SELECT * FROM identidad.intento_validacion_token WHERE token_id=?", token.tokenId())
+        var texto = siembra.fetch("SELECT * FROM identidad.intento_validacion_token WHERE token_id=?", token.tokenId())
                 .toString();
         assertThat(texto).doesNotContain(token.token());
         assertThat(bitacora.list).isNotEmpty();

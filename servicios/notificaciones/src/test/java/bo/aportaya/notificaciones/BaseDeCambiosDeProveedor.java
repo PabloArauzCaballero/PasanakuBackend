@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones;
 
+import static bo.aportaya.notificaciones.dominio.GobiernoDeProveedor.recursoDelPedido;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AdaptadoresConectados;
@@ -15,6 +16,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Locale;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -65,7 +67,7 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
 
     @BeforeEach
     void sembrar() {
-        codigo = "PRV_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        codigo = "PRV_" + SufijoUnico.nuevo().toUpperCase(Locale.ROOT);
         proveedor = nuevo(codigo, "SMS");
     }
 
@@ -101,7 +103,12 @@ abstract class BaseDeCambiosDeProveedor extends BaseDeNotificaciones {
     }
 
     protected Cambio proponer(ContextoSesion quien, Accion accion, Integer prioridad) {
-        return proponer(quien, accion, prioridad, IDENTIDAD.correcta(quien.usuarioId(), proveedor), UUID.randomUUID());
+        return proponer(quien, accion, prioridad, firma(quien, accion, prioridad), UUID.randomUUID());
+    }
+
+    /** El segundo factor de quien propone ese pedido sobre {@link #proveedor}. */
+    protected String firma(ContextoSesion quien, Accion accion, Integer prioridad) {
+        return IDENTIDAD.correcta(quien.usuarioId(), recursoDelPedido(proveedor, accion, prioridad));
     }
 
     protected Cambio aprobar(ContextoSesion quien, UUID cambio) {

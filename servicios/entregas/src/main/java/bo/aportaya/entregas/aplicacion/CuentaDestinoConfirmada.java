@@ -78,33 +78,35 @@ public class CuentaDestinoConfirmada {
         var numero = CuentaEnmascarada.de(entrada.numeroEnClaro(), pimienta, versionLlave);
         Optional<Cuenta> registrada = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = cuentas.porHash(dsl, ctx.usuarioId(), numero.hash());
-            previa.ifPresent(c -> CuentaYaRegistrada.exigirMismosDatos(c, entrada));
+            previa.ifPresent(c -> CuentaYaRegistrada.exigirMismosDatosOCorregible(c, entrada));
             if (previa.isEmpty()) {
                 // Se dice ahora: despues de escribir el codigo seria tarde.
                 cu18.exigirLugar(dsl, ctx.usuarioId());
             }
             return previa;
         }));
-        // Una rechazada se puede volver a pedir: cambia de estado, asi que tambien se confirma.
-        boolean yaEsta = registrada
-                .filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
-                .isPresent();
+        // Una rechazada se puede volver a pedir, igual o corregida: cambia, asi que tambien se confirma.
+        boolean yaEsta =
+                registrada.filter(c -> !CuentaYaRegistrada.rechazada(c)).isPresent();
+        var ligadura = LigaduraDeCuenta.deRegistro(
+                ctx.usuarioId(), numero.hash(), entrada.entidadFinanciera(), entrada.tipoCuenta(), entrada.moneda());
         return new PorConfirmar(
                 numero.enmascarado(),
-                registrada.map(Cuenta::entidad).orElse(entrada.entidadFinanciera()),
+                registrada
+                        .map(c -> CuentaYaRegistrada.conQueDatos(c, entrada).entidad())
+                        .orElse(entrada.entidadFinanciera()),
                 !yaEsta,
-                LigaduraDeCuenta.deRegistro(
-                        ctx.usuarioId(),
-                        numero.hash(),
-                        entrada.entidadFinanciera(),
-                        entrada.tipoCuenta(),
-                        entrada.moneda()));
+                registrada
+                        .filter(CuentaYaRegistrada::rechazada)
+                        .map(c -> ligadura.revisarTras(c.verificacionRef()))
+                        .orElse(ligadura));
     }
 
     /** El titular ya se comprobo contra {@code identidad} antes de llegar aca. */
     public SalidaRegistro registrar(EntradaRegistro entrada, Optional<String> evidencia, ContextoSesion ctx) {
-        exigir(prepararRegistro(entrada, ctx), evidencia);
-        return transaccion.execute(t -> cu18.registrar(entrada, ctx));
+        var acto = prepararRegistro(entrada, ctx);
+        exigir(acto, evidencia);
+        return transaccion.execute(t -> cu18.registrar(entrada, acto.ligadura().clave(), ctx));
     }
 
     public PorConfirmar prepararPrincipal(UUID cuentaId, ContextoSesion ctx) {

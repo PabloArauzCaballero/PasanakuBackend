@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,7 +42,7 @@ final class FixturaDeBilletera {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "BIL-" + id.toString().substring(0, 8),
+                "BIL-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -58,7 +59,7 @@ final class FixturaDeBilletera {
                 VALUES (?, ?, 'BOB', 365, true, 500.00, 24, 30, false, now() - interval '1 day')
                 """,
                 id,
-                "POL-" + id.toString().substring(0, 8));
+                "POL-" + SufijoUnico.nuevo());
         return id;
     }
 
@@ -80,7 +81,7 @@ final class FixturaDeBilletera {
                 VALUES (?, ?, 'USUARIO', ?, ?, 'BOB', 'ACTIVA', ?, 0, 0, false, now(), 0)
                 """,
                 id,
-                "BOB-" + id.toString().substring(0, 12),
+                "BOB-" + SufijoUnico.nuevo(),
                 usuarioId,
                 politica(),
                 nivel);
@@ -129,7 +130,7 @@ final class FixturaDeBilletera {
                         true, now(), 0)
                 """,
                 id,
-                "PUE-" + id.toString().substring(0, 12),
+                "PUE-" + SufijoUnico.nuevo(),
                 politica());
         return id;
     }

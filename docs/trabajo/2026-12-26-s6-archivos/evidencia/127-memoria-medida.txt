@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --rerun --tests *MemoriaMinio*   (tres corridas; memoria en uso, recolectando antes de cada lectura)
+MEMORIA fotos=40 de 10 MB (400 MB en total) heap=512 MB cupo=170 MB base=34 MB maximo_ocupado=176 MB en 4587 ms
+MEMORIA fotos=40 de 10 MB (400 MB en total) heap=512 MB cupo=170 MB base=34 MB maximo_ocupado=176 MB en 4378 ms
+MEMORIA fotos=40 de 10 MB (400 MB en total) heap=512 MB cupo=170 MB base=34 MB maximo_ocupado=176 MB en 4809 ms
+
+Con 4 copias por archivo, antes del ajuste: maximo_ocupado=219 MB sobre una base de 34: 185 MB, mas que el cupo de 170.
+Con 5: 176 - 34 = 142 MB. Sin el cupo, la misma prueba falla.

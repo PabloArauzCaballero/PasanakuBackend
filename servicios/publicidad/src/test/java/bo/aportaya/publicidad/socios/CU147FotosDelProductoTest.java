@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
@@ -47,7 +48,14 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
     }
 
     private List<FotoDelProducto> agregar(String clave) {
-        return fotos.agregar(socio, producto, FotoConMetadatos.jpeg(true), "De costado", clave, portal(ventas), false);
+        return fotos.agregar(
+                socio,
+                producto,
+                ArchivoPorLeer.de(FotoConMetadatos.jpeg(true)),
+                "De costado",
+                clave,
+                portal(ventas),
+                false);
     }
 
     private static String clave() {
@@ -120,16 +128,16 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
     @DisplayName(
             "compensa: la foto que tenía el producto al comprarlo se sigue sirviendo después de corregirlo; sin compras, no")
     void laDeLoComprado() {
-        cu147.imagen(socio, producto, FotoConMetadatos.jpeg(true), portal(ventas), false);
+        cu147.imagen(socio, producto, ArchivoPorLeer.de(FotoConMetadatos.jpeg(true)), portal(ventas), false);
         UUID vendida = portada();
         moderar(vendida, "APROBADA");
         fixtura.execute("UPDATE publicidad.publicacion_comercial SET estado = 'PUBLICADA' WHERE id = ?", producto);
         VentasDelSocioRepositorioTest.compra(socio, producto, "PAGADA", null, "10.00");
 
-        cu147.imagen(socio, producto, FotoConMetadatos.jpeg(true), portal(ventas), false);
+        cu147.imagen(socio, producto, ArchivoPorLeer.de(FotoConMetadatos.jpeg(true)), portal(ventas), false);
         UUID sinVender = portada();
         moderar(sinVender, "APROBADA");
-        cu147.imagen(socio, producto, FotoConMetadatos.jpeg(true), portal(ventas), false);
+        cu147.imagen(socio, producto, ArchivoPorLeer.de(FotoConMetadatos.jpeg(true)), portal(ventas), false);
 
         assertThat(portada()).isNotIn(vendida, sinVender);
         assertThat(imagenes.publica(vendida)).as("alguien la compró").isPresent();
@@ -208,7 +216,8 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
                     .isInstanceOfSatisfying(
                             ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(caso.getValue()));
         }
-        assertThatThrownBy(() -> fotos.agregar(socio, producto, pdf(), null, clave(), portal(ventas), false))
+        assertThatThrownBy(() ->
+                        fotos.agregar(socio, producto, ArchivoPorLeer.de(pdf()), null, clave(), portal(ventas), false))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU147-05"));

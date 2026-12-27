@@ -48,10 +48,16 @@ class CuentaDeCobroWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
     private ConsultarMiCuentaDeCobro miCuenta;
 
     @MockitoBean
     private VerificacionDeCuentaDePrueba prueba;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
 
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada confirmadas;

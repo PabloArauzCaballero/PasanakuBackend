@@ -120,7 +120,7 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
                 .agregar(
                         socioId,
                         publicacionId,
-                        RutasDelPortalDelSocio.bytes(archivo),
+                        RutasDelPortalDelSocio.porLeer(archivo),
                         texto,
                         idempotencyKey.toString(),
                         sesion.actual(),

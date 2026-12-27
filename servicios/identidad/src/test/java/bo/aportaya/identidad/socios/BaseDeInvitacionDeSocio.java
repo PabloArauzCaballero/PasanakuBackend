@@ -27,6 +27,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.LocalDate;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -146,7 +147,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "AY-" + id.toString().substring(0, 8),
+                "AY-" + SufijoUnico.nuevo(),
                 telefono,
                 correoDeLaPersona);
         // Toda cuenta de participante nace con credencial (CU-01, RegistroRepositorio): la fixtura tambien.

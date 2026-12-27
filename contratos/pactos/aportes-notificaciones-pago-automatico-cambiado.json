@@ -1,0 +1,34 @@
+{
+  "productor": "aportes",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-27",
+  "descripcion": "La persona encendio o apago el pago automatico de las cuotas de un grupo. Se le avisa para que se entere si no fue ella.",
+  "topico": "aportaya.aportes.pago_automatico_cambiado",
+  "tipo": "aportes.pago_automatico_cambiado",
+  "agregado": "preferencia_pago_automatico",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "participanteId": "uuid de la participacion",
+    "usuarioId": "uuid de quien hizo el cambio",
+    "activo": "booleano: como quedo"
+  },
+  "consumidorExige": [
+    "usuarioId",
+    "activo"
+  ],
+  "ejemplo": {
+    "participanteId": "d1490000-0000-4000-8000-000000000001",
+    "usuarioId": "d1490000-0000-4000-8000-000000000003",
+    "activo": true
+  },
+  "garantias": [
+    "aportes lo publica en la misma transaccion que guarda el cambio (outbox)",
+    "uno por cambio: repetir el mismo valor no publica nada",
+    "puede llegar mas de una vez, con el mismo event_id",
+    "cuando lo apaga el sistema porque no esta disponible, sale aportes.pago_automatico_apagado y no este"
+  ]
+}

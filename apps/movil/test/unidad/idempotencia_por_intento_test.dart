@@ -93,6 +93,17 @@ void main() {
   });
 
   group('límite: resultado desconocido conserva la clave', () {
+    test('una respuesta que llega tarde no cierra un intento posterior', () {
+      final idempotencia = c.read(idempotenciaProvider.notifier);
+      final primera = idempotencia.claveDe('f');
+      idempotencia.cerrar('f');
+      final segunda = idempotencia.claveDe('f');
+      idempotencia.cerrar('f', clave: primera);
+      expect(idempotencia.claveDe('f'), segunda);
+      idempotencia.cerrar('f', clave: segunda);
+      expect(c.read(idempotenciaProvider), isEmpty);
+    });
+
     test(
       'timeout y reintento del mismo importe → misma clave, una sola orden',
       () async {
@@ -173,6 +184,21 @@ void main() {
         );
       }
       expect(esRechazoDefinitivo(StateError('x')), isFalse);
+    },
+  );
+
+  test(
+    'soltar la clave de «Crear grupo» al salir no toca la de un pago',
+    () async {
+      final claves = c.read(idempotenciaProvider.notifier);
+      final grupo = claves.claveDe('cu20-crear-grupo');
+      final pago = claves.claveDe('cu12-pago', contenido: '100.00');
+
+      claves.cerrarAlSalir('cu20-crear-grupo');
+      await pumpEventQueue();
+
+      expect(claves.claveDe('cu12-pago', contenido: '100.00'), pago);
+      expect(claves.claveDe('cu20-crear-grupo'), isNot(grupo));
     },
   );
 

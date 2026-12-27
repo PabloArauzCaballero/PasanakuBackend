@@ -14,7 +14,38 @@ public interface AlmacenDelSocio {
     /** Guarda en {@code carpeta} y devuelve la clave del objeto. */
     String guardar(String carpeta, byte[] datos, String tipoMime);
 
+    /** Lo mismo con un contenido que se va escribiendo: no hace falta tenerlo entero en memoria. */
+    String guardarEscribiendo(String carpeta, Escritura contenido, String tipoMime);
+
     byte[] leer(String claveObjeto);
+
+    /** Para entregar sin tenerlo entero en memoria (condicion 127). Quien lo recibe cierra el flujo. */
+    default Abierto abrir(String claveObjeto) {
+        return Abierto.de(leer(claveObjeto));
+    }
+
+    /** Un objeto abierto: el flujo y cuanto pesa. */
+    record Abierto(java.io.InputStream datos, long bytes) {
+        /** Lo que ya esta en memoria. */
+        public static Abierto de(byte[] datos) {
+            return new Abierto(new java.io.ByteArrayInputStream(datos), datos.length);
+        }
+
+        /** Entero en memoria y cerrado: para quien de verdad lo necesita asi. */
+        public byte[] todo() {
+            try (var flujo = datos) {
+                return flujo.readAllBytes();
+            } catch (java.io.IOException cortado) {
+                throw new AlmacenNoDisponible("la lectura del objeto se corto", cortado);
+            }
+        }
+    }
+
+    /** Quien escribe el contenido del objeto. */
+    @FunctionalInterface
+    interface Escritura {
+        void en(java.io.OutputStream salida) throws java.io.IOException;
+    }
 
     /** El almacen no esta configurado o no respondio. */
     class AlmacenNoDisponible extends RuntimeException {

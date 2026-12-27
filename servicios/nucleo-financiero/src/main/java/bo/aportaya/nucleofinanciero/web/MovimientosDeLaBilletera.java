@@ -138,24 +138,27 @@ class MovimientosDeLaBilletera {
     /** A quien va, antes de confirmarla. Se resuelve igual que al transferir: si el alias cambia de duenio, no coincide. */
     ResponseEntity<DestinoPorConfirmar> destinoDeTransferencia(
             EntradaDestinoDeTransferencia cuerpo, ContextoSesion ctx) {
-        var destino = transferencias.destino(resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx), ctx);
+        var resuelto = resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx);
+        var destino = transferencias.destino(resuelto.cuenta(), ctx);
         var respuesta = new DestinoPorConfirmar();
         respuesta.setDestinoDeConfirmacion(destino.destinoDeConfirmacion());
         respuesta.setDestinatario(destino.destinatario());
+        respuesta.setNombreEnElGrupo(resuelto.nombreEnElGrupo().orElse(null));
+        respuesta.setGrupoNombre(resuelto.grupo().orElse(null));
         return ResponseEntity.ok(respuesta);
     }
 
     /** Un «no hay destino» es final para la app: antes se espera a la que se este haciendo ahora con la misma clave. */
     private UUID elDeUnaNueva(String clave, String tipo, String valor, ContextoSesion ctx) {
         try {
-            return resolver(tipo, valor, ctx);
+            return resolver(tipo, valor, ctx).cuenta();
         } catch (ErrorDeNegocio sinDestino) {
             return transferencias.destinoDeLaQueTermina(clave, ctx).orElseThrow(() -> sinDestino);
         }
     }
 
-    private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
-        return destinos.cuenta(tipo, valor, ctx)
+    private ResolverDestino.Resuelto resolver(String tipo, String valor, ContextoSesion ctx) {
+        return destinos.resolver(tipo, valor, ctx)
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(12, 2),
                         "ALIAS".equals(tipo)

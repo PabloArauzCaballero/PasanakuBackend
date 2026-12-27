@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -137,9 +138,8 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
 
     /** An envio ready to go, with its queue row; the catalog row is seeded INACTIVE, as in the real catalog. */
     protected UUID envioEnCola(String canal, UUID proveedorId, String cuerpo) {
-        UUID evento = fixtura.evento(
-                "correo.prueba." + UUID.randomUUID().toString().substring(0, 8), "SEGURIDAD", true, "ALTA");
-        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, canal, cuerpo);
+        UUID evento = fixtura.evento("correo.prueba." + SufijoUnico.nuevo(), "SEGURIDAD", true, "ALTA");
+        UUID version = fixtura.plantilla("PL-" + SufijoUnico.nuevo(), evento, canal, cuerpo);
         dslFixtura.execute(
                 "UPDATE notificaciones.version_plantilla SET asunto = 'Aviso de AportaYa — seguridad' WHERE id = ?",
                 version);

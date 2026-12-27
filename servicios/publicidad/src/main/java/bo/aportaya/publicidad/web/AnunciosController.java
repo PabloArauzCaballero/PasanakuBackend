@@ -1,7 +1,9 @@
 package bo.aportaya.publicidad.web;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -25,7 +27,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -105,7 +107,8 @@ public class AnunciosController implements AnunciosApi {
         Traza.marcarCasoDeUso("CU-183", "subir-imagen");
         propiedad.exigirAnunciante(anuncianteId, sesion.actual(), sesion.permisos());
         var subida = imagenes.subir(
-                new ImagenesDeAnuncio.Subida(anuncianteId, titulo, texto, bytes(archivo)),
+                new ImagenesDeAnuncio.Subida(
+                        anuncianteId, titulo, texto, new ArchivoPorLeer(archivo.getSize(), () -> bytes(archivo))),
                 idempotencyKey,
                 sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeAnuncios.imagen(subida));
@@ -227,12 +230,13 @@ public class AnunciosController implements AnunciosApi {
                 .contentType(MediaType.parseMediaType(contenido.tipoMime()))
                 .cacheControl(CacheControl.maxAge(LA_IMAGEN_NO_CAMBIA).cachePrivate())
                 .header("X-Content-Type-Options", "nosniff")
-                .body(new ByteArrayResource(contenido.datos()));
+                .contentLength(contenido.abierto().bytes())
+                .body(new InputStreamResource(contenido.abierto().datos()));
     }
 
     private static byte[] bytes(MultipartFile archivo) {
         try {
-            return archivo.getBytes();
+            return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
         } catch (IOException cortado) {
             throw new ErrorDeNegocio(CodigoError.de(183, 1), "El archivo no llego completo. Volve a subirlo.");
         }

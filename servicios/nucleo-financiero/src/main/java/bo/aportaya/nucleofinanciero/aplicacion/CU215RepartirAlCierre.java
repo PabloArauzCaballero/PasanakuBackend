@@ -32,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li><b>Las cifras salen del libro</b> (regla 91.1.5): cuanto salio por cada entrega, cuanto aporto quien se fue.
  *   <li><b>Sin adivinar</b>: si falta el asiento de una entrega no se reparte nada y el cierre espera, a la vista. Contarla como
  *       cero pagaria otra bolsa.
+ *   <li><b>Una entrega devuelta</b>: su plata se guarda para pagarla otra vez, salvo que {@code grupos} diga que ya no se hace.
  *   <li><b>Lo que llega tarde</b>: una cuota que se debita despues del cierre tambien vuelve a quien se fue.
  *   <li><b>Una sola vez</b>: la marca {@code evento_consumido}, un cierre por grupo, un pago por entrega y por devolucion, y cada
  *       aporte cerrado una vez (R-BIL-50 a 52).
@@ -56,13 +57,15 @@ public class CU215RepartirAlCierre {
     public record Retirado(
             UUID solicitudId, UUID participanteId, UUID usuarioId, Dinero maximo, Optional<Dinero> deuda) {}
 
+    /** {@code sinNuevaEntrega}: las que el banco devolvio y, segun {@code grupos}, no se hacen de nuevo: su plata se reparte. */
     public record GrupoTerminado(
             UUID eventoId,
             UUID correlationId,
             UUID grupoId,
             Dinero bolsa,
             List<TurnoCobrado> turnos,
-            List<Retirado> retirados) {}
+            List<Retirado> retirados,
+            List<UUID> sinNuevaEntrega) {}
 
     /** {@code nuevo} falso: el aviso ya se habia procesado. */
     public record Salida(boolean nuevo, int anotados, int pagados) {}
@@ -88,7 +91,14 @@ public class CU215RepartirAlCierre {
             if (!consumidos.registrar(dsl, g.eventoId(), CONSUMIDOR)) {
                 return new Salida(false, 0, 0);
             }
-            cierres.recibir(dsl, g.grupoId(), g.bolsa().moneda(), AvisoDeCierre.escribir(g));
+            if (!cierres.recibir(dsl, g.grupoId(), g.bolsa().moneda(), AvisoDeCierre.escribir(g))) {
+                var anterior = AvisoDeCierre.leer(
+                        cierres.tomar(dsl, g.grupoId()).orElseThrow().aviso());
+                var junto = AvisoDeCierre.juntar(anterior, g);
+                if (junto != anterior) {
+                    cierres.corregir(dsl, g.grupoId(), AvisoDeCierre.escribir(junto));
+                }
+            }
             return repartir(dsl, g.grupoId(), ctx);
         });
     }
@@ -120,7 +130,7 @@ public class CU215RepartirAlCierre {
         int anotados = 0;
         if (CierreDeGrupoRepositorio.ESPERA.equals(cierre.estado())) {
             var faltantes = bolsasPorCompletar(dsl, g);
-            if (faltantes.isEmpty()) {
+            if (faltantes.isEmpty() || !repartos.volvieron(dsl, g.sinNuevaEntrega())) {
                 cierres.revisado(
                         dsl,
                         grupoId,
@@ -132,20 +142,24 @@ public class CU215RepartirAlCierre {
                 anotados += anotarBolsa(dsl, g, f.getKey(), f.getValue());
             }
             int orden = DESPUES_DE_LAS_BOLSAS;
+            repartos.anularBolsasDe(dsl, g.sinNuevaEntrega());
             for (Retirado r : g.retirados()) {
-                anotados += devolver(dsl, g, r, ++orden, ctx);
+                orden++;
+                anotados += devoluciones.yaLiquidado(dsl, r.solicitudId())
+                        ? devolverLoTardio(dsl, g, r, ctx)
+                        : devolver(dsl, g, r, orden, ctx);
             }
         } else {
             for (Retirado r : g.retirados()) {
                 anotados += devolverLoTardio(dsl, g, r, ctx);
             }
         }
-        int pagados = pagos.pagar(dsl, grupoId, ctx);
+        int pagados = pagos.pagar(dsl, grupoId, g.sinNuevaEntrega(), ctx);
         cierres.revisado(
                 dsl,
                 grupoId,
                 CierreDeGrupoRepositorio.REPARTIDO,
-                pagos.sinDueno(dsl, grupoId, g.bolsa().moneda()));
+                pagos.sinDueno(dsl, grupoId, g.sinNuevaEntrega(), g.bolsa().moneda()));
         return new Salida(true, anotados, pagados);
     }
 
@@ -187,7 +201,10 @@ public class CU215RepartirAlCierre {
         var aportes = abiertos(dsl, g, r);
         Dinero cero = Dinero.cero(g.bolsa().moneda());
         Dinero total = aportes.stream().map(AporteVigente::queda).reduce(cero, Dinero::mas);
-        Dinero tope = r.deuda().map(total::menos).orElse(r.maximo());
+        Dinero recibido = Dinero.de(
+                repartos.bolsasPagadas(dsl, r.participanteId(), g.sinNuevaEntrega()),
+                g.bolsa().moneda());
+        Dinero tope = r.deuda().map(total::menos).orElse(r.maximo()).menos(recibido);
         Dinero suyo = cero;
         for (var aporte : aportes) {
             Dinero queda = tope.menos(suyo);

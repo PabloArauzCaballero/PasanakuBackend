@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Vista;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
@@ -95,8 +96,8 @@ class CU147TopeDelPaqueteTest extends BaseDeSocios {
     private Vista cargar(UUID socio, UUID quien) {
         return cu144.cargar(
                 socio,
-                CU144CargarCatalogoTest.tresFilas(),
-                CU144CargarCatalogoTest.tresImagenes(),
+                ArchivoPorLeer.de(CU144CargarCatalogoTest.tresFilas()),
+                ArchivoPorLeer.de(CU144CargarCatalogoTest.tresImagenes()),
                 UUID.randomUUID().toString(),
                 portal(quien),
                 false);

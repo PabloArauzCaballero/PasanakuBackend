@@ -2,6 +2,7 @@ package bo.aportaya.grupos.infraestructura;
 
 import bo.aportaya.grupos.dominio.Companero;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -60,6 +61,17 @@ public class CompaneroRepositorio {
                         yo,
                         nombre)
                 .map(CompaneroRepositorio::encontrado);
+    }
+
+    /** El de esa participacion, si es de un companero que puede recibir. */
+    public Optional<Companero> elDe(DSLContext dsl, UUID[] queVe, UUID participante, UUID yo) {
+        return dsl.fetchOptional(
+                        SELECCION + " WHERE p.id = ? AND p.id = ANY (?::uuid[]) AND p.usuario_id <> ?",
+                        queVe,
+                        participante,
+                        queVe,
+                        yo)
+                .map(f -> encontrado(f).companero());
     }
 
     private static Encontrado encontrado(Record f) {

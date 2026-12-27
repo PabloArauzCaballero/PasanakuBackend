@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS entregas.verificacion_cuenta_destino (
   clave_idempotencia                 VARCHAR(80) NOT NULL,
   decidida_en                        TIMESTAMPTZ NOT NULL,
   bloqueada_hasta                    TIMESTAMPTZ,
+  entidad_decidida                   VARCHAR(60),
+  tipo_decidido                      VARCHAR(15),
+  moneda_decidida                    CHAR(3),
   CONSTRAINT pk_verificacion_cuenta_destino PRIMARY KEY (id),
   CONSTRAINT ck_verificacion_cuenta_destino_decision CHECK (decision IN ('VERIFICADA', 'RECHAZADA'))
 );

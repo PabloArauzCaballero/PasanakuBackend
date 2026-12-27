@@ -62,7 +62,7 @@ class CU13ConvivenciaSinConfirmarTest extends BaseConRolReal {
         UUID recibe = fixtura.usuario();
         UUID suya = fixtura.billetera(recibe, "ESTANDAR", BigDecimal.ZERO);
         otros.contesta(
-                "/grupos/participantes/resolver-alias", 200, "{\"existe\":true,\"usuarioId\":\"" + recibe + "\"}");
+                "/grupos/participantes/companero", 200, "{\"resultado\":\"UNA\",\"usuarioId\":\"" + recibe + "\"}");
 
         var hecha = enviar(
                 persona,

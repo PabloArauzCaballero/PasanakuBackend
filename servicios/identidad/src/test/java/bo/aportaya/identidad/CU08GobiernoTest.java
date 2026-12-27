@@ -171,7 +171,7 @@ class CU08GobiernoTest extends BaseDeGobiernoCU08 {
             UUID rol = rol(ADMINISTRAR);
             ResultadoDeAsignacion delActivo = asignar(otorgante, activo, rol);
             asignar(otorgante, suspendido, rol);
-            dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+            semilla.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
 
             assertThatThrownBy(() -> gobierno.revocar(
                             delActivo.asignacionId(), "Cambio de funcion aprobado", EVIDENCIA, como(otorgante)))

@@ -238,6 +238,8 @@ void main() {
       await tester.enterText(find.byType(EditableText).at(1), '40,00');
       await tester.pumpAndSettle();
       expect(find.text(motivo), findsNothing);
+      expect(find.textContaining('Revisá lo marcado'), findsNothing);
+      expect(find.textContaining('traza-'), findsNothing);
       // Lo elegido en el plan se conserva al volver a ese paso, y «Crear grupo» sigue ahí.
       await siguientePaso(tester);
       expect(find.text('10 personas'), findsOneWidget);

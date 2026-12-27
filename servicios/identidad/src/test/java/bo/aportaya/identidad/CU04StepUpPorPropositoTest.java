@@ -40,8 +40,8 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            assertThat(dsl.fetchValue("SELECT current_user::text")).isEqualTo("svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
+            assertThat(siembra.fetchValue("SELECT current_user::text")).isEqualTo("svc_identidad");
             return acto.get();
         });
     }
@@ -143,7 +143,7 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
                 () -> stepUp.abrir("PAGO_QR", Optional.empty(), Optional.of(ligadura), como(usuario));
         assertThat(comoServicio(abrir).tipoDeFactor()).isEqualTo("TOTP");
 
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.solicitud_recuperacion_acceso (usuario_id, alcance, estado, motivo, decidida_por,
                     decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)

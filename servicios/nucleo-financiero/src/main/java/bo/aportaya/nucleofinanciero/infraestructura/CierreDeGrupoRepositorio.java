@@ -21,18 +21,27 @@ public class CierreDeGrupoRepositorio {
     /** {@code aviso}: el JSON con que llego. */
     public record Cierre(String estado, String aviso) {}
 
-    /** Guarda el aviso. Otro aviso del mismo grupo no lo cambia. */
-    public void recibir(DSLContext dsl, UUID grupoId, Moneda moneda, String aviso) {
-        dsl.execute(
-                """
+    /** Guarda el aviso. Falso si ya habia uno de ese grupo: no lo cambia. */
+    public boolean recibir(DSLContext dsl, UUID grupoId, Moneda moneda, String aviso) {
+        return dsl.execute(
+                        """
                 INSERT INTO nucleo_financiero.cierre_de_grupo
                     (grupo_id, estado, aviso, queda_sin_dueno, moneda, recibido_en, revisado_en)
                 VALUES (?, 'ESPERA_ENTREGAS', ?::jsonb, 0, ?, clock_timestamp(), clock_timestamp())
                 ON CONFLICT (grupo_id) DO NOTHING
                 """,
-                grupoId,
+                        grupoId,
+                        aviso,
+                        moneda.name())
+                == 1;
+    }
+
+    /** El aviso con lo que trajo otro posterior: se vuelve a calcular lo que falta. Con la fila tomada. */
+    public void corregir(DSLContext dsl, UUID grupoId, String aviso) {
+        dsl.execute(
+                "UPDATE nucleo_financiero.cierre_de_grupo SET aviso = ?::jsonb, estado = 'ESPERA_ENTREGAS' WHERE grupo_id = ?",
                 aviso,
-                moneda.name());
+                grupoId);
     }
 
     /** Tomado: una sola vuelta a la vez por grupo. Va antes que las billeteras. */
@@ -77,29 +86,57 @@ public class CierreDeGrupoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
-    /** Para Tesoreria: los que esperan el asiento de una entrega y los que tienen plata sin dueño, el mas viejo primero. */
+    /**
+     * SQL: el banco devolvio una entrega del grupo {@code c}, no se pago de nuevo y grupos no dijo que ya no se haga. Puede que
+     * haya que pagarla, o confirmar de quien es: aca no se sabe. La misma cuenta que {@link RepartoRepositorio#devueltoSinPagar}, que aparta esa plata.
+     */
+    private static final String DEVUELTA_SIN_PAGAR =
+            """
+            EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                      JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = t.id AND r.tipo = 'REVERSO'
+                     WHERE t.grupo_id = c.grupo_id AND t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_tipo = 'ENTREGA_FONDO'
+                       AND NOT coalesce(c.aviso -> 'sinNuevaEntrega' @> to_jsonb(t.origen_id::text), false)
+                       AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera n
+                                        WHERE n.origen_id = t.origen_id AND n.origen_tipo = t.origen_tipo AND n.tipo = t.tipo
+                                          AND n.secuencia > t.secuencia))
+            """;
+
+    /**
+     * Para Tesoreria, el mas viejo primero: los que esperan el asiento de una entrega, los que esperan que se pague de nuevo o se
+     * aclare una devuelta (frena a los demas) y los que tienen plata sin dueño.
+     */
     public List<CierrePorRevisar> porRevisar(DSLContext dsl, Optional<UUID> despuesDe, int limite) {
         return dsl.fetch(
                         """
-                        SELECT id, grupo_id, estado, queda_sin_dueno, moneda, recibido_en
-                          FROM nucleo_financiero.cierre_de_grupo
-                         WHERE (estado = 'ESPERA_ENTREGAS' OR queda_sin_dueno > 0)
+                        SELECT * FROM (
+                          SELECT c.id, c.grupo_id, c.estado, c.queda_sin_dueno, c.moneda, c.recibido_en, %s AS devuelta
+                            FROM nucleo_financiero.cierre_de_grupo c) cierre
+                         WHERE (estado = 'ESPERA_ENTREGAS' OR queda_sin_dueno > 0 OR devuelta)
                            AND (?::uuid IS NULL OR (recibido_en, id) >
                                (SELECT u.recibido_en, u.id FROM nucleo_financiero.cierre_de_grupo u WHERE u.id = ?))
                          ORDER BY recibido_en, id LIMIT ?
-                        """,
+                        """
+                                .formatted(DEVUELTA_SIN_PAGAR),
                         despuesDe.orElse(null),
                         despuesDe.orElse(null),
                         limite)
                 .map(f -> new CierrePorRevisar(
                         f.get("id", UUID.class),
                         f.get("grupo_id", UUID.class),
-                        ESPERA.equals(f.get("estado", String.class))
-                                ? CierrePorRevisar.Motivo.FALTA_EL_ASIENTO_DE_UNA_ENTREGA
-                                : CierrePorRevisar.Motivo.QUEDA_PLATA_SIN_DUENO,
+                        motivo(ESPERA.equals(f.get("estado", String.class)), f.get("devuelta", Boolean.class)),
                         Dinero.de(
                                 f.get("queda_sin_dueno", BigDecimal.class),
                                 Moneda.valueOf(f.get("moneda", String.class).trim())),
                         f.get("recibido_en", OffsetDateTime.class)));
+    }
+
+    private static CierrePorRevisar.Motivo motivo(boolean faltaElAsiento, boolean devueltaSinPagar) {
+        // Primero la devuelta: mientras no se resuelva tampoco tiene asiento, y es por donde hay que empezar.
+        if (devueltaSinPagar) {
+            return CierrePorRevisar.Motivo.FALTA_PAGAR_UNA_ENTREGA_DEVUELTA;
+        }
+        return faltaElAsiento
+                ? CierrePorRevisar.Motivo.FALTA_EL_ASIENTO_DE_UNA_ENTREGA
+                : CierrePorRevisar.Motivo.QUEDA_PLATA_SIN_DUENO;
     }
 }

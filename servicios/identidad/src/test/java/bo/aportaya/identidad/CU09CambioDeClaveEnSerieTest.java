@@ -76,7 +76,7 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
     /** Su clave es de hace dias: los fallos se cuentan desde el ultimo cambio. */
     private Persona conClaveDeAntes() {
         Persona p = persona();
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.credencial_acceso SET cambiada_en = now() - interval '10 days' WHERE usuario_id = ?",
                 p.id());
         return p;
@@ -212,6 +212,12 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
         }
     }
 
+    /** Con una sesion que los ve: sin ella la base no muestra ninguno y siempre daria cero. */
+    private int fallidosDelIngreso(UUID quien) {
+        return transaccion.<Integer>execute(t -> TransaccionesDePrueba.comoOperador(
+                dsl, quien, d -> new AccesoRepositorio().fallidosConsecutivos(d, quien, ahora().minusDays(1))));
+    }
+
     @Test
     @DisplayName("rechaza el cambio sin dejar afuera a la duena: durante la espera ingresa y recupera como siempre")
     void noFrenaElIngreso() {
@@ -219,9 +225,14 @@ class CU09CambioDeClaveEnSerieTest extends BaseDeClaveOlvidada {
         IntStream.range(0, 5).forEach(i -> cambiar(ana.id(), MALA, CLAVE_NUEVA));
         assertThat(cambiar(ana.id(), CLAVE_VIEJA, CLAVE_NUEVA)).isEqualTo("AP-CU04-05");
         assertThat(ingresar(ana.telefono(), CLAVE_VIEJA, CONOCIDO).sesionId()).isPresent();
-        assertThat(new AccesoRepositorio().fallidosConsecutivos(dsl, ana.id(), ahora().minusDays(1)))
+        assertThat(fallidosDelIngreso(ana.id()))
                 .as("tampoco suma para el bloqueo del personal")
                 .isZero();
+        Persona otra = conClaveDeAntes();
+        ingresar(otra.telefono(), MALA, CONOCIDO);
+        assertThat(fallidosDelIngreso(otra.id()))
+                .as("un ingreso fallido si suma")
+                .isEqualTo(1);
         UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         confirmar(pedido, correo.enviados.getLast().codigo(), CLAVE_NUEVA);
         avanzar(Duration.ofSeconds(1));

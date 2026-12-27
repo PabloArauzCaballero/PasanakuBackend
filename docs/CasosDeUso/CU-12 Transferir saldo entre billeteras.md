@@ -61,6 +61,7 @@ Transferir y pagar por QR se confirman siempre con segundo factor, sin importar 
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Alias inexistente o cuenta cerrada | Se rechaza antes de mover nada |
+| 1b | Dos compañeros se ven con ese nombre en sus grupos | `AP-CU12-20`: no se mueve nada ni se elige por la persona; lo elige de la lista del grupo (destino `PARTICIPANTE`) y ve su nombre y el grupo que comparten antes de confirmar. El servicio ya lo admite; la pantalla de la app está pendiente |
 | 2a | Antifraude detecta circularidad (A→B→A en minutos) | Se retiene la operación y se genera [[alerta_monitoreo_lft]] |
 | 3a | Saldo insuficiente | Rechazo por `R-BIL-02`; no se crea transacción parcial |
 | 3b | La transferencia dice qué cuota paga | Rechazo `AP-CU12-23`; no se mueve saldo |
@@ -143,7 +144,7 @@ export const ErroresCU12 = {
 | `INVERSION_NO_IDENTIFICADA` | (`AP-CU12-17`) Reservado para el rescate de inversiones; todavía no se emite |
 | `EXCEDE_EL_CAPITAL` | (`AP-CU12-18`) Reservado para el rescate de inversiones; todavía no se emite |
 | `DESTINO_NO_VERIFICABLE` | No se pudo comprobar a quién pertenece el alias en este momento: no se transfiere, y no se dice que no existe |
-| `ALIAS_AMBIGUO` | Más de una persona visible tiene ese alias (lo responde `grupos`) |
+| `ALIAS_AMBIGUO` | Más de una persona de sus grupos se ve con ese nombre: hay que elegirla de la lista |
 | `DESTINO_PROPIO` | El alias es de quien transfiere |
 | `IMPORTE_CERO` | El importe tiene que ser mayor que cero |
 | `LA_CUOTA_SE_PAGA_EN_APORTES` | La transferencia dice qué cuota paga. No se admite: la plata salía y la cuota seguía impaga. Una cuota se paga con `pagarCuotaConSaldo` ([[CU-21 Cobrar el aporte del período]]) |
@@ -268,10 +269,10 @@ Cuando la persona lo lee y lo paga con su saldo
 Entonces ve el nombre del negocio, y el negocio tiene el importe disponible al instante, sin retención
 Y queda un asiento: debe el saldo de la persona y haber la obligación con el negocio
 
-Dado un pago a un negocio con comisión en el tarifario
+Dado un pago a un negocio por QR y una tarifa cargada para la compra en la tienda
 Cuando se paga
-Entonces la comisión es su propia línea del asiento y el negocio recibe el resto
-Y si la comisión no se puede cotizar no se paga (AP-CU12-14)
+Entonces el negocio recibe el importe entero, porque el pago en el local no cobra comisión
+Y no se le pregunta el precio a nadie
 
 Dado un entorno de prueba con su negocio de prueba activo
 Cuando se pide su QR

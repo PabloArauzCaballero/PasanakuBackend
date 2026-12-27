@@ -1,6 +1,10 @@
 package bo.aportaya.notificaciones.dominio;
 
 import java.math.BigDecimal;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -82,6 +86,25 @@ public final class GobiernoDeProveedor {
             case ENTORNO -> accion == Accion.PRIORIDAD;
             case OPERADORES -> true;
         };
+    }
+
+    /**
+     * Lo que firma quien propone: una huella del pedido entero, no solo del proveedor. Así la firma de «encender» no sirve
+     * para apagar ni para otra prioridad. Son los primeros 16 bytes de SHA-256 con forma de UUID (versión 8), porque eso
+     * admite {@code recurso}. El backoffice la calcula igual ({@code recurso-del-pedido.ts}).
+     */
+    public static UUID recursoDelPedido(UUID proveedorId, Accion accion, Integer prioridad) {
+        String pedido =
+                "cambio-de-proveedor-v1|" + proveedorId + "|" + accion + "|" + (prioridad == null ? "" : prioridad);
+        try {
+            var huella = ByteBuffer.wrap(
+                    MessageDigest.getInstance("SHA-256").digest(pedido.getBytes(StandardCharsets.UTF_8)));
+            long alto = (huella.getLong() & 0xFFFF_FFFF_FFFF_0FFFL) | 0x8000L;
+            long bajo = (huella.getLong() & 0x3FFF_FFFF_FFFF_FFFFL) | 0x8000_0000_0000_0000L;
+            return new UUID(alto, bajo);
+        } catch (NoSuchAlgorithmException sinSha256) {
+            throw new IllegalStateException(sinSha256);
+        }
     }
 
     /** El pedido no cambia nada: ya está así. */

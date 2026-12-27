@@ -60,7 +60,7 @@ class CU04ConcurrenciaTest extends BaseDeCU04 {
         }
         pool.shutdown();
 
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         org.jooq.impl.DSL.table("identidad.bloqueo_cuenta"),
                         org.jooq.impl.DSL.field("usuario_id").eq(usuario)))
                 .as("bloqueos creados")
@@ -70,7 +70,7 @@ class CU04ConcurrenciaTest extends BaseDeCU04 {
     }
 
     private int contar(UUID usuario, String motivo) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 org.jooq.impl.DSL.table("identidad.intento_autenticacion"),
                 org.jooq
                         .impl

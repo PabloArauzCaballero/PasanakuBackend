@@ -1,0 +1,7 @@
+ClienteQueCortaTest > un cliente que corta no se contesta ni cuenta como falla; lo demas sigue saliendo 500 FAILED
+> Task :plataforma:comun-web:test FAILED
+ImagenAbiertaTest > si la cabecera no se puede leer, el flujo del almacen queda cerrado FAILED
+> Task :servicios:publicidad:test FAILED
+CU152FotosSinRastroAlSubirMinioRealTest > rechaza una foto de medidas enormes diciendo por que, en el chat y en soporte FAILED
+> Task :servicios:conversaciones:integrationTest FAILED
+BUILD FAILED in 41s

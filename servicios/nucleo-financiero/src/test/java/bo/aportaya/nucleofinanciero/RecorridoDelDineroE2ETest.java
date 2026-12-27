@@ -21,9 +21,9 @@ class RecorridoDelDineroE2ETest extends BaseDeRecorrido {
         ana = persona();
         beto = persona();
         otros.contesta(
-                "/grupos/participantes/resolver-alias",
+                "/grupos/participantes/companero",
                 200,
-                "{\"existe\":true,\"usuarioId\":\"" + beto.usuario() + "\"}");
+                "{\"resultado\":\"UNA\",\"usuarioId\":\"" + beto.usuario() + "\"}");
         listoParaAtender();
     }
 

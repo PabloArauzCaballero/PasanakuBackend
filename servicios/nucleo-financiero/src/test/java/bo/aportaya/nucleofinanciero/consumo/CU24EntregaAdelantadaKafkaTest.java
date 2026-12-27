@@ -10,6 +10,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.Salida;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.plataforma.mensajeria.ConfiguracionMensajeria;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.nio.charset.StandardCharsets;
@@ -54,6 +55,11 @@ class CU24EntregaAdelantadaKafkaTest {
         @Bean
         ConsumoDeAsientos consumo() {
             return mock(ConsumoDeAsientos.class);
+        }
+
+        @Bean
+        ReversarConBilletera devueltas() {
+            return mock(ReversarConBilletera.class);
         }
 
         @Bean

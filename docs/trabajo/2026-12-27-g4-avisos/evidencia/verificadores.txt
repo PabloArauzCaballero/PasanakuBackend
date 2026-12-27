@@ -1,0 +1,17 @@
+0 verificar_boveda.py · TODO OK
+0 verificar_carriles.py · TODO OK (con avisos)
+0 verificar_contratos_limites.py · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+0 verificar_criterios.py · Sin divergencias entre la boveda y el codigo.
+0 verificar_dinero_del_erp.py ·   OK    · el ERP y el borde dicen lo mismo sobre pagos y cobros
+0 verificar_estados_frontend.py ·   OK    · pantallas con datos de red resuelven los cuatro estados
+0 verificar_eventos_sin_oyente.py · emitidos 335 · con oyente 138 · informativos 19 · falta oyente 49 · sin revisar 129 (tope 129) · oyentes sin emisor 4
+1 verificar_frontend.py · 1 FALLAS
+0 verificar_identidad_local.py · OK · 3131 archivos, 0 lugar(es) que fijan la identidad fuera de la transaccion
+0 verificar_maqueta.py · TODO OK
+0 verificar_matriz_negativa.py · TOTAL con=451 huecos=0
+0 verificar_narrativas.py · Sin fallas.
+0 verificar_porcentajes.py · Cada porcentaje sembrado esta en su unidad y rango (26 comprobados).
+0 verificar_pruebas_web.py · La capa web esta cubierta segun ADR-043.
+0 verificar_rol_real.py · TOTAL operaciones=768 con_rol_real=708 huecos=60
+0 verificar_rutas_frontend.py · TODO OK
+0 verificar_seguridad.py · TODO OK · 39 aviso(s)

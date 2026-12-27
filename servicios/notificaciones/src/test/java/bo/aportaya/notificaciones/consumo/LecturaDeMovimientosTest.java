@@ -94,6 +94,7 @@ class LecturaDeMovimientosTest {
         "nucleo-financiero-notificaciones-retiro-pagado, usuarioId",
         "nucleo-financiero-notificaciones-retiro-rechazado, usuarioId",
         "entregas-notificaciones-cuenta-destino-registrada, usuarioId",
+        "entregas-notificaciones-cuenta-destino-revision-pedida, titularId",
         "aportes-notificaciones-aporte-compensado, usuarioId",
         "aportes-notificaciones-aporte-revertido, usuarioId",
         "entregas-notificaciones-entrega-en-espera, usuarioId",

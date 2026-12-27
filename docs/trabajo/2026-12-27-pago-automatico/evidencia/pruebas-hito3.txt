@@ -1,0 +1,177 @@
+# Hito 3 · 2026-12-27, sobre dev 4d162bbba
+
+## Conteos por suite
+aportes contractTest: 8 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes integrationTest: 538 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes test: 145 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes testBarrido: 4 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes webTest: 178 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria contractTest: 1 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria integrationTest: 209 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria test: 140 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
+auditoria webTest: 167 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas contractTest: 78 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas integrationTest: 23 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas test: 72 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas testBarrido: 11 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos contractTest: 13 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos integrationTest: 507 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos test: 160 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
+grupos webTest: 273 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones contractTest: 1 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones integrationTest: 403 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones test: 217 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones webTest: 109 pruebas, 0 fallas, 0 errores, 0 salteadas
+nucleo-financiero integrationTest: 31 pruebas, 0 fallas, 0 errores, 0 salteadas
+nucleo-financiero test: 293 pruebas, 0 fallas, 0 errores, 0 salteadas
+TOTAL [3587, 0, 0, 0]
+
+ArranquePagoAutomaticoTest (2)
+  - arranque: habilitado, el pago automático pregunta a grupos de verdad y se puede ofrecer
+  - arranque: el trabajo del día corre con su candado de verdad y deja la constancia
+
+CU21PagoAutomaticoAlarmasTest (6)
+  - cuadre · ALR-62 · lo que quedó sin pedir ayer sigue sonando hasta la corrida de hoy
+  - cuadre · ALR-61 · cuenta el débito de un pago rechazado y el de un pago que no existe; el de una cuota pagada, no; al revertirse deja de contar
+  - cuadre · ALR-62 · suena si falta la corrida de hoy, aunque la de ayer haya salido bien; un reinicio no la apaga
+  - cuadre · ALR-62 · calla apagado, sin nadie encendido, o si lo encendieron después de la hora de la corrida
+  - cuadre · ALR-62 · suena por las cuotas que la última corrida no pudo pedir y calla cuando otra las pide
+  - cuadre · ALR-62 · suena si la corrida se cortó, aunque no haya contado ninguna cuota
+
+CU21PagoAutomaticoApagadoTest (4)
+  - concurrencia · dos replicas a la vez: un solo aviso
+  - cuadre · si la persona ya pago una cuota con su saldo, el aviso dice a quien; si no, el campo no va
+  - cuadre · la corrida lo apaga, deja rastro y avisa una sola vez; la cuota sigue igual y sin pagos
+  - rechaza avisar a quien no lo tenia encendido
+
+CU21PagoAutomaticoBitacoraTest (2)
+  - cuadre · si la bitácora no se puede escribir, el cambio tampoco queda
+  - cuadre · encender y apagar dejan quién, cuándo y qué; repetir lo mismo no agrega nada
+
+CU21PagoAutomaticoCaidasTest (5)
+  - concurrencia · la persona paga a mano mientras corre el automático: un solo pago y un solo pedido de débito
+  - cuadre · límite · de una cuota pagada en parte se pide lo que falta; si no alcanza, lo ya pagado queda igual
+  - rechaza · la persona ya pagó a mano cuando le toca al automático, con el débito hecho o en camino: no se pide otro
+  - concurrencia · el mismo débito avisado dos veces a la vez: la cuota se paga una sola vez
+  - reintento · se debitó y el servicio cae antes de dar la cuota por pagada: no se pide otro débito ni pasa a mora, y al volver queda pagada una sola vez
+
+CU21PagoAutomaticoContraGruposRealTest (6)
+  - rechaza · una ruta que grupos no tiene es «sin datos», no «ya no participa»
+  - reintento · grupos caido: no se cobra; cuando vuelve, la misma cuota se pide una sola vez
+  - rechaza · en grupos la participacion ya es de otra persona, o el periodo se cancelo: no se cobra
+  - cuadre · grupos real dice quien es: pide el debito a su nombre, y otra corrida no pide otro
+  - rechaza · con otra identidad grupos no contesta: no se cobra y queda contada como sin datos
+  - rechaza · en grupos la persona se retiro, o el grupo se cancelo con el periodo abierto: no se cobra, y no es una falla
+
+CU21PagoAutomaticoDeLaPersonaTest (10)
+  - rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no escribe
+  - rechaza una participacion inexistente con la misma respuesta que una ajena: vacio, sin escribir
+  - rechaza encenderlo mientras no este conectado (AP-CU21-16), sin escribir; apagarlo se puede siempre
+  - cuadre · correcto · sin tocarla esta apagada; la titular la enciende, la lee y la apaga
+  - cuadre · pacto: el aviso trae exactamente los campos que lee notificaciones
+  - concurrencia · dos toques a la vez para encenderlo: un solo cambio y un solo aviso
+  - cuadre · cada cambio se avisa una vez a quien lo hizo; repetir lo mismo, apagarlo sin tenerlo o un intento ajeno, no
+  - rechaza encender la participacion de otra persona: vacio (404 en la web) y NO escribe ninguna fila
+  - reintento · limite · repetir el mismo valor es idempotente: una sola fila por participante
+  - rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado hasta que lo enciende ella
+
+CU21PagoAutomaticoRechazosTest (3)
+  - rechaza · la participación cambió de manos: a la persona nueva, que no lo confirmó, no se le cobra
+  - rechaza · límite · apagado, encendido antes de saber quién, que todavía no vence, o ya en mora: no se cobra
+  - rechaza · inválido · grupos no contesta, falla, o el período cerró: no se cobra, y la siguiente corrida lo retoma
+
+CU21PagoAutomaticoRepetidoTest (8)
+  - reintento · lo que ya se intentó hoy y no alcanzó no se vuelve a pedir hoy, aunque se corra de nuevo
+  - cuadre · si otra réplica ya la pidió, no se cuenta como pedida
+  - reintento · grupos da cinco 503 y el circuito se abre: lo que quedó sin pedir se pide en otra corrida del mismo día, una sola vez
+  - cuadre · la constancia guarda qué pasó con cada cuota, y no se puede corregir ni borrar
+  - rechaza · quien ya no participa no corresponde: no es una cuota sin pedir
+  - cuadre · límite · más cuotas que un lote: se piden todas, y el candado se renueva antes de cada lote
+  - cuadre · corre a las 00:30 de La Paz y se repite durante el día, mientras todavía se puede pedir
+  - rechaza · si el candado ya no es suyo, la corrida se corta ahí y queda la constancia de que no terminó
+
+CU21PagoAutomaticoTest (9)
+  - concurrencia · dos réplicas a la vez: un solo pago y un solo pedido de débito
+  - Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa solo el primer fallo y el del último día · Y después de la gracia no se intenta más
+  - rechaza · si la persona lo apaga con la tanda ya empezada, no se cobra; si lo toma otra persona, tampoco
+  - reintento · no alcanza: no se cobra nada y se avisa; el mismo día no insiste, al día siguiente sí
+  - reintento · sin gracia hay un solo intento y un solo aviso; el rechazo de un pago a mano se avisa siempre
+  - concurrencia · apagarlo y cobrar a la vez: o se cobro antes de apagarlo, o no se cobra
+  - rechaza · si la persona paga a mano o lo apaga después del primer fallo, no se intenta más
+  - cuadre · vence hoy: pide el débito de la cuota completa a nombre de la persona, y queda pagada recién con el débito
+  - reintento · mientras espera el débito, otra corrida no pide otro
+
+CU21PagoAutomaticoUltimoAvisoTest (2)
+  - cuadre · el rechazo llega cuando la gracia ya terminó: se avisa igual
+  - cuadre · límite · dos rechazos el último día, uno de un pedido anterior: el último aviso va una sola vez
+
+ConsumidorDeAportesAplicadosKafkaTest (3)
+  - pacto · correcto: entiende el ejemplo que publica nucleo, y los campos que no usa no lo rompen
+  - cuadre · un debito sobre un pago que aca figura rechazado se cuenta aparte, para alertarlo
+  - pacto · invalido: sin un campo exigido, sin cabecera o ilegible se rechaza, no se ignora
+
+ConsumidorDeAportesKafkaTest (4)
+  - correcto: un recargo por mora llega con tipo RECARGO_MORA y se lee
+  - inválido: el tipo no reemplaza a los campos obligatorios — sin monto, se rechaza
+  - pacto con aportes · consumidor: lee el ejemplo de aporte_cobrado con su tipo RECARGO_MORA y todo lo que exige
+  - límite: un evento anterior al campo (sin tipo, o tipo vacío) se lee igual, con tipo ausente
+
+ConsumidorDeAportesNoAplicadosKafkaTest (3)
+  - pacto · correcto: el consumidor entiende el ejemplo que publica nucleo (pago, obligacion, motivo, cabeceras)
+  - pacto · invalido: falta una cabecera o un campo, un id que no es UUID o un cuerpo que no es JSON se RECHAZAN (excepcion): nunca se ignoran
+  - pacto · limite: los campos de mas (grupo, importe, codigo) no rompen la lectura
+
+PagoAutomaticoCambiadoRepositorioTest (2)
+  - invalido · si no dice como quedo, va a la cola de fallos y no se avisa cualquier cosa
+  - correcto y limite · un aviso por cambio, aunque sean el mismo dia; el mismo evento dos veces, uno solo
+
+PagoAutomaticoWebTest (7)
+  - 200: la titular enciende el pago automatico y la respuesta dice lo que quedo guardado
+  - CU-134: con la cuenta suspendida se consulta y se apaga; encenderlo es 403 AP-SEG-02 y no llega al caso de uso
+  - 400: un campo no declarado o un cuerpo sin `activo` se rechaza sin llegar al caso de uso
+  - 404 sin cuerpo: otro usuario no puede encender ni consultar la participacion ajena (BOLA)
+  - 422 AP-CU21-16: no se enciende mientras no cobre, y el mensaje dice que la cuota no se paga sola
+  - 200: la titular consulta su preferencia
+  - 401 sin token y 403 sin el permiso (BILLETERA_OPERAR para escribir, BILLETERA_VER para leer)
+
+TitularParaCobroPorHttpTest (5)
+  - LIMITE · período cancelado, y sin el nombre del grupo: son respuestas válidas
+  - CORRECTO · el ejemplo del pacto da la persona de hoy y el período abierto, con la identidad de servicio
+  - LIMITE · el 404 del pacto, sin cuerpo, es una respuesta: no hay a quien cobrarle
+  - INVALIDO · otra participación, otro período, sin persona, ilegible, 403, 404 de una ruta que no existe, 500, demora o sin credencial: vacío
+  - rechaza arrancar habilitado sin la cuenta de servicio: ofrecería un pago automático que no cobra
+
+TitularParaCobroRepositorioTest (16)
+  - correcto · si la participacion cambio de manos, dice la persona de hoy
+  - correcto · dice la persona, el grupo y el numero, aunque quien pregunta no sea del grupo
+  - limite · periodo PROGRAMADO: admite el pago = true, igual que la admisibilidad del pago a mano
+  - limite · periodo ABIERTO: admite el pago = true, igual que la admisibilidad del pago a mano
+  - limite · periodo EN_GRACIA: admite el pago = true, igual que la admisibilidad del pago a mano
+  - limite · periodo CERRADO: admite el pago = true, igual que la admisibilidad del pago a mano
+  - limite · periodo LIQUIDADO: admite el pago = true, igual que la admisibilidad del pago a mano
+  - limite · periodo CANCELADO: admite el pago = false, igual que la admisibilidad del pago a mano
+  - invalido · un periodo de otro grupo, o algo que no existe: vacio
+  - limite · participante ACTIVO: hay a quien cobrarle = true
+  - limite · participante EN_MORA: hay a quien cobrarle = true
+  - limite · participante SUSPENDIDO: hay a quien cobrarle = true
+  - limite · participante RETIRADO: hay a quien cobrarle = false
+  - limite · participante EXPULSADO: hay a quien cobrarle = false
+  - limite · participante REEMPLAZADO: hay a quien cobrarle = false
+  - limite · grupo cancelado con el periodo abierto: no se cobra solo; a mano sigue como estaba
+
+TitularParaCobroWebTest (9)
+  - correcto y limite · periodo-abierto: aportes recibe exactamente el ejemplo del pacto
+  - correcto y limite · periodo-cancelado: aportes recibe exactamente el ejemplo del pacto
+  - invalido · PARTICIPANTE con BILLETERA_OPERAR: 403 y no se lee nada
+  - invalido · ORGANIZADOR con GRUPO_ADMINISTRAR: 403 y no se lee nada
+  - invalido · PARTICIPANTE con SERVICIO_GARANTIA: 403 y no se lee nada
+  - invalido · PARTICIPANTE con SERVICIO_NUCLEO_FINANCIERO: 403 y no se lee nada
+  - invalido · OPERADOR con ENTREGA_EJECUTAR: 403 y no se lee nada
+  - invalido · sin token 401; un id mal formado 400; ninguno llega a la consulta
+  - limite · ya no participa: 404 sin cuerpo
+
+## Compuerta
+./gradlew …:check (aportes, grupos, notificaciones, auditoria, comun-pruebas): BUILD SUCCESSFUL, con la cobertura mínima

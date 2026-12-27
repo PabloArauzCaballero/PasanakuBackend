@@ -9,6 +9,7 @@ import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -43,13 +44,13 @@ abstract class BaseDeDosPersonas extends BaseDeGobiernoCU08 {
     }
 
     protected static UUID rolDeRiesgo(String riesgo) {
-        UUID rol = fixtura.rolGlobal("E13_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID rol = fixtura.rolGlobal("E13_" + SufijoUnico.nuevo());
         fixtura.darPermisoAlRol(rol, permisoDeRiesgo(riesgo));
         return rol;
     }
 
     protected static UUID permisoDeRiesgo(String riesgo) {
-        UUID permiso = fixtura.permiso("E13_" + UUID.randomUUID().toString().substring(0, 12), "prueba", "VER", false);
+        UUID permiso = fixtura.permiso("E13_" + SufijoUnico.nuevo(), "prueba", "VER", false);
         semilla.execute("UPDATE identidad.permiso SET nivel_riesgo = ? WHERE id = ?", riesgo, permiso);
         return permiso;
     }

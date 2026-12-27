@@ -18,7 +18,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,7 +27,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -35,6 +35,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU09 {
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static CU09CambiarCredencial cambiarCredencial;
     protected static CU09SolicitarBaja baja;
@@ -45,11 +46,10 @@ abstract class BaseDeCU09 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
 
         hasheador = new Argon2Hasheador("pimienta-de-prueba");
         Datos datos = new Datos(dsl);
@@ -64,7 +64,7 @@ abstract class BaseDeCU09 {
                 outbox,
                 Reloj.delSistema());
         baja = new CU09SolicitarBaja(datos, new CredencialRepositorio(), outbox, Reloj.delSistema());
-        fixtura = new FixturaDeIdentidad(dsl);
+        fixtura = new FixturaDeIdentidad(siembra);
         consumidos = new Consumidos("identidad");
         politica = new PoliticaDeClave(10, 5);
     }
@@ -134,25 +134,25 @@ abstract class BaseDeCU09 {
     }
 
     protected String hashDe(UUID usuario) {
-        return String.valueOf(
-                dsl.fetchOne("SELECT hash_contrasena FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario)
-                        .get(0));
+        return String.valueOf(siembra.fetchOne(
+                        "SELECT hash_contrasena FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario)
+                .get(0));
     }
 
     protected int historialDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.historial_credencial"),
                 DSL.field("usuario_id").eq(usuario));
     }
 
     protected int sesionesVivasDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.sesion"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }
 
     protected boolean sesionViva(UUID sesionId) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                         DSL.table("identidad.sesion"),
                         DSL.field("id")
                                 .eq(sesionId)
@@ -161,7 +161,7 @@ abstract class BaseDeCU09 {
     }
 
     protected int dispositivosConfiablesDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.dispositivo"),
                 DSL.field("usuario_id")
                         .eq(usuario)
@@ -170,24 +170,24 @@ abstract class BaseDeCU09 {
 
     protected String motivoDeRevocacion(UUID usuario) {
         return String.valueOf(
-                dsl.fetchOne("SELECT motivo_revocacion FROM identidad.sesion WHERE usuario_id = ? LIMIT 1", usuario)
+                siembra.fetchOne("SELECT motivo_revocacion FROM identidad.sesion WHERE usuario_id = ? LIMIT 1", usuario)
                         .get(0));
     }
 
     protected boolean bloqueadaPorObligaciones(UUID solicitudId) {
-        return Boolean.TRUE.equals(dsl.fetchOne(
+        return Boolean.TRUE.equals(siembra.fetchOne(
                         "SELECT bloqueada_por_obligaciones FROM identidad.solicitud_baja WHERE id = ?", solicitudId)
                 .get(0));
     }
 
     protected long movimientosDeBilletera() {
-        return dsl.fetchCount(DSL.table("nucleo_financiero.movimiento_billetera"));
+        return siembra.fetchCount(DSL.table("nucleo_financiero.movimiento_billetera"));
     }
 
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });
@@ -208,7 +208,7 @@ abstract class BaseDeCU09 {
      */
     protected void dejarUnaFilaEnLaBitacora() {
         transaccion.execute(estado -> {
-            dsl.execute(
+            siembra.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,

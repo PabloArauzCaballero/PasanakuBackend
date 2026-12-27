@@ -1,6 +1,7 @@
 package bo.aportaya.garantia;
 
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,7 +29,7 @@ class FixturaDeGarantia {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "GAR-" + id.toString().substring(0, 8),
+                "GAR-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -51,7 +52,7 @@ class FixturaDeGarantia {
                         'SORTEO_ALEATORIO', 'PRIVADO', true, 'BASICO', 0, 3, true, true, 10.00, 0.600)
                 """,
                 grupo,
-                "GRP-" + grupo.toString().substring(0, 8));
+                "GRP-" + SufijoUnico.nuevo());
 
         UUID participante = UUID.randomUUID();
         dsl.execute(
@@ -229,6 +230,7 @@ class FixturaDeGarantia {
             {"garantia", "reemplazo_participante"},
             {"garantia", "disolucion_anticipada"},
             // La contingencia de caja es GLOBAL (frena las reservas de todos): ninguna prueba hereda la de otra.
+            {"garantia", "aviso_de_mora"},
             {"garantia", "evento_dominio"},
             {"garantia", "evento_consumido"}
         }) {

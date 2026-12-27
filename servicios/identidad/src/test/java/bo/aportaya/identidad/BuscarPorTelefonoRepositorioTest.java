@@ -8,7 +8,7 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -17,7 +17,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class BuscarPorTelefonoRepositorioTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
     private static BuscarPorTelefono busqueda;
@@ -36,12 +37,11 @@ class BuscarPorTelefonoRepositorioTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
         busqueda = new BuscarPorTelefono(new Datos(dsl), new UsuarioRepositorio());
         conTope3 = new BuscarPorTelefono(
                 new Datos(dsl), new UsuarioRepositorio(), bo.aportaya.plataforma.dominio.Reloj.delSistema(), 3);
@@ -58,7 +58,7 @@ class BuscarPorTelefonoRepositorioTest {
 
     /** Rastro sobre una PERSONA: la lectura de su fila. La fila de BUSQUEDA (afectado = el propio actor) cuenta intentos. */
     private static long rastro(UUID consultor) {
-        return ((Number) dsl.fetchValue(
+        return ((Number) siembra.fetchValue(
                         """
                         SELECT count(*) FROM comun.registro_acceso_datos
                         WHERE usuario_consultor_id = ? AND usuario_afectado_id <> usuario_consultor_id
@@ -68,7 +68,7 @@ class BuscarPorTelefonoRepositorioTest {
     }
 
     private static long busquedas(UUID actor) {
-        return ((Number) dsl.fetchValue(
+        return ((Number) siembra.fetchValue(
                         """
                         SELECT count(*) FROM comun.registro_acceso_datos
                         WHERE usuario_consultor_id = ? AND operacion = 'BUSQUEDA'
@@ -85,12 +85,12 @@ class BuscarPorTelefonoRepositorioTest {
         UUID organizador = fixtura.usuario(telefono());
 
         var encontrado = transaccion.execute(s -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return busqueda.ejecutar(tel, de(organizador), "10.0.0.8");
         });
 
         assertThat(encontrado).contains(invitada);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ? AND tipo_dato = 'TELEFONO'",
                                 organizador,
                                 invitada))
@@ -104,7 +104,7 @@ class BuscarPorTelefonoRepositorioTest {
         UUID organizador = fixtura.usuario(telefono());
 
         var encontrado = transaccion.execute(s -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return busqueda.ejecutar("+59170000001", de(organizador), "10.0.0.8");
         });
 
@@ -120,7 +120,7 @@ class BuscarPorTelefonoRepositorioTest {
         UUID organizador = fixtura.usuario(telefono());
 
         assertThatThrownBy(() -> transaccion.execute(s -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    siembra.execute("SET LOCAL ROLE svc_identidad");
                     return busqueda.ejecutar(tel, de(organizador), null);
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -138,14 +138,14 @@ class BuscarPorTelefonoRepositorioTest {
 
         for (int i = 0; i < 3; i++) {
             transaccion.execute(s -> {
-                dsl.execute("SET LOCAL ROLE svc_identidad");
+                siembra.execute("SET LOCAL ROLE svc_identidad");
                 return conTope3.ejecutar("+59170000001", de(actor), "10.0.0.8"); // encuentre o no, cuenta
             });
         }
         assertThat(busquedas(actor)).isEqualTo(3);
 
         assertThatThrownBy(() -> transaccion.execute(s -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    siembra.execute("SET LOCAL ROLE svc_identidad");
                     return conTope3.ejecutar(existente, de(actor), "10.0.0.8");
                 }))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
@@ -158,7 +158,7 @@ class BuscarPorTelefonoRepositorioTest {
         assertThat(rastro(actor)).isZero();
 
         var deOtro = transaccion.execute(s -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return conTope3.ejecutar(existente, de(otro), "10.0.0.9");
         });
         assertThat(deOtro).isPresent();

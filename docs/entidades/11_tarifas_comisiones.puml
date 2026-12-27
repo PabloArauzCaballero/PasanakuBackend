@@ -839,6 +839,7 @@ entity "cambio_tarifario" as cambiotar {
   usuarios_notificados : INTEGER
   permite_rescision_sin_costo : BOOLEAN
   publicado_en : TIMESTAMPTZ <<NULL>>
+  precios_avisados : JSONB <<NULL>>
 }
 
 entity "cotizacion_comision" as cotiz {

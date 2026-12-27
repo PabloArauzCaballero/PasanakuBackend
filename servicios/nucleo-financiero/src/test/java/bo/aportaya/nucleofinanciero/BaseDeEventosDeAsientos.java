@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.HashMap;
@@ -25,7 +26,7 @@ abstract class BaseDeEventosDeAsientos extends BaseDeCU24 {
     @BeforeAll
     static void armarConsumo() {
         for (String moneda : List.of("BOB", "USD")) {
-            String sufijo = UUID.randomUUID().toString().substring(0, 6);
+            String sufijo = SufijoUnico.nuevo();
             for (String logica : List.of("CAJA_EMPRESA", "FONDO_DE_GARANTIA", "POZO_GRUPO")) {
                 String codigo = "L." + logica.substring(0, 3) + "." + moneda + "." + sufijo;
                 fixtura.cuentaDeMovimiento(codigo, "ACTIVO", "DEUDORA", moneda);
