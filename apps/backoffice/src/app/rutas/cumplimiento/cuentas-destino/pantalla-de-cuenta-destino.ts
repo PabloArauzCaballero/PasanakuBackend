@@ -11,19 +11,21 @@ import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
 import { CampoDeFirma } from '../../sistemas/compartido/campo-de-firma'
 import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
-import { ataduraDeCuenta, crearVerificarCuenta, MOTIVO_MAXIMO_CUENTA, problemasDeEntrada, rechazoDeCuenta, rechazoParaFirma, type DecisionDeCuenta, type SalidaVerificacionOperador } from './dominio/verificacion-de-cuenta'
+import { DatosDeLaCuenta } from './datos-de-la-cuenta'
+import { CuentaMirada } from './dominio/cuenta-mirada'
+import { ataduraDeCuenta, CUENTA_CAMBIADA, crearVerificarCuenta, MOTIVO_MAXIMO_CUENTA, problemasDeEntrada, rechazoDeCuenta, rechazoParaFirma, type DecisionDeCuenta, type SalidaVerificacionOperador } from './dominio/verificacion-de-cuenta'
 import { textosCuentaDestino } from './textos'
 
 type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazado'
 
 /**
  * P-25 · un operador con `VERIFICACION_RESOLVER` decide si la cuenta destino es del titular, con step-up v2 atado a la
- * cuenta (`VERIFICAR_CUENTA_DESTINO`, sin monto). Contra DOBLE de entregas 2.10.0 (EJEC-10) hasta integrarlo.
+ * cuenta (`VERIFICAR_CUENTA_DESTINO`, sin monto). Primero mira sus datos y decide sobre esos: si cambiaron, el servidor no decide (AP-CU18-20).
  */
 @Component({
   selector: 'ap-pantalla-de-cuenta-destino',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, CabeceraDePagina, Campo, CampoDeFirma, DialogoDeConfirmacion, GrupoRadio],
+  imports: [Alerta, AreaDeTexto, Boton, CabeceraDePagina, Campo, CampoDeFirma, DatosDeLaCuenta, DialogoDeConfirmacion, GrupoRadio],
   template: `
     <section class="pantalla" aria-labelledby="titulo-cuenta-destino">
       <ap-cabecera-de-pagina id="titulo-cuenta-destino" eyebrow="Cumplimiento" [titulo]="t.titulo" [descripcion]="t.bajada" />
@@ -42,6 +44,13 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           @if (aviso(); as mensaje) { <ap-alerta tono="error">{{ mensaje }}</ap-alerta> }
           <form (submit)="$event.preventDefault(); revisar()" novalidate>
             <ap-campo [etiqueta]="c.cuentaId" [ayuda]="c.cuentaIdAyuda" [error]="errores().cuentaId" [deshabilitado]="bloqueado() || firma.conEvidencia()" [(valor)]="cuentaId" />
+            <div class="acciones">
+              <ap-boton variante="secundario" [cargando]="mirada.cargando()" [deshabilitado]="mirada.cargando() || bloqueado() || firma.conEvidencia()" (pulsado)="mirar()">{{ mirada.cargando() ? t.mirando : t.mirar }}</ap-boton>
+            </div>
+            @if (mirada.error(); as m) { <ap-alerta tono="error">{{ m }}</ap-alerta> }
+            <div aria-live="polite">
+              @if (mirada.de(cuentaId()); as v) { <ap-datos-de-la-cuenta [cuenta]="v" /> }
+            </div>
             <fieldset class="bloque" [disabled]="bloqueado() || firma.conEvidencia()">
               <ap-grupo-radio [etiqueta]="c.decision" [opciones]="opciones" [(elegido)]="decision" />
             </fieldset>
@@ -76,6 +85,7 @@ export class PantallaDeCuentaDestino {
   protected readonly decision = signal<string | null>(null)
   protected readonly motivo = signal('')
   protected readonly firma = new FirmaAtada()
+  protected readonly mirada = new CuentaMirada()
   protected readonly envio = signal<Envio>('inactivo')
   protected readonly confirmando = signal(false)
   protected readonly aviso = signal('')
@@ -104,11 +114,12 @@ export class PantallaDeCuentaDestino {
   protected enviar(): void {
     if (this.bloqueado() || !this.validar()) return
     const cuenta = this.cuentaId().trim()
+    const huellaRevisada = this.mirada.de(cuenta)!.huella
     const decision = this.decision() as DecisionDeCuenta
     const motivo = this.motivo().trim()
     this.envio.set('enviando')
     this.aviso.set('')
-    this.firma.firmar(ataduraDeCuenta(cuenta), (evidenciaMfa) => this.verificar(cuenta, { decision, motivo, evidenciaMfa })).subscribe({
+    this.firma.firmar(ataduraDeCuenta(cuenta), (evidenciaMfa) => this.verificar(cuenta, { decision, motivo, evidenciaMfa, huellaRevisada })).subscribe({
       next: (r) => {
         this.firma.confirmada()
         this.resultado.set(r)
@@ -117,6 +128,15 @@ export class PantallaDeCuentaDestino {
       },
       error: (x: unknown) => this.alFallar(x),
     })
+  }
+
+  /** Brings the data of THIS account to decide on it. */
+  protected mirar(): void {
+    const cuenta = this.cuentaId().trim()
+    const valida = !problemasDeEntrada(cuenta, '', '').includes('cuentaId')
+    this.errores.update((e) => ({ ...e, cuentaId: valida ? undefined : this.e.cuentaId }))
+    this.aviso.set('')
+    if (valida) this.mirada.mirar(cuenta)
   }
 
   /** The code is requested for THIS account: an invalid id is said on its field and nothing is sent. */
@@ -132,9 +152,10 @@ export class PantallaDeCuentaDestino {
 
   private validar(): boolean {
     const problemas = problemasDeEntrada(this.cuentaId(), (this.decision() ?? '') as DecisionDeCuenta | '', this.motivo())
-    this.errores.set(Object.fromEntries(problemas.map((c) => [c, this.e[c as 'cuentaId' | 'decision' | 'motivo']])))
+    const sinMirar = !problemas.includes('cuentaId') && !this.mirada.de(this.cuentaId())
+    this.errores.set({ ...(sinMirar && { cuentaId: this.e.sinMirar }), ...Object.fromEntries(problemas.map((c) => [c, this.e[c as 'cuentaId' | 'decision' | 'motivo']])) })
     const codigoOk = this.firma.validar(this.e.codigoFalta)
-    return problemas.length === 0 && codigoOk
+    return problemas.length === 0 && !sinMirar && codigoOk
   }
 
   /** Sin respuesta NO es «no pasó»: todo lo escrito y la evidencia se conservan. Un rechazo va a su campo (regla 95.3). */
@@ -143,6 +164,11 @@ export class PantallaDeCuentaDestino {
     const d = this.firma.fallo(x, rechazoParaFirma, this.e.ataduraLocal)
     this.envio.set(d.tipo)
     if (d.tipo !== 'rechazado' || !d.aviso) return
+    // What was decided was about other data: the decision is taken again after looking.
+    if ((x as { codigo?: string }).codigo === CUENTA_CAMBIADA) {
+      this.mirada.olvidar()
+      this.decision.set(null)
+    }
     const r = rechazoDeCuenta(x as Parameters<typeof rechazoDeCuenta>[0])
     if (r.campo && r.campo !== 'codigo') this.errores.set({ [r.campo]: r.mensaje })
     else this.aviso.set(d.aviso)
@@ -155,6 +181,7 @@ export class PantallaDeCuentaDestino {
     this.decision.set(null)
     this.motivo.set('')
     this.errores.set({})
+    this.mirada.olvidar()
     this.firma.limpiar()
   }
 }

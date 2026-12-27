@@ -8,7 +8,7 @@ import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
-import { boton, CODIGO, CUENTA, firmarCuenta, GW, llenar, MOTIVO, URL } from './cuenta-destino.pruebas'
+import { boton, CODIGO, CUENTA, firmarCuenta, GW, llenar, mirar, MOTIVO, URL } from './cuenta-destino.pruebas'
 import { PantallaDeCuentaDestino } from './pantalla-de-cuenta-destino'
 import { textosCuentaDestino as T } from './textos'
 
@@ -40,7 +40,9 @@ describe('PantallaDeCuentaDestino · accesibilidad (axe, [UI contra HTTP simulad
   it('sin violaciones con la decisión registrada', async () => {
     const f = TestBed.createComponent(PantallaDeCuentaDestino)
     f.detectChanges()
-    llenar(f, { cuenta: CUENTA, decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
+    await mirar(f, http)
+    expect(await axe(f.nativeElement)).toHaveNoViolations()
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
     f.componentInstance['enviar']()
     firmarCuenta(http)
     http.expectOne(URL).flush({ cuentaId: CUENTA, verificacionId: '9a000000-0000-4000-8000-000000000001', estado: 'VERIFICADA', disponibleDesde: null, esNueva: true })

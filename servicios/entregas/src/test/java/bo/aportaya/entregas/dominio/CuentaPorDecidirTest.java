@@ -35,7 +35,8 @@ class CuentaPorDecidirTest {
     }
 
     @Test
-    @DisplayName("limite · correr una letra de un dato al siguiente no da la misma huella, y sin decisión previa también hay")
+    @DisplayName(
+            "limite · correr una letra de un dato al siguiente no da la misma huella, y sin decisión previa también hay")
     void sinAmbiguedad() {
         String[] a = DATOS.clone();
         String[] b = DATOS.clone();
