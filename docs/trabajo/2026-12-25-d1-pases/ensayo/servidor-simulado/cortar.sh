@@ -9,6 +9,6 @@ case $S in cuando:*) for _ in $(seq 900); do eval "${S#cuando:}" > /dev/null 2>&
 # lo que quedara dentro de la base, tambien se corta: es un reinicio
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qtAc "select count(pg_terminate_backend(pid)) from pg_stat_activity where pid<>pg_backend_pid() and datname is not null" > /dev/null 2>&1
 wait 2> /dev/null; bien=$(cat pase/estado/"$E" 2> /dev/null | cut -d' ' -f1)
-for i in 1 2 3; do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
+for i in $(seq 24); do R=$(echo "$W" | bash pase/pase.sh "$E" 2>&1); grep -q "por detras" <<< "$R" || break; /usr/bin/sleep 5; done
 echo "$E · comando $N ($S): $q · estado al cortar: ${bien:-ninguno} · al repetir: $(grep -E '^(SEGUIR|PARAR)' <<< "$R" | tail -1)"
 grep -E '^PARAR' <<< "$R" | head -2 | cut -c1-200
