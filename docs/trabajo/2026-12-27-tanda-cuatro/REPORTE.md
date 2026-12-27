@@ -15,17 +15,17 @@
 | 5 | `53eba838e` | Avisos de un caso en orden (ALR-54), identidad probada con su rol real y una cuenta del almacén por servicio | [plataforma](../2026-12-27-plataforma/REPORTE.md) |
 | 6 | `ea806732c` | Expediente solo a quien debe, tope del recargo por grupo (servidor y app) y grupo perfecto pendiente (ALR-70 y ALR-71) | [mora](../2026-12-27-g3-mora/REPORTE.md) |
 | 7 | `5fad29d3d` (antes, `d43ba4ef5`) | El tarifario: comisión única por canal, preaviso, publicar y corregir, y precio público de cargar y retirar | [tarifas](../2026-12-27-g2-tarifas/REPORTE.md) |
-| 8 | `aaa78f059` | El banco devuelve una entrega, la cola de cuentas por verificar y transferir viendo a quién | [banco](../2026-12-27-g1-banco/REPORTE.md) |
+| 8 | `792a09220` (antes, `aaa78f059`) | El banco devuelve una entrega, la cola de cuentas por verificar y transferir viendo a quién. ALR-72 | [banco](../2026-12-27-g1-banco/REPORTE.md) |
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Las ocho piezas y `dev` están en la rama; `f4ba6eaa7`, `1e8b4b37d`, `3e5991fe2` y `0c9c8e696` no | `git merge-base --is-ancestor` | PASS · [unión](./evidencia/union.txt) |
+| H1.S1.M1 | Las ocho puntas, que son nueve piezas, y `dev` están en la rama; `f4ba6eaa7`, `1e8b4b37d`, `3e5991fe2` y `0c9c8e696` no | `git merge-base --is-ancestor` | PASS · [unión](./evidencia/union.txt) |
 | H1.S1.M2 | Generados al día, con clientes y ejemplos | `bash scripts/regenerar.sh`, dos veces | PASS: ninguna de las dos cambió un archivo |
-| H1.S1.M3 | La base de `dev` con datos se actualiza dos veces | `sql/aplicar.sql` y `60_semillas/sembrar.sql` | PASS: 20 tablas (`aviso_de_mora`, `logro_pendiente`, una del pago automático y `evento_apartado` en 17 esquemas), columnas, funciones e índices nuevos y @FILAS@ filas; `fn_tar_tarifario_inmutable` queda en el esquema `tarifas` y sin `SECURITY DEFINER`; lo guardado sigue y la segunda no cambia nada. `prueba_humo.sql`: 197 OK, 0 FALLA · [base](./evidencia/base.txt) |
+| H1.S1.M3 | La base de `dev` con datos se actualiza dos veces | `sql/aplicar.sql` y `60_semillas/sembrar.sql` | PASS: 20 tablas (`aviso_de_mora`, `logro_pendiente`, una del pago automático y `evento_apartado` en 17 esquemas), columnas, funciones e índices nuevos y 30 filas; `fn_tar_tarifario_inmutable` queda en el esquema `tarifas` y sin `SECURITY DEFINER`; lo guardado sigue y la segunda no cambia nada. `prueba_humo.sql`: 197 OK, 0 FALLA · [base](./evidencia/base.txt) |
 | H1.S1.M4 | Los cuatro ajustes de la revisión | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | PASS; sin el WARN fallan 3, sin la guarda del diálogo falla 1 · [pruebas](./evidencia/pruebas.txt) |
 | H1.S1.M5 | Compila todo, con sus pruebas, y pasa lo que toca cada choque | `./gradlew testClasses` y pruebas por clase | PASS, 0 fallas · [pruebas](./evidencia/pruebas.txt) |
-| H1.S1.M6 | Los 17 verificadores | `scripts/verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
+| H1.S1.M6 | Los 18 verificadores | `scripts/verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 | H1.S2.M1 | `AlarmasContratoTest` queda en tres clases por tema, más el lector común | `testBarrido` y `contractTest` | PASS: las mismas 8 pruebas · [pruebas](./evidencia/pruebas.txt) |
 | H1.S2.M2 | Formato, lint y tipos de los 11 paquetes | `yarn lint`, `yarn typecheck` | PASS · [pruebas](./evidencia/pruebas.txt) |
 | H1.S2.M3 | `c210b37d7` unido, con todo repetido | los comandos de arriba | PASS |
@@ -45,7 +45,7 @@
 ## Choques y cómo se resolvieron
 Las dos primeras piezas unieron sin choques. Los seis salieron al unir el pago automático (`47b0cdfa5`), y tres de ellos volvieron con
 `c210b37d7`, que pasó ALR-61 y ALR-62 de métricas a consultas sobre la base. Archivos (`fe169277e`) chocó en siete, y el retoque final del pago automático (`0e85b93a3`) en uno, la cantidad de columnas. Plataforma (`53eba838e`) chocó en cinco. Mora (`ea806732c`) chocó en 18, y ocho son cifras de documentos. Tarifas
-(`d43ba4ef5`) chocó en 10 y su retoque final en ninguno; banco (`aaa78f059`), en 20. La tabla dice cómo quedó al final.
+(`d43ba4ef5`) chocó en 10 y su retoque final en ninguno; banco (`aaa78f059`), en 20, y su retoque final en cinco. `dev` se volvió a unir en `bb8e1bca3`. La tabla dice cómo quedó al final.
 
 | Archivo | Qué chocó | Cómo quedó |
 |---|---|---|
@@ -66,6 +66,7 @@ Las dos primeras piezas unieron sin choques. Los seis salieron al unir el pago a
 | `CU18RegistrarCuentaDestino`, `CuentaDestinoRepositorio`, `PedidoDeRevision` | Volver a pedir una cuenta rechazada | Queda la versión que corrige los datos, y además anota desde cuándo espera: vuelve a la cola con su lugar |
 | `CuentasBancariasController` | Las dos operaciones nuevas | Las dos. El armado de la respuesta por confirmar pasó a `MapeoDeEntregas` por el tamaño del archivo |
 | Backoffice, `cuentas-destino/` (pantalla, textos y pruebas) | Una pieza agrega la lista y la otra, mirar antes de decidir | La cuenta se elige de la lista, sin escribir un identificador, y al abrirla se traen sus datos y su huella. El titular lo pone la lista |
+| `.github/workflows/ci.yml` | Dónde corre la prueba de iPhone y su tiempo máximo | `macos-15` con Xcode 26.3, como en `dev`, y el tope de 55 minutos |
 | Compose y `FixturaDeCumplimiento` | Variables nuevas y códigos de prueba | Las variables de las dos piezas; los códigos salen de `SufijoUnico` |
 | `…/consumo/LecturaDeMovimientos.java` | Qué identifica a cada aviso | La cuenta en revisión y el cambio del pago automático se avisan cada vez |
 
@@ -125,7 +126,7 @@ Reemplaza a los de cada pieza. Si un paso falla, no se sigue. Base del procedimi
     nuevo, y el orden por caso queda garantizado cuando ya no corre ninguna réplica anterior.
 12. **`entregas` 7.1.0 y el backoffice, juntos**, después de `grupos`. Uno sin el otro no puede decidir cuentas de cobro.
 13. **La app**, al final: manda `topeRecargoMora`, que el `grupos` anterior no conoce, y transfiere por participación.
-14. **Alarmas.** `reglas.yml` con ALR-54, 61, 62, 67, 68, 69, 70 y 71. Va después de la base: ALR-54, 61, 62, 68, 70 y 71 leen lo que esta agrega.
+14. **Alarmas.** `reglas.yml` con ALR-54, 61, 62, 67, 68, 69, 70, 71 y 72. Va después de la base: ALR-11, 54, 61, 62, 68, 70, 71 y 72 leen lo que esta agrega.
 15. **Comprobar.** El humo de siempre y el mismo diagnóstico de cuentas del paso 1. A los pocos minutos, `despliegue/diagnosticos/grupos_con_tope_sin_politica_propia.sql`: tiene que
     volver vacío. Una fila no se corrige a mano: lo explica el [reporte de mora](../2026-12-27-g3-mora/REPORTE.md#orden-de-despliegue).
 
@@ -151,7 +152,8 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 [`evidencia/`](./evidencia/): `union.txt`, `base.txt`, `pruebas.txt`, `alarmas.txt` y `verificadores.txt`.
 
 ## No cubierto
-- Las suites completas y los recorridos de navegador: los corre la CI. Sobre esta última unión todavía no corrió.
+- Las suites completas y los recorridos de navegador: los corre la CI.
+- Después del retoque final de banco no se habían repetido, al subir esto, las pruebas de integración de `nucleo-financiero`, las web de `grupos` y `nucleo-financiero`, las del backoffice ni `regenerar.sh` completo. Pasaron con `aaa78f059`.
 - El orden de despliegue no se ensayó con los servicios levantados, ni el paso de Kafka.
 - Los ensayos de plataforma con el almacén, el autodespliegue y la vuelta atrás no se repitieron sobre la unión: la unión no cambia esos guiones.
 
@@ -161,6 +163,7 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
   y el rechazo son los mismos, y la base sostiene el mismo máximo. Va en un commit aparte y no pasó por la revisión de la pieza.
 - `verificar_seguridad.py` marcó tres líneas de dos pruebas que llegaron con `fe169277e`. Se reescribieron con las mismas comprobaciones.
 - Tarifas y banco no estaban en los controles comunes, que sus reportes no corrieron. Se completó acá, en la fusión de banco, y no pasó por la revisión de la pieza:
+  - las dos pruebas web de cuentas de cobro conocen el controlador unido;
   - ALR-11 vigila también `entregas.entrega_reversada`, el contra-asiento de una entrega devuelta, con su índice;
   - quedan declaradas la ruta pública del precio (`consultarCostoDeOperacion`) y a quién alcanza `identificarCompanero`;
   - `claveIdempotencia` de los avisos de devolución figura como dato que no es secreto, y un cero escrito en una consulta de `entregas` pasó a parámetro.
@@ -169,7 +172,6 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 
 ## Mejoras pendientes
 - `tarifas`, `ponerVigente`: la respuesta y el evento llevan la hora de Java y pueden diferir hasta un minuto de la que guardó la base. Conviene devolver `vigente_hasta` con `RETURNING`.
-- El retoque de banco que falta (ALR-72, textos y pruebas) se suma cuando esté aprobado.
 
 ## Riesgos residuales
 - Los de cada pieza, en su reporte.
