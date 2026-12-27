@@ -1196,8 +1196,34 @@ Q
 cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 ```
 
-Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
+Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue ni el cierre si ya estaban antes de cerrar, pero siguen siendo dinero sin explicar**:
 avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
+
+**Cuáles son, una por una.** Cuotas pagadas sin su cobro y entregas sin su asiento, con su identificador. Lo que ya está así hoy se avisa ahora y no frena `confirmar`; lo que aparezca **después de cerrar**, sí:
+
+<!-- pase: preparar | juez=dinero_antes | reservado -->
+```bash
+dinero() { texto guia consultas/dinero-que-no-cuadra.sql | sql -XtA; }
+( umask 077; dinero > respaldos/dinero-antes.txt ); cat respaldos/dinero-antes.txt
+```
+
+**Superusuarios que no recibirían los avisos de seguridad.** `confirmar` no termina hasta que todos tengan su correo confirmado, así que se mira a la mañana:
+
+<!-- pase: preparar | juez=correos -->
+```bash
+super_sin_correo() { sql -X <<'Q'
+SET row_security = off;
+SELECT count(*) AS superusuarios_sin_correo_confirmado, string_agg(u.codigo_publico, ' ' ORDER BY u.codigo_publico) AS quienes
+  FROM identidad.usuario u
+ WHERE u.estado NOT IN ('ELIMINADO', 'BAJA_LABORAL', 'BAJA_VOLUNTARIA')
+   AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND a.revocada_en IS NULL
+                AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND r.codigo = 'SUPER_ADMIN')
+   AND (coalesce(btrim(u.correo), '') = '' OR NOT EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.estado = 'CONSUMIDO'
+                AND t.proposito IN ('VERIFICACION_CORREO', 'INVITACION_OPERADOR', 'RECUPERACION_OPERADOR_CLAVE', 'REINSCRIPCION_FACTOR')));
+Q
+}
+super_sin_correo
+```
 
 **Fondos de garantía.** Tiene que decir `SEGUIR`; con `PARAR`, no empezar y avisar a F1 y a R7:
 
@@ -1428,6 +1454,13 @@ Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar
 <!-- pase: cerrar | seguir -->
 ```bash
 colas > respaldos/colas-antes.txt; [ -s respaldos/colas-antes.txt ] && echo SEGUIR || echo "PARAR: Kafka no contesta, no se pudieron contar los mensajes apartados"; echo "colas con mensajes apartados: $(awk '$2 > 0' respaldos/colas-antes.txt | wc -l) de $(grep -c . respaldos/colas-antes.txt)"
+```
+
+Las filas de dinero que ya no cuadraban, con todo quieto y antes de respaldar. Es contra esto que compara `confirmar`:
+
+<!-- pase: cerrar | juez=dinero_al_cerrar | reservado -->
+```bash
+( umask 077; dinero > respaldos/dinero-al-cerrar.txt ); cat respaldos/dinero-al-cerrar.txt
 ```
 
 Después, el respaldo, con el conteo de lo que lleva adentro:
@@ -2074,11 +2107,16 @@ Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas d
 
 <!-- pase: confirmar | seguir=2 -->
 ```bash
-cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-despues.txt | awk -F'|' '{print} !/^solo informa/ {n++; if ($2!="0") m++} END {print (n==3 && !m) ? "SEGUIR" : "PARAR"}'
+cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-despues.txt | awk -F'|' '{print} !/^solo informa/ {n++; if ($2!="0") m++} END {if (m) print "AVISAR: hay cuotas sin cobro; cuales son nuevas lo dice el comando que sigue"; print (n==3) ? "SEGUIR" : "PARAR"}'
 apagados
 ```
 
-Las dos tienen que decir `SEGUIR`. Con `PARAR` en la primera, **el pase no se da por cerrado**. Repetirla también al terminar el paso 8, con todo prendido de nuevo.
+<!-- pase: confirmar | juez=dinero | reservado -->
+```bash
+( umask 077; dinero > respaldos/dinero-despues.txt ); cat respaldos/dinero-despues.txt
+```
+
+El segundo compara fila por fila con lo anotado al cerrar, también las entregas sin asiento. **Una sola fila nueva es `PARAR`, aunque la cantidad sea la misma: el pase no se da por cerrado.** Las que ya estaban salen como `AVISAR`: siguen sin explicar, y van a la orquestadora, a Contabilidad y a E11. Los identificadores quedan en el servidor, en `respaldos/dinero-nuevo.txt` y `respaldos/dinero-viejo.txt`. Repetirla también al terminar el paso 8, con todo prendido de nuevo.
 
 **Permisos de la base** (condición 131). Solo lee:
 
@@ -2131,12 +2169,12 @@ Tiene que decir `SEGUIR`: nada espera, cada persona recibió su parte una vez y 
 
 **Cada entrega con su asiento.** Repetirla después de la entrega de prueba, y al día siguiente:
 
-<!-- pase: confirmar | dice=: 0$ -->
+<!-- pase: confirmar | dice=^entregas sin asiento: [0-9]+$ | info -->
 ```bash
 sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee -a respaldos/entregas-sin-asiento.txt
 ```
 
-Tiene que salir `0`; el asiento tarda unos segundos. **Con otro número, el pase no se cierra**: comparar con el del paso 3. Si es el mismo, son entregas viejas: avisar a la orquestadora, porque hace falta la herramienta de T1. No cargar asientos a mano. Si subió, mirar el interruptor, que
+Lo esperado es `0`; el asiento tarda unos segundos. Acá solo se anota la cantidad: si hay una entrega **nueva** sin asiento, frena la comparación de arriba. Las viejas se avisan a la orquestadora, porque hace falta la herramienta de T1. No cargar asientos a mano. Si hay nuevas, mirar el interruptor, que
 tiene que decir `SEGUIR`:
 
 <!-- pase: confirmar | seguir -->
@@ -2264,16 +2302,7 @@ que no dicen con cuál participación fueron: al terminar el grupo aparecen en �
 <!-- pase: confirmar | juez=llaves -->
 ```bash
 for s in identidad notificaciones; do docker exec "$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)" sh -c '[ -n "$CONTACTO_LLAVES" ] && [ -n "$CONTACTO_LLAVE_VIGENTE" ] && printf "%s|%s" "$CONTACTO_LLAVES" "$CONTACTO_LLAVE_VIGENTE" | sha256sum | cut -c1-12 || echo "PARAR: falta"'; done
-sql -X <<'Q'
-SET row_security = off;
-SELECT count(*) AS superusuarios_sin_correo_confirmado, string_agg(u.codigo_publico, ' ' ORDER BY u.codigo_publico) AS quienes
-  FROM identidad.usuario u
- WHERE u.estado NOT IN ('ELIMINADO', 'BAJA_LABORAL', 'BAJA_VOLUNTARIA')
-   AND EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND a.revocada_en IS NULL
-                AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND r.codigo = 'SUPER_ADMIN')
-   AND (coalesce(btrim(u.correo), '') = '' OR NOT EXISTS (SELECT 1 FROM identidad.token_verificacion t WHERE t.usuario_id = u.id AND t.estado = 'CONSUMIDO'
-                AND t.proposito IN ('VERIFICACION_CORREO', 'INVITACION_OPERADOR', 'RECUPERACION_OPERADOR_CLAVE', 'REINSCRIPCION_FACTOR')));
-Q
+super_sin_correo
 ```
 
 Tienen que salir dos resúmenes **iguales** y la cantidad en `0`. Si no, no avisar que TEST volvió.

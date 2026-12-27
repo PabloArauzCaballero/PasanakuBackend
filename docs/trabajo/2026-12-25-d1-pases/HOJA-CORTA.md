@@ -60,7 +60,7 @@ El paso 1 termina con: `codigo del pase: 33248b721 · guia: 7cbbb9e93857568bac6b
 
 **Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 13:10: abre la entrada solo y vuelve a revisar.
 
-**Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez. Si nombra un servicio que se reinició, al repetir pasa solo si no volvió a reiniciarse.
+**Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez. Si dice que hay dinero **nuevo** que no cuadra, no repetirlo hasta que la orquestadora conteste. Si nombra un servicio que se reinició, al repetir pasa solo si no volvió a reiniciarse.
 
 ## Si algo sale mal
 

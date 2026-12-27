@@ -141,6 +141,27 @@ reinicios_nuevos() { # antes · ahora: cada contenedor contra su cuenta anterior
     n>0 {print (mio ? "PARAR" : "AVISAR") ": " c " se reinicio " n " veces"}
     mio && $4!="healthy" && $4!="running" {print "PARAR: " c " no esta sano (" $4 ")"}' "$([ -s "$1" ] && echo "$1" || echo /dev/null)" "$2"
 }
+dinero_leido() { [ "$(tail -n 1 "$1" 2> /dev/null)" = 'leido|entero' ]; }
+dinero_que() { awk -F'|' '$1!="leido" {n[$2]++} END {for (q in n) print n[q] " " q}' "$@" | sort | paste -sd';' | sed 's/;/; /g'; } # cantidades, sin identificadores
+dinero_nuevo() { awk -F'|' 'FILENAME==ARGV[1] {v[$1]=1; next} $1!="leido" && !($1 in v)' "$1" "$2"; } # por clave, no por cantidad
+j_dinero_antes() {
+  dinero_leido "$1" || { echo "PARAR: no se pudieron leer las filas de dinero"; return; }
+  [ "$(wc -l < "$1")" = 1 ] && echo SEGUIR || echo "AVISAR: ya estan asi hoy, antes del pase, y no lo frenan: $(dinero_que "$1"). Avisar a Contabilidad y a E11"
+}
+j_dinero_al_cerrar() {
+  local n; dinero_leido "$1" && dinero_leido respaldos/dinero-antes.txt || { echo "PARAR: no se pudieron leer las filas de dinero"; return; }
+  n=$(dinero_nuevo respaldos/dinero-antes.txt "$1"); [ -z "$n" ] && echo SEGUIR || echo "AVISAR: aparecieron entre preparar y cerrar, con la version de antes: $(dinero_que <<< "$n")"
+}
+j_dinero() {
+  local n; dinero_leido "$1" && dinero_leido respaldos/dinero-al-cerrar.txt || { echo "PARAR: no se pudieron leer las filas de dinero, o no estan las de antes de cerrar"; return; }
+  ( umask 077; dinero_nuevo respaldos/dinero-al-cerrar.txt "$1" > respaldos/dinero-nuevo.txt; dinero_nuevo respaldos/dinero-nuevo.txt "$1" > respaldos/dinero-viejo.txt )
+  [ ! -s respaldos/dinero-nuevo.txt ] || { echo "PARAR: dinero que no cuadra y es NUEVO desde el cierre: $(dinero_que respaldos/dinero-nuevo.txt). Avisar a la orquestadora"; return; }
+  [ ! -s respaldos/dinero-viejo.txt ] && echo SEGUIR || echo "AVISAR: ya estaba asi antes de cerrar, sigue sin explicar: $(dinero_que respaldos/dinero-viejo.txt)"
+}
+j_correos() {
+  local n; n=$(columna "$1" superusuarios_sin_correo_confirmado); [[ $n =~ ^[0-9]+$ ]] || { echo "PARAR: no se pudo leer"; return; }
+  [ "$n" = 0 ] && echo SEGUIR || echo "AVISAR: $n superusuarios sin correo confirmado. Tienen que confirmarlo antes de «confirmar», que con eso da PARAR"
+}
 j_cargos() {
   grep -qx IGUAL "$1" && { echo SEGUIR; return; }
   tocada && echo "PARAR: cambio un cargo y el pase ya cambio la base. No repetir «preparar»: avisar a la orquestadora" \

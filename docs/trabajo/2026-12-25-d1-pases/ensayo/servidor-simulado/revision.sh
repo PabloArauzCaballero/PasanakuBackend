@@ -14,7 +14,7 @@ entrada() { echo "     entradas abiertas: $(grep -c '^gateway-.* si$' sim/conten
 paran > sim/paran-antes
 
 echo "== La hora"
-echo 12 > sim/hora; listo preparar canales; ver "cerrar a las 12" '^PARAR: son las' cerrar CERRAR; entrada
+echo 12 > sim/hora; listo preparar canales; ver "cerrar a las 12" 'PARAR: son las' cerrar CERRAR; entrada
 echo 11 > sim/hora; listo preparar canales; ver "cerrar a las 11" '^SEGUIR' cerrar CERRAR; entrada
 echo 13 > sim/hora; listo preparar canales; ver "repetir cerrar a las 13, con TEST ya cerrado" '^SEGUIR' cerrar CERRAR; rm sim/hora
 echo "== 4 · Kafka caido"
@@ -68,5 +68,30 @@ echo CRIBADO_LISTAS_SIMULADAS=false >> sim/coolify.env; ver "cargada en false" "
 cp sim/c sim/coolify.env; echo CRIBADO_LISTAS_SIMULADAS=true >> sim/coolify.env; ver "cargada en true" '^SEGUIR' preparar; cp sim/c sim/coolify.env
 cp "pase/bloques/$N.sh" sim/b; cp pase/bloques/funciones.sh sim/fu; sed -i '/CRIBADO_LISTAS_SIMULADAS=true/d' "pase/bloques/$N.sh" pase/bloques/funciones.sh; huella
 ver "sin el freno, no cargada: la prueba lo nota (SEGUIR)" '^SEGUIR' preparar; cp sim/b "pase/bloques/$N.sh"; cp sim/fu pase/bloques/funciones.sh; todos
+echo "== 6 · Dinero que no cuadra: lo viejo avisa, lo nuevo frena"
+rm -f pase/estado/base-tocada
+bloques() { local f; for f in $(grep -lE "$1" pase/bloques/[0-9]*.sh); do basename "$f" .sh; done | paste -sd'|'; }
+Q=$(bloques 'cuotas-sin-cobro-despues|entregas-sin-asiento.txt|dinero[ -]') # en los guiones de antes, los dos que frenaban por cantidad
+dinero_en() { solo "^($Q)\t"; if [ "$1" = confirmar ]; then listo comprobar; else listo preparar canales; rm -f pase/estado/base-tocada; fi; ver "$2" "$3" "$1" CERRAR; todos; }
+clon="select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'clave_idempotencia', gen_random_uuid(), 'referencia_proveedor', gen_random_uuid()))).* from aportes.pago p where estado = 'ACREDITADO' and canal = 'BILLETERA_MOVIL' order by id limit 1"
+R="set session_replication_role = replica;"; pagos() { sql "select count(*) || ' pagos, ' || (select count(*) from entregas.entrega_fondo) || ' entregas' from aportes.pago"; }
+sql "create table public.pago_de_antes as select * from aportes.pago" 
+dinero_en preparar "preparar avisa lo que ya estaba" 'AVISAR: ya estan asi hoy.*cuota.*entrega'
+grep -hE '[0-9a-f]{8}-[0-9a-f]{4}' respaldos/pase/resumen-preparar.txt > /dev/null && echo "MAL  el resumen lleva identificadores" || echo "bien el resumen no lleva identificadores"
+dinero_en cerrar "cerrar anota lo viejo y sigue" '^SEGUIR$'; echo "     anotadas al cerrar: $(($(wc -l < respaldos/dinero-al-cerrar.txt) - 1))"
+sin_apagados() { for f in $(grep -l '^apagados$' pase/bloques/[0-9]*.sh); do sed -i 's/^apagados$/echo SEGUIR/' "$f"; done; huella; } # los interruptores se prueban en frenos.sh
+sin_apagados
+dinero_en confirmar "filas viejas: avisa y sigue" '^SEGUIR$'; grep -q 'AVISAR: ya estaba asi antes de cerrar' sim/v.log && echo "bien y las muestra como AVISAR" || echo "MAL  no las muestra"
+sql "$R insert into aportes.pago $clon"; echo "     $(pagos)"; dinero_en confirmar "un cobro nuevo sin libro" 'PARAR: dinero que no cuadra y es NUEVO.*1 cuota'
+N0=$(cut -d'|' -f1 respaldos/dinero-nuevo.txt | cut -d: -f2)
+sql "$R update aportes.pago set canal = 'EFECTIVO_AL_ORGANIZADOR' where id = (select min(id::text)::uuid from public.pago_de_antes where canal = 'BILLETERA_MOVIL' and estado = 'ACREDITADO')"
+echo "     filas ahora: $(($(sql "$(cat pase/textos/guia/consultas/dinero-que-no-cuadra.sql)" | wc -l) - 1))"
+dinero_en confirmar "una vieja reemplazada por otra nueva, misma cantidad" 'PARAR: dinero que no cuadra y es NUEVO.*1 cuota'
+cp pase/juicios.sh sim/ju; sed -i -E "s/^dinero_nuevo\(\).*/dinero_nuevo() { [ \"\$(wc -l < \"\$2\")\" -le \"\$(wc -l < \"\$1\")\" ] || cat \"\$2\"; }/" pase/juicios.sh; huella
+dinero_en confirmar "sin el arreglo, comparando cantidades: la prueba lo nota" '^SEGUIR$'; cp sim/ju pase/juicios.sh; huella
+sql "$R delete from aportes.pago where id = '$N0'"; dinero_en confirmar "sin la nueva, y una vieja resuelta" '^SEGUIR$'
+sql "$R insert into entregas.entrega_fondo select (jsonb_populate_record(e, jsonb_build_object('id', gen_random_uuid(), 'turno_id', gen_random_uuid(), 'periodo_id', gen_random_uuid(), 'cupo_id', gen_random_uuid()))).* from entregas.entrega_fondo e limit 1"
+dinero_en confirmar "una entrega nueva sin asiento" 'PARAR: dinero que no cuadra y es NUEVO.*1 entrega'
+rm -f respaldos/dinero-al-cerrar.txt; dinero_en confirmar "sin lo anotado al cerrar" 'PARAR: no se pudieron leer las filas de dinero'
 [ ! -e sim/llamo-a-test ] && echo "bien ninguna llamada a la direccion publica" || echo "MAL  se llamo a TEST"
 echo FIN
