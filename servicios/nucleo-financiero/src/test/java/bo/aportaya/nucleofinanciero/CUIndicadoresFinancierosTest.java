@@ -146,14 +146,16 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         "SALDO_RETIRADO",
                         "APORTES_COBRADOS",
                         "INTERESES_MORA_COBRADOS",
-                        "COMISIONES_COBRADAS")
-                .hasSize(10);
+                        "COMISIONES_COBRADAS",
+                        "TRANSFERIDO_ENTRE_PERSONAS",
+                        "INGRESOS_PUBLICIDAD")
+                .hasSize(14);
         assertThat(calculados)
                 .as("contiene a lo pagado tarde, que las areas ven: la resta no se puede dejar hacer")
                 .filteredOn(c -> c.soloLibro())
                 .extracting(c -> c.indicador().codigo())
-                .containsOnly("APORTES_COBRADOS")
-                .hasSize(2);
+                .containsOnly("APORTES_COBRADOS", "INGRESOS_PUBLICIDAD")
+                .hasSize(4);
         assertThat(calculados)
                 .as("cada hueco dice de que moneda es")
                 .extracting(c -> c.indicador().moneda())
