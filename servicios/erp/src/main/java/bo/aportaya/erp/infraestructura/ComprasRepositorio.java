@@ -271,10 +271,17 @@ public class ComprasRepositorio {
         return id;
     }
 
-    /** Hasta cuando no se le paga al proveedor de esa factura porque cambio su cuenta (R-CTB-60). */
-    public Optional<OffsetDateTime> esperaDeLaCuenta(DSLContext dsl, UUID facturaId) {
-        return Optional.ofNullable(dsl.fetchOne("SELECT erp.fn_ctb_espera_de_la_cuenta(?)", facturaId)
-                .get(0, OffsetDateTime.class));
+    /** Hasta cuando no entra ese pago porque el proveedor cambio su cuenta (R-CTB-60). */
+    public Optional<OffsetDateTime> esperaDeLaCuenta(
+            DSLContext dsl, UUID facturaId, BigDecimal monto, UUID reemplazaA) {
+        return Optional.ofNullable(
+                dsl.fetchOne("SELECT erp.fn_ctb_espera_de_la_cuenta(?, ?, ?::uuid)", facturaId, monto, reemplazaA)
+                        .get(0, OffsetDateTime.class));
+    }
+
+    public boolean intervinoEnLaCuenta(DSLContext dsl, UUID facturaId, UUID persona) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_intervino_en_la_cuenta(?, ?)", facturaId, persona)
+                .get(0, Boolean.class);
     }
 
     public record Pago(

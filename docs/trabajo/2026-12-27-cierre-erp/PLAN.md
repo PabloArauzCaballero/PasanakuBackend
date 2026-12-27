@@ -11,7 +11,7 @@
 - OUT: `dev`, `test`, `main`, ramas ajenas; encender `SOCIOS_RETIROS_HABILITADOS`; la corrección de la factura de publicidad (la hace `claude/f1-cierre-links-20261227`).
 
 ## H1 — Pendientes del ERP
-**CA:** el de cada fila. **DoD:** su comando en verde, y en rojo sin el cambio. **Estado:** EN CURSO
+**CA:** el de cada fila. **DoD:** su comando en verde, y en rojo sin el cambio. **Estado:** HECHO
 
 | ID | Origen (E14) | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|---|
@@ -21,12 +21,12 @@
 | H1.S1.M4 | H2.S2.M54 | Los P3 del archivo de la factura | Repetir el quinto devuelve la lista; en una anulada no entra otro | `CU212ArchivoDeFacturaTest` | HECHO |
 | H1.S1.M5 | H2.S3.M5 | Ficha de la factura con su asiento | «Todavía sin asiento» o el enlace | prueba de la pantalla | HECHO |
 | H1.S1.M6 | H2.S2.M31 | Nota de crédito sobre una cuenta por cobrar, con su asiento inverso | Baja el saldo, una vez, entre dos personas | pruebas de `erp` y de `nucleo-financiero` | HECHO |
-| H1.S1.M7 | H2.S2.M53 | Cuenta bancaria del proveedor, cifrada y enmascarada | Cambiarla pide dos personas y una espera antes de pagarle | pruebas del servicio y de la pantalla | TODO |
+| H1.S1.M7 | H2.S2.M53 | Cuenta bancaria del proveedor, cifrada y enmascarada | Cambiarla pide dos personas y una espera antes de pagarle | pruebas del servicio y de la pantalla | HECHO |
 
 ## H2 — Freno de un negocio (E7), si queda tiempo
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Consulta interna del freno y avisos `socio_frenado` y `socio_liberado` | Un negocio frenado se lee frenado y su aviso sale una vez | pruebas de `publicidad` | TODO |
+| H2.S1.M1 | Consulta interna del freno y avisos `socio_frenado` y `socio_liberado` | Un negocio frenado se lee frenado y su aviso sale una vez | pruebas de `publicidad` | DESCARTADO: la toma la sesión de los vínculos |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

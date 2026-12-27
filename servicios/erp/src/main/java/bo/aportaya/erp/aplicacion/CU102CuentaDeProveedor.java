@@ -69,8 +69,7 @@ public class CU102CuentaDeProveedor {
     }
 
     @Transactional
-    public UUID proponer(
-            UUID terceroId, CuentaBancaria.Datos cuenta, String numero, ContextoSesion ctx) {
+    public UUID proponer(UUID terceroId, CuentaBancaria.Datos cuenta, String numero, ContextoSesion ctx) {
         if (llave.isBlank()) {
             throw noDisponible("Todavia no se pueden cargar cuentas de proveedor: falta la llave que las cifra.");
         }

@@ -17,7 +17,7 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU102-05': 'La orden la aprueba otra persona que quien la creó. Si es una orden vieja, antes alguien la tiene que reconfirmar en «Por reconfirmar».',
   'AP-CU102-06': 'Por ahora las compras se cargan solo en bolivianos, con hasta dos decimales.',
   'AP-CU102-07': 'No lo podés reconfirmar: ya tiene responsable, o vos ya aprobaste o pagaste con ese documento.',
-  'AP-CU103-02': 'Esta factura la tiene que pagar otra persona, y tiene que estar aprobada.',
+  'AP-CU103-02': 'Esta factura la tiene que pagar alguien que no la cargó ni la aprobó, ni intervino en la cuenta del proveedor. Y tiene que estar aprobada.',
   'AP-CU103-03': 'Ese proveedor ya tiene cargada una factura con ese número, o ya no admite facturas. Buscala en «Facturas de proveedor».',
   'AP-CU103-04': 'El monto supera lo que queda. Actualizá la lista: otra persona pudo cargar o pagar antes.',
   'AP-CU103-06': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

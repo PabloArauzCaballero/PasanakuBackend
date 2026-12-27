@@ -149,6 +149,9 @@ CREATE INDEX IF NOT EXISTS ix_sucursal_usuario_socio_sucursal_id
 CREATE INDEX IF NOT EXISTS ix_beneficiario_final_socio_socio_comercial_id
   ON publicidad.beneficiario_final_socio (socio_comercial_id);
 
+CREATE INDEX IF NOT EXISTS ix_representante_legal_anterior_socio_comercial_id
+  ON publicidad.representante_legal_anterior (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_actuacion_expediente_kyb_socio_comercial_id
   ON publicidad.actuacion_expediente_kyb (socio_comercial_id);
 

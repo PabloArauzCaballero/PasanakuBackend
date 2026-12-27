@@ -423,6 +423,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_representante_legal_anterior_append_only ON publicidad.representante_legal_anterior;
+CREATE TRIGGER tg_representante_legal_anterior_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.representante_legal_anterior
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_resolucion_de_anulacion_append_only ON erp.resolucion_de_anulacion;
 CREATE TRIGGER tg_resolucion_de_anulacion_append_only
   BEFORE UPDATE OR DELETE ON erp.resolucion_de_anulacion

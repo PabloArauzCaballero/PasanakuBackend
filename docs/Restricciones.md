@@ -5992,7 +5992,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-57 | Un pago cargado con un dato equivocado se vuelve a cargar una sola vez, en la misma factura; el nuevo dice a cuál reemplaza y es el único que puede repetir su comprobante. Lo pide otra persona que quien lo registró, salvo que deje dicho que no hay otra | Control interno · segregación | [[CU-210 Anular un documento de compra o de cobro]] |
 | R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
 | R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
-| R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -7518,13 +7518,26 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_cuenta_vigente(p_tercero UUID) RETURNS UUI
    ORDER BY r.resuelta_en DESC, c.propuesta_en DESC, c.id DESC LIMIT 1
 $$ LANGUAGE sql STABLE;
 
--- Hasta cuándo no se le paga al proveedor de una factura porque cambió su cuenta; nulo si no hay espera.
-CREATE OR REPLACE FUNCTION erp.fn_ctb_espera_de_la_cuenta(p_factura UUID) RETURNS TIMESTAMPTZ AS $$
+-- Hasta cuándo no entra un pago porque el proveedor cambió su cuenta; nulo si no hay espera. Volver a cargar un pago que se
+-- anuló por un dato equivocado (R-CTB-57) no espera por la plata que ya salió: hasta su importe, y sólo si fue antes del cambio.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_espera_de_la_cuenta(p_factura UUID, p_monto NUMERIC, p_reemplaza_a UUID)
+RETURNS TIMESTAMPTZ AS $$
   SELECT r.pagable_desde FROM erp.factura_proveedor f
     JOIN erp.resolucion_de_cuenta_de_proveedor r
       ON r.cuenta_de_proveedor_id = erp.fn_ctb_cuenta_vigente(f.tercero_comercial_id)
    WHERE f.id = p_factura AND r.pagable_desde > clock_timestamp()
+     AND NOT EXISTS (SELECT 1 FROM erp.pago_a_proveedor a
+                      WHERE a.id = p_reemplaza_a AND a.factura_proveedor_id = p_factura
+                        AND a.monto >= p_monto AND a.fecha_pago < r.resuelta_en)
 $$ LANGUAGE sql VOLATILE;
+
+-- Quien propuso o confirmó la cuenta vigente no autoriza lo que se paga en ella.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_intervino_en_la_cuenta(p_factura UUID, p_persona UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.factura_proveedor f
+                   JOIN erp.cuenta_de_proveedor c ON c.id = erp.fn_ctb_cuenta_vigente(f.tercero_comercial_id)
+                   JOIN erp.resolucion_de_cuenta_de_proveedor r ON r.cuenta_de_proveedor_id = c.id
+                  WHERE f.id = p_factura AND p_persona IN (c.propuesta_por, r.resuelta_por))
+$$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION fn_ctb_proponer_cuenta() RETURNS trigger AS $$
 BEGIN
@@ -7559,17 +7572,17 @@ CREATE TRIGGER tg_resolucion_de_cuenta_segregacion
   BEFORE INSERT ON resolucion_de_cuenta_de_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_resolver_cuenta();
 
--- El candado hace que un pago y una confirmación a la vez se vean. Volver a cargar un pago anulado por un dato equivocado no
--- espera: esa plata ya salió (R-CTB-57).
+-- El candado hace que un pago y una confirmación a la vez se vean.
 CREATE OR REPLACE FUNCTION fn_ctb_pago_sin_espera() RETURNS trigger AS $$
 DECLARE v_hasta TIMESTAMPTZ;
 BEGIN
-  IF NEW.reemplaza_a IS NOT NULL THEN
-    RETURN NEW;
-  END IF;
   PERFORM erp.fn_ctb_candado_de_cuentas(
     (SELECT tercero_comercial_id FROM factura_proveedor WHERE id = NEW.factura_proveedor_id));
-  v_hasta := erp.fn_ctb_espera_de_la_cuenta(NEW.factura_proveedor_id);
+  IF erp.fn_ctb_intervino_en_la_cuenta(NEW.factura_proveedor_id, NEW.autorizado_por) THEN
+    RAISE EXCEPTION 'R-CTB-60: % intervino en la cuenta del proveedor; no autoriza el pago de la factura %',
+      NEW.autorizado_por, NEW.factura_proveedor_id;
+  END IF;
+  v_hasta := erp.fn_ctb_espera_de_la_cuenta(NEW.factura_proveedor_id, NEW.monto, NEW.reemplaza_a);
   IF v_hasta IS NOT NULL THEN
     RAISE EXCEPTION 'R-CTB-60: la cuenta del proveedor de la factura % cambió; no se le paga hasta %',
       NEW.factura_proveedor_id, v_hasta;
@@ -8067,6 +8080,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, y quien lo quita queda registrado | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-35 | Quien deja de ser representante legal de un negocio queda registrado en la misma escritura y no se borra: sigue contando como parte de ese negocio | Segregación de funciones · condición 190 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -8695,6 +8709,20 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_compra_a_aliado_sucursal
   BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
+
+-- R-PUB-35 · el representante reemplazado queda anotado en la misma escritura, venga de donde venga el cambio.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_representante_reemplazado() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO publicidad.representante_legal_anterior (socio_comercial_id, representante_id, reemplazado_en)
+  VALUES (OLD.id, OLD.representante_legal_id, now());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_representante_reemplazado
+  AFTER UPDATE OF representante_legal_id ON publicidad.socio_comercial
+  FOR EACH ROW WHEN (OLD.representante_legal_id IS NOT NULL
+                     AND NEW.representante_legal_id IS DISTINCT FROM OLD.representante_legal_id)
+  EXECUTE FUNCTION publicidad.fn_pub_representante_reemplazado();
 
 -- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
 ALTER TABLE publicidad.sucursal_usuario_socio

@@ -191,7 +191,7 @@ export const ErroresCU103 = {
 ## Restricciones aplicables
 
 `R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` · `R-CTB-55` ·
-`R-CTB-15` · `R-CTB-16` · `R-CTB-51` · `R-CTB-57`
+`R-CTB-15` · `R-CTB-16` · `R-CTB-51` · `R-CTB-57` · `R-CTB-60`
 
 ## Evidencia que deja
 
@@ -201,6 +201,14 @@ export const ErroresCU103 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dada una cuenta confirmada que todavía espera
+Cuando Tesorería paga al proveedor
+Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
+
+Dada una cuenta vigente
+Cuando quiere pagar quien la propuso o quien la confirmó
+Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR; otra persona paga
+
 Dada una factura de antes en dólares
 Cuando Tesorería la paga en dólares
 Entonces se registra el pago aunque hoy se cargue solo en bolivianos

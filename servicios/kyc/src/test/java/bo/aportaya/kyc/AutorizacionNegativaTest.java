@@ -126,7 +126,10 @@ class AutorizacionNegativaTest extends BaseDeAutorizacionNegativa {
                     .content("{\"correo\":\"ana@example.test\"}"),
             post("/kyc/verificaciones/aprobadas-vigentes")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"usuarioIds\":[\"" + titular + "\"]}")
+                    .content("{\"usuarioIds\":[\"" + titular + "\"]}"),
+            post("/kyc/documentos/comparacion")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usuarioId\":\"" + titular + "\",\"documentos\":[\"1234567\"]}")
         };
     }
 

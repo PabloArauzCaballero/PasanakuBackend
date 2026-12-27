@@ -44,8 +44,8 @@ normas: [Código de Comercio, control interno]
 | 3a | Se intenta aprobar una orden ya `CANCELADA` | Se rechaza |
 | — | El tercero se bloquea (`tercero_comercial.estado = 'BLOQUEADO'`) | Ninguna orden de compra nueva puede crearse contra él; las abiertas se resuelven caso por caso |
 | — | El proveedor, la orden o la factura es de antes y no dice quién lo cargó | Queda en «Por reconfirmar»: no se aprueba ni se paga hasta que otra persona lo revise y responda por él ([[reconfirmacion_de_autor]], `R-CTB-15`). Quien reconfirma ya no lo aprueba ni lo paga |
-| — | Se carga o se cambia la cuenta bancaria del proveedor | La propone una persona y la confirma otra (`R-CTB-60`). Desde ahí hay una espera antes de pagarle; la anterior queda reemplazada, no se borra |
-| — | El pago se vuelve a cargar por un dato equivocado durante la espera | Entra: esa plata ya salió |
+| — | Se carga o se cambia la cuenta bancaria del proveedor | La propone una persona y la confirma otra (`R-CTB-60`). Desde ahí hay una espera antes de pagarle; la anterior queda reemplazada, no se borra. Ninguna de las dos personas autoriza lo que se paga en ella |
+| — | El pago se vuelve a cargar por un dato equivocado durante la espera | Entra hasta el importe que ya había salido, si fue antes del cambio de cuenta. Por más, espera |
 | — | Falta la llave que cifra las cuentas, o nadie definió la espera | No se carga o no se confirma ninguna, y lo dice. El resto anda |
 | — | Se recibe menos de lo pedido | La orden queda `RECIBIDA_PARCIAL`; puede generar más de una `factura_proveedor` |
 
@@ -188,10 +188,6 @@ Entonces el sistema rechaza la operación
 Dada una cuenta nueva propuesta por Ana
 Cuando la confirma Ana
 Entonces el sistema devuelve MISMA_PERSONA_EN_LA_CUENTA; con otra persona queda confirmada y empieza la espera
-
-Dada una cuenta confirmada que todavía espera
-Cuando Tesorería paga al proveedor
-Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
 
 Dado un proveedor con su cuenta vigente
 Cuando se confirma otra

@@ -178,6 +178,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
     ("factura_proveedor", "correccion_de"),
     ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · condicion 125: para comparar el documento sin tener el numero. NULL en los de antes: quedan sin comparar.
+    ("documento_identidad", "huella_numero"),
+    ("documento_identidad", "huella_completa"),
+    ("documento_identidad", "huella_clave"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),

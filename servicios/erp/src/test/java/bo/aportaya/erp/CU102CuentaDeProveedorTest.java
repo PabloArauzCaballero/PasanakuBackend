@@ -3,94 +3,22 @@ package bo.aportaya.erp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.erp.aplicacion.CU102CuentaDeProveedor;
-import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
-import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Caso;
-import bo.aportaya.erp.aplicacion.CU210AnularDocumento.EntradaAnulacion;
-import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Resultado;
-import bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo;
 import bo.aportaya.erp.dominio.CuentaBancaria;
-import bo.aportaya.erp.infraestructura.CuentasDeProveedorRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CifradorSimetrico;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-102 · la cuenta bancaria del proveedor (R-CTB-60), con {@code svc_erp} y PostgreSQL real. Valores sinteticos. */
-class CU102CuentaDeProveedorTest extends EscenarioDeAnulacion {
-
-    private static final String LLAVE = "llave-de-prueba-de-cuentas-de-proveedor-0001";
-    private static final String NUMERO = "10009998887777";
-    private static final CuentaBancaria.Datos BANCO =
-            new CuentaBancaria.Datos("Banco de Prueba", "CORRIENTE", "BOB", "Alta de la cuenta");
-
-    private final CU102CuentaDeProveedor cuentas = caso(LLAVE, "PT24H");
-
-    private static CU102CuentaDeProveedor caso(String llave, String espera) {
-        return new CU102CuentaDeProveedor(
-                new Datos(dsl), new CuentasDeProveedorRepositorio(), Reloj.delSistema(), llave, 1, espera);
-    }
-
-    private static <T> T conSuRol(Callable<T> accion) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_erp");
-            try {
-                return accion.call();
-            } catch (RuntimeException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
-        });
-    }
-
-    private UUID proponer(String numero, ContextoSesion quien) {
-        return conSuRol(() -> cuentas.proponer(proveedor, BANCO, numero, quien));
-    }
-
-    private void responder(UUID cuenta, boolean confirmar, ContextoSesion quien) {
-        conSuRol(() -> {
-            cuentas.resolver(proveedor, cuenta, confirmar, quien);
-            return null;
-        });
-    }
-
-    private List<CuentaBancaria> lista(ContextoSesion quien) {
-        return conSuRol(() -> cuentas.consultar(proveedor, quien));
-    }
-
-    private void pasoLaEspera(UUID cuenta) {
-        transaccionDelDueno.executeWithoutResult(t -> {
-            dslFixtura.execute("SET LOCAL session_replication_role = replica");
-            dslFixtura.execute(
-                    """
-                    UPDATE erp.resolucion_de_cuenta_de_proveedor
-                       SET resuelta_en = resuelta_en - interval '25 hours', pagable_desde = pagable_desde - interval '25 hours'
-                     WHERE cuenta_de_proveedor_id = ?
-                    """,
-                    cuenta);
-        });
-    }
-
-    private static void rechazaCon(String codigo, ThrowingCallable accion) {
-        assertThatThrownBy(accion).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
-                        ((ErrorDeNegocio) e).codigo().valor())
-                .isEqualTo(codigo));
-    }
+/** CU-102 · la cuenta bancaria del proveedor: dos personas, cifrada y con espera (R-CTB-60). */
+class CU102CuentaDeProveedorTest extends EscenarioDeCuentaDeProveedor {
 
     @Test
     @DisplayName("Dada una cuenta nueva propuesta por Ana · Cuando la confirma Ana · Entonces el sistema devuelve"
@@ -111,34 +39,6 @@ class CU102CuentaDeProveedorTest extends EscenarioDeAnulacion {
             assertThat(c.pagableDesde().orElseThrow())
                     .isAfter(OffsetDateTime.now().plus(Duration.ofHours(23)));
         });
-    }
-
-    @Test
-    @DisplayName(
-            "Dada una cuenta confirmada que todavía espera · Cuando Tesorería paga al proveedor · Entonces el sistema"
-                    + " devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga")
-    void espera() {
-        UUID factura = aprobada(factura("100.00", enPeriodo(3))).facturaId();
-        UUID cuenta = proponer(NUMERO, cargador);
-        assertThat(pagar(pago(factura, "10.00"))).as("una propuesta no frena").isEqualTo("PAGADA_PARCIAL");
-        responder(cuenta, true, confirma);
-
-        rechazaCon("AP-CU103-17", () -> pagar(pago(factura, "20.00")));
-        assertThat(contar("SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?", factura))
-                .isEqualTo(1);
-        assertThat(rechazaLaBase(
-                        """
-                        INSERT INTO erp.pago_a_proveedor (id, factura_proveedor_id, monto, moneda, fecha_pago, forma_pago,
-                               numero_comprobante, autorizado_por, clave_idempotencia)
-                        VALUES (gen_random_uuid(), ?, 20, 'BOB', now(), 'TRANSFERENCIA', 'TRF-SIN-ESPERA', ?, gen_random_uuid())
-                        """,
-                        factura,
-                        tesoreria.usuarioId()))
-                .contains("R-CTB-60");
-
-        pasoLaEspera(cuenta);
-        assertThat(pagar(pago(factura, "90.00"))).isEqualTo("PAGADA");
-        assertThat(lista(tesoreria).get(0).estado()).isEqualTo("VIGENTE");
     }
 
     @Test
@@ -240,36 +140,6 @@ class CU102CuentaDeProveedorTest extends EscenarioDeAnulacion {
         }
         assertThat(entraron).isEqualTo(1);
         assertThat(lista(cargador)).hasSize(1);
-    }
-
-    @Test
-    @DisplayName(
-            "compensa: volver a cargar un pago anulado por un dato equivocado no espera, porque esa plata ya salió")
-    void pagoCorregido() {
-        UUID factura = aprobada(factura("100.00", enPeriodo(3))).facturaId();
-        pagar(pago(factura, "40.00"));
-        UUID malCargado = pagoDe(factura);
-        transaccion.execute(t -> cu210.pedir(
-                new EntradaAnulacion(
-                        Tipo.PAGO, malCargado, "Importe mal", Optional.of(Caso.DATO_EQUIVOCADO), Optional.empty()),
-                pide));
-        resolver(Tipo.PAGO, malCargado, Resultado.CONFIRMADA, confirma);
-        UUID cuenta = proponer(NUMERO, cargador);
-        responder(cuenta, true, aprobador);
-
-        String comprobante = dslFixtura
-                .fetchOne("SELECT numero_comprobante FROM erp.pago_a_proveedor WHERE id = ?", malCargado)
-                .get(0, String.class);
-        assertThat(pagar(new EntradaPago(
-                        factura,
-                        new BigDecimal("45.00"),
-                        "BOB",
-                        "TRANSFERENCIA",
-                        comprobante,
-                        UUID.randomUUID(),
-                        true)))
-                .isEqualTo("PAGADA_PARCIAL");
-        rechazaCon("AP-CU103-17", () -> pagar(pago(factura, "5.00")));
     }
 
     @Test
