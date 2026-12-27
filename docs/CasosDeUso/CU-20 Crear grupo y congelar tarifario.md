@@ -101,7 +101,6 @@ export const ErroresCU20 = {
   TARIFA_YA_CONGELADA: 'AP-CU20-03',
   SERVICIO_NO_AUTORIZADO: 'AP-CU20-04',
   KYC_INSUFICIENTE_DEL_CREADOR: 'AP-CU20-05',
-  TOPE_DEL_RECARGO_INVALIDO: 'AP-CU20-11',
 } as const
 ```
 
@@ -112,7 +111,7 @@ export const ErroresCU20 = {
 | `TARIFA_YA_CONGELADA` | El grupo ya tiene su snapshot (R-TAR-07) |
 | `SERVICIO_NO_AUTORIZADO` | La licencia no habilita grupos (R-LIC-01) |
 | `KYC_INSUFICIENTE_DEL_CREADOR` | Quien crea no tiene el nivel de verificación mínimo que el grupo le va a exigir a los demás (BASICO) |
-| `TOPE_DEL_RECARGO_INVALIDO` | El tope del recargo por mora no está en la moneda del grupo, es cero o pasa de 100 (R-GRP-24) |
+| `TOPE_DEL_RECARGO_INVALIDO` (`AP-CU20-11`) | El tope del recargo por mora no está en la moneda del grupo, es cero o pasa de 100 (R-GRP-24) |
 
 ## Descomposición atómica
 
@@ -150,9 +149,13 @@ export const ErroresCU20 = {
 ## Criterios de aceptación
 
 ```gherkin
-Dado quien crea un grupo y fija un tope del recargo de 100,00 en la moneda del grupo
+Dado quien crea un grupo y fija el tope de su recargo por mora
+Cuando pide hasta 100,00, en bolivianos o en dolares
+Entonces el grupo lo guarda en su moneda y el reglamento que se firma lo dice
+
+Dado quien crea un grupo sin fijar el tope de su recargo
 Cuando el grupo se guarda
-Entonces el tope queda en el grupo y en el reglamento; con 100,01 no se crea nada
+Entonces no queda ningun tope propio y el reglamento es el de siempre
 
 Dado un organizador que crea un grupo
 Cuando el grupo se guarda

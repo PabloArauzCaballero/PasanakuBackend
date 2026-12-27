@@ -57,7 +57,7 @@ class CU20TopeDelRecargoTest extends BaseDeCU20 {
     }
 
     @ParameterizedTest(name = "{1} {0}")
-    @DisplayName("limite: 100,00 entra, en bolivianos y en dolares, y queda en el reglamento que se firma")
+    @DisplayName("Dado quien crea un grupo y fija el tope de su recargo por mora · Cuando pide hasta 100,00, en bolivianos o en dolares · Entonces el grupo lo guarda en su moneda y el reglamento que se firma lo dice")
     @CsvSource({"100.00, BOB", "0.01, BOB", "100.00, USD", "35.50, USD"})
     void entra(String monto, Moneda moneda) {
         UUID grupo = crear(pedido(moneda, Optional.of(Dinero.de(monto, moneda)), UUID.randomUUID()));
@@ -82,7 +82,7 @@ class CU20TopeDelRecargoTest extends BaseDeCU20 {
     }
 
     @Test
-    @DisplayName("sin tope propio el grupo se crea igual que antes: sin tope guardado y con el mismo reglamento")
+    @DisplayName("Dado quien crea un grupo sin fijar el tope de su recargo · Cuando el grupo se guarda · Entonces no queda ningun tope propio y el reglamento es el de siempre")
     void sinTope() {
         UUID grupo = crear(pedido(USD, Optional.empty(), UUID.randomUUID()));
 
@@ -106,7 +106,7 @@ class CU20TopeDelRecargoTest extends BaseDeCU20 {
     }
 
     @ParameterizedTest(name = "{0}")
-    @DisplayName("la base sostiene el maximo sola: 100,01 y cero no entran aunque el servicio los mandara")
+    @DisplayName("rechaza: la base sostiene el maximo sola, 100,01 y cero no entran aunque el servicio los mandara")
     @ValueSource(strings = {"100.01", "0.00"})
     void laBaseLoSostiene(String monto) {
         UUID grupo = crear(pedido(BOB, Optional.empty(), UUID.randomUUID()));

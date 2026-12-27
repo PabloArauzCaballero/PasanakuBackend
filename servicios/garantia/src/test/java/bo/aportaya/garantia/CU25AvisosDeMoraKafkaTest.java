@@ -155,7 +155,7 @@ class CU25AvisosDeMoraKafkaTest extends BaseDeAvisoDeMora {
     }
 
     @Test
-    @DisplayName("despliegue: lo que resolvio la version anterior no se repite, y lo que dejo sin resolver se recupera")
+    @DisplayName("evento duplicado: en el despliegue no se repite lo que resolvio la version anterior, y lo que dejo sin resolver se recupera")
     void enVueloDuranteElDespliegue() throws Exception {
         var c = caso();
         var resuelta = cuota(c, UUID.randomUUID());

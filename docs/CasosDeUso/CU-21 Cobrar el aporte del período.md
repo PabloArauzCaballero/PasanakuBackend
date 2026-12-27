@@ -250,7 +250,15 @@ Entonces el cierre_diario no puede marcarse cuadrado
 
 Dados dos grupos con topes distintos y la misma cuota vencida
 Cuando corre el recargo diario
-Entonces cada uno paga hasta su propio tope, en su moneda, y nunca más que la cuota
+Entonces cada uno paga hasta su propio tope, a la tasa de siempre
+
+Dado un grupo en dolares con la cuota vencida
+Cuando corre el recargo diario
+Entonces paga hasta su tope en dolares, o hasta el general leido en dolares
+
+Dado un grupo que no fijo su tope
+Cuando se inicia y corre el recargo diario
+Entonces rige la politica general y no nace una politica del grupo
 
 Dado un aporte vencido con política de mora
 Cuando corre el proceso diario

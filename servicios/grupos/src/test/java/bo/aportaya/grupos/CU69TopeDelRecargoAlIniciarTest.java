@@ -37,7 +37,7 @@ class CU69TopeDelRecargoAlIniciarTest extends BaseDeInicio {
     }
 
     @Test
-    @DisplayName("el tope viaja como cadena de dos decimales y sigue en la version del reglamento que publica el inicio")
+    @DisplayName("cuadre: el tope viaja como cadena de dos decimales y sigue en la version del reglamento que publica el inicio")
     void viaja() {
         UUID grupo = conTope("35.5");
 
@@ -48,7 +48,7 @@ class CU69TopeDelRecargoAlIniciarTest extends BaseDeInicio {
     }
 
     @Test
-    @DisplayName("sin tope propio el evento no lo trae y el reglamento no lo nombra")
+    @DisplayName("cuadre: sin tope propio el evento no lo trae y el reglamento no lo nombra")
     void sinTope() {
         UUID grupo = conTope(null);
 

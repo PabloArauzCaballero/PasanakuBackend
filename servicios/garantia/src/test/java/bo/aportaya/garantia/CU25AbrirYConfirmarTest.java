@@ -125,8 +125,10 @@ class CU25AbrirYConfirmarTest extends BaseDeAvisoDeMora {
                         cuota.obligacionId()))
                 .isEqualTo("USD");
         assertThat(dslFixtura.fetchValue(
-                        "SELECT payload->>'monto' || ' ' || (payload->>'moneda') FROM garantia.evento_dominio "
-                                + "WHERE tipo = 'garantia.incumplimiento_declarado' AND payload->>'usuarioId' = ?",
+                        """
+                        SELECT payload->>'monto' || ' ' || (payload->>'moneda') FROM garantia.evento_dominio
+                         WHERE tipo = 'garantia.incumplimiento_declarado' AND payload->>'usuarioId' = ?
+                        """,
                         c.usuario().toString()))
                 .isEqualTo("500.00 USD");
         var expediente = transaccion.execute(t -> new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio()
