@@ -55,7 +55,8 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios', NULL),
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
-  ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL)
+  ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros; no mueve dinero ni administra personas', NULL)
 ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
   WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
@@ -166,7 +167,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TABLERO_SOPORTE_VER', 'Ver el tablero de soporte y reclamos: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_SOPORTE', FALSE, 'BAJO', FALSE),
   ('TABLERO_MARKETING_VER', 'Ver el tablero de marketing, sin datos de personas: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_MARKETING', FALSE, 'BAJO', FALSE),
   ('TABLERO_COMPARTIR', 'Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)', 'tablero', 'COMPARTIR', FALSE, 'BAJO', FALSE),
-  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
+  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'ALTO', TRUE),
   ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE),
   ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
   ('RIESGO_ALERTA_RESOLVER', 'Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)', 'alerta_riesgo', 'RESOLVER', FALSE, 'MEDIO', TRUE),
@@ -572,8 +573,18 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TICKET_ATENDER')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RESPUESTA_SOPORTE_EDITAR'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RESPUESTA_SOPORTE_EDITAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
+
+-- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
+UPDATE permiso SET nivel_riesgo = 'ALTO', descripcion = 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)'
+ WHERE codigo = 'TABLERO_META_APROBAR'
+   AND (nivel_riesgo IS DISTINCT FROM 'ALTO' OR descripcion IS DISTINCT FROM 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)');
 
 -- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
 UPDATE permiso p SET descripcion = v.descripcion
