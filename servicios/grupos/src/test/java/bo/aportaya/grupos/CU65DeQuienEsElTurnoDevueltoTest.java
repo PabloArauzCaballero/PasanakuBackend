@@ -215,8 +215,8 @@ class CU65DeQuienEsElTurnoDevueltoTest extends BaseDeCicloCompleto {
     }
 
     private void avisar(OffsetDateTime reemitirDesde) {
-        comoServicio(() -> aviso.avisar(
-                500, reemitirDesde, new Traza(UUID.randomUUID().toString())));
+        comoServicio(() ->
+                aviso.avisar(500, reemitirDesde, new Traza(UUID.randomUUID().toString())));
     }
 
     private int sinSaber() {

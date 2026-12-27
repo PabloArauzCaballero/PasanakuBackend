@@ -66,8 +66,7 @@ public class RepartoDelGrupoRepositorio {
      * ya avisaron y despues tuvieron una entrega devuelta que no se hace de nuevo. Tomados: otra replica sigue con los que quedan.
      * {@code reemitirDesde}: un aviso con {@code sinNuevaEntrega} anterior a ese momento cuenta como no enviado.
      */
-    public List<Terminado> sinAvisar(
-            DSLContext dsl, String tipoDeEvento, OffsetDateTime reemitirDesde, int limite) {
+    public List<Terminado> sinAvisar(DSLContext dsl, String tipoDeEvento, OffsetDateTime reemitirDesde, int limite) {
         return dsl.fetch(
                         """
                         SELECT g.id, g.monto_aporte * g.num_periodos AS bolsa, g.moneda FROM grupos.grupo g

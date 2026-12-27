@@ -35,6 +35,65 @@ Commits `048b927b6` a `80b15f296`, más el de este reporte.
 De paso, en el mismo reparto: un turno devuelto que conserva dueño sigue en la lista (si no, perdería lo que falte de su bolsa), y quien se
 retiró después de cobrar y espera su pago nuevo no figura además entre quienes recuperan lo aportado.
 
+## Tercera revisión
+
+| Punto | Qué cambió | Prueba |
+|---|---|---|
+| De quién es un turno devuelto | Lo dice `solicitud_retiro.ya_habia_cobrado`, guardado al irse, y no la posición. Neutra o deudora sin cobrar ya no quedan como dueñas | `CU65DeQuienEsElTurnoDevueltoTest`: 8 filas sin haber cobrado y 4 habiendo cobrado, con el dato y sin él |
+| Volver a mandar el aviso del cierre | `aportaya.grupos.trabajos.reparto-del-cierre.reemitir-desde` | `volverAMandar`: uno más, una sola vez |
+| Un pago devuelto frena a los demás | Tesorería lo ve: `FALTA_PAGAR_UNA_ENTREGA_DEVUELTA` en los cierres por revisar | `CU215CierreQueSeRetomaTest` y la pantalla del backoffice |
+| Segundo aviso con alguien ya liquidado | Solo la prueba que faltaba: el código ya lo hacía bien | `CU215SinNuevaEntregaTest` |
+| Restricción de `ANULADO` | Se quita una sola vez | Esquema aplicado dos veces |
+
+### Retiros de antes, sin el dato
+
+Se completa con el primer aviso sobre un turno suyo, antes de aplicarlo. `ACREEDORA` es siempre «no». Las demás salen de cuándo se entregó
+algún turno suyo y de cuándo `grupos` anotó que cobró: si los dos son anteriores al retiro, «sí»; si los dos son posteriores, «no».
+
+**Si no coinciden o falta uno, queda vacío y no se supone nada**: ese turno no se paga, no se anula ni se reparte, y el grupo espera. El
+trabajo de `grupos` escribe en cada vuelta cuántos hay. Para verlos:
+
+```sql
+SELECT s.id AS solicitud, s.posicion, s.solicitado_en, t.id AS turno, t.confirmado_en AS entregado,
+       (SELECT c.consumido_en FROM grupos.evento_consumido c
+         WHERE c.id_evento = s.participante_id AND c.consumidor = 'grupos.turno-entregado.cobro') AS anotado
+  FROM grupos.solicitud_retiro s JOIN grupos.turno t ON t.cobrado_por = s.participante_id
+ WHERE s.ya_habia_cobrado IS NULL AND t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL;
+```
+
+Dos personas lo contrastan con la entrega en el libro y escriben `ya_habia_cobrado` en esa fila, con registro. El grupo sigue solo.
+
+### Si el orden de despliegue no se respeta
+
+**`nucleo-financiero` va antes que `grupos`, y es obligatorio.** Un `nucleo-financiero` sin este cambio guarda el aviso y descarta
+`sinNuevaEntrega`; `grupos` ya lo dio por enviado. Pasa igual si se vuelve atrás `nucleo-financiero` con `grupos` nuevo. Ese cierre **queda
+trabado y no se destraba solo**, ni al volver a subir la versión: la plata no se pierde, queda apartada en la billetera del grupo.
+
+Para destrabarlo, con `nucleo-financiero` ya en esta versión:
+
+1. En `grupos`, poner `APORTAYA_GRUPOS_TRABAJOS_REPARTO_DEL_CIERRE_REEMITIR_DESDE` con la hora en que `nucleo-financiero` quedó arriba, con
+   zona: `2026-12-28T10:00:00-04:00`. Mal escrita, `grupos` no levanta. Una hora futura espera a que llegue.
+2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo, aunque
+   el servicio se reinicie o haya varias réplicas.
+3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada, así que se puede repetir con otra hora.
+4. Comprobar en los cierres por revisar que esos grupos salieron. Después se puede quitar la variable.
+
+### Un pago devuelto con dueño frena a los demás
+
+Mientras no se le pague de nuevo a quien lo tenía que cobrar, los demás de ese grupo no reciben lo suyo aunque haya plata: su parte no se
+puede calcular sin ese asiento. Al pagarle, todo cierra. Ahora Tesorería lo ve con su motivo. Pagar a los demás antes es una regla nueva:
+queda como decisión.
+
+### Condiciones antes de encender el proveedor
+
+1. **Pedirle el número de intento en cada aviso.** Sin él, «no ejecutada» no dice cuál aclara: el mismo hecho avisado dos veces con dos
+   identificadores cierra dos intentos, y la misma respuesta «no sé» repetida suma un pago posible cada vez. Lo segundo solo traba; lo
+   primero hay que cerrarlo antes de encender.
+2. Tener la conciliación de dos personas (abajo).
+3. Resolver las órdenes devueltas de antes, sin datos, y las entregas que nunca se asentaron.
+4. Validar también la referencia de un pago: su largo, y que otra orden no la haya usado.
+5. Contar los turnos `COBRADO` sin `cobrado_por` y completarlos: si el banco devuelve uno, no hay a quién mirar.
+
 ### Falta: cuando el banco nunca aclara
 
 Un intento sin desenlace que el proveedor no aclara sigue trabando la devolución. No se resuelve solo a propósito. Lo que hace falta es una
@@ -135,16 +194,18 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 - `entregas` 6.5.0 (`listarCuentasPorVerificar`), `grupos` 3.14.0 (`identificarCompanero`, `participanteId`), `nucleo-financiero` 3.49.0
   (destino `PARTICIPANTE`, `nombreEnElGrupo`, `grupoNombre`). Todos compatibles, sin campos obligatorios nuevos.
 - `nucleo-financiero` 3.48.0 ya lo usa `claude/f1-g2-tarifas-20261227`: por eso esta va en 3.49.0.
-- `reparto_del_cierre` admite el estado `ANULADO`; la restricción se rehace también en una base que ya existe. No hay columnas nuevas.
+- `reparto_del_cierre` admite el estado `ANULADO`; la restricción se rehace también en una base que ya existe. Columna nueva: `solicitud_retiro.ya_habia_cobrado`, opcional.
 - Pactos: `grupos.reparto_del_cierre` suma `sinNuevaEntrega`, opcional; `entregas.turno_devuelto` ya traía `entregaId` y ahora `grupos` lo exige.
   Sin cambio de versión de los contratos HTTP.
+- `nucleo-financiero` 3.49.0 suma además el motivo `FALTA_PAGAR_UNA_ENTREGA_DEVUELTA` en `listarCierresPorRevisar`.
 - Eventos nuevos: `entregas.entrega_reversada`, `entregas.turno_devuelto`, `entregas.desembolso_devuelto`.
 
 ## Orden de despliegue
 
 1. Esquema y semillas (plantillas del aviso).
 2. `despliegue/host/crear-topicos.sh`: toma los tres temas nuevos y sus colas muertas del código.
-3. `notificaciones` y `nucleo-financiero`, y después `grupos`: un `nucleo-financiero` anterior ignora `sinNuevaEntrega` y dejaría reservada esa plata.
+3. `notificaciones` y `nucleo-financiero`, y **recién después** `grupos`. Es obligatorio: ver «Si el orden de despliegue no se respeta».
+   Para volver atrás, al revés: primero `grupos`.
 4. `entregas`, después de los tres.
 5. Backoffice y app.
 
@@ -161,7 +222,8 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 2. Devolución parcial: hoy no se aplica y queda para una persona.
 3. La conciliación de dos personas y su pantalla (arriba): quién la pide, quién la autoriza y qué constancia del banco se exige.
 4. Con dos pagos y una devolución la orden sigue `ACREDITADA`: la persona conserva uno.
-5. Quien cobró, pagó todo y se retiró sigue siendo dueño de su turno si el banco devuelve el pago. Quien se retiró antes de cobrar recupera lo
+5. Si a los demás se les puede pagar antes de volver a pagarle a quien le devolvieron el pago.
+6. Quien cobró, pagó todo y se retiró sigue siendo dueño de su turno si el banco devuelve el pago. Quien se retiró antes de cobrar recupera lo
    que aportó. Confirmar las dos reglas. Lo que sobre en el grupo queda como plata sin dueño, a la vista de Tesorería.
-6. El aviso del banco no dice qué pago devuelve. Se empareja por orden e importe; conviene pedirle esa referencia al proveedor.
-7. Cómo unir con `claude/f1-cuentas-rechazadas-20261227`: está en el PLAN.
+7. El aviso del banco no dice qué pago devuelve. Se empareja por orden e importe; conviene pedirle esa referencia al proveedor.
+8. Cómo unir con `claude/f1-cuentas-rechazadas-20261227`: está en el PLAN.

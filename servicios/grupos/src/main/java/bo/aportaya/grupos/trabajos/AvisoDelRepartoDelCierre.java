@@ -40,7 +40,8 @@ public class AvisoDelRepartoDelCierre {
     @SchedulerLock(name = "grupos-reparto-del-cierre", lockAtMostFor = "PT5M", lockAtLeastFor = "PT30S")
     public void correr() {
         try {
-            int avisados = repartos.avisar(TANDA, reemitirDesde, new Traza(UUID.randomUUID().toString()));
+            int avisados = repartos.avisar(
+                    TANDA, reemitirDesde, new Traza(UUID.randomUUID().toString()));
             if (avisados > 0) {
                 LOG.info("CU-215 · {} grupo(s) terminado(s) con su reparto avisado", avisados);
             }
