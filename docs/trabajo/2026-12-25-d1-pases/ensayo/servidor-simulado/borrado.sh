@@ -13,6 +13,7 @@ cat > sim/identidad.py <<'P'
 import http.server, json
 class H(http.server.BaseHTTPRequestHandler):
     def do_POST(s):
+        s.rfile.read(int(s.headers.get('Content-Length', 0)))
         ok = any(l.startswith('identidad-') and l.split()[1] == 'si' for l in open('/opt/aportaya/sim/contenedores'))
         s.send_response(200 if ok else 503); s.end_headers(); s.wfile.write(json.dumps({'tokenAcceso': 't'} if ok else {}).encode())
     def log_message(*a): pass
@@ -29,11 +30,11 @@ ver "cuentas sin contenedor de identidad" '^SEGUIR' cuentas; grep -q 'se presta 
 bash pase/pase.sh preparar < /dev/null > "${1:-sim}/preparar-borrado.txt" 2>&1; echo "   preparar, lo que para:"; grep -E '^PARAR' respaldos/pase/resumen-preparar.txt | sed 's/ · guia.*//' | sed 's/^/     /'
 listo preparar canales; ver "cerrar sin contenedores" '^SEGUIR' cerrar CERRAR
 listo preparar cerrar; ver "desplegar sin contenedores" '^SEGUIR' desplegar; echo "   despues: $(filas); andando: $(grep -c ' si$' sim/contenedores)"
-ver "comprobar: el ingreso de las cuentas de servicio" 'SEGUIR: [0-9]+ cuentas con token|^SEGUIR' comprobar; grep -h 'cuentas con token\|sin token' respaldos/pase/comprobar-*.txt | tail -1
+ver "comprobar: el ingreso de las cuentas de servicio" 'SEGUIR: [0-9]+ cuentas con token|^SEGUIR' comprobar; grep -h 'cuentas con token\|sin token\|\[token\]' respaldos/pase/comprobar-*.txt | tail -3
 echo "== restaurar (camino 2)"
 B=$(ls respaldos/previo-*.dump | tail -1); A=$(ls respaldos/antes-del-pase-*.dump | tail -1)
 q "insert into public.marca_de_ensayo values (1)" 2> /dev/null || q "create table public.marca_de_ensayo as select 1 n" > /dev/null
-perm() { q "select datacl from pg_database where datname='pasanaku'" postgres; q "select rolname||':'||has_database_privilege(rolname,'pasanaku','CONNECT') from pg_roles where rolname like 'svc%' order by 1" postgres | md5sum; q "select coalesce(string_agg(array_to_string(setconfig,','),';'),'-') from pg_db_role_setting s join pg_database d on d.oid=s.setdatabase where datname='pasanaku'" postgres; }
+perm() { q "select a from pg_database, unnest(datacl::text[]) a where datname='pasanaku' order by 1" postgres; q "select rolname||':'||has_database_privilege(rolname,'pasanaku','CONNECT') from pg_roles where rolname like 'svc%' order by 1" postgres | md5sum; q "select coalesce(string_agg(array_to_string(setconfig,','),';'),'-') from pg_db_role_setting s join pg_database d on d.oid=s.setdatabase where datname='pasanaku'" postgres; }
 antes=$(perm)
 ver "respaldo de esquema viejo con codigo nuevo: se niega" '^PARAR: lo desplegado es el codigo nuevo' "restaurar $B" RESTAURAR
 ver "sin archivo: los lista" '^PARAR: decir que respaldo' restaurar
