@@ -124265,7 +124265,7 @@
     "id": "publicidad-abrirBloqueDePagina",
     "servicio": "publicidad",
     "metodo": "GET",
-    "ruta": "/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}",
+    "ruta": "/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}",
     "operationId": "abrirBloqueDePagina",
     "modulo": "publicidad",
     "cu": null,
@@ -124314,18 +124314,18 @@
           "descripcion": "Parámetro codigo"
         },
         {
-          "nombre": "posicion",
-          "tipo": "integer",
+          "nombre": "bloqueId",
+          "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: path",
-          "descripcion": "Parámetro posicion"
+          "descripcion": "Parámetro bloqueId"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
       "codigo": "1",
-      "posicion": "1"
+      "bloqueId": "ejemplo-uuid"
     },
     "payloadRespuesta": null,
     "decisiones": [

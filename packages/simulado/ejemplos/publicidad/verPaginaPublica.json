@@ -9,6 +9,7 @@
       "cuerpo": {
         "bloques": [
           {
+            "id": "a0000000-0000-4000-8000-000000000001",
             "posicion": 1,
             "tipo": "TITULO",
             "texto": "texto"
@@ -27,6 +28,7 @@
       "cuerpo": {
         "bloques": [
           {
+            "id": "a0000000-0000-4000-8000-000000000001",
             "posicion": 1,
             "tipo": "TITULO",
             "texto": "texto"

@@ -29,7 +29,8 @@ normas: [OWASP Unvalidated Redirects and Forwards, OWASP XSS Prevention]
 1. El operador crea la página (`ENLACES_GESTIONAR`) y guarda bloques en el borrador. Lo público no cambia.
 2. Publica. El sistema saca una versión con ese contenido.
 3. Si todos los destinos están en la lista permitida, queda publicada; si no, espera a otra persona (`ENLACES_APROBAR`).
-4. Cualquiera ve lo publicado en `/p/<codigo>`. Los destinos no viajan: cada botón se abre por su posición.
+4. Cualquiera ve lo publicado en `/p/<codigo>`. Los destinos no viajan: cada botón se abre por el identificador de su bloque, que sale del contenido: si el botón cambió, el enlace
+   de antes da «no disponible» en lugar de llevar a otro destino.
 5. Para volver atrás se restaura una versión anterior: crea una versión nueva con la misma regla.
 
 ## Flujos alternativos

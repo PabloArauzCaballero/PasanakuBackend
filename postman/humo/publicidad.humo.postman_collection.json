@@ -34104,7 +34104,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:posicion",
+              "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:bloqueId",
               "host": [
                 "{{base_url}}{{prefijo_api}}"
               ],
@@ -34113,7 +34113,7 @@
                 "publicas",
                 ":codigo",
                 "bloques",
-                ":posicion"
+                ":bloqueId"
               ],
               "variable": [
                 {
@@ -34122,8 +34122,8 @@
                   "description": "Identificador; se encadena desde una peticion anterior."
                 },
                 {
-                  "key": "posicion",
-                  "value": "{{posicion}}",
+                  "key": "bloqueId",
+                  "value": "{{bloqueId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
               ]
@@ -34192,7 +34192,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:posicion",
+              "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:bloqueId",
               "host": [
                 "{{base_url}}{{prefijo_api}}"
               ],
@@ -34201,7 +34201,7 @@
                 "publicas",
                 ":codigo",
                 "bloques",
-                ":posicion"
+                ":bloqueId"
               ],
               "variable": [
                 {
@@ -34210,8 +34210,8 @@
                   "description": "Identificador; se encadena desde una peticion anterior."
                 },
                 {
-                  "key": "posicion",
-                  "value": "{{posicion}}",
+                  "key": "bloqueId",
+                  "value": "{{bloqueId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
               ]
@@ -34771,6 +34771,10 @@
       "value": ""
     },
     {
+      "key": "bloqueId",
+      "value": ""
+    },
+    {
       "key": "campanaId",
       "value": ""
     },
@@ -34892,10 +34896,6 @@
     },
     {
       "key": "piezaId",
-      "value": ""
-    },
-    {
-      "key": "posicion",
       "value": ""
     },
     {
