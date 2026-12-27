@@ -204,6 +204,7 @@ sql <<'SQL'
 INSERT INTO conversaciones.miembro_socio_chat (socio_comercial_id, usuario_id, rol, activo, version_origen, version_sin_aplicar, actualizado_en)
 VALUES (uuid_in(md5('s2:negocio')::cstring), uuid_in(md5('s2:SOPORTE')::cstring), 'VENTAS', false, 1, 2, now());
 SQL
+: > "$TMP/f7.jsonl"
 alarmas --registro "$TMP/f7.jsonl" > "$TMP/f7.txt" 2>&1
 grep '^\[ALR-68\]' "$TMP/f7.txt" | sed 's/^/   /'
 grep -q '^\[ALR-68\].*DISPARADA' "$TMP/f7.txt" || falla "F7: ALR-68 NO sono"

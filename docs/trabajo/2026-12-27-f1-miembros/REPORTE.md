@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 # Reporte — Quien atiende un negocio: el aviso que no se pudo aplicar
 
@@ -19,6 +19,7 @@
 | H2.S1.M4 | ALR-68 (accesos sin verificar) y ALR-69 (sin marcar) | `ensayo_metricas.py`, `probar_con_el_rol.py` | PASS |
 | H2.S1.M5 | ALR-60 dice solo lo suyo; dos procedimientos nuevos | `verificar_boveda.py` | PASS |
 | H2.S1.M6 | Regresión; cada parte del arreglo, deshecha, deja pruebas en rojo | ver evidencia | PASS · [regresión](evidencia/pruebas-h2.txt) · [deshaciendo](evidencia/mutaciones.txt) |
+| H2.S1.M7 | Las alarmas son ALR-68 y ALR-69 (61 y 62 ya estaban tomados); ALR-68 tiene su caso de ensayo; el aviso de una persona que no existe queda en la cola muerta y no traba al siguiente | `ensayo_alarmas.sh`, `CU155CambioSinAplicarKafkaTest` | PASS · [ensayo](evidencia/ensayo-alr68.txt) |
 
 ## A medias
 ninguna
@@ -33,7 +34,8 @@ ninguna
 ## No cubierto
 - Una prueba en TEST, y la regresión de los servicios que no se tocaron
 - La falla se provocó con un disparador en la base; no se ejercitó una columna o tabla ausente
-- ALR-68 no tiene ensayo de inyección propio en `ensayo_alarmas.sh`: se probó su consulta, su permiso y su regla
+- La cola muerta de este tema no tiene alarma propia: el aviso de una persona que no existe queda ahí sin avisar a nadie
+- [pruebas-h2.txt](evidencia/pruebas-h2.txt) es salida anterior al renombrado: nombra los ids viejos
 
 ## Desvíos del plan
 - Iba en una rama aparte; la coordinación pidió sumarlo a la rama de este encargo

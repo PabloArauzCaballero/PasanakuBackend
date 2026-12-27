@@ -49,6 +49,7 @@ métricas; consultas de alarmas con su rol; regresión.
 | H2.S1.M4 | Dos alarmas: accesos sin verificar (base) y sin marcar (métrica) | Suenan y callan | `ensayo_metricas.py`, `probar_con_el_rol.py`, prueba de la función | HECHO |
 | H2.S1.M5 | Procedimientos con lo que de verdad pasa | ALR-60 no promete de más | `verificar_boveda.py` | HECHO |
 | H2.S1.M6 | Regresión y reporte | Todo en verde | comandos del hito | HECHO |
+| H2.S1.M7 | Ids libres (ALR-68 y ALR-69), caso de ALR-68 en `ensayo_alarmas.sh` y persona inexistente probada con Kafka | No se pisan ids; el aviso sin persona queda en la cola muerta | ensayo y `CU155CambioSinAplicarKafkaTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

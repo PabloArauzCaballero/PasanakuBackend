@@ -121,7 +121,8 @@ class CU155CambioSinAplicarKafkaTest extends BaseDeMiembrosKafka {
     }
 
     @Test
-    @DisplayName("rechaza perder en silencio el aviso de una persona que no existe: va a la cola muerta y no traba al siguiente")
+    @DisplayName(
+            "rechaza perder en silencio el aviso de una persona que no existe: va a la cola muerta y no traba al siguiente")
     void personaQueNoExiste() {
         UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
         UUID nadie = UUID.randomUUID();

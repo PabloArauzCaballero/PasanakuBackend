@@ -1,0 +1,37 @@
+# ensayo_alarmas.sh, 2026-12-27
+## Unido (sin confirmar) con claude/f1-plataforma-20261227 0fa0dd982, ambos lados en las listas de reglas
+ENSAYO DE ALARMAS · 2026-12-27T08:53:37Z · contenedor aportaya-pg-s2-alarmas · puerto 5439
+== F0 base desechable con el esquema real y los catalogos
+== F1 una base recien creada: suenan SOLO las tres que avisan que algo no empezo a funcionar
+   OK ALR-06 ALR-25 ALR-28 
+== F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)
+   OK rc=0
+== F2 INYECCION de los seis incidentes
+== F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion
+== F4 una alarma abierta NO se repite en el registro (se informa como vigente)
+== F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion
+== F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla
+   OK rc=4 (alarma sin destinatario)
+== F7 ALR-68: un acceso de un negocio sin verificar suena, y calla cuando se aplica
+   OK resuelta
+fallas: 0
+ENSAYO DE ALARMAS: PASS
+
+## Esta rama sola: las fallas de F1 a F5 son de la base recien creada, que corrige esa rama
+ENSAYO DE ALARMAS · 2026-12-27T08:54:15Z · contenedor aportaya-pg-s2-alarmas · puerto 5439
+== F0 base desechable con el esquema real y los catalogos
+== F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)
+FALLA: F1: con todo en orden la salida debia ser 0 y fue 3
+== F2 INYECCION de los cinco incidentes
+== F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion
+== F4 una alarma abierta NO se repite en el registro (se informa como vigente)
+FALLA: F4: el registro se duplico
+FALLA: F4: las cinco debian figurar como vigentes
+== F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion
+FALLA: F5: respondidas las cinco la salida debia ser 0 y fue 3
+== F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla
+   OK rc=4 (alarma sin destinatario)
+== F7 ALR-68: un acceso de un negocio sin verificar suena, y calla cuando se aplica
+   OK resuelta
+fallas: 5
+ENSAYO DE ALARMAS: FAIL
