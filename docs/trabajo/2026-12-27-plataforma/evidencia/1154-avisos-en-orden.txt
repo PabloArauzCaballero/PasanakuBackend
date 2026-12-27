@@ -1,0 +1,29 @@
+$ ./gradlew :plataforma:comun-mensajeria:{test,integrationTest,e2eTest,check} :plataforma:comun-pruebas:contractTest
+BUILD SUCCESSFUL in 3m 19s
+plataforma/comun-mensajeria: 99 pruebas, 0 rojas, 0 salteadas
+plataforma/comun-pruebas: 78 pruebas, 0 rojas, 0 salteadas
+
+# La misma suite quitando de a una cada proteccion
+- 1 no mirar los anteriores del caso: 10 tests completed, 6 failed
+    OrdenPorCasoKafkaRepositorioTest > despliegue: la cola que dejo la version anterior (en espera, tomada y fallida) sale entera y en orden FAILED
+    OrdenPorCasoKafkaRepositorioTest > un aviso que Kafka rechaza siempre retiene solo a su caso; corregida la causa, sale todo en orden FAILED
+    RelevoPorCasoRepositorioTest > lo que otro relevo tiene tomado tambien retiene; si ese relevo murio, salen los dos en orden FAILED
+    RelevoPorCasoRepositorioTest > concurrencia: cuatro relevos a la vez, con fallos al azar, no dan vuelta ningun caso ni repiten FAILED
+    RelevoPorCasoRepositorioTest > el primero agoto sus intentos (FALLIDO): sigue reteniendo a los de su caso FAILED
+    RelevoPorCasoRepositorioTest > el primero falla: el segundo del mismo caso espera sin gastar intentos, y otro caso sale FAILED
+- 2 seguir con el caso tras un fallo: 10 tests completed, 4 failed
+    OrdenPorCasoKafkaRepositorioTest > un aviso que Kafka rechaza siempre retiene solo a su caso; corregida la causa, sale todo en orden FAILED
+    RelevoPorCasoRepositorioTest > concurrencia: cuatro relevos a la vez, con fallos al azar, no dan vuelta ningun caso ni repiten FAILED
+    RelevoPorCasoRepositorioTest > el primero agoto sus intentos (FALLIDO): sigue reteniendo a los de su caso FAILED
+    RelevoPorCasoRepositorioTest > el primero falla: el segundo del mismo caso espera sin gastar intentos, y otro caso sale FAILED
+- 3 sin turno entre replicas: 10 tests completed, 1 failed
+    RelevoPorCasoRepositorioTest > concurrencia: cuatro relevos a la vez, con fallos al azar, no dan vuelta ningun caso ni repiten FAILED
+
+# Las consultas de alarmas entrando como rol_alarmas
+FALLA · ALR-03 detector: el rol no cuenta lo mismo que el dueño
+52 consultas con rol_alarmas: 1 fallas
+
+# Subir una base de 59570f1f7 con 20.000 avisos en los cuatro estados y escrituras en curso (aplicar-esquema.sh, dos veces)
+corrida 1 rc=0 · corrida 2 rc=0 · escritor rc=0 (400 de 400 escrituras entraron)
+la cola quedo identica (huella de todas las filas): t
+indices validos: 17 · evento_apartado: 17 · CHECK con APARTADO: 17

@@ -214,6 +214,10 @@ awk -v w="$W" '
   END { if (b != 1 || c != 1) exit 1 }' /sql/aplicar.sql > "$W/aplicar.sql" \
   || { echo "esquema: FRENADO, no se cambio nada: aplicar.sql cambio de forma y no se donde sumar la expansion"; exit 1; }
 
+# Antes y fuera de la transaccion de aplicar.sql: ahi adentro el indice bloquearia las escrituras de la tabla.
+echo "esquema: indices en linea (sql/15_infra/indices_en_linea.sql)"
+psql -v ON_ERROR_STOP=1 -q -f /sql/15_infra/indices_en_linea.sql
+
 echo "esquema: aplicando sql/aplicar.sql"
 # Sin el DETAIL: trae valores de la fila que fallo.
 psql -v ON_ERROR_STOP=1 -q -f "$W/aplicar.sql" 2>&1 | sed -E '/DETAIL: /d; s/^psql:[^ ]*: NOTICE: +esquema: (NO ENTRA|AVISO)/esquema: \1/; s/^psql:[^ ]*: NOTICE: +esquema: /esquema:   + /' | tee "$W/log" \

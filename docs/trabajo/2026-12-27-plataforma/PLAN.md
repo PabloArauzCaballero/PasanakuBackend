@@ -1,0 +1,70 @@
+# Plan — Plataforma: avisos en orden, identidad con su rol real y cuentas del almacén
+
+- Fecha: 2026-12-27 · Repo: PasanakuBackend · Rama: `claude/f1-plataforma-20261227` · Predecesor: `claude/f1-tanda-tres-20261226` (`59570f1f7`)
+- Resultado observable: los avisos de un mismo caso salen en orden aunque uno falle; las pruebas de identidad entran a la base
+  con el rol del servicio; cada servicio entra al almacén con su cuenta y solo alcanza sus carpetas.
+- Kill-test: con un aviso que siempre falla, el siguiente del mismo caso sale antes que él, o el de otro caso no sale.
+
+## Commits propios de cada PR
+
+Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1051) ya es ancestro de la base.
+
+| PR | Propios, en orden | Punto de partida |
+|---|---|---|
+| #1154 | `d8274f04d` · `415cff19e` · `931477506` | `05fae7686` |
+| #1110 | `a059d5b08` · `488db33e0` | `95e828052` |
+| #1100 | `fb30a84c1` · `e743bae3b` · `df0d3f31c` | `2e0d05b3d` |
+
+## Alcance
+- IN: las tres piezas, sus pruebas, la adaptación a la base actual y el orden de despliegue.
+- OUT: #1172, #985, #1064; el entorno TEST real; ramas ajenas; abrir PR.
+- Los archivos generados se cambian en su generador y se rehacen con `scripts/regenerar.sh`.
+
+## H1 — Los avisos de un caso salen en orden (#1154)
+**CA:** Dado un caso con un aviso que falla, cuando hay avisos posteriores del mismo caso y de otros, entonces los suyos esperan y los otros salen.
+**DoD:** pruebas de `comun-mensajeria` en verde y rojas sin el cambio. **Estado:** HECHO
+
+### H1.S1 — Integración y pruebas
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Traer los commits y rehacer lo generado | Los generadores no divergen | `scripts/regenerar.sh` → al día | HECHO |
+| H1.S1.M2 | Repetidos, fuera de orden y uno que siempre falla | Cada caso con su prueba, en base real | `:plataforma:comun-mensajeria:check` | HECHO |
+| H1.S1.M3 | Kafka real | El orden se ve en el tópico | prueba con Kafka real en verde | HECHO |
+| H1.S1.M4 | Mensajes en vuelo durante el despliegue | La base vieja con cola pendiente sube sin perder ni repetir | prueba sobre una base de antes del cambio | HECHO |
+| H1.S1.M5 | Las pruebas fallan sin el cambio | Rojo al quitar cada protección | corrida con el cambio quitado | HECHO |
+
+## H2 — Identidad se prueba con su rol real (#1110)
+**CA:** Dada cualquier prueba de integración de identidad, cuando corre el caso de uso, entonces la base lo ve como `svc_identidad`.
+**DoD:** `:servicios:identidad:check` en verde y `verificar_rol_real.py` con tope cero. **Estado:** TODO
+
+### H2.S1 — Integración
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Traer los commits sobre las pruebas actuales | Compila y no se pierde ninguna prueba | conteo antes y después | TODO |
+| H2.S1.M2 | Adaptar las pruebas nuevas de la base | 0 rojas | `:servicios:identidad:check` | TODO |
+| H2.S1.M3 | Operaciones nuevas con su prueba de rol real | Tope en cero | `verificar_rol_real.py` | TODO |
+
+## H3 — Cada servicio con su cuenta del almacén (#1100)
+**CA:** Dada la cuenta de un servicio, cuando pide un archivo ajeno, entonces recibe 403; los suyos, incluso los guardados antes, se siguen leyendo.
+**DoD:** MinIO real, `probar_reconstruir.sh` y `test_generar_compose.py` en verde. **Estado:** TODO
+
+### H3.S1 — Integración
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Traer los commits y rehacer lo generado | Los generadores no divergen | `scripts/regenerar.sh` → al día | TODO |
+| H3.S1.M2 | Carpetas y permisos contra lo que hoy usa cada servicio | Ninguna operación en uso queda sin permiso | búsqueda en código + MinIO real | TODO |
+| H3.S1.M3 | Pasaje sin corte | Lo guardado antes se lee durante y después | ensayo con MinIO real | TODO |
+| H3.S1.M4 | Choques con `claude/s6-archivos-20261226` | Lista de archivos y qué hacer con cada uno | fusión de ensayo, sin subir | TODO |
+
+## H4 — Cierre
+### H4.S1 — Gates y reporte
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Verificadores | Todos en verde | `scripts/verificar_*.py` | TODO |
+| H4.S1.M2 | Reporte | Con avance, orden de despliegue y pendientes | `REPORTE.md` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Archivos generados con choques | Un generado a mano queda divergente | Tomar el de la base y rehacer |
+| La rama de archivos sigue avanzando | Choques nuevos después de esta entrega | Anotar el SHA mirado |

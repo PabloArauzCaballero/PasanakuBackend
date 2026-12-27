@@ -206,7 +206,8 @@ LECTURA_DE_ALARMAS = {
                                                 "saldo_dinero_electronico", "diferencia"),
     "nucleo_financiero.cuenta_custodia": ("id", "estado", "tipo", "moneda"),
 }
-LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("estado", "ocurrido_en", "tomado_en")
+# ALR-54 mira que un aviso no retenga a los posteriores de su caso: identificadores e intentos, nunca el contenido ni el error.
+LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("id", "agregado_id", "estado", "ocurrido_en", "tomado_en", "intentos", "proximo_intento_en")
 
 LECTOR_DE_REPORTES = "auditoria"
 
@@ -349,6 +350,8 @@ INFRA_MENSAJERIA = {
         "tomado_en", "tomado_por", "ultimo_error", "proximo_intento_en",
     ],
     "evento_consumido": [],
+    # 166: quien aparto un aviso que no sale nunca. Lo propuesto no se reescribe: solo se confirma o se deshace.
+    "evento_apartado":  ["confirmado_por", "confirmado_en", "vuelto_por", "vuelto_en", "motivo_vuelta"],
     "shedlock":         ["lock_until", "locked_at", "locked_by"],
 }
 INFRA_ORQUESTADOR = {
