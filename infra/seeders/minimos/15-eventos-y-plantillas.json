@@ -988,6 +988,19 @@
           "activo": true
         },
         {
+          "tipo": "EXPEDIENTE_ANULADO",
+          "descripcion": "Se anuló el expediente por mora que se te había avisado",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "DESCARGO_RECHAZADO",
           "descripcion": "No se aceptó el descargo y corre el plazo de apelación",
           "categoria": "REGULATORIA",
@@ -4087,6 +4100,19 @@
           "activa": true
         },
         {
+          "codigo": "EXPEDIENTE_ANULADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_ANULADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Anulamos el caso por mora",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "DESCARGO_RECHAZADO_IN_APP",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -4165,6 +4191,19 @@
           "activa": true
         },
         {
+          "codigo": "EXPEDIENTE_ANULADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_ANULADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Anulamos el caso por mora",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "DESCARGO_RECHAZADO_PUSH",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -4237,6 +4276,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Aceptamos lo que nos contaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "EXPEDIENTE_ANULADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_ANULADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Anulamos el caso por mora",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -10301,6 +10353,24 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_ANULADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Anulamos el caso por mora",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "DESCARGO_RECHAZADO_IN_APP"
           },
           "version": 1,
@@ -10452,6 +10522,24 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_ANULADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Anulamos el caso por mora",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "DESCARGO_RECHAZADO_PUSH"
           },
           "version": 1,
@@ -10591,6 +10679,24 @@
           "idioma": "es-BO",
           "asunto": "Aceptamos lo que nos contaste",
           "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y la aceptamos. El expediente queda cerrado.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_ANULADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Anulamos el caso por mora",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
