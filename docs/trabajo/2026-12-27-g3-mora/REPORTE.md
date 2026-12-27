@@ -66,8 +66,11 @@ distintos, dólares y cuota menor que el tope. **Redondeo:** el de siempre. **Re
 
 ## Orden de despliegue
 1. Correr `despliegue/diagnosticos/topes_de_recargo_fuera_del_maximo.sql`: tiene que volver vacío. Después, el esquema.
-2. `aportes`.
+2. `aportes`, y comprobar que quedó arriba con la versión nueva.
 3. `garantia`, `grupos` y `transparencia`, en cualquier orden.
+4. Correr `despliegue/diagnosticos/grupos_con_tope_sin_politica_propia.sql` a los pocos minutos: tiene que volver vacío. Una fila es un grupo que
+   arrancó antes de que `aportes` supiera leer su tope. No cargarle la política a mano: sus cuotas ya apuntan a la general, y cambiar las
+   condiciones de un grupo en marcha lo decide la persona dueña.
 
 ## No cubierto
 - Los servicios levantados juntos, y la app contra ellos o en un teléfono.
@@ -77,7 +80,9 @@ distintos, dólares y cuota menor que el tope. **Redondeo:** el de siempre. **Re
 La pieza 2 cambió por decisión de la persona dueña. Las tres piezas se subieron por avances, así que no hay un único commit por pieza.
 
 ## Riesgos residuales
-Un grupo que arranca con `aportes` todavía en la versión anterior pierde su tope propio y queda con el general: por eso `aportes` va antes.
+Un grupo que arranca con `aportes` todavía en la versión anterior pierde su tope propio y queda con el general: por eso `aportes` va antes, y el
+diagnóstico del paso 4 dice si pasó. `aportes` no lo repara solo: no lee la base de `grupos` y ningún aviso posterior al inicio trae el tope.
+Probado con cinco grupos: [revision-diagnostico.txt](./evidencia/revision-diagnostico.txt).
 
 ## Decisiones y ambigüedades
 - Supuestos a confirmar: el tope se fija al crear el grupo; en marcha no cambia; tiene que ser mayor que cero.
