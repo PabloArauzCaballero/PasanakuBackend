@@ -218,6 +218,15 @@ CREATE INDEX IF NOT EXISTS ix_propuesta_destino_enlace_estado
 CREATE INDEX IF NOT EXISTS ix_historial_enlace_enlace_corto_id
   ON publicidad.historial_enlace (enlace_corto_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pagina_enlaces_codigo
+  ON publicidad.pagina_enlaces (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_version_pagina_enlaces_pagina_enlaces_id
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id);
+
+CREATE INDEX IF NOT EXISTS ix_version_pagina_enlaces_estado
+  ON publicidad.version_pagina_enlaces (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_termino_sentimiento_termino
   ON publicidad.termino_sentimiento (termino);
 

@@ -428,3 +428,8 @@ ALTER TABLE publicidad.sugerencia_socio DROP CONSTRAINT IF EXISTS fk_sugerencia_
 ALTER TABLE publicidad.sugerencia_socio
   ADD CONSTRAINT fk_sugerencia_socio_sugerida_por
   FOREIGN KEY (sugerida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS fk_version_pagina_enlaces_pagina_enlaces_id;
+ALTER TABLE publicidad.version_pagina_enlaces
+  ADD CONSTRAINT fk_version_pagina_enlaces_pagina_enlaces_id
+  FOREIGN KEY (pagina_enlaces_id) REFERENCES publicidad.pagina_enlaces (id) ON DELETE RESTRICT ON UPDATE CASCADE;

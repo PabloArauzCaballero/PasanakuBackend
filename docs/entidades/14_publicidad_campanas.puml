@@ -610,7 +610,7 @@ package "Enlaces para compartir (ADR-088)" {
     - hechoEn: DateTime
   }
 
-  class PaginaDeEnlaces <<AR>> {
+  class PaginaEnlaces <<AR>> {
     - id: UUID
     - codigo: String <<al azar, no cambia nunca>>
     - nombre: String
@@ -626,7 +626,7 @@ package "Enlaces para compartir (ADR-088)" {
     + restaurar(numero)
   }
 
-  class VersionDePagina {
+  class VersionPaginaEnlaces {
     - id: UUID
     - paginaEnlacesId: UUID
     - numero: Integer
@@ -1164,7 +1164,7 @@ entity "enlace_corto" as enlcor {
   destino_vigente : VARCHAR(2048) <<NULL>>
   estado : VARCHAR(12) <<CK, IDX>>
   vence_en : TIMESTAMPTZ <<NULL>>
-  sin_app : VARCHAR(8) <<CK>>
+  sin_app : VARCHAR(8) <<NULL, CK>>
   version : INTEGER <<CK: >= 1>>
   creado_por : UUID <<M1>>
   creado_en : TIMESTAMPTZ

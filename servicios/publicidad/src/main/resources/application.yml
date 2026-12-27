@@ -142,6 +142,7 @@ aportaya:
   # destino lo aprueba otra persona. Un valor mal escrito NO arranca.
   enlaces:
     url-base: ${ENLACES_URL_BASE:}                         # https://<dominio>, sin camino. Sin decidir.
+    url-paginas: ${ENLACES_URL_PAGINAS:}                   # sitio publico (apps/web), para compartir /p/<codigo>. Sin decidir.
     dominios-permitidos: ${ENLACES_DOMINIOS_PERMITIDOS:}   # exactos, separados por coma; un subdominio no se hereda
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

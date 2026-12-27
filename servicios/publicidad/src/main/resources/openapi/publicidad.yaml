@@ -104,6 +104,13 @@
 #   AP-CU185-07  VENCIMIENTO_PASADO          · la fecha de vencimiento tiene que ser futura
 #   AP-CU185-08  CURSOR_INVALIDO             · cursor a medias
 #   AP-CU185-09  ENLACE_NO_ENCONTRADO        · el enlace o la propuesta no existe (404)
+#   AP-CU186-01  BLOQUE_NO_ADMITIDO          · texto vacio o largo, o destino que no sirve (detalle.razon, detalle.posicion)
+#   AP-CU186-02  PAGINA_CAMBIO               · otra persona la cambio despues de que la abriste (409)
+#   AP-CU186-03  APRUEBA_QUIEN_PIDIO         · R-ENL-07: lo decide otra persona
+#   AP-CU186-04  VERSION_YA_DECIDIDA         · se decide una sola vez (409)
+#   AP-CU186-05  MOTIVO_OBLIGATORIO          · rechazar sin motivo no le dice nada a nadie
+#   AP-CU186-06  NADA_QUE_PUBLICAR           · la pagina esta vacia o es igual a lo publicado (409)
+#   AP-CU186-09  PAGINA_NO_ENCONTRADA        · la pagina o la version no existe (404)
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # docs/planes/informes/carril-3E-publicidad.md:
@@ -126,10 +133,14 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.7.0
+  version: 5.8.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.8.0 (2026-12-27) · PAGINAS DE ENLACES (CU-186), aditivo, prefijo `/paginas-de-enlaces`: borrador, publicar con la
+    misma aprobacion que los enlaces, versiones inmutables, restaurar y las dos operaciones publicas.
 
 
     5.7.0 (2026-12-27) · MOTOR DE ENLACES (CU-185), aditivo y con prefijo propio `/enlaces`: enlaces cortos con QR,
@@ -3399,8 +3410,239 @@ paths:
         '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /paginas-de-enlaces:
+    get:
+      operationId: listarPaginasDeEnlaces                       # CU-186
+      summary: Las paginas de enlaces, la mas nueva primero
+      description: >-
+        Cursor (creadoEn, id). Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - { name: porAprobar, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePaginas' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: crearPaginaDeEnlaces                         # CU-186
+      summary: Crea una pagina vacia, sin publicar
+      description: >-
+        Exige ENLACES_GESTIONAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagina' }
+      responses:
+        '201':
+          description: Pagina creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}:
+    get:
+      operationId: verPaginaDeEnlaces                           # CU-186
+      summary: El borrador, lo publicado y lo que espera
+      description: >-
+        Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+      responses:
+        '200':
+          description: La pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    put:
+      operationId: guardarBorradorDePagina                      # CU-186
+      summary: Guarda el borrador sin publicarlo
+      description: >-
+        Exige ENLACES_GESTIONAR. Lo publico no cambia.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBorrador' }
+      responses:
+        '200':
+          description: Borrador guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/publicacion:
+    post:
+      operationId: publicarPaginaDeEnlaces                      # CU-186
+      summary: Publica el borrador
+      description: >-
+        Exige ENLACES_GESTIONAR. Con todos los destinos en la lista permitida queda publicada; si no, espera a otra persona y sigue visible lo anterior.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPublicacion' }
+      responses:
+        '200':
+          description: Publicada o pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones:
+    get:
+      operationId: verVersionesDePagina                         # CU-186
+      summary: Las versiones, la mas nueva primero
+      description: >-
+        Cursor por numero. Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeNumero, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Versiones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeVersiones' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones/{versionId}/decision:
+    post:
+      operationId: decidirVersionDePagina                       # CU-186
+      summary: Aprueba o rechaza una version pendiente
+      description: >-
+        Exige ENLACES_APROBAR y ser otra persona que quien la pidio (R-ENL-07).
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeVersion' }
+      responses:
+        '200':
+          description: Decidida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones/{versionId}/restauracion:
+    post:
+      operationId: restaurarVersionDePagina                     # CU-186
+      summary: Vuelve a publicar el contenido de una version anterior
+      description: >-
+        Exige ENLACES_GESTIONAR. Crea una version nueva con la misma regla de aprobacion; el borrador queda igual a ella.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRestauracion' }
+      responses:
+        '200':
+          description: Publicada o pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/publicas/{codigo}:
+    get:
+      operationId: verPaginaPublica                             # CU-186
+      summary: Lo publicado, para cualquiera
+      description: >-
+        SIN sesion. Solo la version publicada; los destinos no viajan.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Los bloques publicados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaVisible' }
+        '404': { description: No disponible }
+
+  /paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}:
+    get:
+      operationId: abrirBloqueDePagina                          # CU-186
+      summary: Redirige al destino publicado de un bloque
+      description: >-
+        SIN sesion. 302 y sin cache; nunca recibe una direccion.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+        - { name: posicion, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 39 } }
+      responses:
+        '302':
+          description: Al destino publicado
+          headers:
+            Location: { schema: { type: string, format: uri } }
+        '404': { description: Pagina «no disponible» (text/html) }
+
 components:
   parameters:
+    PaginaDeEnlacesId:
+      name: paginaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     EnlaceId:
       name: enlaceId
       in: path
@@ -3794,6 +4036,122 @@ components:
         items: { type: array, items: { $ref: '#/components/schemas/CambioDeEnlace' } }
         proximoFecha: { type: [string, 'null'], format: date-time }
         proximoId: { type: [string, 'null'], format: uuid }
+    BloqueDePagina:
+      type: object
+      additionalProperties: false
+      required: [tipo, texto]
+      properties:
+        tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
+        texto: { type: string, minLength: 1, maxLength: 500 }
+        destino: { type: [string, 'null'], maxLength: 2048, description: Solo en ENLACE }
+    EntradaPagina:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
+    EntradaBorrador:
+      type: object
+      additionalProperties: false
+      required: [nombre, bloques, version]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
+        bloques: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        version: { type: integer, minimum: 1 }
+    EntradaPublicacion:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1 }
+    EntradaRestauracion:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1 }
+    EntradaDecisionDeVersion:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, RECHAZAR] }
+        motivo: { type: [string, 'null'], maxLength: 300 }
+    VersionDePagina:
+      type: object
+      additionalProperties: false
+      required: [versionId, numero, estado, via, bloques, propuestaPor, propuestaEn, esPropia]
+      properties:
+        versionId: { type: string, format: uuid }
+        numero: { type: integer }
+        estado: { type: string, enum: [PENDIENTE, PUBLICADA, RECHAZADA, REEMPLAZADA] }
+        via: { type: string, enum: [LISTA_PERMITIDA, OTRA_PERSONA] }
+        restauradaDe: { type: [integer, 'null'] }
+        bloques: { type: array, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        propuestaPor: { type: string, format: uuid }
+        propuestaEn: { type: string, format: date-time }
+        resueltaPor: { type: [string, 'null'], format: uuid }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        motivoDecision: { type: [string, 'null'] }
+        esPropia: { type: boolean }
+    ListaDeVersiones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/VersionDePagina' } }
+        proximoNumero: { type: [integer, 'null'] }
+    PaginaPublicable:
+      type: object
+      additionalProperties: false
+      required: [paginaId, codigo, nombre, borrador, version, creadoPor, creadoEn, actualizadoEn]
+      properties:
+        paginaId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        borrador: { type: array, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        version: { type: integer }
+        publicada: { oneOf: [ { $ref: '#/components/schemas/VersionDePagina' }, { type: 'null' } ] }
+        pendiente: { oneOf: [ { $ref: '#/components/schemas/VersionDePagina' }, { type: 'null' } ] }
+        urlPublica: { type: [string, 'null'] }
+        creadoPor: { type: string, format: uuid }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    ResumenDePagina:
+      type: object
+      additionalProperties: false
+      required: [paginaId, codigo, nombre, publicada, porAprobar, creadoEn, actualizadoEn]
+      properties:
+        paginaId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        publicada: { type: boolean }
+        porAprobar: { type: boolean }
+        urlPublica: { type: [string, 'null'] }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    ListaDePaginas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ResumenDePagina' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    BloqueVisible:
+      type: object
+      additionalProperties: false
+      required: [posicion, tipo, texto]
+      properties:
+        posicion: { type: integer }
+        tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
+        texto: { type: string }
+    PaginaVisible:
+      type: object
+      additionalProperties: false
+      required: [bloques]
+      properties:
+        bloques: { type: array, items: { $ref: '#/components/schemas/BloqueVisible' } }
     Monto:
       type: string
       pattern: '^-?\d+\.\d{2}$'

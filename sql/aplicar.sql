@@ -433,6 +433,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/enlace_corto.sql
 \ir 10_tablas/14_publicidad_campanas/propuesta_destino_enlace.sql
 \ir 10_tablas/14_publicidad_campanas/historial_enlace.sql
+\ir 10_tablas/14_publicidad_campanas/pagina_enlaces.sql
+\ir 10_tablas/14_publicidad_campanas/version_pagina_enlaces.sql
+\ir 10_tablas/14_publicidad_campanas/apertura_diaria.sql
 \ir 10_tablas/14_publicidad_campanas/termino_sentimiento.sql
 \ir 10_tablas/14_publicidad_campanas/categoria_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/resena_compra.sql

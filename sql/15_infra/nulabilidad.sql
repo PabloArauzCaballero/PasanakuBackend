@@ -1005,6 +1005,7 @@ ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN limite_gasto_mensual DRO
 ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN mes_consumido DROP NOT NULL;
 ALTER TABLE publicidad.denuncia_resena ALTER COLUMN detalle DROP NOT NULL;
 ALTER TABLE publicidad.enlace_corto ALTER COLUMN destino_vigente DROP NOT NULL;
+ALTER TABLE publicidad.enlace_corto ALTER COLUMN sin_app DROP NOT NULL;
 ALTER TABLE publicidad.enlace_corto ALTER COLUMN vence_en DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN cribado_id DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN listas_simuladas DROP NOT NULL;
@@ -1026,6 +1027,7 @@ ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_por DROP NOT
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.linea_factura_publicidad ALTER COLUMN periodo_consumo DROP NOT NULL;
+ALTER TABLE publicidad.pagina_enlaces ALTER COLUMN version_publicada_id DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN asignado_por DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN vigente_hasta DROP NOT NULL;
@@ -1073,6 +1075,10 @@ ALTER TABLE publicidad.socio_comercial ALTER COLUMN verificado_por DROP NOT NULL
 ALTER TABLE publicidad.sucursal_socio ALTER COLUMN referencia DROP NOT NULL;
 ALTER TABLE publicidad.sucursal_usuario_socio ALTER COLUMN revocado_en DROP NOT NULL;
 ALTER TABLE publicidad.sucursal_usuario_socio ALTER COLUMN revocado_por DROP NOT NULL;
+ALTER TABLE publicidad.version_pagina_enlaces ALTER COLUMN motivo_decision DROP NOT NULL;
+ALTER TABLE publicidad.version_pagina_enlaces ALTER COLUMN restaurada_de DROP NOT NULL;
+ALTER TABLE publicidad.version_pagina_enlaces ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE publicidad.version_pagina_enlaces ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE tarifas.asignacion_tarifario ALTER COLUMN autorizado_por DROP NOT NULL;
 ALTER TABLE tarifas.asignacion_tarifario ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE tarifas.asignacion_tarifario ALTER COLUMN motivo DROP NOT NULL;

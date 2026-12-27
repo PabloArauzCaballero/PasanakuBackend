@@ -101367,9 +101367,9 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "apertura_diaria",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `abrirDocumentoReservadoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `apertura_diaria` al invocar `abrirDocumentoReservadoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -109743,9 +109743,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -109884,9 +109892,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `crearEnlace`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearEnlace`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `crearEnlace`.",
         "principal": true,
         "auditoria": false
       },
@@ -110112,9 +110128,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -110178,9 +110202,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -110374,9 +110406,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `editarEnlace`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `editarEnlace`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `editarEnlace`.",
         "principal": true,
         "auditoria": false
       },
@@ -110606,9 +110646,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `proponerDestinoDeEnlace`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `proponerDestinoDeEnlace`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `proponerDestinoDeEnlace`.",
         "principal": true,
         "auditoria": false
       },
@@ -110838,9 +110886,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `decidirDestinoDeEnlace`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirDestinoDeEnlace`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `decidirDestinoDeEnlace`.",
         "principal": true,
         "auditoria": false
       },
@@ -111062,9 +111118,17 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `cambiarEstadoDeEnlace`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `cambiarEstadoDeEnlace`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `cambiarEstadoDeEnlace`.",
         "principal": true,
         "auditoria": false
       },
@@ -111299,6 +111363,22 @@
         "impacto": "Consulta de lectura sobre `historial_enlace` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -111402,6 +111482,1795 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarPaginasDeEnlaces",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces",
+    "operationId": "listarPaginasDeEnlaces",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las paginas de enlaces, la mas nueva primero",
+    "explicacionNegocio": "Cursor (creadoEn, id). Exige ENLACES_GESTIONAR o ENLACES_APROBAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarPaginasDeEnlaces`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPaginasDeEnlaces",
+      "campos": [
+        {
+          "nombre": "porAprobar",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro porAprobar"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDePaginas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "porAprobar": "1",
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina del listado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-crearPaginaDeEnlaces",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/paginas-de-enlaces",
+    "operationId": "crearPaginaDeEnlaces",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Crea una pagina vacia, sin publicar",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearPaginaDeEnlaces`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `crearPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPagina",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: \\S; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pagina creada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verPaginaDeEnlaces",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces/{paginaId}",
+    "operationId": "verPaginaDeEnlaces",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "El borrador, lo publicado y lo que espera",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR o ENLACES_APROBAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verPaginaDeEnlaces`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verPaginaDeEnlaces",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-guardarBorradorDePagina",
+    "servicio": "publicidad",
+    "metodo": "PUT",
+    "ruta": "/paginas-de-enlaces/{paginaId}",
+    "operationId": "guardarBorradorDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Guarda el borrador sin publicarlo",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR. Lo publico no cambia.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `guardarBorradorDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `guardarBorradorDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaBorrador",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: \\S; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "bloques",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloques de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo version de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "bloques": [
+        {}
+      ],
+      "version": 1
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Borrador guardado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-publicarPaginaDeEnlaces",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/paginas-de-enlaces/{paginaId}/publicacion",
+    "operationId": "publicarPaginaDeEnlaces",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Publica el borrador",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR. Con todos los destinos en la lista permitida queda publicada; si no, espera a otra persona y sigue visible lo anterior.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `publicarPaginaDeEnlaces`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "publicacion_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `publicacion_comercial` al invocar `publicarPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "publicacion_imagen",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `publicacion_imagen` al invocar `publicarPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "publicacion_guardada",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `publicacion_guardada` al invocar `publicarPaginaDeEnlaces`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPublicacion",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo version de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 1
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Publicada o pendiente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verVersionesDePagina",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces/{paginaId}/versiones",
+    "operationId": "verVersionesDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las versiones, la mas nueva primero",
+    "explicacionNegocio": "Cursor por numero. Exige ENLACES_GESTIONAR o ENLACES_APROBAR.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verVersionesDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verVersionesDePagina",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeNumero",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeNumero"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeVersiones",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoNumero",
+          "tipo": [
+            "integer",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoNumero de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "limite": "1",
+      "despuesDeNumero": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoNumero": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Versiones",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-decidirVersionDePagina",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/paginas-de-enlaces/{paginaId}/versiones/{versionId}/decision",
+    "operationId": "decidirVersionDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Aprueba o rechaza una version pendiente",
+    "explicacionNegocio": "Exige ENLACES_APROBAR y ser otra persona que quien la pidio (R-ENL-07).",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `decidirVersionDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `decidirVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeVersion",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APROBAR, RECHAZAR",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "APROBAR",
+      "motivo": "valor"
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Decidida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-restaurarVersionDePagina",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/paginas-de-enlaces/{paginaId}/versiones/{versionId}/restauracion",
+    "operationId": "restaurarVersionDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Vuelve a publicar el contenido de una version anterior",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR. Crea una version nueva con la misma regla de aprobacion; el borrador queda igual a ella.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `restaurarVersionDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `restaurarVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRestauracion",
+      "campos": [
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo version de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaPublicable",
+      "campos": [
+        {
+          "nombre": "paginaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo paginaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "borrador",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "publicada",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicada de la operación"
+        },
+        {
+          "nombre": "pendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pendiente de la operación"
+        },
+        {
+          "nombre": "urlPublica",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublica de la operación"
+        },
+        {
+          "nombre": "creadoPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoPor de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "version": 1
+    },
+    "payloadRespuesta": {
+      "paginaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "borrador": [
+        {}
+      ],
+      "version": 1,
+      "publicada": "Ejemplo de texto",
+      "pendiente": "Ejemplo de texto",
+      "urlPublica": "valor",
+      "creadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Publicada o pendiente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU186-09 PAGINA_NO_ENCONTRADA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verPaginaPublica",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces/publicas/{codigo}",
+    "operationId": "verPaginaPublica",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Lo publicado, para cualquiera",
+    "explicacionNegocio": "SIN sesion. Solo la version publicada; los destinos no viajan.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verPaginaPublica`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verPaginaPublica",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro codigo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaVisible",
+      "campos": [
+        {
+          "nombre": "bloques",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloques de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "1"
+    },
+    "payloadRespuesta": {
+      "bloques": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los bloques publicados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No disponible",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-abrirBloqueDePagina",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}",
+    "operationId": "abrirBloqueDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Redirige al destino publicado de un bloque",
+    "explicacionNegocio": "SIN sesion. 302 y sin cache; nunca recibe una direccion.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `abrirBloqueDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_abrirBloqueDePagina",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro codigo"
+        },
+        {
+          "nombre": "posicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro posicion"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "codigo": "1",
+      "posicion": "1"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 302,
+        "condicion": "Al destino publicado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Pagina «no disponible» (text/html)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

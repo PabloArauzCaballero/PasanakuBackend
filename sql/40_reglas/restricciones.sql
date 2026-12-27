@@ -8787,6 +8787,80 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_destino_enlace_pendiente
   ON publicidad.propuesta_destino_enlace (enlace_corto_id)
   WHERE estado = 'PENDIENTE';
 
+-- R-ENL-05 · una version de pagina es inmutable: solo cambia de estado, y solo hacia adelante (CU-186).
+ALTER TABLE publicidad.pagina_enlaces DROP CONSTRAINT IF EXISTS ck_pagina_enlaces_codigo;
+ALTER TABLE publicidad.pagina_enlaces
+  ADD CONSTRAINT ck_pagina_enlaces_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_version_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se borra', OLD.id;
+  END IF;
+  IF (NEW.pagina_enlaces_id, NEW.numero, NEW.contenido, NEW.via, NEW.restaurada_de, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.pagina_enlaces_id, OLD.numero, OLD.contenido, OLD.via, OLD.restaurada_de, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se edita; se publica otra', OLD.id;
+  END IF;
+  IF OLD.estado = 'PENDIENTE' AND NEW.estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.estado = 'PUBLICADA' AND NEW.estado = 'REEMPLAZADA'
+     AND (NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_decision)
+         IS NOT DISTINCT FROM (OLD.resuelta_por, OLD.resuelta_en, OLD.motivo_decision) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'R-ENL-05: la version % esta % y no pasa a %', OLD.id, OLD.estado, NEW.estado;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_version_pagina_enlaces_inmutable ON publicidad.version_pagina_enlaces;
+CREATE TRIGGER tg_version_pagina_enlaces_inmutable
+  BEFORE UPDATE OR DELETE ON publicidad.version_pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_version_inmutable();
+
+-- R-ENL-06 · lo publicado es siempre una version PUBLICADA de la misma pagina; codigo y autor no cambian.
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_pagina_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  IF NEW.version_publicada_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.version_pagina_enlaces v
+        WHERE v.id = NEW.version_publicada_id AND v.pagina_enlaces_id = NEW.id AND v.estado = 'PUBLICADA') THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % solo muestra una version publicada suya', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pagina_enlaces_coherente ON publicidad.pagina_enlaces;
+CREATE TRIGGER tg_pagina_enlaces_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_pagina_coherente();
+
+-- R-ENL-07 · cuatro ojos en las paginas, con la misma regla que los destinos (R-ENL-03).
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS ck_version_pagina_enlaces_cuatro_ojos;
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS ck_version_pagina_enlaces_rechazo;
+ALTER TABLE publicidad.version_pagina_enlaces
+  ADD CONSTRAINT ck_version_pagina_enlaces_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado IN ('PUBLICADA', 'REEMPLAZADA'))
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_version_pagina_enlaces_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_pagina_enlaces_numero
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id, numero);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_pagina_enlaces_pendiente
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id)
+  WHERE estado = 'PENDIENTE';
+
+-- R-ENL-08 · un contador por recurso, dia, tipo y robot.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_apertura_diaria
+  ON publicidad.apertura_diaria (recurso_tipo, recurso_id, dia, tipo, robot);
+
 
 -- ---------------------------------------------------------------------
 -- R-CHT — Conversaciones del marketplace

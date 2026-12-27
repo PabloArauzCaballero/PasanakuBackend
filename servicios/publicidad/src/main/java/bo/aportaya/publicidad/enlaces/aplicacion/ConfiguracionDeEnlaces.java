@@ -59,7 +59,7 @@ public class ConfiguracionDeEnlaces {
         return base.isEmpty() ? Optional.empty() : Optional.of(base + "/q/" + codigo);
     }
 
-    private static String validarBase(String texto) {
+    static String validarBase(String texto) {
         if (texto.isEmpty()) {
             return "";
         }

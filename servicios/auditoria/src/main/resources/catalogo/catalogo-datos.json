@@ -198,10 +198,10 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 47,
-   "tablasDeNegocio": 42,
-   "columnas": 442,
-   "relaciones": 84,
+   "tablas": 50,
+   "tablasDeNegocio": 45,
+   "columnas": 471,
+   "relaciones": 85,
    "appendOnly": 7,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
@@ -92062,6 +92062,106 @@
    ]
   },
   {
+   "tabla": "apertura_diaria",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "cuántas veces por día se abrió un enlace o una página. Solo un total.\n\nPara qué sirve: saber si un cartel o una publicación se usa.",
+    "porQue": "guardar una fila por apertura obligaría a decidir qué se sabe de quien abrió; con un total no se guarda nada de nadie (ni IP, ni equipo).\n\n- recurso_tipo: ENLACE o PAGINA.\n- recurso_id: cuál.\n- dia: el día en hora de Bolivia.\n- tipo: CLIC en un enlace, ESCANEO de un QR o VISTA de una página.\n- robot: si parecía un programa (vista previa de un chat, buscador) y no una persona.\n- total: cuántas aperturas."
+   },
+   "reglas": [
+    "uq_apertura_diaria"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recurso_tipo",
+     "tipo": "VARCHAR(8)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "ENLACE o PAGINA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(8), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recurso_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuál.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "dia",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el día en hora de Bolivia.",
+     "origenNegocio": "ficha",
+     "sistema": "DATE, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(8)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "CLIC en un enlace, ESCANEO de un QR o VISTA de una página.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(8), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "robot",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "si parecía un programa (vista previa de un chat, buscador) y no una persona.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "total",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuántas aperturas.",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: uq_apertura_diaria.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "beneficiario_final_socio",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -94568,7 +94668,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "una dirección corta con su QR que lleva a un destino que se puede cambiar.\n\nPara qué sirve: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle vencimiento, sin volver a imprimir.",
-    "porQue": "un QR con el destino adentro queda fijo el día que se imprime. Con el código en el medio, un error o un sitio comprometido se corta en segundos.\n\n- codigo: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.\n- nombre: cómo lo reconoce quien lo administra. No es público.\n- destino_vigente: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.\n- estado: SIN_DESTINO (espera aprobación), ACTIVO o PAUSADO.\n- vence_en: desde cuándo deja de redirigir. Vacío es sin vencimiento.\n- version: sube con cada cambio; evita que dos personas se pisen.\n- creado_por: quién lo creó.\n- creado_en: cuándo se creó.\n- actualizado_en: cuándo cambió por última vez."
+    "porQue": "un QR con el destino adentro queda fijo el día que se imprime. Con el código en el medio, un error o un sitio comprometido se corta en segundos.\n\n- codigo: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.\n- nombre: cómo lo reconoce quien lo administra. No es público.\n- destino_vigente: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.\n- estado: SIN_DESTINO (espera aprobación), ACTIVO o PAUSADO.\n- vence_en: desde cuándo deja de redirigir. Vacío es sin vencimiento.\n- sin_app: a dónde va quien tiene un teléfono sin la app: WEB (el destino) o TIENDA.\n- version: sube con cada cambio; evita que dos personas se pisen.\n- creado_por: quién lo creó.\n- creado_en: cuándo se creó.\n- actualizado_en: cuándo cambió por última vez."
    },
    "reglas": [
     "ck_enlace_corto_codigo",
@@ -94634,6 +94734,16 @@
      "negocio": "desde cuándo deja de redirigir. Vacío es sin vencimiento.",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "sin_app",
+     "tipo": "VARCHAR(8)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "a dónde va quien tiene un teléfono sin la app: WEB (el destino) o TIENDA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(8), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -96457,6 +96567,138 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "pagina_enlaces",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una página pública armada con bloques (título, texto y enlace).\n\nPara qué sirve: juntar varios enlaces en una sola dirección que alguien que no programa puede armar.",
+    "porQue": "sin ella, cada cambio de la lista de enlaces exige un despliegue del sitio.\n\n- codigo: lo que va en la dirección. Al azar, no cambia nunca.\n- nombre: cómo lo reconoce quien la administra. No es público.\n- borrador: los bloques que se están editando. El público no lo ve.\n- version: sube con cada cambio; evita que dos personas se pisen.\n- version_publicada_id: la versión que ve el público. Vacío hasta publicar.\n- creado_por: quién la creó.\n- creado_en: cuándo se creó.\n- actualizado_en: cuándo cambió por última vez."
+   },
+   "reglas": [
+    "ck_pagina_enlaces_codigo"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(16)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "lo que va en la dirección. Al azar, no cambia nunca.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(16), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cómo lo reconoce quien la administra. No es público.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrador",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los bloques que se están editando. El público no lo ve.",
+     "origenNegocio": "ficha",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "sube con cada cambio; evita que dos personas se pisen.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_publicada_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la versión que ve el público. Vacío hasta publicar.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién la creó.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se creó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo cambió por última vez.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "pagina_enlaces_id",
+      "tabla": "version_pagina_enlaces",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_version_pagina_enlaces_pagina_enlaces_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian version_pagina_enlaces. Reglas nombradas: ck_pagina_enlaces_codigo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "paquete_asignado_socio",
@@ -100287,6 +100529,172 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "version_pagina_enlaces",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una foto de la página en el momento en que se pidió publicarla.\n\nPara qué sirve: saber qué vio el público y volver atrás.",
+    "porQue": "si lo publicado se editara encima, no habría a qué restaurar ni con qué demostrar qué decía.\n\n- pagina_enlaces_id: la página.\n- numero: el orden de la versión dentro de la página.\n- contenido: los bloques publicados. No se edita.\n- estado: PENDIENTE, PUBLICADA, RECHAZADA o REEMPLAZADA.\n- via: LISTA_PERMITIDA si todos los destinos estaban autorizados, OTRA_PERSONA si hubo que pedir aprobación.\n- restaurada_de: el número de la versión que se volvió a publicar; vacío en las nuevas.\n- propuesta_por: quién pidió publicarla.\n- propuesta_en: cuándo.\n- resuelta_por: quién la aprobó o rechazó; nunca quien la pidió.\n- resuelta_en: cuándo.\n- motivo_decision: por qué se rechazó."
+   },
+   "reglas": [
+    "ck_version_pagina_enlaces_cuatro_ojos",
+    "ck_version_pagina_enlaces_rechazo",
+    "uq_version_pagina_enlaces_numero",
+    "uq_version_pagina_enlaces_pendiente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pagina_enlaces_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "pagina_enlaces",
+     "negocio": "la página.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a pagina_enlaces, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "numero",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el orden de la versión dentro de la página.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "contenido",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los bloques publicados. No se edita.",
+     "origenNegocio": "ficha",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PENDIENTE, PUBLICADA, RECHAZADA o REEMPLAZADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "via",
+     "tipo": "VARCHAR(16)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "LISTA_PERMITIDA si todos los destinos estaban autorizados, OTRA_PERSONA si hubo que pedir aprobación.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(16), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "restaurada_de",
+     "tipo": "INTEGER",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el número de la versión que se volvió a publicar; vacío en las nuevas.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién pidió publicarla.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "quién la aprobó o rechazó; nunca quien la pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_decision",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "por qué se rechazó.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "pagina_enlaces_id",
+      "tabla": "pagina_enlaces",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_version_pagina_enlaces_pagina_enlaces_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pagina_enlaces. Reglas nombradas: ck_version_pagina_enlaces_cuatro_ojos, ck_version_pagina_enlaces_rechazo, uq_version_pagina_enlaces_numero, uq_version_pagina_enlaces_pendiente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "aplicacion_promocion",
