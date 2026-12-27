@@ -45,9 +45,28 @@ Las dos versiones de `identidad` pueden convivir. Un código pedido a una no sir
 
 ## Al juntar con la sexta tanda
 
-`git merge-tree` contra `claude/f1-ensayo-sexta-20261227` (`41a1efb731`) da conflicto en tres archivos generados:
+`git merge-tree` contra `claude/f1-ensayo-sexta-20261227` (`ad80daeb74`) da conflicto en tres archivos generados:
 `sql/15_infra/columnas_agregadas.sql` (van los dos bloques), `scripts/metadata_enriquecida.json` y `catalogo-datos.json`. Se resuelven
 con `python3 scripts/generar_ddl.py` y `bash scripts/regenerar.sh --rapido`.
 
+La unión se armó en local y no se subió. Pasan `verificar_*.py` y el esquema aplicado dos veces sobre una base de `ad80daeb74`.
+
 ## Pruebas
 
+| Qué | En la rama | En la unión con `ad80daeb74` |
+| --- | --- | --- |
+| `identidad` · integración | 724 en verde (todas) | 170 en verde (código por correo, CU-04 y confirmación por paso) |
+| `aportes` · integración | 570 en verde (todas) | cuotas, recargos y mora en verde |
+| `grupos` · integración | 345 en verde (CU-60 a CU-69 y acuerdos) | 75 en verde (CU-63 y CU-64) |
+| `notificaciones` | unitarias y avisos en verde | 243 unitarias y 124 de avisos en verde |
+| `contractTest` | reglas comunes y los cuatro módulos en verde | todos los módulos en verde |
+| `spotlessCheck` y `testBarrido` | en verde | en verde |
+| `verificar_*.py` | en verde | en verde |
+| Esquema dos veces sobre una base existente | en verde | en verde |
+| Pantalla de retiro de la app | 17 en verde | no se corrió |
+
+- Cada arreglo del servidor tiene una prueba que falla al quitarlo; se comprobó quitándolos.
+- Con dos votaciones abiertas repetidas, el esquema termina bien, avisa y no crea el índice. Al resolver la repetida y volver a aplicarlo,
+  lo crea.
+- En la unión, `QuienDeLaCuotaRepositorioTest` falló una vez, porque el plan dependía de las estadísticas que dejaban otras pruebas. Ahora
+  las actualiza antes de medir, con el mismo límite. Con ese cambio pasó en la unión.
