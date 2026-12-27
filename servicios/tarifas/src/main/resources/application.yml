@@ -59,6 +59,9 @@ aportaya:
     # (H3.S8.M3). ENCENDIDO por omision: apagado, una comision cobrada queda sin devengar ni asentar.
     devengo-consumo-habilitado: ${COMISION_DEVENGO_CONSUMO_HABILITADO:true}
   tarifas:
+    # R-TAR-08: encendido, el preaviso corre desde que consta que la gente tiene el aviso. Apagado hasta que
+    # notificaciones lo envie: encendido sin ese envio, ningun aumento entra en vigencia.
+    preaviso-desde-constancia: ${TARIFAS_PREAVISO_DESDE_CONSTANCIA:false}
     tipo-cambio:
       # D14 (Pablo, 2026-12-08): el tipo de cambio del tarifario es el OFICIAL del BCB, leido de catalogo.tipo_cambio con su
       # fecha y su fuente; este servicio no inventa ni completa cotizaciones. Sin cotizacion valida no se cobra.
