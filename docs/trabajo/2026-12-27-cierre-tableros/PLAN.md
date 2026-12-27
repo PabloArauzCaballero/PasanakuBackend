@@ -1,0 +1,34 @@
+# Plan — Cierre de los tableros (lo pendiente de `25-e16-*`)
+
+- Fecha: 2026-12-27 · Predecesor: `2026-12-25-e16-motor-tableros` (rama `claude/e16-motor-tableros-20261225`) y `2026-12-25-e16-declaracion-con-vencimiento`
+- Rama: `claude/f1-cierre-tableros-20261227` · Alarmas nuevas: ALR-80 a ALR-82
+- Resultado observable: cada cargo ve las tarjetas de su área, con descarga, metas y avisos.
+- Kill-test: un cargo lee por la API un indicador de otra área; o el archivo bajado trae algo que la pantalla oculta.
+
+## Alcance
+- IN: las 16 filas de `PENDIENTES.txt` de estas dos carpetas.
+- OUT: roles y permisos (`claude/f1-cierre-roles-20261227`), metas con números, `dev`/`test`/`main`, PR de otros.
+
+## Ambigüedades
+- D1 (quién fija metas): se carga con `TABLERO_META_APROBAR`, permiso que hoy no tiene ningún cargo. Lo asigna la sesión de roles.
+- «Dirección y Auditoría ven todo» (CATALOGO): por cargo, configurable. `AUDITORIA_LEER` deja de abrir todas las áreas.
+
+## H1 — Lo pendiente
+| ID | Tarea (ID original) | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Áreas por cargo (E16 H1.S1.M4) | Contabilidad no recibe Sistemas; Dirección todo | pruebas de `auditoria` | TODO |
+| H1.S1.M2 | Portal: a cuál expediente reemplaza (DECL H1.S1.M17) | El nuevo enlaza al anulado | spec del backoffice | TODO |
+| H1.S1.M3 | Descarga CSV y PDF (H3.S1.M8) | Lo oculto sale oculto | prueba del archivo | TODO |
+| H1.S1.M4 | CU-58 genera y entrega el archivo (H3.S1.M9) | Permiso, rastro, vencimiento | integración | TODO |
+| H1.S1.M5 | Metas antes del período (H2.S1.M4) | Período empezado se rechaza | prueba de API | TODO |
+| H1.S1.M6 | Avisos de umbral (H2.S1.M5) | Dos cruces el mismo día, un aviso | integración | TODO |
+| H1.S1.M7 | Valor en curso (H1.S2.M6) | Un importe en curso no se publica | integración | TODO |
+| H1.S1.M8 | Retención y comisiones (H1.S2.M9) | Versión nueva, lo publicado no cambia | pruebas de `grupos` | TODO |
+| H1.S1.M9 | Desgloses (H1.S3.M15) | — | se escribe con el primer desglose | TODO |
+| H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | TODO |
+| H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | TODO |
+| H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | TODO |
+| H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | TODO |
+| H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | TODO |
+| H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | TODO |
+| H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | TODO |
