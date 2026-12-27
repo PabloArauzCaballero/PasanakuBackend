@@ -87711,6 +87711,99 @@
     }
   },
   {
+    "id": "nucleo-financiero-consultarTitularDeRetiroPendiente",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/retiros-pendientes/{ordenId}/titular",
+    "operationId": "consultarTitularDeRetiroPendiente",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Sobre que negocio se va a firmar",
+    "explicacionNegocio": "El titular de la cuenta de cobro de un retiro de negocio que espera firma. En un negocio unipersonal puede ser el nombre de una persona: no va en la lista, se pide de a uno al abrir la firma. Exige TESORERIA_OPERAR y cada lectura queda en `comun.registro_acceso_datos` (regla 90.2.7).",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarTitularDeRetiroPendiente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDeRetiroPendiente",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularDeRetiroPendiente",
+      "campos": [
+        {
+          "nombre": "ordenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenId de la operación"
+        },
+        {
+          "nombre": "titular",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El titular de la cuenta de cobro"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titular": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El titular",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU11-16 no existe, no es de un negocio o ya no espera firma",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-proponerLiberacionDeRetiros",
     "servicio": "nucleo-financiero",
     "metodo": "POST",

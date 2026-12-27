@@ -31,8 +31,14 @@ describe('RetirosPendientes · liberar con dos firmas', () => {
   const enFila = (f: ComponentFixture<unknown>, accion: string) => raiz(f).querySelector<HTMLButtonElement>(`button[aria-label^="${accion}, retiro"]`)
   const firmar = (f: ComponentFixture<unknown>) => [...raiz(f).querySelectorAll<HTMLButtonElement>('ap-dialogo button')].find((b) => b.textContent?.trim() === L.firmar)!
   const casilla = (f: ComponentFixture<unknown>) => raiz(f).querySelector<HTMLInputElement>('ap-dialogo input[type=checkbox]')!
-  const abrir = (f: ComponentFixture<unknown>, accion: string) => {
+  const TITULAR = `${URL}/${BASE.ordenId}/titular`
+  const abrirSinTitular = (f: ComponentFixture<unknown>, accion: string) => {
     enFila(f, accion)!.click()
+    f.detectChanges()
+  }
+  const abrir = (f: ComponentFixture<unknown>, accion: string) => {
+    abrirSinTitular(f, accion)
+    http.expectOne(TITULAR).flush({ ordenId: BASE.ordenId, titular: 'Negocio de Prueba SRL' })
     f.detectChanges()
   }
   const declarar = (f: ComponentFixture<unknown>) => {
@@ -110,11 +116,23 @@ describe('RetirosPendientes · liberar con dos firmas', () => {
     http.expectNone((r) => r.url === URL)
   })
 
-  it('correcto: antes de declarar se ve sobre qué negocio es, en la lista y en el diálogo', async () => {
-    const f = await abrirPagina(TESORERIA, con('FALTA_PROPONER', { nombreDelNegocio: 'Negocio de Prueba SRL' }))
-    expect(texto(f)).toContain('Negocio de Prueba SRL')
+  it('correcto: el titular no está en la lista, se pide al abrir y se ve antes de declarar', async () => {
+    const f = await abrirPagina(TESORERIA, con('FALTA_PROPONER'))
+    http.expectNone(TITULAR)
     abrir(f, L.acciones.proponer)
     expect(raiz(f).querySelector('ap-dialogo dl')?.textContent).toContain('Negocio de Prueba SRL')
+  })
+
+  it('inválido: sin ver el titular no se firma, aunque se declare', async () => {
+    const f = await abrirPagina(TESORERIA, con('FALTA_PROPONER'))
+    abrirSinTitular(f, L.acciones.proponer)
+    declarar(f)
+    firmar(f).click()
+    http.expectOne(TITULAR).flush({}, { status: 503, statusText: 'x' })
+    f.detectChanges()
+    expect(texto(f)).toContain(L.sinTitular)
+    firmar(f).click()
+    http.expectNone(PROPONER)
   })
 
   it('límite: la propuesta propia no ofrece «Liberar» y dice que falta otra persona', async () => {

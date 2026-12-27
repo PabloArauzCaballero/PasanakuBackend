@@ -164,6 +164,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/simulaciones_disponi
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/situacion_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/tipo_de_movimiento.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/titular_de_retiro_pendiente.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_de_asiento.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/total_del_periodo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/vista_de_recarga_operada.dart';

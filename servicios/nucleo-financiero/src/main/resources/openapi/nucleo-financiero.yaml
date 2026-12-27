@@ -75,7 +75,7 @@ info:
     3.51.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
     diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Las lineas de una transferencia dicen su `billeteraId` y la
     planilla suma la columna «Billetera» al final. Compatible: solo agrega.
-    3.51.0, ademas · `RetiroPendiente.nombreDelNegocio`, para saber sobre que negocio se declara, y
+    3.51.0, ademas · `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
     `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
     3.51.0, ademas · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
     `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior.
@@ -2656,6 +2656,33 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/retiros-pendientes/{ordenId}/titular:
+    get:
+      operationId: consultarTitularDeRetiroPendiente   # CU-149
+      summary: Sobre que negocio se va a firmar
+      description: >-
+        El titular de la cuenta de cobro de un retiro de negocio que espera firma. En un negocio unipersonal puede ser el
+        nombre de una persona: no va en la lista, se pide de a uno al abrir la firma. Exige TESORERIA_OPERAR y cada lectura
+        queda en `comun.registro_acceso_datos` (regla 90.2.7).
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El titular
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularDeRetiroPendiente' }
+        '404':
+          description: AP-CU11-16 no existe, no es de un negocio o ya no espera firma
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin TESORERIA_OPERAR
+
   /contabilidad/retiros-pendientes/liberaciones:
     post:
       operationId: proponerLiberacionDeRetiros   # CU-149 (condicion 133)
@@ -3921,7 +3948,13 @@ components:
         liberacion: { type: string, enum: [NO_HACE_FALTA, FALTA_PROPONER, PROPUESTA, LIBERADA] }
         noAntesDe: { type: [string, 'null'], format: date-time }
         propuestaPropia: { type: boolean, description: La primera firma la puso quien esta mirando; no puede poner la segunda (3.51.0) }
-        nombreDelNegocio: { type: string, description: Solo si es de un negocio. El titular de su cuenta de cobro, verificado contra su razon social (3.51.0) }
+    TitularDeRetiroPendiente:
+      type: object
+      additionalProperties: false
+      required: [ordenId, titular]
+      properties:
+        ordenId: { type: string, format: uuid }
+        titular: { type: string, description: El titular de la cuenta de cobro, verificado contra la razon social del negocio }
     PaginaDeReversos:
       type: object
       additionalProperties: false

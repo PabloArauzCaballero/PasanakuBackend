@@ -122,11 +122,19 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
                 "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'SOCIO_COMERCIAL', socio_comercial_id = ?, usuario_id = NULL WHERE id = ?",
                 socio,
                 billetera);
-        assertThat(pendientes("", "AUDITORIA_LEER")
-                        .json()
-                        .at("/items/0/liberacion")
-                        .asText())
-                .isEqualTo("FALTA_PROPONER");
+        var lista = pendientes("", "AUDITORIA_LEER");
+        assertThat(lista.json().at("/items/0/liberacion").asText()).isEqualTo("FALTA_PROPONER");
+
+        String titular = "/contabilidad/retiros-pendientes/" + orden + "/titular";
+        assertThat(pedirComo(ana, "TESORERIA", get(titular), "AUDITORIA_LEER").estado())
+                .isEqualTo(403);
+        assertThat(lecturasDe(orden)).as("el rechazado no leyo nada").isZero();
+        var visto = pedirComo(ana, "TESORERIA", get(titular), "TESORERIA_OPERAR");
+        assertThat(visto.estado()).as(visto.crudo()).isEqualTo(200);
+        String nombre = visto.json().path("titular").asText();
+        assertThat(nombre).isNotBlank();
+        assertThat(lista.crudo()).as("la lista general no lleva nombres").doesNotContain(nombre);
+        assertThat(lecturasDe(orden)).isOne();
         assertThat(firmar(post(proponer), ana, orden, "TESORERIA_OPERAR").codigo())
                 .as("publicidad no contesta: nadie firma")
                 .isEqualTo("AP-CU11-26");
@@ -152,5 +160,16 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
                         .at("/items/0/liberacion")
                         .asText())
                 .isEqualTo("LIBERADA");
+        assertThat(pedirComo(ana, "TESORERIA", get(titular), "TESORERIA_OPERAR").codigo())
+                .as("ya no espera firma: no se muestra")
+                .isEqualTo("AP-CU11-16");
+    }
+
+    private int lecturasDe(UUID orden) {
+        return dslFixtura
+                .fetchOne(
+                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE justificacion LIKE ?",
+                        "Liberacion del retiro " + orden + "%")
+                .get(0, Integer.class);
     }
 }

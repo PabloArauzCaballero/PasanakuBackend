@@ -481,7 +481,7 @@
         "titulo": "nucleo-financiero",
         "version": "3.51.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 94
+        "rutas": 95
       },
       "fuentes": {
         "contrato": "openapi info",

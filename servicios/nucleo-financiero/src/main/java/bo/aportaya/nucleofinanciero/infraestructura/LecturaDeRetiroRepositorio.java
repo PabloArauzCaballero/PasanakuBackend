@@ -57,14 +57,18 @@ public class LecturaDeRetiroRepositorio {
     /** Quien leyo la cuenta de destino de quien, cuando, desde donde y para que. Nunca el dato en si. */
     public void registrarLectura(
             DSLContext dsl, UUID consultor, UUID afectado, UUID ordenId, String ip, OffsetDateTime ahora) {
+        registrarLectura(
+                dsl, consultor, afectado, "Segunda firma del retiro " + ordenId + " (CU-11, ADR-049)", ip, ahora);
+    }
+
+    public void registrarLectura(
+            DSLContext dsl, UUID consultor, UUID afectado, String justificacion, String ip, OffsetDateTime ahora) {
         dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
                 .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), consultor)
                 .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectado)
                 .set(DSL.field(DSL.name("tipo_dato"), String.class), "CUENTA_BANCARIA")
                 .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
-                .set(
-                        DSL.field(DSL.name("justificacion"), String.class),
-                        "Segunda firma del retiro " + ordenId + " (CU-11, ADR-049)")
+                .set(DSL.field(DSL.name("justificacion"), String.class), justificacion)
                 .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
                 .set(
                         DSL.field(DSL.name("ip_origen"), String.class),

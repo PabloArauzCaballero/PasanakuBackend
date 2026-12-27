@@ -3,12 +3,20 @@ import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
 import type { EntradaLiberacionDeRetiros } from 'clientes/angular/nucleo-financiero/model/entradaLiberacionDeRetiros'
 import type { SalidaLiberacionDeRetiros } from 'clientes/angular/nucleo-financiero/model/salidaLiberacionDeRetiros'
+import type { TitularDeRetiroPendiente } from 'clientes/angular/nucleo-financiero/model/titularDeRetiroPendiente'
 import type { ErrorTraducido } from '../../../../nucleo/errores'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { textosRetiros } from '../textos'
 
 export type Firma = 'proponer' | 'autorizar'
 type Firmar = (ordenId: string) => Observable<SalidaLiberacionDeRetiros>
+
+/** Sobre qué negocio se va a firmar. Se pide de a uno y el servidor deja rastro de cada lectura. */
+export function crearConsultaDelTitular(): (ordenId: string) => Observable<TitularDeRetiroPendiente> {
+  const http = inject(HttpClient)
+  const base = `${inject(GATEWAY)}/contabilidad/retiros-pendientes`
+  return (id) => http.get<TitularDeRetiroPendiente>(`${base}/${id}/titular`)
+}
 
 /**
  * CU-149 · las dos firmas de un retiro de negocio que no sale solo (`proponerLiberacionDeRetiros` y

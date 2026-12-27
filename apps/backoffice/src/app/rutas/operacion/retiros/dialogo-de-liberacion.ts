@@ -11,10 +11,10 @@ import { textosRetiros } from './textos'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, Casilla, Dialogo],
   template: `
-    <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? t.firmando : t.firmar" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="cargando() || !declara()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
+    <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? t.firmando : t.firmar" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="cargando() || !titular() || !declara()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
       <div class="cuerpo">
         <dl>
-          <dt>{{ columnas.negocio }}</dt><dd>{{ negocio() || t.sinNombre }}</dd>
+          <dt>{{ columnas.titular }}</dt><dd aria-live="polite">{{ titular() === null ? t.buscandoTitular : titular() || t.sinTitular }}</dd>
           <dt>{{ columnas.ordenId }}</dt><dd class="id">{{ ordenId() }}</dd>
           <dt>{{ columnas.neto }}</dt><dd>{{ neto() }}</dd>
           <dt>{{ columnas.solicitadoEn }}</dt><dd>{{ pedidoEl() }}</dd>
@@ -40,7 +40,8 @@ export class DialogoDeLiberacion {
   readonly firma = input<Firma>('proponer')
   /** Cuál es: con varias filas parecidas es fácil firmar otra. */
   readonly ordenId = input('')
-  readonly negocio = input('')
+  /** Sobre qué negocio se declara. `null`: todavía se está pidiendo. */
+  readonly titular = input<string | null>(null)
   readonly neto = input('')
   readonly pedidoEl = input('')
   readonly cargando = input(false)
@@ -54,6 +55,6 @@ export class DialogoDeLiberacion {
   protected readonly textos = computed(() => this.t[this.firma()])
 
   protected enviar(): void {
-    if (!this.cargando() && this.declara()) this.confirmar.emit()
+    if (!this.cargando() && this.titular() && this.declara()) this.confirmar.emit()
   }
 }

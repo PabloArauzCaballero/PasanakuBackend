@@ -17,7 +17,7 @@ import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
 import { DialogoDeLiberacion } from './dialogo-de-liberacion'
 import { esperaEnPalabras, estaDemorado, estaEnfriando, pedidorDeRetirosPendientes, type RetiroPendiente } from './dominio/cu11-retiros-pendientes'
-import { crearLiberacion, rechazoDeLaFirma, type Firma } from './dominio/cu149-liberar-retiros'
+import { crearConsultaDelTitular, crearLiberacion, rechazoDeLaFirma, type Firma } from './dominio/cu149-liberar-retiros'
 import { textosRetiros } from './textos'
 
 const T = textosRetiros
@@ -26,7 +26,7 @@ const COLUMNAS: Columna<RetiroPendiente>[] = CLAVES.map((clave) => ({ clave, tit
 const estadoDe = (r: RetiroPendiente) => T.estados[r.estado] ?? r.estado
 /** Qué firma le falta, si le falta alguna. */
 const firmaQueFalta = (r: RetiroPendiente): Firma | null => (r.liberacion === 'FALTA_PROPONER' ? 'proponer' : r.liberacion === 'PROPUESTA' ? 'autorizar' : null)
-const deQuien = (r: RetiroPendiente) => [T.de[r.de] ?? r.de, r.nombreDelNegocio].filter(Boolean).join(' · ')
+const deQuien = (r: RetiroPendiente) => T.de[r.de] ?? r.de
 /** Sin descarga: son importes de personas (`exportable` queda apagado, su valor por omisión). */
 const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
 
@@ -70,7 +70,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
           } @else { <span class="sin-accion">{{ liberacionDe(r) }}</span> }
         </ng-template>
       </ap-listado-por-cursor>
-      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [negocio]="elegido()?.nombreDelNegocio ?? ''" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
+      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [titular]="titular()" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
     </section>
   `,
   styles: `
@@ -89,6 +89,7 @@ export class RetirosPendientes {
     inject(ExplicadorDeVista).fijar(this.t.proposito)
   }
   private readonly liberacion = crearLiberacion()
+  private readonly pedirTitular = crearConsultaDelTitular()
   private readonly sesion = inject(Sesion)
   private readonly inyector = inject(Injector)
   private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
@@ -103,7 +104,7 @@ export class RetirosPendientes {
   protected readonly identidad = (r: RetiroPendiente) => r.ordenId
   protected readonly l = crearListadoPorCursor({
     pedir: pedidorDeRetirosPendientes(),
-    camposDeBusqueda: ['ordenId', (r) => r.nombreDelNegocio ?? '', (r) => montoComoSeVe(r.neto), (r) => fechaComoSeVe(r.solicitadoEn)],
+    camposDeBusqueda: ['ordenId', (r) => montoComoSeVe(r.neto), (r) => fechaComoSeVe(r.solicitadoEn)],
     filtrosLocales: [
       { nombre: 'espera', etiqueta: T.filtroEspera, valor: (r) => (estaDemorado(r) ? T.demorado : T.aTiempo) },
       { nombre: 'estado', etiqueta: T.columnas.estado, valor: (r) => r.estado, texto: (v) => T.estados[v as keyof typeof T.estados] ?? v },
@@ -117,6 +118,8 @@ export class RetirosPendientes {
   protected readonly recibo = signal('')
   protected readonly aviso = signal('')
   protected readonly error = signal('')
+  /** `null` mientras se pide, `''` si no se pudo: sin verlo no se firma. */
+  protected readonly titular = signal<string | null>(null)
   protected readonly fecha = (iso: string | undefined) => fechaComoSeVe(iso)
   protected readonly netoElegido = computed(() => (this.elegido() ? montoComoSeVe(this.elegido()!.neto) : ''))
   protected readonly firma = computed<Firma>(() => (this.elegido() && firmaQueFalta(this.elegido()!)) || 'proponer')
@@ -135,6 +138,12 @@ export class RetirosPendientes {
     for (const s of [this.recibo, this.aviso, this.error]) s.set('')
     this.elegido.set(r)
     this.abierto.set(true)
+    this.titular.set(null)
+    const esElMismo = () => this.elegido()?.ordenId === r.ordenId
+    this.pedirTitular(r.ordenId).subscribe({
+      next: (t) => esElMismo() && this.titular.set(t.titular),
+      error: () => esElMismo() && this.titular.set(''),
+    })
   }
 
   /** El navegador puede cerrar un diálogo aunque se lo frene (dos `Escape` seguidos): se toma siempre, o no se podría reabrir. */

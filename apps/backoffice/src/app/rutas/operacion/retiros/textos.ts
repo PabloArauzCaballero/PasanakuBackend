@@ -14,7 +14,7 @@ export const textosRetiros = {
   filtroEspera: 'Espera',
   estados: { AUTORIZADA: 'Sin enviar', EN_PROCESO: 'En el banco' },
   de: { PERSONA: 'Persona', NEGOCIO: 'Negocio' },
-  columnas: { horasEsperando: 'Espera hace', solicitadoEn: 'Pedido el', de: 'De', estado: 'Estado', neto: 'Monto a recibir', noAntesDe: 'Puede salir desde', ordenId: 'Retiro', negocio: 'Negocio' },
+  columnas: { horasEsperando: 'Espera hace', solicitadoEn: 'Pedido el', de: 'De', estado: 'Estado', neto: 'Monto a recibir', noAntesDe: 'Puede salir desde', ordenId: 'Retiro', titular: 'Titular de la cuenta de cobro' },
   liberacion: {
     estados: { NO_HACE_FALTA: 'Sale solo', FALTA_PROPONER: 'Falta la primera firma', PROPUESTA: 'Falta la segunda firma', LIBERADA: 'Liberado' },
     propuestaPropia: 'La propusiste vos: falta otra persona',
@@ -22,7 +22,8 @@ export const textosRetiros = {
     proponer: { titulo: '¿Proponer la liberación de este retiro?', descripcion: 'Es la primera firma. No sale ningún pago: falta que otra persona de Tesorería lo libere.' },
     autorizar: { titulo: '¿Liberar este retiro?', descripcion: 'Es la segunda firma, y tiene que ser de otra persona. El sistema lo envía después al banco, con todos los controles.' },
     declaracion: 'Declaro que no soy ni fui parte de este negocio: ni dueño, ni representante, ni empleado.',
-    sinNombre: 'No tenemos el nombre del negocio',
+    buscandoTitular: 'Buscando…',
+    sinTitular: 'No pudimos traerlo. Cerrá y volvé a abrir: sin verlo no se firma.',
     firmar: 'Firmar',
     firmando: 'Firmando…',
     cancelar: 'Cancelar',

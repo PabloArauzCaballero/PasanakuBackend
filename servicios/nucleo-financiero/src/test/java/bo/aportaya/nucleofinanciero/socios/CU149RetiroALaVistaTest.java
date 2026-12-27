@@ -49,7 +49,6 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
             assertThat(e.retiro().estado()).isEqualTo("AUTORIZADA");
             assertThat(e.retiro().neto().monto()).isEqualByComparingTo("300.00");
             assertThat(e.horas()).isZero();
-            assertThat(e.retiro().nombreDelNegocio()).isPresent();
         });
 
         EnCaminoAlBanco.dejar(dslFixtura, orden);
