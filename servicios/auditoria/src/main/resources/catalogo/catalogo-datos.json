@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 20,
    "tablasDeNegocio": 15,
-   "columnas": 211,
+   "columnas": 214,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -33827,6 +33827,36 @@
      "negocio": "Atributo que representa bloqueada hasta en el modelo de verificacion_cuenta_destino.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "entidad_decidida",
+     "tipo": "VARCHAR(60)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa entidad decidida en el modelo de verificacion_cuenta_destino.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_decidido",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa tipo decidido en el modelo de verificacion_cuenta_destino.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda_decidida",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa moneda decidida en el modelo de verificacion_cuenta_destino.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

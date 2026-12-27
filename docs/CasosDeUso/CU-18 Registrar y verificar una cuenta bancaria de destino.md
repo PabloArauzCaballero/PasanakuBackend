@@ -216,6 +216,12 @@ export const ErroresCU18 = {
   (`GET /cuentas-bancarias/{cuentaId}/verificacion-operador`: banco, tipo, moneda y número enmascarado; la lectura queda
   registrada) y su decisión lleva la huella de lo que miró. Si la cuenta cambió desde entonces, 409 AP-CU18-20: no se decide
   nada y la mira de nuevo. El código con que el titular pide una revisión vale para ese rechazo: después de otro, uno nuevo.
+  En una revisión ve además el motivo del rechazo y sobre qué banco, tipo y moneda fue, sin números completos. Lo que no puede
+  decidir tampoco se le muestra por decidir: recibe el mismo error que recibiría al decidir.
+- **Rechazada sin la decisión de un operador.** La que rechazó el verificador de prueba, o una anterior a guardar la decisión, no
+  tiene qué revisar: al volver a registrarla queda `PENDIENTE` y se verifica como la primera vez.
+- **Aviso al titular (paso 7).** Cada vez que una cuenta rechazada se vuelve a pedir, su titular recibe el aviso
+  `CUENTA_DE_COBRO_EN_REVISION`, sin datos de la cuenta y con la salida «¿No fuiste vos?».
 
 ## Restricciones aplicables
 
@@ -280,6 +286,19 @@ Cuando un operador la mira
 Entonces ve el banco, el tipo, la moneda y el número enmascarado
 Y la lectura queda registrada
 Y decide con lo que vio
+
+Dada una cuenta rechazada que su titular corrigió
+Cuando otro operador la mira
+Entonces ve el motivo del rechazo y los datos que se habían rechazado
+Y ningún número completo
+
+Dada una cuenta que rechazó el verificador de prueba
+Cuando su titular la corrige con su código
+Entonces vuelve a PENDIENTE y el verificador de prueba la toma de nuevo
+
+Dada una cuenta EN_REVISION sin decisión detrás
+Cuando un operador la decide
+Entonces es su primera decisión y, si la rechaza, el titular puede volver a pedirla
 
 Dada una cuenta VERIFICADA principal y otra RECHAZADA del mismo titular
 Cuando corrige la rechazada y otro operador la verifica

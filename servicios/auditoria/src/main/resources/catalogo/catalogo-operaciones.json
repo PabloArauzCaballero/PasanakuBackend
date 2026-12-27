@@ -27437,7 +27437,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Los datos de una cuenta destino que un operador va a decidir",
-    "explicacionNegocio": "Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`. Solo una cuenta PENDIENTE o EN_REVISION. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en `comun.registro_acceso_datos` (90.2.7).",
+    "explicacionNegocio": "Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`. Solo una cuenta que esa persona puede decidir. En una revision trae el motivo del rechazo y sobre que datos fue. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en `comun.registro_acceso_datos` (90.2.7).",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `consultarCuentaPorVerificar`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -27517,6 +27517,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
           "descripcion": "Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`."
+        },
+        {
+          "nombre": "rechazoPrevio",
+          "tipo": "RechazoQueSeRevisa",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en una revision (P-25b): por que se rechazo y sobre que datos, para ver que corrigio el titular. Lo que parezca un numero de cuenta o de documento va tapado. Sin los datos en las decisiones anteriores a 7.0.0, que no los guardaban."
         }
       ]
     },
@@ -27530,7 +27537,13 @@
       "tipoCuenta": "AHORRO",
       "moneda": "BOB",
       "estado": "PENDIENTE",
-      "huella": "Ejemplo de texto"
+      "huella": "Ejemplo de texto",
+      "rechazoPrevio": {
+        "motivo": {},
+        "entidadFinanciera": {},
+        "tipoCuenta": {},
+        "moneda": {}
+      }
     },
     "decisiones": [
       {
@@ -27548,7 +27561,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)",
+        "condicion": "Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo no revisa su propia decision)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
