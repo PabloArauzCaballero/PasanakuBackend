@@ -377,6 +377,12 @@ INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta
                                                  "registrada_en", "expira_en"]}
 
 
+# Los servicios cuyos hechos asienta nucleo-financiero: pueden volver a mandarlos cuando Kafka ya no los guarda
+# (`ReenvioDeAtrasados`). Quien lo hizo y por que no se reescribe: solo avanza hasta donde llego.
+ESQUEMAS_CON_ATRASADOS = {"aportes", "entregas", "garantia", "tarifas"}
+INFRA_ATRASADOS = {"corrida_de_atrasados": ["publicados", "ultimo_ocurrido_en", "ultimo_evento", "terminada_en"]}
+
+
 def tablas_infra_de(esquema):
     """Tablas de infraestructura de mensajeria que recibe un esquema de servicio."""
     infra = dict(INFRA_MENSAJERIA)
@@ -384,6 +390,8 @@ def tablas_infra_de(esquema):
         infra.update(INFRA_ORQUESTADOR)
     if esquema in ESQUEMAS_CON_IDEMPOTENCIA:
         infra.update(INFRA_IDEMPOTENCIA)
+    if esquema in ESQUEMAS_CON_ATRASADOS:
+        infra.update(INFRA_ATRASADOS)
     return infra
 
 
@@ -484,6 +492,15 @@ RUTAS_SENSIBLES = {
 LIMITES_POR_IP = {
     "registrarErrorDeCliente": {"minute": 40, "hour": 120},
 }
+
+# Los avisos firmados de la pasarela: sin sesion, los autentica la firma. El tope por IP y el tamano cortan antes de que el
+# servicio calcule nada. Son propios y no los de RUTAS_SENSIBLES por dos motivos: la pasarela llama siempre desde pocas IP y
+# en rafaga (10 por segundo la frenaria), y el conteo es del propio Kong, no de Redis: sin Redis los pagos tienen que seguir
+# entrando. El que recibe 429 no se pierde: la pasarela reintenta. Tamano: los dos contratos admiten 16384 letras, que en
+# UTF-8 son 64 KB como mucho; el tope general del borde es 12 MB.
+AVISOS_DE_PASARELA = {"recibirWebhookPasarela", "recibirAvisoDeRecarga"}
+LIMITE_DE_AVISOS = {"second": 30, "minute": 900}
+TOPE_DE_AVISO_KB = 64
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
 # `upstream` en la maquina de desarrollo. El que no esta, tiene una. La replica 1 es el

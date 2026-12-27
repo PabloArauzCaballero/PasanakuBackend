@@ -205,6 +205,8 @@ DE_DESARROLLO = {
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     # Completar entregas y coberturas viejas en la billetera: lo enciende una persona, despues de mirar el diagnostico.
     "COMPLETAR_BILLETERAS_HABILITADO": "false",
+    "RECARGA_AVISOS_PROVEEDOR": "SIMULADA",
+    "RECARGA_AVISOS_SECRETO": "secreto-local-del-aviso-de-recargas-no-es-el-real",
     "RECARGA_VENCIDAS_PLAZO": "PT72H",
     "RECARGA_VENCIDAS_CADA": "PT15M",
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
@@ -225,6 +227,7 @@ DE_DESARROLLO = {
     # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
     # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
     "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_DESPACHO_DESDE": "",
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     # Hasta que el portal pida el codigo con `ligadura`; con eso en dev, a true.
@@ -468,7 +471,7 @@ VARIABLES_SIN_PLACEHOLDER = {
     # nucleo-financiero · clave de su cuenta de servicio (ConfiguracionDeSocios: `@Value` con omision
     # ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}); el yml nombra telefono y semilla pero no la clave. Sin ella la cuenta queda
     # a medias y la billetera del socio responde 503 AP-CU148-02 (visto en TEST el 2026-12-08).
-    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA"],
+    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE", "SOCIOS_CUENTAS_PIMIENTA", "RECARGA_AVISOS_SECRETO"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
         "ALARMAS_VIGIA_HABILITADO",
@@ -693,6 +696,8 @@ DE_ENTORNO = {
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
     "COMPLETAR_BILLETERAS_HABILITADO": "${COMPLETAR_BILLETERAS_HABILITADO:-false}",
+    "RECARGA_AVISOS_PROVEEDOR": "${RECARGA_AVISOS_PROVEEDOR:-}",
+    "RECARGA_AVISOS_SECRETO": "${RECARGA_AVISOS_SECRETO:-}",
     "RECARGA_VENCIDAS_PLAZO": "${RECARGA_VENCIDAS_PLAZO:-PT72H}",
     "RECARGA_VENCIDAS_CADA": "${RECARGA_VENCIDAS_CADA:-PT15M}",
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
@@ -714,12 +719,15 @@ DE_ENTORNO = {
     # identidad · el telefono de un integrante para su grupo: APAGADO por omision en TEST y produccion (condicion 210).
     "CONTACTO_EN_GRUPO_HABILITADO": "${CONTACTO_EN_GRUPO_HABILITADO:-false}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
-    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
-    # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
+    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). Tampoco TEST los
+    # enciende todavia: sin la consulta de freno de publicidad cada retiro se rechaza. Si esa variable esta cargada en true
+    # en Coolify, hay que apagarla. Con el perfil `production` y la bandera en true, el
     # servicio no arranca sin el dictamen L-11 (GuardiaDeRetirosDeSocio). Hallazgo H3 de R0 #620: con `:-true` la
     # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
     # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
     "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    # Condicion 133: los pedidos desde esta fecha (con zona) salen solos; los de antes, con dos firmas de Tesoreria. Vacia: todos.
+    "SOCIOS_RETIROS_DESPACHO_DESDE": "${SOCIOS_RETIROS_DESPACHO_DESDE:-}",
     "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
     # CONVIVENCIA TRANSITORIA (condicion 108): el portal todavia pide el codigo del retiro sin importe ni destino. Con el portal

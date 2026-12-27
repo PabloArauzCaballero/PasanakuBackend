@@ -245,7 +245,7 @@ local CLAVES_ROUTE = { id = true, created_at = true, updated_at = true, name = t
   strip_path = true, preserve_host = true, request_buffering = true, response_buffering = true, tags = true,
   service = true, snis = true, sources = true, destinations = true, plugins = true }
 local PLUGINS_SIN_CAMINO = { jwt = true, ["rate-limiting"] = true, cors = true, ["correlation-id"] = true,
-  ["response-transformer"] = true, opentelemetry = true, ["request-termination"] = true }
+  ["response-transformer"] = true, opentelemetry = true, ["request-termination"] = true, ["request-size-limiting"] = true }
 -- Las dos formas que el generador emite; scripts/test_generar_gateway.py comprueba que siguen siendo esas.
 local URI_GLOBAL = "$(uri_captures.camino)"
 local HUELLA_PRE_FUNCTION = "2e8cead5bf3a73851d9f8405d875985f" -- md5 de generar_gateway.VALIDAR_X_REQUEST_ID

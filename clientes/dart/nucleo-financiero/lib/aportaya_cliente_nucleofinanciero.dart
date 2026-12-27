@@ -57,6 +57,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_destino_de_t
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_devolucion_de_caso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_explicacion_de_caso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_lectura_qr.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_liberacion_de_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_pago_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr_de_negocio_de_prueba.dart';
@@ -112,6 +113,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_operacione
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_ordenes_por_simular.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_repartos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_enviados.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos_pendientes.dart';
@@ -124,6 +126,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/reparto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/resolucion_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/resultado_de_comparacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_enviado.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_pendiente.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_pendiente.dart';
@@ -144,6 +147,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_cotizacion_op
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_ejecucion_de_retencion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_extracto.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_levantamiento_bloqueo.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_liberacion_de_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_pago_al_aliado.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_pago_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_qr_emitido.dart';

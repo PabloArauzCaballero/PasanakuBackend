@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.dominio.DiscrepanciaDelProveedor;
 import bo.aportaya.nucleofinanciero.dominio.DiscrepanciaDelProveedor.Tipo;
+import bo.aportaya.plataforma.dominio.BancoPagador.Salida;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -227,7 +228,8 @@ class ProveedorSimuladoHostilTest {
         assertThatThrownBy(() -> recargas.consultar(referencia))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .isNotInstanceOf(DiscrepanciaDelProveedor.class);
-        assertThatThrownBy(() -> retiros.instruir(referencia, Dinero.de("10.00", Moneda.BOB)))
+        assertThatThrownBy(
+                        () -> retiros.pedir(new Salida(referencia, Dinero.de("10.00", Moneda.BOB), UUID.randomUUID())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .isNotInstanceOf(DiscrepanciaDelProveedor.class);
     }

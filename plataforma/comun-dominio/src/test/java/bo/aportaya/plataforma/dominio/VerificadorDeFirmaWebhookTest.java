@@ -1,4 +1,4 @@
-package bo.aportaya.aportes.dominio;
+package bo.aportaya.plataforma.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

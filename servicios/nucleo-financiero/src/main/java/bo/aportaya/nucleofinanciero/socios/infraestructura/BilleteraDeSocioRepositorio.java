@@ -141,6 +141,20 @@ public class BilleteraDeSocioRepositorio {
         });
     }
 
+    /** La orden que el socio pidio con esa clave, desde cualquiera de sus billeteras, tambien una cerrada. */
+    public Optional<UUID> retiroConClave(DSLContext dsl, UUID socioId, String clave) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                                SELECT o.id FROM nucleo_financiero.orden_retiro o
+                                  JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                                 WHERE c.socio_comercial_id = ? AND o.clave_idempotencia = ?
+                                 ORDER BY o.solicitada_en, o.id LIMIT 1
+                                """,
+                        socioId,
+                        clave)
+                .map(f -> f.get(0, UUID.class)));
+    }
+
     /**
      * Las ordenes de retiro de la cuenta del socio, de la mas nueva a la mas vieja con desempate por id, despues del
      * cursor si viene; {@code limite + 1} filas para saber si hay otra pagina. El destino, solo enmascarado.

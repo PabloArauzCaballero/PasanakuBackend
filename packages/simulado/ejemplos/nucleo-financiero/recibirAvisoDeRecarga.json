@@ -1,0 +1,42 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "recibirAvisoDeRecarga",
+  "metodo": "post",
+  "ruta": "/billetera/avisos-de-recarga/{proveedorCodigo}",
+  "escenarios": {
+    "ok": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 204,
+      "cuerpo": null
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-CU10-09",
+        "mensaje": "Recarga no encontrada",
+        "detalle": {},
+        "trazaId": "traza-recibirAvisoDeRecarga-rechazo"
+      }
+    }
+  }
+}

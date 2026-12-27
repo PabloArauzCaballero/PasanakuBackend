@@ -26,6 +26,11 @@ final class EnvelopeDeEvento {
     private EnvelopeDeEvento() {}
 
     static Message<String> construir(Record evento, String esquema) {
+        return construir(evento, esquema, "aportaya." + evento.get("tipo"));
+    }
+
+    /** El mismo sobre, a otro tema: lo usa {@link ReenvioDeAtrasados}. */
+    static Message<String> construir(Record evento, String esquema, String tema) {
         UUID id = (UUID) evento.get("id");
         String tipo = String.valueOf(evento.get("tipo"));
         UUID agregadoId = (UUID) evento.get("agregado_id");
@@ -36,7 +41,7 @@ final class EnvelopeDeEvento {
         String metadatos = String.valueOf(evento.get("metadatos"));
 
         var builder = MessageBuilder.withPayload(payload)
-                .setHeader(KafkaHeaders.TOPIC, "aportaya." + tipo)
+                .setHeader(KafkaHeaders.TOPIC, tema)
                 // La clave de particion es el agregado: lo de un mismo agregado llega en orden.
                 .setHeader(KafkaHeaders.KEY, agregadoId.toString())
                 .setHeader("event_id", id.toString())

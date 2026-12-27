@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
 import bo.aportaya.nucleofinanciero.dominio.ClaseDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.MovimientoDelLibro;
 import bo.aportaya.nucleofinanciero.dominio.SituacionContable;
@@ -26,14 +27,9 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                 "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?", clave);
     }
 
-    /** Coberturas y entregas llevan la clave de su asiento, no la del origen: se buscan por el asiento. */
-    private static UUID delOrigen(UUID origenId) {
-        return (UUID) dslFixtura.fetchValue(
-                """
-                SELECT t.id FROM nucleo_financiero.transaccion_billetera t
-                  JOIN nucleo_financiero.asiento_contable a ON a.id = t.asiento_contable_id WHERE a.origen_id = ?
-                """,
-                origenId);
+    /** El movimiento que dejo ese hecho en la billetera: su clave sale del asiento, no de la entrega. */
+    private static UUID movida(EventoRecibido evento) {
+        return entregar(evento).transaccionId().orElseThrow();
     }
 
     private List<MovimientoDelLibro> de(ClaseDeOperacion clase, UUID id) {
@@ -65,7 +61,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         var a = conPozo("300.00");
         alFondo(a, "80.00");
         UUID coberturaId = UUID.randomUUID();
-        entregar(cobertura(coberturaId, a.grupo(), "50.00"));
+        UUID deLaCobertura = movida(cobertura(coberturaId, a.grupo(), "50.00"));
         var cuota = cobrado(a, "100.00");
         procesar(cuota);
         var reembolso = reembolso(cuota, "40.00");
@@ -73,13 +69,13 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         var otra = cobrado(a, "20.00");
         procesar(otra);
         UUID entregaId = UUID.randomUUID();
-        entregar(entrega(entregaId, a.grupo(), "150.00", "10.00"));
+        UUID deLaEntrega = movida(entrega(entregaId, a.grupo(), "150.00", "10.00"));
 
         Map<String, UUID> reales = new LinkedHashMap<>();
         reales.put("cuota", transaccion("aporte-cobrado:" + otra.pagoId()));
         reales.put("reembolso", transaccion("reembolso-ejecutado:" + reembolso.reembolsoId()));
-        reales.put("cobertura", delOrigen(coberturaId));
-        reales.put("entrega", delOrigen(entregaId));
+        reales.put("cobertura", deLaCobertura);
+        reales.put("entrega", deLaEntrega);
         reversar(reales.get("cuota"));
         reversar(reales.get("cobertura"));
         reales.values().forEach(id -> Asentado.exigir(dslFixtura, id));
@@ -104,9 +100,8 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         alFondo(a, "80.00");
         UUID coberturaId = UUID.randomUUID();
         UUID entregaId = UUID.randomUUID();
-        entregar(cobertura(coberturaId, a.grupo(), "50.00"));
-        entregar(entrega(entregaId, a.grupo(), "150.00", "0.00"));
-        UUID deLaCobertura = delOrigen(coberturaId);
+        UUID deLaCobertura = movida(cobertura(coberturaId, a.grupo(), "50.00"));
+        UUID deLaEntrega = movida(entrega(entregaId, a.grupo(), "150.00", "0.00"));
 
         // Como quedaria si la billetera moviera otro importe: con las reglas apagadas y sin confirmar.
         var situaciones = new java.util.ArrayList<SituacionContable>();
@@ -116,7 +111,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                     t.execute(
                             "UPDATE nucleo_financiero.transaccion_billetera SET monto_total = monto_total * 2 WHERE id IN (?, ?)",
                             deLaCobertura,
-                            delOrigen(entregaId));
+                            deLaEntrega);
                     situaciones.add(control.deOperaciones(t, ClaseDeOperacion.MOVIMIENTO, List.of(deLaCobertura))
                             .get(deLaCobertura)
                             .get(0)

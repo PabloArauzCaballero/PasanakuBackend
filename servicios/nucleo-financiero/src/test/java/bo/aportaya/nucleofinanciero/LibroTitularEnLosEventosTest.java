@@ -168,10 +168,10 @@ class LibroTitularEnLosEventosTest extends BaseDeContraAsiento {
         UUID cuenta = billetera(usuario, "1000.00");
         UUID instrumento = custodia.instrumentoDestino(usuario, true, true, null);
         UUID pagado = pedir(usuario, cuenta, instrumento, "uno");
-        transaccion.execute(t -> retiroCU.instruirPago(pagado, contextoDe(usuario)));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, pagado));
         transaccion.execute(t -> retiroCU.confirmarPago(pagado, contextoDe(usuario)));
         UUID rechazado = pedir(usuario, cuenta, instrumento, "dos");
-        transaccion.execute(t -> retiroCU.instruirPago(rechazado, contextoDe(usuario)));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, rechazado));
         transaccion.execute(t -> retiroCU.rechazar(rechazado, "PROVEEDOR_RECHAZO", contextoDe(usuario)));
 
         for (var carga : java.util.List.of(
