@@ -110,6 +110,7 @@ aportaya:
     # Sin valor por omision (regla 90.3.4), igual que identidad y kyc: el compose generado la carga siempre.
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: paginas-de-enlaces,publicidad,socios    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   socios:
     # CU-145: cada cuanto se avisa quien representa a cada negocio. Corto a proposito: quien pierde el acceso deja de leer
     # los chats enseguida. ADR-070 tolera 60 s de desfase.

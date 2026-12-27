@@ -46,15 +46,16 @@ Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1
 
 ## H3 — Cada servicio con su cuenta del almacén (#1100)
 **CA:** Dada la cuenta de un servicio, cuando pide un archivo ajeno, entonces recibe 403; los suyos, incluso los guardados antes, se siguen leyendo.
-**DoD:** MinIO real, `probar_reconstruir.sh` y `test_generar_compose.py` en verde. **Estado:** TODO
+**DoD:** MinIO real, `probar_reconstruir.sh` y `test_generar_compose.py` en verde. **Estado:** HECHO
 
 ### H3.S1 — Integración
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Traer los commits y rehacer lo generado | Los generadores no divergen | `scripts/regenerar.sh` → al día | TODO |
-| H3.S1.M2 | Carpetas y permisos contra lo que hoy usa cada servicio | Ninguna operación en uso queda sin permiso | búsqueda en código + MinIO real | TODO |
-| H3.S1.M3 | Pasaje sin corte | Lo guardado antes se lee durante y después | ensayo con MinIO real | TODO |
-| H3.S1.M4 | Choques con `claude/s6-archivos-20261226` | Lista de archivos y qué hacer con cada uno | fusión de ensayo, sin subir | TODO |
+| H3.S1.M1 | Traer los commits y rehacer lo generado | Los generadores no divergen | `scripts/regenerar.sh` → al día | HECHO |
+| H3.S1.M2 | Carpetas y permisos contra lo que hoy usa cada servicio | Ninguna operación en uso queda sin permiso | búsqueda en código + MinIO real | HECHO |
+| H3.S1.M3 | Pasaje sin corte | Lo guardado antes se lee durante y después | ensayo con MinIO real | HECHO |
+| H3.S1.M5 | Carpeta de los anuncios, que la base sumó después del PR | publicidad lee y guarda en `publicidad/` | `CarpetasDelAlmacenTest` y `probar_cuentas_del_almacen.sh` | HECHO |
+| H3.S1.M4 | Choques con `claude/s6-archivos-20261226` | Lista de archivos y qué hacer con cada uno | fusión de ensayo, sin subir | HECHO |
 
 ## H4 — Cierre
 ### H4.S1 — Gates y reporte

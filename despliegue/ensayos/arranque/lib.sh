@@ -73,6 +73,13 @@ completar_entorno() {
     grep -q "^${p}_CLAVE=" "$f" || echo "${p}_CLAVE=$(openssl rand -hex 24)" >> "$f"
     grep -q "^${p}_TOTP_SEMILLA=" "$f" || echo "${p}_TOTP_SEMILLA=$(openssl rand 20 | base32)" >> "$f"
   done
+  # En el ensayo (perfil local) los cuatro que guardan archivos entran con la cuenta principal del almacen. Para ensayar las
+  # cuentas acotadas: despliegue/host/cuentas-del-almacen.sh crear <archivo>.
+  for s in KYC IDENTIDAD CONVERSACIONES PUBLICIDAD; do
+    for p in USUARIO CLAVE; do
+      grep -q "^${s}_ARCHIVOS_$p=" "$f" || echo "${s}_ARCHIVOS_$p=$(sed -n "s/^ARCHIVOS_$p=//p" "$f")" >> "$f"
+    done
+  done
 }
 
 # Variante del entorno para un escenario: quita variables (quedan en blanco, que es lo que hace
@@ -93,7 +100,7 @@ entorno_de_escenario() {
 enmascarar() { # lee stdin, tapa cualquier valor secreto del entorno
   local f="$ENVF" sed_args=() k v
   while IFS='=' read -r k v; do
-    case "$k" in BD_CLAVE*|ARCHIVOS_CLAVE|SEGURIDAD_PIMIENTA|WEBHOOK_SECRETO|CERTIFICADOS_CLAVE_FIRMA|INVITACIONES_CLAVE|QR_INTERNO_CLAVE|JWT_CLAVE_FIRMA|*_SERVICIO_CLAVE|*_SERVICIO_TOTP_SEMILLA)
+    case "$k" in BD_CLAVE*|*ARCHIVOS_CLAVE|SEGURIDAD_PIMIENTA|WEBHOOK_SECRETO|CERTIFICADOS_CLAVE_FIRMA|INVITACIONES_CLAVE|QR_INTERNO_CLAVE|JWT_CLAVE_FIRMA|*_SERVICIO_CLAVE|*_SERVICIO_TOTP_SEMILLA)
       [ -n "$v" ] && sed_args+=(-e "s/$v/<$k>/g") ;; esac
   done < "$f"
   sed "${sed_args[@]}"
