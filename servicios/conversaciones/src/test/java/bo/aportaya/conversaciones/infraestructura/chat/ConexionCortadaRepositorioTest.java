@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.jooq.SQLDialect;
+import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.TransactionSystemException;
+import org.springframework.util.backoff.BackOff;
 
 /** CU-145 · la base corta la conexion con la baja a medio aplicar, con el grupo de conexiones que usa el servicio. */
 class ConexionCortadaRepositorioTest {
@@ -35,22 +38,12 @@ class ConexionCortadaRepositorioTest {
         UUID socio = UUID.randomUUID();
         UUID usuario = usuario();
         try (var grupo = new HikariDataSource()) {
-            grupo.setDataSource(ComoElServicio.conRol("svc_conversaciones"));
-            grupo.setMaximumPoolSize(2);
-            var miembros = new MiembrosDelSocioPorReplica(
-                    DSL.using(new TransactionAwareDataSourceProxy(grupo), SQLDialect.POSTGRES),
-                    new DataSourceTransactionManager(grupo));
+            var miembros = sobre(grupo, null);
             assertThat(miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, true, 1, AHORA))
                     .isTrue();
 
             CompletableFuture<Boolean> baja;
-            try (Connection retiene = BaseDePrueba.conexion()) {
-                retiene.setAutoCommit(false);
-                try (var s = retiene.prepareStatement(
-                        "SELECT 1 FROM conversaciones.miembro_socio_chat WHERE socio_comercial_id = ? FOR UPDATE")) {
-                    s.setObject(1, socio);
-                    assertThat(s.executeQuery().next()).isTrue();
-                }
+            try (Connection retiene = reteniendo(socio)) {
                 baja = CompletableFuture.supplyAsync(
                         () -> miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, false, 2, AHORA));
                 cortarAlQueEspera(baja);
@@ -59,18 +52,74 @@ class ConexionCortadaRepositorioTest {
 
             var falla = catchThrowableOfType(ExecutionException.class, () -> baja.get(20, TimeUnit.SECONDS));
             assertThat(falla).hasCauseInstanceOf(TransactionSystemException.class);
-            assertThat(ReintentoDeMiembros.espera(
-                            new ConsumerRecord<>(ConsumidorDeMiembrosKafka.TEMA, 0, 0, "k", "v"),
-                            (Exception) falla.getCause(),
-                            7))
-                    .as("sin tope")
-                    .isNotNull();
+            assertThat(espera((Exception) falla.getCause())).as("sin tope").isNotNull();
             assertThat(miembros.rolActivo(socio, usuario)).contains(RolDeSocio.ATENCION);
 
             assertThat(miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, false, 2, AHORA))
                     .isTrue();
             assertThat(miembros.rolActivo(socio, usuario)).isEmpty();
         }
+    }
+
+    @Test
+    @DisplayName("la baja que no consigue el bloqueo a tiempo se reintenta sin tope, aunque restaurar el rol tambien falle")
+    void sinElBloqueo() throws Exception {
+        UUID socio = UUID.randomUUID();
+        UUID usuario = usuario();
+        try (var grupo = new HikariDataSource()) {
+            var miembros = sobre(grupo, "SET lock_timeout = '200ms'");
+            miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, true, 1, AHORA);
+            try (Connection retiene = reteniendo(socio)) {
+                sinTopeYConEco(miembros, socio, usuario, "55P03");
+                retiene.rollback();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("la baja que encuentra la base en solo lectura se reintenta sin tope, aunque restaurar el rol tambien falle")
+    void enSoloLectura() {
+        try (var grupo = new HikariDataSource()) {
+            var miembros = sobre(grupo, "SET default_transaction_read_only = on");
+            sinTopeYConEco(miembros, UUID.randomUUID(), usuario(), "25006");
+        }
+    }
+
+    private static void sinTopeYConEco(MiembrosDelSocioPorReplica miembros, UUID socio, UUID usuario, String estado) {
+        var falla = catchThrowableOfType(
+                DataAccessException.class,
+                () -> miembros.aplicar(socio, usuario, RolDeSocio.ATENCION, false, 2, AHORA));
+        assertThat(falla.sqlState()).isEqualTo(estado);
+        assertThat(falla.getSuppressed())
+                .singleElement()
+                .isInstanceOfSatisfying(
+                        DataAccessException.class, eco -> assertThat(eco.sqlState()).isEqualTo("25P02"));
+        assertThat(espera(falla)).as("sin tope").isNotNull();
+    }
+
+    private static BackOff espera(Exception falla) {
+        return ReintentoDeMiembros.espera(
+                new ConsumerRecord<>(ConsumidorDeMiembrosKafka.TEMA, 0, 0, "k", "v"), falla, 7);
+    }
+
+    private static MiembrosDelSocioPorReplica sobre(HikariDataSource grupo, String alConectar) {
+        grupo.setDataSource(ComoElServicio.conRol("svc_conversaciones"));
+        grupo.setMaximumPoolSize(2);
+        grupo.setConnectionInitSql(alConectar);
+        return new MiembrosDelSocioPorReplica(
+                DSL.using(new TransactionAwareDataSourceProxy(grupo), SQLDialect.POSTGRES),
+                new DataSourceTransactionManager(grupo));
+    }
+
+    private static Connection reteniendo(UUID socio) throws SQLException {
+        Connection retiene = BaseDePrueba.conexion();
+        retiene.setAutoCommit(false);
+        try (var s = retiene.prepareStatement(
+                "SELECT 1 FROM conversaciones.miembro_socio_chat WHERE socio_comercial_id = ? FOR UPDATE")) {
+            s.setObject(1, socio);
+            assertThat(s.executeQuery().next()).isTrue();
+        }
+        return retiene;
     }
 
     private static UUID usuario() {

@@ -42,7 +42,7 @@ class ReintentoDeMiembrosTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"23514", "22001", "42501", "42703", "42P01", "P0001", "XX000"})
+    @ValueSource(strings = {"23514", "22001", "42501", "42703", "42P01", "25P02", "P0001", "XX000"})
     @DisplayName("rechaza trabar la cola por lo que esperar no arregla: contenido, permiso, columna o regla de la base")
     void conElTopeDeTodos(String estado) {
         assertThat(espera(ConsumidorDeMiembrosKafka.TEMA, estado)).isNull();
@@ -80,6 +80,25 @@ class ReintentoDeMiembrosTest {
 
         var debajo = new SQLException("sin codigo", new SQLException("sintetico", "42501"));
         assertThat(de(debajo)).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"55P03", "25006", "40P01"})
+    @DisplayName("el eco de la transaccion fallida no le gana a la falla que la hizo fallar")
+    void elEcoNoDecide(String estado) {
+        assertThat(de(conEco(estado))).isNotNull();
+    }
+
+    @Test
+    @DisplayName("rechaza reintentar sin fin lo permanente, aunque venga con el eco de la transaccion fallida")
+    void loPermanenteConEco() {
+        assertThat(de(conEco("42501"))).isNull();
+    }
+
+    private static Exception conEco(String estado) {
+        var falla = new IllegalStateException(new SQLException("sintetico", estado));
+        falla.addSuppressed(new IllegalStateException(new SQLException("sintetico", "25P02")));
+        return falla;
     }
 
     private static TransactionSystemException rollbackFallido() {

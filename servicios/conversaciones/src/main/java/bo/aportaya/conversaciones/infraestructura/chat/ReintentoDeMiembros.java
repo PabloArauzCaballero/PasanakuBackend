@@ -32,6 +32,9 @@ public class ReintentoDeMiembros {
 
     private static final Set<String> PASAJERAS = Set.of("08", "40", "53", "55", "57", "58");
 
+    /** La transaccion ya habia fallado: lo dice toda consulta posterior, y no por que fallo. No decide nada. */
+    private static final String ECO = "25P02";
+
     @Autowired
     void sinTope(
             ObjectProvider<CommonErrorHandler> manejador,
@@ -68,7 +71,7 @@ public class ReintentoDeMiembros {
                 pasajera = true;
                 continue;
             }
-            if (t instanceof SQLException sql) {
+            if (t instanceof SQLException sql && !ECO.equals(sql.getSQLState())) {
                 if (!esPasajero(sql.getSQLState())) {
                     return false;
                 }
