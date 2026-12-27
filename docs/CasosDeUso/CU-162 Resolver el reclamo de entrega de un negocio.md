@@ -14,7 +14,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 
 ## Actores y disparador
 
-- **Actor principal:** un operador con `TICKET_ATENDER`.
+- **Actor principal:** un operador con `TICKET_ATENDER`, que propone, y **otra persona** con `REVERSO_AUTORIZAR`, que confirma.
 - **Actores secundarios:** el cliente de la compra y el negocio que reclama (desde su portal, en `publicidad`).
 - **Disparador:** `publicidad.reclamo_de_entrega_abierto`, que sale solo cuando el núcleo ya congeló la retención.
 
@@ -28,8 +28,9 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 1. Llega el reclamo. El servicio abre un ticket a nombre del cliente, con lo que dijo el negocio, y le avisa.
 2. El cliente tiene 3 días hábiles para contestar. La fecha la fija `publicidad` (`responderHasta`), para que todas las pantallas digan la misma, y es el vencimiento del ticket.
 3. El cliente contesta en el hilo, o desde su compra (`publicidad.reclamo_de_entrega_respondido`, que entra al hilo como un mensaje suyo): el reclamo pasa a `EN_REVISION` y corre el plazo normal de soporte.
-4. Un operador toma el ticket, conversa y resuelve `NEGOCIO` o `CLIENTE` con un motivo que el cliente lee en el hilo.
-5. Sale `conversaciones.reclamo_de_entrega_resuelto`. `publicidad` se lo pide al núcleo: pagar al negocio o liberar al cliente.
+4. Un operador toma el ticket, conversa y **propone** `NEGOCIO` o `CLIENTE` con un motivo. No se publica nada ni se mueve dinero.
+5. Otra persona con permiso para autorizar devoluciones **confirma** (o rechaza, y se puede proponer de nuevo). Confirmar pide además el segundo factor (step-up atado al reclamo y su importe). Las dos salidas mueven dinero, así que las dos se confirman; rechazar no lo mueve y queda en una persona. Al confirmar, el cliente lee el motivo en el hilo.
+6. Sale `conversaciones.reclamo_de_entrega_resuelto`. `publicidad` se lo pide al núcleo: pagar al negocio o liberar al cliente. La compra figura pagada recién cuando el núcleo devuelve la transacción.
 
 ## Flujos alternativos
 
@@ -42,6 +43,10 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 | 4c | Quien resuelve es de ese negocio | 409 `AP-CU162-03` |
 | 4d | El ticket no tiene un reclamo de entrega | 404 |
 | 4e | Alguien quiere poner a esperar, resolver o cerrar el ticket con el reclamo abierto | 409 `AP-CU162-04` |
+| 4f | Ya hay otra propuesta esperando confirmación | 409 `AP-CU162-05` |
+| 5a | Se confirma algo que no está propuesto | 409 `AP-CU162-06` |
+| 5b | Confirma quien propuso | 409 `AP-CU162-07`, y la base tampoco lo admite |
+| 5c | El cliente contesta después de la propuesta | La propuesta se retira: se vuelve a proponer habiéndolo leído |
 | — | El cliente muestra el código con el reclamo abierto | `publicidad.reclamo_de_entrega_cerrado`: se cierra sin resolución |
 
 ## Postcondiciones
@@ -51,7 +56,7 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 
 ## Contrato · `openapi/conversaciones.yaml` 0.3.0
 
-`resolverReclamoDeEntrega`. El reclamo viaja además dentro del ticket, del lado de la persona y del operador.
+`resolverReclamoDeEntrega` (propone) y `confirmarResolucionDeEntrega`; del lado del negocio, `reclamarEntregaDeVenta` (`openapi/publicidad.yaml` 5.7.0). El reclamo viaja además dentro del ticket, del lado de la persona y del operador.
 
 ```ts
 export const EntradaCU162 = z.object({
@@ -64,6 +69,12 @@ export const ErroresCU162 = {
   RECLAMO_YA_TERMINADO: 'AP-CU162-02',
   RESUELVE_UNA_PARTE: 'AP-CU162-03',
   RECLAMO_SIN_RESOLVER: 'AP-CU162-04',
+  PROPUESTA_PENDIENTE: 'AP-CU162-05',
+  SIN_ESA_PROPUESTA: 'AP-CU162-06',
+  CONFIRMA_OTRA_PERSONA: 'AP-CU162-07',
+  YA_NO_ADMITE_RECLAMO: 'AP-CU162-08',   // publicidad
+  SIN_CALENDARIO: 'AP-CU162-09',         // publicidad
+  SIN_SEGUNDO_FACTOR: 'AP-CU162-10',
 } as const
 ```
 
@@ -73,6 +84,16 @@ export const ErroresCU162 = {
 | `RECLAMO_YA_TERMINADO` | Ya tiene otra resolución, o se cerró porque la entrega se confirmó |
 | `RESUELVE_UNA_PARTE` | Quien resuelve pertenece al negocio que reclama |
 | `RECLAMO_SIN_RESOLVER` | Se intenta resolver o cerrar el ticket antes que el reclamo |
+| `PROPUESTA_PENDIENTE` | Ya hay una resolución propuesta, distinta, esperando confirmación |
+| `SIN_ESA_PROPUESTA` | Se confirma o rechaza algo que no está propuesto |
+| `CONFIRMA_OTRA_PERSONA` | Confirma quien propuso |
+| `YA_NO_ADMITE_RECLAMO` | La compra ya se entregó, se canceló o venció, o el núcleo no la congela |
+| `SIN_CALENDARIO` | No hay calendario hábil cargado para calcular el plazo del cliente |
+| `SIN_SEGUNDO_FACTOR` | Se confirma sin evidencia de segundo factor válida para esa persona, ese reclamo y ese importe |
+
+## Contrato · `openapi/publicidad.yaml` 5.9.0
+
+El negocio abre el reclamo con `reclamarEntregaDeVenta`; los códigos AP-CU162-08 y AP-CU162-09 son de ese contrato.
 
 ## Descomposición atómica
 
@@ -87,7 +108,7 @@ export const ErroresCU162 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `conversaciones.reclamo_de_entrega_resuelto` · `conversaciones.ticket_respondido` | `publicidad.reclamo_de_entrega_abierto` · `publicidad.reclamo_de_entrega_respondido` · `publicidad.reclamo_de_entrega_cerrado` | `TICKET_ATENDER` |
+| `conversaciones.reclamo_de_entrega_resuelto` · `conversaciones.ticket_respondido` | `publicidad.reclamo_de_entrega_abierto` · `publicidad.reclamo_de_entrega_respondido` · `publicidad.reclamo_de_entrega_cerrado` | `TICKET_ATENDER` propone · `REVERSO_AUTORIZAR` confirma |
 
 ## Interfaz
 
@@ -121,10 +142,6 @@ Dado un cliente que no contestó en su plazo
 Cuando corre el control de vencidos
 Entonces el equipo recibe el aviso y el reclamo sigue abierto hasta que alguien decida
 
-Dado un reclamo en revisión
-Cuando dos pedidos lo resuelven distinto a la vez
-Entonces vale uno solo y sale un solo evento
-
 Dado un reclamo de entrega abierto
 Cuando el cliente o el operador intentan cerrar el ticket
 Entonces reciben 409 AP-CU162-04
@@ -136,6 +153,58 @@ Entonces recibe 409 AP-CU162-03
 Dado un reclamo abierto
 Cuando el cliente muestra el código y la entrega se confirma
 Entonces el reclamo y el ticket se cierran sin resolución
+
+Dado un reclamo en revisión
+Cuando se proponen dos resoluciones distintas a la vez
+Entonces queda una sola propuesta, y confirmarla dos veces saca un solo evento
+
+Dado una propuesta
+Cuando la confirma quien la hizo
+Entonces recibe AP-CU162-07, nada se publica y la base tampoco lo deja
+
+Dado una propuesta
+Cuando otra persona confirma sin segundo factor o con el de otro
+Entonces AP-CU162-10 y nada se publica
+
+Dado una propuesta
+Cuando otra persona la rechaza
+Entonces no se mueve ni se publica nada y se puede proponer de nuevo
+
+Dado una propuesta hecha sin respuesta
+Cuando el cliente contesta después
+Entonces la propuesta se retira y hay que proponer habiéndolo leído
+
+Dado una compra sin entregar
+Cuando el negocio reclama
+Entonces primero se congela, se avisa una sola vez y la persona no puede cancelar
+
+Dado una compra de un negocio
+Cuando quiere reclamar quien compro o un ajeno
+Entonces recibe 404 y solo reclama quien atiende sus ventas
+
+Dado el nucleo caido
+Cuando se abre el reclamo
+Entonces no se avisa nada hasta que congela y lo retoma el trabajo
+
+Dado una compra vencida o cerrada en el nucleo
+Cuando se reclama
+Entonces recibe AP-CU162-08 y no queda nada
+
+Dado un reclamo decidido a favor del negocio
+Cuando llega la decision dos veces
+Entonces la compra queda PAGADA una sola vez con la transaccion del nucleo
+
+Dado un reclamo decidido a favor del cliente
+Cuando se ejecuta
+Entonces queda LIBERADA, el stock vuelve una vez y la decision contraria se rechaza
+
+Dado el nucleo caido al decidir
+Cuando se ejecuta la decision
+Entonces no hay pago ni aviso y el trabajo la termina despues
+
+Dado un reclamo abierto
+Cuando quien compro muestra su codigo
+Entonces el reclamo se cierra sin decision
 ```
 
 ## Ver también

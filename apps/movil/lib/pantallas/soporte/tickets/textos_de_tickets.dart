@@ -85,13 +85,13 @@ abstract final class TextosDeTickets {
       'Escribinos acá hasta el $cuando. Mientras tanto el dinero sigue retenido y no podés cancelar la compra. Si la recibiste, mostrale el código al negocio.';
   static const reclamoRevision = 'Estamos revisando lo que dijeron los dos';
   static const reclamoRetenido =
-      'Lo decide una persona del equipo. Hasta entonces el dinero sigue retenido y no podés cancelar la compra.';
+      'Lo decide el equipo. Hasta entonces el dinero sigue retenido y no podés cancelar la compra.';
   static const reclamoNegocio = 'Lo resolvimos a favor del negocio';
   static const reclamoNegocioDetalle =
-      'El dinero de la compra se le paga al negocio. En la conversación te contamos por qué.';
+      'El pago al negocio se está procesando. En la conversación te contamos por qué.';
   static const reclamoCliente = 'Lo resolvimos a tu favor';
   static const reclamoClienteDetalle =
-      'El dinero de la compra vuelve a estar disponible en tu billetera.';
+      'El dinero de la compra vuelve a tu billetera. Puede tardar unos minutos en verse disponible.';
   static const reclamoCerrado = 'La entrega se confirmó con tu código';
   static const reclamoCerradoDetalle =
       'El reclamo del negocio quedó cerrado: no tenés que hacer nada.';

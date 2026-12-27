@@ -19,13 +19,18 @@ CREATE TABLE IF NOT EXISTS conversaciones.reclamo_entrega (
   motivo_resolucion                  VARCHAR(1000),
   resuelto_por                       UUID,
   resuelto_en                        TIMESTAMPTZ,
+  propuesta_resolucion               VARCHAR(10),
+  propuesta_motivo                   VARCHAR(1000),
+  propuesta_por                      UUID,
+  propuesta_en                       TIMESTAMPTZ,
   causa_cierre                       VARCHAR(40),
   cerrado_en                         TIMESTAMPTZ,
   abierto_en                         TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_reclamo_entrega PRIMARY KEY (id),
   CONSTRAINT ck_reclamo_entrega_monto CHECK (monto >= 0),
   CONSTRAINT ck_reclamo_entrega_estado CHECK (estado IN ('CERRADO', 'EN_REVISION', 'ESPERANDO_CLIENTE', 'RESUELTO')),
-  CONSTRAINT ck_reclamo_entrega_resolucion CHECK (resolucion IN ('CLIENTE', 'NEGOCIO'))
+  CONSTRAINT ck_reclamo_entrega_resolucion CHECK (resolucion IN ('CLIENTE', 'NEGOCIO')),
+  CONSTRAINT ck_reclamo_entrega_propuesta_resolucion CHECK (propuesta_resolucion IN ('CLIENTE', 'NEGOCIO'))
 );
 
 COMMENT ON TABLE conversaciones.reclamo_entrega IS 'Módulo 17 — Conversaciones del marketplace. El reclamo de un negocio que entregó una compra y no recibió el código del cliente.';

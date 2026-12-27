@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import bo.aportaya.publicidad.aplicacion.CU162ReclamoDeEntrega;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.dominio.HorarioDeAtencion;
@@ -70,6 +71,9 @@ class EntregasYSucursalesWebTest {
 
     @MockitoBean
     private CU168Sucursales cu168;
+
+    @MockitoBean
+    private CU162ReclamoDeEntrega reclamos;
 
     @MockitoBean
     private FotosDelProducto fotos;
@@ -127,6 +131,32 @@ class EntregasYSucursalesWebTest {
         mvc.perform(post(ENTREGA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo)
+                        .with(portal()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("reclamo de entrega: 200; venta ajena 404; sin sesión 401; participante y operador 403")
+    void reclamoDeEntrega() throws Exception {
+        var abierto = new CU162ReclamoDeEntrega.Abierto(
+                FOTO, ID, OffsetDateTime.of(2026, 12, 30, 23, 59, 59, 0, ZoneOffset.UTC));
+        when(reclamos.reclamar(eq(SOCIO), eq(ID), any(), any()))
+                .thenReturn(abierto)
+                .thenThrow(ErrorDeSocio.noEncontrado());
+        String cuerpo = "{\"motivo\":\"Entregado y sin código.\"}";
+        mvc.perform(json(post("/socios/" + SOCIO + "/ventas/" + ID + "/reclamo-de-entrega"), cuerpo)
+                        .with(portal()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reclamoId").value(FOTO.toString()));
+        mvc.perform(json(post("/socios/" + SOCIO + "/ventas/" + ID + "/reclamo-de-entrega"), cuerpo)
+                        .with(portal()))
+                .andExpect(status().isNotFound());
+        mvc.perform(json(post("/socios/" + SOCIO + "/ventas/" + ID + "/reclamo-de-entrega"), cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(json(post("/socios/" + SOCIO + "/ventas/" + ID + "/reclamo-de-entrega"), cuerpo)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(post("/socios/" + SOCIO + "/ventas/" + ID + "/reclamo-de-entrega"), "{\"motivo\":\"corto\"}")
                         .with(portal()))
                 .andExpect(status().isBadRequest());
     }

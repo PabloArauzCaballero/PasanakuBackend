@@ -65,6 +65,9 @@ class RolesGobiernoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ExcepcionesDeSegregacion excepciones;
+
+    @MockitoBean
     private GestionarUsuariosInternos casoDeUso;
 
     @MockitoBean

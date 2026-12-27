@@ -3646,6 +3646,35 @@ ALTER TABLE solicitud_cambio_rol
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
   ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
   WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
+-- ADR-095 (H1.S2.M4) · la excepcion temporal de segregacion: la aprueba alguien que no la pidio ni la recibe y dura como
+-- mucho 24 horas (valor provisorio, D-4). Solo nace pendiente, se resuelve una vez y lo pedido no cambia.
+ALTER TABLE excepcion_segregacion
+  ADD CONSTRAINT ck_excepcion_segregacion_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_excepcion_segregacion_plazo CHECK (vence_en > pedida_en AND vence_en <= pedida_en + interval '24 hours'),
+  ADD CONSTRAINT ck_excepcion_segregacion_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_excepcion_segregacion_pendiente
+  ON excepcion_segregacion (usuario_id, rol_id) WHERE (estado = 'PENDIENTE');
+CREATE OR REPLACE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-SEG-21: una excepcion nace pendiente' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.usuario_id, NEW.rol_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en, NEW.vence_en)
+        IS DISTINCT FROM (OLD.usuario_id, OLD.rol_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en, OLD.vence_en) THEN
+    RAISE EXCEPTION 'R-SEG-21: una excepcion se resuelve una sola vez y lo pedido no cambia' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregacion;
+CREATE TRIGGER tg_excepcion_segregacion_resolucion
+  BEFORE INSERT OR UPDATE ON excepcion_segregacion
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve();
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -4002,6 +4031,7 @@ CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS t
 DECLARE
   v_uno TEXT;
   v_otro TEXT;
+  v_nunca BOOLEAN;
 BEGIN
   IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
     RETURN NEW;
@@ -4036,7 +4066,11 @@ BEGIN
     UNION
     SELECT permiso_id FROM del_rol
   )
-  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+  -- Nunca admiten excepcion el par marcado asi ni el que un solo rol reune entero: la excepcion es la del segundo rol.
+  SELECT pa.codigo, pb.codigo,
+         NOT pi.admite_excepcion
+           OR (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol) AND pi.permiso_b_id IN (SELECT permiso_id FROM del_rol))
+    INTO v_uno, v_otro, v_nunca
     FROM identidad.par_incompatible pi
     JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
     JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
@@ -4044,9 +4078,12 @@ BEGIN
           AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
       OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
           AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
-   ORDER BY pa.codigo, pb.codigo
+   ORDER BY 3 DESC, pa.codigo, pb.codigo
    LIMIT 1;
-  IF FOUND THEN
+  IF FOUND AND (v_nunca OR NOT EXISTS (
+       SELECT 1 FROM identidad.excepcion_segregacion e
+        WHERE e.usuario_id = NEW.usuario_id AND e.rol_id = NEW.rol_id AND e.estado = 'APROBADA'
+          AND e.vence_en > now() AND NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= e.vence_en)) THEN
     RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
       NEW.usuario_id, v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
@@ -8376,7 +8413,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
 | R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
-| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado o con un reclamo decidido a favor del negocio (CU-162), y queda quién y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 | R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
@@ -9145,8 +9182,9 @@ CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigge
 BEGIN
   IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
      AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
-          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
-                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+          OR (NEW.reclamo_decision IS DISTINCT FROM 'NEGOCIO'
+              AND NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                               WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL))) THEN
     RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
   END IF;
   RETURN NEW;
@@ -9774,7 +9812,7 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
-| R-TKT-05 | La resolución de un reclamo de entrega se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-05 | La resolución de un reclamo de entrega la propone una persona y la confirma otra, se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
 | R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
@@ -9884,6 +9922,26 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
       cliente_id <> abierto_por
   AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+-- Dos personas: la propuesta esta entera o no esta, y solo se resuelve lo que propuso OTRA. NOT VALID: lo resuelto
+-- antes de la regla no se reescribe.
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_dos_personas CHECK (
+      ((propuesta_resolucion IS NULL) = (propuesta_motivo IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_por IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_en IS NULL))
+  AND (propuesta_por IS NULL OR (propuesta_por <> cliente_id AND propuesta_por <> abierto_por))
+  AND (estado <> 'RESUELTO' OR (propuesta_por IS NOT NULL AND resuelto_por <> propuesta_por
+       AND resolucion = propuesta_resolucion AND motivo_resolucion = propuesta_motivo))) NOT VALID;
+
+-- R-TKT-05 (lado de la compra): la decision es una de dos y no hay reclamo a medias sin su motivo.
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_reclamo CHECK (
+      (reclamo_decision IS NULL OR reclamo_decision IN ('NEGOCIO', 'CLIENTE'))
+  AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
+       AND reclamo_terminado_en IS NULL)));
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN

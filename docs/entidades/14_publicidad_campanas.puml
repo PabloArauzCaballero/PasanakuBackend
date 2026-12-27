@@ -289,6 +289,13 @@ package "Creatividad y moderacion" {
     - sucursalSocioId: UUID <<NULL = se coordina con el negocio>>
     - entregadaEn: DateTime
     - entregadaPor: UUID
+    - reclamoId: UUID <<NULL = sin reclamo de entrega>>
+    - reclamoMotivo: String
+    - reclamoAbiertoPor: UUID
+    - reclamoAbiertoEn: DateTime
+    - reclamoResponderHasta: DateTime <<lo fija al congelar el nucleo>>
+    - reclamoDecision: String <<NEGOCIO | CLIENTE>>
+    - reclamoTerminadoEn: DateTime
     --
     + confirmarEntrega(codigo)
     + liberar(motivo)
@@ -965,6 +972,13 @@ entity "compra_a_aliado" as compali {
   proximo_intento_en : TIMESTAMPTZ <<NULL>>
   pago_revertido_en : TIMESTAMPTZ <<NULL>>
   ultimo_error : VARCHAR(20) <<NULL>>
+  reclamo_id : UUID <<NULL>>
+  reclamo_motivo : VARCHAR(1000) <<NULL>>
+  reclamo_abierto_por : UUID <<NULL>>
+  reclamo_abierto_en : TIMESTAMPTZ <<NULL>>
+  reclamo_responder_hasta : TIMESTAMPTZ <<NULL>>
+  reclamo_decision : VARCHAR(10) <<NULL>>
+  reclamo_terminado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sucursal_socio" as sucsoc {

@@ -48,7 +48,7 @@
         </ap-tarjeta>
       </div>
       <div class="columna">
-        @if (k.reclamoDeEntrega; as r) { <ap-reclamo-de-entrega [reclamo]="r" [esMio]="k.asignadoAMi" [ahora]="ahora()" (decidir)="abrir($event)" /> }
+        @if (k.reclamoDeEntrega; as r) { <ap-reclamo-de-entrega [reclamo]="r" [esMio]="k.asignadoAMi" [ahora]="ahora()" [propuesta]="k.propuestaDeResolucion" [puedeConfirmar]="puedeConfirmar()" (decidir)="abrir($event)" /> }
         @if (k.encuesta; as e) { <ap-encuesta-del-ticket [encuesta]="e" /> }
         <ap-tarjeta titulo="Datos del ticket">
           <dl>
@@ -65,6 +65,6 @@
         <ap-panel-interno [notas]="ficha.notas()" [historial]="ficha.historial()" [hayMas]="ficha.hayMasHistorial()" [anotar]="anotar" (mas)="hacer('historial', ficha.masHistorial)" />
       </div>
     </div>
-    <ap-dialogo-de-acto [operadores]="equipo.operadores()" [asignadoA]="k.operador?.operadorId" [prioridadActual]="k.prioridad" [debeRespuesta]="debeRespuesta()" [traerEquipo]="equipo.cargar" [ejecutar]="ejecutar" />
+    <ap-dialogo-de-acto [operadores]="equipo.operadores()" [asignadoA]="k.operador?.operadorId" [prioridadActual]="k.prioridad" [debeRespuesta]="debeRespuesta()" [traerEquipo]="equipo.cargar" [ejecutar]="ejecutar" [atadura]="atadura()" />
   }
 </section>

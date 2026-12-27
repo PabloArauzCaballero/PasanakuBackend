@@ -184,6 +184,11 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT fk_reclamo_entrega_cliente_id
   FOREIGN KEY (cliente_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_propuesta_por;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT fk_reclamo_entrega_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS fk_reclamo_entrega_resuelto_por;
 ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT fk_reclamo_entrega_resuelto_por

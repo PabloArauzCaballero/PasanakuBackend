@@ -122,3 +122,21 @@ OK    · con Kafka y almacen caidos se sigue conversando
 | Cuenta restringida (CU-134) | No puede abrir tickets: la lista de operaciones permitidas es cerrada | Pablo |
 | `auditoria.ticket_soporte` | Queda sin uso; no la retiré | Dueño de `auditoria` |
 | Plazo de reclamo de la ASFI | La norma no se pudo abrir (HTTP 503); la app muestra el plazo que da el servidor | Legal |
+
+## Lote D · 2026-12-27 (reclamo de entrega: dos personas, segundo factor y `publicidad`)
+
+**Hecho.** Quien propone una resolución no la confirma; confirmar pide `REVERSO_AUTORIZAR` y el segundo factor atado al
+reclamo, su importe y su moneda; rechazar la propuesta no mueve dinero y lo hace una persona. `publicidad` abre el reclamo
+(congela en el núcleo y publica), consume la resolución una vez y la ejecuta.
+
+**Apagado.** `PUBLICIDAD_RECLAMOS_HABILITADOS=false`: nadie puede abrir un reclamo hasta encenderlo.
+
+**No cubierto.** El núcleo se probó contra un doble (regla 65): la congelación de `nucleo-financiero` vive en
+`claude/f1-cierre-ramas-20261227` y no se hizo el recorrido con los tres servicios. No hay pantalla del portal de negocios
+para abrir el reclamo ni recorrido en navegador de la confirmación. No se implementó `publicidad.reclamo_de_entrega_respondido`.
+
+**Falta para encender.** Unir la congelación del núcleo; dar a quien confirma el permiso
+([filas pedidas](../2026-12-27-cierre-roles/filas-de-semilla-lote-d.md)); recorrido con los servicios reales.
+
+**Orden de despliegue.** 1) `sql/aplicar.sql`; 2) `identidad` 2.42.0; 3) `conversaciones` y backoffice; 4) núcleo con la congelación, en todas las réplicas;
+5) `publicidad`; 6) encender ([detalle y vuelta atrás](../../operacion/Encendido%20del%20reclamo%20de%20entrega.md)).

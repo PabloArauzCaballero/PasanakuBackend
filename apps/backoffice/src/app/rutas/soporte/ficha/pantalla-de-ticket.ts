@@ -16,9 +16,10 @@ import { Vencimiento } from '../bandeja/vencimiento'
 import { AvisosDeSoporte } from '../dominio/avisos-de-soporte'
 import { equipoDeSoporte } from '../dominio/equipo'
 import { fichaDeTicket } from '../dominio/ficha'
-import { TEXTO_MAXIMO, traducir, type Prioridad } from '../dominio/cu161-tickets'
+import { TEXTO_MAXIMO, traducir, type Prioridad, type Resolucion } from '../dominio/cu161-tickets'
 import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '../textos'
 import { AvisoDeSuspension } from './aviso-de-suspension'
+import type { MonedaDeStepUp } from '../../sistemas/dominio/paso-de-seguridad-v2'
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
 import { ElegirRespuesta } from './elegir-respuesta'
 import { EncuestaDelTicket } from './encuesta-del-ticket'
@@ -60,6 +61,8 @@ export class PantallaDeTicket {
   protected readonly categoria = computed(() => CATEGORIAS[this.ficha.ticket()?.categoria ?? 'OTRO'])
   protected readonly referencia = computed(() => REFERENCIAS[this.ficha.ticket()?.referencia?.tipo ?? 'MOVIMIENTO'])
   /** La ficha de la persona vive en Cumplimiento y pide su propio permiso y su justificación (CU-134). */
+  /** CU-162: confirma quien ya autoriza devoluciones; el servidor lo vuelve a exigir. */
+  protected readonly puedeConfirmar = computed(() => this.sesion.puede('REVERSO_AUTORIZAR'))
   protected readonly puedeVerPersona = computed(() => this.sesion.puede('PARTICIPANTES_LEER'))
   /** Por qué no se puede responder; vacío si se puede. */
   protected readonly impedimento = computed(() => {
@@ -72,6 +75,11 @@ export class PantallaDeTicket {
   protected readonly reclamoAbierto = computed(() => {
     const estado = this.ficha.ticket()?.reclamoDeEntrega?.estado
     return estado === 'ESPERANDO_CLIENTE' || estado === 'EN_REVISION'
+  })
+  /** CU-162 · lo que firma el segundo factor de quien confirma: ese reclamo y ese importe. */
+  protected readonly atadura = computed(() => {
+    const r = this.ficha.ticket()?.reclamoDeEntrega
+    return r ? { acto: 'CONFIRMAR_RECLAMO_DE_ENTREGA' as const, recurso: r.reclamoId, monto: r.monto, moneda: r.moneda as MonedaDeStepUp } : null
   })
   /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
   protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
@@ -93,6 +101,9 @@ export class PantallaDeTicket {
       case 'NEGOCIO':
       case 'CLIENTE':
         return this.ficha.resolverReclamo(acto, d.texto)
+      case 'CONFIRMAR':
+      case 'RECHAZAR':
+        return this.ficha.confirmarReclamo(acto, this.ficha.ticket()!.propuestaDeResolucion!.resolucion as Resolucion, d.texto, d.evidenciaMfa)
     }
   }
 
