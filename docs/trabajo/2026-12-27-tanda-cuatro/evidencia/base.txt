@@ -15,6 +15,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2677 filas
 > CREATE INDEX ix_cuenta_benef_por_verificar ON entregas.cuenta_bancaria_beneficiario USING btree (en_espera_desde NULLS FIRST, id) WHERE ((estado_verificacion)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'EN_REVISION'::character varying])::text[]))
 > CREATE INDEX ix_cumplimiento_evtdom_agregado ON cumplimiento.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_entregas_evtdom_agregado ON entregas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_entregas_evtdom_reversada ON entregas.evento_dominio USING btree (ocurrido_en) WHERE ((tipo)::text = 'entregas.entrega_reversada'::text)
 > CREATE INDEX ix_erp_evtdom_agregado ON erp.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_garantia_evtdom_agregado ON garantia.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_grupos_evtdom_agregado ON grupos.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
@@ -322,8 +323,11 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2677 filas
 > funcion|aportes.fn_ops_accesos_sin_verificar()|ff3baaa01cbfd3d7b909e1dba9f20d8d|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_avisos_de_mora_demorados()|7ed127d785dd5b263fe98076006c0174|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|aportes.fn_ops_devueltas_sin_saber_de_quien()|614eb152304a3988d5ad21880d77b49a|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+< funcion|aportes.fn_ops_pedidos_de_dinero_sin_aplicar(integer)|dcb579b38715700c0d141fe49ad266b6|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_logros_pendientes(integer)|06e5e451b6455946f93a6337c0ada995|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_pago_automatico(timestamp with time zone)|8076b3e8d7b3c5fdf6da6ef317987596|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|aportes.fn_ops_pedidos_de_dinero_sin_aplicar(integer)|df57305cd332125ac598c35619abb9b3|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 < funcion|aportes.fn_tar_tarifario_inmutable()|d1210ff65d3f6e66c630ca95c580e038|
 < funcion|aportes.fn_tar_validar_preaviso()|0f28abd430ae4ca15c81b86e35b2ec3b|
 > funcion|aportes.fn_tar_validar_preaviso()|b881ab445f5b13c63c1cbc2c7da93567|
@@ -733,47 +737,47 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2677 filas
 ## datos, de dev a la primera vuelta (tabla|filas|huella)
 > aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
 > aportes.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< aportes.preferencia_pago_automatico|2|b5ef566802194328aff2b15bab69b56c
-> aportes.preferencia_pago_automatico|2|b2cfef2350269dc997aad28efe93e4eb
+< aportes.preferencia_pago_automatico|2|8e8bb076c17ecca75dce3212f55a6650
+> aportes.preferencia_pago_automatico|2|3c3fbb253be39826370fae21c8b257a2
 > auditoria.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > conversaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > cumplimiento.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< entregas.cuenta_bancaria_beneficiario|3|a5237d58c6a0283d68600953df449495
-> entregas.cuenta_bancaria_beneficiario|3|ac75f5877f71375d86d89eb2f7dc0afd
+< entregas.cuenta_bancaria_beneficiario|3|97667f9fa7455bcbcd475efbc8018d9f
+> entregas.cuenta_bancaria_beneficiario|3|66984dc2ea89b55ed159294d22b4566d
 > entregas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< entregas.orden_desembolso|1|def1d9927a032341b89c382236e12b2a
-> entregas.orden_desembolso|1|6467fd3a776182e61897ff194ab4a2aa
-< entregas.verificacion_cuenta_destino|1|d2b5a23f9dbac83d4d22521087dad002
-> entregas.verificacion_cuenta_destino|1|eed565a22e11e5d5653d9bf397c4446a
+< entregas.orden_desembolso|1|dca9ae9c572f2734b83153c0bb262ea6
+> entregas.orden_desembolso|1|d653b859a0dca7014d13f11c52a1987f
+< entregas.verificacion_cuenta_destino|1|cf7e6920cf7f405d9aef2496e21b5c86
+> entregas.verificacion_cuenta_destino|1|6bb88093464e6257df482fa140c7152a
 > erp.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > garantia.aviso_de_mora|0|d41d8cd98f00b204e9800998ecf8427e
 > garantia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< garantia.historial_estado_incumplimiento|3|e928bce91763e545f4636abd8f80852f
-> garantia.historial_estado_incumplimiento|3|37e933e6fe90d87b46e7eb9975446533
-< garantia.registro_incumplimiento|1|45575f6517bbf54a0ae5edcd0830d865
-> garantia.registro_incumplimiento|1|fb0d3bb2558be3f3b5c76ea33f6c5a9b
+< garantia.historial_estado_incumplimiento|3|3bc00d1c6a2b909049af783d06c7f212
+> garantia.historial_estado_incumplimiento|3|3a0ddea5c6c88813b033096967badc51
+< garantia.registro_incumplimiento|1|ed258aa80876527ee4c0897390a8549d
+> garantia.registro_incumplimiento|1|47f7dd9336ce3ebb5aa7dff5ddcc6f52
 > grupos.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< grupos.grupo|3|de975b11ceb7f269d36ef04ab5b5c9e1
-> grupos.grupo|3|150a431773d38e09876544e90b14c515
-< grupos.turno|6|9a35ec78ae3bc035798a05acb0401b0f
-> grupos.turno|6|c5225acafeb14478e2762faa8e44103a
+< grupos.grupo|3|8b6d7491eb8ea1247ca0ae89151a8ba8
+> grupos.grupo|3|8793ff44697eeb60ef199844f3c56e6a
+< grupos.turno|6|bb00062e24a1059cb69b8a5a86ea4028
+> grupos.turno|6|91f5b678c7ec76bef74a469418cffff6
 > identidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > inversiones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > kyc.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > notificaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< notificaciones.evento_notificable|84|106f6bf1022dd457a8c4ee2c7bc8327a
-> notificaciones.evento_notificable|88|c24a1811fcf7114c5d84f386f6109b9d
-< notificaciones.plantilla_mensaje|257|ec5e84b0060d938b71b29219def5e923
-> notificaciones.plantilla_mensaje|269|8c0dbb25654abde756877bdbe52494ef
-< notificaciones.version_plantilla|289|f89911b4bdb271128aba9535ed65cd23
-> notificaciones.version_plantilla|301|40fd3d398bf73308535b98e19bdf6194
+< notificaciones.evento_notificable|84|827d89dd9a8b6b3293c98ed3d07145ee
+> notificaciones.evento_notificable|88|c4aac9ff11772daf88310486637e29ae
+< notificaciones.plantilla_mensaje|257|38ed43442c8db915988cb7282c1afe3c
+> notificaciones.plantilla_mensaje|269|18c9868b49cc7955e9ceefa7ad802874
+< notificaciones.version_plantilla|289|6713cbc7d8e8ca717c783f9069fd12a9
+> notificaciones.version_plantilla|301|3552b649a85670aa58f735477673834b
 > nucleo_financiero.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > organizador.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > publicidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< tarifas.catalogo_hecho_generador|7|202777a86c7e0167a36fbb7f5a0cb50c
-< tarifas.concepto_tarifa|6|87c81e815e9ecbe2cd3a31c7ffcf9133
-> tarifas.catalogo_hecho_generador|8|1b157b32999f1f3e98ba177bc3ded624
-> tarifas.concepto_tarifa|7|60388ae6bd7945999b72613f27349078
+< tarifas.catalogo_hecho_generador|7|b62132ed7ebd3826faeacf59daa47b3c
+< tarifas.concepto_tarifa|6|a1fb5b33dcad5d7496a91b9e720d8042
+> tarifas.catalogo_hecho_generador|8|9c02a3bb80145012c3767845c6aefbaa
+> tarifas.concepto_tarifa|7|8808563a51e6d8d3bc883d74449d0f82
 > tarifas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > transparencia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > transparencia.logro_pendiente|0|d41d8cd98f00b204e9800998ecf8427e
@@ -786,4 +790,4 @@ miembros de negocio en el chat 0
 
 ## base nueva
 prueba_humo.sql: 197 OK, 0 FALLA
-alarmas leidas con su rol (probar_con_el_rol.py): 62 consultas con rol_alarmas: 0 fallas
+alarmas leidas con su rol (probar_con_el_rol.py): 64 consultas con rol_alarmas: 0 fallas
