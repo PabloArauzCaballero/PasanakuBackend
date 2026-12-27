@@ -41,6 +41,7 @@ parametros:
   dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
   sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
+  logro_dias: 30            # dias que un «Grupo perfecto» puede esperar que se cierre un expediente (provisorio)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
@@ -997,6 +998,47 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-54-caso-retenido.md
     detector: "@casos_retenidos"
     evidencia: "@casos_retenidos_por_esquema"
+
+  # El umbral de un dia vive en la funcion: la misma que mira la prueba de garantia. Los que esperan el fin de una gracia no cuentan.
+  - id: ALR-70
+    nombre: avisos_de_mora_demorados
+    aviso: "Hay cuotas atrasadas que hace más de un día no se pueden confirmar: a esas personas todavía no se les avisó. Seguí el procedimiento."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Garantia recibio el aviso de una cuota en mora y paso mas de un dia sin poder confirmar que se debe, o sin que nadie lo
+      retome. Mientras tanto a la persona no se le avisa ni se le muestra nada, y su plazo para responder no corre.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_AVISO_DE_MORA_DEMORADO
+    runbook: docs/operacion/alarmas/ALR-70-avisos-de-mora-demorados.md
+    detector: |
+      SELECT aportes.fn_ops_avisos_de_mora_demorados()
+    evidencia: |
+      SELECT aportes.fn_ops_avisos_de_mora_demorados() AS cuantos
+
+  # Lo resuelve quien decide los descargos y las apelaciones, que es Cumplimiento: por eso va reservada.
+  - id: ALR-71
+    nombre: grupo_perfecto_sin_resolver
+    aviso: "Hay grupos que terminaron y siguen esperando que se cierre un expediente para saber si les corresponde «Grupo perfecto»."
+    enlace: /cumplimiento/descargos
+    descripcion: >-
+      Hay grupos que cerraron su ciclo hace mas de :logro_dias dias y siguen pendientes: un expediente de atraso de ese ciclo no se
+      cerro, o la revision que corre cada hora no los esta mirando. Hasta que se resuelva no se les otorga el logro ni se les devuelve
+      antes el fondo.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_LOGRO_SIN_RESOLVER
+    runbook: docs/operacion/alarmas/ALR-71-grupo-perfecto-sin-resolver.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_logros_pendientes(:logro_dias)
+    evidencia: |
+      SELECT cuantos, desde, sin_revisar FROM aportes.fn_ops_logros_pendientes(:logro_dias)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

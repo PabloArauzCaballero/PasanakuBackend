@@ -11,12 +11,16 @@ import 'dominio/cu20_crear_grupo.dart';
 import 'dominio/mis_grupos.dart';
 import 'organismos_crear_grupo.dart';
 import 'textos.dart';
+import 'tope_del_recargo.dart';
 
 /// El contrato que `organismos_crear_grupo.dart` necesita del estado del formulario,
 /// sin exponer el `State` completo (arquitectura atómica: la pantalla es dueña del
 /// estado, el organismo solo lo lee y lo cambia por acá).
 abstract class PantallaCrearGrupoControles {
   TextEditingController get nombre;
+
+  /// El tope del recargo tal como se escribe; se lee con `leerTope`. Vacío = sin tope propio.
+  TextEditingController get tope;
   abstract String? monto;
   abstract String periodicidad;
   abstract int cupos;
@@ -30,6 +34,12 @@ abstract class PantallaCrearGrupoControles {
 
   /// Nombre y monto válidos: lo que hace falta para salir del primer paso.
   bool get nombreYMontoListos;
+
+  /// El tope está vacío o es un importe admitido.
+  bool get topeListo;
+
+  /// El último rechazo marcó un campo: su aviso se va cuando ese campo se corrige.
+  bool get rechazoMarcado;
 }
 
 /// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
@@ -47,6 +57,8 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   final nombre = TextEditingController();
   @override
+  final tope = TextEditingController();
+  @override
   String? monto;
   @override
   String periodicidad = 'MENSUAL';
@@ -55,6 +67,8 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   int diaCobro = diaDeCobroSugerido;
   int _paso = 0;
+  @override
+  bool rechazoMarcado = false;
 
   /// Cambiar de paso reconstruye la pantalla entera: el `PopScope` y el formulario leen lo mismo.
   @override
@@ -72,12 +86,16 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   void dispose() {
     nombre.dispose();
+    tope.dispose();
     super.dispose();
   }
 
   /// Se envía lo elegido (UX-M-03); una fecha a medio elegir apaga el botón.
   @override
-  bool get completo => nombreYMontoListos && fechaDeInicio != null;
+  bool get completo => nombreYMontoListos && topeListo && fechaDeInicio != null;
+
+  @override
+  bool get topeListo => leerTope(tope.text).error == null;
 
   @override
   bool get nombreYMontoListos =>
@@ -123,16 +141,25 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           cupos: cupos,
           diaCobro: diaCobro,
           fechaDeInicio: fechaDeInicio!,
+          topeRecargoMora: leerTope(tope.text).monto,
         );
-    // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
+    if (!mounted) return;
+    // El grupo nuevo, o el que pudo crearse, aparece en «Grupos» sin tener que recargar a mano.
     final creado = ref.read(crearGrupoProvider);
-    if (!creado.hasError && creado.value != null) {
+    final fallo = creado.error;
+    if (fallo == null ? creado.value != null : puedeHaberseCreado(fallo)) {
       ref.invalidate(misGruposProvider);
     }
     // Un rechazo que señala un campo lleva al paso donde está ese campo (95.3.2).
-    if (creado.hasError && mounted) {
-      final enCampo = erroresDeCampo(creado.error, monto: monto, cupos: cupos);
-      if (enCampo.nombre != null || enCampo.monto != null) {
+    if (fallo != null) {
+      final enCampo = erroresDeCampo(
+        fallo,
+        monto: monto,
+        cupos: cupos,
+        tope: leerTope(tope.text).monto,
+      );
+      setState(() => rechazoMarcado = enCampo != sinErroresDeCampo);
+      if ((enCampo.nombre ?? enCampo.monto ?? enCampo.tope) != null) {
         setState(() => _paso = 0);
       } else if (enCampo.cupos != null) {
         setState(() => _paso = 1);

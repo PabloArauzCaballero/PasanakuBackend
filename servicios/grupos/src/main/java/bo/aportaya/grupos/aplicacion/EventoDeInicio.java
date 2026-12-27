@@ -91,6 +91,14 @@ final class EventoDeInicio {
         carga.put("grupoId", grupoId.toString());
         carga.put("grupoNombre", g.get("nombre", String.class));
         carga.put("moneda", g.get("moneda", String.class).trim());
+        // R-GRP-24: el tope que fijo el grupo, en su moneda. Sin tope propio no viaja y aportes usa la politica
+        // general.
+        BigDecimal tope = g.get("tope_recargo_mora", BigDecimal.class);
+        if (tope != null) {
+            carga.put(
+                    "topeRecargoMora",
+                    tope.setScale(2, RoundingMode.UNNECESSARY).toPlainString());
+        }
         carga.put("cuposTotales", ocupados);
         carga.put("iniciadoEn", ahora.toString());
         carga.put("periodo", periodoUno);

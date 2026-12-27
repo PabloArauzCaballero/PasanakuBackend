@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -41,6 +42,13 @@ class Idempotencia
   void cerrar(String formularioId) {
     state = {...state}..remove(formularioId);
   }
+
+  /// Para llamar desde un `onDispose`, donde Riverpod no deja cambiar otro proveedor: cierra apenas termina.
+  void cerrarAlSalir(String formularioId) => unawaited(
+    Future.microtask(() {
+      if (ref.mounted) cerrar(formularioId);
+    }),
+  );
 
   /// Después de un fallo: libera la clave si el rechazo es definitivo, la conserva si
   /// el resultado es desconocido.

@@ -33,12 +33,11 @@ final class ConElAvisoGuardado extends CU25DeclararIncumplimiento {
     }
 
     @Override
-    public SalidaDeclaracion declarar(EntradaDeclaracion entrada, ContextoSesion ctx) {
-        var salida = super.declarar(entrada, ctx);
-        if (salida.esNuevo()) {
-            avisar(Tipo.DESCARGO_HABILITADO, salida.expedienteId(), entrada.usuarioId());
-        }
-        return salida;
+    public void avisar(UUID expedienteId, ContextoSesion ctx) {
+        super.avisar(expedienteId, ctx);
+        UUID persona = datos.conContexto(
+                ctx, dsl -> expedientes.ver(dsl, expedienteId).orElseThrow().usuarioId());
+        avisar(Tipo.DESCARGO_HABILITADO, expedienteId, persona);
     }
 
     @Override

@@ -1,0 +1,23 @@
+Cada cambio revertido o alterado por separado: crear_grupo_tras_corte_test.dart.
+
+== la rama
+00:06 +9: All tests passed!
+== no se suelta al salir
+  AP-CU20-02 y después un corte: la clave ya estaba usada y al salir se suelta
+  AP-CU20-02: adentro la clave es la misma aunque se insista; al salir y volver a entrar es otra
+00:06 +7 -2: Some tests failed.
+== se suelta siempre al salir
+  corte sin respuesta: al salir y volver a entrar la clave sigue
+00:06 +8 -1: Some tests failed.
+== se suelta en el momento del error
+  AP-CU20-02 y después un corte: la clave ya estaba usada y al salir se suelta
+  AP-CU20-02: adentro la clave es la misma aunque se insista; al salir y volver a entrar es otra
+00:06 +7 -2: Some tests failed.
+== la lista solo se pide de nuevo al crear
+  la lista de grupos tras AP-CU20-02: se vuelve a pedir
+  la lista de grupos tras un 503: se vuelve a pedir
+  la lista de grupos tras un corte sin respuesta: se vuelve a pedir
+00:06 +6 -3: Some tests failed.
+== la lista se pide de nuevo ante cualquier rechazo
+  la lista de grupos tras un rechazo que no creó nada: no se vuelve a pedir
+00:06 +8 -1: Some tests failed.

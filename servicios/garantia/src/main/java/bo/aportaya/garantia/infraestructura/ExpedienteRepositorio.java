@@ -1,7 +1,6 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -48,11 +47,12 @@ public class ExpedienteRepositorio {
         return ver(dsl, id);
     }
 
-    /** El expediente de una obligacion, si ya se abrio (uq_registro_..._obligacion_id). */
+    /** El expediente de una obligacion, si ya se abrio. Con reemplazos (R-GAR-30), el ultimo: al que nadie reemplazo. */
     public Optional<Expediente> porObligacion(DSLContext dsl, UUID obligacionId) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
                 .where(DSL.field("obligacion_id", UUID.class).eq(obligacionId))
+                .and(ReemplazoDeExpedientes.SIN_REEMPLAZO)
                 .fetchOptional(this::aExpediente);
     }
 
@@ -65,6 +65,7 @@ public class ExpedienteRepositorio {
             UUID periodoId,
             UUID cupoId,
             UUID obligacionId,
+            UUID reemplazaA,
             String tipo,
             String severidad,
             String origenDeteccion,
@@ -87,6 +88,7 @@ public class ExpedienteRepositorio {
                 .set(DSL.field("periodo_id", UUID.class), periodoId)
                 .set(DSL.field("cupo_id", UUID.class), cupoId)
                 .set(DSL.field("obligacion_id", UUID.class), obligacionId)
+                .set(DSL.field("reemplaza_a_id", UUID.class), reemplazaA)
                 .set(DSL.field("tipo", String.class), tipo)
                 .set(DSL.field("severidad", String.class), severidad)
                 // El estado AL DETECTAR. El corriente vive en el historial: esta
@@ -94,6 +96,9 @@ public class ExpedienteRepositorio {
                 .set(DSL.field("estado", String.class), "NOTIFICADO")
                 .set(DSL.field("origen_deteccion", String.class), origenDeteccion)
                 .set(DSL.field("monto_involucrado", BigDecimal.class), montoInvolucrado.monto())
+                .set(
+                        DSL.field("moneda", String.class),
+                        montoInvolucrado.moneda().name())
                 .set(DSL.field("monto_recuperado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("monto_castigado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("dias_mora_al_detectar", Short.class), (short) diasMora)
@@ -103,10 +108,8 @@ public class ExpedienteRepositorio {
                 .set(DSL.field("afecto_a_la_entrega", Boolean.class), afectoALaEntrega)
                 .set(DSL.field("detectado_en", OffsetDateTime.class), ahora)
                 .set(DSL.field("reportado_por", UUID.class), reportadoPor)
-                // La notificacion y su plazo entran AL ABRIR: la tabla es append-only y
-                // despues no se pueden escribir. Declarar el incumplimiento y
-                // comunicarselo a la persona es un solo acto — enterarse despues de que
-                // el plazo empezo a correr es no tener plazo. Ver H-1 del informe.
+                // La notificacion y su plazo entran AL ABRIR: la tabla es append-only. Declarar y comunicarselo a la
+                // persona es un solo acto; enterarse con el plazo corriendo es no tener plazo. Ver H-1 del informe.
                 .set(DSL.field("notificado_en", OffsetDateTime.class), notificadoEn)
                 .set(DSL.field("fecha_limite_subsanacion", OffsetDateTime.class), fechaLimiteSubsanacion)
                 .set(DSL.field("version", Integer.class), 0)
@@ -231,13 +234,6 @@ public class ExpedienteRepositorio {
                 == 1;
     }
 
-    /** Cuantos expedientes previos tiene el usuario: define la reincidencia. */
-    public int expedientesPreviosDe(DSLContext dsl, UUID usuarioId) {
-        return dsl.fetchCount(
-                DSL.table(DSL.name("garantia", "registro_incumplimiento")),
-                DSL.field("usuario_id", UUID.class).eq(usuarioId));
-    }
-
     List<org.jooq.Field<?>> campos() {
         return List.of(
                 DSL.field("id", UUID.class),
@@ -251,6 +247,7 @@ public class ExpedienteRepositorio {
                 DSL.field("severidad", String.class),
                 DSL.field("estado", String.class),
                 DSL.field("monto_involucrado", BigDecimal.class),
+                DSL.field("moneda", String.class),
                 DSL.field("dias_mora_al_detectar", Short.class),
                 DSL.field("numero_reincidencia", Short.class),
                 DSL.field("notificado_en", OffsetDateTime.class),
@@ -270,7 +267,7 @@ public class ExpedienteRepositorio {
                 f.get("tipo", String.class),
                 f.get("severidad", String.class),
                 f.get("estado", String.class),
-                Dinero.de(f.get("monto_involucrado", BigDecimal.class), Moneda.BOB),
+                ImporteInvolucrado.de(f),
                 f.get("dias_mora_al_detectar", Short.class),
                 f.get("numero_reincidencia", Short.class),
                 f.get("notificado_en", OffsetDateTime.class),

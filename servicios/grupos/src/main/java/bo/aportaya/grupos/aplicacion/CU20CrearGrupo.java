@@ -1,10 +1,12 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.GrupoNuevo;
+import bo.aportaya.grupos.dominio.TopeDelRecargo;
 import bo.aportaya.grupos.infraestructura.CreacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -96,11 +98,14 @@ public class CU20CrearGrupo {
             throw new ErrorDeNegocio(CodigoError.de(20, 4), "El servicio no esta habilitado en este momento.");
         }
 
+        TopeDelRecargo.exigirValido(entrada.topeDelRecargo(), entrada.datos().montoDelAporte());
+
         return datos.conContexto(ctx, dsl -> {
             // En la huella entra la etapa PEDIDA, no la minima derivada: omitida, la minima sale de la etapa actual del
             // organizador, que puede cambiar entre el alta y su reintento; y las altas de antes conservan su huella.
             String huella = TextoDelReglamento.hash(entrada.datos().toString()
-                    + (entrada.etapaMinimaPedida() != null ? "|" + entrada.etapaMinimaPedida() : ""));
+                    + (entrada.etapaMinimaPedida() != null ? "|" + entrada.etapaMinimaPedida() : "")
+                    + entrada.topeDelRecargo().map(t -> "|tope=" + t).orElse(""));
             var anterior = creacion.altaAnterior(dsl, ctx.usuarioId(), entrada.claveIdempotencia());
             if (anterior.isPresent()) {
                 var alta = anterior.get();
@@ -112,10 +117,16 @@ public class CU20CrearGrupo {
             }
             LimiteDelPilotoDeGrupos.exigirCupo(dsl, maximoDeGruposDelPiloto);
             UUID grupo = creacion.crear(
-                    dsl, entrada.datos(), codigoPublico(), quorumPorOmision, entrada.reputacionMinima(), ahora);
+                    dsl,
+                    entrada.datos(),
+                    codigoPublico(),
+                    quorumPorOmision,
+                    entrada.reputacionMinima(),
+                    entrada.topeDelRecargo(),
+                    ahora);
             creacion.configurar(dsl, grupo);
 
-            String reglamento = TextoDelReglamento.de(entrada.datos());
+            String reglamento = TextoDelReglamento.de(entrada.datos(), entrada.topeDelRecargo());
             creacion.redactarReglamento(
                     dsl, grupo, reglamento, TextoDelReglamento.hash(reglamento), ctx.usuarioId(), ahora);
             creacion.abrirCupos(dsl, grupo, entrada.datos().cupos(), ahora);
@@ -173,7 +184,28 @@ public class CU20CrearGrupo {
             UUID claveIdempotencia,
             String nombreDelCreador,
             BigDecimal reputacionMinima,
-            String etapaMinimaPedida) {
+            String etapaMinimaPedida,
+            Optional<Dinero> topeDelRecargo) {
+
+        /** Sin tope propio: rige el de la politica general (R-GRP-24). */
+        public EntradaCreacion(
+                GrupoNuevo datos,
+                Optional<UUID> tarifarioVigenteId,
+                boolean licenciaHabilitaElServicio,
+                UUID claveIdempotencia,
+                String nombreDelCreador,
+                BigDecimal reputacionMinima,
+                String etapaMinimaPedida) {
+            this(
+                    datos,
+                    tarifarioVigenteId,
+                    licenciaHabilitaElServicio,
+                    claveIdempotencia,
+                    nombreDelCreador,
+                    reputacionMinima,
+                    etapaMinimaPedida,
+                    Optional.empty());
+        }
 
         /** Sin etapa minima (reputacion_minima 0): la forma de antes de las etapas. */
         public EntradaCreacion(

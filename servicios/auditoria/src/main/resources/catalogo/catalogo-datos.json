@@ -110,10 +110,10 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 39,
-   "tablasDeNegocio": 33,
-   "columnas": 417,
-   "relaciones": 90,
+   "tablas": 40,
+   "tablasDeNegocio": 34,
+   "columnas": 436,
+   "relaciones": 92,
    "appendOnly": 8,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 30,
    "tablasDeNegocio": 26,
-   "columnas": 327,
+   "columnas": 328,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -220,10 +220,10 @@
   {
    "nombre": "transparencia",
    "descripcion": "Transparencia y Reputación. Que nadie tenga que \"creerle\" al organizador.",
-   "tablas": 24,
-   "tablasDeNegocio": 19,
-   "columnas": 214,
-   "relaciones": 25,
+   "tablas": 25,
+   "tablasDeNegocio": 20,
+   "columnas": 223,
+   "relaciones": 26,
    "appendOnly": 5,
    "conDatosPersonales": 1,
    "servicio": "transparencia"
@@ -3164,7 +3164,7 @@
       "columnaDestino": "id",
       "restriccion": "fk_registro_incumplimiento_obligacion_id",
       "alBorrar": "SET NULL",
-      "cardinalidad": "1:1",
+      "cardinalidad": "N:1",
       "obligatoria": false
      },
      {
@@ -4747,7 +4747,9 @@
    },
    "notaDeSistema": "grupo_id nullable: NULL significa política global por defecto. vigente_desde versiona: un cambio de política no puede reescribir retroactivamente los recargos ya aplicados.",
    "reglas": [
-    "ck_politica_mora_tasa_legal"
+    "ck_politica_mora_tasa_legal",
+    "ck_politica_mora_tope_maximo",
+    "uq_politica_mora_grupo"
    ],
    "columnas": [
     {
@@ -4889,7 +4891,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal, ck_politica_mora_tope_maximo, uq_politica_mora_grupo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -41076,6 +41078,263 @@
    ]
   },
   {
+   "tabla": "aviso_de_mora",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Lo que aportes avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe, qué se espera y cuándo se vuelve a preguntar.",
+    "negocio": "A nadie se le dice que debe hasta que aportes lo confirma. Si aportes no contesta, hay un pago en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo.",
+    "porQue": "aportes avisa cada cuota una sola vez. Sin este lugar propio, un aviso que no se pudo resolver en un minuto se perdía: o la persona recibía una acusación sin confirmar, o quien sí debía quedaba sin expediente."
+   },
+   "reglas": [
+    "uq_aviso_de_mora_obligacion",
+    "ix_aviso_de_mora_por_retomar",
+    "ck_aviso_de_mora_por_confirmar",
+    "ck_aviso_de_mora_espera_con_fecha"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "obligacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de obligacion en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "evento_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de evento en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlation en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "periodo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de periodo en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de cupo en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al miembro participante en el círculo de ahorro pasanaku.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registro_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "registro_incumplimiento",
+     "negocio": "Referencia por clave foránea a la entidad registro_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a registro_incumplimiento, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "garantia"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "espera",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa espera en el modelo de aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "intentos",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa intentos en el modelo de aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proximo_intento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de proximo intento en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "esperando_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa esperando desde en el modelo de aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "recibido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de recibido en aviso_de_mora.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "registro_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_aviso_de_mora_registro_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de registro_incumplimiento. Reglas nombradas: uq_aviso_de_mora_obligacion, ix_aviso_de_mora_por_retomar, ck_aviso_de_mora_por_confirmar, ck_aviso_de_mora_espera_con_fecha.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-25",
+     "titulo": "Declarar el incumplimiento con descargo y evidencia",
+     "endpoints": [
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos",
+       "operationId": "listarDescargosPendientes"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos",
+       "operationId": "declararIncumplimiento"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos/{expedienteId}",
+       "operationId": "consultarExpediente"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo",
+       "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
+       "operationId": "resolverDescargo"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "GET",
+       "ruta": "/grupos/participantes/{participanteId}/titular",
+       "operationId": "consultarTitularDelParticipante"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "tabla": "candidato_reemplazo",
    "esquema": "garantia",
    "tipo": "NEGOCIO",
@@ -44487,10 +44746,12 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "La línea de tiempo del expediente: cada transición, con motivo, monto y autor.",
-    "negocio": "Reconstruye la historia completa: detectado el 5, notificado el 6, gestión abierta el 8, promesa de pago el 12, promesa incumplida el 15, cobertura aplicada el 16, sanción propuesta el 20, descargo presentado el 22, sanción firme el 30.\n\nEsa línea de tiempo es lo que se presenta cuando alguien dice \"nunca me avisaron\" o \"me sancionaron sin darme oportunidad\". esAutomatico distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.",
+    "negocio": "Reconstruye la historia completa: detectado el 5, notificado el 6, gestión abierta el 8, promesa de pago el 12, promesa incumplida el 15, cobertura aplicada el 16, sanción propuesta el 20, descargo presentado el 22, sanción firme el 30.\n\nEsa línea de tiempo es lo que se presenta cuando alguien dice \"nunca me avisaron\" o \"me sancionaron sin darme oportunidad\". motivoAnulacion acompaña solo a ANULADO_POR_ERROR, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan. esAutomatico distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.",
     "porQue": "El campo estado dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_historial_incumplimiento_motivo_anulacion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -44542,6 +44803,16 @@
      "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_anulacion",
+     "tipo": "VARCHAR(25)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo anulacion en el modelo de historial_estado_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -44612,7 +44883,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, registro_incumplimiento.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, registro_incumplimiento. Reglas nombradas: ck_historial_incumplimiento_motivo_anulacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -46336,11 +46607,13 @@
     "negocio": "Esta es la entidad más importante del módulo y posiblemente del sistema entero. Su justificación es directa:\n\n> Un booleano es_moroso no responde: cuánto debe, desde cuándo, qué se > hizo para cobrarle, quién autorizó la cobertura, qué dijo él en su > descargo, qué sanción se le aplicó y si la apeló. > El expediente responde todo eso, y es la prueba ante un reclamo o una auditoría. codigoExpediente (INC-2026-000123) es legible a propósito: se cita en notificaciones, en reclamos y en comunicaciones formales. \"Tu expediente INC-2026-000123\" es infinitamente más manejable que un UUID.\n\nLos doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pena notar los que un modelo ingenuo omitiría:\n- PAGO_RECHAZADO_O_REVERSADO: pagó y después el pago se cayó. Técnicamente pagó, económicamente no.\n- COMPROBANTE_FALSO: subió una imagen adulterada. Es fraude, no atraso.\n- BENEFICIARIO_NO_CONTINUA_APORTANDO: el peor caso del pasanaku. Cobró su turno y dejó de aportar. Ya se llevó la bolsa entera y ahora le debe a todos los que todavía no cobraron. Es cualitativamente distinto de atrasarse antes de cobrar, y tratarlos igual sería absurdo.\n- INCUMPLIMIENTO_AVAL: el que respondía por otro tampoco responde.\n\nseveridad × esReincidencia × numeroReincidencia son las tres variables que alimentan la matriz de sanciones. La cuarta vez no es como la primera, y el modelo lo sabe. origenDeteccion importa para la calidad del proceso: no es lo mismo un incumplimiento detectado automáticamente por vencimiento que uno reportado por un participante (que puede tener conflicto con el señalado). El segundo exige más verificación. fechaLimiteSubsanacion es el reloj del debido proceso: la persona tiene un plazo para arreglar antes de que escale.",
     "porQue": "Sin expediente, la morosidad es un estado y no un proceso. No se puede gestionar, ni probar, ni apelar, ni cerrar formalmente."
    },
-   "notaDeSistema": "UNIQUE parcial sobre obligacion_id WHERE estado NOT IN ('ANULADO_POR_ERROR'): un aporte impago no genera dos expedientes. Índices operativos: (estado, dias_mora_actuales DESC) para la bandeja de cobranza; (usuario_id, detectado_en DESC) para el historial portable.",
+   "notaDeSistema": "Un aporte impago no genera dos expedientes: UNIQUE sobre obligacion_id para el primero, y cada reemplazo apunta a uno solo (reemplaza_a_id, UNIQUE). Solo se reemplaza uno anulado por error nuestro, con motivo de lista cerrada (R-GAR-30): el que se cerró por descargo aceptado o por resolución no se vuelve a abrir, porque nadie responde dos veces por lo mismo. estado guarda el de la detección y no se mueve; por eso la regla mira el historial y no esa columna. Índices operativos: (estado, dias_mora_actuales DESC) para la bandeja de cobranza; (usuario_id, detectado_en DESC) para el historial portable.",
    "reglas": [
     "ck_incumplimiento_plazo_guardado",
     "ck_incumplimiento_plazo_posterior",
-    "ck_incumplimiento_cierre_motivado"
+    "ck_incumplimiento_cierre_motivado",
+    "ck_registro_incumplimiento_moneda",
+    "uq_registro_incumplimiento_primero"
    ],
    "columnas": [
     {
@@ -46432,10 +46705,22 @@
      "referencia": "obligacion_aporte",
      "negocio": "Referencia por clave foránea a la entidad obligacion_aporte.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a obligacion_aporte, restricción única.",
+     "sistema": "UUID, opcional, referencia a obligacion_aporte, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "reemplaza_a_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "registro_incumplimiento",
+     "negocio": "Referencia por clave foránea a la entidad registro_incumplimiento.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a registro_incumplimiento, restricción única.",
      "sensibilidad": "NINGUNA",
      "unica": true,
-     "esquemaReferencia": "aportes"
+     "esquemaReferencia": "garantia"
     },
     {
      "nombre": "entrega_afectada_id",
@@ -46510,6 +46795,16 @@
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "monto_recuperado",
@@ -46723,6 +47018,16 @@
       "columnaDestino": "id",
       "restriccion": "fk_registro_incumplimiento_obligacion_id",
       "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "reemplaza_a_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_incumplimiento_reemplaza_a_id",
+      "alBorrar": "SET NULL",
       "cardinalidad": "1:1",
       "obligatoria": false
      },
@@ -46759,6 +47064,16 @@
     ],
     "entrantes": [
      {
+      "columna": "reemplaza_a_id",
+      "tabla": "registro_incumplimiento",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_registro_incumplimiento_reemplaza_a_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     },
+     {
       "columna": "registro_id",
       "tabla": "evidencia_incumplimiento",
       "esquema": "garantia",
@@ -46787,6 +47102,16 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "registro_id",
+      "tabla": "aviso_de_mora",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_aviso_de_mora_registro_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "registro_id",
@@ -46870,7 +47195,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario. La referencian acuerdo_quita, cobertura_incumplimiento, constancia_aviso_expediente, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de aportes.obligacion_aporte, entregas.entrega_fondo, grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, identidad.usuario, registro_incumplimiento. La referencian acuerdo_quita, aviso_de_mora, cobertura_incumplimiento, constancia_aviso_expediente, descargo_participante, deuda_participante, evidencia_incumplimiento, gestion_cobranza, historial_estado_incumplimiento, lista_restriccion_interna, reemplazo_participante, registro_incumplimiento, sancion. Reglas nombradas: ck_incumplimiento_plazo_guardado, ck_incumplimiento_plazo_posterior, ck_incumplimiento_cierre_motivado, ck_registro_incumplimiento_moneda, uq_registro_incumplimiento_primero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -50558,7 +50883,9 @@
     "porQue": "Es la unidad de negocio. Sin ella no hay contexto para ninguna obligación, ningún turno ni ninguna entrega."
    },
    "notaDeSistema": "codigo_publico es UNIQUE y es lo que se comparte por WhatsApp para invitar. num_periodos >= 3 por CHECK: un \"pasanaku\" de dos períodos no es un pasanaku. estado indexado porque las tareas programadas del organizador digital (M7) barren por estado todos los días.",
-   "reglas": [],
+   "reglas": [
+    "ck_grupo_tope_recargo_mora"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -50791,6 +51118,16 @@
      "negocio": "Atributo que representa aplica recargo mora en el modelo de grupo.",
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tope_recargo_mora",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa tope recargo mora en el modelo de grupo.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -51080,6 +51417,16 @@
      },
      {
       "columna": "grupo_id",
+      "tabla": "logro_pendiente",
+      "esquema": "transparencia",
+      "columnaDestino": "id",
+      "restriccion": "fk_logro_pendiente_grupo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "grupo_id",
       "tabla": "metrica_grupo",
       "esquema": "transparencia",
       "columnaDestino": "id",
@@ -51290,7 +51637,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.logro_pendiente, transparencia.metrica_grupo, transparencia.resena_participante, turno. Reglas nombradas: ck_grupo_tope_recargo_mora.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -108118,6 +108465,138 @@
     "entrantes": []
    },
    "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de grupos.grupo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "logro_pendiente",
+   "esquema": "transparencia",
+   "tipo": "NEGOCIO",
+   "modulo": "06",
+   "nombreModulo": "Transparencia y Reputación",
+   "servicio": "transparencia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El recordatorio de que un grupo cerró su ciclo y todavía no se puede decir si fue «Grupo perfecto», porque algún atraso tiene su expediente en proceso. Una fila por grupo, ciclo y logro (codigo), con su estado: PENDIENTE hasta que se resuelve, y después OTORGADO o NO_CORRESPONDE.",
+    "negocio": "Un descargo o una apelación duran días. Mientras tanto no se puede premiar al grupo ni descartarlo: sería castigar o premiar antes del debido proceso. Un trabajo revisa las pendientes cada hora y pregunta de nuevo a aportes y a garantia; en cuanto el último expediente se cierra, por decisión o por vencimiento de plazo, el logro se otorga o se descarta solo. pendiente_desde dice hace cuánto espera, revisado_en cuándo se preguntó por última vez y resuelto_en cuándo se cerró. La correlation_id es la del cierre del ciclo, para poder seguir el caso de punta a punta.",
+    "porQue": "Sin este registro, el aviso del cierre se reintentaba un minuto y terminaba en la cola de fallos: el grupo no recibía el logro ni la devolución anticipada del fondo, salvo que alguien lo reprocesara a mano días después."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "grupo",
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a grupo, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "ciclo",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ciclo en el modelo de logro_pendiente.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlation en logro_pendiente.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pendiente_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa pendiente desde en el modelo de logro_pendiente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisado en logro_pendiente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelto en logro_pendiente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "grupo_id",
+      "tabla": "grupo",
+      "esquema": "grupos",
+      "columnaDestino": "id",
+      "restriccion": "fk_logro_pendiente_grupo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema transparencia; la escribe y la lee solo el servicio transparencia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

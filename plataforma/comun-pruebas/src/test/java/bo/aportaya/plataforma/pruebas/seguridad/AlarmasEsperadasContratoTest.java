@@ -55,7 +55,9 @@ class AlarmasEsperadasContratoTest {
             "pago_automatico_sin_pedir",
             "accesos_de_negocio_sin_verificar",
             "accesos_de_negocio_sin_marcar",
-            "caso_retenido");
+            "caso_retenido",
+            "avisos_de_mora_demorados",
+            "grupo_perfecto_sin_resolver");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

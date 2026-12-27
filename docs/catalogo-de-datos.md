@@ -573,7 +573,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`, `ck_politica_mora_tope_maximo`, `uq_politica_mora_grupo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5250,6 +5250,37 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_limite_resolucion` | TIMESTAMPTZ | Marca temporal o fecha de limite resolucion en `apelacion_sancion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `apelacion_sancion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `aviso_de_mora`
+
+**Qué es.** Lo que `aportes` avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe, qué se espera y cuándo se vuelve a preguntar.
+
+**Para qué sirve.** A nadie se le dice que debe hasta que `aportes` lo confirma. Si `aportes` no contesta, hay un pago en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo.
+
+**Por qué existe.** `aportes` avisa cada cuota una sola vez. Sin este lugar propio, un aviso que no se pudo resolver en un minuto se perdía: o la persona recibía una acusación sin confirmar, o quien sí debía quedaba sin expediente.
+
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
+
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `registro_incumplimiento`. Reglas nombradas: `uq_aviso_de_mora_obligacion`, `ix_aviso_de_mora_por_retomar`, `ck_aviso_de_mora_por_confirmar`, `ck_aviso_de_mora_espera_con_fecha`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `obligacion_id` | UUID | Identificador de referencia para el concepto de obligacion en `aviso_de_mora`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `evento_id` | UUID | Identificador de referencia para el concepto de evento en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria. | NINGUNA |
+| `periodo_id` | UUID | Identificador de referencia para el concepto de periodo en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `cupo_id` | UUID | Identificador de referencia para el concepto de cupo en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria. | NINGUNA |
+| `registro_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`, índice b-tree. | NINGUNA |
+| `estado` | VARCHAR(25) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `espera` | VARCHAR(15) | Atributo que representa espera en el modelo de `aviso_de_mora`. | VARCHAR(15), opcional. | NINGUNA |
+| `intentos` | INTEGER | Atributo que representa intentos en el modelo de `aviso_de_mora`. | INTEGER, obligatoria. | NINGUNA |
+| `proximo_intento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo intento en `aviso_de_mora`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `esperando_desde` | TIMESTAMPTZ | Atributo que representa esperando desde en el modelo de `aviso_de_mora`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `aviso_de_mora`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `candidato_reemplazo`
 
 **Qué es.** Cada persona evaluada para ocupar el cupo vacante.
@@ -5732,13 +5763,15 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o "me sancionaron sin darme oportunidad".
 
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan.
+
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso.
 
 **Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`. Reglas nombradas: `ck_historial_incumplimiento_motivo_anulacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5747,6 +5780,7 @@ Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaro
 | `estado_anterior` | VARCHAR(30) | Atributo que representa estado anterior en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), opcional. | NINGUNA |
 | `estado_nuevo` | VARCHAR(30) | Atributo que representa estado nuevo en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `motivo_anulacion` | VARCHAR(25) | Atributo que representa motivo anulacion en el modelo de `historial_estado_incumplimiento`. | VARCHAR(25), opcional. | NINGUNA |
 | `monto_asociado` | DECIMAL(14,2) | Importe monetario correspondiente a asociado en `historial_estado_incumplimiento`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `ejecutado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `es_automatico` | BOOLEAN | Indicador booleano que señala si automatico en `historial_estado_incumplimiento`. | BOOLEAN, obligatoria. | NINGUNA |
@@ -6018,7 +6052,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`. La referencian `acuerdo_quita`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`, `registro_incumplimiento`. La referencian `acuerdo_quita`, `aviso_de_mora`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `registro_incumplimiento`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`, `ck_registro_incumplimiento_moneda`, `uq_registro_incumplimiento_primero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6029,7 +6063,8 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
 | `periodo_id` | UUID | Referencia por clave foránea a la entidad `periodo`. | UUID, opcional, referencia a `periodo`. | NINGUNA |
 | `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, opcional, referencia a `cupo`. | NINGUNA |
-| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, restricción única. | NINGUNA |
+| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, índice b-tree. | NINGUNA |
+| `reemplaza_a_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`, restricción única. | NINGUNA |
 | `entrega_afectada_id` | UUID | Referencia por clave foránea a la entidad `entrega_fondo`. | UUID, opcional, referencia a `entrega_fondo`. | NINGUNA |
 | `responsable_gestion` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `tipo` | VARCHAR(40) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(40), obligatoria, índice b-tree. | NINGUNA |
@@ -6037,6 +6072,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `estado` | VARCHAR(30) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(30), obligatoria, índice b-tree. | NINGUNA |
 | `origen_deteccion` | VARCHAR(30) | Atributo que representa origen deteccion en el modelo de `registro_incumplimiento`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `monto_involucrado` | DECIMAL(14,2) | Importe monetario correspondiente a involucrado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `monto_recuperado` | DECIMAL(14,2) | Importe monetario correspondiente a recuperado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_castigado` | DECIMAL(14,2) | Importe monetario correspondiente a castigado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `dias_mora_al_detectar` | SMALLINT | Atributo que representa dias mora al detectar en el modelo de `registro_incumplimiento`. | SMALLINT, obligatoria. | NINGUNA |
@@ -6515,7 +6551,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.logro_pendiente`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`. Reglas nombradas: `ck_grupo_tope_recargo_mora`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6542,6 +6578,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 | `reputacion_minima` | DECIMAL(6,2) | Atributo que representa reputacion minima en el modelo de `grupo`. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `dias_gracia` | SMALLINT | Atributo que representa dias gracia en el modelo de `grupo`. | SMALLINT, obligatoria. | NINGUNA |
 | `aplica_recargo_mora` | BOOLEAN | Atributo que representa aplica recargo mora en el modelo de `grupo`. | BOOLEAN, obligatoria. | NINGUNA |
+| `tope_recargo_mora` | DECIMAL(14,2) | Atributo que representa tope recargo mora en el modelo de `grupo`. | DECIMAL(14,2), opcional. | NINGUNA |
 | `usa_fondo_garantia` | BOOLEAN | Atributo que representa usa fondo garantia en el modelo de `grupo`. | BOOLEAN, obligatoria. | NINGUNA |
 | `porcentaje_fondo_garantia` | DECIMAL(5,2) | Tasa porcentual o alícuota aplicable a fondo garantia. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `quorum_decisiones` | DECIMAL(4,3) | Atributo que representa quorum decisiones en el modelo de `grupo`. | DECIMAL(4,3), obligatoria. | NINGUNA |
@@ -13402,6 +13439,30 @@ La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que co
 | `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `otorgado_en` | TIMESTAMPTZ | Marca temporal o fecha de otorgado en `logro_de_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `logro_pendiente`
+
+**Qué es.** El recordatorio de que un grupo cerró su ciclo y todavía no se puede decir si fue «Grupo perfecto», porque algún atraso tiene su expediente en proceso. Una fila por grupo, ciclo y logro (`codigo`), con su `estado`: `PENDIENTE` hasta que se resuelve, y después `OTORGADO` o `NO_CORRESPONDE`.
+
+**Para qué sirve.** Un descargo o una apelación duran días. Mientras tanto no se puede premiar al grupo ni descartarlo: sería castigar o premiar antes del debido proceso. Un trabajo revisa las pendientes cada hora y pregunta de nuevo a `aportes` y a `garantia`; en cuanto el último expediente se cierra, por decisión o por vencimiento de plazo, el logro se otorga o se descarta solo.
+
+`pendiente_desde` dice hace cuánto espera, `revisado_en` cuándo se preguntó por última vez y `resuelto_en` cuándo se cerró. La `correlation_id` es la del cierre del ciclo, para poder seguir el caso de punta a punta.
+
+**Por qué existe.** Sin este registro, el aviso del cierre se reintentaba un minuto y terminaba en la cola de fallos: el grupo no recibía el logro ni la devolución anticipada del fondo, salvo que alguien lo reprocesara a mano días después.
+
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, restricción única. | NINGUNA |
+| `ciclo` | SMALLINT | Atributo que representa ciclo en el modelo de `logro_pendiente`. | SMALLINT, obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `logro_pendiente`. | UUID, obligatoria. | NINGUNA |
+| `pendiente_desde` | TIMESTAMPTZ | Atributo que representa pendiente desde en el modelo de `logro_pendiente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `metrica_grupo`
 

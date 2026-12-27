@@ -177,6 +177,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/06_transparencia_reputacion/insignia_logro.sql
 \ir 10_tablas/06_transparencia_reputacion/insignia_otorgada.sql
 \ir 10_tablas/06_transparencia_reputacion/logro_de_grupo.sql
+\ir 10_tablas/06_transparencia_reputacion/logro_pendiente.sql
 \ir 10_tablas/06_transparencia_reputacion/etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/desbloqueo_etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/metrica_grupo.sql
@@ -205,6 +206,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
 \ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
+\ir 10_tablas/08_garantia_incumplimiento/aviso_de_mora.sql
 \ir 10_tablas/08_garantia_incumplimiento/descargo_participante.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_incumplimiento_usuario.sql
 \ir 10_tablas/08_garantia_incumplimiento/lista_restriccion_interna.sql

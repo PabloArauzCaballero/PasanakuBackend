@@ -8,11 +8,13 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.15.1
+  version: 3.16.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.16.0 (2026-12-27, compatible): crearGrupo acepta `topeRecargoMora`, el tope del recargo por mora que fija el grupo: en la
+    moneda del grupo, mayor que cero y hasta 100.00 (R-GRP-24). Omitido rige el de la politica general. Suma AP-CU20-11.
     3.15.1 (2026-12-27, compatible): consultarTitularParaCobro responde `periodoAbierto: false` tambien con el grupo CANCELADO.
     3.15.0 (2026-12-27, compatible): se AGREGA consultarTitularParaCobro, solo servicio (SERVICIO_APORTES): de quien es hoy una
     participacion y si el periodo admite el pago, para el pago automatico de la cuota (CU-21).
@@ -1279,6 +1281,7 @@ paths:
           # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
+          # AP-CU20-11 TOPE_DEL_RECARGO_INVALIDO (otra moneda, cero o mas de 100 · detalle.maximo, detalle.moneda)
 
   /grupos/participantes/resolver-alias:
     post:
@@ -1559,6 +1562,9 @@ components:
             Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de
             `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa.
             Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08).
+        # El tope del recargo por mora del grupo: en la moneda de `montoAporte`, mayor que cero y hasta 100.00
+        # (AP-CU20-11). Omitido, rige el de la politica general. No cambia con el grupo en marcha.
+        topeRecargoMora: { $ref: '#/components/schemas/Dinero' }
     SalidaGrupo:
       type: object
       additionalProperties: false
