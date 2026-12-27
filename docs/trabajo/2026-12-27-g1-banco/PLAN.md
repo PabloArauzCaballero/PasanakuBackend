@@ -82,6 +82,30 @@ exige. Esta rama agrega la lista. No hay dos reglas iguales: una elige la cuenta
    `CuentasBancariasController`, `pantalla-de-cuenta-destino` y sus textos. Los generados se rehacen.
 5. Si la otra entra primero, el contrato de esta pasa a 7.1.0; si entra esta primero, 6.5.0 y después 7.0.0.
 
+## Segunda revisión: lo que se ajusta
+
+Cada punto lleva su prueba, que tiene que fallar antes del ajuste.
+
+1. **Una entrega devuelta que ya no se vuelve a pagar no se reserva.** Lo dice `grupos`, que es quien sabe si el turno tiene dueño: el
+   aviso `grupos.reparto_del_cierre` suma `sinNuevaEntrega`, las entregas devueltas cuyo turno quedó sin dueño (quien se retiró
+   acreedor recupera lo que aportó, no la bolsa). `nucleo-financiero` reserva todas las demás. El campo es opcional: sin él, se reserva.
+   - Se reparte recién cuando el libro muestra que esa entrega volvió; mientras tanto el cierre espera, a la vista.
+   - Si el banco devuelve después del cierre, `grupos` manda otra vez el aviso con esa entrega y con quien se retiró. `nucleo-financiero`
+     suma solo lo nuevo. Lo que esa persona ya recibió para completar esa bolsa se descuenta; si estaba pendiente, queda `ANULADO`.
+   - Un turno devuelto que conserva dueño sigue en la lista de turnos: si no, esa persona perdería lo que falte de su bolsa.
+   - Las dos mitades se prueban con el mismo ejemplo del pacto: `grupos` lo produce y `nucleo-financiero` lo aplica sobre su libro.
+2. **Un aviso de pago se reconoce por su hecho, no solo por su referencia.** Una devolución con la misma referencia no cuenta como «ese
+   pago ya se anotó», y un pago por el importe de la orden no tapa al mismo pago por otro importe.
+3. **Un intento sin desenlace se puede aclarar.** «No ejecutada» (los códigos que ya usa `ReintentoDeDesembolso`) cierra un intento sin
+   desenlace, uno por aviso, también en una orden `ACREDITADA` o `RETENIDA`. El aviso repetido no cierra otro: se marca por su
+   identificador en la misma transacción. Después de cada aviso se recalcula: si una devolución ya anotada cubre lo que queda, se aplica.
+   Un desenlace todavía desconocido no agrega un intento a una orden detenida.
+   La conciliación de dos personas, para cuando el banco nunca aclara, va aparte: necesita permiso, pantalla y evidencia propios.
+4. **Clientes Dart** de los contratos que cambiaron.
+5. **La referencia de una devolución se valida antes de marcar**: si otra orden ya la usó, o pasa de los 80 caracteres de la columna, no se
+   mueve nada y queda un caso para una persona. La que no entra en la columna no cuenta como devolución.
+6. **Órdenes `DEVUELTA_POR_BANCO` de antes, sin datos**: consulta de solo lectura para contarlas y qué hacer con ellas, en el REPORTE.
+
 ## Verificación
 
 Pruebas con PostgreSQL y rol de servicio reales, y Kafka real en la unión entre servicios; que fallen sin el cambio. Esquema aplicado dos
