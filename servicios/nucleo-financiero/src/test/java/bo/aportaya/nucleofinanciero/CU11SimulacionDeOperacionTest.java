@@ -113,6 +113,10 @@ class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
             assertThat(estadoDe(retiro)).isEqualTo("AUTORIZADA");
 
             otros.contesta(ruta, 404, "{\"codigo\":\"AP-VAL-05\"}");
+            otros.contesta(
+                    "/socios/interno/" + negocio + "/freno",
+                    200,
+                    "{\"socioId\":\"%s\",\"frenado\":false,\"version\":1}".formatted(negocio));
             var ajeno = terminar(operador, retiro, "RECHAZADO", RETIROS);
             assertThat(ajeno.estado()).as(ajeno.crudo()).isEqualTo(200);
             assertThat(estadoDe(retiro)).isEqualTo("RECHAZADA");

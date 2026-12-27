@@ -98,7 +98,7 @@ Se adoptan tal como los fija el plan de proveedores, con una precisión en RM-01
 | # | Proveedor | Puerto y servicio dueño | Crítico |
 |---|---|---|---|
 | PX-1 | Pasarela de cobro QR (cuota y comisión como dos líneas, recargas) | `Pasarela` en `aportes`; absorbe `ProveedorDeRecargas` de `nucleo-financiero` | Sí |
-| PX-2 | Desembolso (entrega, retiros, devolución del fondo, comercios) | `ProveedorDeDesembolso`, **único**, compartido por `entregas`, `nucleo-financiero` y `garantia`; reemplaza a `ProveedorDeRetiros` y `ProveedorDeRetiro` | Sí |
+| PX-2 | Desembolso (entrega, retiros, devolución del fondo, comercios) | `ProveedorDeDesembolso`, **único**, compartido por `entregas`, `nucleo-financiero` y `garantia`; reemplaza a `ProveedorDeRetiros` y `ProveedorDeRetiro`. En el código es `BancoPagador` (condición 175) | Sí |
 | PX-3 | Banco custodio y conciliación (custodia, fondo de cada grupo segregado, cuenta operativa de la empresa; nunca se mezclan) | `BancoCustodio` en `nucleo-financiero` | Sí |
 | PX-4 | Verificación de identidad (KYC) | `VerificadorDeIdentidad` en `identidad` | Sí |
 | PX-5 | Control de listas y PEP | `ControlDeListas` en `cumplimiento` | Sí |

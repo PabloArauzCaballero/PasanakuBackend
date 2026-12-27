@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.ColaDeRetirosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ColaDeRetirosRepositorio.Pendiente;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -33,19 +34,22 @@ public class DespacharRetiros {
     private final ColaDeRetirosRepositorio cola;
     private final RetirosConProveedor retiros;
     private final ProveedorDeRetiros proveedor;
+    private final BanderaDeRetirosDeSocio negocios;
 
     public DespacharRetiros(
             Datos datos,
             PlatformTransactionManager transacciones,
             ColaDeRetirosRepositorio cola,
             RetirosConProveedor retiros,
-            ProveedorDeRetiros proveedor) {
+            ProveedorDeRetiros proveedor,
+            BanderaDeRetirosDeSocio negocios) {
         this.datos = datos;
         this.lectura = new TransactionTemplate(transacciones);
         this.lectura.setReadOnly(true);
         this.cola = cola;
         this.retiros = retiros;
         this.proveedor = proveedor;
+        this.negocios = negocios;
     }
 
     public Corrida correr(ContextoSesion sistema) {
@@ -60,7 +64,8 @@ public class DespacharRetiros {
         List<Pendiente> tanda;
         do {
             Optional<Pendiente> desde = ultima;
-            tanda = lectura.execute(t -> datos.conContexto(sistema, dsl -> cola.pendientes(dsl, desde, TANDA)));
+            tanda = lectura.execute(t -> datos.conContexto(
+                    sistema, dsl -> cola.pendientes(dsl, desde, TANDA, negocios.habilitados(), negocios.salenDesde())));
             for (Pendiente p : tanda) {
                 try {
                     var desenlace = retiros.despachar(p.ordenId(), sistema).desenlace();
@@ -83,6 +88,14 @@ public class DespacharRetiros {
             }
         } while (tanda.size() == TANDA);
         return new Corrida(resueltas, enProceso, fallidas);
+    }
+
+    /** Lo que habia sin mandar al arrancar; vacio con los retiros de negocio apagados. */
+    public Optional<ColaDeRetirosRepositorio.Acumulados> acumulados(ContextoSesion sistema) {
+        return negocios.habilitados()
+                ? Optional.ofNullable(lectura.execute(
+                        t -> datos.conContexto(sistema, dsl -> cola.deNegocios(dsl, negocios.salenDesde()))))
+                : Optional.empty();
     }
 
     public record Corrida(int resueltas, int enProceso, int fallidas) {}

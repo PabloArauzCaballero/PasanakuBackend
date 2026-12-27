@@ -86,31 +86,6 @@ public class OrdenRetiroRepositorio {
         return Optional.ofNullable(fila).map(OrdenRetiroRepositorio::aOrden);
     }
 
-    /**
-     * Ordenes {@code EN_PROCESO} (H4.S2.M3): lo que {@code ReconciliacionDeRetiros}
-     * recorre para preguntarle al proveedor que paso de verdad con cada una.
-     */
-    public java.util.List<Orden> enProceso(DSLContext dsl) {
-        return dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("cuenta_billetera_id", UUID.class),
-                        DSL.field("retencion_id", UUID.class),
-                        DSL.field("monto_solicitado", BigDecimal.class),
-                        DSL.field("costo_retiro", BigDecimal.class),
-                        DSL.field("monto_neto", BigDecimal.class),
-                        DSL.field("moneda", String.class),
-                        DSL.field("estado", String.class),
-                        DSL.field("solicitada_por", UUID.class),
-                        DSL.field("referencia_proveedor", String.class),
-                        DSL.field("instrumento_destino_id", UUID.class),
-                        DSL.field("ventana_enfriamiento_hasta", OffsetDateTime.class),
-                        DSL.field("transaccion_id", UUID.class),
-                        DSL.field("cotizacion_id", UUID.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
-                .where(DSL.field("estado", String.class).eq("EN_PROCESO"))
-                .fetch(OrdenRetiroRepositorio::aOrden);
-    }
-
     private static Orden aOrden(Record f) {
         Moneda moneda = Moneda.valueOf(f.get("moneda", String.class));
         return new Orden(
@@ -177,8 +152,7 @@ public class OrdenRetiroRepositorio {
 
     /**
      * La orden AUTORIZADA sale hacia el proveedor: pasa a EN_PROCESO y fija la referencia que el
-     * proveedor conocera (la de la orden). Repetirlo sobre una orden ya en proceso no cambia nada, y
-     * no pisa una referencia que el proveedor ya devolvio por la via de {@code instruirPago}.
+     * proveedor conocera (la de la orden). Repetirlo sobre una orden ya en proceso no cambia nada.
      */
     public boolean enviarAlProveedor(DSLContext dsl, UUID ordenId) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
@@ -189,23 +163,6 @@ public class OrdenRetiroRepositorio {
                                         DSL.field("referencia_proveedor", String.class), DSL.val(ordenId.toString())))
                         .where(DSL.field("id", UUID.class).eq(ordenId))
                         .and(DSL.field("estado").in("AUTORIZADA", "EN_PROCESO"))
-                        .execute()
-                > 0;
-    }
-
-    /**
-     * AUTORIZADA → EN_PROCESO (H3.S1.M3/H4.S2): guarda la referencia del proveedor.
-     *
-     * <p>Separado de {@link #pasarA} porque esa fija {@code pagada_en} — aca no hay
-     * pago todavia, solo la instruccion enviada. Poner una fecha de pago antes de que
-     * el proveedor confirme seria mentir sobre cuando salio la plata.
-     */
-    public boolean pasarAEnProceso(DSLContext dsl, UUID ordenId, String referenciaProveedor) {
-        return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
-                        .set(DSL.field("estado", String.class), "EN_PROCESO")
-                        .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
-                        .where(DSL.field("id", UUID.class).eq(ordenId))
-                        .and(DSL.field("estado").eq("AUTORIZADA"))
                         .execute()
                 > 0;
     }
