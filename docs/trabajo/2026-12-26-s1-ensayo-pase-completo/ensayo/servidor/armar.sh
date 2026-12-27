@@ -23,7 +23,7 @@ git -C "$REPO" archive "$VIEJO" despliegue/host | tar -x -C "$F"; for g in recon
 # nombres y red del servidor, sobre los contenedores que ya corren
 cat > "$F/nombres.sh" <<'N'
 for x in postgres kafka pgbouncer minio redis; do docker inspect aportaya-$x >/dev/null 2>&1 || docker rename aportaya-d3-infra-$x-1 aportaya-$x; done
-for c in $(docker ps -a --filter label=com.docker.compose.project=aportaya-d3 --format '{{.Names}}' | grep '^aportaya-d3-'); do n=${c#aportaya-d3-}; docker rm -f "${n%-1}-ensayo" >/dev/null 2>&1; docker rename "$c" "${n%-1}-ensayo"; done
+for c in $(docker ps -a --filter label=com.docker.compose.project=aportaya-d3 --format '{{.Names}}' | grep '^aportaya-d3-'); do n=${c#aportaya-d3-}; docker rm -f "${n%-1}-ensayo00000000000000000" >/dev/null 2>&1; docker rename "$c" "${n%-1}-ensayo00000000000000000"; done
 docker network inspect aportaya-interna >/dev/null 2>&1 || docker network create aportaya-interna >/dev/null
 docker network connect --alias postgres --alias aportaya-postgres aportaya-interna aportaya-postgres 2>/dev/null; true
 N
