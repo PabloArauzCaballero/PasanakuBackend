@@ -73,9 +73,11 @@ Para destrabarlo, con `nucleo-financiero` ya en esta versión:
 
 1. En `grupos`, poner `GRUPOS_REPARTO_REEMITIR_DESDE` con la hora en que `nucleo-financiero` quedó arriba, con
    zona: `2026-12-28T10:00:00-04:00`. Mal escrita, `grupos` no levanta. Una hora futura espera a que llegue.
-2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo, aunque
-   el servicio se reinicie o haya varias réplicas.
-3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada, así que se puede repetir con otra hora.
+2. En la vuelta siguiente (cada 10 minutos) sale otra vez cada aviso con `sinNuevaEntrega` anterior a esa hora. Uno solo por grupo,
+   también si el servicio se reinicia. Con varias réplicas, que sea uno solo **depende del candado** del trabajo
+   (`grupos-reparto-del-cierre`) y de la fila del grupo, tomada hasta confirmar: ninguna restricción de la base lo impide.
+3. `nucleo-financiero` suma solo lo que no sabía: el que ya lo tenía no cambia nada. Repetir el aviso, por el motivo que sea,
+   no mueve plata, así que se puede volver a mandar con otra hora.
 4. Comprobar en los cierres por revisar que esos grupos salieron. Después se puede quitar la variable.
 
 ### Una entrega devuelta frena a los demás

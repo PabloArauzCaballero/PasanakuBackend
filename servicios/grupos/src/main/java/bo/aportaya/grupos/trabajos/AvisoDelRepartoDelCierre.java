@@ -26,7 +26,8 @@ public class AvisoDelRepartoDelCierre {
 
     /**
      * {@code reemitir-desde}: vacio, no se vuelve a mandar nada. Con fecha, hora y zona ({@code 2026-12-28T10:00:00-04:00}), los
-     * avisos con {@code sinNuevaEntrega} anteriores se mandan otra vez, una sola. Mal escrita, el servicio no levanta.
+     * avisos con {@code sinNuevaEntrega} anteriores se mandan otra vez. Una sola, por el candado de {@link #correr}; repetirlos no mueve
+     * plata. Mal escrita, el servicio no levanta.
      */
     public AvisoDelRepartoDelCierre(
             AvisarRepartoDelCierre repartos,
