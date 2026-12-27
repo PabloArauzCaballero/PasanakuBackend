@@ -67,6 +67,17 @@ public class IndicadoresDePublicidadRepositorio {
              WHERE (ocurrida_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
             """;
 
+    /** Aperturas por clic de enlaces y paginas (CU-187), sin robots. Son aperturas, no personas. */
+    private static final String CLICS_EN_ENLACES =
+            """
+            SELECT COALESCE(SUM(total), 0) FROM publicidad.apertura_diaria
+             WHERE tipo = 'CLIC' AND NOT robot AND dia BETWEEN ? AND ?
+            """;
+
+    public long clicsEnEnlaces(DSLContext dsl, Periodo p) {
+        return contar(dsl, CLICS_EN_ENLACES, p);
+    }
+
     public long vistas(DSLContext dsl, Periodo p) {
         return contar(dsl, VISTAS, p);
     }
