@@ -587,6 +587,8 @@ APPEND_ONLY = {
     "indicador_kpi",
     # ADR-098 · lo publicado a las areas no cambia: la diferencia delataria la operacion.
     "indicador_publicado",
+    # ADR-098 · el aviso de umbral ya enviado es un hecho: su unicidad por dia es el tope.
+    "aviso_emitido",
     # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
@@ -711,6 +713,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-27 · CU-241: se comparte con cualquiera de las areas por cargo; la base ya aplicada solo tenia tres.
+    "area_de_tablero": ["area"],
     # 2026-12-25 · CU-25 (condicion 261): el recargo de un descargo aceptado se devuelve. Sin esta entrada la base ya aplicada lo
     # rechaza.
     "reembolso": ["monto", "motivo"],

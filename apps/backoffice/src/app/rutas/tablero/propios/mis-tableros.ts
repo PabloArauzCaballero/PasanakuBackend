@@ -20,6 +20,7 @@ import { textosPropios } from './textos'
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Tableros" [titulo]="t.titulo" [descripcion]="t.proposito" />
       <ap-boton class="nuevo" variante="primario" icono="mas" (pulsado)="armar()">{{ t.nuevo }}</ap-boton>
+      <a class="metas" routerLink="/tablero/metas">Metas y avisos</a>
       <ap-estado-de-pantalla
         [recurso]="tableros"
         [vacio]="ninguno"
@@ -49,6 +50,9 @@ import { textosPropios } from './textos'
     .pantalla { display: grid; gap: var(--s5); }
     .pantalla > * { min-width: 0; }
     .nuevo { justify-self: start; }
+    a.metas { justify-self: start; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--text); font-weight: 600; text-decoration: underline; }
+    a.metas::after { content: none; }
+    a.metas:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     ul { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--s4); }
     li { position: relative; display: grid; gap: var(--s2); justify-items: start; align-content: start; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     li:hover { border-color: var(--brand); }

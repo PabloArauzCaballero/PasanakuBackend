@@ -827,6 +827,34 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 | `tablero_id` | UUID | Referencia por clave foránea a la entidad `tablero`. | UUID, obligatoria, referencia a `tablero`, restricción única. | NINGUNA |
 | `area` | VARCHAR(20) | Atributo que representa area en el modelo de `area_de_tablero`. | VARCHAR(20), obligatoria. | NINGUNA |
 
+### `aviso_de_umbral`
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `aviso_emitido`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `persona_id` | UUID | Identificador de referencia para el concepto de persona en `aviso_de_umbral`. | UUID, obligatoria, restricción única, índice b-tree. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `aviso_de_umbral`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `sentido` | VARCHAR(5) | Atributo que representa sentido en el modelo de `aviso_de_umbral`. | VARCHAR(5), obligatoria. | NINGUNA |
+| `umbral` | DECIMAL(16,4) | Atributo que representa umbral en el modelo de `aviso_de_umbral`. | DECIMAL(16,4), obligatoria. | NINGUNA |
+| `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
+| `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `aviso_emitido`
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aviso_de_umbral`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `aviso_de_umbral_id` | UUID | Referencia por clave foránea a la entidad `aviso_de_umbral`. | UUID, obligatoria, referencia a `aviso_de_umbral`, restricción única. | NINGUNA |
+| `dia` | DATE | Atributo que representa dia en el modelo de `aviso_emitido`. | DATE, obligatoria. | NINGUNA |
+| `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `aviso_emitido`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `valor` | DECIMAL(16,4) | Atributo que representa valor en el modelo de `aviso_emitido`. | DECIMAL(16,4), obligatoria. | NINGUNA |
+| `emitido_en` | TIMESTAMPTZ | Marca temporal o fecha de emitido en `aviso_emitido`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `catalogo_operativo`
 
 **Qué es.** La definición persistida de un catálogo que Sistemas administra: código, nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de fuentes oficiales mediante `origen`, `procedencia` y `base_normativa`.
@@ -1294,6 +1322,24 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `motivo` | VARCHAR(25) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(25), obligatoria. | NINGUNA |
 | `reconstruible` | BOOLEAN | Atributo que representa reconstruible en el modelo de `indicador_sin_valor`. | BOOLEAN, obligatoria. | NINGUNA |
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_sin_valor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `meta_de_indicador`
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `meta_de_indicador`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `meta_de_indicador`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `valor` | DECIMAL(16,4) | Atributo que representa valor en el modelo de `meta_de_indicador`. | DECIMAL(16,4), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria. | NINGUNA |
+| `propuesta_por` | UUID | Atributo que representa propuesta por en el modelo de `meta_de_indicador`. | UUID, obligatoria. | NINGUNA |
+| `propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de propuesta en `meta_de_indicador`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `aprobada_por` | UUID | Atributo que representa aprobada por en el modelo de `meta_de_indicador`. | UUID, opcional. | NINGUNA |
+| `aprobada_en` | TIMESTAMPTZ | Marca temporal o fecha de aprobada en `meta_de_indicador`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
 ### `politica_retencion`
 

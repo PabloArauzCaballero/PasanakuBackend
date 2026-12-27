@@ -65,24 +65,36 @@ public class PublicacionDeIndicadores {
     @Scheduled(cron = "${aportaya.indicadores.cron:0 15 2 * * *}", zone = "America/La_Paz")
     @SchedulerLock(name = "indicadores-diarios", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void diario() {
-        publicarTodos(PeriodoDeTablero.cerradosEnLosUltimos(DIAS_QUE_RECUPERA, reloj.hoy()));
+        calculadores.stream()
+                .map(CalculadorDeIndicadores::diasDeMaduracion)
+                .distinct()
+                .forEach(espera -> publicarTodos(
+                        PeriodoDeTablero.cerradosEnLosUltimos(
+                                DIAS_QUE_RECUPERA, reloj.hoy().minusDays(espera)),
+                        calculadores.stream()
+                                .filter(c -> c.diasDeMaduracion() == espera)
+                                .toList()));
     }
 
     /** Relleno al arrancar (0 por omision): en dev y TEST, para que el tablero tenga serie con la base sembrada. */
     @EventListener(ApplicationReadyEvent.class)
     public void rellenar() {
         if (mesesDeRelleno > 0 || diasDeRelleno > 0) {
-            publicarTodos(PeriodoDeTablero.relleno(reloj.hoy(), mesesDeRelleno, diasDeRelleno));
+            publicarTodos(PeriodoDeTablero.relleno(reloj.hoy(), mesesDeRelleno, diasDeRelleno), calculadores);
         }
     }
 
     /** Publica un periodo. Devuelve cuantos indicadores emitio (los que no tienen valor no se emiten). */
     public int publicar(PeriodoDeTablero periodo) {
+        return publicar(periodo, calculadores);
+    }
+
+    private int publicar(PeriodoDeTablero periodo, List<CalculadorDeIndicadores> cuales) {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         Integer emitidos = transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             int n = 0;
-            for (CalculadorDeIndicadores calculador : calculadores) {
+            for (CalculadorDeIndicadores calculador : cuales) {
                 for (CalculadorDeIndicadores.Calculado c : calculador.calcular(dsl, periodo)) {
                     // Periodos cerrados: definitivos (ambiguedad A7 del trabajo tableros-por-rol).
                     if (publicador.publicar(
@@ -100,11 +112,11 @@ public class PublicacionDeIndicadores {
         return emitidos == null ? 0 : emitidos;
     }
 
-    private void publicarTodos(List<PeriodoDeTablero> periodos) {
+    private void publicarTodos(List<PeriodoDeTablero> periodos, List<CalculadorDeIndicadores> cuales) {
         int total = 0;
         for (PeriodoDeTablero p : periodos) {
             try {
-                total += publicar(p);
+                total += publicar(p, cuales);
             } catch (RuntimeException fallo) {
                 // Codigos y periodos, nunca valores ni personas (regla 90.2.1).
                 LOG.warn(

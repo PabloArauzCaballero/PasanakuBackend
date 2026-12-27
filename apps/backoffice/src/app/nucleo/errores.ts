@@ -107,6 +107,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
   // CU-240 y CU-241 · tableros armados por la gente del backoffice.
+  'AP-CU98-08': 'Ese período ya empezó: la meta se propone y se aprueba antes.',
+  'AP-CU98-09': 'Ese indicador no está disponible para tu área.',
+  'AP-CU98-10': 'Esa meta no existe o ya no la podés ver.',
+  'AP-CU98-11': 'La propusiste vos: la tiene que aprobar otra persona.',
+  'AP-CU98-12': 'Esa meta ya está aprobada y no cambia.',
+  'AP-CU98-13': 'La propuesta cambió después de que la abriste. Revisala y volvé a aprobar.',
   'AP-CU240-01': 'Ese tablero ya no existe o dejó de compartirse con vos.',
   'AP-CU240-02': 'Hay indicadores repetidos, que ya no existen o que no podés ver. Sacalos para guardar.',
   'AP-CU240-03': 'El tablero cambió después de que lo abriste. Volvé a abrirlo; lo que armaste sigue acá.',

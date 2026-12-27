@@ -53,7 +53,7 @@ describe('FormularioDeEjecucion · CU-58 [UI contra HTTP simulado]', () => {
     return f
   }
   const c = (f: ComponentFixture<FormularioDeEjecucion>) =>
-    f.componentInstance as unknown as { poner(n: string, v: string): void; enviar(): void; justificacion: { set(v: string): void }; errores(): Record<string, string>; errorDeJustificacion(): string }
+    f.componentInstance as unknown as { poner(n: string, v: string): void; enviar(): void; justificacion: { set(v: string): void }; errores(): Record<string, string>; errorDeJustificacion(): string; formato: { set(v: string): void } }
   const texto = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).textContent ?? ''
 
   it('correcto: un campo por parámetro; manda solo lo declarado, con clave, y muestra filas (cero es respuesta) y huella', async () => {
@@ -72,17 +72,29 @@ describe('FormularioDeEjecucion · CU-58 [UI contra HTTP simulado]', () => {
     expect(texto(f)).toContain('a'.repeat(64))
   })
 
-  it('no da a entender que hay un archivo: no ofrece formato y lo dice, aunque el servidor devuelva una exportación', async () => {
+  it('con exportación ofrece bajar el archivo y lo pide con clave; sin formato elegido no manda ninguno', async () => {
+    Object.assign(window.URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined })
     const f = montar(CONCILIACION)
-    expect((f.nativeElement as HTMLElement).querySelector('ap-lista-de-opciones')).toBeNull()
-    expect(texto(f)).toContain('Todavía no genera un archivo para descargar')
     c(f).poner('fecha', '2026-10-28')
+    c(f).formato.set('CSV')
     c(f).enviar()
-    http.expectOne(URL).flush({ ...SALIDA, exportacionId: '00000000-0000-4000-8000-00000000e4b0' })
+    const ejecucion = http.expectOne(URL)
+    expect(ejecucion.request.body).toEqual({ parametros: { fecha: '2026-10-28' }, formato: 'CSV' })
+    ejecucion.flush({ ...SALIDA, exportacionId: 'e-1' })
     await f.whenStable()
     f.detectChanges()
-    expect(texto(f)).not.toContain('00000000-0000-4000-8000-00000000e4b0')
-    expect(texto(f)).not.toContain('Exportación')
+    const bajar = Array.from((f.nativeElement as HTMLElement).querySelectorAll('button')).find((b) => b.textContent?.includes('Bajar el archivo'))!
+    bajar.click()
+    const pedido = http.expectOne(`${GW}/reportes/exportaciones/e-1/archivo`)
+    expect(pedido.request.method).toBe('POST')
+    expect(pedido.request.headers.get('Idempotency-Key')).toBeTruthy()
+    pedido.flush(new Blob(['a']))
+  })
+
+  it('con datos sensibles no ofrece archivo y dice por qué', () => {
+    const f = montar({ ...CONCILIACION, contieneDatosSensibles: true })
+    expect((f.nativeElement as HTMLElement).querySelector('ap-selector-segmentado')).toBeNull()
+    expect(texto(f)).toContain('todavía no se puede bajar')
   })
 
   it('límite: el opcional puede ir vacío, el obligatorio no; sin parámetros declarados lo dice', async () => {

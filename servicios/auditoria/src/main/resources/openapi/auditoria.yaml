@@ -9,7 +9,7 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.0.1
+  version: 1.1.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -809,6 +809,72 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reportes/exportaciones/{exportacionId}/archivo:
+    post:
+      operationId: entregarArchivoDeExportacion   # CU-58
+      summary: Entrega el archivo de una exportacion vigente y cuenta la descarga
+      description: >-
+        Mismas condiciones que la autorizacion de descarga (solicitante, vencimiento,
+        tope), mas el permiso de la definicion. El archivo se arma de nuevo y solo se
+        entrega si su huella coincide con la de la ejecucion. Un reporte cuyo archivo va
+        cifrado todavia no se entrega por aca.
+      parameters:
+        - name: exportacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El archivo, en el formato de la exportacion
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU58-05 · -06 · -08 ARCHIVO_NO_DISPONIBLE · -09 RESULTADO_CAMBIADO
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU58-10); reintentar en unos segundos
+
+  /indicadores/archivo:
+    get:
+      operationId: descargarTableroEnArchivo   # CU-98
+      summary: El tablero del periodo como planilla o PDF, con lo mismo que muestra la pantalla
+      description: >-
+        Aplica el mismo permiso, las mismas areas y la misma regla de publicacion que
+        /indicadores: lo que en pantalla sale oculto, en el archivo sale sin numero y
+        con su motivo.
+      parameters:
+        - name: periodo
+          in: query
+          required: true
+          schema: { type: string }
+        - name: formato
+          in: query
+          required: true
+          schema: { type: string, enum: [CSV, PDF] }
+      responses:
+        '200':
+          description: El archivo, en el formato pedido
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: La sesion no tiene permiso de ningun tablero
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU98-01 PERIODO_INVALIDO
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU98-06); reintentar en unos segundos
+
   /indicadores:
     get:
       operationId: publicarTablero           # CU-98
@@ -866,9 +932,9 @@ paths:
           # AP-CU98-05 INDICADOR_DUPLICADO
         '403':
           description: >-
-            Sin AUDITORIA_LEER ni ningun permiso de tablero. Con un permiso de tablero solo
-            vuelven sus familias (TABLERO_FINANCIERO_VER: FINANZAS y RIESGO;
-            TABLERO_COMERCIAL_VER: NEGOCIO; TABLERO_SISTEMAS_VER: OPERACION): el filtro es del servidor.
+            Sin AUDITORIA_LEER ni ningun permiso de tablero. Solo vuelven las areas del permiso de tablero
+            (1.1.0: AUDITORIA_LEER ya no abre ninguna; los cargos de Direccion y Auditoria ven todas): el filtro
+            es del servidor.
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1228,6 +1294,132 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/metas:
+    get:
+      operationId: listarMetas  # CU-98
+      summary: Las metas propuestas y aprobadas de los indicadores que quien pregunta puede ver
+      description: >-
+        Del periodo mas nuevo al mas viejo.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMetas' }
+        '403':
+          description: Sin permiso de tablero
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: proponerMeta  # CU-98
+      summary: Propone la meta de un indicador para un periodo que no empezo
+      description: >-
+        Proponer otra vez cambia la propuesta pendiente. 422 AP-CU98-08 el periodo ya empezo, AP-CU98-09 indicador que no
+        existe o no puede ver. 409 AP-CU98-12 ya esta aprobada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMeta' }
+      responses:
+        '200':
+          description: La propuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meta' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '409':
+          description: La meta ya esta aprobada
+        '403':
+          description: Sin el permiso para proponer
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/metas/{metaId}/aprobacion:
+    post:
+      operationId: aprobarMeta  # CU-98
+      summary: Aprueba una meta propuesta por otra persona
+      description: >-
+        403 AP-CU98-11 quien la propuso no la aprueba. 404 AP-CU98-10. 409 AP-CU98-13 cambio despues de leerla, AP-CU98-12
+        ya la aprobo otra persona. 422 AP-CU98-08 el periodo ya empezo.
+      parameters:
+        - { name: metaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAprobacionDeMeta' }
+      responses:
+        '200':
+          description: La meta aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meta' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '409':
+          description: Cambio o ya estaba aprobada
+        '404':
+          description: No existe
+        '403':
+          description: Sin permiso, o es quien la propuso
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/avisos:
+    get:
+      operationId: listarAvisosDeUmbral  # CU-98
+      summary: Los umbrales propios, con el ultimo aviso que salio de cada uno
+      description: >-
+        Solo los de quien pregunta, y de indicadores que todavia puede ver.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAvisosDeUmbral' }
+        '403':
+          description: Sin permiso de tablero
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/avisos/{codigo}:
+    put:
+      operationId: configurarAvisoDeUmbral  # CU-98
+      summary: Fija o cambia el umbral propio de un indicador
+      description: >-
+        Uno por persona e indicador; repetirlo deja lo mismo. Se mira contra el ultimo valor mensual que ven las areas, y
+        avisa como maximo una vez por dia. 422 AP-CU98-09.
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[A-Z0-9_]+$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisoDeUmbral' }
+      responses:
+        '200':
+          description: El umbral
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvisoDeUmbral' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso de tablero
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /indicadores/tableros:
     get:
       operationId: listarTableros  # CU-240
@@ -1451,7 +1643,7 @@ components:
         estacionados: { type: integer, format: int32 }
     GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
     FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
-    AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }
+    AreaDeTablero: { type: string, enum: [FINANCIERO, CONTABILIDAD, RIESGOS, CUMPLIMIENTO, OPERACIONES, SOPORTE, MARKETING, COMERCIAL, SISTEMAS] }
     EntradaTarjeta:
       type: object
       additionalProperties: false
@@ -1476,6 +1668,78 @@ components:
         granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
         tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
         version: { type: integer, minimum: 1, maximum: 2147483646 }
+    EntradaMeta:
+      type: object
+      additionalProperties: false
+      required: [codigo, unidad, periodo, valor]
+      properties:
+        codigo: { type: string, maxLength: 40, pattern: '^[A-Z0-9_]+$' }
+        unidad: { type: string, maxLength: 15, pattern: '^[A-Z0-9_]+$' }
+        periodo: { type: string, maxLength: 10, pattern: '^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$' }
+        valor: { type: string, pattern: '^-?[0-9]{1,12}([.][0-9]{1,4})?$' }
+    EntradaAprobacionDeMeta:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    Meta:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, unidad, periodo, valor, aprobada, propia, version, propuestaEn]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        unidad: { type: string }
+        periodo: { type: string }
+        valor: { type: string }
+        aprobada: { type: boolean }
+        propia: { type: boolean, description: La propuso quien pregunta; no puede aprobarla }
+        version: { type: integer }
+        propuestaEn: { type: string, format: date-time }
+        aprobadaEn: { type: string, format: date-time }
+    PaginaDeMetas:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Meta' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
+    SentidoDeUmbral:
+      type: string
+      enum: [SOBRE, BAJO]
+    EntradaAvisoDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [unidad, sentido, umbral, activo]
+      properties:
+        unidad: { type: string, maxLength: 15, pattern: '^[A-Z0-9_]+$' }
+        sentido: { $ref: '#/components/schemas/SentidoDeUmbral' }
+        umbral: { type: string, pattern: '^-?[0-9]{1,12}([.][0-9]{1,4})?$' }
+        activo: { type: boolean }
+    AvisoDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [codigo, unidad, sentido, umbral, activo]
+      properties:
+        codigo: { type: string }
+        unidad: { type: string }
+        sentido: { $ref: '#/components/schemas/SentidoDeUmbral' }
+        umbral: { type: string }
+        activo: { type: boolean }
+        ultimoAvisoDia: { type: string, format: date }
+        ultimoAvisoPeriodo: { type: string }
+    PaginaDeAvisosDeUmbral:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AvisoDeUmbral' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
     EntradaCompartirTablero:
       type: object
       additionalProperties: false

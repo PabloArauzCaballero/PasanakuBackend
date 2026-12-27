@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,9 @@ public class RegistroDeIndicadores {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000098");
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
+
+    /** Dias que un indicador tarda en tener su valor despues del cierre: el dueño lo calcula recien entonces (C7). */
+    private static final Map<String, Integer> MADURACION = Map.of("RETENCION_60D", 60);
 
     public enum Resultado {
         GUARDADO,
@@ -81,6 +85,7 @@ public class RegistroDeIndicadores {
     private final IndicadorSinValorRepositorio huecos;
     private final IndicadorPublicadoRepositorio publicados;
     private final MargenMinimo margenMinimo;
+    private final EvaluarUmbrales umbrales;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
@@ -90,12 +95,14 @@ public class RegistroDeIndicadores {
             IndicadorSinValorRepositorio huecos,
             IndicadorPublicadoRepositorio publicados,
             MargenMinimo margenMinimo,
+            EvaluarUmbrales umbrales,
             Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
         this.publicados = publicados;
         this.margenMinimo = margenMinimo;
+        this.umbrales = umbrales;
         this.reloj = reloj;
     }
 
@@ -132,6 +139,7 @@ public class RegistroDeIndicadores {
             publicados.deAUno(dsl, e.codigo());
             Resultado resultado = guardar(dsl, e, calculado);
             publicar(dsl, e.codigo(), e.calculadoEn());
+            umbrales.evaluar(dsl, e.codigo(), e.correlationId());
             return resultado;
         });
     }
@@ -158,9 +166,8 @@ public class RegistroDeIndicadores {
     private void publicar(DSLContext dsl, String codigo, OffsetDateTime calculadoEn) {
         LocalDate hoy = calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        publicados.publicarMeses(
-                dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora, margenMinimo.porcentaje());
-        publicados.publicarAnios(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
+        publicados.publicarMeses(dsl, codigo, hoy, espera(codigo), ahora, margenMinimo.porcentaje());
+        publicados.publicarAnios(dsl, codigo, hoy, espera(codigo), ahora);
     }
 
     @Transactional
@@ -172,18 +179,21 @@ public class RegistroDeIndicadores {
                 publicados.deAUno(dsl, e.hueco().codigo());
                 huecos.guardar(dsl, e.hueco());
                 publicar(dsl, e.hueco().codigo(), e.hueco().calculadoEn());
+                // Ese calculo tambien pudo publicar un mes a las areas.
+                umbrales.evaluar(dsl, e.hueco().codigo(), e.correlationId());
             }
             return null;
         });
     }
 
     /** Si ese calculo todavia entraba en la publicacion del periodo. */
-    static boolean aTiempo(String periodo, OffsetDateTime calculadoEn) {
+    static boolean aTiempo(String codigo, String periodo, OffsetDateTime calculadoEn) {
         LocalDate cierre = PeriodoDeTablero.de(periodo).rango().fin();
-        return !calculadoEn
-                .atZoneSameInstant(LA_PAZ)
-                .toLocalDate()
-                .isAfter(cierre.plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA));
+        return !calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate().isAfter(cierre.plusDays(espera(codigo)));
+    }
+
+    private static int espera(String codigo) {
+        return PublicacionDeIndicadores.DIAS_QUE_RECUPERA + MADURACION.getOrDefault(codigo, 0);
     }
 
     /** El primer instante del periodo AAAA, AAAA-MM o AAAA-MM-DD, en hora de La Paz. */

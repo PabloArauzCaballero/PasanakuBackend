@@ -2,6 +2,8 @@
 # al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
 
 # Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
+# Aprobar metas (E16, D1): TABLERO_META_APROBAR todavía no está en ningún rol. Se borra al asignarlo.
+nadie POST /indicadores/metas/{metaId}/aprobacion
 
 # El rol tiene el permiso y la pantalla que hace la tarea no se le abre. Las que quedan son de SUPER_ADMIN: esperan que se decida qué conserva.
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
@@ -13,8 +15,6 @@ rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
 rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
 
 # La semilla le da compartir tableros (TABLERO_COMPARTIR) y ningún permiso para verlos: se lo niega también el servidor. Espera que E16 decida cuál sobra.
-rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/areas
-rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/dueno
 
 # La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
 

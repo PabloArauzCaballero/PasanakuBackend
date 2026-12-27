@@ -363,11 +363,47 @@ package "Reportes y Explotacion" {
   class AreaDeTablero {
     - id: UUID
     - tableroId: UUID
-    - area: String <<FINANCIERO | COMERCIAL | SISTEMAS>>
+    - area: String <<FINANCIERO | CONTABILIDAD | RIESGOS | CUMPLIMIENTO | OPERACIONES | SOPORTE | MARKETING | COMERCIAL | SISTEMAS>>
   }
 
   Tablero "1" *-- "1..*" TarjetaDeTablero : muestra
   Tablero "1" *-- "0..*" AreaDeTablero : se comparte con
+
+  class MetaDeIndicador <<Pol>> {
+    - id: UUID
+    - codigo: String
+    - unidad: String
+    - periodo: String
+    - valor: Decimal
+    - estado: String <<PROPUESTA | APROBADA>>
+    - propuestaPor: UUID
+    - propuestaEn: Instant
+    - aprobadaPor: UUID
+    - aprobadaEn: Instant
+    - version: Integer
+  }
+
+  class AvisoDeUmbral <<Pol>> {
+    - id: UUID
+    - personaId: UUID
+    - codigo: String
+    - unidad: String
+    - sentido: String <<SOBRE | BAJO>>
+    - umbral: Decimal
+    - activo: Boolean
+    - creadoEn: Instant
+  }
+
+  class AvisoEmitido {
+    - id: UUID
+    - avisoDeUmbralId: UUID
+    - dia: Date
+    - periodo: String
+    - valor: Decimal
+    - emitidoEn: Instant
+  }
+
+  AvisoDeUmbral "1" *-- "0..*" AvisoEmitido : avisa
 
   class IndicadorSinValor {
     - id: UUID
@@ -923,6 +959,52 @@ entity "area_de_tablero" as aretab {
   # tablero_id : UUID <<FK, UQ+area>>
   area : VARCHAR(20) <<CK>>
 }
+
+entity "meta_de_indicador" as metaind {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ+unidad+periodo>>
+  unidad : VARCHAR(15)
+  periodo : VARCHAR(10)
+  valor : DECIMAL(16,4)
+  estado : VARCHAR(10) <<CK>>
+  propuesta_por : UUID
+  propuesta_en : TIMESTAMPTZ
+  aprobada_por : UUID <<NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER
+}
+
+entity "aviso_de_umbral" as avisoum {
+  * id : UUID <<PK>>
+  --
+  persona_id : UUID <<UQ+codigo, IDX>>
+  codigo : VARCHAR(40)
+  unidad : VARCHAR(15)
+  sentido : VARCHAR(5) <<CK>>
+  umbral : DECIMAL(16,4)
+  activo : BOOLEAN
+  creado_en : TIMESTAMPTZ
+}
+
+entity "aviso_emitido" as avisoem {
+  * id : UUID <<PK>>
+  --
+  # aviso_de_umbral_id : UUID <<FK, UQ+dia>>
+  dia : DATE
+  periodo : VARCHAR(10)
+  valor : DECIMAL(16,4)
+  emitido_en : TIMESTAMPTZ
+}
+
+note bottom of metaind
+  D1: la propone el dueño del area y la aprueba otra persona, antes de que empiece el periodo.
+  Aprobada no cambia: el semaforo de un mes no se reescribe despues de visto.
+end note
+
+note bottom of avisoem
+  D4: como maximo un aviso por umbral y por dia; lo garantiza la unicidad y no el codigo.
+end note
 
 note bottom of tablero
   El ARMADO de un tablero: que indicadores, en que orden y con que grafico. Nunca guarda valores

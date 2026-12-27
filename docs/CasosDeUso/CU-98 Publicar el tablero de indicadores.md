@@ -109,6 +109,14 @@ export const ErroresCU98 = {
   SIN_META_DEL_PERIODO: 'AP-CU98-03',
   MUESTRA_INSUFICIENTE: 'AP-CU98-04',
   INDICADOR_DUPLICADO:  'AP-CU98-05',
+  NO_ENTRA_EN_PDF:      'AP-CU98-07',
+  GENERACION_OCUPADA:   'AP-CU98-06',
+  PERIODO_YA_EMPEZADO:  'AP-CU98-08',
+  INDICADOR_NO_DISPONIBLE: 'AP-CU98-09',
+  META_INEXISTENTE:     'AP-CU98-10',
+  APRUEBA_QUIEN_PROPUSO: 'AP-CU98-11',
+  META_YA_APROBADA:     'AP-CU98-12',
+  META_CAMBIO:          'AP-CU98-13',
 } as const
 ```
 
@@ -119,6 +127,25 @@ export const ErroresCU98 = {
 | `SIN_META_DEL_PERIODO` | No hay meta fijada; se calcula el valor pero sin semáforo |
 | `MUESTRA_INSUFICIENTE` | La muestra no alcanza el mínimo para publicar sin identificar personas |
 | `INDICADOR_DUPLICADO` | Ya existe ese código, dimensión, identificador y período |
+| `PERIODO_YA_EMPEZADO` | Se propone o aprueba una meta de un período que ya empezó (422) |
+| `INDICADOR_NO_DISPONIBLE` | Meta o umbral sobre un indicador que no existe o no se puede ver (422) |
+| `META_INEXISTENTE` | La meta no existe o es de un indicador que no se puede ver (404) |
+| `APRUEBA_QUIEN_PROPUSO` | Quien propuso la meta quiere aprobarla (403) |
+| `META_YA_APROBADA` | Una meta aprobada no cambia (409) |
+| `META_CAMBIO` | La propuesta cambió después de leerla (409) |
+
+**Metas** (`/indicadores/metas`). Propone el dueño del área (`TABLERO_COMPARTIR`, sobre indicadores que ve); aprueba
+otra persona (`TABLERO_META_APROBAR`, que también tiene que ver el indicador). Las dos cosas antes de que empiece el
+período. Aprobada no cambia. Se arranca sin metas y el tablero muestra solo la aprobada.
+
+**Umbrales** (`/indicadores/avisos`). Cada persona fija uno por indicador (`SOBRE` o `BAJO`, estricto). Al registrar un
+valor se compara con el último **mensual que ven las áreas**; lo no publicado no avisa. Como máximo un aviso por persona,
+indicador y día, y el mismo valor del mismo mes no se repite. Se ve en el backoffice y llega por correo con el código y
+el nombre del indicador, sin valores (`auditoria.umbral_cruzado`, consumido por `notificaciones`).
+
+**Descarga** (`GET /indicadores/archivo?periodo&formato=CSV|PDF`). Mismo permiso, mismas áreas y misma regla de
+publicación que la pantalla: lo oculto sale sin número y con su motivo. `NO_ENTRA_EN_PDF`: se ofrece CSV.
+`GENERACION_OCUPADA`: ya se está generando otro PDF.
 
 ## Descomposición atómica
 

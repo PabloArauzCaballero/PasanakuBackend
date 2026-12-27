@@ -6,7 +6,7 @@ import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.Detras;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorCalculado;
 import bo.aportaya.auditoria.aplicacion.RegistroDeIndicadores.IndicadorSinValor;
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
@@ -38,6 +38,11 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
             new IndicadorSinValorRepositorio(),
             new IndicadorPublicadoRepositorio(),
             new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
+            new bo.aportaya.auditoria.aplicacion.EvaluarUmbrales(
+                    new bo.aportaya.auditoria.infraestructura.AvisoDeUmbralRepositorio(),
+                    new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
+                    new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
+                    bo.aportaya.plataforma.dominio.Reloj.delSistema()),
             Reloj.delSistema());
 
     /** Cuando se calculo lo que llega; nulo: la ultima noche en que ese periodo se recalcula. */
@@ -124,7 +129,7 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
                     .ejecutar(
                             new EntradaTablero(periodo, "GLOBAL", Optional.empty(), 24),
                             contexto(),
-                            FamiliasVisibles.TODAS,
+                            AreasVisibles.TODAS,
                             publico)
                     .indicadores();
         });

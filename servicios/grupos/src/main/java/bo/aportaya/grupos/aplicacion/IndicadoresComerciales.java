@@ -17,8 +17,8 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * Tableros · NEGOCIO de {@code grupos}: activos, paso 3 del embudo, grupos nuevos y completos, dias de llenado,
- * retencion a 60 dias y volumen comprometido. Activos y volumen son foto del estado actual: solo para el periodo que
+ * Tableros · NEGOCIO de {@code grupos}: activos, paso 3 del embudo, grupos nuevos y completos, dias de llenado y
+ * volumen comprometido (la retencion va en {@link IndicadoresDeRetencion}, que espera 60 dias). Activos y volumen son foto del estado actual: solo para el periodo que
  * termina ayer; uno mas viejo sale SIN_HISTORIA (no se publica).
  */
 @Component
@@ -41,7 +41,6 @@ public class IndicadoresComerciales implements CalculadorDeIndicadores {
         var hasta = periodo.rango().fin();
         boolean vigente = !hasta.isBefore(reloj.hoy().minusDays(1));
         var llenado = repositorio.diasDeLlenado(dsl, desde, hasta);
-        var retencion = repositorio.retencion(dsl, desde, hasta);
 
         Definicion activos = new Definicion("USUARIOS_ACTIVOS", Unidad.CONTEO, 0, false);
         Definicion volumen = new Definicion("VOLUMEN_COMPROMETIDO", Unidad.DINERO, 0, false);
@@ -68,13 +67,6 @@ public class IndicadoresComerciales implements CalculadorDeIndicadores {
                                         null),
                                 "Días hasta llenar un grupo")
                         .con(personas.gruposConformados(dsl, desde, hasta)),
-                new Calculado(
-                                Indicador.publicar(
-                                        new Definicion("RETENCION_60D", Unidad.PORCENTAJE, 0, false),
-                                        Medicion.tasa(retencion.numerador(), retencion.denominador()),
-                                        null),
-                                "Retención a 60 días")
-                        .con(personas.deLaRetencion(dsl, desde, hasta)),
                 new Calculado(volumenHoy, "Volumen comprometido")
                         .con(vigente ? personas.delVolumenComprometido(dsl, desde, hasta, Moneda.BOB.name()) : null));
     }
