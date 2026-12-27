@@ -1070,6 +1070,7 @@ reglas:
       la alarma calla cuando estan todos cerrados: lo cierra una persona distinta de la que lo explica, con el control ya en cero.
     cuenta_casos: true
     severidad: CRITICA
+    reservada: false
     responsable_rol: CONTABILIDAD
     escalamiento_rol: TESORERIA
     evento_notificable: OPERACION_DIFERENCIA_CONTABLE
@@ -1087,6 +1088,7 @@ reglas:
       Pasaron mas de 26 horas desde el ultimo control del libro contra las billeteras y el banco, que corre a las 04:20 y a las 04:50 de
       La Paz, o nunca corrio.
     severidad: ALTA
+    reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: CONTABILIDAD
     evento_notificable: OPERACION_CONTROL_CONTABLE
