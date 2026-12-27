@@ -1474,6 +1474,8 @@ def escribir_permisos_finales():
           "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
           "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
           "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          "-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.",
+          "REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;",
           ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()

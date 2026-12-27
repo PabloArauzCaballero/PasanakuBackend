@@ -76,6 +76,7 @@ export const ErroresCU230 = {
   EL_CASO_YA_CAMBIO:    'AP-CU230-02',
   ES_LA_MISMA_PERSONA:  'AP-CU230-03',
   LA_DIFERENCIA_SIGUE:  'AP-CU230-04',
+  CURSOR_INCOMPLETO:    'AP-CU230-05',
 } as const
 ```
 
@@ -85,23 +86,24 @@ export const ErroresCU230 = {
 | `EL_CASO_YA_CAMBIO` | El caso no está en el estado que ese paso necesita |
 | `ES_LA_MISMA_PERSONA` | Quien explicó intenta cerrar o devolver |
 | `LA_DIFERENCIA_SIGUE` | El último control no da igual, o no tuvo con qué comparar |
+| `CURSOR_INCOMPLETO` | Al listar, llega una sola parte del cursor |
 
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Molécula | `ControlContableRepositorio` · `CasosContablesRepositorio` | Comparar, dejar constancia y mover el caso |
-| Organismo | `CU230ControlarElLibro` · `ResolverCasoContable` | Cada uno, una transacción |
-| Página | `GET /contabilidad/controles` · `GET /contabilidad/casos` · `POST /contabilidad/casos/{id}/explicacion`, `/devolucion` y `/cierre` | Traduce y delega |
+| Organismo | `CU230ControlarElLibro` · `ResolverCasoContable` · `ConsultarControlContable` | Cada uno, una transacción |
+| Página | `GET /contabilidad/control-diario` · `GET /contabilidad/casos` · `POST /contabilidad/casos/{id}/explicacion`, `/devolucion` y `/cierre` | Traduce y delega |
 
 ## Eventos, trabajos y permisos
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | — | Control dos veces por noche | — |
-| — | Ver controles y casos | `CONTABILIDAD_ERP_REPORTES` |
-| — | Explicar | `CONTABILIDAD_ERP_CERRAR` o `TESORERIA_OPERAR` |
-| — | Devolver y cerrar | `CONTABILIDAD_ERP_CERRAR` |
+| — | Ver controles y casos, con rastro de lectura | `AUDITORIA_LEER` o rol `CONTABILIDAD` |
+| — | Explicar | Rol `CONTABILIDAD` o `TESORERIA` |
+| — | Devolver y cerrar | Rol `CONTABILIDAD` |
 
 ## Interfaz
 
