@@ -194,7 +194,16 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
-  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
+  ('INCIDENTE_SEGURIDAD_GESTIONAR', 'Registrar un incidente de seguridad y reportarlo al organismo', 'incidente_seguridad', 'GESTIONAR_SEGURIDAD', FALSE, 'ALTO', TRUE),
+  ('AVISO_INTERNO_EMITIR', 'Emitir un aviso interno a una persona o un cargo', 'aviso_interno', 'EMITIR', FALSE, 'MEDIO', FALSE),
+  ('PLANTILLA_MENSAJE_PROPONER', 'Proponer una plantilla de mensaje o una version', 'plantilla_mensaje', 'PROPONER', FALSE, 'MEDIO', FALSE),
+  ('PLANTILLA_MENSAJE_DECIDIR', 'Aprobar o rechazar la version de plantilla que propuso otra persona', 'plantilla_mensaje', 'DECIDIR', FALSE, 'MEDIO', FALSE),
+  ('PROVEEDOR_MENSAJERIA_PROPONER', 'Dar de alta un proveedor de mensajeria y proponer su cambio', 'proveedor_mensajeria', 'PROPONER', FALSE, 'MEDIO', FALSE),
+  ('PROVEEDOR_MENSAJERIA_DECIDIR', 'Aprobar o rechazar el cambio de proveedor que propuso otra persona', 'proveedor_mensajeria', 'DECIDIR', FALSE, 'MEDIO', FALSE),
+  ('REPUTACION_CALCULAR', 'Registrar eventos de reputacion, recalcular puntajes, tomar instantaneas y evaluar insignias', 'reputacion', 'CALCULAR', FALSE, 'MEDIO', TRUE),
+  ('RESENA_MODERAR', 'Moderar una resena', 'resena', 'MODERAR', FALSE, 'MEDIO', FALSE),
+  ('RECLAMO_DE_ENTREGA_CONFIRMAR', 'Confirmar, como segunda persona, el reclamo de una entrega publicitaria', 'reclamo_entrega', 'CONFIRMAR', TRUE, 'ALTO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -580,7 +589,18 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
-  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR'))
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_SEGURIDAD_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AVISO_INTERNO_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PLANTILLA_MENSAJE_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PLANTILLA_MENSAJE_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_MENSAJERIA_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CALCULAR')),
+  ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'RESENA_MODERAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
