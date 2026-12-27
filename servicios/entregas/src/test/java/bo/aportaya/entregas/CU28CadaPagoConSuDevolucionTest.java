@@ -95,17 +95,4 @@ class CU28CadaPagoConSuDevolucionTest extends EscenarioDeDevolucion {
                     i);
         }
     }
-
-    private int sinDevolver(UUID orden) {
-        return contar("SELECT entregas.fn_des_pagos_sin_devolver(?, NULL)", orden);
-    }
-
-    private void liberarEnLaBase(UUID orden, String referencia) {
-        dslFixtura.execute(
-                """
-                UPDATE entregas.orden_desembolso SET estado = 'DEVUELTA_POR_BANCO', devuelta_en = now(),
-                       devolucion_ref = ?, motivo_devolucion = 'OTRO' WHERE id = ?""",
-                referencia,
-                orden);
-    }
 }

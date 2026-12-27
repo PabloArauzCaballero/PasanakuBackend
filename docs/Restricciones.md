@@ -5164,18 +5164,29 @@ CREATE OR REPLACE FUNCTION entregas.fn_des_pagos_sin_devolver(p_orden UUID, p_de
     SELECT a.referencia FROM avisos a
      WHERE a.hecho = 'PAGO_DE_OTRO_IMPORTE'
         OR (a.hecho = 'PAGO' AND a.tipo IN ('CUENTA_DESTINO_NO_VERIFICADA', 'MONTO_NO_COINCIDE', 'ENTREGA_DUPLICADA'))
-  ), devoluciones AS (
+  ), informadas AS (
     SELECT p_devolucion AS referencia WHERE p_devolucion IS NOT NULL
     UNION
-    SELECT o.devolucion_ref FROM orden o WHERE o.devolucion_ref IS NOT NULL
-    UNION
     SELECT a.referencia FROM avisos a WHERE a.hecho = 'DEVOLUCION'
+  ), devoluciones AS (
+    SELECT o.devolucion_ref AS referencia FROM orden o WHERE o.devolucion_ref IS NOT NULL
+    UNION
+    -- Cuenta la de esta orden y por su importe: no la que tambien vino por otro importe, ni la que el banco ya uso en otra orden.
+    SELECT d.referencia FROM informadas d
+     WHERE NOT EXISTS (SELECT 1 FROM avisos a WHERE a.referencia = d.referencia AND a.hecho = 'DEVOLUCION_DE_OTRO_IMPORTE')
+       AND NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso x WHERE x.devolucion_ref = d.referencia AND x.id <> p_orden)
+       AND NOT EXISTS (SELECT 1 FROM entregas.incidencia_entrega x
+                         CROSS JOIN LATERAL jsonb_array_elements(
+                                CASE WHEN jsonb_typeof(x.evidencias) = 'array' THEN x.evidencias ELSE '[]'::jsonb END) AS e(valor)
+                        WHERE e.valor ->> 'referenciaProveedor' = d.referencia AND e.valor ->> 'ordenId' <> p_orden::text
+                          AND e.valor ->> 'hecho' LIKE 'DEVOLUCION%')
   ), intentos AS (
     SELECT count(*) FILTER (WHERE i.resultado = 'EXITOSO') AS hechos,
            count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) AS posibles
       FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
   )
-  SELECT (greatest(i.hechos, (SELECT count(*) FROM pagos)) + i.posibles - (SELECT count(*) FROM devoluciones)
+  SELECT (greatest(greatest(i.hechos, (SELECT count(*) FROM pagos)) + i.posibles - (SELECT count(*) FROM devoluciones), 0)
+          -- Un pago de otro importe frena por su lado: una devolucion de mas no lo compensa. Lo cierra una persona.
           + (SELECT count(*) FROM avisos a
               WHERE a.abierta AND (a.hecho = 'PAGO_DE_OTRO_IMPORTE' OR (a.hecho = 'PAGO' AND a.tipo = 'MONTO_NO_COINCIDE'))))::integer
     FROM intentos i

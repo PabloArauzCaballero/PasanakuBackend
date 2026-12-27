@@ -37,10 +37,14 @@ abstract class EscenarioDeDevolucion extends EscenarioDeDesembolso {
     }
 
     protected Salida pago(UUID orden, String referencia) {
+        return pago(orden, referencia, "6000.00");
+    }
+
+    protected Salida pago(UUID orden, String referencia, String monto) {
         return avisar(
                 """
-                {"eventoId":"ev-%s","ordenId":"%s","exitoso":true,"referencia":"%s","monto":"6000.00","moneda":"BOB"}"""
-                        .formatted(UUID.randomUUID(), orden, referencia));
+                {"eventoId":"ev-%s","ordenId":"%s","exitoso":true,"referencia":"%s","monto":"%s","moneda":"BOB"}"""
+                        .formatted(UUID.randomUUID(), orden, referencia, monto));
     }
 
     protected Salida devolucion(UUID orden, String referencia, String codigo, String monto) {
@@ -87,5 +91,18 @@ abstract class EscenarioDeDevolucion extends EscenarioDeDesembolso {
 
     protected String texto(String sql, Object... parametros) {
         return String.valueOf(dslFixtura.fetchValue(sql, parametros));
+    }
+
+    protected int sinDevolver(UUID orden) {
+        return contar("SELECT entregas.fn_des_pagos_sin_devolver(?, NULL)", orden);
+    }
+
+    protected void liberarEnLaBase(UUID orden, String referencia) {
+        dslFixtura.execute(
+                """
+                UPDATE entregas.orden_desembolso SET estado = 'DEVUELTA_POR_BANCO', devuelta_en = now(),
+                       devolucion_ref = ?, motivo_devolucion = 'OTRO' WHERE id = ?""",
+                referencia,
+                orden);
     }
 }
