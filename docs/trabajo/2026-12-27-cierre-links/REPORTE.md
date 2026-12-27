@@ -133,6 +133,18 @@ Dos bloqueos sobre `9e3beabf8`, corregidos: la aprobación queda apagada, y `ver
 declaran en `PoliticaDeAcceso` (`contractTest` en verde). Después: `publicidad` (test, webTest, integrationTest) y
 `contractTest` sin fallas, backoffice 2632 pruebas, `publicidad-facturas-y-paginas` 3 de 3.
 
+Rojos de CI que la revisora encontró después, corregidos: formato de `CU191WebTest`; tres constantes técnicas renombradas
+(la regla `sin-umbral-literal` las tomaba por umbrales: son límites de pantalla y de lectura, no van al catálogo); tres
+pruebas web de 301–302 líneas pasan su doble repetido a `DoblesDeCorreccionDeFactura`. Las rutas públicas
+`/enlaces/ir` y `/paginas-de-enlaces/publicas` ganan el tope de 10 pedidos por segundo y por IP en el gateway (desplegar
+Kong con ellas; probado el generador, no un Kong andando). En verde en todo el repo: `spotlessCheck`, `testBarrido` y
+`comun-pruebas:contractTest`.
+
+El tope de la bandeja de colas muertas sale de `aportaya.kafka.colas-muertas.ultimos-por-particion` (100 si no se define).
+
+`erp` ya consume la corrección en `claude/f1-cierre-erp-20261227` (`66fc06065`): encender
+`PUBLICIDAD_APROBAR_CORRECCIONES` solo cuando ese commit esté desplegado.
+
 ## Unión con `dev`
 
 Unida `dev` en `01862b914`, sin conflictos; trajo documentos y una prueba de `nucleo-financiero`. Después de unir:

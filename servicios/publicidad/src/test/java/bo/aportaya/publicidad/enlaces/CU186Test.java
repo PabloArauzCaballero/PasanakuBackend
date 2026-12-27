@@ -184,7 +184,7 @@ class CU186Test extends BaseDeEnlaces {
             rechaza("AP-CU186-01", () -> cu186.guardar(p.id(), "x", List.of(malo), p.version(), operador));
         }
         var muchos = new ArrayList<Bloque>();
-        for (int i = 0; i <= Bloque.MAXIMO; i++) {
+        for (int i = 0; i <= Bloque.BLOQUES_POR_PAGINA; i++) {
             muchos.add(titulo("n" + i));
         }
         rechaza("AP-CU186-01", () -> cu186.guardar(p.id(), "x", muchos, p.version(), operador));

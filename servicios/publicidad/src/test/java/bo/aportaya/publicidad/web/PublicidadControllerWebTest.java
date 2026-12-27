@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * perdería la diferencia al liquidar. Que viaje como cadena es lo que impide que la coma flotante se la coma.
  */
 @PruebaWeb(PublicidadController.class)
-class PublicidadControllerWebTest {
+class PublicidadControllerWebTest extends DoblesDeCorreccionDeFactura {
 
     private static final UUID CUENTA = UUID.fromString("a2000000-0000-4000-8000-000000000001");
     private static final UUID ESPACIO = UUID.fromString("a2000000-0000-4000-8000-000000000002");
@@ -65,9 +65,6 @@ class PublicidadControllerWebTest {
 
     @MockitoBean
     private CU114LiquidarPublicidad cu114;
-
-    @MockitoBean
-    bo.aportaya.publicidad.aplicacion.CU114CorregirFactura correccionDeFactura;
 
     @MockitoBean
     private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
