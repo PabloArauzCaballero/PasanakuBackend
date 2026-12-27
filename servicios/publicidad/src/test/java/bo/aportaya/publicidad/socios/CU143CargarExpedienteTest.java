@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal.Criterio;
@@ -102,7 +103,8 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         UUID abre = usuario();
         UUID ayuda = usuario();
         UUID socio = expedienteCompleto(abre);
-        documentos.subir(socio, "NIT", pdf(), UUID.randomUUID().toString(), sesionDe(ayuda));
+        documentos.subir(
+                socio, "NIT", ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(ayuda));
         assertThat(expedientes.ver(socio, sesionDe(ayuda)).abiertoPorMi()).isFalse();
         assertThat(expedientes.ver(socio, sesionDe(ayuda)).cargadoPorMi()).isTrue();
         rechaza(403, "AP-CU143-06", () -> resolver(socio, "APROBAR", null, sesionDe(ayuda)));

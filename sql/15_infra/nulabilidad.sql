@@ -173,6 +173,7 @@ ALTER TABLE conversaciones.mensaje_chat ALTER COLUMN latitud DROP NOT NULL;
 ALTER TABLE conversaciones.mensaje_chat ALTER COLUMN longitud DROP NOT NULL;
 ALTER TABLE conversaciones.mensaje_chat ALTER COLUMN texto DROP NOT NULL;
 ALTER TABLE conversaciones.mensaje_ticket ALTER COLUMN texto DROP NOT NULL;
+ALTER TABLE conversaciones.miembro_socio_chat ALTER COLUMN version_sin_aplicar DROP NOT NULL;
 ALTER TABLE conversaciones.operador_soporte ALTER COLUMN alias DROP NOT NULL;
 ALTER TABLE conversaciones.participante_conversacion ALTER COLUMN silenciada_hasta DROP NOT NULL;
 ALTER TABLE conversaciones.ticket_atencion ALTER COLUMN asignado_a DROP NOT NULL;

@@ -1,0 +1,6 @@
+# CU155SinVerificarRepositorioTest con el codigo y el sql de 1edc9c2d0
+CU155SinVerificarRepositorioTest > rechaza reabrir con el reproceso de lo que fallo si una replica anterior ya aplico algo posterior FAILED
+> Task :servicios:conversaciones:integrationTest FAILED
+* What went wrong:
+BUILD FAILED in 23s
+La segunda prueba nueva (aviso tardio de la replica anterior) ya pasaba antes: fija el cierre por reproceso.

@@ -228,7 +228,7 @@ class CU175PaquetesDeSocioTest extends BaseDeSocios {
                 .hasMessageContaining("R-PUB-32");
         assertThatThrownBy(() -> cu144.cargar(
                         socio,
-                        csv("Pan,x,1.00,1,1,HOGAR,,"),
+                        porLeer(csv("Pan,x,1.00,1,1,HOGAR,,")),
                         null,
                         UUID.randomUUID().toString(),
                         ctx,

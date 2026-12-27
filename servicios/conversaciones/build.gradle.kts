@@ -39,3 +39,25 @@ dependencies {
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
+
+// La prueba que mide la memoria necesita un heap conocido: con el de la maquina, el cupo cambia en cada una. Corre aparte,
+// con 180 MB (cerca de los del contenedor), siempre despues de `integrationTest`.
+val medicionDeMemoria = "**/CU152MemoriaMinioRealTest.class"
+val memoriaTest = tasks.register<Test>("memoriaTest") {
+    group = "verification"
+    description = "Memoria ocupada con muchas subidas a la vez, con heap fijo"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    include(medicionDeMemoria)
+    maxHeapSize = "180m"
+    systemProperty("junit.jupiter.execution.timeout.default", "120s")
+    systemProperty("junit.jupiter.execution.timeout.beforeall.method.default", "600s")
+}
+
+tasks.named<Test>("integrationTest") {
+    exclude(medicionDeMemoria)
+    finalizedBy(memoriaTest)
+}
+
+tasks.named<Test>("test") { exclude(medicionDeMemoria) }

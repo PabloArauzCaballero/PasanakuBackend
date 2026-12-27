@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.socios;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -204,7 +205,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 .ficha()
                 .socioId();
         for (String tipo : List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE")) {
-            documentos.subir(socio, tipo, pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+            documentos.subir(
+                    socio, tipo, ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
         }
         UUID representante = usuario();
         identidad.niveles.put(representante, "INTERMEDIO");
@@ -278,5 +280,9 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         return cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(usuario()))
                 .ficha()
                 .socioId();
+    }
+
+    static ArchivoPorLeer porLeer(byte[] datos) {
+        return ArchivoPorLeer.de(datos);
     }
 }

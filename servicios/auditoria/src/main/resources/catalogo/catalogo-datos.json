@@ -68,7 +68,7 @@
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
    "tablas": 21,
    "tablasDeNegocio": 18,
-   "columnas": 189,
+   "columnas": 190,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 0,
@@ -16172,7 +16172,7 @@
     "negocio": "Decidir quién atiende los chats de un socio (ADMIN y ATENCION; VENTAS no, D14).",
     "porQue": "La fuente de verdad de los miembros vive en publicidad (Ola 2). Consultarla por red en cada mensaje haría depender el chat de otro servicio en el camino caliente; se replica por eventos con version_origen para aplicar solo cambios más nuevos (regla 98.4.3, desfase declarado en ADR-070)."
    },
-   "notaDeSistema": "UNIQUE (socio_comercial_id, usuario_id); se actualiza solo si version_origen es mayor. Mientras la Ola 2 no publique su evento, el puerto MiembrosDelSocio corre contra un doble declarado (regla 65).",
+   "notaDeSistema": "UNIQUE (socio_comercial_id, usuario_id); se actualiza solo si version_origen es mayor. Un cambio que no se pudo aplicar deja la fila negada con su versión en version_sin_aplicar (la crea si no existía): no se vuelve a abrir con una versión menor, y el reproceso de esa versión o una posterior la corrige y limpia la columna. Mientras la Ola 2 no publique su evento, el puerto MiembrosDelSocio corre contra un doble declarado (regla 65).",
    "reglas": [],
    "columnas": [
     {
@@ -16245,6 +16245,16 @@
      "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_sin_aplicar",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa version sin aplicar en el modelo de miembro_socio_chat.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

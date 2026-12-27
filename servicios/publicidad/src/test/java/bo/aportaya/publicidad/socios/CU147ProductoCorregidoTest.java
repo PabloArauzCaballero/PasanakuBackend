@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -72,7 +73,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
 
     private ProductoDelSocio corregir(String que, String valor) {
         return switch (que) {
-            case "imagen" -> cu147.imagen(socio, producto, png(), portal(admin), false);
+            case "imagen" -> cu147.imagen(socio, producto, ArchivoPorLeer.de(png()), portal(admin), false);
             case "titulo" -> editar(new Datos(valor, null, null, null, null, null, null));
             default -> editar(new Datos(null, valor, null, null, null, null, null));
         };

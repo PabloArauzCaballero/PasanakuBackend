@@ -25,7 +25,7 @@ import javax.xml.stream.XMLStreamReader;
 final class LibroXlsx {
 
     /** Tope de TODO lo descomprimido del XLSX, tambien lo que no se lee (bomba ZIP, R0-641 #2). */
-    private static final long XML_MAXIMO = 20L * 1024 * 1024;
+    static final long XML_MAXIMO = 20L * 1024 * 1024;
 
     private static final int ENTRADAS_MAXIMAS = 1000;
     private static final int COLUMNAS_DE_EXCEL = 16_384;
@@ -97,7 +97,7 @@ final class LibroXlsx {
         }
         Map<String, byte[]> partes = new HashMap<>();
         ZipAcotado.recorrer(
-                datos,
+                new ByteArrayInputStream(datos),
                 new ZipAcotado.Topes(XML_MAXIMO, XML_MAXIMO, ENTRADAS_MAXIMAS),
                 e -> "xl/sharedStrings.xml".equals(e.getName()) || "xl/worksheets/sheet1.xml".equals(e.getName()),
                 (e, contenido) -> {

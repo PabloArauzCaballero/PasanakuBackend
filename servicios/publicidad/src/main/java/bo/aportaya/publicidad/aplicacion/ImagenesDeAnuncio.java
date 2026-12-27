@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -8,7 +9,6 @@ import bo.aportaya.publicidad.dominio.anuncios.ImagenSubida;
 import bo.aportaya.publicidad.infraestructura.AnunciosRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
@@ -47,8 +47,11 @@ public class ImagenesDeAnuncio {
         if (previa.isPresent()) {
             return previa.get();
         }
-        var imagen = ImagenDeAnuncio.de(s.archivo());
-        String recurso = guardar(imagen.sinRastro(s.archivo()), imagen.tipoMime());
+        ImagenDeAnuncio.exigirPeso(s.archivo().bytes());
+        String recurso = s.archivo().leer(datos -> {
+            var imagen = ImagenDeAnuncio.de(datos);
+            return guardar(imagen.sinRastro(datos), imagen.tipoMime());
+        });
         try {
             transaccion.en(
                     ctx,
@@ -80,16 +83,13 @@ public class ImagenesDeAnuncio {
         if (!ImagenDeAnuncio.esPropia(recurso)) {
             throw new AnuncioNoEncontrado("Esa imagen no se subio como archivo.");
         }
-        byte[] bytes;
         try {
-            bytes = almacen.leer(recurso);
+            var imagen = ImagenAbierta.de(almacen.abrir(recurso))
+                    .orElseThrow(() -> new AnuncioNoEncontrado("Esa imagen no se puede leer."));
+            return new Contenido(imagen.abierto(), imagen.tipo());
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
             throw new AlmacenCaido();
         }
-        String tipo = TipoRealDeArchivo.de(bytes)
-                .filter(t -> t.startsWith("image/"))
-                .orElseThrow(() -> new AnuncioNoEncontrado("Esa imagen no se puede leer."));
-        return new Contenido(bytes, tipo);
     }
 
     private String guardar(byte[] archivo, String tipo) {
@@ -110,9 +110,18 @@ public class ImagenesDeAnuncio {
         return UUID.nameUUIDFromBytes((que + "|" + ctx.usuarioId() + "|" + clave).getBytes(StandardCharsets.UTF_8));
     }
 
-    public record Subida(UUID anuncianteId, String titulo, String texto, byte[] archivo) {}
+    public record Subida(UUID anuncianteId, String titulo, String texto, ArchivoPorLeer archivo) {}
 
-    public record Contenido(byte[] datos, String tipoMime) {}
+    public record Contenido(AlmacenDelSocio.Abierto abierto, String tipoMime) {
+        public Contenido(byte[] datos, String tipoMime) {
+            this(AlmacenDelSocio.Abierto.de(datos), tipoMime);
+        }
+
+        /** La imagen entera, para quien la mira por dentro. Se puede pedir una sola vez. */
+        public byte[] datos() {
+            return abierto.todo();
+        }
+    }
 
     /** 503: no se guardo nada y se puede reintentar con la misma clave. */
     static class AlmacenCaido extends ErrorDeNegocio {

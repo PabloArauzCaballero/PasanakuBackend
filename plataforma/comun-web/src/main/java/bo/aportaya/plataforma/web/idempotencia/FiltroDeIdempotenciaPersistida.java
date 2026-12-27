@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
+import bo.aportaya.plataforma.web.seguridad.PermisoAntesDeRecibir;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -74,6 +75,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     private final HandlerExceptionResolver errores;
     private final CuerpoQueIdentifica identifica;
     private final AjustesDeIdempotencia ajustes;
+    private final PermisoAntesDeRecibir permiso;
 
     public FiltroDeIdempotenciaPersistida(
             Idempotencia idempotencia,
@@ -81,7 +83,8 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             TransaccionAparte aparte,
             SesionDeLaPeticion sesion,
             HandlerExceptionResolver errores,
-            AjustesDeIdempotencia ajustes) {
+            AjustesDeIdempotencia ajustes,
+            PermisoAntesDeRecibir permiso) {
         this.idempotencia = idempotencia;
         this.datos = datos;
         this.aparte = aparte;
@@ -89,6 +92,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         this.errores = errores;
         this.identifica = new CuerpoQueIdentifica(ajustes.camposQueAutorizan());
         this.ajustes = ajustes;
+        this.permiso = permiso;
     }
 
     @Override
@@ -111,6 +115,10 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         HttpServletRequest repetible;
         String huella;
         if (esMultipart(peticion)) {
+            if (!permiso.admite(peticion, respuesta)) {
+                cadena.doFilter(peticion, respuesta); // sin permiso no se reciben los archivos: lo rechaza la guardia
+                return;
+            }
             // El contenedor arma las partes leyendo el MISMO flujo: leerlo aca lo dejaba vacio y toda subida con clave
             // respondia 400 (E7, C10). Se dejan armar primero y la huella sale de ellas: ademas, el separador del
             // multipart cambia en cada reintento y con los bytes crudos la misma subida parecia otra.

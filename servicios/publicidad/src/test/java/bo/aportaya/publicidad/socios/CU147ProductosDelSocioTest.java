@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
@@ -196,9 +197,10 @@ AND query LIKE 'UPDATE publicidad.publicacion_comercial p SET estado%'
         var uno = cu147.crear(socio, datos("Jarra"), clave, portal(admin), false);
         var otro = cu147.crear(socio, datos("Jarra"), clave, portal(admin), false);
         assertThat(otro.publicacionId()).isEqualTo(uno.publicacionId());
-        assertThatThrownBy(() -> cu147.imagen(socio, uno.publicacionId(), pdf(), portal(admin), false))
+        assertThatThrownBy(
+                        () -> cu147.imagen(socio, uno.publicacionId(), ArchivoPorLeer.de(pdf()), portal(admin), false))
                 .isInstanceOf(ErrorDeNegocio.class);
-        var conImagen = cu147.imagen(socio, uno.publicacionId(), png(), portal(admin), false);
+        var conImagen = cu147.imagen(socio, uno.publicacionId(), ArchivoPorLeer.de(png()), portal(admin), false);
         assertThat(conImagen.claveImagen()).startsWith("socios/" + socio + "/productos/");
         var pagina = cu147.listar(socio, "BORRADOR", 1, null, portal(admin), false);
         assertThat(pagina.items()).hasSize(1);

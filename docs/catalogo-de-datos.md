@@ -2121,6 +2121,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 | `version_origen` | BIGINT | Atributo que representa version origen en el modelo de `miembro_socio_chat`. | BIGINT, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `version_sin_aplicar` | BIGINT | Atributo que representa version sin aplicar en el modelo de `miembro_socio_chat`. | BIGINT, opcional. | NINGUNA |
 
 ### `nota_ticket`
 

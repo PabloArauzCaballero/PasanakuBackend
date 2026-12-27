@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -95,9 +96,9 @@ class CU112VersionLeidaTest extends BaseDeSocios {
     @DisplayName("rechaza tambien si lo que cambio es la imagen, o si no dice que version leyo")
     void cambioLaImagen() {
         String leida = CU147ProductoCorregidoTest.huella(pieza);
-        cu147.imagen(socio, producto, FOTO, portal(admin), false);
+        cu147.imagen(socio, producto, ArchivoPorLeer.de(FOTO), portal(admin), false);
         String conLaPrimera = CU147ProductoCorregidoTest.huella(pieza);
-        cu147.imagen(socio, producto, FOTO, portal(admin), false);
+        cu147.imagen(socio, producto, ArchivoPorLeer.de(FOTO), portal(admin), false);
 
         assertThat(decidir(leida, "APROBADA")).isEqualTo("AP-CU112-06");
         assertThat(decidir(conLaPrimera, "APROBADA")).isEqualTo("AP-CU112-06");
@@ -152,7 +153,7 @@ class CU112VersionLeidaTest extends BaseDeSocios {
                     },
                     () -> {
                         largada.await();
-                        cu147.imagen(socio, producto, FOTO, portal(admin), false);
+                        cu147.imagen(socio, producto, ArchivoPorLeer.de(FOTO), portal(admin), false);
                         return "imagen";
                     }))) {
                 turno.get();

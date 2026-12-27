@@ -26,6 +26,13 @@ spring:
       # vuelve a exigir SU tope (documento 10 MB → 413). Por encima de esto, 413 antes de llegar al caso de uso.
       max-file-size: 50MB
       max-request-size: 60MB
+      resolve-lazily: true          # 127: primero el permiso, despues se recibe el archivo
+
+# 127: una subida rechazada antes de recibirse se descarta sin guardarla, en vez de cortar la conexion: si no, quien sube ve un
+# error de red y no el motivo. El tope es el del pedido entero.
+server:
+  tomcat:
+    max-swallow-size: 60MB
 
 aportaya:
   # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
@@ -128,8 +135,8 @@ aportaya:
     almacen:
       # R0-641 #10 (regla 98.2.1): timeouts EXPLICITOS del cliente S3/MinIO de los archivos del socio (el de la libreria
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
-      timeout-conexion: PT3S
-      timeout-lectura: PT30S        # lectura y escritura de un objeto
+      timeout-conexion: PT2S
+      timeout-lectura: PT4S         # por paso; guardar tiene ademas un tope entero (PlazosDeSubida, condicion 127)
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

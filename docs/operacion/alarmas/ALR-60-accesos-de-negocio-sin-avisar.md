@@ -6,6 +6,8 @@ Escala a: `RESPONSABLE_SEGURIDAD`. Umbral **provisorio**: cinco minutos seguidos
 ## Síntomas
 
 - Alguien que se sumó a un negocio no ve su bandeja, o alguien a quien se le quitó el acceso la sigue viendo.
+- Esta alarma **solo** cuenta lo que `publicidad` todavía no envió. Lo que llegó a los chats y no se pudo aplicar es de
+  ALR-68 y ALR-69.
 
 ## Diagnóstico
 
@@ -20,6 +22,7 @@ SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar();
 3. **¿Suena también ALR-03?** Entonces el aviso está escrito y no sale: seguir ese procedimiento.
 4. **Si el conteo da cero y alguien igual ve de más**, el aviso salió y `conversaciones` no lo aplicó. Con la base caída lo
    reintenta solo hasta lograrlo. Si lo rechazó, está en `aportaya.publicidad.miembro_de_socio_actualizado.DLT`.
+5. Para lo que `conversaciones` recibió y no aplicó: ALR-68 (quedó negado) y ALR-69 (no se pudo ni marcar).
 
 ## Acciones seguras
 
@@ -29,7 +32,7 @@ SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar();
 ## Recuperación
 
 - Sola, cuando vuelve el servicio. Avisar dos veces el mismo cambio no hace nada.
-- Si quedó en la cola muerta, corregir la causa y volver a mandarla.
+- Si quedó en la cola muerta, seguir ALR-68: el reproceso tiene un tope de 3 intentos por mensaje.
 
 ## Validación
 

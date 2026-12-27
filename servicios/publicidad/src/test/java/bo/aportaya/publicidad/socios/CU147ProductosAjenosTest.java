@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,7 @@ class CU147ProductosAjenosTest extends BaseDeSocios {
         assertThatThrownBy(() -> cu147.cambiarEstado(socio, producto, "PUBLICAR", portal(ajeno), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
-        assertThatThrownBy(() -> cu147.imagen(socio, producto, new byte[] {1}, portal(ajeno), false))
+        assertThatThrownBy(() -> cu147.imagen(socio, producto, ArchivoPorLeer.de(new byte[] {1}), portal(ajeno), false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
 

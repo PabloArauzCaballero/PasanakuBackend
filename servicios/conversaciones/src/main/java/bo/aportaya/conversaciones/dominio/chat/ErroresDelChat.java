@@ -121,6 +121,11 @@ public final class ErroresDelChat {
         return new ErrorDeNegocio(CodigoError.de(152, 3), "Ese archivo no se puede enviar: " + que + ".");
     }
 
+    /** El motivo que dio el almacen, ya escrito como frase. */
+    public static ErrorDeNegocio adjuntoRechazado(String motivo) {
+        return new ErrorDeNegocio(CodigoError.de(152, 3), "Ese archivo no se puede enviar. " + motivo);
+    }
+
     public static ErrorDeNegocio idClienteDeOtroMensaje() {
         return new ErrorDeNegocio(CodigoError.de(152, 4), "Ese identificador ya se uso en otra conversacion.");
     }

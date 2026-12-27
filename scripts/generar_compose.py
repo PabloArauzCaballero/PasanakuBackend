@@ -1451,9 +1451,12 @@ def recursos_de(servicio):
 
 
 def tope_de_java(servicio):
-    """El porcentaje de la memoria que puede tomar Java, si el descriptor lo baja. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
-    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8"), re.M)
-    return f"-XX:MaxRAMPercentage={hallado.group(1)}" if hallado else None
+    """Lo que el descriptor cambia de Java: el porcentaje de la memoria y sus opciones. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
+    texto = (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8")
+    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", texto, re.M)
+    opciones = re.search(r'^  java_opciones:\s*"([^"]+)"', texto, re.M)
+    partes = [f"-XX:MaxRAMPercentage={hallado.group(1)}"] if hallado else []
+    return " ".join(partes + ([opciones.group(1)] if opciones else [])) or None
 
 
 # Arranque en OLAS de a cuatro, no los catorce a la vez. Arrancar una JVM de Spring es

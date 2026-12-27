@@ -11,6 +11,14 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// PlazosDeSubidaTest compara contra estos dos: si cambian, la prueba tiene que volver a correr.
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        rootProject.file("apps/movil/lib/dominio/cliente.dart"),
+        rootProject.file("scripts/generar_gateway.py"),
+    )
+}
+
 // Piso de cobertura — TRINQUETE, fijado con evidencia (ADR-026, ADR-043).
 // Medido con `./gradlew test webTest integrationTest && ./gradlew jacocoTestReport`,
 // redondeado hacia abajo y con dos puntos de margen: no puede bajar, y un

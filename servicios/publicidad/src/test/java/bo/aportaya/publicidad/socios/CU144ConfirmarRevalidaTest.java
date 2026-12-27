@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -23,8 +24,8 @@ class CU144ConfirmarRevalidaTest extends BaseDeSocios {
         UUID admin = vinculado(socio, "ADMIN");
         UUID id = cu144.cargar(
                         socio,
-                        CU144CargarCatalogoTest.tresFilas(),
-                        CU144CargarCatalogoTest.tresImagenes(),
+                        ArchivoPorLeer.de(CU144CargarCatalogoTest.tresFilas()),
+                        ArchivoPorLeer.de(CU144CargarCatalogoTest.tresImagenes()),
                         UUID.randomUUID().toString(),
                         portal(admin),
                         false)
@@ -58,8 +59,8 @@ class CU144ConfirmarRevalidaTest extends BaseDeSocios {
         UUID admin = vinculado(socio, "ADMIN");
         UUID id = cu144.cargar(
                         socio,
-                        csv("Taza temporal,,45.00,,3," + codigo + ",a.jpg,"),
-                        CU144CargarCatalogoTest.tresImagenes(),
+                        ArchivoPorLeer.de(csv("Taza temporal,,45.00,,3," + codigo + ",a.jpg,")),
+                        ArchivoPorLeer.de(CU144CargarCatalogoTest.tresImagenes()),
                         UUID.randomUUID().toString(),
                         portal(admin),
                         false)

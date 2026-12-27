@@ -6837,6 +6837,13 @@ RETURNS TABLE (motivo TEXT, cuantas BIGINT, ultima_corrida TIMESTAMPTZ) AS $$
   SELECT 'SIN_PEDIR', u.sin_datos + u.fallidas, u.corrida_en FROM ultima u WHERE u.sin_datos + u.fallidas > 0
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-68 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
+CREATE OR REPLACE FUNCTION fn_ops_accesos_sin_verificar()
+RETURNS TABLE (cuantos BIGINT) AS $$
+  -- Una marca ya superada (la aplico una replica que no la conoce) no cuenta.
+  SELECT count(*) FROM conversaciones.miembro_socio_chat WHERE version_sin_aplicar >= version_origen
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -6902,6 +6909,8 @@ REVOKE ALL ON FUNCTION fn_ops_debitos_sin_cuota() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_debitos_sin_cuota() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_accesos_sin_verificar() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_accesos_sin_verificar() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;

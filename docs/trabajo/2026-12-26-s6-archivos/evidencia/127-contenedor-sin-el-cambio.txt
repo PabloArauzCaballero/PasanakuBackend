@@ -1,0 +1,17 @@
+# Con el cambio deshecho (espera de 15 s, sin filtro, sin tope al guardar, cupo del catalogo de 1 KB). Despues se restauro.
+> Task :plataforma:comun-dominio:test FAILED
+PlazosDeSubidaTest > limite: esperar lugar mas guardar termina antes de que la puerta de entrada corte FAILED
+PlazosDeSubidaTest > limite: esperar lugar mas guardar termina antes de que la app corte FAILED
+2 tests completed, 2 failed
+FiltroDeRecepcionTest > limite: sin declarar el peso, o declarando de mas, ocupa el maximo del pedido y no el cupo entero FAILED
+FiltroDeRecepcionTest > rechaza con 503 el que no entra, sin leer su cuerpo ni seguir, y al terminar el otro vuelve a entrar FAILED
+FiltroDeRecepcionTest > invalido: si nadie traduce la falta de lugar, no se calla FAILED
+6 tests completed, 3 failed
+> Task :plataforma:comun-web:test FAILED
+CU144CupoDelCatalogoTest > limite: con otra subida en curso, un ZIP de pocos KB igual espera su lugar, y al liberarse entra FAILED
+> Task :servicios:publicidad:integrationTest FAILED
+BUILD FAILED in 32s
+# Sin ningun tope propio al guardar (los 5 minutos de la libreria):
+AlmacenColgadoTest > invalido: el almacen acepta la conexion y nunca contesta: guardar falla dentro de su plazo FAILED
+> Task :plataforma:comun-archivos:test FAILED
+BUILD FAILED in 11s

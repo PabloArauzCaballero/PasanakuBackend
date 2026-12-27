@@ -51,6 +51,11 @@ public final class ErroresDeSoporte {
         return new ErrorDeNegocio(CodigoError.de(160, 5), "Ese archivo no se puede enviar: " + que + ".");
     }
 
+    /** El motivo que dio el almacen, ya escrito como frase. */
+    public static ErrorDeNegocio adjuntoRechazado(String motivo) {
+        return new ErrorDeNegocio(CodigoError.de(160, 5), "Ese archivo no se puede enviar. " + motivo);
+    }
+
     public static Conflicto adjuntoNoDisponible() {
         return new Conflicto(CodigoError.de(160, 6), "Ese adjunto ya no se puede usar. Subilo de nuevo.");
     }

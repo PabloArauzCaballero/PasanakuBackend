@@ -24,8 +24,8 @@ import org.springframework.util.backoff.FixedBackOff;
 
 /**
  * CU-145 · quien atiende un negocio no se pierde: con la base caida, el aviso se reintenta SIN tope y en su orden. Con el tope
- * comun iba a la cola muerta al minuto, y la baja que contenia dejaba el acceso abierto. Solo este tema: su consumidor es
- * propio y no demora a nadie mas. Toda otra falla sigue con el tope comun y va a la cola muerta.
+ * comun iba a la cola muerta al minuto. Tambien sin tope el cambio que no se pudo ni aplicar ni marcar. Solo este tema: su
+ * consumidor es propio y no demora a nadie mas. Toda otra falla sigue con el tope comun y va a la cola muerta.
  */
 @Configuration
 public class ReintentoDeMiembros {
@@ -46,7 +46,8 @@ public class ReintentoDeMiembros {
 
     /** {@code null}: rige la espera comun, con su tope. */
     static BackOff espera(ConsumerRecord<?, ?> registro, Exception falla, long cadaMilisegundos) {
-        return ConsumidorDeMiembrosKafka.TEMA.equals(registro.topic()) && porqueLaBaseNoEsta(falla)
+        return ConsumidorDeMiembrosKafka.TEMA.equals(registro.topic())
+                        && (porqueLaBaseNoEsta(falla) || esUnAccesoSinMarcar(falla))
                 ? new FixedBackOff(cadaMilisegundos, FixedBackOff.UNLIMITED_ATTEMPTS)
                 : null;
     }
@@ -57,7 +58,7 @@ public class ReintentoDeMiembros {
      * conexiones cuando la suya ya se cerro. Todo lo demas (un permiso, una columna, un defecto nuestro) no se arregla
      * esperando, y sin tope trabaria a los que siguen; por eso un solo codigo de esos, en cualquier lugar, manda.
      */
-    private static boolean porqueLaBaseNoEsta(Throwable falla) {
+    static boolean porqueLaBaseNoEsta(Throwable falla) {
         boolean pasajera = false;
         Set<Throwable> vistas = Collections.newSetFromMap(new IdentityHashMap<>());
         Deque<Throwable> porVer = new ArrayDeque<>(List.of(falla));
@@ -83,6 +84,15 @@ public class ReintentoDeMiembros {
                     .forEach(porVer::add);
         }
         return pasajera;
+    }
+
+    private static boolean esUnAccesoSinMarcar(Throwable falla) {
+        for (Throwable t = falla; t != null; t = t.getCause()) {
+            if (t instanceof ConsumidorDeMiembrosKafka.AccesoSinMarcar) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean esPasajero(String estado) {

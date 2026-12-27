@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.web.seguridad.GuardiaDePermiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAntesDeRecibir;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.http.HttpServlet;
@@ -42,6 +44,7 @@ class IdempotenciaMultipartRepositorioTest extends BaseIdempotenciaRepositorioTe
     private static final int TOPE = 2_000;
 
     private final AtomicInteger ejecuciones = new AtomicInteger();
+    private volatile boolean sinPermiso;
     private Tomcat tomcat;
 
     @BeforeEach
@@ -66,7 +69,15 @@ class IdempotenciaMultipartRepositorioTest extends BaseIdempotenciaRepositorioTe
                     r.setStatus(rechazo instanceof OperacionRepetida ? 200 : 409);
                     return new org.springframework.web.servlet.ModelAndView();
                 },
-                AjustesDeIdempotencia.ninguno());
+                AjustesDeIdempotencia.ninguno(),
+                new PermisoAntesDeRecibir(
+                        () -> p -> {
+                            if (sinPermiso) {
+                                throw new org.springframework.security.access.AccessDeniedException("sin permiso");
+                            }
+                            return new org.springframework.web.servlet.HandlerExecutionChain("subida");
+                        },
+                        new GuardiaDePermiso(sesion, new org.springframework.mock.env.MockEnvironment())));
         tomcat = new Tomcat();
         tomcat.setBaseDir(java.nio.file.Files.createTempDirectory("tomcat-e7").toString());
         tomcat.setPort(0);
@@ -147,5 +158,19 @@ class IdempotenciaMultipartRepositorioTest extends BaseIdempotenciaRepositorioTe
         assertThat(subir(otra, "uno", "x".repeat(TOPE + 1)).statusCode()).isEqualTo(413);
         assertThat(subir(otra, "uno", "%PDF-1.4 chico").statusCode()).isEqualTo(200);
         assertThat(ejecuciones).hasValue(2);
+    }
+
+    @Test
+    @DisplayName("rechaza sin permiso: el filtro no recibe las partes ni toma la clave, y contesta el servicio")
+    void sinPermisoNoRecibeLasPartes() throws Exception {
+        String clave = UUID.randomUUID().toString();
+        sinPermiso = true;
+        // Lo que llega al servicio sin pasar por la idempotencia no trae la marca de repetida, ni la segunda vez.
+        subir(clave, "uno", "%PDF-1.4 uno");
+        assertThat(subir(clave, "uno", "%PDF-1.4 dos").statusCode()).isEqualTo(200);
+        sinPermiso = false;
+        assertThat(subir(clave, "uno", "%PDF-1.4 tres").headers().firstValue("Idempotency-Replayed"))
+                .isEmpty();
+        assertThat(ejecuciones).hasValue(3);
     }
 }
