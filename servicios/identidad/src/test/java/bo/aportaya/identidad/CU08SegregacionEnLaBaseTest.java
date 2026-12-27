@@ -66,8 +66,9 @@ class CU08SegregacionEnLaBaseTest extends EscriturasDeAccesos {
         comoServicio(asignacion(ejecuta));
         // El conflicto anterior a la regla: solo el dueno de la base puede fabricarlo, apagando el disparador.
         transaccion.executeWithoutResult(estado -> {
-            dsl.execute("SET LOCAL session_replication_role = 'replica'");
-            asignacion(autoriza).en(dsl);
+            var dueno = TransaccionesDePrueba.comoDueno(siembra);
+            dueno.execute("SET LOCAL session_replication_role = 'replica'");
+            asignacion(autoriza).en(dueno);
         });
         assertThat(vivas()).isEqualTo(2);
 
@@ -92,15 +93,16 @@ class CU08SegregacionEnLaBaseTest extends EscriturasDeAccesos {
         for (Escritura escritura : List.of(asignacion(autoriza), permisoAlRol(vacio, "ENTREGA_AUTORIZAR"))) {
             assertThatThrownBy(() -> transaccion.executeWithoutResult(estado -> {
                         estado.setRollbackOnly();
-                        dsl.execute("CREATE ROLE e13_duenio_comun NOSUPERUSER NOBYPASSRLS");
-                        dsl.execute("GRANT USAGE, CREATE ON SCHEMA identidad TO e13_duenio_comun");
-                        dsl.execute("GRANT SELECT ON ALL TABLES IN SCHEMA identidad TO e13_duenio_comun");
-                        dsl.execute(
+                        var dueno = TransaccionesDePrueba.comoDueno(siembra);
+                        dueno.execute("CREATE ROLE e13_duenio_comun NOSUPERUSER NOBYPASSRLS");
+                        dueno.execute("GRANT USAGE, CREATE ON SCHEMA identidad TO e13_duenio_comun");
+                        dueno.execute("GRANT SELECT ON ALL TABLES IN SCHEMA identidad TO e13_duenio_comun");
+                        dueno.execute(
                                 "ALTER FUNCTION identidad.fn_seg_asignacion_sin_conflicto() OWNER TO e13_duenio_comun");
-                        dsl.execute(
+                        dueno.execute(
                                 "ALTER FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() OWNER TO e13_duenio_comun");
-                        dsl.execute("SET LOCAL ROLE svc_identidad");
-                        dsl.execute("SELECT set_config('app.rol', 'sistema', true)");
+                        siembra.execute("SET LOCAL ROLE svc_identidad");
+                        siembra.execute("SELECT set_config('app.rol', 'sistema', true)");
                         escritura.en(dsl);
                     }))
                     .hasMessageContaining("BYPASSRLS");

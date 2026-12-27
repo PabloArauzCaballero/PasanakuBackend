@@ -37,7 +37,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
 
     @BeforeEach
     void armarRefrescoYEmision() {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -48,14 +48,14 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
                 ON CONFLICT (proposito, vigente_desde) DO NOTHING
                 """);
         // The ephemeral CI database has the schema without operational seeds: the role is created explicitly.
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
                 VALUES (?, 'SUPER_ADMIN', 'Super administrador de prueba', 'GLOBAL', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 UUID.randomUUID());
-        superAdmin = dsl.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
+        superAdmin = siembra.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
                 .get(0, UUID.class);
         var usuarios = new UsuarioRepositorio();
         refresco = new RenovarSesion(new Datos(dsl), usuarios, Reloj.delSistema(), Ids.seguros(), PEPPER);
@@ -67,7 +67,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
     static void liberarElCupo() {
         // The pilot quota (AP-CU01-14) spans the whole run: what this class creates is retired at the end.
         for (UUID u : CREADOS) {
-            dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", u);
+            siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", u);
         }
     }
 
@@ -82,7 +82,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
         assertThatThrownBy(() -> token(usuario, sesion)).isInstanceOf(SinContextoDeSesion.class);
         assertThat(renovar(refresh).renovada()).isFalse();
 
-        assertThat(dsl.fetchValue("SELECT motivo_revocacion FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue("SELECT motivo_revocacion FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo("TRIPLE_FACTOR_REQUERIDO");
         // No successor was issued: the family still holds only the original refresh, dead with its session.
         assertThat(refreshEmitidos(usuario)).isEqualTo(1L);
@@ -103,7 +103,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
 
         assertThat(renovacion.renovada()).isTrue();
         assertThat(token(usuario, sesion).permisos()).contains("SUPER_ADMIN");
-        assertThat(dsl.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo(true);
     }
 
@@ -115,7 +115,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
         UUID sesion = sesionIniciadaHace(usuario, "10 minutes");
         String refresh = emitir(usuario, sesion);
         otorgarSuperAdmin(usuario, "0 seconds");
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'prueba'
                  WHERE usuario_id = ? AND rol_id = ?
@@ -135,7 +135,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
         UUID sesion = sesionIniciadaHace(usuario, "10 minutes");
         String refresh = emitir(usuario, sesion);
         otorgarSuperAdmin(usuario, "0 seconds");
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.asignacion_rol SET vigente_hasta = now() - interval '1 second'
                  WHERE usuario_id = ? AND rol_id = ?
@@ -168,7 +168,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
 
     /** {@code haceCuanto} is a PostgreSQL interval: how long ago the grant happened ("0 seconds" = now). */
     private void otorgarSuperAdmin(UUID usuario, String haceCuanto) {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.asignacion_rol (id, usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
                 VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', ?, now() - ?::interval)
@@ -181,12 +181,13 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
 
     private UUID sesionIniciadaHace(UUID usuario, String intervalo) {
         UUID sesion = fixtura.sesionAbierta(usuario);
-        dsl.execute("UPDATE identidad.sesion SET iniciada_en = now() - ?::interval WHERE id = ?", intervalo, sesion);
+        siembra.execute(
+                "UPDATE identidad.sesion SET iniciada_en = now() - ?::interval WHERE id = ?", intervalo, sesion);
         return sesion;
     }
 
     private long refreshEmitidos(UUID usuario) {
-        return ((Number) dsl.fetchValue(
+        return ((Number) siembra.fetchValue(
                         "SELECT count(*) FROM identidad.token_verificacion WHERE usuario_id = ? AND tipo_token = 'REFRESCO'",
                         usuario))
                 .longValue();
@@ -200,7 +201,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
     private String emitir(UUID usuario, UUID sesion) {
         return transaccion
                 .execute(e -> {
-                    dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+                    siembra.execute(SEARCH_PATH_DEL_SERVICIO);
                     return refresco.emitir(
                             usuario,
                             sesion,
@@ -213,7 +214,7 @@ class CU04TripleFactorRenovacionTest extends BaseDeCU04 {
 
     private RenovarSesion.Renovacion renovar(String token) {
         return transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             return refresco.renovar(
                     token, "127.0.0.1", "prueba", UUID.randomUUID().toString());
         });

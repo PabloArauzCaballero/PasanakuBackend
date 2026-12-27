@@ -21,12 +21,12 @@ class CU195CodigosDeRespaldoTest extends BaseDeAccesoDeOperador {
 
         assertThat(codigosDeLaPersona).hasSize(10).doesNotHaveDuplicates();
         assertThat(disponibles(usuario)).isEqualTo(10);
-        List<String> guardados = dsl.fetch(
+        List<String> guardados = siembra.fetch(
                         "SELECT secreto_cifrado FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'RESPALDO'",
                         usuario)
                 .map(f -> f.get(0, String.class));
         assertThat(guardados).allMatch(g -> g.matches("hmac:v1:[0-9a-f]{64}"));
-        String eventos = String.valueOf(dsl.fetchValue(
+        String eventos = String.valueOf(siembra.fetchValue(
                 "SELECT string_agg(payload::text, ' ') FROM identidad.evento_dominio WHERE agregado_id = ?", usuario));
         assertThat(codigosDeLaPersona).noneMatch(eventos::contains);
     }

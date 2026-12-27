@@ -34,12 +34,12 @@ class CupoDeSociosRepositorioTest extends BaseDeAccesoDeOperador {
 
     @BeforeEach
     void vaciar() {
-        dsl.execute("DELETE FROM identidad.envio_de_correo");
+        siembra.execute("DELETE FROM identidad.envio_de_correo");
     }
 
     @AfterEach
     void liberarElPiloto() {
-        creadas.forEach(id -> dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
+        creadas.forEach(id -> siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
     }
 
     private UUID persona() {

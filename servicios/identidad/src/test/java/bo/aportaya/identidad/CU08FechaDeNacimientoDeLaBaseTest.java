@@ -17,7 +17,7 @@ class CU08FechaDeNacimientoDeLaBaseTest extends BaseDeGobiernoCU08 {
 
     private static UUID usuarioSinFecha() {
         UUID id = UUID.randomUUID();
-        dsl.insertInto(USUARIO)
+        semilla.insertInto(USUARIO)
                 .set(USUARIO.ID, id)
                 .set(
                         USUARIO.CODIGO_PUBLICO,
@@ -41,7 +41,7 @@ class CU08FechaDeNacimientoDeLaBaseTest extends BaseDeGobiernoCU08 {
     void criterioParticipanteSinFecha() {
         enTransaccionQueSeDeshace(() -> {
             usuarioSinFecha();
-            assertThatThrownBy(() -> dsl.execute("SET CONSTRAINTS tg_fecha_nacimiento_obligatoria IMMEDIATE"))
+            assertThatThrownBy(() -> semilla.execute("SET CONSTRAINTS tg_fecha_nacimiento_obligatoria IMMEDIATE"))
                     .hasMessageContaining("R-SEG-18");
         });
     }
@@ -52,16 +52,16 @@ class CU08FechaDeNacimientoDeLaBaseTest extends BaseDeGobiernoCU08 {
     void criterioOperadorSinFecha() {
         enTransaccionQueSeDeshace(() -> {
             UUID id = usuarioSinFecha();
-            dsl.insertInto(USUARIO_INTERNO)
+            semilla.insertInto(USUARIO_INTERNO)
                     .set(USUARIO_INTERNO.ID, UUID.randomUUID())
                     .set(USUARIO_INTERNO.USUARIO_ID, id)
                     .set(USUARIO_INTERNO.DEPARTAMENTO, "Sistemas")
                     .set(USUARIO_INTERNO.CARGO, "Operador de pruebas")
                     .set(USUARIO_INTERNO.DEBE_CAMBIAR_CONTRASENA, false)
                     .execute();
-            assertThatCode(() -> dsl.execute("SET CONSTRAINTS tg_fecha_nacimiento_obligatoria IMMEDIATE"))
+            assertThatCode(() -> semilla.execute("SET CONSTRAINTS tg_fecha_nacimiento_obligatoria IMMEDIATE"))
                     .doesNotThrowAnyException();
-            assertThat(dsl.select(USUARIO.FECHA_NACIMIENTO)
+            assertThat(semilla.select(USUARIO.FECHA_NACIMIENTO)
                             .from(USUARIO)
                             .where(USUARIO.ID.eq(id))
                             .fetchOne(USUARIO.FECHA_NACIMIENTO))

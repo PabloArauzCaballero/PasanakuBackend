@@ -41,7 +41,7 @@ class CU04IngresoConCorreoTest extends BaseDeCU04 {
         String telefono = TelefonosDePrueba.unico();
         String correo = "ingreso-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         UUID usuario = participanteConCredencial(telefono);
-        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", correo, usuario);
+        siembra.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", correo, usuario);
 
         ResultadoDeAutenticacion resultado =
                 autenticar(entrada(correo.toUpperCase(java.util.Locale.ROOT), "clave-correcta", "huella-correo"));
@@ -59,8 +59,10 @@ class CU04IngresoConCorreoTest extends BaseDeCU04 {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         UUID una = participanteConCredencial(TelefonosDePrueba.unico());
         UUID otra = participanteConCredencial(TelefonosDePrueba.unico());
-        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", "Doble-" + sufijo + "@example.com", una);
-        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", "doble-" + sufijo + "@example.com", otra);
+        siembra.execute(
+                "UPDATE identidad.usuario SET correo = ? WHERE id = ?", "Doble-" + sufijo + "@example.com", una);
+        siembra.execute(
+                "UPDATE identidad.usuario SET correo = ? WHERE id = ?", "doble-" + sufijo + "@example.com", otra);
 
         ResultadoDeAutenticacion inexistente =
                 autenticar(entrada("nadie-" + sufijo + "@example.com", "clave-correcta", "huella-x"));

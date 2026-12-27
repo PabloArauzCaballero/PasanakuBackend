@@ -59,6 +59,7 @@ class ArranqueSinV1HastaTest {
         configuracion.put("spring.datasource.url", contenedor.getJdbcUrl());
         configuracion.put("spring.datasource.username", contenedor.getUsername());
         configuracion.put("spring.datasource.password", contenedor.getPassword());
+        configuracion.put("spring.datasource.hikari.connection-init-sql", "SET ROLE svc_identidad");
         configuracion.put("spring.kafka.bootstrap-servers", "localhost:9092");
         configuracion.put("aportaya.jwt.jwks-uri", "http://identidad:8080/.well-known/jwks.json");
         configuracion.put("SEGURIDAD_PIMIENTA", "pimienta-de-prueba");

@@ -76,7 +76,7 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
         assertThat(salida.sesionesCerradas()).isPositive();
         assertThat(hasheador.coincide(NUEVA.toCharArray(), hash(yo))).isTrue();
         assertThat(hash(otra)).isEqualTo(hashAjeno);
-        assertThat(dsl.fetch(
+        assertThat(siembra.fetch(
                                 """
                                 SELECT payload::text AS p FROM identidad.evento_dominio
                                  WHERE agregado_id = ? AND tipo = 'identidad.aviso_de_acceso_solicitado'
@@ -109,7 +109,7 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
     }
 
     private static String hash(UUID usuario) {
-        return dsl.fetchOne("SELECT hash_contrasena FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario)
+        return siembra.fetchOne("SELECT hash_contrasena FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario)
                 .get(0, String.class);
     }
 

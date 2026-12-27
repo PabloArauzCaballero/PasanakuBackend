@@ -66,7 +66,7 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
     private void sesion(UUID usuario, String inicio, String ultima) {
         UUID dispositivo = fixtura.dispositivoConfiable(usuario, "huella-" + UUID.randomUUID());
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.sesion
                     (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en, ip_origen)
@@ -109,7 +109,7 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
     /** Los roles del catalogo pueden estar o no segun que prueba corrio antes en el mismo contenedor. */
     private UUID rol(String codigo) {
-        UUID existente = (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo);
+        UUID existente = (UUID) siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo);
         return existente != null ? existente : fixtura.rolGlobal(codigo);
     }
 
@@ -124,7 +124,7 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
         assertThat(leer(repositorio::administradoresSinCorreo) - antes).isEqualTo(1);
 
-        dsl.execute("UPDATE identidad.usuario SET correo_verificado_en = now() WHERE id = ?", administra);
+        siembra.execute("UPDATE identidad.usuario SET correo_verificado_en = now() WHERE id = ?", administra);
         assertThat(leer(repositorio::administradoresSinCorreo)).isEqualTo(antes);
     }
 

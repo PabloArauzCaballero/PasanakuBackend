@@ -19,7 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
 
     private static int evidencias(UUID expediente) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.evidencia_medida_cuenta"),
                 DSL.field("expediente_medida_cuenta_id").eq(expediente));
     }
@@ -53,7 +53,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         assertThatThrownBy(() -> transaccion.execute(e -> medidas.apelar(expediente, "Apelo por otra", como(ajena))))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class, e -> assertThat(e.getMessage()).isEqualTo("No existe ese expediente."));
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.apelacion_medida_cuenta"),
                         DSL.field("expediente_medida_cuenta_id").eq(expediente)))
                 .as("la apelacion ajena no existe")

@@ -8,31 +8,33 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
+import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Mi perfil (CU-07): correcto (correo verificado), límite (sin correo) e inválido (cuenta inexistente). */
 class CU07MiPerfilTest {
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static FixturaDeIdentidad fixtura;
     private static ConsultarMiPerfil consulta;
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         consulta = new ConsultarMiPerfil(new Datos(dsl));
     }
 
@@ -49,7 +51,7 @@ class CU07MiPerfilTest {
     void devuelveElCorreoDeLaCuentaDeLaSesion() {
         UUID usuario = fixtura.usuario(telefono());
         String correo = "perfil-" + UUID.randomUUID() + "@correo.test";
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET correo = ?, correo_verificado_en = now() WHERE id = ?", correo, usuario);
 
         var perfil = tx.execute(s -> consulta.ejecutar(ctx(usuario)));
@@ -62,7 +64,8 @@ class CU07MiPerfilTest {
     @Test
     void unaCuentaSinCorreoLoDiceSinInventarUno() {
         UUID usuario = fixtura.usuario(telefono());
-        dsl.execute("UPDATE identidad.usuario SET correo = NULL, correo_verificado_en = NULL WHERE id = ?", usuario);
+        siembra.execute(
+                "UPDATE identidad.usuario SET correo = NULL, correo_verificado_en = NULL WHERE id = ?", usuario);
 
         var perfil = tx.execute(s -> consulta.ejecutar(ctx(usuario)));
 
@@ -73,7 +76,7 @@ class CU07MiPerfilTest {
     @Test
     void diceSiLaCuentaTodaviaNoEnvioSuDocumento() {
         UUID usuario = fixtura.usuario(telefono());
-        dsl.execute("UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC' WHERE id = ?", usuario);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC' WHERE id = ?", usuario);
 
         var perfil = tx.execute(s -> consulta.ejecutar(ctx(usuario)));
 
@@ -90,7 +93,7 @@ class CU07MiPerfilTest {
     @Test
     void elNombreVisibleEsElPrimerNombreYLaInicialDelApellido() {
         UUID usuario = fixtura.usuario(telefono());
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET nombres = 'Rosa Maria', apellidos = 'quispe mamani' WHERE id = ?",
                 usuario);
 

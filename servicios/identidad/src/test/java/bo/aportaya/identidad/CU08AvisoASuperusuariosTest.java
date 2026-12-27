@@ -54,11 +54,11 @@ class CU08AvisoASuperusuariosTest extends BaseDeGobiernoCU08 {
     private static int conElRolDelServicio(int tope, ToIntFunction<AvisarASuperusuarios> acto) {
         var caso = new AvisarASuperusuarios(
                 new Datos(dsl), new GobiernoDeAccesosRepositorio(), new Outbox("identidad"), Reloj.delSistema(), tope);
-        dsl.execute("SET LOCAL ROLE svc_identidad");
+        siembra.execute("SET LOCAL ROLE svc_identidad");
         try {
             return acto.applyAsInt(caso);
         } finally {
-            dsl.execute("SET LOCAL ROLE NONE");
+            siembra.execute("SET LOCAL ROLE NONE");
         }
     }
 
@@ -116,7 +116,7 @@ class CU08AvisoASuperusuariosTest extends BaseDeGobiernoCU08 {
         enTransaccionQueSeDeshace(() -> {
             UUID suspendido = operador();
             fixtura.asignarRol(suspendido, rolLlamado("SYSTEMS_ADMIN"), operador());
-            dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+            semilla.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
             UUID clave = UUID.randomUUID();
 
             assertThatThrownBy(() -> avisar(operador(), clave, 48))

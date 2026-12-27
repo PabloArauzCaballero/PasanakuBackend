@@ -51,7 +51,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
 
     @BeforeEach
     void vaciar() {
-        dsl.execute("DELETE FROM identidad.envio_de_correo");
+        siembra.execute("DELETE FROM identidad.envio_de_correo");
     }
 
     private GestorComoServicio gestor() {
@@ -91,7 +91,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     /** El tope del piloto es de toda la corrida (AP-CU01-14): lo que esta clase crea se da de baja al terminar. */
     @AfterEach
     void liberarElPiloto() {
-        creadas.forEach(id -> dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
+        creadas.forEach(id -> siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
     }
 
     @Test
@@ -178,7 +178,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         assertThat(alta(replica(), "2001:db8:1:2:ffff::9").motivo()).isEqualTo(Motivo.RED);
         assertThat(alta(replica(), "2001:db8:1:3::1").hay()).isTrue();
         assertThat(alta(replica(), "198.51.100.1").hay()).isTrue();
-        assertThat(dsl.fetch("SELECT * FROM identidad.envio_de_correo").toString())
+        assertThat(siembra.fetch("SELECT * FROM identidad.envio_de_correo").toString())
                 .doesNotContain("2001:db8")
                 .doesNotContain("198.51.100");
     }
@@ -281,7 +281,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     @DisplayName("rechaza · una cuenta sin aprobar no gasta de los correos para confirmar dinero")
     void sinAprobar() {
         UUID nueva = persona();
-        dsl.execute("UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION' WHERE id = ?", nueva);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION' WHERE id = ?", nueva);
         assertThat(replica().paraConfirmarDinero(nueva).hay()).isTrue();
         assertThat(replica().paraConfirmarDinero(persona()).hay()).isTrue();
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo WHERE parte = 'DINERO'"))

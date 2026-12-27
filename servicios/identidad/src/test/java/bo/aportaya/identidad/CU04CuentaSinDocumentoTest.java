@@ -23,7 +23,7 @@ class CU04CuentaSinDocumentoTest extends BaseDeCU04 {
     void cuentaSinDocumentoPuedeIniciarSesion() {
         String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC', nivel_kyc = 'NINGUNO' WHERE id = ?", usuario);
 
         ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-sin-documento"));
@@ -32,7 +32,7 @@ class CU04CuentaSinDocumentoTest extends BaseDeCU04 {
                 .as("rechazo: %s (%s)", resultado.codigo(), resultado.mensaje())
                 .isTrue();
         assertThat(sesionesDe(usuario)).isEqualTo(1);
-        assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        assertThat(siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                         .get("estado", String.class))
                 .isEqualTo("INCOMPLETO_KYC");
     }

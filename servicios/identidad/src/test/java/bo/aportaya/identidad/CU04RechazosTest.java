@@ -38,7 +38,7 @@ class CU04RechazosTest extends BaseDeCU04 {
         // distraido para cortar la cadena.
         UUID id = UUID.randomUUID();
         transaccion.execute(estado -> {
-            dsl.execute(
+            siembra.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,
@@ -151,7 +151,7 @@ class CU04RechazosTest extends BaseDeCU04 {
     }
 
     private String hashDe(UUID id) {
-        return String.valueOf(dsl.fetchOne("SELECT hash_registro FROM comun.bitacora_evento WHERE id = ?", id)
+        return String.valueOf(siembra.fetchOne("SELECT hash_registro FROM comun.bitacora_evento WHERE id = ?", id)
                 .get(0));
     }
 
@@ -189,6 +189,6 @@ class CU04RechazosTest extends BaseDeCU04 {
     }
 
     private int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) siembra.fetchOne(consulta, parametros).get(0)).intValue();
     }
 }

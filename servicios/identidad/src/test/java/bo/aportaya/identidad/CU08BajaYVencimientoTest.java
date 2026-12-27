@@ -186,7 +186,7 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
 
     private static UUID asignacionConVigencia(UUID usuario, UUID rol, OffsetDateTime hasta) {
         UUID id = UUID.randomUUID();
-        TransaccionesDePrueba.comoDueno(dsl)
+        TransaccionesDePrueba.comoDueno(siembra)
                 .execute(
                         """
                 INSERT INTO identidad.asignacion_rol (id, usuario_id, rol_id, ambito, otorgada_por, otorgada_en, vigente_hasta)

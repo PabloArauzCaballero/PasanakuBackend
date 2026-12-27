@@ -1,0 +1,35 @@
+Base local PostgreSQL 16, kyc.evento_dominio: 1.123.053 PUBLICADO, 1.000 FALLIDO, 5.100 PENDIENTE (1.000 casos retenidos con 5 posteriores cada uno + 100 sanos).
+El corte de la tanda (UPDATE ... RETURNING de 100 filas), tres corridas por consulta y por modo de plan.
+
+force_custom_plan hoy corrida 1	 Execution Time: 4.750 ms
+force_custom_plan hoy corrida 2	 Execution Time: 3.137 ms
+force_custom_plan hoy corrida 3	 Execution Time: 2.822 ms
+force_custom_plan nueva corrida 1	 Execution Time: 5.424 ms
+force_custom_plan nueva corrida 2	 Execution Time: 4.648 ms
+force_custom_plan nueva corrida 3	 Execution Time: 4.668 ms
+force_generic_plan hoy corrida 1	 Execution Time: 3.217 ms
+force_generic_plan hoy corrida 2	 Execution Time: 2.889 ms
+force_generic_plan hoy corrida 3	 Execution Time: 3.239 ms
+force_generic_plan nueva corrida 1	 Execution Time: 4.080 ms
+force_generic_plan nueva corrida 2	 Execution Time: 4.550 ms
+force_generic_plan nueva corrida 3	 Execution Time: 4.556 ms
+
+== con una cola extra de 200.000 PENDIENTE (un corte largo de Kafka)
+force_custom_plan hoy corrida 1	 Execution Time: 172.622 ms
+force_custom_plan hoy corrida 2	 Execution Time: 176.887 ms
+force_custom_plan hoy corrida 3	 Execution Time: 162.554 ms
+force_custom_plan nueva corrida 1	 Execution Time: 444.054 ms
+force_custom_plan nueva corrida 2	 Execution Time: 368.427 ms
+force_custom_plan nueva corrida 3	 Execution Time: 362.007 ms
+force_generic_plan hoy corrida 1	 Execution Time: 168.698 ms
+force_generic_plan hoy corrida 2	 Execution Time: 167.362 ms
+force_generic_plan hoy corrida 3	 Execution Time: 165.173 ms
+force_generic_plan nueva corrida 1	 Execution Time: 359.812 ms
+force_generic_plan nueva corrida 2	 Execution Time: 356.706 ms
+force_generic_plan nueva corrida 3	 Execution Time: 355.332 ms
+
+== indice en linea contra el mismo indice sin CONCURRENTLY, con un escritor continuo
+en linea:         64.862 escrituras, la mas lenta 3,6 ms
+sin CONCURRENTLY: 58.191 escrituras, la mas lenta 135,3 ms
+indice invalido (intento cortado) + guion de nuevo: valido=true
+aplicar.sql nuevo, dos veces sobre la base vieja con esos datos: 0 ERROR y 0 ERROR; 17 tablas evento_apartado

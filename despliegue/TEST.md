@@ -856,6 +856,27 @@ respaldo de la etapa 2 solo se restaura si hubo corrupcion, no para volver atras
 Dos cosas que un revert **no** deshace, a saber: (1) las columnas y tablas agregadas siguen ahi
 —inofensivas para el codigo viejo—, y (2) las restricciones `CHECK` ya ensanchadas.
 
+**Antes de volver a un código que no conoce los avisos apartados** (anterior a `7aa0e5b16`, #1154). Ese esquema no admite el estado
+`APARTADO`: si queda uno, el trabajo de esquema **frena sin cambiar nada** y nombra la cola
+(`NO ENTRA: hay filas que no cumplen <esquema>.evento_dominio.ck_<esquema>_evtdom_estado`). Con `volver-a.sh`, que no toca el esquema,
+no frena, pero el código anterior no los ve y no salen nunca. En los dos casos, primero:
+
+1. Con el código nuevo todavía andando, listar los apartados. No debe decir nada; si lista alguno, cada fila es servicio y aviso:
+
+<!-- avisos-apartados -->
+```sql
+SELECT format('SELECT %L, id FROM %I.evento_dominio WHERE estado = ''APARTADO'' ORDER BY ocurrido_en, id', n.nspname, n.nspname)
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relname = 'evento_dominio' AND c.relkind = 'r' ORDER BY 1 \gexec
+```
+
+2. Devolver cada uno con `VOLVER`, con motivo, como dice `docs/operacion/alarmas/ALR-54-caso-retenido.md`. **Solo existe en la imagen
+   nueva**: hacerlo antes de cambiarla. El aviso vuelve a la espera con su fecha y se reintenta; si su causa sigue, vuelve a
+   fallar. No cambiar el estado a mano en la base: se pierde quién lo devolvió.
+3. Repetir la consulta hasta que no liste nada, y recién ahí volver atrás.
+
+La tabla `evento_apartado` y los índices nuevos quedan y no molestan. Al volver a avanzar no hay que hacer nada. El paso entero se
+ensaya con `despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh`.
+
 ## Lo que este entorno NO es
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
@@ -939,13 +960,53 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE`, `_TOTP_SEMILLA` | `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad` y `transparencia` | **sí** (`_CLAVE` y `_TOTP_SEMILLA`) | las crea `despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh` | **ese servicio no arranca** y el error nombra la variable que falta. Como arrancan en olas, frena también a los que vienen después: comprobarlas antes de desplegar |
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
+| `<SERVICIO>_ARCHIVOS_USUARIO` y `_CLAVE` | `kyc`, `identidad`, `conversaciones` y `publicidad` | **sí** (`_CLAVE`) | las crea `despliegue/host/cuentas-del-almacen.sh crear <archivo>` | **no se despliega**, y fuera de `local` y `test` el servicio no arranca, tampoco si la cuenta alcanza la carpeta de otro |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 
 **Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
 arranca** y nombra la variable (`InterruptoresEstrictos`). Antes, según quién lo leyera, la misma variable quedaba encendida o
 apagada en silencio. Al arrancar, cada servicio deja en su log el valor efectivo: `interruptor <propiedad>=<valor>`.
 
-Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas con las
+**Cuentas del almacén de archivos, antes de desplegar** (ADR-034, regla 8). `ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` siguen siendo la cuenta
+principal del almacén: la usa su contenedor y ya ningún servicio. Las ocho variables nuevas son
+`KYC_ARCHIVOS_USUARIO`, `KYC_ARCHIVOS_CLAVE`, `IDENTIDAD_ARCHIVOS_USUARIO`, `IDENTIDAD_ARCHIVOS_CLAVE`,
+`CONVERSACIONES_ARCHIVOS_USUARIO`, `CONVERSACIONES_ARCHIVOS_CLAVE`, `PUBLICIDAD_ARCHIVOS_USUARIO` y `PUBLICIDAD_ARCHIVOS_CLAVE`.
+Primero se instala en el servidor el `reconstruir-si-cambio.sh` de este código, que es el que frena si falta alguna. Después, con el
+almacén andando y **antes** de que el código nuevo llegue a la rama que se despliega:
+
+```bash
+A=$(mktemp -d)/cuentas.env
+bash despliegue/host/cuentas-del-almacen.sh crear "$A"        # cuatro líneas «bien»; no corta nada
+bash despliegue/host/cuentas-del-almacen.sh comprobar "$A"    # tiene que decir SEGUIR
+```
+
+Cargar en Coolify las ocho variables que quedaron en ese archivo y después borrarlo con `shred -u "$A"`. Si `crear` se corta a la mitad, se
+corre otra vez **con el mismo archivo** y termina. Los archivos ya guardados no se
+mueven. Para volver atrás alcanza con el código anterior, que usa la cuenta principal. Lo que ya corre sigue con la
+cuenta principal hasta que se lo reemplaza, así que durante el cambio las dos versiones leen y guardan. Con perfil `local` o `test`
+el servicio no se comprueba solo al arrancar: ahí el control es `comprobar`. El paso entero se ensaya con
+`despliegue/host/pruebas/probar_cuentas_del_almacen.sh`.
+
+**`crear` nunca cambia la clave de una cuenta que existe.** Con un archivo nuevo, o con uno que no trae la clave de cada una, dice
+`PARAR: no se cambio nada`: cambiarla dejaría a los servicios sin almacén hasta el despliegue siguiente.
+
+**Cambiar las claves (rotar)**, porque se perdió el archivo o porque una pudo quedar expuesta. Es una orden aparte: crea cuentas nuevas,
+con otro nombre, y las que están en uso siguen andando.
+
+```bash
+N=$(mktemp -d)/cuentas-nuevas.env
+bash despliegue/host/cuentas-del-almacen.sh rotar "$N"        # si se corta, repetir con el mismo archivo
+bash despliegue/host/cuentas-del-almacen.sh comprobar "$N"    # SEGUIR
+```
+
+1. Anotar en el gestor de claves los ocho valores que Coolify tiene hoy: son la vuelta atrás. Cargar los nuevos y desplegar.
+2. Con todo desplegado y andando, `cuentas-del-almacen.sh retirar "$N"` apaga las de antes. Si un contenedor en marcha todavía usa una,
+   para y no apaga ninguna. Si la clave pudo quedar expuesta, no dejar este paso para después. Recién entonces, `shred -u "$N"`.
+3. **Vuelta atrás.** Antes de `retirar`: volver a cargar los valores de antes y desplegar. Después: primero
+   `cuentas-del-almacen.sh reactivar`, que las vuelve a prender, y luego lo mismo.
+   Si se rotó porque una clave quedó expuesta, no reactivar: eso la vuelve a hacer servir. Rotar otra vez con otro archivo.
+
+Antes de construir y de tocar la base, `reconstruir-si-cambio.sh` compara en Coolify las variables de las once cuentas y las ocho del almacén con las
 que pide el compose. Si falta una **no despliega**, deja los nombres en `logs/autodespliegue.log` y lo que corre no se toca; al
 cargarla, la corrida siguiente despliega sola. Un despliegue a mano desde Coolify **no** pasa por este control.
 

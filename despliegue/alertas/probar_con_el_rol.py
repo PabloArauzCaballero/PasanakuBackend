@@ -93,6 +93,11 @@ WITH empezo AS (
   VALUES ((now() AT TIME ZONE 'America/La_Paz')::date, now(), false, 0, 0, 0, 0) RETURNING id, dia)
 INSERT INTO aportes.corrida_pago_automatico (inicio_id, dia, corrida_en, terminada, pedidas, no_corresponde, sin_datos, fallidas)
 SELECT id, dia, now(), true, 5, 1, {sin_datos}, 0 FROM empezo;"""
+AVISOS = """
+INSERT INTO grupos.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado, intentos, proximo_intento_en)
+VALUES ('prueba.alr54', 'grupo', md5('alr54')::uuid, '{{}}', gen_random_uuid(),
+        now() - make_interval(mins => :cola_minutos + 1), 'PENDIENTE', {intentos}, {proximo}),
+       ('prueba.alr54', 'grupo', md5('alr54' || {otro_caso})::uuid, '{{}}', gen_random_uuid(), now(), 'PENDIENTE', 0, NULL);"""
 CASOS = [
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
@@ -101,6 +106,10 @@ CASOS = [
     ("ALR-61", "un debito cuyo pago no existe", DEBITO_SIN_PAGO, 1),
     ("ALR-62", "dos cuotas que grupos no dejo pedir", CORRIDA.format(sin_datos=2), 2),
     ("ALR-62", "una corrida que pidio todas", CORRIDA.format(sin_datos=0), 0),
+    ("ALR-54", "un aviso que fallo y otro de su caso esperandolo", AVISOS.format(intentos=3, proximo="now()", otro_caso="''"), 1),
+    ("ALR-54", "uno recien rescatado, con los intentos en cero", AVISOS.format(intentos=0, proximo="now()", otro_caso="''"), 1),
+    ("ALR-54", "uno que fallo y no retiene a nadie", AVISOS.format(intentos=3, proximo="now()", otro_caso="'b'"), 0),
+    ("ALR-54", "uno que espera sin haber fallado (Kafka no responde)", AVISOS.format(intentos=0, proximo="NULL", otro_caso="''"), 0),
 ]
 
 
@@ -108,7 +117,7 @@ def suenan(dueno, config):
     parametros = {k: str(v) for k, v in config["parametros"].items()}
     fallas = []
     for codigo, que, poner, suma in CASOS:
-        detector = next(r for r in config["reglas"] if r["id"] == codigo)["detector"]
+        detector = ev.sql_de(next(r for r in config["reglas"] if r["id"] == codigo), "detector", config)
         def con(datos):
             sql = f"BEGIN;\nSET LOCAL session_replication_role = replica;\n{datos}\nSET LOCAL ROLE {ROL};\n{detector};\nROLLBACK;"
             return int(ev.consultar(dueno, sql, parametros)[-1][0])

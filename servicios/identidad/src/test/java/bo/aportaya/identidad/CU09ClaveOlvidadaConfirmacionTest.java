@@ -145,7 +145,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     void laCuentaCambioEnElMedio() {
         Persona ana = persona();
         UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.bloqueo_cuenta (id, usuario_id, motivo, bloqueada_en)
                 VALUES (gen_random_uuid(), ?, 'CUENTA_COMPROMETIDA', now())

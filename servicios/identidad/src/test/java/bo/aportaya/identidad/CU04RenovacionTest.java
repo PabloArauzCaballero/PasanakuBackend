@@ -28,7 +28,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     void armarRefresco() {
         // La base de prueba trae el esquema, no las semillas: la politica se siembra aca,
         // con los mismos valores que infra/seeders/minimos/13-politicas-de-token.json.
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -59,11 +59,12 @@ class CU04RenovacionTest extends BaseDeCU04 {
         assertThat(segundo).isNotEqualTo(primero).hasSize(64);
         assertThat(estadoDe(primero)).isEqualTo("CONSUMIDO");
         assertThat(estadoDe(segundo)).isEqualTo("EMITIDO");
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(DISTINCT familia_id) FROM identidad.token_verificacion WHERE usuario_id = ? AND tipo_token = 'REFRESCO'",
                         usuario))
                 .isEqualTo(1L);
-        assertThat(dsl.fetchValue("SELECT refresco_familia_id IS NOT NULL FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue(
+                        "SELECT refresco_familia_id IS NOT NULL FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo(true);
     }
 
@@ -76,14 +77,14 @@ class CU04RenovacionTest extends BaseDeCU04 {
         String robado = emitir(usuario, sesion);
         String legitimo = renovar(robado).siguiente().orElseThrow().token();
         // Fuera de la ventana de gracia: el uso duplicado ya no es una carrera del mismo navegador.
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET consumido_en = now() - interval '1 minute' WHERE hash_token = ?",
                 huella(robado));
 
         assertThat(renovar(robado).renovada()).isFalse();
 
         assertThat(estadoDe(legitimo)).isEqualTo("INVALIDADO");
-        assertThat(dsl.fetchValue("SELECT revocada_en IS NOT NULL FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue("SELECT revocada_en IS NOT NULL FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo(true);
         assertThat(renovar(legitimo).renovada()).isFalse();
     }
@@ -100,7 +101,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
         assertThat(renovar(primero).renovada()).isFalse();
 
         assertThat(estadoDe(segundo)).isEqualTo("EMITIDO");
-        assertThat(dsl.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo(true);
         assertThat(renovar(segundo).renovada()).isTrue();
     }
@@ -118,7 +119,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     void vencido() {
         UUID usuario = participanteConCredencial("+59171000024");
         String token = emitir(usuario, fixtura.sesionAbierta(usuario));
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE hash_token = ?",
                 huella(token));
 
@@ -132,7 +133,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial("+59171000091");
         UUID sesion = fixtura.sesionAbierta(usuario);
         String token = emitir(usuario, sesion);
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.sesion
                 SET iniciada_en = now() - interval '8 hours 1 second',
@@ -150,7 +151,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial("+59171000025");
         UUID sesion = fixtura.sesionAbierta(usuario);
         String token = emitir(usuario, sesion);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.sesion SET revocada_en = now(), motivo_revocacion = 'prueba' WHERE id = ?", sesion);
 
         assertThat(renovar(token).renovada()).isFalse();
@@ -162,13 +163,13 @@ class CU04RenovacionTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial("+59171000026");
         String token = emitir(usuario, fixtura.sesionAbierta(usuario));
 
-        assertThat(dsl.fetchValue("SELECT count(*) FROM identidad.token_verificacion WHERE hash_token = ?", token))
+        assertThat(siembra.fetchValue("SELECT count(*) FROM identidad.token_verificacion WHERE hash_token = ?", token))
                 .isEqualTo(0L);
         assertThat(estadoDe(token)).isEqualTo("EMITIDO");
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT algoritmo_hash FROM identidad.token_verificacion WHERE hash_token = ?", huella(token)))
                 .isEqualTo("HMAC-SHA256");
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(*) FROM identidad.token_verificacion WHERE hash_token = encode(digest(?, 'sha256'), 'hex')",
                         token))
                 .isEqualTo(0L);
@@ -180,7 +181,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     void unRefrescoAnteriorAlHmacTodaviaSeCanjea() {
         UUID usuario = participanteConCredencial("+59171000191");
         String token = emitir(usuario, fixtura.sesionAbierta(usuario));
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.token_verificacion SET hash_token = encode(digest(?, 'sha256'), 'hex'), algoritmo_hash = 'SHA-256'
                 WHERE hash_token = ?
@@ -191,7 +192,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
         var renovacion = renovar(token);
 
         assertThat(renovacion.renovada()).isTrue();
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT algoritmo_hash FROM identidad.token_verificacion WHERE hash_token = ?",
                         huella(renovacion.siguiente().orElseThrow().token())))
                 .isEqualTo("HMAC-SHA256");
@@ -218,27 +219,28 @@ class CU04RenovacionTest extends BaseDeCU04 {
         String siguiente = renovar(primero).siguiente().orElseThrow().token();
 
         transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             cierre.ejecutar(otroUsuario, sesion, UUID.randomUUID().toString());
             return null;
         });
-        assertThat(dsl.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
+        assertThat(siembra.fetchValue("SELECT revocada_en IS NULL FROM identidad.sesion WHERE id = ?", sesion))
                 .isEqualTo(true);
 
         transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             cierre.ejecutar(usuario, sesion, UUID.randomUUID().toString());
             return null;
         });
-        OffsetDateTime primeraRevocacion = dsl.fetchOne("SELECT revocada_en FROM identidad.sesion WHERE id = ?", sesion)
+        OffsetDateTime primeraRevocacion = siembra.fetchOne(
+                        "SELECT revocada_en FROM identidad.sesion WHERE id = ?", sesion)
                 .get("revocada_en", OffsetDateTime.class);
         transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             cierre.ejecutar(usuario, sesion, UUID.randomUUID().toString());
             return null;
         });
 
-        assertThat(dsl.fetchOne("SELECT revocada_en FROM identidad.sesion WHERE id = ?", sesion)
+        assertThat(siembra.fetchOne("SELECT revocada_en FROM identidad.sesion WHERE id = ?", sesion)
                         .get("revocada_en", OffsetDateTime.class))
                 .isNotNull()
                 .isEqualTo(primeraRevocacion);
@@ -254,7 +256,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     private String emitir(UUID usuario, UUID sesion) {
         return transaccion
                 .execute(e -> {
-                    dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+                    siembra.execute(SEARCH_PATH_DEL_SERVICIO);
                     return refresco.emitir(
                             usuario,
                             sesion,
@@ -267,7 +269,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
 
     private RenovarSesion.Renovacion renovar(String token) {
         return transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             return refresco.renovar(
                     token, "127.0.0.1", "prueba", UUID.randomUUID().toString());
         });
@@ -276,7 +278,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     /** El cupo del piloto (AP-CU01-14) es de toda la corrida: las dos cuentas de F1.L4.M15 se dan de baja al terminar. */
     @org.junit.jupiter.api.AfterAll
     static void liberarElCupoDeM15() {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 IN ('+59171000191', '+59171000192')");
     }
 
@@ -288,7 +290,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     }
 
     private String estadoDe(String token) {
-        return dsl.fetchValue("SELECT estado FROM identidad.token_verificacion WHERE hash_token = ?", huella(token))
+        return siembra.fetchValue("SELECT estado FROM identidad.token_verificacion WHERE hash_token = ?", huella(token))
                 .toString();
     }
 }
