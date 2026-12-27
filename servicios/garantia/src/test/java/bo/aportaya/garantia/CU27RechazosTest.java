@@ -112,8 +112,8 @@ class CU27RechazosTest extends BaseDeGarantia {
         Caso c = caso();
         SalidaRestriccion restriccion = restringir(c, "LIMITADO");
 
-        transaccion.execute(t -> restriccionCU.levantar(
-                restriccion.restriccionId(), "Pago todo", ComoElServicio.operador(c.gestor())));
+        transaccion.execute(t ->
+                restriccionCU.levantar(restriccion.restriccionId(), "Pago todo", ComoElServicio.operador(c.gestor())));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.restriccion_levantada'"

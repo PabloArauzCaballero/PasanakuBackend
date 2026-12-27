@@ -89,10 +89,14 @@ final class RestriccionDelExpediente {
                         "lista_restriccion_interna",
                         id,
                         Map.of(
-                                "restriccionId", id.toString(),
-                                "usuarioId", expediente.usuarioId().toString(),
-                                "motivo", motivo,
-                                "levantadaPor", quien == null ? "SISTEMA" : quien.toString()),
+                                "restriccionId",
+                                id.toString(),
+                                "usuarioId",
+                                expediente.usuarioId().toString(),
+                                "motivo",
+                                motivo,
+                                "levantadaPor",
+                                quien == null ? "SISTEMA" : quien.toString()),
                         UUID.fromString(ctx.traza().id())));
     }
 }

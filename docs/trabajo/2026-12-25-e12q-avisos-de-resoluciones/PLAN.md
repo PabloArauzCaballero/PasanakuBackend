@@ -34,13 +34,13 @@
 | H1.S2.M4 | Recorrido con servicios reales | con `notificaciones` apagado el aviso espera; repetido, sale uno | `evidencia/recorrido-servicios-reales.txt` | HECHO |
 
 ## H2 — Restricción por deuda y recargo
-**CA:** la persona sabe que quedó restringida, que puede pagar igual, y cuándo se le levantó. **DoD:** la tabla. **Estado:** TODO
+**CA:** la persona sabe que quedó restringida, que puede pagar igual, y cuándo se le levantó. **DoD:** la tabla. **Estado:** HECHO
 ### H2.S1 — Garantía y aportes
-**CA:** un aviso por hecho. **DoD:** la tabla. **Estado:** TODO
+**CA:** un aviso por hecho. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `garantia.usuario_restringido` y `restriccion_levantada`, cuando entre #1065 (E4 está cambiando ese código) | un aviso por restricción | prueba con el pacto → verde | TODO |
-| H2.S1.M2 | `aportes.recargo_generado` | un aviso por recargo, con su importe solo en la app y el correo | prueba con el pacto → verde | TODO |
+| H2.S1.M1 | `garantia.usuario_restringido` y `restriccion_levantada`, cuando entre #1065 (E4 está cambiando ese código) | un aviso por restricción | prueba con el pacto → verde | HECHO |
+| H2.S1.M2 | `aportes.recargo_generado` | un aviso por recargo, con su importe solo en la app y el correo | prueba con el pacto → verde | HECHO |
 
 ## H3 — A mucha gente a la vez (condición 137, PRODUCCIÓN)
 Decisiones de la orquestadora del 2026-12-25, provisorias: la lista de afectados la carga Seguridad por identificador de persona y la confirma otra

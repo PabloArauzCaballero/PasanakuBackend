@@ -101,15 +101,15 @@ class LecturaDeResolucionesTest {
     }
 
     @Test
-    @DisplayName("limite: sin fecha de fin lo dice; la de antes del pacto no se avisa, porque no se sabria si ya se levanto")
+    @DisplayName(
+            "limite: sin fecha de fin lo dice; la de antes del pacto no se avisa, porque no se sabria si ya se levanto")
     void restriccionSinFin() throws IOException {
         JsonNode pacto = pacto("garantia-notificaciones-usuario-restringido");
         ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
         cuerpo.put("vigenteHasta", "INDEFINIDA");
 
-        assertThat(leer(pacto, cuerpo).avisos())
-                .singleElement()
-                .satisfies(a -> assertThat(a.variables()).containsEntry("vigencia", "por ahora, sin fecha de fin"));
+        assertThat(leer(pacto, cuerpo).avisos()).singleElement().satisfies(a -> assertThat(a.variables())
+                .containsEntry("vigencia", "por ahora, sin fecha de fin"));
 
         cuerpo.remove("restriccionId");
         assertThat(leer(pacto, cuerpo).avisos()).isEmpty();

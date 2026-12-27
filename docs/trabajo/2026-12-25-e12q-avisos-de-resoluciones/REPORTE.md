@@ -1,9 +1,9 @@
-> **AVANCE: 7 / 14 — 50,0 %.**
+> **AVANCE: 9 / 14 — 64,3 %.**
 
 # Reporte — La persona se entera de lo que se resolvió sobre ella (condición 75)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h18`, encima de #1114 · Sin PR hasta después de TEST
-- Peldaño de evidencia alcanzado: TESTED (H1); H2 y H3 sin empezar
+- Peldaño de evidencia alcanzado: TESTED (H1 y H2); H3 sin empezar
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -15,6 +15,8 @@
 | H1.S2.M2 | Regresión de los cuatro servicios | ver Evidencia | PASS |
 | H1.S2.M3 | A quien tiene la cuenta suspendida se le dice que se rechazó su apelación y que el plazo sigue detenido | `AvisosAlRecuperarElAccesoRepositorioTest` | PASS |
 | H1.S2.M4 | Con cinco servicios reales, Kafka y PostgreSQL: 12 hechos publicados con `notificaciones` apagado dan 12 avisos al encenderlo, también con los que publicaron ya apagados; publicados otra vez, siguen siendo 12 | [salida](./evidencia/recorrido-servicios-reales.txt) | PASS, 0 en la cola de fallos |
+| H2.S1.M1 | Se le avisa que la restringieron por una deuda, que pagar sigue abierto y hasta cuándo; y cuando se la levantan (2026-12-27) | `AvisosDeRestriccionYRecargoRepositorioTest`, `CU27RechazosTest`, `CU25DarleLaRazonTest` | PASS |
+| H2.S1.M2 | Se le avisa cada recargo una vez, con el importe en la app y el correo y no en el teléfono (2026-12-27) | la misma y `CU21Test` | PASS |
 
 ## A medias
 ninguna
@@ -22,8 +24,6 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M1 | TODO | Que entre #1065: E4 está cambiando la restricción por deuda |
-| H2.S1.M2 | TODO | Coordinar con E1 los campos de `aportes.recargo_generado` |
 | H3 (5 microtareas) | TODO | Va para PRODUCCIÓN, condición 137 |
 
 ## Evidencia
@@ -49,6 +49,7 @@ esquema dos veces desde dev y desde test: diferencia 0 (solo cambian semillas)
   comprobarlo.
 
 ## Riesgos residuales
+- Una restricción con fecha de fin que se cumple sola no manda otro aviso: la fecha ya iba en el primero.
 - La app no tiene pantalla para una sanción ni para un expediente de cuenta: el aviso lleva a Ayuda y la persona tiene que escribir. Conviene hacerlas.
 - «Mirá cuál en tu perfil», del documento faltante, no se comprobó en la app.
 
