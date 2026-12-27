@@ -1,0 +1,73 @@
+FILAS VIEJAS, revisadas por contenido y evidencia el 2026-12-27 sobre origin/dev 84c61c8838
+
+== 1. La corrida que vale para dev
+$ git diff --quiet d2060b89a origin/dev; echo $?
+0
+(mismo contenido. La corrida de la punta, 52156720007, se salteo 18 trabajos: no se usa como prueba)
+$ gh api .../actions/runs/52142824688/jobs   (corrida sobre d2060b89a)
+skipped	Punta a punta — solo en main
+success	App — goldens (Linux)
+success	App — navegación en simulador iOS (macOS)
+success	Base efimera, semillas y permisos
+success	Clientes Dart (build_runner)
+success	Contratos y clientes generados
+success	Corredores (parte 1 de 4)
+success	Corredores (parte 2 de 4)
+success	Corredores (parte 3 de 4)
+success	Corredores (parte 4 de 4)
+success	Dependencias vulnerables (OSV-Scanner) / osv-scan
+success	Dependencias, secretos e imagen
+success	Detectar impacto del cambio
+success	Formato, reglas propias y compilacion
+success	Frontend — E2E del backoffice (parte 1 de 3)
+success	Frontend — E2E del backoffice (parte 2 de 3)
+success	Frontend — E2E del backoffice (parte 3 de 3)
+success	Frontend — Flutter y Angular (ADR-044)
+success	Frontend — lint, pruebas, builds y catálogo
+success	La boveda y el esquema no divergen
+success	Los cinco corredores
+success	Portal del socio — lint, test, build, E2E y capturas
+success	Punta a punta financiero — nucleo-financiero y outbox
+success	Release iOS (macOS)
+success	bootJar y docker build, multietapa y sin root
+
+== 2. tanda-tres H1.S1.M4 y M5
+$ corrida 52056157359, la final de #1206 (59570f1f7)
+skipped	Dependencias vulnerables (OSV-Scanner)
+skipped	Punta a punta financiero — nucleo-financiero y outbox
+skipped	Punta a punta — solo en main
+success	Frontend — Flutter y Angular (ADR-044)
+failure	App — navegación en simulador iOS (macOS)
+dbd74474b esta en dev
+46db40b52 esta en dev
+7e35dc6f8 esta en dev
+9dc592817 esta en dev
+$ corrida 52143406804
+01862b914 dev success
+      1 skipped
+     24 success
+
+== 3. t2-integracion H1.S2.M4 a M7
+61372503e (ultima union de T2) esta en dev
+En la corrida 52142824688: test, webTest, integrationTest y contractTest de los 17 servicios, sagaTest y testBarrido en verde;
+yarn lint, typecheck y test:front de las webs; analisis y pruebas de la app; guardias de boveda y esquema.
+No entro a dev: e7-kyp-proveedores, que era parte de las puntas intermedias de T2.
+
+== 4. e11-bandeja-de-retiros
+#1129 unido=true ef17bf958
+Trae su propia bandeja (apps/backoffice/src/app/rutas/operacion/retiros). Su reporte, 2026-12-25-e6-retiros-pendientes, tiene 30 capturas
+en tres anchos y dos temas. Diferencias con lo que pedia el plan de E11, que quedan para quien decide:
+  - permiso: usa AUDITORIA_LEER; RETIRO_VER no existe en dev;
+  - marca un retiro como demorado a las 24 horas, no a los 30 minutos: uno de dos horas sale primero, pero sin marcar;
+  - no hay filtro por estado ni por antiguedad en el servidor.
+
+== 5. e1-union-pagar-por-un-banco H1.S1.M3 y M4
+Las cuatro pruebas que estaban rojas (LectoresDeOtrosServiciosTest, SimulacionDeOperacionEnProduccionWebTest x2, CU11SimulacionDeOperacionTest)
+corren en verde en 52142824688 (nucleo-financiero, auditoria, sagaTest de inversiones y testBarrido).
+#1210 unido=true 84c61c883
+M4 queda abierta: ningun registro nombra a R1 (#1125) ni a R7 (#1181) como quienes dieron el visto.
+
+== 6. e5-corrida-chica
+M9: ya estaba DESCARTADO por decision de F1; el extracto entro despues:
+89e12bcba esta en dev
+M11: las tres partes del E2E pasan en 52142824688 (6, 585 y 585). El CI no asegura que la letra sea DejaVu Sans.

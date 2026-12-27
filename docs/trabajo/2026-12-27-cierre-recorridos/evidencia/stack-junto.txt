@@ -1,0 +1,17 @@
+Stack junto, dev 84c61c883, datos sinteticos. 2026-12-27 20:12:53 UTC
+imagenes aportaya/*:nuevo: 19
+[20:12:35]    sanos: 18 de 18 en 72s
+[20:12:35]    el gateway ve a todos: SEGUIR a los 72s
+-- servicios sanos
+aportes auditoria conversaciones cumplimiento entregas erp garantia gateway grupos identidad inversiones kyc notificaciones nucleo-financiero organizador prometheus publicidad tarifas transparencia 
+-- ejercicio.py
+## listo
+BIEN ingreso con segundo factor: HTTP 200 
+BIEN leer el perfil propio: HTTP 200 
+BIEN leer el perfil sin token: HTTP 401 
+BIEN pedir la bandeja de grupos (403 si el rol no puede): HTTP 403 AP-SEG-01
+BIEN abrir el segundo factor de un retiro: HTTP 201 
+BIEN enrolar otro autenticador: HTTP 422 AP-CU04-09
+BIEN ver la billetera propia: HTTP 200 
+mayor: suma global 0.00; transacciones descuadradas 0
+operaciones mal: 0

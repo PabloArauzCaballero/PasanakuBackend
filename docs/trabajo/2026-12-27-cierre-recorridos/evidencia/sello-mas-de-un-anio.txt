@@ -1,0 +1,10 @@
+Sello de un grupo de mas de un año · dev 84c61c883, 17 servicios juntos, datos sinteticos · 2026-12-27 21:02:58 UTC
+1) transparencia con SELLO_POR_PERIODO_CONSUMO_HABILITADO=false; scripts/ciclo_central_recorrido.py --hasta 5 (P1 a P5 en PASS; 3 asientos del grupo, sin bloques)
+2) precondicion SINTETICA: el primer asiento del grupo se fecha 400 dias atras (base descartable, disparadores apagados)
+3) consumo encendido de nuevo: el aviso pendiente se procesa
+bloques del grupo (numero | eventos | desde | hasta | lapso):
+2|3|2025-11-22|2026-12-27|400 days 00:00:01.638119
+offsets finales:
+aportaya.aportes.periodo_recaudado:0:2
+aportaya.aportes.periodo_recaudado.DLT:0:0
+aportaya.entregas.desembolso_acreditado.DLT:0:0

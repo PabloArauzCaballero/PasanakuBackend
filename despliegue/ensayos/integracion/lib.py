@@ -22,6 +22,10 @@ import secrets
 import subprocess
 import sys
 import threading
+import base64
+import hashlib
+import hmac
+import struct
 import time
 import urllib.error
 import urllib.request
@@ -150,6 +154,8 @@ class Cuenta:
     def __init__(self, codigo: str, rol: str, nombre: str, telefono: str):
         self.codigo, self.rol, self.nombre, self.telefono = codigo, rol, nombre, telefono
         self.clave = secrets.token_urlsafe(18)
+        self.semilla = base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")  # factor TOTP sintetico
+        self._paso = 0
         self.extras: list[str] = []  # roles globales ADICIONALES (p. ej. quien cobra y ademas ve reclamos)
         self.id: str | None = None
         self._token: str | None = None
@@ -164,13 +170,22 @@ class Cuenta:
                     "plataforma": "WEB"}
             r = http("POST", "/sesiones", base)
             if r.estado == 422 and r.codigo == "AP-CU04-03":
-                base["factor"] = {"tipo": "OTP", "valor": "000000"}
+                base["factor"] = {"tipo": "TOTP", "valor": self.totp()}
                 r = http("POST", "/sesiones", base)
             if r.estado != 200 or "tokenAcceso" not in r.cuerpo:
                 raise RuntimeError(f"no pude abrir sesion de {self.codigo} ({r.estado}): {r.texto[:200]}")
             self._token = r.cuerpo["tokenAcceso"]
             self._vence = time.time() + 600  # el token vive 15 min: se renueva antes
             return self._token
+
+    def totp(self) -> str:
+        """El codigo vigente del factor. identidad no acepta dos veces el mismo paso: si ya se uso, espera el siguiente."""
+        while int(time.time() // 30) <= self._paso:
+            time.sleep(0.3)
+        self._paso = int(time.time() // 30)
+        mac = hmac.new(base64.b32decode(self.semilla + "=" * (-len(self.semilla) % 8)), struct.pack(">Q", self._paso), hashlib.sha1).digest()
+        corte = mac[-1] & 0x0F
+        return f"{(struct.unpack('>I', mac[corte:corte + 4])[0] & 0x7FFFFFFF) % 1_000_000:06d}"
 
     # atajos HTTP con el token de esta persona
     def get(self, ruta: str, **kw: Any) -> Respuesta:
@@ -188,6 +203,18 @@ def hash_clave(texto: str) -> str:
     return PasswordHasher(time_cost=3, memory_cost=65536, parallelism=4).hash(texto + E["SEGURIDAD_PIMIENTA"])
 
 
+def cifrar_semilla(semilla: str) -> tuple[str, int]:
+    """Como la guarda identidad: AES-GCM con la llave vigente del entorno SINTETICO del ensayo."""
+    sys.path.insert(0, os.path.join(D3, "pylib"))
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # type: ignore
+
+    vigente = E["MFA_LLAVE_VIGENTE"].strip("'")
+    llave = dict(x.split(":", 1) for x in E["MFA_LLAVES"].strip("'").split(","))[vigente]
+    iv = secrets.token_bytes(12)
+    cifrado = AESGCM(hashlib.sha256(llave.encode()).digest()).encrypt(iv, semilla.encode(), None)
+    return "enc:v1:" + base64.urlsafe_b64encode(iv + cifrado).decode().rstrip("="), int(vigente)
+
+
 def sembrar_usuarios(cuentas: list[Cuenta]) -> None:
     """Crea (idempotente por codigo_publico) usuarios sinteticos con rol global, credencial y factor enrolado."""
     partes = ["""
@@ -195,7 +222,7 @@ INSERT INTO identidad.usuario (codigo_publico, nombres, apellidos, telefono_e164
 VALUES ('USRINT00', 'Otorgante', 'Sintetico', '+59172999000', 'usrint00@ejemplo.invalid', '1990-01-01', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', now())
 ON CONFLICT (codigo_publico) DO NOTHING;"""]
     for c in cuentas:
-        tipo = "SMS" if all(r in ("PARTICIPANTE", "ORGANIZADOR") for r in [c.rol, *c.extras]) else "TOTP"
+        cifrado, version = cifrar_semilla(c.semilla)
         roles_sql = "".join(f"""
 INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, ambito_id, otorgada_por, otorgada_en)
 SELECT u.id, r.id, 'GLOBAL', NULL, (SELECT id FROM identidad.usuario WHERE codigo_publico = 'USRINT00'), now()
@@ -211,7 +238,7 @@ SELECT id, {lit(hash_clave(c.clave))}, 'argon2id', '{{"m": 65536, "t": 3, "p": 4
 ON CONFLICT (usuario_id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena;
 {roles_sql}
 INSERT INTO identidad.factor_mfa (usuario_id, tipo, secreto_cifrado, activo, es_principal, confirmado_en, version_llave)
-SELECT id, {lit(tipo)}, 'enc:v1:int-sintetico', TRUE, TRUE, now(), 1 FROM identidad.usuario WHERE codigo_publico = {lit(c.codigo)}
+SELECT id, 'TOTP', {lit(cifrado)}, TRUE, TRUE, now(), {version} FROM identidad.usuario WHERE codigo_publico = {lit(c.codigo)}
    AND NOT EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = identidad.usuario.id);""")
     psql("BEGIN;\n" + "\n".join(partes) + "\nCOMMIT;")
     for c in cuentas:

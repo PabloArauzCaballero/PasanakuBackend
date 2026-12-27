@@ -18,5 +18,5 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Sin choques | Compila todo, y el esquema se aplica dos veces | `compileTestJava`, `aplicar.sql` | HECHO |
 | H1.S1.M2 | El contrato completo | Todas las operaciones y esquemas de las dos ramas, iguales a su origen | comparación por operación | HECHO |
-| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `sagaTest`, `testBarrido` | A MEDIAS |
-| H1.S1.M4 | Revisión | R1 en #1125 y R7 en #1181 | visto de cada uno | TODO |
+| H1.S1.M3 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `sagaTest`, `testBarrido` | HECHO: las cuatro rojas se corrigieron y todo pasa sobre `dev` ([salida](../2026-12-27-cierre-recorridos/evidencia/filas-viejas.txt)) |
+| H1.S1.M4 | Revisión | R1 en #1125 y R7 en #1181 | visto de cada uno | A MEDIAS: #1210 dice tener el visto de dos revisores, sin nombrarlos. Falta el visto escrito de R1 y de R7, o que F1 lo descarte |
