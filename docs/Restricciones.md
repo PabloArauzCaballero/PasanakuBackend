@@ -1811,9 +1811,12 @@ CREATE UNIQUE INDEX uq_tarifario_clave
 -- R-TAR-02 · inmutabilidad del tarifario vigente, del sustituido y del que ya se avisó: conceptos, tramos, moneda y redondeo
 -- La siembra de catálogos completa la versión 1 con lo que le falta. Se declara sola (sql/60_semillas/sembrar.sql) y solo le vale al
 -- dueño de las tablas: un servicio no puede usarla.
+-- Mira el rol con que se pidio (el de SET ROLE, o el de la sesion), que es el mismo aunque pregunte una funcion SECURITY DEFINER.
 CREATE OR REPLACE FUNCTION tarifas.fn_tar_es_semilla() RETURNS BOOLEAN AS $$
   SELECT COALESCE(current_setting('aportaya.semilla', true), '') = 'si'
-     AND pg_has_role(current_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = 'tarifas.concepto_tarifa'::regclass), 'MEMBER');
+     AND pg_has_role(current_user, d.dueno, 'MEMBER')
+     AND pg_has_role(COALESCE(NULLIF(current_setting('role', true), 'none'), session_user)::name, d.dueno, 'MEMBER')
+    FROM (SELECT c.relowner AS dueno FROM pg_class c WHERE c.oid = 'tarifas.concepto_tarifa'::regclass) d;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
 -- El estado que congela los precios de una versión, o NULL si todavía se pueden editar.
@@ -1825,7 +1828,8 @@ CREATE OR REPLACE FUNCTION tarifas.fn_tar_congelado(p_tarifario UUID) RETURNS TE
                                                  WHERE c.tarifario_nuevo_id = t.id AND c.fecha_aviso IS NOT NULL)));
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
-CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
+-- Vive en `tarifas` y corre con los permisos de quien la dispara: las de `aportes` pasan a los del dueno (00_base/03_permisos.sql).
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_inmutable() RETURNS trigger AS $$
 DECLARE v_viejo UUID; v_nuevo UUID; v_estado TEXT;
 BEGIN
   IF TG_TABLE_NAME = 'concepto_tarifa' THEN
@@ -1835,49 +1839,88 @@ BEGIN
     IF TG_OP <> 'INSERT' THEN SELECT c.tarifario_id INTO v_viejo FROM tarifas.concepto_tarifa c WHERE c.id = OLD.concepto_tarifa_id; END IF;
     IF TG_OP <> 'DELETE' THEN SELECT c.tarifario_id INTO v_nuevo FROM tarifas.concepto_tarifa c WHERE c.id = NEW.concepto_tarifa_id; END IF;
   END IF;
+  -- Editar y publicar a la vez no se cruzan: el que llega segundo espera, y mira el estado que dejo el primero.
+  PERFORM 1 FROM catalogo.tarifario t WHERE t.id IN (v_viejo, v_nuevo) ORDER BY t.id FOR SHARE;
   v_estado := COALESCE(tarifas.fn_tar_congelado(v_viejo), tarifas.fn_tar_congelado(v_nuevo));
   IF v_estado IS NOT NULL AND NOT (TG_OP = 'INSERT' AND tarifas.fn_tar_es_semilla()) THEN
     RAISE EXCEPTION 'R-TAR-02: el tarifario % es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso', v_estado;
   END IF;
   RETURN COALESCE(NEW, OLD);
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 CREATE TRIGGER tg_concepto_tarifa_inmutable
   BEFORE UPDATE OR DELETE ON concepto_tarifa
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
 -- El alta se mira AFTER: con ON CONFLICT DO NOTHING, la fila que ya está no cuenta.
 CREATE TRIGGER tg_concepto_tarifa_alta
   AFTER INSERT ON concepto_tarifa
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
 CREATE TRIGGER tg_regla_tarifa_inmutable
   BEFORE UPDATE OR DELETE ON regla_tarifa
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
 CREATE TRIGGER tg_regla_tarifa_alta
   AFTER INSERT ON regla_tarifa
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
 
--- Lo que rigió no vuelve a editarse, y la moneda es parte del precio. Una versión en preaviso puede volver a BORRADOR para
--- corregirse: pierde su aviso y hay que darlo de nuevo.
+DROP FUNCTION IF EXISTS aportes.fn_tar_tarifario_inmutable();
+
+-- Lo que rigió no vuelve a editarse, y la moneda es parte del precio. El código y la versión dicen contra cuál se compara: se fijan
+-- en BORRADOR. Solo lo que rigió pasa a SUSTITUIDO, y la fecha hasta la que rigió no se mueve.
 CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_estados() RETURNS trigger AS $$
 BEGIN
   IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('BORRADOR', 'EN_PREAVISO') THEN
     RAISE EXCEPTION 'R-TAR-02: un tarifario % no vuelve a %; cree una versión nueva', OLD.estado, NEW.estado;
   END IF;
-  IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO') AND NEW.estado = 'ARCHIVADO' AND NEW.vigente_hasta IS NULL THEN
+  IF NEW.estado = 'SUSTITUIDO' AND OLD.estado NOT IN ('VIGENTE', 'SUSTITUIDO') THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % nunca rigió: no se sustituye', OLD.estado;
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado IN ('VIGENTE', 'SUSTITUIDO') AND NEW.vigente_hasta IS NULL THEN
     RAISE EXCEPTION 'R-TAR-02: un tarifario % se archiva con la fecha hasta la que rigió', OLD.estado;
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado IN ('BORRADOR', 'EN_PREAVISO') AND NEW.vigente_hasta IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % nunca rigió: se archiva sin fecha de cierre', OLD.estado;
+  END IF;
+  IF OLD.estado IN ('SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('SUSTITUIDO', 'ARCHIVADO')
+     AND NEW.vigente_hasta IS DISTINCT FROM OLD.vigente_hasta THEN
+    RAISE EXCEPTION 'R-TAR-02: la fecha hasta la que rigió un tarifario % no se cambia', OLD.estado;
+  END IF;
+  IF OLD.estado <> 'BORRADOR' AND (NEW.codigo, NEW.version) IS DISTINCT FROM (OLD.codigo, OLD.version) THEN
+    RAISE EXCEPTION 'R-TAR-02: el código y la versión de un tarifario % son inmutables', OLD.estado;
   END IF;
   IF NEW.moneda_base <> OLD.moneda_base AND tarifas.fn_tar_congelado(OLD.id) IS NOT NULL THEN
     RAISE EXCEPTION 'R-TAR-02: la moneda de un tarifario % es inmutable; cree una versión nueva', OLD.estado;
-  END IF;
-  IF OLD.estado = 'EN_PREAVISO' AND NEW.estado = 'BORRADOR' THEN
-    UPDATE tarifas.cambio_tarifario SET fecha_aviso = NULL WHERE tarifario_nuevo_id = NEW.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 CREATE TRIGGER tg_tarifario_estados
-  BEFORE UPDATE OF estado, moneda_base ON tarifario
+  BEFORE UPDATE OF estado, moneda_base, codigo, version, vigente_hasta ON tarifario
   FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_estados();
+
+-- Una versión en preaviso puede volver a BORRADOR para corregirse: pierde su aviso y hay que darlo de nuevo.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_perder_el_aviso() RETURNS trigger AS $$
+BEGIN
+  UPDATE tarifas.cambio_tarifario SET fecha_aviso = NULL WHERE tarifario_nuevo_id = NEW.id AND fecha_aviso IS NOT NULL;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_tarifario_pierde_aviso
+  AFTER UPDATE OF estado ON tarifario
+  FOR EACH ROW WHEN (OLD.estado = 'EN_PREAVISO' AND NEW.estado = 'BORRADOR')
+  EXECUTE FUNCTION tarifas.fn_tar_perder_el_aviso();
+
+-- Un redondeo por debajo del centavo, o que no caiga en centavos justos, no se puede cobrar.
+ALTER TABLE politica_redondeo DROP CONSTRAINT IF EXISTS ck_politica_redondeo_centavo;
+ALTER TABLE politica_redondeo
+  ADD CONSTRAINT ck_politica_redondeo_centavo CHECK (unidad_minima >= 0.01 AND mod(unidad_minima, 0.01) = 0);
+
+-- Avisar o poner en vigencia toma los redondeos que la versión usa: nadie los cambia mientras se decide.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tomar_redondeos(p_tarifario UUID) RETURNS void AS $$
+BEGIN
+  PERFORM 1 FROM tarifas.politica_redondeo p
+    WHERE p.id IN (SELECT c.politica_redondeo_id FROM tarifas.concepto_tarifa c WHERE c.tarifario_id = p_tarifario)
+    ORDER BY p.id FOR SHARE;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 CREATE OR REPLACE FUNCTION tarifas.fn_tar_redondeo_en_uso() RETURNS trigger AS $$
 BEGIN
@@ -2146,6 +2189,7 @@ CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
 DECLARE v_falta TEXT;
 BEGIN
   IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
+  PERFORM tarifas.fn_tar_tomar_redondeos(NEW.id);
   v_falta := tarifas.fn_tar_falta_aviso(NEW.id, now());
   IF v_falta IS NOT NULL THEN RAISE EXCEPTION 'R-TAR-08: %', v_falta; END IF;
   RETURN NEW;
@@ -2155,15 +2199,25 @@ CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
 
--- Al avisar se guardan los precios avisados. Nadie los escribe a mano: solo un aviso nuevo los cambia.
+-- Al avisar se guardan la hora y los precios. Con el aviso dado no se mueven, ni el plazo: cambiarlos es un aviso nuevo, que pasa por
+-- BORRADOR y empieza ahora.
 CREATE OR REPLACE FUNCTION tarifas.fn_tar_guardar_lo_avisado() RETURNS trigger AS $$
 BEGIN
-  IF NEW.fecha_aviso IS NULL THEN
-    NEW.precios_avisados := NULL;
-  ELSIF TG_OP = 'INSERT' OR OLD.fecha_aviso IS NULL THEN
+  IF TG_OP = 'UPDATE' AND OLD.fecha_aviso IS NOT NULL THEN
+    IF (NEW.fecha_aviso, NEW.dias_preaviso, NEW.requiere_preaviso, NEW.tipo_cambio, NEW.tarifario_nuevo_id)
+         IS DISTINCT FROM (OLD.fecha_aviso, OLD.dias_preaviso, OLD.requiere_preaviso, OLD.tipo_cambio, OLD.tarifario_nuevo_id)
+       AND (NEW.fecha_aviso IS NOT NULL OR NEW.tarifario_nuevo_id <> OLD.tarifario_nuevo_id
+            OR (SELECT t.estado FROM catalogo.tarifario t WHERE t.id = OLD.tarifario_nuevo_id) IS DISTINCT FROM 'BORRADOR') THEN
+      RAISE EXCEPTION 'R-TAR-08: el aviso ya se dio: su fecha, su tipo y su plazo no se cambian; vuelva la versión a BORRADOR y avise otra vez';
+    END IF;
+    NEW.precios_avisados := CASE WHEN NEW.fecha_aviso IS NOT NULL THEN OLD.precios_avisados END;
+  ELSIF NEW.fecha_aviso IS NOT NULL THEN
+    PERFORM 1 FROM catalogo.tarifario t WHERE t.id = NEW.tarifario_nuevo_id FOR NO KEY UPDATE;
+    PERFORM tarifas.fn_tar_tomar_redondeos(NEW.tarifario_nuevo_id);
+    NEW.fecha_aviso := now();
     NEW.precios_avisados := tarifas.fn_tar_foto(NEW.tarifario_nuevo_id);
   ELSE
-    NEW.precios_avisados := OLD.precios_avisados;
+    NEW.precios_avisados := NULL;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;

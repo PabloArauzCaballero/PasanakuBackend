@@ -43,6 +43,11 @@ public class CambioTarifarioRepositorio {
                         f.get("vigente_desde", OffsetDateTime.class)));
     }
 
+    /** Toma la version hasta el fin de la transaccion: quien edite sus precios espera, y lo que se decide es lo que entra. */
+    public void tomar(DSLContext dsl, UUID id) {
+        dsl.fetch("SELECT 1 FROM catalogo.tarifario WHERE id = ? FOR UPDATE", id);
+    }
+
     /** La version que ya publico esa clave (regla 91.1.4), si la hay. */
     public Optional<Tarifario> porClave(DSLContext dsl, String clave) {
         return dsl.select(DSL.field("id", UUID.class))

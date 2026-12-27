@@ -43,7 +43,7 @@ class CU30SimulacionPublicaTest extends BaseDeTarifas {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute(
+        fixtura.sinReglas(
                 // Con otro codigo: cada caso arranca sin una version anterior con la cual comparar el precio
                 // (R-TAR-08).
                 """
@@ -155,6 +155,23 @@ class CU30SimulacionPublicaTest extends BaseDeTarifas {
             }
             assertThat(simulado.total()).isNotEqualTo("0.00");
         }
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · con el IVA cargado, la simulacion dice cuanto del precio es impuesto, igual que la cotizacion")
+    void elImpuestoDeLoSimulado() throws Exception {
+        facturacion.impuesto("IVA", "0.13");
+        conTarifa();
+        var simulado = simular("RECARGA_ACREDITADA", "10000.00", "BOB").cuerpo();
+        // 37,00 con el impuesto adentro: 37,00 x 0,13 / 1,13.
+        assertThat(simulado.path("montoTotal").path("monto").asText()).isEqualTo("37.00");
+        assertThat(simulado.path("montoImpuesto").path("monto").asText()).isEqualTo("4.26");
+        assertThat(simulado.path("desglose").toString()).contains("IVA").contains("Incluido en el precio");
+
+        var cobrado = cotizar("10000.00").cuerpo();
+        assertThat(simulado.path("montoImpuesto")).isEqualTo(cobrado.path("montoImpuesto"));
+        assertThat(simulado.path("desglose")).isEqualTo(cobrado.path("desglose"));
     }
 
     @Test

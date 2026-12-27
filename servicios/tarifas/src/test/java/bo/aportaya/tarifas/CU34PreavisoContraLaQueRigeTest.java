@@ -56,9 +56,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
     void despuesDelPreaviso() {
         UUID dos = publicada(uno, "INCREMENTO", 30, "0.0060");
         UUID tres = publicada(dos, "REDUCCION", 0, "0.0050");
-        dslFixtura.execute(
-                "UPDATE tarifas.cambio_tarifario SET fecha_aviso = now() - interval '31 days' WHERE tarifario_nuevo_id = ?",
-                dos);
+        fixtura.adelantar(dos, 31);
 
         assertThat(alEntrar(dos)).isEqualTo("entra");
         assertThat(alEntrar(tres)).isEqualTo("entra");
@@ -138,7 +136,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
         assertThat(error.codigo().valor()).isEqualTo("AP-CU34-01");
 
         UUID dos = publicada(uno, "INCREMENTO", 1, "0.0060");
-        dslFixtura.execute("UPDATE tarifas.cambio_tarifario SET dias_preaviso = 0 WHERE tarifario_nuevo_id = ?", dos);
+        fixtura.sinReglas("UPDATE tarifas.cambio_tarifario SET dias_preaviso = 0 WHERE tarifario_nuevo_id = ?", dos);
         assertThat(alEntrar(dos)).isEqualTo("AP-CU34-01");
         assertThat(rechazaLaBase(cerrarYAbrir(dos))).contains("R-TAR-08");
     }

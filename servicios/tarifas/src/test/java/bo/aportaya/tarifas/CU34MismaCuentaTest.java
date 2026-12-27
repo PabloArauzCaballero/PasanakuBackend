@@ -117,6 +117,24 @@ class CU34MismaCuentaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("cuadre: un redondeo que da mas solo entre dos bordes de la tarifa tambien es suba")
+    void laSubaQueNoEstaEnLosBordes() {
+        // 1 % con piso 0,30 y techo 900,00: en los bordes las dos dan lo mismo, y a mitad de centavo (30,50 -> 0,305)
+        // no.
+        UUID bancario = tarifa("TAR-" + corto(), "0.01", "BANCARIO", "0.0100", true);
+        UUID cercano = tarifa("TAR-" + corto(), "0.01", "MAS_CERCANO", "0.0100", true);
+        for (String borde : List.of("0.01", "30.00", "30.01", "90000.00", "90000.01", "999999999999.99")) {
+            assertThat(cobradoSegunLaBase(cercano, borde))
+                    .as(borde)
+                    .isEqualByComparingTo(cobradoSegunLaBase(bancario, borde));
+        }
+        assertThat(cobradoSegunLaBase(bancario, "30.50")).isEqualByComparingTo("0.30");
+        assertThat(cobradoSegunLaBase(cercano, "30.50")).isEqualByComparingTo("0.31");
+        assertThat(sube(bancario, cercano)).isTrue();
+        assertThat(sube(cercano, bancario)).isFalse();
+    }
+
+    @Test
     @DisplayName("rechaza cotizar un importe que ningun tramo cubre: AP-CU30-01, y la base tampoco le ve precio")
     void elImporteSinTramo() {
         String codigo = "TAR-" + corto();

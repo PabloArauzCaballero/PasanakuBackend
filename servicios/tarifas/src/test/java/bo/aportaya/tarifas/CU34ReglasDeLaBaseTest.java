@@ -51,6 +51,42 @@ class CU34ReglasDeLaBaseTest extends BaseDeTarifas {
         assertThat(rechazaLaBase(otro.formatted(borrador, hecho, false))).isEmpty();
     }
 
+    @Test
+    @DisplayName("rechaza un redondeo por debajo del centavo o que no cae en centavos justos")
+    void elRedondeoEsDeCentavos() {
+        for (String unidad : new String[] {"0.0050", "0.0150", "0"}) {
+            assertThat(rechazaLaBase(
+                            """
+                            INSERT INTO tarifas.politica_redondeo (codigo, moneda, unidad_minima, modo, aplica_a)
+                            VALUES ('MAL', 'BOB', %s, 'ARRIBA', 'COMISION')
+                            """
+                                    .formatted(unidad)))
+                    .as(unidad)
+                    .contains("ck_politica_redondeo_centavo");
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza cambiar el codigo o la version de lo publicado, sustituir lo que nunca rigio y mover la fecha de cierre")
+    void loQueDiceContraCualSeCompara() {
+        UUID rige = fixtura.tarifarioBorrador("COD-" + corto());
+        String cambio = "UPDATE catalogo.tarifario SET %s WHERE id = '%s'";
+        assertThat(rechazaLaBase(cambio.formatted("codigo = 'OTRO-1'", rige))).isEmpty();
+        assertThat(rechazaLaBase(cambio.formatted("estado = 'SUSTITUIDO', vigente_hasta = now()", rige)))
+                .contains("R-TAR-02")
+                .contains("nunca rigió");
+        assertThat(rechazaLaBase(cambio.formatted("estado = 'ARCHIVADO', vigente_hasta = now()", rige)))
+                .contains("nunca rigió");
+        fixtura.activar(rige);
+        assertThat(rechazaLaBase(cambio.formatted("codigo = 'OTRO-1'", rige))).contains("R-TAR-02");
+        assertThat(rechazaLaBase(cambio.formatted("version = 9", rige))).contains("R-TAR-02");
+
+        dslFixtura.execute(cambio.formatted("estado = 'SUSTITUIDO', vigente_hasta = now()", rige));
+        assertThat(rechazaLaBase(cambio.formatted("vigente_hasta = now() - interval '9 days'", rige)))
+                .contains("R-TAR-02");
+    }
+
     private String corto() {
         return UUID.randomUUID().toString().substring(0, 8);
     }

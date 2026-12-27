@@ -102755,7 +102755,9 @@
     "queEs": "Cómo se redondea el resultado del cálculo.",
     "negocio": "En Bolivia el circulante mínimo práctico es Bs 0,10. Un cálculo de 0,3 % sobre Bs 5.437 da Bs 16,311, y hay que decidir —una vez, de forma explícita y auditable— si eso es 16,30 o 16,40. Sin política, cada desarrollador redondea distinto y aparecen diferencias de centavos que rompen conciliaciones."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_politica_redondeo_centavo"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -102834,7 +102836,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian concepto_tarifa.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian concepto_tarifa. Reglas nombradas: ck_politica_redondeo_centavo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

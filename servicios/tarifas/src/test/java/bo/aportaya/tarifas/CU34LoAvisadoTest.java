@@ -55,11 +55,11 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
         assertThat(rechazaLaBase(
                         "UPDATE tarifas.concepto_tarifa SET valor_fijo = 50 WHERE tarifario_id = '%s'".formatted(dos)))
                 .contains("R-TAR-02");
-        venceElPlazo(dos, 31);
+        fixtura.adelantar(dos, 31);
 
         fixtura.corregir(dos, () -> dslFixtura.execute(FIJO, new BigDecimal("50.00"), dos));
         assertThat(alEntrar(dos)).as("el plazo arranca de nuevo").isEqualTo("AP-CU34-01");
-        venceElPlazo(dos, 31);
+        fixtura.adelantar(dos, 31);
         assertThat(alEntrar(dos)).isEqualTo("entra");
     }
 
@@ -68,14 +68,14 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
     void loQueEntraEsLoQueSeAviso() {
         UUID dos = publicada("INCREMENTO", 30);
         fixtura.corregir(dos, () -> dslFixtura.execute(FIJO, new BigDecimal("8.00"), dos));
-        venceElPlazo(dos, 31);
+        fixtura.adelantar(dos, 31);
 
         // Por fuera del servicio y del trigger que congela: la comparacion es la segunda barrera.
-        sinCongelar(() -> dslFixtura.execute(FIJO, new BigDecimal("9.00"), dos));
+        fixtura.sinReglas(FIJO, new BigDecimal("9.00"), dos);
         assertThat(alEntrar(dos)).isEqualTo("AP-CU34-01");
         assertThat(rechazaLaBase(abrir(dos))).contains("R-TAR-08").contains("lo que se avisó");
 
-        sinCongelar(() -> dslFixtura.execute(FIJO, new BigDecimal("7.00"), dos));
+        fixtura.sinReglas(FIJO, new BigDecimal("7.00"), dos);
         assertThat(alEntrar(dos)).isEqualTo("entra");
     }
 
@@ -84,12 +84,12 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
     void unAvisoDeAntes() {
         UUID dos = publicada("INCREMENTO", 30);
         fixtura.corregir(dos, () -> dslFixtura.execute(FIJO, new BigDecimal("8.00"), dos));
-        venceElPlazo(dos, 31);
-        sinCongelar(() -> dslFixtura.execute(
-                "UPDATE tarifas.cambio_tarifario SET precios_avisados = NULL WHERE tarifario_nuevo_id = ?", dos));
+        fixtura.adelantar(dos, 31);
+        fixtura.sinReglas(
+                "UPDATE tarifas.cambio_tarifario SET precios_avisados = NULL WHERE tarifario_nuevo_id = ?", dos);
         assertThat(alEntrar(dos)).isEqualTo("AP-CU34-01");
 
-        sinCongelar(() -> dslFixtura.execute(FIJO, new BigDecimal("5.00"), dos));
+        fixtura.sinReglas(FIJO, new BigDecimal("5.00"), dos);
         assertThat(alEntrar(dos)).isEqualTo("entra");
     }
 
@@ -103,7 +103,7 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
                 """
                         .formatted(uno);
         assertThat(rechazaLaBase(tramo)).contains("R-TAR-02");
-        sinCongelar(() -> dslFixtura.execute(tramo));
+        fixtura.sinReglas(tramo);
         UUID puesto = dslFixtura
                 .fetchOne(
                         """
@@ -160,7 +160,9 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
         String sinFecha =
                 """
                 ALTER TABLE catalogo.tarifario DROP CONSTRAINT ck_tarifario_sustituido_cerrado;
+                SET LOCAL session_replication_role = replica;
                 UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO' WHERE id = '%s';
+                SET LOCAL session_replication_role = origin;
                 UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = now() WHERE id = '%s';
                 %s
                 """;
@@ -212,20 +214,6 @@ class CU34LoAvisadoTest extends BaseDeTarifas {
                 desde,
                 hasta,
                 tarifario);
-    }
-
-    private void sinCongelar(Runnable cambio) {
-        transaccionDelDueno.executeWithoutResult(t -> {
-            dslFixtura.execute("SET LOCAL session_replication_role = replica");
-            cambio.run();
-        });
-    }
-
-    private void venceElPlazo(UUID version, int dias) {
-        dslFixtura.execute(
-                "UPDATE tarifas.cambio_tarifario SET fecha_aviso = now() - make_interval(days => ?) WHERE tarifario_nuevo_id = ?",
-                dias,
-                version);
     }
 
     private String corto() {

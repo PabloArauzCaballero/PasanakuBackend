@@ -81,6 +81,25 @@ class FixturaDeTarifas {
         dsl.execute("UPDATE catalogo.tarifario SET estado = 'EN_PREAVISO' WHERE id = ?", tarifarioId);
     }
 
+    /**
+     * Toca lo que la base no deja tocar, sin sus triggers: hacer pasar los dias de un aviso ({@link #adelantar}) o
+     * preparar una fila de antes de que existiera la regla.
+     */
+    void sinReglas(String sql, Object... valores) {
+        dsl.transaction(t -> {
+            t.dsl().execute("SET LOCAL session_replication_role = replica");
+            t.dsl().execute(sql, valores);
+        });
+    }
+
+    /** Como si el aviso se hubiera dado hace esos dias. */
+    void adelantar(UUID tarifarioId, int dias) {
+        sinReglas(
+                "UPDATE tarifas.cambio_tarifario SET fecha_aviso = now() - make_interval(days => ?) WHERE tarifario_nuevo_id = ?",
+                dias,
+                tarifarioId);
+    }
+
     /** Un tarifario en borrador: el que se puede editar. */
     UUID tarifarioBorrador(String codigo) {
         return tarifarioBorrador(codigo, "BOB");

@@ -181,6 +181,7 @@ public class CU34PublicarTarifario {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            tarifarios.tomar(dsl, tarifarioNuevoId);
             var nuevo = tarifarios
                     .ver(dsl, tarifarioNuevoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
