@@ -134,7 +134,10 @@ public class PagarAPersonaPorQr {
                                 qr.id(),
                                 Map.of(
                                         "transaccionId",
-                                        comprobante.transaccionId().toString()),
+                                                comprobante.transaccionId().toString(),
+                                        "monto", importe.monto().toPlainString(),
+                                        "moneda", importe.moneda().name(),
+                                        "socioComercialId", ""), // cobro una persona, no un negocio
                                 UUID.fromString(ctx.traza().id())));
             }
             return comprobante;

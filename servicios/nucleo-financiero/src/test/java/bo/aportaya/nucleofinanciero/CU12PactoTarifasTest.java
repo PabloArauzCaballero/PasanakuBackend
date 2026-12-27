@@ -13,6 +13,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * La mitad CONSUMIDORA del pacto {@code contratos/pactos/nucleo-financiero-tarifas-pago-por-qr-y-retiro.json} para lo que pide
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
  * contesta el ejemplo del pacto y rechaza lo que rechaza la {@code tarifas} real; que ella atiende exactamente estas
  * peticiones lo prueba {@code CotizarPagoPorQrYRetiroPactoWebTest}.
  */
+@TestPropertySource(properties = "aportaya.qr.comision-en-el-local=TARIFARIO")
 class CU12PactoTarifasTest extends BaseDeNegocioPorQr {
 
     private static final String PACTO = "contratos/pactos/nucleo-financiero-tarifas-pago-por-qr-y-retiro.json";
