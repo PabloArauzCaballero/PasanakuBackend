@@ -81,10 +81,14 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.10.0
+  version: 4.12.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.12.0 (2026-12-27) · EXPEDIENTE SOLO A QUIEN DEBE (CU-25), aditivo: `consultarObligacionParaDeclaracion` suma `finDeGracia`
+    y `pagoEnProceso`. `saldoPendiente` es lo que se debe hoy (0.00 en una cuota anulada, exonerada o condonada) y `diasMora` se
+    cuenta al contestar. Consumidor: garantia 5.8.0. ORDEN DE DESPLIEGUE: aportes antes que garantia.
 
     4.10.0 (2026-12-25) · RECARGO DE UN DESCARGO ACEPTADO (CU-25, CU-19), aditivo: `listarRecargosPorDevolver` y
     `pedirDevolucionDeRecargo`; `listarReembolsosPendientes` suma el motivo DESCARGO_ACEPTADO. Consumidor: backoffice.
@@ -1041,7 +1045,9 @@ paths:
       description: >-
         Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora
         (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
-        recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda
+        recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias
+        desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino
+        o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda
         viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
         obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
       parameters:
@@ -1426,17 +1432,19 @@ components:
     ObligacionParaDeclaracion:
       type: object
       additionalProperties: false
-      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado]
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado, finDeGracia, pagoEnProceso]
       properties:
         obligacionId:   { type: string, format: uuid }
         grupoId:        { type: string, format: uuid }
         periodoId:      { type: string, format: uuid }
         cupoId:         { type: string, format: uuid }
         participanteId: { type: string, format: uuid }
-        saldoPendiente: { type: string, description: Cadena decimal exacta, nunca negativa por el CHECK del saldo }
+        saldoPendiente: { type: string, description: 'Cadena decimal exacta, nunca negativa. Lo que se debe hoy: 0.00 si la cuota no esta en PENDIENTE, PAGADO_PARCIAL, VENCIDO o EN_MORA (por ejemplo, anulada o exonerada).' }
         moneda:         { type: string, enum: [BOB, USD] }
         diasMora:       { type: integer, minimum: 0 }
         estado:         { type: string }
+        finDeGracia:    { type: string, format: date, description: 'Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia.' }
+        pagoEnProceso:  { type: boolean, description: 'La persona ya pago y falta confirmar el debito. No baja el saldo: si el pago falla, la cuota se sigue debiendo.' }
     AportadoDelGrupo:
       type: object
       additionalProperties: false

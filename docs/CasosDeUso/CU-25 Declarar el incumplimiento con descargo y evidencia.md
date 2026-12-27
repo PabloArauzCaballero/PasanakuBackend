@@ -84,6 +84,18 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   archivada y decisión motivada.
 - El expediente completo se puede exhibir sin reconstruir nada.
 
+> **La cuota tiene que ser exigible** (2026-12-25, garantia 5.8.0): por un atraso (`APORTE_ATRASADO`, `APORTE_IMPAGO`,
+> `APORTE_PARCIAL`) o por vencimiento automático, `garantia` comprueba por sí misma que terminó la gracia, contando el día en
+> hora de Bolivia, y que queda saldo; si no, `AP-CU25-16` y nada se escribe. El último día de gracia todavía se puede pagar.
+> Si hay un pago de esa cuota confirmándose, no se señala a nadie: `AP-CU25-17` por la ruta, y el aviso automático se
+> guarda y se retoma. En el camino automático la persona recibe el aviso, y ve el expediente, recién cuando `aportes` confirmó otra
+> vez que debe ([[aviso_de_mora]], `R-GAR-31`): si no contesta, hay un pago en curso o la gracia corre de nuevo, se vuelve a
+> preguntar solo. Pedir el aviso a mano antes de eso es 409 `AP-CU25-19`.
+> Un solo expediente vivo por cuota (`R-GAR-30`): se abre otro únicamente si el anterior se anuló por error nuestro, con
+> motivo de lista cerrada; lleva número, plazo y aviso nuevos, dice a cuál reemplaza y las pruebas del anterior se siguen
+> leyendo. El que se cerró por descargo aceptado o por resolución no se reemplaza (*provisorio, a confirmar con Pablo*).
+> La fecha la da `aportes` (`finDeGracia`). Los demás tipos no dependen de esa fecha (*a confirmar con Pablo*).
+
 > **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con
 > `GET /incumplimientos/mios` y `GET /incumplimientos/mios/{id}`; uno ajeno o inexistente es 404 `AP-CU25-02`. El plazo de
 > descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
@@ -172,7 +184,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-GAR-30` · `R-GAR-31` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -187,6 +199,14 @@ Dada una obligación vencida con recordatorios acusados
 Cuando se declara el incumplimiento
 Entonces el registro queda PRESUNTO con fecha_limite_descargo guardada
 Y existen evidencias automáticas con es_inmutable en true
+
+Dada una cuota cuya gracia no terminó o que ya no tiene saldo
+Cuando se la declara por atraso
+Entonces se rechaza con AP-CU25-16 y no se abre ningún expediente
+
+Dado un expediente que se anuló por error nuestro
+Cuando la misma cuota se vuelve a declarar
+Entonces se abre otro con número, plazo y aviso nuevos que lo reemplaza, y no cuenta como reincidencia
 
 Dado un registro presunto sin ningún recordatorio acusado
 Cuando se intenta declararlo

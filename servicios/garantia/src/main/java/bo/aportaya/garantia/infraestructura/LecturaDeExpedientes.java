@@ -1,7 +1,6 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -86,11 +85,12 @@ public class LecturaDeExpedientes {
         var rTipo = DSL.field(DSL.name("r", "tipo"), String.class);
         var rSeveridad = DSL.field(DSL.name("r", "severidad"), String.class);
         var rMonto = DSL.field(DSL.name("r", "monto_involucrado"), BigDecimal.class);
+        var rMoneda = DSL.field(DSL.name("r", "moneda"), String.class);
         var dId = DSL.field(DSL.name("d", "id"), UUID.class);
         var dRegistro = DSL.field(DSL.name("d", "registro_id"), UUID.class);
         var dEstado = DSL.field(DSL.name("d", "estado"), String.class);
         var dPresentado = DSL.field(DSL.name("d", "presentado_en"), OffsetDateTime.class);
-        return dsl.select(rId, rUsuario, rCodigo, rTipo, rSeveridad, rMonto, dEstado, dPresentado)
+        return dsl.select(rId, rUsuario, rCodigo, rTipo, rSeveridad, rMonto, rMoneda, dEstado, dPresentado)
                 .from(d)
                 .join(r)
                 .on(rId.eq(dRegistro))
@@ -104,7 +104,7 @@ public class LecturaDeExpedientes {
                         f.get(rCodigo),
                         f.get(rTipo),
                         f.get(rSeveridad),
-                        Dinero.de(f.get(rMonto), Moneda.BOB),
+                        ImporteInvolucrado.de(f),
                         f.get(dEstado),
                         f.get(dPresentado)));
     }
@@ -145,6 +145,7 @@ public class LecturaDeExpedientes {
                         de("r", "tipo", String.class),
                         de("r", "severidad", String.class),
                         de("r", "monto_involucrado", BigDecimal.class),
+                        de("r", "moneda", String.class),
                         de("d", "resuelto_por", UUID.class),
                         de("a", "estado", String.class),
                         de("a", "argumento", String.class),
@@ -176,7 +177,7 @@ public class LecturaDeExpedientes {
                 f.get("codigo_expediente", String.class),
                 f.get("tipo", String.class),
                 f.get("severidad", String.class),
-                Dinero.de(f.get("monto_involucrado", BigDecimal.class), Moneda.BOB),
+                ImporteInvolucrado.de(f),
                 f.get("resuelto_por", UUID.class),
                 f.get("estado", String.class),
                 f.get("argumento", String.class),

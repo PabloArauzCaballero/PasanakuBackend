@@ -31,6 +31,9 @@
 #   AP-CU25-13  EVIDENCIA_ILEGIBLE    · descargo: evidenciasJson no es un arreglo JSON (422)
 #   AP-CU25-14  AVISO_NO_PENDIENTE    · avisar de nuevo: a ese expediente no le falta ningun aviso (422)
 #   AP-CU25-15  PLAZO_FRENADO         · avisar de nuevo: su plazo esta frenado y se le avisa cuando recupere su cuenta (422)
+#   AP-CU25-16  CUOTA_NO_EXIGIBLE     · declarar un atraso: la gracia de la cuota no termino, o no tiene saldo (422)
+#   AP-CU25-17  PAGO_CONFIRMANDOSE    · declarar un atraso: hay un pago de esa cuota esperando el debito (409, temporal)
+#   AP-CU25-19  DEUDA_SIN_CONFIRMAR   · avisar de nuevo: todavia no se confirmo que esa cuota se deba (409, temporal)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -100,7 +103,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.3.0
+  version: 5.8.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -153,6 +156,13 @@ info:
     Un cuerpo con los campos retirados es 400 (campo no declarado). Sin periodo de convivencia (DEV, decision de Pablo
     2026-12-02); ningun cliente del monorepo la llama (apps/ y packages/ sin resultados).
 
+    5.8.0 (2026-12-27) · `declararIncumplimiento` exige, para los tipos de atraso (`APORTE_ATRASADO`, `APORTE_IMPAGO`,
+    `APORTE_PARCIAL`) y para el origen `AUTOMATICO_VENCIMIENTO`, que la gracia de la cuota haya terminado (hora de Bolivia) y
+    que quede saldo: si no, 422 AP-CU25-16 (CU-25, precondicion 1). La fecha la da `aportes` (`finDeGracia`) en la respuesta
+    que ya se leia. Ningun campo cambia. `aportes` se publica antes que `garantia`: sin la fecha, 503 AP-CU25-12.
+    Con un pago de esa cuota confirmandose, 409 AP-CU25-17: es temporal, y si el pago falla se puede declarar.
+    Si el expediente anterior de esa cuota se anulo por error nuestro, se abre otro que lo reemplaza (`reemplazaA`).
+
     4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
     `posiciones`; quedan `causal` y `motivo`. Las cifras las lee `garantia` de sus duenos —aportado de `aportes` (D24),
@@ -194,6 +204,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDeclaracion' }
+        '409':
+          description: Hay un pago de esa cuota confirmandose (AP-CU25-17); probar mas tarde
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
     get:
       operationId: listarDescargosPendientes    # CU-25 (P-12)
@@ -423,6 +435,8 @@ paths:
         '401': { description: Sin sesion }
         '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
         '404': { description: El expediente no existe (AP-CU25-02) }
+        '409':
+          description: Todavia no se confirmo que esa cuota se deba (AP-CU25-19); el aviso sale solo cuando se confirme
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/descargo/resolucion:
@@ -1308,6 +1322,10 @@ components:
           type: array
           maxItems: 200
           items: { $ref: '#/components/schemas/VistaDeEvidencia' }
+        reemplazaA:
+          type: [string, 'null']
+          format: uuid
+          description: 'El expediente anulado por error nuestro al que este reemplaza (R-GAR-30); se lee por la misma ruta, con sus pruebas.'
     EntradaResolucionDescargo:
       type: object
       additionalProperties: false

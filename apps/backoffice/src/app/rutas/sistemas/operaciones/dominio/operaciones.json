@@ -3878,7 +3878,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)",
-    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarObligacionParaDeclaracion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -3950,7 +3950,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Cadena decimal exacta"
+          "descripcion": "Cadena decimal exacta, nunca negativa. Lo que se debe hoy: 0.00 si la cuota no esta en PENDIENTE, PAGADO_PARCIAL, VENCIDO o EN_MORA (por ejemplo, anulada o exonerada)."
         },
         {
           "nombre": "moneda",
@@ -3972,6 +3972,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "finDeGracia",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia."
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La persona ya pago y falta confirmar el debito. No baja el saldo: si el pago falla, la cuota se sigue debiendo."
         }
       ]
     },
@@ -3987,7 +4001,9 @@
       "saldoPendiente": "Ejemplo de texto",
       "moneda": "BOB",
       "diasMora": 0,
-      "estado": "Ejemplo de texto"
+      "estado": "Ejemplo de texto",
+      "finDeGracia": "2026-10-20",
+      "pagoEnProceso": true
     },
     "decisiones": [
       {
@@ -37297,6 +37313,12 @@
         "siguiente": "FIN"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Hay un pago de esa cuota confirmandose (AP-CU25-17); probar mas tarde",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
@@ -38244,6 +38266,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo evidencias de la operación"
+        },
+        {
+          "nombre": "reemplazaA",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El expediente anulado por error nuestro al que este reemplaza (R-GAR-30); se lee por la misma ruta, con sus pruebas."
         }
       ]
     },
@@ -38268,7 +38297,8 @@
       "apelacion": "Ejemplo de texto",
       "evidencias": [
         {}
-      ]
+      ],
+      "reemplazaA": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -38443,6 +38473,14 @@
       },
       {
         "esquema": "garantia",
+        "tabla": "aviso_de_mora",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_mora` al invocar `avisarDeNuevo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -38511,6 +38549,12 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Todavia no se confirmo que esa cuota se deba (AP-CU25-19); el aviso sale solo cuando se confirme",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

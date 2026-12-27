@@ -102,6 +102,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-26 · R-GAR-30: a que expediente anulado reemplaza, y por que se anulo. NULL en todos los de antes.
+    ("registro_incumplimiento", "reemplaza_a_id"),
+    # 2026-12-27 · regla 91.1.2: la moneda de lo que se debia. NULL en los de antes, que se leen en BOB como hasta ahora.
+    ("registro_incumplimiento", "moneda"),
+    ("historial_estado_incumplimiento", "motivo_anulacion"),
     # 2026-12-25 · E7 (CU-143): si el cribado se hizo contra listas inventadas. NULL en los de antes, que se leen como
     # simulados: hasta hoy nunca hubo una fuente real.
     ("cribado_contraparte", "listas_simuladas"),

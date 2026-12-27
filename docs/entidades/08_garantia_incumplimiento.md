@@ -201,8 +201,12 @@ para arreglar antes de que escale.
 proceso. No se puede gestionar, ni probar, ni apelar, ni cerrar formalmente.
 
 **A nivel de sistema.**
-`UNIQUE` parcial sobre `obligacion_id WHERE estado NOT IN ('ANULADO_POR_ERROR')`:
-un aporte impago no genera dos expedientes.
+Un aporte impago no genera dos expedientes: `UNIQUE` sobre `obligacion_id` para el
+primero, y cada reemplazo apunta a uno solo (`reemplaza_a_id`, `UNIQUE`). Solo se
+reemplaza uno anulado por error nuestro, con motivo de lista cerrada (`R-GAR-30`): el
+que se cerró por descargo aceptado o por resolución no se vuelve a abrir, porque nadie
+responde dos veces por lo mismo. `estado` guarda el de la detección y no se mueve; por
+eso la regla mira el historial y no esa columna.
 Índices operativos: `(estado, dias_mora_actuales DESC)` para la bandeja de
 cobranza; `(usuario_id, detectado_en DESC)` para el historial portable.
 
@@ -243,6 +247,10 @@ sanción firme el 30.
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o
 "me sancionaron sin darme oportunidad".
 
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que
+permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se
+reemplazan.
+
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona.
 Importa: una escalada automática por vencimiento de plazo es distinta de una
 escalada decidida por un gestor.
@@ -277,6 +285,19 @@ bloqueo de seguridad, esa constancia deja de valer y, al recuperar el acceso, el
 
 **Por qué debe existir.** `garantia` no lee la base de `identidad`, y tiene que poder demostrar que nadie quedó firme
 mientras no podía defenderse. Vale el cambio más nuevo por su fecha, aunque los mensajes lleguen desordenados.
+
+---
+
+### `AvisoDeMora` / `aviso_de_mora`
+
+**Qué es.** Lo que `aportes` avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe,
+qué se espera y cuándo se vuelve a preguntar.
+
+**Para qué sirve (negocio).** A nadie se le dice que debe hasta que `aportes` lo confirma. Si `aportes` no contesta, hay un pago
+en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo.
+
+**Por qué debe existir.** `aportes` avisa cada cuota una sola vez. Sin este lugar propio, un aviso que no se pudo resolver en un
+minuto se perdía: o la persona recibía una acusación sin confirmar, o quien sí debía quedaba sin expediente.
 
 ---
 
