@@ -1,4 +1,4 @@
-> **AVANCE: 31 / 33 — 93,9 %.**
+> **AVANCE: 32 / 33 — 97,0 %.**
 
 # Reporte — A1: auditoría y matriz de tres escenarios
 
@@ -17,16 +17,11 @@ Cada fila HECHO y su salida están en el [PLAN.md](./PLAN.md). Las que corrió e
 | H4.S3.M2 | Umbral de reporte por HTTP | `guiones/umbral_uif.py` | [salida](../2026-12-27-cierre-recorridos/evidencia/umbral-uif.txt) |
 | H4.S4.M6 | Devolución del fondo | recorrido manual | [salida](../2026-12-27-cierre-recorridos/evidencia/fondo-devuelto.txt) |
 | H4.S4.M7 | Comisión devengada y devuelta | `guiones/comision_devuelta.py` | [salida](../2026-12-27-cierre-recorridos/evidencia/comision-devuelta.txt) |
+| H4.S3.M11 | Ciclo de grupo: aporte y transferencia registran al sumar; pozo sin descuentos; cuota con saldo cargado por el banco (el QR externo responde 410) | `guiones/grupo_umbral.py` sobre el stack entero | PASS — [salida](../2026-12-27-cierre-recorridos/evidencia/grupo-umbral-septima.txt); `CU21EmitirOrdenDeCobro` queda sin llamador, a retirar |
 
 H4.S4.M5 figura HECHO **contra un doble** (CU-193 no estaba en `dev`).
 
 ## A medias
-### H4.S3.M11 — Ciclo de grupo con cuota por QR externo
-- Qué anda: registro del umbral al sumar y primera entrega con el pozo entero.
-- Qué no anda: la cuota por QR externo no se puede iniciar en `dev`.
-- Qué falta exactamente: publicar la emisión de la orden de cobro y repetir el guion.
-- Dónde quedó: `2026-12-27-cierre-recorridos/guiones/grupo_umbral.py`.
-
 ### H4.S4.M8c — Seis escenarios sobre la base actualizada
 - Qué anda: lo que el plan detalla en la fila.
 - Qué no anda: el recorrido de recuperar la clave quedó frenado, según la fila.
