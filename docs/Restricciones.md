@@ -6305,6 +6305,12 @@ CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID A
    ORDER BY p.fecha_inicio, p.id LIMIT 1
 $$ LANGUAGE sql STABLE;
 
+-- El reporte de un mes cerrado no cambia: mayor y sumas y saldos ubican cada asiento en su período, no solo por su
+-- fecha. El servicio no lee `erp`; esto le da lo único que necesita, cuándo empieza cada período.
+CREATE OR REPLACE FUNCTION fn_ctb_inicios_de_periodo() RETURNS TABLE (periodo_id UUID, inicio DATE) AS $$
+  SELECT p.id, p.fecha_inicio FROM periodo_contable p
+$$ LANGUAGE sql STABLE;
+
 CREATE INDEX ix_asiento_contable_sin_periodo
   ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
 
