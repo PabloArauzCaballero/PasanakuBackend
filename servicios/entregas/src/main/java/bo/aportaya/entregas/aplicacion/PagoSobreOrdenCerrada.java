@@ -50,9 +50,7 @@ final class PagoSobreOrdenCerrada {
         boolean otroImporte = deOtroImporte(orden, entrada);
         boolean elMismo = acreditada.isPresent() && acreditada.get().equals(referencia);
         // El mismo pago dicho ahora por otro importe se contradice: tambien queda para conciliar.
-        if (acreditada.isEmpty()
-                || (elMismo && !otroImporte)
-                || anotado(dsl, orden, referencia, otroImporte)) {
+        if (acreditada.isEmpty() || (elMismo && !otroImporte) || anotado(dsl, orden, referencia, otroImporte)) {
             return;
         }
         if (!elMismo && !anotado(dsl, orden, referencia, !otroImporte)) {

@@ -212,7 +212,8 @@ final class RetencionEnVuelo {
                 || (referencia != null
                         && devoluciones.pagoAnotado(
                                 dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_CUENTA, referencia, false))) {
-            // «No se si pague», otra vez, sobre algo que ya no se sabe no es un pago posible mas: a una detenida no se la reenvia.
+            // «No se si pague», otra vez, sobre algo que ya no se sabe no es un pago posible mas: a una detenida no se
+            // la reenvia.
             if (!entrada.exitoso() && (AclaracionDeIntento.noEjecutada(entrada) || !desenlaceDesconocido(dsl, orden))) {
                 cerrarIntento(dsl, orden, entrada, ahora);
             }
@@ -256,7 +257,8 @@ final class RetencionEnVuelo {
                 entrada.exitoso() ? "EXITOSO" : ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError());
         String codigo = entrada.exitoso() ? null : entrada.codigoError();
         var cerrado = entrada.exitoso()
-                ? desembolsos.cerrarIntentoAclarado(dsl, orden.id(), ahora, resultado, null, entrada.mensajeProveedor(), null)
+                ? desembolsos.cerrarIntentoAclarado(
+                        dsl, orden.id(), ahora, resultado, null, entrada.mensajeProveedor(), null)
                 : desembolsos.cerrarIntentoPendiente(
                         dsl, orden.id(), ahora, resultado, codigo, entrada.mensajeProveedor(), null);
         return cerrado.orElseGet(() -> {

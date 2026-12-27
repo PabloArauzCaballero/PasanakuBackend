@@ -158,14 +158,7 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
             var aviso = avisar(grupo, n);
             alFinal.add(() -> repartir(aviso));
             alFinal.add(() -> repartir(aviso));
-            var otroId = new GrupoTerminado(
-                    UUID.randomUUID(),
-                    aviso.correlationId(),
-                    grupo,
-                    aviso.bolsa(),
-                    aviso.turnos(),
-                    aviso.retirados(),
-                    List.of());
+            var otroId = conOtroId(aviso);
             alFinal.add(() -> repartir(otroId));
         }
 

@@ -31,8 +31,7 @@ final class AclaracionDeIntento {
     }
 
     static boolean noEjecutada(EntradaRespuesta entrada) {
-        return !entrada.exitoso()
-                && "FALLIDO".equals(ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()));
+        return !entrada.exitoso() && "FALLIDO".equals(ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()));
     }
 
     /** Con valor, el aviso termina aca: es repetido, o la orden ya no esta en vuelo y solo se aclara el intento. */
@@ -46,12 +45,37 @@ final class AclaracionDeIntento {
             return Optional.empty();
         }
         boolean aclaro = nuevo && cerrar(dsl, orden, entrada, null, ahora);
-        return Optional.of(new SalidaIntento(
-                orden.id(), orden.estado(), desembolsos.intentosDe(dsl, orden.id()), null, aclaro));
+        return Optional.of(
+                new SalidaIntento(orden.id(), orden.estado(), desembolsos.intentosDe(dsl, orden.id()), null, aclaro));
+    }
+
+    /**
+     * Cierra el intento o, si no habia ninguno abierto, lo registra igual: el proveedor contesto algo que no se le pidio, y perder
+     * esa respuesta seria perder la unica noticia que hay de esa plata.
+     */
+    void cerrarOAnotar(
+            DSLContext dsl,
+            Orden orden,
+            EntradaRespuesta entrada,
+            int hechos,
+            OffsetDateTime reintento,
+            OffsetDateTime ahora) {
+        if (!cerrar(dsl, orden, entrada, reintento, ahora)) {
+            desembolsos.registrarIntento(
+                    dsl,
+                    orden.id(),
+                    hechos + 1,
+                    entrada.iniciado(),
+                    ahora,
+                    ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
+                    entrada.codigoError(),
+                    entrada.mensajeProveedor(),
+                    reintento);
+        }
     }
 
     /** El intento en curso o, si no hay, el ultimo sin desenlace. Falso si no habia ninguno: nada que aclarar. */
-    boolean cerrar(
+    private boolean cerrar(
             DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime reintento, OffsetDateTime ahora) {
         String codigo = entrada.codigoError();
         String mensaje = entrada.mensajeProveedor();

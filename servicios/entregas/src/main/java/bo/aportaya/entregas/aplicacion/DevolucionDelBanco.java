@@ -118,7 +118,8 @@ public class DevolucionDelBanco {
             if (anterior.isPresent()) {
                 return otraDevolucion(dsl, orden, entrada, ahora);
             }
-            // Antes de marcar: la referencia es unica en la base, y con una ya usada no se sabe de que orden es la plata.
+            // Antes de marcar: la referencia es unica en la base, y con una ya usada no se sabe de que orden es la
+            // plata.
             if (devoluciones.usadaEnOtraOrden(dsl, orden.id(), entrada.referencia())) {
                 return porConciliar.conReferenciaDeOtra(dsl, orden, entrada, ahora);
             }
@@ -140,8 +141,7 @@ public class DevolucionDelBanco {
                 return Optional.empty();
             }
             return devoluciones.porConciliar(dsl, ordenId).stream()
-                    .filter(d -> !devoluciones.yaAnotada(
-                                    dsl, ordenId, d.referencia(), Hecho.DEVOLUCION_DE_OTRO_IMPORTE)
+                    .filter(d -> !devoluciones.yaAnotada(dsl, ordenId, d.referencia(), Hecho.DEVOLUCION_DE_OTRO_IMPORTE)
                             && !devoluciones.usadaEnOtraOrden(dsl, ordenId, d.referencia()))
                     .findFirst()
                     .map(d -> aplicar(
@@ -150,32 +150,27 @@ public class DevolucionDelBanco {
     }
 
     private Salida aplicar(DSLContext dsl, Orden orden, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
-            var entrega = entregas.bloquear(dsl, orden.entregaId()).orElseThrow();
-            if ("ACREDITADA".equals(orden.estado()) && "ENTREGADA".equals(entrega.estado())) {
-                return deshacer(dsl, orden, entrega, entrada, ctx, ahora);
-            }
-            if (RetencionEnVuelo.VIVAS.contains(orden.estado()) || "RETENIDA".equals(orden.estado())) {
-                return antesDeLaConfirmacion(dsl, orden, entrega, entrada, ctx, ahora);
-            }
-            return porConciliar.anotar(
-                    dsl,
-                    orden,
-                    entrada,
-                    Hecho.DEVOLUCION,
-                    "devolvio la plata de una orden " + orden.estado() + " (entrega " + entrega.estado() + ")",
-                    ahora);
+        var entrega = entregas.bloquear(dsl, orden.entregaId()).orElseThrow();
+        if ("ACREDITADA".equals(orden.estado()) && "ENTREGADA".equals(entrega.estado())) {
+            return deshacer(dsl, orden, entrega, entrada, ctx, ahora);
+        }
+        if (RetencionEnVuelo.VIVAS.contains(orden.estado()) || "RETENIDA".equals(orden.estado())) {
+            return antesDeLaConfirmacion(dsl, orden, entrega, entrada, ctx, ahora);
+        }
+        return porConciliar.anotar(
+                dsl,
+                orden,
+                entrada,
+                Hecho.DEVOLUCION,
+                "devolvio la plata de una orden " + orden.estado() + " (entrega " + entrega.estado() + ")",
+                ahora);
     }
 
     /** De una orden ya liberada vuelve mas plata: o es de un segundo pago que faltaba explicar, o no se sabe de que es. */
     private Salida otraDevolucion(DSLContext dsl, Orden orden, Entrada entrada, OffsetDateTime ahora) {
         boolean faltaba = devoluciones.pagosSinDevolver(dsl, orden.id(), null) > 0;
         var salida = porConciliar.anotar(
-                dsl,
-                orden,
-                entrada,
-                Hecho.DEVOLUCION,
-                "informo otra devolucion, con otra referencia",
-                ahora);
+                dsl, orden, entrada, Hecho.DEVOLUCION, "informo otra devolucion, con otra referencia", ahora);
         if (faltaba && devoluciones.pagosSinDevolver(dsl, orden.id(), null) <= 0) {
             devoluciones.resolverIncidencias(dsl, orden.id(), CUBIERTO, ahora);
             return new Salida(Resultado.YA_DEVUELTA, orden.estado());

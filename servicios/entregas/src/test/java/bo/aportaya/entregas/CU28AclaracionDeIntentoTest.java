@@ -31,7 +31,9 @@ class CU28AclaracionDeIntentoTest extends EscenarioDeDevolucion {
         assertThat(resultados(orden)).isEqualTo("EXITOSO,FALLIDO");
         assertThat(estadoDeLaOrden(orden)).isEqualTo("DEVUELTA_POR_BANCO");
         assertThat(estadoDeLaEntrega(c)).isEqualTo("AUTORIZADA");
-        assertThat(texto("SELECT devolucion_ref || '/' || motivo_devolucion FROM entregas.orden_desembolso WHERE id = ?", orden))
+        assertThat(texto(
+                        "SELECT devolucion_ref || '/' || motivo_devolucion FROM entregas.orden_desembolso WHERE id = ?",
+                        orden))
                 .isEqualTo("DEV-A1/CUENTA_CERRADA");
         assertThat(eventos("entregas.entrega_reversada")).isEqualTo(1);
         assertThat(eventos("entregas.turno_devuelto")).isEqualTo(1);
@@ -114,8 +116,7 @@ class CU28AclaracionDeIntentoTest extends EscenarioDeDevolucion {
     }
 
     @Test
-    @DisplayName(
-            "rechaza: aclarar un intento no toca un pago hecho ni aplica una devolución por otro importe")
+    @DisplayName("rechaza: aclarar un intento no toca un pago hecho ni aplica una devolución por otro importe")
     void noTocaLoPagado() {
         Caso c = caso(true, true);
         UUID orden = emitida(c);

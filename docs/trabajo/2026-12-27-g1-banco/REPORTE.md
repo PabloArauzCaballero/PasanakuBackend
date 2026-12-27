@@ -11,10 +11,79 @@ Rama `claude/f1-g1-banco-20261227`, con `dev` en `4d162bbba` ya unido.
 |---|---|---|
 | 1 · entrega devuelta (#1064, #1078) | `01bce18c2`, `a2f9e9809`, `cb89a2301`, `51fcd2453`, `a9ba9d17f`, `4ea80053f` | La orden queda devuelta, la entrega vuelve a estar por pagar, sale el contra-asiento y el turno se reabre |
 | 2 · cuentas por verificar (#1086) | `11a30df80`, `d6f602621`, `4ea80053f` | La lista del operador, la que más espera primero; al elegir una, el foco va al título |
-| 3 · a quién se transfiere (#1138) | `494f8ccfa`, `d34f43972`, `10764bb6f` | Con dos personas del mismo nombre se elige de la lista del grupo y se ve el nombre y el grupo antes de confirmar |
+| 3 · a quién se transfiere (#1138) | `494f8ccfa`, `d34f43972`, `10764bb6f` | El servicio: con dos personas del mismo nombre no elige, admite el destino por participante y devuelve nombre y grupo. **La app todavía no lo usa** |
 
 De #1138 ya estaban en `dev` la búsqueda por nombre visible y el código `AP-CU12-20` en `grupos`; se sumó el resto. No se tocaron #1181,
 #1185 ni #1119.
+
+**Pendiente de la pieza 3: la pantalla de la app.** La app no elige de la lista del grupo ni muestra el nombre y el grupo antes de confirmar una
+transferencia. Su único cambio es tratar `AP-CU12-20` como rechazo definitivo: con dos personas del mismo nombre, desde la app sigue sin poder
+transferirse. Falta usar el destino `PARTICIPANTE`, `nombreEnElGrupo` y `grupoNombre`, con sus capturas.
+
+## Segunda revisión
+
+| Punto | Qué cambió | Prueba |
+|---|---|---|
+| 1 · entrega devuelta que no se hace de nuevo | `grupos` lo dice en `grupos.reparto_del_cierre` (`sinNuevaEntrega`); `nucleo-financiero` reserva solo las que se pagan de nuevo. Si pasa con el grupo ya repartido, sale otro aviso y se suma solo lo nuevo | `CU65RepartoConDevueltaTest` (3) y `CU215SinNuevaEntregaTest` (4), con el mismo ejemplo del pacto |
+| 2 · misma referencia, dos hechos | Un pago se reconoce por su hecho: ni una devolución ni el mismo pago por otro importe lo tapan | `CU28PagoDeOtroImporteTest`, 2 casos nuevos |
+| 3 · intento sin desenlace | «No ejecutada» cierra uno por aviso, también en `ACREDITADA` y `RETENIDA`, y se recalcula | `CU28AclaracionDeIntentoTest` (6) |
+| 4 · clientes Dart | Regenerados | — |
+| 5 · referencia usada o larga | Se mira antes de marcar; queda un caso | `CU28ReferenciaDeDevolucionTest` (3) |
+
+De paso, en el mismo reparto: un turno devuelto que conserva dueño sigue en la lista (si no, perdería lo que falte de su bolsa), y quien se
+retiró después de cobrar y espera su pago nuevo no figura además entre quienes recuperan lo aportado.
+
+### Falta: cuando el banco nunca aclara
+
+Un intento sin desenlace que el proveedor no aclara sigue trabando la devolución. No se resuelve solo a propósito. Lo que hace falta es una
+conciliación de dos personas:
+
+1. Una pide y otra autoriza, con segundo factor atado a la orden y al importe, y ninguna es quien emitió la orden ni quien cobra.
+2. Se declara qué pasó con ese intento (no se pagó, o se pagó y volvió) y con qué constancia del banco.
+3. La resolución cierra ese intento o esa incidencia y llama al mismo recálculo (`DevolucionDelBanco.recalcular`).
+
+Lleva tabla, permiso, contrato y pantalla propios: por eso va aparte. Sirve también para cerrar un pago de otro importe.
+
+### Avisos de la revisión
+
+- **Cuenta que baja a cero sin el aviso del banco** (A3): resuelto cuando la baja un aviso del proveedor; se recalcula en cada uno. Cuando la
+  baja una persona al cerrar una incidencia, todavía hace falta que el banco repita el aviso, hasta que exista la conciliación de arriba.
+- **Entregas que nunca se asentaron** (A5): su reversa no tiene asiento que deshacer y va a la cola muerta (`AP-CU24-06`). Hay que revisarlas y
+  asentarlas antes de encender el proveedor.
+- La referencia de un **pago** (no de una devolución) tampoco valida su largo ni si otra orden la usó. No se tocó: conviene hacerlo antes de
+  encender el proveedor.
+
+## Órdenes devueltas de antes, sin datos
+
+El estado `DEVUELTA_POR_BANCO` existía sin fecha, referencia ni motivo. Consulta de solo lectura para contarlas en TEST (no se corrió ahí; se
+probó en una base propia):
+
+```sql
+SELECT o.estado,
+       (o.acreditada_en IS NOT NULL)        AS estuvo_acreditada,
+       (o.referencia_proveedor IS NOT NULL) AS con_referencia_de_pago,
+       e.estado                             AS estado_de_la_entrega,
+       EXISTS (SELECT 1 FROM entregas.orden_desembolso n
+                WHERE n.entrega_id = o.entrega_id AND n.id <> o.id AND n.creada_en > o.creada_en) AS tiene_otra_orden_despues,
+       count(*)                             AS ordenes,
+       min(o.creada_en)::date               AS desde,
+       max(o.creada_en)::date               AS hasta
+  FROM entregas.orden_desembolso o
+  LEFT JOIN entregas.entrega_fondo e ON e.id = o.entrega_id
+ WHERE o.estado = 'DEVUELTA_POR_BANCO'
+   AND (o.devuelta_en IS NULL OR o.devolucion_ref IS NULL OR o.motivo_devolucion IS NULL)
+ GROUP BY 1, 2, 3, 4, 5
+ ORDER BY ordenes DESC;
+```
+
+Qué hacer:
+
+1. **Cero filas**: validar la restricción con `ALTER TABLE entregas.orden_desembolso VALIDATE CONSTRAINT ck_orden_desembolso_devuelta`.
+2. **Filas de semillas** (dev y volumen): dejarlas. La restricción no las revisa y nadie les va a mandar un aviso.
+3. **Filas reales**: completar fecha, referencia y motivo con el extracto del banco, entre dos personas y con registro. No inventar una
+   referencia. Hasta entonces la base rechaza **cualquier** cambio sobre esa fila, también anotar un pago que informe el proveedor: hay que
+   resolverlas antes de encenderlo.
+4. Las que dicen `estuvo_acreditada` y siguen con la entrega `ENTREGADA` no tuvieron contra-asiento: se revisan una por una con el libro.
 
 ## Dinero
 
@@ -63,13 +132,16 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 - `entregas` 6.5.0 (`listarCuentasPorVerificar`), `grupos` 3.14.0 (`identificarCompanero`, `participanteId`), `nucleo-financiero` 3.49.0
   (destino `PARTICIPANTE`, `nombreEnElGrupo`, `grupoNombre`). Todos compatibles, sin campos obligatorios nuevos.
 - `nucleo-financiero` 3.48.0 ya lo usa `claude/f1-g2-tarifas-20261227`: por eso esta va en 3.49.0.
+- `reparto_del_cierre` admite el estado `ANULADO`; la restricción se rehace también en una base que ya existe. No hay columnas nuevas.
+- Pactos: `grupos.reparto_del_cierre` suma `sinNuevaEntrega`, opcional; `entregas.turno_devuelto` ya traía `entregaId` y ahora `grupos` lo exige.
+  Sin cambio de versión de los contratos HTTP.
 - Eventos nuevos: `entregas.entrega_reversada`, `entregas.turno_devuelto`, `entregas.desembolso_devuelto`.
 
 ## Orden de despliegue
 
 1. Esquema y semillas (plantillas del aviso).
 2. `despliegue/host/crear-topicos.sh`: toma los tres temas nuevos y sus colas muertas del código.
-3. `notificaciones`, `nucleo-financiero` y `grupos`, en cualquier orden.
+3. `notificaciones` y `nucleo-financiero`, y después `grupos`: un `nucleo-financiero` anterior ignora `sinNuevaEntrega` y dejaría reservada esa plata.
 4. `entregas`, después de los tres.
 5. Backoffice y app.
 
@@ -84,9 +156,9 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 
 1. Quién ordena volver a pagar una entrega devuelta y con qué clave: la automática `desembolso-auto-<periodoId>` devuelve la orden anterior.
 2. Devolución parcial: hoy no se aplica y queda para una persona.
-3. Una pantalla para cerrar los casos por conciliar. Un pago de otro importe lo cierra solo una persona; después, el mismo aviso repetido
-   por el banco completa la devolución si ya está cubierta.
+3. La conciliación de dos personas y su pantalla (arriba): quién la pide, quién la autoriza y qué constancia del banco se exige.
 4. Con dos pagos y una devolución la orden sigue `ACREDITADA`: la persona conserva uno.
-5. Qué pasa con el turno si quien cobró se retiró antes de la devolución: hoy el turno sigue a su nombre.
+5. Quien cobró, pagó todo y se retiró sigue siendo dueño de su turno si el banco devuelve el pago. Quien se retiró antes de cobrar recupera lo
+   que aportó. Confirmar las dos reglas. Lo que sobre en el grupo queda como plata sin dueño, a la vista de Tesorería.
 6. El aviso del banco no dice qué pago devuelve. Se empareja por orden e importe; conviene pedirle esa referencia al proveedor.
 7. Cómo unir con `claude/f1-cuentas-rechazadas-20261227`: está en el PLAN.

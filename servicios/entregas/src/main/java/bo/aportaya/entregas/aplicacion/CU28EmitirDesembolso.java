@@ -188,7 +188,8 @@ public class CU28EmitirDesembolso {
             }
             if (entrada.exitoso()) {
                 int cerrado = desembolsos
-                        .cerrarIntentoAclarado(dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
+                        .cerrarIntentoAclarado(
+                                dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
                         .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
                 return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS, cerrado);
             }
@@ -201,20 +202,7 @@ public class CU28EmitirDesembolso {
             if (reintento.isPresent() && noApta.isPresent()) { // R10-18: no se reintenta hacia una cuenta no apta
                 return retencion.reintentoRetenido(dsl, orden, entrada, noApta.get(), ahora);
             }
-            if (!aclaracion.cerrar(dsl, orden, entrada, reintento.orElse(null), ahora)) {
-                // No habia intento abierto: el proveedor contesto algo que no se le pidio. Se registra igual,
-                // porque perder esa respuesta seria perder la unica noticia que hay de esa plata.
-                desembolsos.registrarIntento(
-                        dsl,
-                        orden.id(),
-                        numero + 1,
-                        entrada.iniciado(),
-                        ahora,
-                        ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
-                        entrada.codigoError(),
-                        entrada.mensajeProveedor(),
-                        reintento.orElse(null));
-            }
+            aclaracion.cerrarOAnotar(dsl, orden, entrada, numero, reintento.orElse(null), ahora);
 
             if (reintento.isEmpty() && retencion.desenlaceDesconocido(dsl, orden)) {
                 // R10-33: sin siguiente intento, pero alguno pudo pagarse: «no se si pague» no es «no pague».
@@ -285,6 +273,17 @@ public class CU28EmitirDesembolso {
                 String codigoError,
                 String mensajeProveedor) {
             this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, null, null);
+        }
+
+        public EntradaRespuesta(
+                UUID ordenId,
+                OffsetDateTime iniciado,
+                boolean exitoso,
+                String referenciaProveedor,
+                String codigoError,
+                String mensajeProveedor,
+                Dinero monto) {
+            this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, monto, null);
         }
     }
 

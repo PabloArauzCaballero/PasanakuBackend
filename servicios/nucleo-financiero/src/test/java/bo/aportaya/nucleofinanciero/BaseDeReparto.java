@@ -105,6 +105,18 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                 List.of());
     }
 
+    /** El mismo aviso con otro identificador de evento. */
+    protected static GrupoTerminado conOtroId(GrupoTerminado g) {
+        return new GrupoTerminado(
+                UUID.randomUUID(),
+                g.correlationId(),
+                g.grupoId(),
+                g.bolsa(),
+                g.turnos(),
+                g.retirados(),
+                g.sinNuevaEntrega());
+    }
+
     protected static Dinero bs(String monto) {
         return Dinero.de(monto, Moneda.BOB);
     }

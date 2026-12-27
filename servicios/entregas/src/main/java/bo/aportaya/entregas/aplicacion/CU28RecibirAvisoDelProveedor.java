@@ -130,7 +130,8 @@ public class CU28RecibirAvisoDelProveedor {
                             aviso.monto(),
                             aviso.eventoId()),
                     ctx);
-            // Si aclaro lo ultimo que faltaba de un pago que el banco ya habia devuelto, esa devolucion se aplica ahora. Va aparte y
+            // Si aclaro lo ultimo que faltaba de un pago que el banco ya habia devuelto, esa devolucion se aplica
+            // ahora. Va aparte y
             // en cada aviso: si se corta en el medio, el aviso que el proveedor repite lo completa.
             String estado = devolucion
                     .recalcular(aviso.ordenId(), ctx)

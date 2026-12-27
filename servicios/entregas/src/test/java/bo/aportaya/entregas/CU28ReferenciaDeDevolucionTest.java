@@ -79,8 +79,8 @@ class CU28ReferenciaDeDevolucionTest extends EscenarioDeDevolucion {
             UUID ordenOtra = emitida(otra);
             String referencia = "DEV-" + ordenUna.toString().substring(0, 8);
 
-            var primera = CompletableFuture.supplyAsync(
-                    () -> devolucion(ordenUna, referencia, "ERROR_DEL_BANCO", "6000.00"));
+            var primera =
+                    CompletableFuture.supplyAsync(() -> devolucion(ordenUna, referencia, "ERROR_DEL_BANCO", "6000.00"));
             var segunda = CompletableFuture.supplyAsync(
                     () -> devolucion(ordenOtra, referencia, "ERROR_DEL_BANCO", "6000.00"));
             primera.join();
