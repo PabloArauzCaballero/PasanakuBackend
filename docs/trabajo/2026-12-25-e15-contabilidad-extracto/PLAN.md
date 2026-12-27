@@ -80,7 +80,7 @@
 | H3.S1.M3 | Caso para Contabilidad: lo cierra otra persona distinta de quien lo explica (R-CTB-26) | Un caso por hallazgo, sin duplicar; la misma persona no cierra; con la diferencia en pie no se cierra | `integrationTest --tests '*CU230Caso*'` | HECHO (cierre 2026-12-27): `CU230CasoTest` |
 | H3.S1.M7 | Endpoints del control y de los casos | Matriz negativa: sin token, sin permiso, misma persona | `webTest --tests '*ControlContable*'` | HECHO (cierre 2026-12-27): `DiferenciasContablesWebTest`, `CU230RolRealTest` |
 | H3.S1.M8 | Pantalla del backoffice | Cuatro estados, tres anchos, dos temas | `yarn test:front` y capturas miradas | HECHO (cierre 2026-12-27): `pantalla-de-diferencias.spec`, `visual-diferencias.e2e` en 3 anchos y 2 temas |
-| H3.S1.M9 | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121) | Una nota en espera impide cerrar su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | BLOQUEADO: no existe el hecho de nota de crédito; E14 (publicidad) tiene que publicarlo con fecha obligatoria |
+| H3.S1.M9 | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121) | Una nota en espera impide cerrar su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | BLOQUEADO: no existe el evento de nota de crédito; E14 (publicidad) tiene que publicarlo con fecha obligatoria |
 | H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | HECHO |
 | H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | BLOQUEADO: la mitad de `tarifas` está detrás de `TARIFAS_PREAVISO_DESDE_CONSTANCIA=false`; falta que `notificaciones` (E12) emita el aviso y que el dueño diga a quiénes |
@@ -151,7 +151,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Generados y verificadores | Sin deriva | `verificar_boveda.py`, `verificar_criterios.py` | HECHO (cierre 2026-12-27): `scripts/verificar_*.py` en 0 |
-| H6.S1.M2 | Regresión del módulo | 0 fallos | suites de los servicios tocados | HECHO (cierre 2026-12-27): `test webTest integrationTest` de todo el repositorio |
+| H6.S1.M2 | Regresión del módulo | 0 fallos | suites de los servicios tocados | HECHO (cierre 2026-12-27): `./gradlew test webTest integrationTest`, y `nucleo-financiero` repetido tras el arreglo |
 | H6.S1.M3 | Reporte y aviso a R1 | `REPORTE.md` completo | mensaje entregado | HECHO (cierre 2026-12-27): REPORTE en `2026-12-27-cierre-contabilidad` |
 
 ## Riesgos y bloqueos previstos
