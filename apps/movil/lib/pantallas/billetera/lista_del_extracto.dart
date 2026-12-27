@@ -14,6 +14,7 @@ import '../../dominio/cu13_consultar_saldo.dart';
 import 'lista_de_movimientos.dart' show FilaDeMovimiento;
 import '../../navegacion/escritorio/corte.dart';
 import '../escritorio/tabla_de_movimientos.dart';
+import 'lectura_del_periodo.dart';
 import 'movimientos_del_periodo.dart';
 import 'textos.dart';
 
@@ -46,7 +47,13 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    final lectura = ref.watch(movimientosBilleteraProvider(widget.cuentaId));
+    final lectura = ref.watch(
+      lecturaDelPeriodoProvider((
+        cuentaId: widget.cuentaId,
+        desde: widget.desde,
+        hasta: widget.hasta,
+      )),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -86,11 +93,7 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
               hasta: widget.hasta,
               filtro: _filtro,
             );
-            final corta = lecturaPudoQuedarCorta(
-              r.movimientos,
-              limite: 100,
-              desde: widget.desde,
-            );
+            final corta = r.corta;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

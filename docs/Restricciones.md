@@ -2329,6 +2329,11 @@ RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
    WHERE t.estado = 'EN_PREAVISO' AND c.requiere_preaviso AND c.fecha_aviso IS NULL
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_tarifarios_sin_aviso() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_tarifarios_sin_aviso() TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica

@@ -194,6 +194,24 @@
               "value": "1",
               "description": "",
               "disabled": true
+            },
+            {
+              "key": "desde",
+              "value": "{{fecha_hoy}}",
+              "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+              "disabled": true
+            },
+            {
+              "key": "hasta",
+              "value": "{{fecha_hoy}}",
+              "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+              "disabled": true
+            },
+            {
+              "key": "antesDe",
+              "value": "{{antesDe}}",
+              "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+              "disabled": true
             }
           ]
         },
@@ -5025,18 +5043,18 @@
             {
               "key": "desde",
               "value": "{{fecha_hoy}}",
-              "description": "Primer dia (America/La_Paz) inclusive",
+              "description": "Primer dia contable (America/La_Paz) inclusive",
               "disabled": false
             },
             {
               "key": "hasta",
               "value": "{{fecha_hoy}}",
-              "description": "Ultimo dia (America/La_Paz) inclusive",
+              "description": "Ultimo dia contable (America/La_Paz) inclusive",
               "disabled": false
             }
           ]
         },
-        "description": "## Sumas y saldos del periodo, en CSV\n\nPor cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `exportarSumasYSaldos` |\n| **Ruta** | `GET /api/v1/contabilidad/reportes/sumas-y-saldos` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sumas y saldos del periodo, en CSV\n\nPor cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `exportarSumasYSaldos` |\n| **Ruta** | `GET /api/v1/contabilidad/reportes/sumas-y-saldos` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -5112,18 +5130,18 @@
             {
               "key": "desde",
               "value": "{{fecha_hoy}}",
-              "description": "Primer dia (America/La_Paz) inclusive",
+              "description": "Primer dia contable (America/La_Paz) inclusive",
               "disabled": false
             },
             {
               "key": "hasta",
               "value": "{{fecha_hoy}}",
-              "description": "Ultimo dia (America/La_Paz) inclusive",
+              "description": "Ultimo dia contable (America/La_Paz) inclusive",
               "disabled": false
             }
           ]
         },
-        "description": "## El mayor de una cuenta en el periodo, en CSV\n\nSaldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `exportarMayor` |\n| **Ruta** | `GET /api/v1/contabilidad/reportes/mayor` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n| `AP-CU193-01` | Exportacion demasiado grande |\n| `AP-CU193-02` | Cuenta contable inexistente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## El mayor de una cuenta en el periodo, en CSV\n\nSaldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `exportarMayor` |\n| **Ruta** | `GET /api/v1/contabilidad/reportes/mayor` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU24-08` | Filtro de listado invalido |\n| `AP-CU193-01` | Exportacion demasiado grande |\n| `AP-CU193-02` | Cuenta contable inexistente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -6110,7 +6128,7 @@
             }
           ]
         },
-        "description": "## Explicar que paso\n\nEl caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `explicarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/explicacion` |\n| **Permiso** | `CONTABILIDAD_CASOS_EXPLICAR` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Explicar que paso\n\nEl caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `explicarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/explicacion` |\n| **Permiso** | `CONTABILIDAD_CASOS_EXPLICAR` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"explicacion\": \"aaa\"\n}",
@@ -6197,7 +6215,7 @@
             }
           ]
         },
-        "description": "## Devolver la explicacion con un motivo\n\nEl caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `devolverCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/devolucion` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Devolver la explicacion con un motivo\n\nEl caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `devolverCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/devolucion` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"aaa\"\n}",
@@ -6280,7 +6298,7 @@
             }
           ]
         },
-        "description": "## Cerrar un caso explicado\n\nLo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/cierre` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n| `AP-CU230-04` | La diferencia sigue |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cerrar un caso explicado\n\nLo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/cierre` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n| `AP-CU230-04` | La diferencia sigue |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -8420,6 +8438,10 @@
     }
   ],
   "variable": [
+    {
+      "key": "antesDe",
+      "value": ""
+    },
     {
       "key": "antesDeId",
       "value": ""

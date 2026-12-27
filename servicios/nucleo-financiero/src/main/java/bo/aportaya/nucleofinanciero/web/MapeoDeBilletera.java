@@ -84,6 +84,7 @@ final class MapeoDeBilletera {
                     return fila;
                 })
                 .toList());
+        salida.siguiente().ifPresent(respuesta::setSiguiente);
         return respuesta;
     }
 

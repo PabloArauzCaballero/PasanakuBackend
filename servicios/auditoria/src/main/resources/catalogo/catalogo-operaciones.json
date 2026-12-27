@@ -82074,6 +82074,27 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.54.0 · primer día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.54.0 · último día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue."
         }
       ]
     },
@@ -82093,18 +82114,29 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo movimientos de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.54.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`."
         }
       ]
     },
     "payloadEjemplo": {
       "cuentaId": "ejemplo-uuid",
-      "limite": "1"
+      "limite": "1",
+      "desde": "1",
+      "hasta": "1",
+      "antesDe": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "movimientos": [
         {}
-      ]
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -90762,7 +90794,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Sumas y saldos del periodo, en CSV",
-    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarSumasYSaldos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -90787,14 +90819,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -90851,7 +90883,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "El mayor de una cuenta en el periodo, en CSV",
-    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarMayor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -90883,14 +90915,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -92358,7 +92390,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Explicar que paso",
-    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.",
+    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `explicarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -92416,7 +92448,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD ni TESORERIA",
+        "condicion": "Sin CONTABILIDAD_CASOS_EXPLICAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -92450,7 +92482,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Devolver la explicacion con un motivo",
-    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `devolverCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -92508,7 +92540,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -92548,7 +92580,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Cerrar un caso explicado",
-    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -92622,7 +92654,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

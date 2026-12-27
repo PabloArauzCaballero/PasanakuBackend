@@ -484,6 +484,24 @@
                   "value": "1",
                   "description": "",
                   "disabled": false
+                },
+                {
+                  "key": "desde",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{antesDe}}",
+                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+                  "disabled": false
                 }
               ]
             }
@@ -578,6 +596,24 @@
                   "value": "1",
                   "description": "",
                   "disabled": false
+                },
+                {
+                  "key": "desde",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{antesDe}}",
+                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+                  "disabled": false
                 }
               ]
             }
@@ -636,6 +672,24 @@
                   "key": "limite",
                   "value": "1",
                   "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "desde",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{fecha_hoy}}",
+                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "disabled": false
+                },
+                {
+                  "key": "antesDe",
+                  "value": "{{antesDe}}",
+                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
                   "disabled": false
                 }
               ]
@@ -15490,13 +15544,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -15584,13 +15638,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -15643,13 +15697,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -15719,13 +15773,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -15819,13 +15873,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -15884,13 +15938,13 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "Primer dia (America/La_Paz) inclusive",
+                  "description": "Primer dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "Ultimo dia (America/La_Paz) inclusive",
+                  "description": "Ultimo dia contable (America/La_Paz) inclusive",
                   "disabled": false
                 }
               ]
@@ -25421,6 +25475,10 @@
     }
   ],
   "variable": [
+    {
+      "key": "antesDe",
+      "value": ""
+    },
     {
       "key": "antesDeId",
       "value": ""

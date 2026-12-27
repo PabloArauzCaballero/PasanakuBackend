@@ -184,7 +184,7 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
     @DisplayName("movimientos · 200 con cada línea; 400 con un límite fuera de 1..100")
     void movimientos() throws Exception {
         when(consultasDeMovimientos.ejecutar(
-                        eq(CUENTA), eq(5), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                        eq(CUENTA), eq(5), any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
                 .thenReturn(new ConsultarMovimientosBilletera.Salida(
                         CUENTA,
                         List.of(new ConsultarMovimientosBilletera.Movimiento(
@@ -194,11 +194,29 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                                 bob("500.00"),
                                 bob("0.00"),
                                 "Recarga",
-                                OffsetDateTime.of(2026, 10, 17, 12, 0, 0, 0, ZoneOffset.UTC)))));
+                                OffsetDateTime.of(2026, 10, 17, 12, 0, 0, 0, ZoneOffset.UTC))),
+                        java.util.Optional.empty()));
 
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.movimientos[0].monto.monto").value("500.00"));
+        // 3.54.0: el periodo y el cursor llegan al caso de uso tal cual.
+        UUID cursor = UUID.randomUUID();
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
+                        .param("desde", "2026-10-01")
+                        .param("hasta", "2026-10-31")
+                        .param("antesDe", cursor.toString())
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk());
+        org.mockito.Mockito.verify(consultasDeMovimientos)
+                .ejecutar(
+                        eq(CUENTA),
+                        eq(5),
+                        eq(new ConsultarMovimientosBilletera.Periodo(
+                                java.time.LocalDate.of(2026, 10, 1), java.time.LocalDate.of(2026, 10, 31), cursor)),
+                        any(),
+                        org.mockito.ArgumentMatchers.anyBoolean(),
+                        any());
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
                         .param("limite", "101")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))

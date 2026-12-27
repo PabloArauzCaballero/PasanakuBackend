@@ -79,6 +79,24 @@ class CU230ControlTest extends BaseDelControlContable {
     }
 
     @Test
+    @DisplayName(
+            "cuadre, limite: si la diferencia cambia de importe no se confirma hasta que dos corridas den la misma")
+    void cambiaDeImporte() {
+        coincidiendo(d -> {
+            asiento(d, "1.1.01", "2.1.01", "0.01");
+            correr(d, PRIMERA);
+            asiento(d, "1.1.01", "2.1.01", "0.01");
+
+            correr(d, SEGUNDA);
+            assertThat(resultado(d, "MASA", "PERSONAS")).containsExactly("DISTINTO", false);
+            assertThat(casosDe(d, "MASA", "PERSONAS")).isEmpty();
+
+            correr(d, SEGUNDA.plus(Duration.ofHours(1)));
+            assertThat(casosDe(d, "MASA", "PERSONAS")).containsExactly("ABIERTO 0.02");
+        });
+    }
+
+    @Test
     @DisplayName("concurrencia: dos replicas a la vez no se confirman entre si, ni una corrida de hace mas de un dia")
     void loQueNoConfirma() {
         coincidiendo(d -> {
