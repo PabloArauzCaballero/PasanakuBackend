@@ -68,36 +68,36 @@ public class DifusionDeMiembrosRepositorio {
 
     /** El paquete cambio: hay que volver a avisar el rol de todos, porque de el depende quien atiende el chat. */
     public void redifundir(DSLContext dsl, UUID socioId) {
-        Datos.comoSistema(
-                dsl,
-                () -> dsl.execute(
-                        """
-                        UPDATE publicidad.representante_socio_comercial SET version = coalesce(version, 0) + 1
-                         WHERE socio_comercial_id = ?::uuid AND rol IS NOT NULL
-                        """,
-                        socioId));
+        Datos.comoSistema(dsl, () -> subirVersion(dsl, socioId.toString()));
     }
 
     /** Lo mismo para todos los negocios que tienen ese paquete vigente, que quedan tomados: ninguno cambia de paquete en el medio. */
     public void redifundirPaquete(DSLContext dsl, UUID paqueteId) {
-        Datos.comoSistema(
-                dsl,
-                () -> dsl.fetch(
+        String socios = String.join(",", Datos.comoSistema(dsl, () -> dsl.fetch(
                         """
-                        SELECT id FROM publicidad.paquete_asignado_socio
-                         WHERE paquete_socio_id = ?::uuid AND vigente_hasta IS NULL ORDER BY id FOR UPDATE
-                        """,
-                        paqueteId));
-        Datos.comoSistema(
-                dsl,
-                () -> dsl.execute(
-                        """
-                        UPDATE publicidad.representante_socio_comercial r SET version = coalesce(r.version, 0) + 1
-                          FROM publicidad.paquete_asignado_socio a
-                         WHERE a.socio_comercial_id = r.socio_comercial_id AND a.paquete_socio_id = ?::uuid
-                           AND a.vigente_hasta IS NULL AND r.rol IS NOT NULL
-                        """,
-                        paqueteId));
+                                        SELECT socio_comercial_id::text FROM publicidad.paquete_asignado_socio
+                                         WHERE paquete_socio_id = ?::uuid AND vigente_hasta IS NULL ORDER BY id FOR UPDATE
+                                        """,
+                        paqueteId)
+                .map(f -> f.get(0, String.class))));
+        Datos.comoSistema(dsl, () -> subirVersion(dsl, socios));
+    }
+
+    /** Toma los vinculos por id antes de escribirlos: es el orden de quien cambia o quita un acceso, y asi no se traban. */
+    private static int subirVersion(DSLContext dsl, String socios) {
+        dsl.fetch(
+                """
+                SELECT id FROM publicidad.representante_socio_comercial
+                 WHERE rol IS NOT NULL AND socio_comercial_id = ANY (string_to_array(?, ',')::uuid[])
+                 ORDER BY id FOR UPDATE
+                """,
+                socios);
+        return dsl.execute(
+                """
+                UPDATE publicidad.representante_socio_comercial SET version = coalesce(version, 0) + 1
+                 WHERE rol IS NOT NULL AND socio_comercial_id = ANY (string_to_array(?, ',')::uuid[])
+                """,
+                socios);
     }
 
     public record Miembro(UUID id, UUID socioId, UUID usuarioId, String rol, boolean activo, long version) {}
