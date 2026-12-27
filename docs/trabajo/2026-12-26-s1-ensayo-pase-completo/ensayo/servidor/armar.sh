@@ -84,7 +84,7 @@ cat > "$F/vigia-andando.sh" <<C
 . $F/ambiente.sh; while [ -e $R/.ensayo ]; do [ -e $F/timers/aportaya-vigia.timer ] && bash $R/bin/vigia.sh >> $F/vigia.log 2>&1; sleep 20; done
 C
 cat > "$F/ambiente.sh" <<C
-export PATH=$F/bin:\$PATH APORTAYA_REPO_URL=$F/remoto.git S=$S PASE_ESPERA=5
+export PATH=$F/bin:\$PATH APORTAYA_REPO_URL=$F/remoto.git S=$S PASE_ESPERA=5 DOMINIO_DE_TEST=ensayo.sslip.io
 fusionar() { git -C $F/remoto.git update-ref refs/heads/test $NUEVO; }; deshacer() { git -C $F/remoto.git update-ref refs/heads/test $VIEJO; }
 C
 cat > "$F/etapa.sh" <<C

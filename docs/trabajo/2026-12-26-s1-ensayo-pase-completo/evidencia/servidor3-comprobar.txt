@@ -1,0 +1,19 @@
+[1/14] Paso 7 · Comprobar ... SEGUIR
+[2/14] Paso 7 · Comprobar ... SEGUIR
+[3/14] Paso 7 · La primera alta de un grupo ... SEGUIR
+[4/14] Que el gateway encuentre a todos · Que el gateway encuentre a todos ... SEGUIR
+[5/14] Seis frenos, antes de avisar que TEST volvió · 1 · Ningún canal sin crear ... SEGUIR
+[6/14] Seis frenos, antes de avisar que TEST volvió · 2 · Las cuentas de servicio entran ... SEGUIR
+[7/14] Seis frenos, antes de avisar que TEST volvió · 3 · Los eventos salen (espera 5 minutos) ... SEGUIR
+[8/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[9/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[10/14] Seis frenos, antes de avisar que TEST volvió · 4 · Los retiros de negocios, apagados ... SEGUIR
+[11/14] Seis frenos, antes de avisar que TEST volvió · 5 · El teléfono de un integrante no se comparte ... SEGUIR
+[12/14] Seis frenos, antes de avisar que TEST volvió · 6 · Ninguna entrega apartada ... SEGUIR
+[13/14] Las alarmas andan · Las alarmas andan ... SEGUIR
+[14/14] Entre comprobar y confirmar · Compras con el plazo cumplido ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-comprobar.txt
+SEGUIR
+Ahora, en Coolify, la lista «Entre comprobar y confirmar» de la guia (paso 7).
+salida 0 · 384s

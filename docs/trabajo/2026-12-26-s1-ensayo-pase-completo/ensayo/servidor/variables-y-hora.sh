@@ -4,6 +4,7 @@
 F=$S/servidor; V=$F/variables.env
 pon() { sed -i "/^$1=/d" $V; echo "$1=$2" >> $V; }
 pon CRIBADO_LISTAS_SIMULADAS true
+pon CRIBADO_DOBLE_DISPONIBLE true
 # las cuentas de servicio, como las deja la etapa «cuentas»
 for f in /opt/aportaya/secretos/*-cuenta-servicio-test.env; do while IFS='=' read -r k v; do case $k in *_SERVICIO_*) pon "$k" "$v" ;; esac; done < "$f"; done
 # la imagen de MinIO del ensayo no trae wget, y su control de salud lo usa

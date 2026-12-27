@@ -1,0 +1,42 @@
+[1/26] Las alarmas andan · Las alarmas andan (espera 2 minutos) ... SEGUIR
+[2/26] Entre comprobar y confirmar · Que el gateway vea a todos después de redesplegar ... SEGUIR
+[3/26] Entre comprobar y confirmar · Descargos aceptados ... SEGUIR
+[4/26] Entre comprobar y confirmar · Encender ... SEGUIR
+[5/26] Entre comprobar y confirmar · Interruptores ... SEGUIR
+[6/26] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... AVISAR
+    cuotas pagadas, cobro rechazado por el libro|0
+    cuotas pagadas, cobro que el libro no tiene|11
+    cuotas pagadas, sin pagos que alcancen|10
+    solo informa: pagadas por un canal que no pasa por el libro|0
+    AVISAR: hay cuotas sin cobro; cuales son nuevas lo dice el comando que sigue
+    SEGUIR
+    INVERSIONES_ORDENES_HABILITADAS: apagado
+    INVERSIONES_ALIADO_MODO: apagado
+    SOCIOS_RETIROS_HABILITADOS: apagado
+    SEGUIR
+[7/26] Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los tres interruptores apagados ... PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin pagos qu
+    tiene importes o identificadores: se mira solo en el servidor, en /opt/aportaya/respaldos/pase/confirmar-126.txt
+[8/26] Entre comprobar y confirmar · Permisos de la base ... SEGUIR
+[9/26] Entre comprobar y confirmar · Registros de los sitios ... ANOTADO
+[10/26] Entre comprobar y confirmar · Devoluciones, una sola vez y cuadradas ... SEGUIR
+[11/26] Entre comprobar y confirmar · Cada entrega con su asiento ... ANOTADO
+[12/26] Entre comprobar y confirmar · Cada entrega con su asiento ... SEGUIR
+[13/26] Entre comprobar y confirmar · Topes de cada contenedor ... SEGUIR
+[14/26] Entre comprobar y confirmar · Confirmación para transferir y comprar, y el rechazo al cambiar la cuenta donde se cobra ... SEGUIR
+[15/26] Entre comprobar y confirmar · Reemplazo, disolución y traspaso, apagados ... SEGUIR
+[16/26] Entre comprobar y confirmar · Reemplazo, disolución y traspaso, apagados ... SEGUIR
+[17/26] Entre comprobar y confirmar · Un token por cada cuenta de servicio ... SEGUIR
+[18/26] Entre comprobar y confirmar · Funciones y roles de la base ... SEGUIR
+[19/26] Entre comprobar y confirmar · Restricciones sin aviso, si el pase trae #1065 ... ANOTADO
+[20/26] Entre comprobar y confirmar · Reembolsos apartados durante el corte, si el pase trae el paquete de E11 ... SEGUIR
+[21/26] Entre comprobar y confirmar · Otras colas que crecieron ... ANOTADO
+[22/26] Entre comprobar y confirmar · Devoluciones de más, si el pase trae el paquete de E11 ... ANOTADO
+[23/26] Entre comprobar y confirmar · Avisos de seguridad por correo ... SEGUIR
+[24/26] Paso 7-B · Otra distinta ... SEGUIR
+[25/26] Paso 7-C · El guion politica_invitacion_test.sh no hace falta ... SEGUIR
+[26/26] Paso 7-D · Facturas de publicidad viejas (no cambia nada, si el pase trae #998) ... ANOTADO
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-confirmar.txt
+PARAR: dinero que no cuadra y es NUEVO desde el cierre: 1 cuota pagada sin pagos que alcancen. Avisar a la orquestadora · Entre comprobar y confirmar · Cuotas pagadas con su cobro en el libro, y los
+PARAR: 1 sin resolver
+salida 1 · 173s
