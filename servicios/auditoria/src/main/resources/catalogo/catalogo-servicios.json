@@ -289,9 +289,9 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.17.0",
+        "version": "3.19.0",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 49
+        "rutas": 51
       },
       "fuentes": {
         "contrato": "openapi info",

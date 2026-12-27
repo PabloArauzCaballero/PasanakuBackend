@@ -2,6 +2,7 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PersonasDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.RecargoPorDescargoRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
@@ -26,6 +27,7 @@ final class RecargoDeLasVencidas {
     private final ObligacionRepositorio obligaciones;
     private final Outbox outbox;
     private final RecargoPorDescargoRepositorio desestimados = new RecargoPorDescargoRepositorio();
+    private final PersonasDeAportesRepositorio personas = new PersonasDeAportesRepositorio();
 
     RecargoDeLasVencidas(ObligacionRepositorio obligaciones, Outbox outbox) {
         this.obligaciones = obligaciones;
@@ -74,7 +76,13 @@ final class RecargoDeLasVencidas {
                             recargoId,
                             Map.of(
                                     "obligacionOrigenId", obligacion.id().toString(),
+                                    // Vacio si no se pudo identificar: a esa persona no se le avisa.
+                                    "usuarioId",
+                                            personas.deLaCuota(dsl, obligacionId)
+                                                    .map(UUID::toString)
+                                                    .orElse(""),
                                     "monto", calculo.recargo().toString(),
+                                    "moneda", calculo.recargo().moneda().name(),
                                     "severidad", calculo.severidad()),
                             traza));
         }

@@ -69,7 +69,7 @@ class CU93Test extends BaseDeOrganizador {
                         salida.sancionId()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM organizador.evento_dominio WHERE tipo = ? AND payload->>'puedeApelarHasta' IS NOT NULL",
+                        "SELECT count(*)::int FROM organizador.evento_dominio WHERE tipo = ? AND payload->>'puedeApelarHasta' IS NOT NULL AND payload->>'usuarioId' IS NOT NULL",
                         "organizador.sancionado"))
                 .isEqualTo(1);
     }
@@ -142,6 +142,10 @@ class CU93Test extends BaseDeOrganizador {
                 comite));
 
         assertThat(resolucion.estadoDeLaSancion()).isEqualTo("REVOCADA");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM organizador.evento_dominio WHERE tipo = 'organizador.apelacion_resuelta' AND agregado_id = ? AND payload->>'usuarioId' IS NOT NULL",
+                        resolucion.apelacionId()))
+                .isEqualTo(1);
         assertThat(contar(
                         "SELECT count(*)::int FROM organizador.organizador WHERE id = ? AND estado = 'HABILITADO'",
                         c.organizadorId()))

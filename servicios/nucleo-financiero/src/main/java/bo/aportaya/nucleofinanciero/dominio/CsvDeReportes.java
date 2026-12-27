@@ -66,12 +66,14 @@ public final class CsvDeReportes {
             LocalDate hasta,
             BigDecimal saldoInicial,
             List<AsientoDelLibro> asientos,
+            Map<UUID, LocalDate> diaContable,
             Map<UUID, List<AsientoDelLibro.Linea>> lineas) {
         var filas = new ArrayList<String>();
         filas.add(fila(Stream.of("Mayor", texto(cuenta.codigo()), texto(cuenta.nombre()), cuenta.moneda())));
         filas.add(fila(Stream.of("Del " + desde, "al " + hasta)));
-        filas.add(fila(Stream.of("Asiento", "Fecha (Bolivia)", "Detalle", "Debe", "Haber", "Saldo")));
-        filas.add(fila(Stream.of("", "", "Saldo inicial", "", "", importe(saldoInicial))));
+        filas.add(fila(Stream.of(
+                "Asiento", "Fecha contable", "Fecha del hecho (Bolivia)", "Detalle", "Debe", "Haber", "Saldo")));
+        filas.add(fila(Stream.of("", "", "", "Saldo inicial", "", "", importe(saldoInicial))));
         BigDecimal saldo = saldoInicial;
         for (AsientoDelLibro a : asientos) {
             for (var l : lineas.getOrDefault(a.id(), List.of())) {
@@ -81,6 +83,7 @@ public final class CsvDeReportes {
                 saldo = saldo.add(movido(cuenta, l.debe(), l.haber()));
                 filas.add(fila(Stream.of(
                         Long.toString(a.numero()),
+                        diaContable.get(a.id()).toString(),
                         FECHA.format(a.fecha()),
                         texto(a.glosa()),
                         importe(l.debe()),
@@ -88,7 +91,7 @@ public final class CsvDeReportes {
                         importe(saldo))));
             }
         }
-        filas.add(fila(Stream.of("", "", "Saldo final", "", "", importe(saldo))));
+        filas.add(fila(Stream.of("", "", "", "Saldo final", "", "", importe(saldo))));
         return bytes(filas);
     }
 

@@ -12,6 +12,9 @@
     "puedeSeguir": {
       "type": "string"
     },
+    "restriccionId": {
+      "type": "string"
+    },
     "usuarioId": {
       "type": "string"
     },
@@ -24,6 +27,7 @@
     "motivo",
     "nivel",
     "puedeSeguir",
+    "restriccionId",
     "usuarioId",
     "vigenteHasta"
   ],

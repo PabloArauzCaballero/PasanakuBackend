@@ -1,8 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos.AsientoConLineas;
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro;
 import bo.aportaya.nucleofinanciero.dominio.CsvDeReportes;
-import bo.aportaya.nucleofinanciero.dominio.PeriodoDeControl;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio.Rastro;
 import bo.aportaya.nucleofinanciero.infraestructura.ReportesDelLibroRepositorio;
@@ -13,11 +13,10 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -54,9 +53,9 @@ public class CU193ReportesDelLibro {
 
     @Transactional
     public Archivo sumasYSaldos(LocalDate desde, LocalDate hasta, String ip, ContextoSesion ctx) {
-        var dias = dias(desde, hasta);
+        validarRango(desde, hasta);
         return datos.conContexto(ctx, dsl -> {
-            var sumas = reportes.sumas(dsl, dias.desde(), dias.antesDe());
+            var sumas = reportes.sumas(dsl, desde, hasta);
             rastro.dejar(dsl, List.of(), new Rastro("Sumas y saldos: exportacion (CU-193)", true), 0, ip, ctx);
             return archivo(CsvDeReportes.sumasYSaldos(desde, hasta, sumas));
         });
@@ -64,23 +63,16 @@ public class CU193ReportesDelLibro {
 
     @Transactional
     public Archivo mayor(String cuentaCodigo, LocalDate desde, LocalDate hasta, String ip, ContextoSesion ctx) {
-        var dias = dias(desde, hasta);
-        var filtro = new ConsultarLibroDeAsientos.Consulta(
-                        Optional.empty(),
-                        Optional.empty(),
-                        Optional.of(desde),
-                        Optional.of(hasta),
-                        Optional.of(cuentaCodigo),
-                        Optional.empty(),
-                        Optional.empty(),
-                        Optional.empty(),
-                        Optional.empty())
-                .filtro(false);
+        validarRango(desde, hasta);
         return datos.conContexto(ctx, dsl -> {
             var cuenta = reportes.cuenta(dsl, cuentaCodigo)
                     .orElseThrow(() ->
                             new ErrorDeNegocio(CodigoError.de(193, 2), "No hay una cuenta con ese codigo en el plan."));
-            var asientos = libro.asientos(dsl, filtro, tope + 1);
+            var dias = reportes.delMayor(dsl, cuentaCodigo, desde, hasta, tope + 1);
+            var asientos = libro.porIds(dsl, dias.keySet()).stream()
+                    .sorted(Comparator.comparing((AsientoDelLibro a) -> dias.get(a.id()))
+                            .thenComparingLong(AsientoDelLibro::numero))
+                    .toList();
             if (asientos.size() > tope) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(193, 1),
@@ -90,22 +82,17 @@ public class CU193ReportesDelLibro {
             // Mismo rastro que el libro: una fila por persona alcanzada.
             var completos = consulta.completar(
                     dsl, asientos, new Rastro("Mayor de una cuenta: exportacion (CU-193)", true), ip, ctx);
-            var inicial = reportes.saldoAl(dsl, cuenta, dias.desde());
+            var inicial = reportes.saldoAl(dsl, cuenta, desde);
             var lineas =
                     completos.stream().collect(Collectors.toMap(c -> c.asiento().id(), AsientoConLineas::lineas));
-            return archivo(CsvDeReportes.mayor(cuenta, desde, hasta, inicial, asientos.reversed(), lineas));
+            return archivo(CsvDeReportes.mayor(cuenta, desde, hasta, inicial, asientos, dias, lineas));
         });
     }
 
-    private record Dias(OffsetDateTime desde, OffsetDateTime antesDe) {}
-
-    private static Dias dias(LocalDate desde, LocalDate hasta) {
+    private static void validarRango(LocalDate desde, LocalDate hasta) {
         if (hasta.isBefore(desde)) {
             throw new ErrorDeNegocio(CodigoError.de(24, 8), "El rango de fechas esta al reves.");
         }
-        return new Dias(
-                desde.atStartOfDay(PeriodoDeControl.BOLIVIA).toOffsetDateTime(),
-                hasta.plusDays(1).atStartOfDay(PeriodoDeControl.BOLIVIA).toOffsetDateTime());
     }
 
     private static Archivo archivo(byte[] contenido) {

@@ -1,0 +1,8 @@
+Cierre sobre f6c9602d77 (dev 84c61c883 unido) · 2026-12-27
+garantia 670 y aportes 888 (todas sus tareas)                                                          0 fallos
+notificaciones: test, webTest, contractTest y base *Avis*, *Arranque*, *CU83*                          584, 0 fallos
+cumplimiento: test, webTest, contractTest y base *CU52*, *CU53*                                        279, 0 fallos
+grupos, identidad, organizador y auditoria: test, webTest y contractTest                               0 fallos
+CU83TopeDeCorreoTest: 1 roja en la primera de cinco corridas; las otras cuatro, verdes
+sql/aplicar.sql sobre base vacia: humo 197 de 197; semillas dos veces, mismo resultado
+scripts/verificar_*.py: 18 en 0 sobre la union; despues de sacar los avisos de reclamo se repitieron 9 y registrar_esquemas --verificar, en 0

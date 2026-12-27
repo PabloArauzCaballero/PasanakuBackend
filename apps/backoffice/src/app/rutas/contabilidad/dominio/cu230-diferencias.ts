@@ -52,9 +52,9 @@ export type Quien = { sujeto: string | null; puede: (permiso: string) => boolean
 export function pasosPosibles(caso: CasoContable, quien: Quien): { pasos: readonly PasoDelCaso[]; motivo?: 'cerrado' | 'sinPermiso' | 'mismaPersona' } {
   if (caso.estado === 'CERRADO') return { pasos: [], motivo: 'cerrado' }
   if (caso.estado === 'ABIERTO') {
-    return quien.puede('CONTABILIDAD') || quien.puede('TESORERIA') ? { pasos: ['explicar'] } : { pasos: [], motivo: 'sinPermiso' }
+    return quien.puede('CONTABILIDAD_CASOS_EXPLICAR') ? { pasos: ['explicar'] } : { pasos: [], motivo: 'sinPermiso' }
   }
-  if (!quien.puede('CONTABILIDAD')) return { pasos: [], motivo: 'sinPermiso' }
+  if (!quien.puede('CONTABILIDAD_CASOS_RESOLVER')) return { pasos: [], motivo: 'sinPermiso' }
   if (caso.explicadoPor && caso.explicadoPor === quien.sujeto) return { pasos: [], motivo: 'mismaPersona' }
   return { pasos: ['cerrar', 'devolver'] }
 }

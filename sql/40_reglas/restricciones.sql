@@ -4311,6 +4311,18 @@ CREATE TRIGGER tg_politica_mora_tope_no_cambia
   BEFORE UPDATE OF tope_recargo, grupo_id ON politica_mora
   FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_de_politica_no_cambia();
 
+-- R-GRP-25 · la constancia del freno de una votación: con motivo escrito, una por acuerdo y solo para la plataforma. El motivo
+-- puede contar lo que alguien denunció, y por eso ninguna persona del grupo la lee.
+ALTER TABLE freno_acuerdo DROP CONSTRAINT IF EXISTS ck_freno_acuerdo_motivo;
+ALTER TABLE freno_acuerdo DROP CONSTRAINT IF EXISTS ck_freno_acuerdo_motivo;
+ALTER TABLE freno_acuerdo ADD CONSTRAINT ck_freno_acuerdo_motivo CHECK (length(btrim(motivo)) >= 10);
+ALTER TABLE freno_acuerdo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE freno_acuerdo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_freno_acuerdo_sistema ON freno_acuerdo;
+DROP POLICY IF EXISTS pol_freno_acuerdo_sistema ON freno_acuerdo;
+CREATE POLICY pol_freno_acuerdo_sistema ON freno_acuerdo FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS uq_sorteo_grupo;
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS ck_sorteo_revelado;
@@ -6344,6 +6356,12 @@ CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID A
      AND NOT EXISTS (SELECT 1 FROM cierre_periodo_contable c
                       WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= p_fecha)
    ORDER BY p.fecha_inicio, p.id LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+-- El reporte de un mes cerrado no cambia: mayor y sumas y saldos ubican cada asiento en su período, no solo por su
+-- fecha. El servicio no lee `erp`; esto le da lo único que necesita, cuándo empieza cada período.
+CREATE OR REPLACE FUNCTION fn_ctb_inicios_de_periodo() RETURNS TABLE (periodo_id UUID, inicio DATE) AS $$
+  SELECT p.id, p.fecha_inicio FROM periodo_contable p
 $$ LANGUAGE sql STABLE;
 
 CREATE INDEX IF NOT EXISTS ix_asiento_contable_sin_periodo

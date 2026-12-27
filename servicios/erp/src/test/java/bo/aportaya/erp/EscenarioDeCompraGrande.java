@@ -83,7 +83,8 @@ abstract class EscenarioDeCompraGrande extends EscenarioDeAnulacion {
                                 List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA"),
                                 LocalDate.of(anio + 1, 1, 1),
                                 UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff"),
-                                50)
+                                50,
+                                false)
                         .stream()
                         .filter(f -> f.id().equals(id))
                         .findFirst()

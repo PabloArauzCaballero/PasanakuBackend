@@ -6110,7 +6110,7 @@
             }
           ]
         },
-        "description": "## Explicar que paso\n\nEl caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `explicarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/explicacion` |\n| **Permiso** | `CONTABILIDAD` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Explicar que paso\n\nEl caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `explicarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/explicacion` |\n| **Permiso** | `CONTABILIDAD_CASOS_EXPLICAR` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"explicacion\": \"aaa\"\n}",
@@ -6197,7 +6197,7 @@
             }
           ]
         },
-        "description": "## Devolver la explicacion con un motivo\n\nEl caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `devolverCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/devolucion` |\n| **Permiso** | `CONTABILIDAD` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Devolver la explicacion con un motivo\n\nEl caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `devolverCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/devolucion` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"aaa\"\n}",
@@ -6280,7 +6280,7 @@
             }
           ]
         },
-        "description": "## Cerrar un caso explicado\n\nLo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/cierre` |\n| **Permiso** | `CONTABILIDAD` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n| `AP-CU230-04` | La diferencia sigue |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Cerrar un caso explicado\n\nLo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `cerrarCasoContable` |\n| **Ruta** | `POST /api/v1/contabilidad/casos/{casoId}/cierre` |\n| **Permiso** | `CONTABILIDAD_CASOS_RESOLVER` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU230-01` | Caso inexistente |\n| `AP-CU230-02` | El caso ya cambio |\n| `AP-CU230-03` | Es la misma persona |\n| `AP-CU230-04` | La diferencia sigue |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

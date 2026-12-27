@@ -615,6 +615,8 @@ APPEND_ONLY = {
     "corrida_pago_automatico",
     # R-CTB-25 y 26 · que se comparo, que dio y quien miro cada caso.
     "control_contable", "resultado_control_contable", "paso_caso_contable",
+    # R-GRP-25 · quien freno una votacion y por que: retocarlo taparia al responsable.
+    "freno_acuerdo",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.

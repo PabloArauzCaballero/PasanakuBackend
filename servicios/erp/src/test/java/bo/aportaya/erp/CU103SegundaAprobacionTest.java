@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio;
+import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,6 +47,41 @@ class CU103SegundaAprobacionTest extends EscenarioDeCompraGrande {
         assertThat(primera(menor)).isFalse();
         assertThat(informados(menor)).isEqualTo(1);
         rechazaCon("AP-CU103-08", () -> segunda(menor, direccion));
+    }
+
+    @Test
+    @DisplayName(
+            "Dado quien solo da la segunda firma de las compras grandes · Cuando quien solo firma mira las facturas, sus"
+                    + " pagos o su archivo · Entonces ve las que piden segunda firma, antes y después de darla, y ninguna otra")
+    void alcanceDeQuienFirma() {
+        UUID grande = cargada("5000.00");
+        UUID menor = cargada("4999.99");
+        var repositorio = new ListadosDeTercerosRepositorio();
+        assertThat(repositorio.pideSegundaFirma(dslFixtura, grande)).isFalse();
+        primera(grande);
+        primera(menor);
+        assertThat(repositorio.pideSegundaFirma(dslFixtura, grande)).isTrue();
+        assertThat(repositorio.pideSegundaFirma(dslFixtura, menor)).isFalse();
+        assertThat(repositorio.pideSegundaFirma(dslFixtura, UUID.randomUUID())).isFalse();
+        assertThat(acotada()).contains(grande).doesNotContain(menor);
+        segunda(grande, direccion);
+        assertThat(repositorio.pideSegundaFirma(dslFixtura, grande)).isTrue();
+        assertThat(acotada()).contains(grande).doesNotContain(menor);
+    }
+
+    private List<UUID> acotada() {
+        return new ListadosDeTercerosRepositorio()
+                        .facturas(
+                                dslFixtura,
+                                direccion.usuarioId(),
+                                List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA"),
+                                LocalDate.of(anio + 1, 1, 1),
+                                UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff"),
+                                500,
+                                true)
+                        .stream()
+                        .map(ListadosDeTercerosRepositorio.Factura::id)
+                        .toList();
     }
 
     @Test

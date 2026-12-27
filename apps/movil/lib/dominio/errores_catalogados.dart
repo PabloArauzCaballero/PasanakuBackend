@@ -1,6 +1,4 @@
-/// Textos de los errores que el backend cataloga desde 2026-10-15: el dato que ya
-/// tiene cuenta en CU-01 y las fallas de la base sin regla (`AP-BD-0n`). Aparte de
-/// `errores.dart` para que cada archivo siga legible de un vistazo.
+/// Textos de errores que el backend cataloga, aparte de `errores.dart`.
 library;
 
 import 'errores_de_grupos.dart';
@@ -169,6 +167,7 @@ const Map<String, String> catalogadosPorCaso = {
   'AP-CU01-19': 'Escribí tu nombre y tu apellido como figuran en tu documento.',
   ...recargaPorQr,
   ...pagoPorQr,
+  ...pagoDeCuota,
   ...retiroDeSaldo,
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
@@ -191,6 +190,9 @@ const Map<String, String> rechazosConPista = {
 /// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base, los
 /// rechazos con pista y los rechazos de la tienda de aliados (CU-139).
 const Map<String, String> catalogoAparte = {
+  // CU-134: una ruta que el servidor no abre a una cuenta suspendida. Nunca dice por qué está así.
+  'AP-SEG-02':
+      'Por ahora no podés hacer esto. En el inicio ves qué podés hacer mientras revisamos tu cuenta.',
   ...fallasDeLaBase,
   ...rechazosConPista,
   ...erroresDeLaTienda,

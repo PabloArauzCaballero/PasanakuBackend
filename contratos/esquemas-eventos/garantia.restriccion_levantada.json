@@ -7,11 +7,19 @@
     "levantadaPor": {
       "type": "string"
     },
-    "motivo": {}
+    "motivo": {},
+    "restriccionId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
   },
   "required": [
     "levantadaPor",
-    "motivo"
+    "motivo",
+    "restriccionId",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

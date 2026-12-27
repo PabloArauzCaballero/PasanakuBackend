@@ -1,0 +1,7 @@
+Restringida por deuda, restriccion levantada y recargo generado (2026-12-27)
+notificaciones: LecturaDeMovimientosTest 39, LecturaDeResolucionesTest 23, CatalogoConEmisorTest 1, AvisosQueFaltabanRepositorioTest 14,
+                AvisosDeRestriccionYRecargoRepositorioTest 5 (PostgreSQL)                                    0 fallos
+garantia:       CU27Test 9, CU27RechazosTest 7, CU25DarleLaRazonTest 4 (PostgreSQL)                          0 fallos
+aportes:        CU21Test 11, CU21RecargoPorDescargoTest 7 (PostgreSQL)                                       0 fallos
+Sabotaje (sin la persona en los eventos, sin el orden entre avisos, sin el corte de los eventos anteriores, sin leer el recargo):
+  79 tests completed, 2 failed · 11 tests completed, 3 failed · 11 tests completed, 1 failed · 5 tests completed, 3 failed

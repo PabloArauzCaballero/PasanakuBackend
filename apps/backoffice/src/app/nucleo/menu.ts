@@ -95,6 +95,7 @@ export const MENU: readonly Grupo[] = [
       { ruta: 'soporte', texto: 'Soporte', prefijos: ['/soporte'], pantallas: [ // CU-161
           { ruta: '/soporte/tickets', texto: 'Tickets', icono: 'mensaje', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
           { ruta: '/soporte/respuestas', texto: 'Respuestas guardadas', icono: 'documento', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
+          { ruta: '/soporte/votaciones', texto: 'Votaciones', icono: 'grupo', requiere: [p('ver:soporte'), p('VOTACION_FRENAR')] }, // CU-63
         ] },
       ENTRADA_DE_CUMPLIMIENTO,
       ENTRADA_DE_CONTABILIDAD,
@@ -163,7 +164,6 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/configuracion/reportes', texto: 'Reportes', icono: 'documento', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           sis('catalogos-operativos', 'Catálogos operativos', 'engranaje'),
           { ruta: '/acceso/recuperaciones', texto: 'Recuperaciones de acceso', icono: 'llave', requiere: [p('SEGURIDAD_ACCESO_RESTABLECER')] },
-          { ruta: '/acceso/recuperaciones-asistidas', texto: 'Recuperar cuentas de personas', icono: 'llave', requiere: [p('RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR')] },
           { ruta: '/tablero/catalogo-de-datos', texto: 'Catálogo de datos', icono: 'baseDeDatos', requiere: [p('TABLERO_SISTEMAS_VER')] },
         ],
       },

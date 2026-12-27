@@ -4,18 +4,24 @@
   "description": "Carga de aportaya.aportes.recargo_generado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RecargoDeLasVencidas.java",
   "type": "object",
   "properties": {
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
       "type": "string"
     },
     "obligacionOrigenId": {
       "type": "string"
     },
-    "severidad": {}
+    "severidad": {},
+    "usuarioId": {}
   },
   "required": [
+    "moneda",
     "monto",
     "obligacionOrigenId",
-    "severidad"
+    "severidad",
+    "usuarioId"
   ],
   "additionalProperties": false
 }

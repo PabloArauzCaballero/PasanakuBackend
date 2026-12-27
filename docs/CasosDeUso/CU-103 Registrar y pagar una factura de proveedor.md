@@ -265,6 +265,10 @@ Entonces la fila dice que la aprobo la sesion, para que no se le ofrezca pagarla
 Dadas dos facturas del mismo dia y una de ellas pagada entera
 Cuando Tesoreria las recorre de a una o filtra por PAGADA
 Entonces no se repiten y la pagada figura PAGADA con saldo cero
+
+Dado quien solo da la segunda firma de las compras grandes
+Cuando quien solo firma mira las facturas, sus pagos o su archivo
+Entonces ve las que piden segunda firma, antes y después de darla, y ninguna otra
 ```
 
 ## Ver también

@@ -79,6 +79,12 @@ final class SalidasDeDineroDeclaradas {
             Map.entry(
                     "erp/pagarFacturaDeProveedor",
                     "Del equipo: plata de la empresa; quien aprobo la factura no la paga."),
+            Map.entry(
+                    "erp/resolverCuentaDeProveedor",
+                    "Del equipo, dos personas y espera: fija donde cobra el proveedor, y pagar es otro acto."),
+            Map.entry(
+                    "erp/aprobarOtraVezFacturaDeProveedor",
+                    "Del equipo, segunda persona: habilita el pago de una compra grande, y pagar es otro acto."),
             Map.entry("garantia/ejecutarReemplazo", "Apagada por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO)."),
             Map.entry("garantia/cerrarDisolucion", "Apagada por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO)."));
 
@@ -108,6 +114,7 @@ final class SalidasDeDineroDeclaradas {
                     resolverAnulacionDeCobro reconfirmarAutor crearOrdenDeCompra aprobarOrdenDeCompra
                     registrarFacturaDeProveedor aprobarFacturaDeProveedor abrirCuentaPorCobrar registrarCobro
                     depreciarActivo correrDepreciacionDelPeriodo generarEstadoFinanciero
+                    proponerCuentaDeProveedor subirArchivoDeFactura proponerTopeDeCompra resolverTopeDeCompra
                     """),
             Map.entry(
                     "garantia",

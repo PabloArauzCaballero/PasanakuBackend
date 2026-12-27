@@ -76,6 +76,7 @@ ObligacionAbierta obligacionDesdeContrato(ObligacionDelParticipante? o) {
     ),
     estado: o.estado,
     vence: o.vence,
+    pagoEnProceso: o.pagoEnProceso ?? false,
   );
 }
 

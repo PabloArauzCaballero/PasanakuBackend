@@ -26,7 +26,8 @@ class MensajesDelTicket extends ConsumerWidget {
   });
   final EstadoDelHiloDeSoporte estado;
   final VoidCallback alPedirAnteriores;
-  final VoidCallback alCerrar;
+  /// Nulo con la cuenta suspendida (CU-160): se lee y se contesta, no se cierra.
+  final VoidCallback? alCerrar;
   final Future<void> Function(int, String) alCalificar;
 
   @override
@@ -81,7 +82,9 @@ class MensajesDelTicket extends ConsumerWidget {
         detalle: reclamo?.aviso.detalle ?? aviso.detalle,
         tono: reclamo?.aviso.tono ?? tonoDe(k.estado),
         accion:
-            k.estado == EstadoDeTicket.cerrado || (reclamo?.abierto ?? false)
+            k.estado == EstadoDeTicket.cerrado ||
+                (reclamo?.abierto ?? false) ||
+                alCerrar == null
             ? null
             : Boton(
                 texto: TextosDeTickets.cerrar,

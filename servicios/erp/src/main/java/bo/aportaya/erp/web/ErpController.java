@@ -4,6 +4,7 @@ import static bo.aportaya.erp.web.PermisosDeContabilidad.ACTIVOS_FIJOS;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CERRAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.COBRAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRAS;
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRA_GRANDE;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PRESUPUESTO;
@@ -62,11 +63,10 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Las paginas de {@code /erp}: traducen y delegan, sin logica.
  *
- * <p><b>Un solo controlador.</b> El generador agrupa todo {@code /erp} en {@code ErpApi}: dos
- * {@code @RestController} registrarian dos veces cada mapeo. Los listados del backoffice viven
- * en {@link ListadosDeErpController} y las facturas en {@link FacturasDeProveedorController}, que esta clase extiende.
- *
- * <p>Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de JSON es un doble.
+ * <p><b>Un solo controlador</b>: el generador agrupa todo {@code /erp} en {@code ErpApi} y dos
+ * {@code @RestController} registrarian dos veces cada mapeo. Listados y facturas viven en {@link ListadosDeErpController}
+ * y {@link FacturasDeProveedorController}.
+ * Los importes entran y salen como CADENA decimal (ADR-019): un {@code number} de JSON es un doble.
  */
 @RestController
 public class ErpController extends FacturasDeProveedorController {
@@ -136,7 +136,7 @@ public class ErpController extends FacturasDeProveedorController {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_REPORTES")
-    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS})
+    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS, COMPRA_GRANDE})
     public ResponseEntity<PeriodosDelEjercicio> listarPeriodosDelEjercicio(UUID ejercicioId) {
         Traza.marcarCasoDeUso("CU-100", ejercicioId.toString());
         return ResponseEntity.ok(
@@ -145,7 +145,7 @@ public class ErpController extends FacturasDeProveedorController {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_REPORTES")
-    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS})
+    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS, COMPRA_GRANDE})
     public ResponseEntity<PaginaDeEjercicios> listarEjerciciosFiscales(Integer limite, Integer antesDeAnio) {
         Traza.marcarCasoDeUso("CU-100", "ejercicios");
         return ResponseEntity.ok(
@@ -154,7 +154,7 @@ public class ErpController extends FacturasDeProveedorController {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_REPORTES")
-    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS})
+    @PermisoAlternativo({CERRAR, PRESUPUESTO, COMPRAS, CUENTAS_POR_PAGAR, PAGAR, COBRAR, ACTIVOS_FIJOS, COMPRA_GRANDE})
     public ResponseEntity<PeriodoContable> consultarPeriodoVigente() {
         Traza.marcarCasoDeUso("CU-100", "vigente");
         return ResponseEntity.ok(MapeoDeErp.periodo(cu100.vigente(sesion.actual())));

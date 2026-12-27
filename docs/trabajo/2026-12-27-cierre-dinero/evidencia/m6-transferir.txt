@@ -1,0 +1,9 @@
+M6 · mensajes al transferir (e1 H4.S2.M18) · 2026-12-27
+
+El servidor ya lo hacía en dev (plan e1-transferir-claro, #1057/#1153): AP-CU12-19, -21 y -22.
+La app no tenía esos textos, y «esa persona no existe» (AP-CU12-02) se leía como «No podés pagarte a vos. Escaneá el QR».
+
+Con el cambio: pantalla_transferir_test, comprobante_de_retiro_test, codigos_de_grupos_y_chat_test,
+misma_clave_tras_cerrar_test: 62 verdes, 0 rojas.
+Sin el cambio (la app no reconoce que es una transferencia y no mira el importe cero): 8 rojas:
+AP-CU12-02, -19, -20, -21, -24, AP-VAL-01, importe cero y el motivo.

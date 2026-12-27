@@ -2,7 +2,7 @@
 
 # Reporte — Cierre de contabilidad, extracto y libro de asientos
 
-- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-contabilidad-20261227` (desde `deeb430c9`)
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-contabilidad-20261227` (desde `deeb430c9`, con `dev` `84c61c883` unido)
 - Peldaño de evidencia: `TESTED`. No hubo servicios reales corriendo juntos ni teléfono.
 
 ## Completado
@@ -48,6 +48,15 @@ probar_con_el_rol.py     68 consultas con rol_alarmas, 1 falla (ALR-06, ver Ries
 ```
 - Capturas: miradas en tres anchos y dos temas (diferencias y libro de asientos); no se versionan y no se publicaron como artifact.
 
+Sobre la punta con `dev` unido (`d475571e3`):
+```text
+./gradlew test webTest integrationTest --continue   BUILD SUCCESSFUL in 46m 32s, 0 fallas
+scripts/verificar_*.py                              18 verificadores, 0 fallan
+backoffice: lint 6/6 · typecheck 9/9 · test:front 9/9 · test:a11y 9/9 tareas
+aplicar.sql sobre una base armada con el sql/ de dev, dos veces   exit 0
+```
+La app no se volvió a probar sobre esta unión: la rama no cambia la app respecto de `dev`.
+
 ## No cubierto
 - Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
 - Servicios reales corriendo juntos y caída de un dependido (regla 98.8).
@@ -59,15 +68,26 @@ probar_con_el_rol.py     68 consultas con rol_alarmas, 1 falla (ALR-06, ver Ries
 
 ## Riesgos residuales
 - `probar_con_el_rol.py` marca ALR-06 en la base local sin semillas; sale igual en `deeb430c9`. Falta correrlo sobre una base sembrada.
-- Las versiones 3.50.0 y 3.51.0 del contrato de `nucleo-financiero` las elegí yo; otra rama puede haberlas usado.
+- `dev` tomó la versión 3.50.0 del contrato de `nucleo-financiero`; los cambios de esta rama quedaron en 3.51.0 y 3.52.0. Otra rama en cola puede haberlas usado.
 
-## Orden de despliegue
-1. Base: `aplicar.sql` (tablas del control contable, columna `movimiento_contable.auxiliar_id`, restricciones y funciones de alarma).
-2. `nucleo-financiero` (contrato 3.50.0 y 3.51.0) y `tarifas`.
+## Variables, SQL y orden de despliegue
+
+| Variable | Servicio | Valor en TEST |
+|---|---|---|
+| `TARIFAS_PREAVISO_DESDE_CONSTANCIA` | `tarifas` | `false`, hasta que `notificaciones` emita la constancia |
+
+SQL, todo dentro de `sql/aplicar.sql` (no hay pasos manuales):
+- Tablas nuevas: `nucleo_financiero.control_contable`, `resultado_control_contable`, `caso_contable`, `paso_caso_contable`.
+- Columna nueva: `nucleo_financiero.movimiento_contable.auxiliar_id` (opcional, con índice; en `COLUMNAS_AGREGADAS`).
+- Restricciones y tablas de solo agregar de esas cuatro, permisos y funciones de alarma.
+
+Orden:
+1. Base: `aplicar.sql`. Probado sobre una base armada con el `sql/` de `dev` (`84c61c883`), dos veces.
+2. `nucleo-financiero` (contrato 3.51.0 y 3.52.0) y `tarifas` (el evento del preaviso suma `tarifarioId`).
 3. Backoffice.
-4. Reglas de alarmas.
+4. Reglas de alarmas (ALR-73 y ALR-74).
 
-`TARIFAS_PREAVISO_DESDE_CONSTANCIA` se deja en `false` hasta que `notificaciones` emita la constancia.
+Lo bloqueado no deja nada a medias en la rama: no hay código de notas de crédito ni de los P3, y `-h19` no entró.
 
 ## Decisiones y ambigüedades
 - Choque entre la regla 65 y la 00 en H1.S1.M4 y H1.S1.M6: no hay contrato que simular. No existe evento ni pacto de nota de crédito, y la lista de P3 son hallazgos que no están escritos en ninguna rama. Inventarlos está prohibido por la regla 00, que manda. Quedan BLOQUEADO.

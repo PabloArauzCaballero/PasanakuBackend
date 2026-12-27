@@ -13,8 +13,9 @@ void main() {
         for (final f in Directory(
           carpeta,
         ).listSync(recursive: true).whereType<File>()) {
-          if (!f.path.endsWith('.dart') || f.path.contains('/catalogo/'))
+          if (!f.path.endsWith('.dart') || f.path.contains('/catalogo/')) {
             continue;
+          }
           final codigo = f.readAsStringSync();
           if (RegExp(r'LucideIcons\.\w+?[1-6]00\b').hasMatch(codigo) ||
               RegExp(

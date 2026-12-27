@@ -61,7 +61,7 @@ const gatewayInterno = process.env['APORTAYA_GATEWAY_INTERNO'];
 if (gatewayInterno) {
   app.use('/api', async (req, res, next) => {
     try {
-      const cabeceras = cabecerasParaElGateway(req.headers);
+      const cabeceras = cabecerasParaElGateway(req.headers, req.socket.remoteAddress);
       const conCuerpo = req.method !== 'GET' && req.method !== 'HEAD';
       // `fetch` y no HttpClient: esto no es una vista sino el servidor Node reenviando la
       // petición al gateway. La regla existe para que ningún componente haga red.

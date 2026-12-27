@@ -8,7 +8,6 @@ import bo.aportaya.auditoria.web.generado.modelo.EntradaReprocesarCola;
 import bo.aportaya.auditoria.web.generado.modelo.MensajeSinProcesar;
 import bo.aportaya.auditoria.web.generado.modelo.ResultadoDeReproceso;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.ZoneOffset;
@@ -29,7 +28,6 @@ abstract class RutasDeColasMuertas extends RutasDeIncidentes {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<BandejaDeColasMuertas> listarColasMuertas() {
         Traza.marcarCasoDeUso("CU-191", "listar");
         var bandeja = cu191.listar();
