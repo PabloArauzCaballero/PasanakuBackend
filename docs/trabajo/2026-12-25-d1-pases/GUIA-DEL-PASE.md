@@ -322,7 +322,7 @@ y se avisa.
 
 En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase).
 
-**Primero, `pase.sh cuentas`: deja en pausa el despliegue automático.** Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
+**Primero, dejar en pausa el despliegue automático:** `systemctl disable --now aportaya-autodespliegue.timer` (`pase.sh cuentas` también lo hace; con TEST caído las variables se cargan antes, el día anterior). Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**. **La de transferir es obligatoria** (orquestadora, 26/12): si no se carga, queda en `false` y el pase no se cierra. Mismo orden que las otras: primero la app publicada (paso 5). La de comprar ya vale `true` si no se carga, pero un `false` viejo en Coolify le gana. Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. **La app de hoy no avisa sola que hay una versión nueva** (T1): por eso el aviso va por mensaje. Lo corrige E4 en la corrida chica, y T1 lo comprueba en vivo; es condición del pase. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
@@ -370,7 +370,7 @@ for l in sys.stdin:
     k,_,v=l.strip().partition("="); v=base64.b64decode(v).decode()
     if v: print(("SPRING_PROFILES_ACTIVE" if k=="PERFIL_SPRING" else k)+"="+v)' | sort -u > "$PRESTADO"
   if [ "$(wc -l < "$PRESTADO")" = 4 ]; then
-    docker run -d --name prestada-identidad --network none --env-file "$PRESTADO" --entrypoint sleep "$(docker inspect -f '{{.Config.Image}}' $PG)" 900 >/dev/null && export IDENTIDAD_CONTENEDOR=prestada-identidad && echo "identidad no tiene contenedor: se presta uno con lo cargado en Coolify"
+    docker run -d --rm --name prestada-identidad --network none --env-file "$PRESTADO" --entrypoint sleep "$(docker inspect -f '{{.Config.Image}}' $PG)" 900 >/dev/null && export IDENTIDAD_CONTENEDOR=prestada-identidad && echo "identidad no tiene contenedor: se presta uno con lo cargado en Coolify"
   else echo "PARAR: falta en Coolify alguna de PERFIL_SPRING, MFA_LLAVES, MFA_LLAVE_VIGENTE o SEGURIDAD_PIMIENTA; cargarlas y repetir"; fi
   rm -f "$PRESTADO"
 fi

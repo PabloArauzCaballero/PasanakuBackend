@@ -1,7 +1,5 @@
 # Pase a TEST: qué hacer el día del pase
 
-> **Todavía sin el visto de Revisora 2: no pasar del paso 0 (mirar) hasta que la orquestadora lo diga.**
-
 **TEST está caído. Va en dos tramos: HOY se mira, se respalda y se cargan las cuentas y las variables, sin cortar ni construir nada. MAÑANA, desde las 08:00, se prepara, se cierra y se despliega.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
 ## Cómo se trabaja
@@ -32,7 +30,8 @@ Nada de esto corta, construye ni arranca servicios. Si no se llega hoy, se hace 
 | 0 | El bloque de [MIRAR.md](./MIRAR.md), entero. No hace falta instalar nada antes. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
 | 1 | Bajar los guiones (abajo) | `SEGUIR` |
 | 1-bis | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
-| 1-ter | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar de [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) **todo menos las cuentas de servicio (`*_SERVICIO_*`) y las ocho del almacén (`*_ARCHIVOS_*`)**, y guardar. **No redesplegar** | Quedó cargado. El paso 5 lo revisa |
+| 1-ter | `systemctl disable --now aportaya-autodespliegue.timer`, para que no despliegue solo mientras se cargan variables | No dice nada, o que quitó el enlace |
+| 1-cuar | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar de [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) **todo menos las cuentas de servicio (`*_SERVICIO_*`) y las ocho del almacén (`*_ARCHIVOS_*`)**, y guardar. **No redesplegar** | Quedó cargado. El paso 5 lo revisa |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -47,7 +46,7 @@ El paso 1 termina con: `codigo del pase: 84c61c883 · guia: 22e5fa227869a64f63e1
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 1-cuater | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Lo mismo que ayer |
+| 1-quin | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Lo mismo que ayer |
 | 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas. Con TEST caído arranca `identidad` un momento, o si no tiene contenedor presta uno, y lo deja como estaba |
 | 3 | En Coolify, cargar lo que faltaba de la lista: las `*_SERVICIO_*` y las `*_ARCHIVOS_*`. Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env`. **No redesplegar** | Toda la lista quedó cargada |
 | 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |

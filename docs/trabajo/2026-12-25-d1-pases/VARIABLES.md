@@ -8,6 +8,7 @@
 |---|---|
 | `<SERVICIO>_SERVICIO_TELEFONO`, `_CLAVE` 🔒 y `_TOTP_SEMILLA` 🔒 (39) | Las tres de cada archivo de `/opt/aportaya/secretos/`: `aportes`, `cumplimiento`, `entregas`, `erp`, `garantia`, `grupos`, `inversiones`, `kyc`, `nucleo-financiero`, `publicidad`, `transparencia`, `notificaciones` y `alarmas`. El de `organizador` no se carga. **Sin las 39, el despliegue no empieza** |
 | `KYC_ARCHIVOS_USUARIO` y `_CLAVE` 🔒, `IDENTIDAD_ARCHIVOS_…`, `CONVERSACIONES_ARCHIVOS_…` y `PUBLICIDAD_ARCHIVOS_…` (8) | Las de `/opt/aportaya/secretos/almacen-test.env`, que deja `pase.sh cuentas`. **Sin las ocho, el despliegue no empieza.** `ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` se dejan como están |
+| `URL_COMPROBAR_EXTRACTO` (puede quedar vacía; si se carga, **tiene que empezar con `https://`** o `nucleo-financiero` no arranca) | `https://aportaya.161.97.85.216.sslip.io/comprobar-extracto` |
 | `URL_BACKOFFICE` | `https://backoffice.aportaya.161.97.85.216.sslip.io` |
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | `true` |
 | `CONSUMO_DE_ASIENTOS_HABILITADO` y `CONSUMO_DE_SOCIOS_HABILITADO` | `true` |
