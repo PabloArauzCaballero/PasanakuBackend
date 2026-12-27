@@ -22,7 +22,7 @@ class CU134VencimientoDeRevelacionTest extends EscenarioDeCU134 {
     private static final Instant AHORA = Instant.parse("2026-12-27T14:00:00Z");
 
     @Test
-    @DisplayName("Dado un reloj fijo · Cuando se revela un dato · Entonces vence 15 minutos despues")
+    @DisplayName("Dado un reloj fijo · Cuando se revela un dato · Entonces vence 15 minutos después")
     void venceALosQuinceMinutos() {
         UUID operador = persona();
         UUID participante = persona();

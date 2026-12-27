@@ -1,4 +1,4 @@
-> **AVANCE: 46 / 63 — 73,0 %.**
+> **AVANCE: 49 / 64 — 76,6 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -42,6 +42,17 @@
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
 Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`, `-h13`. `-h12` puede entrar apenas esté `-h5`, y `-h14` cuando esté #978. `-h3` y `-h4` entran dentro de `-h6`.
+
+## Lote D (2026-12-27, rama `claude/f1-cierre-roles-20261227`)
+
+Las decisiones D-1 a D-8 se usaron como provisorias. A los dos superadministradores no se les quitó ninguna capacidad.
+
+- **Completado:** H2.S1.M3, H2.S1.M5 y H2.S2.M1 (ver la columna Estado del plan).
+- **A medias:** H1.S1.M2 (faltan las filas 1 a 5, D-1 y D-2: lo destraba el dueño); H1.S1.M3 (`ADMIN_PLATAFORMA` sigue ofrecido, D-1); H4.S1.M3 (sin corrida con correo local; D-7).
+- **Pendiente:** H1.S2.M4, H1.S2.M5, H4.S1.M1 y H4.S1.M11.
+- **No cubierto:** la descarga y la revelación desde la pantalla contra el servidor real; captura del aviso de vencimiento.
+- **Visto y ajeno al lote:** `tareas-por-rol.spec.ts` marca sin pantalla la toma y la resolución de tareas de reclamos, y `matriz-de-roles.spec.ts` pasa las 200 líneas.
+- **Ambigüedad:** la descarga del padrón usa `PARTICIPANTES_LEER` y cuenta para el tope de búsquedas; no se creó un permiso de exportar. A confirmar con el dueño.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
