@@ -1,6 +1,6 @@
-# ALR-47 · El libro contable no coincide con las billeteras o con el banco
+# ALR-73 · El libro contable no coincide con las billeteras o con el banco
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-47`, severidad CRITICA). Responsable: rol `CONTABILIDAD`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-73`, severidad CRITICA). Responsable: rol `CONTABILIDAD`.
 Escala a: `TESORERIA`. Los dos reciben el aviso en la campana del backoffice.
 
 ## Síntomas

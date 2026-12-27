@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Corre el control contable dos veces por noche (CU-230). Las alarmas no salen de aca: ALR-47 lee los casos y ALR-48 la
+ * Corre el control contable dos veces por noche (CU-230). Las alarmas no salen de aca: ALR-73 lee los casos y ALR-74 la
  * constancia, y asi la segunda salta tambien si este trabajo dejo de correr.
  */
 @Component

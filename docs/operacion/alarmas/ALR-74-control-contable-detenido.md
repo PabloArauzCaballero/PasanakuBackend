@@ -1,6 +1,6 @@
-# ALR-48 · El control diario del libro contable dejó de correr
+# ALR-74 · El control diario del libro contable dejó de correr
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-48`, severidad ALTA). Responsable: rol `SYSTEMS_ADMIN`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-74`, severidad ALTA). Responsable: rol `SYSTEMS_ADMIN`.
 Escala a: `CONTABILIDAD`. Los dos reciben el aviso en la campana del backoffice. Umbral **provisorio**.
 
 ## Síntomas

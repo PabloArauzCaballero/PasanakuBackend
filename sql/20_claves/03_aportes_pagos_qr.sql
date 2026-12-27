@@ -253,6 +253,7 @@ ALTER TABLE aportes.pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_pago_sin_aplic
 ALTER TABLE aportes.pago_sin_aplicar
   ADD CONSTRAINT fk_pago_sin_aplicar_proveedor_id
   FOREIGN KEY (proveedor_id) REFERENCES aportes.proveedor_pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.paso_caso_contable DROP CONSTRAINT IF EXISTS fk_paso_caso_contable_caso_contable_id;
 ALTER TABLE nucleo_financiero.paso_caso_contable
   ADD CONSTRAINT fk_paso_caso_contable_caso_contable_id
@@ -307,6 +308,7 @@ ALTER TABLE aportes.resolucion_pago_sin_aplicar DROP CONSTRAINT IF EXISTS fk_res
 ALTER TABLE aportes.resolucion_pago_sin_aplicar
   ADD CONSTRAINT fk_resolucion_pago_sin_aplicar_pago_sin_aplicar_id
   FOREIGN KEY (pago_sin_aplicar_id) REFERENCES aportes.pago_sin_aplicar (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.resultado_control_contable DROP CONSTRAINT IF EXISTS fk_resultado_control_contable_control_contable_id;
 ALTER TABLE nucleo_financiero.resultado_control_contable
   ADD CONSTRAINT fk_resultado_control_contable_control_contable_id

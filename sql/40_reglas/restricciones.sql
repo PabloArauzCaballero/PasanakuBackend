@@ -6758,7 +6758,7 @@ CREATE TRIGGER tg_caso_contable_paso
   AFTER INSERT OR UPDATE ON caso_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_caso_contable_paso();
 
--- Lo que leen ALR-47 y ALR-48: cuántos casos siguen sin cerrar, desde cuándo, cuántas comparaciones quedaron sin dato y cuándo
+-- Lo que leen ALR-73 y ALR-74: cuántos casos siguen sin cerrar, desde cuándo, cuántas comparaciones quedaron sin dato y cuándo
 -- corrió el control. Nunca de quién ni cuánto. Una fila siempre; `ultima_corrida` vacía es que nunca corrió.
 CREATE OR REPLACE FUNCTION fn_ops_control_contable()
 RETURNS TABLE (casos_sin_cerrar INTEGER, sin_explicar INTEGER, desde TIMESTAMPTZ, sin_dato INTEGER, ultima_corrida TIMESTAMPTZ) AS $$

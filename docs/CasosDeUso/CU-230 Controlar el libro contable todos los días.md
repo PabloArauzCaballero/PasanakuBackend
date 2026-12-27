@@ -36,7 +36,7 @@ normas: [NIIF, ASFI control interno]
 3. Una diferencia que sigue en la corrida siguiente queda **confirmada** y abre un
    [[caso_contable]]. Con una sola corrida no alcanza: algunos asientos llegan un momento
    después que su movimiento.
-4. Suena ALR-47 hasta que no quede ningún caso sin cerrar.
+4. Suena ALR-73 hasta que no quede ningún caso sin cerrar.
 5. Una persona busca la causa y la explica.
 6. **Otra persona** revisa la explicación. La devuelve con un motivo, o cierra el caso si
    el último control ya da igual (`R-CTB-26`).
@@ -48,7 +48,7 @@ El control no corrige nada. La corrección es un asiento o un contra-asiento, po
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | No hay conciliación de alguna cuenta de custodia | `SIN_DATO`: se muestra, no cuenta como igual ni abre caso (ALR-04 avisa que falta) |
-| 1b | El control no corrió en 26 horas | ALR-48 |
+| 1b | El control no corrió en 26 horas | ALR-74 |
 | 3a | La diferencia ya tiene un caso sin cerrar | No se abre otro |
 | 3b | Vuelve después de cerrada | Se abre un caso nuevo |
 | 6a | Lo cierra o lo devuelve quien lo explicó | Rechazo `ES_LA_MISMA_PERSONA` |

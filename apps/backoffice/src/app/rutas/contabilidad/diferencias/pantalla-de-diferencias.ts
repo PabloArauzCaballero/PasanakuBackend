@@ -33,7 +33,7 @@ const EXPORTABLES = [
 ]
 
 /**
- * CU-230 · Diferencias del libro: el último control y los casos. Es la pantalla a la que lleva ALR-47. No corrige importes: un caso
+ * CU-230 · Diferencias del libro: el último control y los casos. Es la pantalla a la que lleva ALR-73. No corrige importes: un caso
  * se explica, y lo cierra otra persona cuando el control ya da igual.
  */
 @Component({

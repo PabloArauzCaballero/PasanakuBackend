@@ -725,7 +725,7 @@ decir lo mismo. Este control lo encuentra solo, sin esperar a que alguien pida u
 extracto o cierre el mes.
 
 **Por qué debe existir.** Sin constancia no se distingue «todo coincide» de «el control
-dejó de correr» (ALR-48).
+dejó de correr» (ALR-74).
 
 **A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. No corrige
 nada (R-CTB-25).
