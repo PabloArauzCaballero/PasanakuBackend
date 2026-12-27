@@ -74,11 +74,29 @@ class AtencionWebTest {
     private CU161Atender atender;
 
     @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega resolver;
+
+    @MockitoBean
     private CU153EmitirBoleto boletos;
 
     static VistaTicket ticket(boolean repetido) {
         return new VistaTicket(
-                T, "SOP-ABCDEFGH", "PAGOS", "No veo mi pago", "ABIERTO", null, 1, 0, EN, EN, null, null, repetido);
+                T,
+                "SOP-ABCDEFGH",
+                "PAGOS",
+                "No veo mi pago",
+                "ABIERTO",
+                null,
+                1,
+                0,
+                EN,
+                EN,
+                null,
+                null,
+                repetido,
+                null,
+                null,
+                false);
     }
 
     private static final String REASIGNACION = "{\"operadorId\":\"" + OP + "\",\"motivo\":\"turno\"}";

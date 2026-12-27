@@ -72,7 +72,22 @@ class SoporteWebTest {
 
     static VistaTicket ticket(boolean repetido) {
         return new VistaTicket(
-                T, "SOP-ABCDEFGH", "PAGOS", "No veo mi pago", "ABIERTO", null, 1, 0, EN, EN, null, null, repetido);
+                T,
+                "SOP-ABCDEFGH",
+                "PAGOS",
+                "No veo mi pago",
+                "ABIERTO",
+                null,
+                1,
+                0,
+                EN,
+                EN,
+                null,
+                null,
+                repetido,
+                null,
+                null,
+                false);
     }
 
     static VistaMensaje mensaje(boolean repetido) {

@@ -60,6 +60,9 @@ class ParticipantesWebTest {
     @MockitoBean
     private CU134LiberarEntrega liberacion;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
+
     @Test
     @DisplayName("buscar: 200 con el directorio, sin contacto")
     void buscarOk() throws Exception {
