@@ -95,8 +95,8 @@ class AlarmasContratoTest {
     @SuppressWarnings("unchecked")
     void formaDelAviso() throws IOException {
         Map<String, Object> contrato = new Yaml()
-                .load(Files.readString(
-                        ReglasDeAlarma.RAIZ.resolve("servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml")));
+                .load(Files.readString(ReglasDeAlarma.RAIZ.resolve(
+                        "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml")));
         Map<String, Object> esquemas =
                 (Map<String, Object>) ((Map<String, Object>) contrato.get("components")).get("schemas");
         Map<String, Object> entrada = (Map<String, Object>) esquemas.get("EntradaNotificacion");
@@ -108,8 +108,8 @@ class AlarmasContratoTest {
     }
 
     private Set<String> rolesSembrados() throws IOException {
-        Map<String, Object> semilla =
-                new Yaml().load(Files.readString(ReglasDeAlarma.RAIZ.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
+        Map<String, Object> semilla = new Yaml()
+                .load(Files.readString(ReglasDeAlarma.RAIZ.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
         Set<String> roles = new HashSet<>();
         for (Object bloque : (List<?>) semilla.get("bloques")) {
             Map<?, ?> b = (Map<?, ?>) bloque;

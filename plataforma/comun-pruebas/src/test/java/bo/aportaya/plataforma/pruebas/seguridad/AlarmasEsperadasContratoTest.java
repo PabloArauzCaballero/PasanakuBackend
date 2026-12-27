@@ -57,9 +57,14 @@ class AlarmasEsperadasContratoTest {
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
     void estanTodas() {
-        assertThat(ReglasDeAlarma.todas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
+        assertThat(ReglasDeAlarma.todas().stream()
+                        .map(r -> (String) r.get("nombre"))
+                        .collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
-        assertThat(ReglasDeAlarma.todas().stream().map(r -> (String) r.get("id")).distinct().count())
+        assertThat(ReglasDeAlarma.todas().stream()
+                        .map(r -> (String) r.get("id"))
+                        .distinct()
+                        .count())
                 .as("ids unicos")
                 .isEqualTo(TIPOS_ESPERADOS.size());
     }

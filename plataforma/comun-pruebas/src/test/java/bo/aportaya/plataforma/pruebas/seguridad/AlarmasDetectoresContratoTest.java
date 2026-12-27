@@ -90,8 +90,8 @@ class AlarmasDetectoresContratoTest {
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {
-        Set<String> enLaRegla =
-                new TreeSet<>((List<String>) ((Map<String, Object>) ReglasDeAlarma.CONFIG.get("outbox")).get("esquemas"));
+        Set<String> enLaRegla = new TreeSet<>(
+                (List<String>) ((Map<String, Object>) ReglasDeAlarma.CONFIG.get("outbox")).get("esquemas"));
         Set<String> servicios;
         try (Stream<Path> hijos = Files.list(ReglasDeAlarma.RAIZ.resolve("servicios"))) {
             servicios = hijos.filter(Files::isDirectory)

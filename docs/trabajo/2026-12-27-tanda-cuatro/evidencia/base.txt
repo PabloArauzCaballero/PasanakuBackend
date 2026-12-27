@@ -1,21 +1,57 @@
-# sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba)
-esquema 1: salida 0 · semillas 1: salida 0 · esquema 2: salida 0 · semillas 2: salida 0
-filas en las 577 tablas: dev 2644 · primera vuelta 2665 · segunda 2665
+# sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba),
+# mas dos preferencias de pago automatico y una decision de cuenta guardadas antes
+dev: 577 tablas, 2647 filas
+vuelta 1: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
+vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
 
-## lo que cambia en el esquema, de dev a la primera vuelta
-> aportes|preferencia_pago_automatico|encendido_por|uuid|YES|
-> entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
-> entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
-> entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
-## entre la primera y la segunda: 0 lineas
+## esquema, de dev a la primera vuelta
+> CREATE INDEX ix_corrida_pago_automatico_dia ON aportes.corrida_pago_automatico USING btree (dia)
+> CREATE UNIQUE INDEX pk_corrida_pago_automatico ON aportes.corrida_pago_automatico USING btree (id)
+> col|aportes|corrida_pago_automatico|corrida_en|timestamp with time zone|NO|
+> col|aportes|corrida_pago_automatico|dia|date|NO|
+> col|aportes|corrida_pago_automatico|fallidas|integer|NO|
+> col|aportes|corrida_pago_automatico|id|uuid|NO|gen_random_uuid()
+> col|aportes|corrida_pago_automatico|no_corresponde|integer|NO|
+> col|aportes|corrida_pago_automatico|pedidas|integer|NO|
+> col|aportes|corrida_pago_automatico|sin_datos|integer|NO|
+> col|aportes|corrida_pago_automatico|terminada|boolean|NO|false
+> col|aportes|preferencia_pago_automatico|encendido_por|uuid|YES|
+> col|entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
+> col|entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
+> col|entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
+> disparador|aportes.corrida_pago_automatico|tg_corrida_pago_automatico_append_only
+> funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|aportes.fn_ops_pago_automatico(timestamp with time zone)|a28c7fbff98d6526edf2bafe08c9002a|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> permiso|aportes|corrida_pago_automatico|pasanaku|DELETE
+> permiso|aportes|corrida_pago_automatico|pasanaku|INSERT
+> permiso|aportes|corrida_pago_automatico|pasanaku|REFERENCES
+> permiso|aportes|corrida_pago_automatico|pasanaku|SELECT
+> permiso|aportes|corrida_pago_automatico|pasanaku|TRIGGER
+> permiso|aportes|corrida_pago_automatico|pasanaku|TRUNCATE
+> permiso|aportes|corrida_pago_automatico|pasanaku|UPDATE
+> permiso|aportes|corrida_pago_automatico|rol_auditor|SELECT
+> permiso|aportes|corrida_pago_automatico|svc_aportes|INSERT
+> permiso|aportes|corrida_pago_automatico|svc_aportes|SELECT
+> restriccion|aportes.corrida_pago_automatico|pk_corrida_pago_automatico|PRIMARY KEY (id)
+## esquema, entre la primera y la segunda: 0 lineas
+## esquema, entre la base actualizada y una nueva: 0 lineas
 
-## lo que cambia en los datos, de dev a la primera vuelta (tabla|filas|huella)
-< notificaciones.evento_notificable|84|6a786954ea24bcc543ee7adaa1a16e45
-> notificaciones.evento_notificable|87|480fc6f3a6d36d8fa4a4cb0083f5ee68
-< notificaciones.plantilla_mensaje|257|5b3bea6ef9277703cf8551bafcb0e1b4
-> notificaciones.plantilla_mensaje|266|f09424ec5f0a918084e43b37c6c71638
-< notificaciones.version_plantilla|289|97c7725ed7d46077aaa12ca2f7045651
-> notificaciones.version_plantilla|298|5f14f5c604b8a972ef8c08ce8dc8d585
-## entre la primera y la segunda: 0 lineas
+## datos, de dev a la primera vuelta (tabla|filas|huella)
+> aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
+< aportes.preferencia_pago_automatico|2|bf743b79e13852c3c60c124e6da439cc
+> aportes.preferencia_pago_automatico|2|ffc38b7bdf4c27d2c3ed682a04cb4b2e
+< entregas.verificacion_cuenta_destino|1|31c20106eac3871ff809fd7149a917c8
+> entregas.verificacion_cuenta_destino|1|139a5a3b4059735c3028a3ec02c9d8ce
+< notificaciones.evento_notificable|84|895c2a017bb95b20f16f2f6499bb7e3c
+> notificaciones.evento_notificable|87|893ffddc346fc4c7446bf70ff380b0a3
+< notificaciones.plantilla_mensaje|257|7c190e0d06e9ef9b409fb11112fa5f5b
+> notificaciones.plantilla_mensaje|266|f0d4a840a29b0c59b978a5a213685ed3
+< notificaciones.version_plantilla|289|ef21d4a100baa0fbbfe4fd54d219f4db
+> notificaciones.version_plantilla|298|7b0b9995184a5a0cafef58247c98df80
+## datos, entre la primera y la segunda: 0 lineas
 
-Columnas, restricciones y permisos de la base actualizada: iguales a los de una base nueva.
+## lo guardado antes sigue
+preferencias 2, con persona 0
+decisiones 1, con datos decididos 0
+
+## prueba_humo.sql sobre una base nueva: 193 OK, 0 FALLA
