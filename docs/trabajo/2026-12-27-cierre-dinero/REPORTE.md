@@ -51,4 +51,5 @@ Las capturas se miraron y no se versionan.
 
 ## Decisiones y ambigüedades
 - CU-27 pide avisar con el motivo y el monto. El aviso no los lleva: el motivo es texto libre de quien gestiona y puede nombrar a otra persona. Manda a verlos en la app. A confirmar.
+- Los avisos de reclamo respondido, prorrogado y resuelto que traía `e12…-h18` quedan fuera. `EventosReservadosContratoTest` solo admite cuatro eventos de `cumplimiento` con persona, y estos tres no están. Propuesta para avisar sin sumarla: el evento sigue llevando solo el identificador del reclamo, y `notificaciones` le pide a `cumplimiento` de quién es, su código y el resultado, por HTTP interno y con su credencial de servicio (el mismo camino que ya usa con `grupos` para los destinatarios de un aviso). Hacen falta: esa lectura en `cumplimiento`, solo para `SERVICIO_NOTIFICACIONES` y con rastro; su pacto; y que, si no responde, el evento se reintente en vez de perderse. Los textos ya escritos están en `…-h18`.
 - Las restricciones anteriores a este cambio no se avisan: su levantamiento no decía de quién era.

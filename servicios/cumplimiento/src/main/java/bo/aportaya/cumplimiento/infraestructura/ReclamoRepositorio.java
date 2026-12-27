@@ -34,7 +34,6 @@ public class ReclamoRepositorio {
     public Optional<Reclamo> porId(DSLContext dsl, UUID id) {
         return dsl.select(
                         DSL.field("id", UUID.class),
-                        DSL.field("codigo", String.class),
                         DSL.field("usuario_id", UUID.class),
                         DSL.field("estado", String.class),
                         DSL.field("resultado", String.class),
@@ -47,7 +46,6 @@ public class ReclamoRepositorio {
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(f -> new Reclamo(
                         f.get("id", UUID.class),
-                        f.get("codigo", String.class),
                         f.get("usuario_id", UUID.class),
                         f.get("estado", String.class),
                         f.get("resultado", String.class),
@@ -158,20 +156,10 @@ public class ReclamoRepositorio {
                 == 1;
     }
 
-    /** El reclamo al que pertenece una instancia superior. */
-    public Optional<Reclamo> deLaInstancia(DSLContext dsl, UUID instanciaId) {
-        return dsl.select(DSL.field("reclamo_id", UUID.class))
-                .from(DSL.table(DSL.name("cumplimiento", "instancia_reclamo")))
-                .where(DSL.field("id", UUID.class).eq(instanciaId))
-                .fetchOptional(0, UUID.class)
-                .flatMap(id -> porId(dsl, id));
-    }
-
     /** Reclamos cuyo plazo vencio sin respuesta: lo que el control diario escala. */
     public List<Reclamo> vencidosSinResponder(DSLContext dsl, OffsetDateTime corte) {
         return dsl.select(
                         DSL.field("id", UUID.class),
-                        DSL.field("codigo", String.class),
                         DSL.field("usuario_id", UUID.class),
                         DSL.field("estado", String.class),
                         DSL.field("resultado", String.class),
@@ -189,7 +177,6 @@ public class ReclamoRepositorio {
                                 .lt(corte)))
                 .fetch(f -> new Reclamo(
                         f.get("id", UUID.class),
-                        f.get("codigo", String.class),
                         f.get("usuario_id", UUID.class),
                         f.get("estado", String.class),
                         f.get("resultado", String.class),
@@ -251,7 +238,6 @@ public class ReclamoRepositorio {
 
     public record Reclamo(
             UUID id,
-            String codigo,
             UUID usuarioId,
             String estado,
             String resultado,

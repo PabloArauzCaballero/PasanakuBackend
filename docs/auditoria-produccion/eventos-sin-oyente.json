@@ -18,7 +18,6 @@
   "publicidad.campana_pausada": "Rastro de quién pausó un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "publicidad.campana_reanudada": "Rastro de quién volvió a mostrar un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
-  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento.",
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
@@ -165,6 +164,18 @@
   "identidad.medida_cuenta_apelada": {
    "duena": "por asignar",
    "que_falta": "Falta confirmar cómo se entera quien resuelve: hoy lo ve al abrir el expediente."
+  },
+  "cumplimiento.reclamo_respondido": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: la respuesta al reclamo tiene que llegar a quien reclamó."
+  },
+  "cumplimiento.reclamo_prorrogado": {
+   "duena": "E12 · avisos obligatorios",
+   "que_falta": "Aviso obligatorio: el plazo nuevo del reclamo."
+  },
+  "cumplimiento.instancia_resuelta": {
+   "duena": "por asignar",
+   "que_falta": "Aviso obligatorio: la resolución del reclamo elevado."
   }
  },
  "oyentes_sin_emisor": {

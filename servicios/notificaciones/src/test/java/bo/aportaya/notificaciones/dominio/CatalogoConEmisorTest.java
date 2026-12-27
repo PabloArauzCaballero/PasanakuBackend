@@ -39,6 +39,7 @@ class CatalogoConEmisorTest {
             Map.entry("PLAN_REGULARIZACION_APROBADO", EVENTO),
             Map.entry("PROMESA_DE_PAGO_POR_VENCER", EVENTO),
             Map.entry("RECLAMO_RECIBIDO", EVENTO),
+            Map.entry("RECLAMO_RESUELTO", EVENTO + " (cumplimiento.reclamo_respondido)"),
             Map.entry("REVERSO_APLICADO", "lo reemplazan APORTE_REVERTIDO y APORTE_ANULADO"),
             Map.entry("REVISION_KYC_REQUERIDA", CUMPLIMIENTO),
             Map.entry("SEGUNDO_FACTOR_SOLICITADO", "el codigo lo manda identidad directo"),

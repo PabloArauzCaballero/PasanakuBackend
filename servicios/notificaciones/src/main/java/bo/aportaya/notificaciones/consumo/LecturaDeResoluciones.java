@@ -13,16 +13,13 @@ import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
 /**
- * Lo que se resolvio sobre una persona: su reclamo, su sancion como organizador, un expediente sobre su cuenta. El aviso dice que
- * paso y como seguir; nunca el motivo que escribio un analista, que puede nombrar a otra persona (regla 90.2).
+ * Lo que se resolvio sobre una persona: una restriccion por deuda, su sancion como organizador, un expediente sobre su
+ * cuenta. El aviso dice que paso y como seguir; nunca el motivo que escribio un analista, que puede nombrar a otra persona (regla 90.2).
  *
  * <p>Los hechos de la UIF, los casos y las alertas de cumplimiento NO pasan por aca: avisarlos esta prohibido.
  */
 final class LecturaDeResoluciones {
 
-    static final String RECLAMO_RESPONDIDO = "aportaya.cumplimiento.reclamo_respondido";
-    static final String RECLAMO_PRORROGADO = "aportaya.cumplimiento.reclamo_prorrogado";
-    static final String INSTANCIA_RESUELTA = "aportaya.cumplimiento.instancia_resuelta";
     static final String DILIGENCIA_OBSERVADA = "aportaya.cumplimiento.diligencia_observada";
     static final String RESTRINGIDO = "aportaya.garantia.usuario_restringido";
     static final String RESTRICCION_LEVANTADA = "aportaya.garantia.restriccion_levantada";
@@ -34,11 +31,6 @@ final class LecturaDeResoluciones {
     static final String MEDIDA_FIRME = "aportaya.identidad.medida_cuenta_firme";
     static final String ENTREGA_LIBERADA = "aportaya.identidad.medida_cuenta_entrega_liberada";
 
-    private static final Map<String, String> RESPUESTAS = Map.of(
-            "FAVORABLE", "te dimos la razón",
-            "PARCIAL", "te dimos la razón en parte",
-            "DESFAVORABLE", "no te dimos la razón",
-            "DESISTIDO", "quedó cerrado porque lo retiraste");
     private static final Map<String, String> SANCIONES = Map.of(
             "ADVERTENCIA", "una advertencia",
             "REDUCCION_LIMITE", "una reducción de tus límites",
@@ -60,19 +52,6 @@ final class LecturaDeResoluciones {
 
     private static List<Aviso> avisos(ConsumerRecord<String, String> registro, JsonNode c) {
         return switch (registro.topic()) {
-            case RECLAMO_RESPONDIDO ->
-                uno(
-                        registro,
-                        c,
-                        "RECLAMO_RESUELTO",
-                        Map.of("codigo", codigo(c), "resultado", conocido(RESPUESTAS, c, "resultado")));
-            case RECLAMO_PRORROGADO ->
-                uno(
-                        registro,
-                        c,
-                        "RECLAMO_PRORROGADO",
-                        Map.of("codigo", codigo(c), "fecha_limite", fecha(c, "prorrogaHasta")));
-            case INSTANCIA_RESUELTA -> uno(registro, c, "RECLAMO_INSTANCIA_RESUELTA", Map.of("codigo", codigo(c)));
             case DILIGENCIA_OBSERVADA -> uno(registro, c, "DOCUMENTOS_FALTANTES", Map.of());
             case RESTRINGIDO -> restringida(registro, c);
             case RESTRICCION_LEVANTADA -> uno(registro, c, "RESTRICCION_POR_DEUDA_LEVANTADA", Map.of());
@@ -135,10 +114,6 @@ final class LecturaDeResoluciones {
         Map<String, String> variables = new HashMap<>(datos);
         variables.put("fecha", VariablesDelAviso.fechaYHora(LecturaDeMovimientos.ocurridoEn(registro)));
         return List.of(new Aviso(tipo, LecturaDeMovimientos.uuid(c, "usuarioId"), variables));
-    }
-
-    private static String codigo(JsonNode c) {
-        return LecturaDeMovimientos.texto(c, "codigo");
     }
 
     private static String conocido(Map<String, String> textos, JsonNode c, String campo) {

@@ -21,9 +21,6 @@ public class ConsumidorDeResolucionesKafka {
 
     @KafkaListener(
             topics = {
-                "aportaya.cumplimiento.reclamo_respondido",
-                "aportaya.cumplimiento.reclamo_prorrogado",
-                "aportaya.cumplimiento.instancia_resuelta",
                 "aportaya.cumplimiento.diligencia_observada",
                 "aportaya.garantia.usuario_restringido",
                 "aportaya.garantia.restriccion_levantada",

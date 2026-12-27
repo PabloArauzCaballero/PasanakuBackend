@@ -16,19 +16,19 @@
 - La app no tiene pantalla para una sanción de organizador ni para una medida de cuenta: el aviso lleva a Ayuda.
 
 ## H1 — Reclamos, sanciones y expedientes de cuenta
-**CA:** cada resolución avisa una vez a su persona. **DoD:** la tabla. **Estado:** HECHO
+**CA:** cada resolución avisa una vez a su persona. **DoD:** la tabla. **Estado:** A MEDIAS: faltan los avisos del reclamo
 ### H1.S1 — Productores (aditivo)
-**CA:** el evento dice de quién es. **DoD:** la tabla. **Estado:** HECHO
+**CA:** el evento dice de quién es. **DoD:** la tabla. **Estado:** A MEDIAS: falta M1
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `cumplimiento`: `usuarioId` y `codigo` en respondido, prorrogado e instancia resuelta | están en el evento | pruebas de CU-52 y CU-53 → verde | HECHO |
+| H1.S1.M1 | `cumplimiento`: `usuarioId` y `codigo` en respondido, prorrogado e instancia resuelta | están en el evento | pruebas de CU-52 y CU-53 → verde | BLOQUEADO: esos tres eventos no pueden decir de quién son (`EventosReservadosContratoTest`); ver la propuesta en el REPORTE |
 | H1.S1.M2 | `organizador`: `usuarioId` en sanción y apelación resuelta | están en el evento | `CU93Test` → verde | HECHO |
 | H1.S1.M3 | `identidad`: `resultado` en la decisión de la medida | está en el evento | pruebas de CU-134 → verde | HECHO |
 ### H1.S2 — Avisos
-**CA:** el texto dice qué pasó y cómo seguir, sin motivo libre ni datos de otros. **DoD:** la tabla. **Estado:** HECHO
+**CA:** el texto dice qué pasó y cómo seguir, sin motivo libre ni datos de otros. **DoD:** la tabla. **Estado:** A MEDIAS: falta el reclamo en M1
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Lectura, textos y pantalla bloqueada | cada pacto avisa a su persona; un evento viejo, a nadie | `LecturaDeResolucionesTest` → verde | HECHO |
+| H1.S2.M1 | Lectura, textos y pantalla bloqueada | cada pacto avisa a su persona; un evento viejo, a nadie | `LecturaDeResolucionesTest` → verde | A MEDIAS: andan los ocho avisos que no son de un reclamo; los tres del reclamo dependen de H1.S1.M1 |
 | H1.S2.M2 | Regresión de los cuatro servicios | 0 fallos | suites completas | HECHO |
 | H1.S2.M3 | «Rechazamos tu apelación» a quien tiene la cuenta suspendida no dice «quedó firme» (pedido de la orquestadora) | dice que el plazo sigue detenido; al volver sale el definitivo | `AvisosAlRecuperarElAccesoRepositorioTest` → verde | HECHO |
 | H1.S2.M4 | Recorrido con servicios reales | con `notificaciones` apagado el aviso espera; repetido, sale uno | `evidencia/recorrido-servicios-reales.txt` | HECHO |

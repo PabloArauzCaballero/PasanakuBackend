@@ -25,9 +25,6 @@ class LecturaDeResolucionesTest {
 
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource({
-        "cumplimiento-notificaciones-reclamo-respondido, RECLAMO_RESUELTO",
-        "cumplimiento-notificaciones-reclamo-prorrogado, RECLAMO_PRORROGADO",
-        "cumplimiento-notificaciones-instancia-resuelta, RECLAMO_INSTANCIA_RESUELTA",
         "cumplimiento-notificaciones-diligencia-observada, DOCUMENTOS_FALTANTES",
         "garantia-notificaciones-usuario-restringido, RESTRICCION_POR_DEUDA",
         "garantia-notificaciones-restriccion-levantada, RESTRICCION_POR_DEUDA_LEVANTADA",
@@ -75,8 +72,6 @@ class LecturaDeResolucionesTest {
 
     @ParameterizedTest
     @CsvSource({
-        "cumplimiento-notificaciones-reclamo-respondido, resultado",
-        "cumplimiento-notificaciones-reclamo-prorrogado, prorrogaHasta",
         "garantia-notificaciones-usuario-restringido, vigenteHasta",
         "organizador-notificaciones-sancionado, tipo",
         "organizador-notificaciones-apelacion-resuelta, estadoDeLaSancion",

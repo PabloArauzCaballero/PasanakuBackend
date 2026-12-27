@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 14 — 64,3 %.**
+> **AVANCE: 7 / 14 — 50,0 %.**
 
 # Reporte — La persona se entera de lo que se resolvió sobre ella (condición 75)
 
@@ -8,22 +8,25 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Los eventos de un reclamo dicen de quién es y su código | `:servicios:cumplimiento:integrationTest` | PASS |
 | H1.S1.M2 | Los de la sanción a un organizador, de quién es | `:servicios:organizador:integrationTest` | PASS |
 | H1.S1.M3 | La decisión sobre una cuenta dice si se confirmó o se desestimó | `CU134ApelacionTest` | PASS |
-| H1.S2.M1 | Once avisos: reclamo respondido, prorrogado y resuelto en instancia superior; documento faltante; sanción y su apelación; expediente de cuenta abierto, confirmado, sin efecto y firme; entrega liberada | `LecturaDeResolucionesTest` | PASS |
 | H1.S2.M2 | Regresión de los cuatro servicios | ver Evidencia | PASS |
 | H1.S2.M3 | A quien tiene la cuenta suspendida se le dice que se rechazó su apelación y que el plazo sigue detenido | `AvisosAlRecuperarElAccesoRepositorioTest` | PASS |
-| H1.S2.M4 | Con cinco servicios reales, Kafka y PostgreSQL: 12 hechos publicados con `notificaciones` apagado dan 12 avisos al encenderlo, también con los que publicaron ya apagados; publicados otra vez, siguen siendo 12 | [salida](./evidencia/recorrido-servicios-reales.txt) | PASS, 0 en la cola de fallos |
+| H1.S2.M4 | Antes de sacar los del reclamo: con cinco servicios reales, Kafka y PostgreSQL: 12 hechos publicados con `notificaciones` apagado dan 12 avisos al encenderlo, también con los que publicaron ya apagados; publicados otra vez, siguen siendo 12 | [salida](./evidencia/recorrido-servicios-reales.txt) | PASS, 0 en la cola de fallos |
 | H2.S1.M1 | Se le avisa que la restringieron por una deuda, que pagar sigue abierto y hasta cuándo; y cuando se la levantan (2026-12-27) | `AvisosDeRestriccionYRecargoRepositorioTest`, `CU27RechazosTest`, `CU25DarleLaRazonTest` | PASS |
 | H2.S1.M2 | Se le avisa cada recargo una vez, con el importe en la app y el correo y no en el teléfono (2026-12-27) | la misma y `CU21Test` | PASS |
 
 ## A medias
-ninguna
+### H1.S2.M1 — Avisos
+- Qué anda: ocho avisos: documento faltante; sanción y su apelación; expediente de cuenta abierto, confirmado, sin efecto y firme; entrega liberada (`LecturaDeResolucionesTest`, PASS).
+- Qué no anda: los tres del reclamo (respondido, prorrogado, resuelto en instancia superior), fuera desde el 2026-12-27.
+- Qué falta exactamente: lo de H1.S1.M1.
+- Dónde quedó: `…-h18` tiene los textos.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H1.S1.M1 | BLOQUEADO | `EventosReservadosContratoTest` solo admite cuatro eventos de `cumplimiento` con persona, y estos tres no están. Propuesta para avisar sin sumarla: el evento sigue llevando solo el identificador del reclamo, y `notificaciones` le pide a `cumplimiento` de quién es, su código y el resultado, por HTTP interno y con su credencial de servicio (el mismo camino que ya usa con `grupos` para los destinatarios de un aviso). Hacen falta: esa lectura en `cumplimiento`, solo para `SERVICIO_NOTIFICACIONES` y con rastro; su pacto; y que, si no responde, el evento se reintente en vez de perderse. Los textos ya escritos están en `…-h18` |
 | H3 (5 microtareas) | TODO | Va para PRODUCCIÓN, condición 137 |
 
 ## Evidencia
