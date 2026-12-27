@@ -117,7 +117,8 @@ class CU11SimulacionDeOperacionTest extends BaseDeSimulacionDeOperacion {
                     "/socios/interno/" + negocio + "/freno",
                     200,
                     "{\"socioId\":\"%s\",\"frenado\":false,\"version\":1}".formatted(negocio));
-            // Lo acumulado de un negocio no sale por ningun camino sin las dos firmas de Tesoreria, tampoco por este (condicion 133).
+            // Lo acumulado de un negocio no sale por ningun camino sin las dos firmas de Tesoreria, tampoco por este
+            // (condicion 133).
             assertThat(terminar(operador, retiro, "RECHAZADO", RETIROS).codigo())
                     .isEqualTo("AP-CU11-23");
             assertThat(estadoDe(retiro)).isEqualTo("AUTORIZADA");

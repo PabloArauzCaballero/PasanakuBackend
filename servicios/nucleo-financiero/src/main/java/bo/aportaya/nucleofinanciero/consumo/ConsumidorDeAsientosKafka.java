@@ -71,7 +71,8 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.fondo_cerrado",
                 // CU-173: plata confirmada por la pasarela que no se pudo acreditar: D custodia / H pagos por aplicar.
                 "aportaya.aportes.pago_por_aplicar_registrado",
-                // Los mismos hechos, vueltos a mandar desde la bandeja porque Kafka ya no los guardaba. Tema aparte: en el comun,
+                // Los mismos hechos, vueltos a mandar desde la bandeja porque Kafka ya no los guardaba. Tema aparte: en
+                // el comun,
                 // notificaciones y transparencia los tomarian por nuevos.
                 "aportaya.garantia.fondo_devuelto.atrasados",
                 "aportaya.garantia.cobertura_aplicada.atrasados",

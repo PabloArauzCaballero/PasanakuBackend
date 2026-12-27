@@ -19,13 +19,13 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Clasificar los PR abiertos | Cada PR hacia `dev` tiene destino | tabla en `REPORTE.md` | EN CURSO |
-| H1.S1.M2 | #1118, #1125 y #1181, por su unión `ae358b3fe` | Adentro, con sus 4 rojos corregidos | `:servicios:nucleo-financiero` completo → verde | TODO |
-| H1.S1.M3 | #1185 | Adentro | el mismo → verde | TODO |
-| H1.S1.M4 | #1119, solo `9dd5dbf7e` | El aviso apura y no acredita | `*CU10AvisoDeRecarga*` → verde | TODO |
-| H1.S1.M5 | #1172 | Adentro | `comun-mensajeria`, `*Atrasados*` → verde | TODO |
-| H1.S1.M6 | #1110 | Adentro | `:servicios:identidad:integrationTest`, `verificar_rol_real.py` → verde | TODO |
-| H1.S1.M7 | #1100 | Adentro o reemplazado | `probar_reconstruir.sh`, pruebas de archivos → verde | TODO |
+| H1.S1.M1 | Clasificar los PR abiertos | Cada PR hacia `dev` tiene destino | tabla en `REPORTE.md` | HECHO |
+| H1.S1.M2 | #1118, #1125 y #1181, por su unión `ae358b3fe` | Adentro, con sus 4 rojos corregidos | `:servicios:nucleo-financiero` completo → verde | EN CURSO (unido; pruebas corriendo) |
+| H1.S1.M3 | #1185 | Adentro | el mismo → verde | EN CURSO (unido; pruebas corriendo) |
+| H1.S1.M4 | #1119, solo `9dd5dbf7e` | El aviso apura y no acredita | `*CU10AvisoDeRecarga*` → verde | EN CURSO (unido; pruebas corriendo) |
+| H1.S1.M5 | #1172 | Adentro | `comun-mensajeria`, `*Atrasados*` → verde | EN CURSO (unido; pruebas corriendo) |
+| H1.S1.M6 | #1110 | Adentro | `:servicios:identidad:integrationTest`, `verificar_rol_real.py` → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
+| H1.S1.M7 | #1100 | Adentro o reemplazado | `probar_reconstruir.sh`, pruebas de archivos → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
 | H1.S1.M8 | #985 o `cierre-links` | Entra una sola versión | `:servicios:publicidad`, backoffice → verde | TODO |
 | H1.S1.M9 | Ramas `f1-cierre-*` | Entran con SHA aprobado | `git merge-base --is-ancestor` → 0 | TODO |
 

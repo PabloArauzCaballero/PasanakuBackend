@@ -115,8 +115,7 @@ class ConsumidorDeAsientosKafkaTest {
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
         assertThat(entrega.topics())
                 .containsExactlyInAnyOrder(
-                        "aportaya.entregas.desembolso_acreditado",
-                        "aportaya.entregas.desembolso_acreditado.atrasados");
+                        "aportaya.entregas.desembolso_acreditado", "aportaya.entregas.desembolso_acreditado.atrasados");
         assertThat(entrega.groupId()).as("sigue desde lo ya leido").isEqualTo(escucha.groupId());
         assertThat(escucha.topics())
                 .filteredOn(tema -> !tema.endsWith(".atrasados"))

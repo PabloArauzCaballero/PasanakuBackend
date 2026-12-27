@@ -66,6 +66,7 @@ final class PoliticaDeAcceso {
                             "CU-15: quien recibe un extracto no tiene cuenta. No escribe nada: es POST para que el codigo no quede en "
                                     + "la direccion. La credencial es el codigo impreso, veinte signos al azar (100 bits), con tope "
                                     + "por IP en el borde; responde si es autentico, cuando se emitio y de que periodo, nunca de quien")),
+            Map.entry(
                     "recibirAvisoDeRecarga",
                     new ControlCompensatorio(
                             "servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/AvisoDePagoDeRecarga.java",
