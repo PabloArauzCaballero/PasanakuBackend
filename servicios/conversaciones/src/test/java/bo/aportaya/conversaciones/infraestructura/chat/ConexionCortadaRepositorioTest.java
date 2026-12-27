@@ -62,7 +62,8 @@ class ConexionCortadaRepositorioTest {
     }
 
     @Test
-    @DisplayName("la baja que no consigue el bloqueo a tiempo se reintenta sin tope, aunque restaurar el rol tambien falle")
+    @DisplayName(
+            "la baja que no consigue el bloqueo a tiempo se reintenta sin tope, aunque restaurar el rol tambien falle")
     void sinElBloqueo() throws Exception {
         UUID socio = UUID.randomUUID();
         UUID usuario = usuario();
@@ -77,7 +78,8 @@ class ConexionCortadaRepositorioTest {
     }
 
     @Test
-    @DisplayName("la baja que encuentra la base en solo lectura se reintenta sin tope, aunque restaurar el rol tambien falle")
+    @DisplayName(
+            "la baja que encuentra la base en solo lectura se reintenta sin tope, aunque restaurar el rol tambien falle")
     void enSoloLectura() {
         try (var grupo = new HikariDataSource()) {
             var miembros = sobre(grupo, "SET default_transaction_read_only = on");
@@ -92,8 +94,8 @@ class ConexionCortadaRepositorioTest {
         assertThat(falla.sqlState()).isEqualTo(estado);
         assertThat(falla.getSuppressed())
                 .singleElement()
-                .isInstanceOfSatisfying(
-                        DataAccessException.class, eco -> assertThat(eco.sqlState()).isEqualTo("25P02"));
+                .isInstanceOfSatisfying(DataAccessException.class, eco -> assertThat(eco.sqlState())
+                        .isEqualTo("25P02"));
         assertThat(espera(falla)).as("sin tope").isNotNull();
     }
 
