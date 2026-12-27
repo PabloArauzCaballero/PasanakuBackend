@@ -4,7 +4,9 @@
 > - **Guiones: `7cbbb9e93857568bac6b22b7c0885a370989f67d`.** La [hoja corta](../2026-12-25-d1-pases/HOJA-CORTA.md) y `instalar.sh` ya los tienen fijados. `guiones/PASE` sigue en `33248b721`: falta el código final, y se pone con `guiones/fijar.sh`.
 > - **Horario: domingo 27, preparación de 08:00 a 10:00 y pase de 10:00 a 16:00, hora de Bolivia.** El límite para cerrar sigue siendo las 12:00, y volver atrás tiene que terminar antes de las 20:00: esos dos no se corrieron. Los choques con lo automático están en la guía, «Lo automático, contra el horario del domingo».
 > - **La dirección de TEST ya no está fija en ningún comando:** `comprobar` la exige en `DOMINIO_DE_TEST` y, sin ella, dice `PARAR` antes de hacer nada.
-> - **Batería:** RESULTADO_BATERIA
+> - **Batería:** sobre `7cbbb9e93`, en cinco servidores simulados sin red ([salida](./evidencia/bateria-7cbbb9e93.txt)). `fallas`: 34 de 34. `frenos`: 29 de 29. Cortes: 13 de 14 a la primera, y el último («volver, cortado al volver a desplegar») dio `PARAR` por un defecto del doble de Docker; corregido el doble, sin tocar los guiones, terminó en `SEGUIR`.
+> - **El arreglo de `alarmas` (489fa6b9b), verificado:** con `alarmas` arriba, `comprobar` y `abrir` terminan en `SEGUIR` y `confirmar` corre sus 25 comandos. Al quitar el arreglo, `comprobar`, `confirmar`, `abrir` y `volver` dan `PARAR`.
+> - **No quedó en `SEGUIR` en el simulador:** `preparar` termina con 5 `PARAR`: CI, tokens, dos de los datos de demostración, y el ensayo sobre una copia (3-B), que sin red no puede construir su imagen; con red había pasado sobre `bdd403577` y no cambió. `confirmar` no llega a `SEGUIR` porque faltan servicios reales. De `abrir` se corrió solo su comando propio, no los que comparte con otras etapas.
 > - Falta: la revisión independiente, la corrida completa del CI, el código final, y el servidor real.
 
 # Reporte — Guía del pase completo a TEST y ensayo de datos

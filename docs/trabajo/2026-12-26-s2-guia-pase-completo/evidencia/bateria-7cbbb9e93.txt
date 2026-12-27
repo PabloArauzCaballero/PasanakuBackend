@@ -178,3 +178,19 @@ PARAR: todavia hay un despliegue corriendo por detras. Mirar con «bash pase/pas
    andando: 0 de 19 · construido: 33248b721
 base-devuelta base-tocada canales cerrar desplegar preparar
 FIN
+
+== tercero.txt, repetido con el doble de docker corregido durante la corrida (sin contenedores escribia un renglon vacio; el docker real no escribe nada)
+== punto de partida
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 2cb096d08
+== tercer pase, cortado con los servicios a medio reemplazar
+SEGUIR
+desplegar · comando 097 ([ "$(grep -c " si$" sim/contenedores)" -ge 6 ]): cortado · estado al cortar: ninguno · al repetir: SEGUIR
+34 personas, 645 tablas
+   andando: 19 de 19 · construido: 33248b721
+== volver, cortado al volver a desplegar
+volver · comando 144 (a los 4s): cortado · estado al cortar: ninguno · al repetir: SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+34 personas, 605 tablas
+   andando: 19 de 19 · construido: 231a04dc7
+volver
+FIN
