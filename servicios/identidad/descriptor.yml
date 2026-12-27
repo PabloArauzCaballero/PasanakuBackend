@@ -18,7 +18,7 @@ pool:
 recursos:
   # Mas que el resto: el calculo de las claves usa memoria nativa, fuera de Java. Por eso Java toma menos que el 65 % comun.
   memoria: 1024Mi
-  java_porcentaje: 45            # tope de Java sobre esa memoria; sin esta linea rige el de la imagen
+  java_porcentaje: 35            # tope de Java; el resto es para las claves, /tmp y las fotos que se entregan (condicion 127)
   cpu: 2000m
 sondas:
   readiness: /actuator/health/readiness   # mira base y Kafka

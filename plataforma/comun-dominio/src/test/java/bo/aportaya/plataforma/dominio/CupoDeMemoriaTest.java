@@ -125,6 +125,21 @@ class CupoDeMemoriaTest {
         assertThatThrownBy(() -> new ArchivoPorLeer(-1, () -> null)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    @DisplayName(
+            "si armar lo que se entrega falla, tambien con un Error, el lugar vuelve; si sale bien, lo cierra quien lo recibe")
+    void alEntregar() throws Exception {
+        var cupo = new CupoDeMemoria(10L * MB, Duration.ZERO);
+        assertThatThrownBy(() -> cupo.paraEntregar(10L * MB, lugar -> {
+                    throw new OutOfMemoryError("de ensayo");
+                }))
+                .isInstanceOf(OutOfMemoryError.class);
+        CupoDeMemoria.Lugar entregado = cupo.paraEntregar(10L * MB, lugar -> lugar); // entra: el anterior volvio
+        assertThatThrownBy(() -> cupo.tomar(10L * MB)).isInstanceOf(ServicioNoDisponible.class); // sigue tomado
+        entregado.close();
+        cupo.tomar(10L * MB).close();
+    }
+
     private static void esperar(CountDownLatch senal) {
         try {
             senal.await();

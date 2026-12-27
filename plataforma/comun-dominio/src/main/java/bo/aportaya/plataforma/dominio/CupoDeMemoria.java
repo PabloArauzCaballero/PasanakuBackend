@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  */
 public final class CupoDeMemoria {
 
-    /** AP-CU00-05: hay demasiados archivos subiendo a la vez. */
+    /** AP-CU00-05: hay demasiados archivos a la vez, subiendo o entregandose. */
     public static final CodigoError CODIGO = CodigoError.de(0, 5);
 
     /** Un tercio de la memoria del proceso para todas las subidas juntas. */
@@ -80,6 +80,30 @@ public final class CupoDeMemoria {
         return () -> libre.release(lugar);
     }
 
+    /**
+     * Para lo que se sigue entregando despues de armarlo: el lugar lo cierra quien lo recibe. Si armarlo falla, tambien con un
+     * {@link Error}, se devuelve aca.
+     */
+    public <T> T paraEntregar(long bytes, Armado<T> armado) throws Exception {
+        Lugar lugar = tomar(bytes);
+        boolean armada = false;
+        try {
+            T entrega = armado.con(lugar);
+            armada = true;
+            return entrega;
+        } finally {
+            if (!armada) {
+                lugar.close();
+            }
+        }
+    }
+
+    /** Arma lo que se va a entregar. */
+    @FunctionalInterface
+    public interface Armado<T> {
+        T con(Lugar lugar) throws Exception;
+    }
+
     /** Lo reservado. */
     @FunctionalInterface
     public interface Lugar extends AutoCloseable {
@@ -107,6 +131,6 @@ public final class CupoDeMemoria {
 
     private static ServicioNoDisponible sinLugar() {
         return new ServicioNoDisponible(
-                CODIGO, "Hay muchos archivos subiendo a la vez. Probá de nuevo en un momento.", REINTENTAR_EN_SEGUNDOS);
+                CODIGO, "Hay muchos archivos en curso. Probá de nuevo en un momento.", REINTENTAR_EN_SEGUNDOS);
     }
 }

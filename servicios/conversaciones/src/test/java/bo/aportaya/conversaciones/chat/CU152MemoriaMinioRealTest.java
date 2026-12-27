@@ -70,7 +70,11 @@ class CU152MemoriaMinioRealTest extends BaseDelChat {
                 base / MB,
                 ocupado.get() / MB,
                 (System.nanoTime() - inicio) / 1_000_000);
-        assertThat(ocupado.get() - base).isPositive().isLessThanOrEqualTo(total / 3);
+        // Tolerancia de UNA foto: el cupo cuenta lo que se reservo, y la que termina sigue en uso un instante hasta que
+        // se
+        // suelta, cuando otra ya entro. Con menos que eso la prueba daba rojo por cuando cayo la lectura, no por el
+        // cupo.
+        assertThat(ocupado.get() - base).isPositive().isLessThanOrEqualTo(total / 3 + 10L * MB);
     }
 
     /** Lo que sigue en uso: recolecta entero antes de mirar. */

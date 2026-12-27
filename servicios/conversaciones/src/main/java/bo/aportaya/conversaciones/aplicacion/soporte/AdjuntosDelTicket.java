@@ -168,7 +168,7 @@ public class AdjuntosDelTicket {
             // Con causa es una falla del almacen; sin causa, una regla de tipo o tamano (igual que CU152Adjuntos).
             throw rechazo.getCause() != null
                     ? ErroresDeSoporte.almacenNoDisponible()
-                    : ErroresDeSoporte.adjuntoNoAdmitido("el archivo no es valido");
+                    : ErroresDeSoporte.adjuntoRechazado(rechazo.getMessage());
         } catch (RuntimeException caida) {
             throw ErroresDeSoporte.almacenNoDisponible();
         }

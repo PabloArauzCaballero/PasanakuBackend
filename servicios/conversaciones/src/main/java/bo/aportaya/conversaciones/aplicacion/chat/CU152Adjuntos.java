@@ -237,7 +237,7 @@ public class CU152Adjuntos {
             if (rechazo.getCause() != null) {
                 throw ErroresDelChat.almacenNoDisponible();
             }
-            throw ErroresDelChat.adjuntoNoAdmitido("el archivo no es valido");
+            throw ErroresDelChat.adjuntoRechazado(rechazo.getMessage());
         } catch (RuntimeException caida) {
             throw ErroresDelChat.almacenNoDisponible();
         }

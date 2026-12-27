@@ -83,7 +83,7 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
         // El peso y la huella que se devuelven son los de lo guardado, no los de lo que se mando (condicion 111).
         byte[] datos = ambito.quitaElRastro() ? sinRastro(recibido, tipo) : recibido;
         if (ambito.quitaElRastro() && FotoSinRastro.esFoto(tipo) && !MedidasDeFoto.admite(datos, tipo)) {
-            throw new ErrorDeDominio("La foto es demasiado grande: hasta 8000 de lado y 25 millones de pixeles.");
+            throw new ErrorDeDominio("La foto es demasiado grande: hasta 8000 de lado y 25 millones de píxeles.");
         }
 
         ClaveObjeto clave = nuevaClave(ambito, destino, tipo);
@@ -228,17 +228,13 @@ public class AlmacenS3Adaptador implements AlmacenDeArchivos {
 
     /** Limpiar es tenerlo entero en memoria: con lugar en el cupo hasta que se termine de entregar. */
     private ContenidoAlmacenado limpiadoAlEntregar(ClaveObjeto clave, long bytes) throws Exception {
-        var lugar = cupo.tomar(bytes);
-        try {
+        return cupo.paraEntregar(bytes, lugar -> {
             byte[] original = original(clave);
             String tipo = TipoPorContenido.detectar(original);
             byte[] limpio = sinRastro(original, tipo);
             return new ContenidoAlmacenado(
                     new FlujoConLugar(new ByteArrayInputStream(limpio), lugar), limpio.length, tipo);
-        } catch (Exception fallo) {
-            lugar.close();
-            throw fallo;
-        }
+        });
     }
 
     private void exigirSinRastro(ClaveObjeto clave, long bytes) throws Exception {

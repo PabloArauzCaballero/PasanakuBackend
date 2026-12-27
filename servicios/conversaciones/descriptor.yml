@@ -16,9 +16,9 @@ pool:
   hikari_por_replica: 5     # replicas_max x esto tiene que caber en pgbouncer
 
 recursos:
-  memoria: 512Mi                 # presupuesto de ADR-025
-  # Lo que se recibe queda en /tmp, que en el contenedor tambien es memoria: Java deja lugar para eso (condicion 127).
-  java_porcentaje: 35
+  memoria: 640Mi                 # medido: con 512 quedaban menos de 30 MB (condicion 127)
+  # Lo que se recibe queda en /tmp, que en el contenedor tambien es memoria: Java deja lugar para eso. Unos 172 MB de Java.
+  java_porcentaje: 27
   java_opciones: "-XX:-UseG1GC -XX:+UseSerialGC"   # con un solo procesador y tan poco Java, el comun gasta 40 MB de mas
   cpu: 1000m
 sondas:
