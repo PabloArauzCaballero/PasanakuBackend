@@ -44332,6 +44332,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo expiraEn de la operación"
+        },
+        {
+          "nombre": "yaPediste",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.19.0 · viene siempre; no figura como obligatorio para no romper a los clientes ya generados."
         }
       ]
     },
@@ -44345,7 +44352,8 @@
       "moneda": "Ejemplo de texto",
       "periodicidad": "Ejemplo de texto",
       "cuposLibres": 0,
-      "expiraEn": "2026-10-20T14:30:00Z"
+      "expiraEn": "2026-10-20T14:30:00Z",
+      "yaPediste": true
     },
     "decisiones": [
       {

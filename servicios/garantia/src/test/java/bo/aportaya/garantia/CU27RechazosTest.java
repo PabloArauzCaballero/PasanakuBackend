@@ -99,8 +99,10 @@ class CU27RechazosTest extends BaseDeGarantia {
         SalidaRestriccion restriccion = restringir(c, "LIMITADO");
 
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = ? AND agregado_id = ?"
-                                + " AND payload->>'restriccionId' = agregado_id::text",
+                        """
+                        SELECT count(*)::int FROM garantia.evento_dominio
+                         WHERE tipo = ? AND agregado_id = ? AND payload->>'restriccionId' = agregado_id::text
+                        """,
                         "garantia.usuario_restringido",
                         restriccion.restriccionId()))
                 .isEqualTo(1);
@@ -116,8 +118,10 @@ class CU27RechazosTest extends BaseDeGarantia {
                 restriccionCU.levantar(restriccion.restriccionId(), "Pago todo", ComoElServicio.operador(c.gestor())));
 
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.restriccion_levantada'"
-                                + " AND payload->>'usuarioId' = ?",
+                        """
+                        SELECT count(*)::int FROM garantia.evento_dominio
+                         WHERE tipo = 'garantia.restriccion_levantada' AND payload->>'usuarioId' = ?
+                        """,
                         c.usuario().toString()))
                 .isEqualTo(1);
     }
