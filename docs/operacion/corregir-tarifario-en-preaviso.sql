@@ -17,7 +17,7 @@
 BEGIN;
 -- Si el archivo de cambios trae un COMMIT, este pendiente lo hace fallar: no se guarda nada a medias.
 CREATE TEMP TABLE tarifario_cambio (id INT PRIMARY KEY) ON COMMIT DROP;
-CREATE TEMP TABLE tarifario_pendiente (cambio_sin_begin_ni_commit INT REFERENCES tarifario_cambio DEFERRABLE INITIALLY DEFERRED) ON COMMIT DROP;
+CREATE TEMP TABLE tarifario_pendiente (cambio_sin_commit INT REFERENCES tarifario_cambio DEFERRABLE INITIALLY DEFERRED) ON COMMIT DROP;
 INSERT INTO tarifario_pendiente VALUES (1);
 SELECT pg_current_xact_id()::text AS transaccion \gset
 SELECT set_config('tarifario.version', :'version', true) AS version, set_config('tarifario.tipo', :'tipo', true) AS tipo,
@@ -44,13 +44,13 @@ BEGIN
 END $$;
 SELECT id AS nueva FROM catalogo.tarifario WHERE codigo = 'GENERAL' AND version = :version \gset
 
--- 2 · Los precios que dice el acta. El archivo usa :'nueva' como tarifario_id y no lleva BEGIN, COMMIT ni ROLLBACK.
+-- 2 · Los precios que dice el acta. El archivo usa :'nueva' como tarifario_id y no lleva COMMIT ni ROLLBACK.
 \i :cambios
 \set ON_ERROR_STOP on
 SELECT COALESCE(pg_current_xact_id_if_assigned()::text, '') = :'transaccion' AS misma \gset
 \if :misma
 \else
-  DO $$ BEGIN RAISE EXCEPTION 'El archivo de cambios cortó la transacción: sáquele BEGIN, COMMIT y ROLLBACK'; END $$;
+  DO $$ BEGIN RAISE EXCEPTION 'El archivo de cambios cortó la transacción: sáquele COMMIT y ROLLBACK'; END $$;
 \endif
 DELETE FROM tarifario_pendiente;
 

@@ -13,7 +13,8 @@ rol dueño de la base y con el acta que los aprueba.
 UPDATE tarifas.concepto_tarifa SET metodo_calculo = 'FIJO', valor_fijo = 1.50 WHERE tarifario_id = :'nueva' AND codigo = 'COM_RETIRO';
 ```
 
-El archivo no lleva `BEGIN`, `COMMIT` ni `ROLLBACK`: el instructivo ya abre y cierra la transacción, y con uno de esos corta sin guardar nada.
+El archivo no lleva `COMMIT` ni `ROLLBACK`: el instructivo ya abre y cierra la transacción, y con uno de esos corta sin guardar nada. Un `BEGIN`
+solo da un aviso y no cambia nada: tampoco hace falta.
 
 Un escalonado cubre todos los importes: el «hasta» de un tramo no se incluye y es el «desde» del que sigue.
 
@@ -36,6 +37,17 @@ Así muestra los precios que quedarían y deshace todo. Si está bien, se avisa 
 
 Corta sin guardar nada si no hay una versión en preaviso o en borrador con ese número, si le falta un precio que hoy existe, si sube y va sin preaviso, o si
 el tipo y los días no coinciden. El sistema no manda otro aviso por este cambio: lo manda quien lo hace.
+
+## Si se edita a mano, sin el instructivo
+La transacción empieza siempre tomando la versión. Así dos personas van de a una, y nadie la avisa ni la pone en vigencia en el medio:
+
+```sql
+BEGIN;
+SELECT estado FROM catalogo.tarifario WHERE codigo = 'GENERAL' AND version = 2 FOR NO KEY UPDATE;
+-- Recién acá los cambios de conceptos, tramos o aviso.
+```
+
+El instructivo ya lo hace en su primer paso.
 
 ## Después
 Cumplido el plazo, «Poner en vigencia» en el backoffice. Los grupos que tienen la tarifa congelada siguen con la suya.

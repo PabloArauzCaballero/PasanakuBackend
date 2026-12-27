@@ -178,8 +178,6 @@ public class CU34PublicarTarifario {
      */
     @Transactional
     public SalidaVigencia ponerVigente(UUID tarifarioNuevoId, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             tarifarios.tomar(dsl, tarifarioNuevoId);
             var nuevo = tarifarios
@@ -196,6 +194,8 @@ public class CU34PublicarTarifario {
                 throw new ErrorDeNegocio(CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio.");
             }
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
+            // Despues de esperar: con la hora de antes, la que rige se cerraria antes que la que acaba de cerrarse.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             relevo.hacer(dsl, nuevo, ahora);
 
             outbox.emitir(
