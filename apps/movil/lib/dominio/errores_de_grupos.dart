@@ -15,6 +15,8 @@ const Map<String, String> erroresDeGrupos = {
       'No encontramos ese grupo entre los tuyos. Volvé a la lista de tus grupos y entrá de nuevo.',
   'AP-CU63-02':
       'Ya hay una votación abierta sobre esto. Esperá a que termine para pedir otra.',
+  'AP-CU63-04':
+      'La votación ya terminó, así que tu voto no se guardó. Volvé a entrar para ver cómo quedó.',
   'AP-CU63-06':
       'Para pedir la votación hay que elegir el cupo y a una persona del grupo. Elegilos y probá de nuevo.',
   'AP-CU63-09':
