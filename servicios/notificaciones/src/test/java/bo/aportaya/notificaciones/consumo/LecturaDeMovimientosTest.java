@@ -187,10 +187,9 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
-    @DisplayName("pacto de la cuenta de un negocio (doble declarado): avisa a cada uno, sin numero de cuenta")
+    @DisplayName("pacto de la cuenta de un negocio: avisa a cada uno, sin numero de cuenta")
     void pactoDeCuentaDelNegocio() throws IOException {
-        JsonNode pacto = json(Path.of(
-                "src/test/resources/pactos-en-camino/publicidad-notificaciones-cuenta-de-negocio-cambiada.json"));
+        JsonNode pacto = pacto("publicidad-notificaciones-cuenta-de-negocio-cambiada");
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
@@ -210,9 +209,11 @@ class LecturaDeMovimientosTest {
         "publicidad-notificaciones-reclamo-de-entrega-abierto, 1",
         "publicidad-notificaciones-reclamo-de-entrega-terminado, 3"
     })
-    @DisplayName("pactos en camino (dobles declarados): cada ejemplo avisa a quien le toca, con plantillas que existen")
+    @DisplayName(
+            "pactos (definitivo, o doble declarado si no llego): cada ejemplo avisa a quien le toca, con plantillas que existen")
     void pactosEnCamino(String nombre, int personas) throws IOException {
-        JsonNode pacto = json(Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json"));
+        var doble = Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json");
+        JsonNode pacto = Files.exists(doble) ? json(doble) : pacto(nombre);
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
@@ -237,8 +238,7 @@ class LecturaDeMovimientosTest {
     @DisplayName(
             "reparto: la devolucion a quien se retiro tiene su texto, y un tipo desconocido va a la cola de fallos")
     void tiposDeReparto() throws IOException {
-        JsonNode doble = json(
-                Path.of("src/test/resources/pactos-en-camino/nucleo-financiero-notificaciones-reparto-pagado.json"));
+        JsonNode doble = pacto("nucleo-financiero-notificaciones-reparto-pagado");
         ObjectNode cuerpo = doble.path("ejemplo").deepCopy();
         cuerpo.put("tipo", "DEVOLUCION");
         var movimiento = leer(doble.path("topico").asText(), cuerpo);
