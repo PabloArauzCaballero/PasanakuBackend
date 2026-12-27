@@ -148,6 +148,12 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
                         UUID.randomUUID()),
                 ctx));
 
+        // A quien avisarle, y de que reclamo.
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = 'cumplimiento.instancia_resuelta' AND agregado_id = ? AND payload->>'usuarioId' IS NOT NULL AND payload->>'codigo' LIKE 'REC-%'",
+                        elevadaConMonto.instanciaId()))
+                .isEqualTo(1);
+
         var resarcido = efecto(Optional.empty());
         assertThat(resarcido.bloqueaDeudaEjecutable()).isTrue();
         assertThat(resarcido.casos())

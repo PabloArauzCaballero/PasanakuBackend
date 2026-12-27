@@ -24,7 +24,18 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('VENTA_REVERTIDA', 'Se reversó el pago de una venta ya entregada', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('APORTE_ANULADO', 'Se reversó un aporte que no se pagó con saldo; la devolución está en trámite', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('ENTREGA_EN_ESPERA', 'Venció el día de pago y al grupo le falta completar sus aportes', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('ENTREGA_DESTRABADA', 'Se pidió el envío de una entrega que estaba en espera', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('ENTREGA_DESTRABADA', 'Se pidió el envío de una entrega que estaba en espera', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RECLAMO_PRORROGADO', 'Se amplió el plazo para responder un reclamo', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('RECLAMO_INSTANCIA_RESUELTA', 'Se resolvió la instancia superior de un reclamo', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('DOCUMENTOS_FALTANTES', 'Faltan documentos para subir el nivel de verificación', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('SANCION_REVOCADA', 'La apelación de un organizador fue aceptada', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('SANCION_CONFIRMADA', 'La apelación de un organizador fue rechazada', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('MEDIDA_DE_CUENTA_ABIERTA', 'Se abrió un expediente sobre la cuenta', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('MEDIDA_DE_CUENTA_CONFIRMADA', 'Se confirmó una medida sobre la cuenta', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('MEDIDA_DE_CUENTA_SIN_EFECTO', 'La medida sobre la cuenta quedó sin efecto', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('MEDIDA_DE_CUENTA_FIRME', 'La medida sobre la cuenta quedó firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('ENTREGA_LIBERADA', 'Se liberó una entrega retenida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('APELACION_RECHAZADA_EN_PAUSA', 'La apelación de un expediente fue rechazada mientras la cuenta está suspendida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -380,7 +391,41 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VOTACION_FRENADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'IN_APP', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('VOTACION_FRENADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'PUSH', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('VOTACION_FRENADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'CORREO', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('VOTACION_FRENADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'VOTACION_FRENADA'), 'CORREO', 'Se detuvo una votación de tu grupo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_PRORROGADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_PRORROGADO'), 'IN_APP', 'Necesitamos más tiempo para tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_PRORROGADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_PRORROGADO'), 'PUSH', 'Necesitamos más tiempo para tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_PRORROGADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_PRORROGADO'), 'CORREO', 'Necesitamos más tiempo para tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_INSTANCIA_RESUELTA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'IN_APP', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_INSTANCIA_RESUELTA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'PUSH', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_INSTANCIA_RESUELTA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_INSTANCIA_RESUELTA'), 'CORREO', 'Se resolvió tu reclamo en la instancia superior', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('DOCUMENTOS_FALTANTES_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'DOCUMENTOS_FALTANTES'), 'IN_APP', 'Nos falta un documento tuyo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('DOCUMENTOS_FALTANTES_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'DOCUMENTOS_FALTANTES'), 'PUSH', 'Nos falta un documento tuyo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('DOCUMENTOS_FALTANTES_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'DOCUMENTOS_FALTANTES'), 'CORREO', 'Nos falta un documento tuyo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_REVOCADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_REVOCADA'), 'IN_APP', 'Aceptamos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_REVOCADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_REVOCADA'), 'PUSH', 'Aceptamos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_REVOCADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_REVOCADA'), 'CORREO', 'Aceptamos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_CONFIRMADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_CONFIRMADA'), 'IN_APP', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_CONFIRMADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_CONFIRMADA'), 'PUSH', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('SANCION_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'SANCION_CONFIRMADA'), 'CORREO', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_ABIERTA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_ABIERTA'), 'IN_APP', 'Abrimos una revisión sobre tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_ABIERTA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_ABIERTA'), 'PUSH', 'Abrimos una revisión sobre tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_ABIERTA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_ABIERTA'), 'CORREO', 'Abrimos una revisión sobre tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_CONFIRMADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_CONFIRMADA'), 'IN_APP', 'Terminamos la revisión de tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_CONFIRMADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_CONFIRMADA'), 'PUSH', 'Terminamos la revisión de tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_CONFIRMADA'), 'CORREO', 'Terminamos la revisión de tu cuenta', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_SIN_EFECTO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_SIN_EFECTO'), 'IN_APP', 'Tu cuenta quedó sin medidas', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_SIN_EFECTO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_SIN_EFECTO'), 'PUSH', 'Tu cuenta quedó sin medidas', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_SIN_EFECTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_SIN_EFECTO'), 'CORREO', 'Tu cuenta quedó sin medidas', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_FIRME_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'IN_APP', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_FIRME_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'PUSH', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('MEDIDA_DE_CUENTA_FIRME_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'CORREO', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_LIBERADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'IN_APP', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_LIBERADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'PUSH', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ENTREGA_LIBERADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'CORREO', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APELACION_RECHAZADA_EN_PAUSA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'IN_APP', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APELACION_RECHAZADA_EN_PAUSA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'PUSH', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('APELACION_RECHAZADA_EN_PAUSA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'CORREO', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RECLAMO_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_RESUELTO'), 'CORREO', 'Respondimos tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -900,5 +945,70 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VOTACION_FRENADA_PUSH'), 1, 'es-BO', 'Se detuvo una votación de tu grupo', '{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'VOTACION_FRENADA_CORREO'), 1, 'es-BO', 'Se detuvo una votación de tu grupo', '{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "grupo": "string", "que": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_PRORROGADO_IN_APP'), 1, 'es-BO', 'Necesitamos más tiempo para tu reclamo', '{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.', '{"fecha": "string", "codigo": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_PRORROGADO_PUSH'), 1, 'es-BO', 'Necesitamos más tiempo para tu reclamo', '{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.', '{"fecha": "string", "codigo": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_PRORROGADO_CORREO'), 1, 'es-BO', 'Necesitamos más tiempo para tu reclamo', '{{fecha}} · Ampliamos el plazo para responder tu reclamo {{codigo}}. Te contestamos a más tardar el {{fecha_limite}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_INSTANCIA_RESUELTA_IN_APP'), 1, 'es-BO', 'Se resolvió tu reclamo en la instancia superior', '{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_INSTANCIA_RESUELTA_PUSH'), 1, 'es-BO', 'Se resolvió tu reclamo en la instancia superior', '{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_INSTANCIA_RESUELTA_CORREO'), 1, 'es-BO', 'Se resolvió tu reclamo en la instancia superior', '{{fecha}} · Se resolvió en la instancia superior tu reclamo {{codigo}}. Si querés el detalle, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'DOCUMENTOS_FALTANTES_IN_APP'), 1, 'es-BO', 'Nos falta un documento tuyo', '{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'DOCUMENTOS_FALTANTES_PUSH'), 1, 'es-BO', 'Nos falta un documento tuyo', '{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'DOCUMENTOS_FALTANTES_CORREO'), 1, 'es-BO', 'Nos falta un documento tuyo', '{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_REVOCADA_IN_APP'), 1, 'es-BO', 'Aceptamos tu apelación', '{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_REVOCADA_PUSH'), 1, 'es-BO', 'Aceptamos tu apelación', '{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_REVOCADA_CORREO'), 1, 'es-BO', 'Aceptamos tu apelación', '{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_CONFIRMADA_IN_APP'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_CONFIRMADA_PUSH'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_CONFIRMADA_CORREO'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_ABIERTA_IN_APP'), 1, 'es-BO', 'Abrimos una revisión sobre tu cuenta', '{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_ABIERTA_PUSH'), 1, 'es-BO', 'Abrimos una revisión sobre tu cuenta', '{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_ABIERTA_CORREO'), 1, 'es-BO', 'Abrimos una revisión sobre tu cuenta', '{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_CONFIRMADA_IN_APP'), 1, 'es-BO', 'Terminamos la revisión de tu cuenta', '{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_CONFIRMADA_PUSH'), 1, 'es-BO', 'Terminamos la revisión de tu cuenta', '{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_CONFIRMADA_CORREO'), 1, 'es-BO', 'Terminamos la revisión de tu cuenta', '{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_SIN_EFECTO_IN_APP'), 1, 'es-BO', 'Tu cuenta quedó sin medidas', '{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_SIN_EFECTO_PUSH'), 1, 'es-BO', 'Tu cuenta quedó sin medidas', '{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_SIN_EFECTO_CORREO'), 1, 'es-BO', 'Tu cuenta quedó sin medidas', '{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_FIRME_IN_APP'), 1, 'es-BO', 'La medida sobre tu cuenta quedó firme', '{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_FIRME_PUSH'), 1, 'es-BO', 'La medida sobre tu cuenta quedó firme', '{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_FIRME_CORREO'), 1, 'es-BO', 'La medida sobre tu cuenta quedó firme', '{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_IN_APP'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_PUSH'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_CORREO'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APELACION_RECHAZADA_EN_PAUSA_IN_APP'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APELACION_RECHAZADA_EN_PAUSA_PUSH'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'APELACION_RECHAZADA_EN_PAUSA_CORREO'), 1, 'es-BO', 'Respondimos tu apelación', '{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_NOTIFICADA_IN_APP'), 2, 'es-BO', 'Recibiste una sanción como organizador', '{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.', '{"fecha": "string", "sancion": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_NOTIFICADA_PUSH'), 2, 'es-BO', 'Recibiste una sanción como organizador', '{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.', '{"fecha": "string", "sancion": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'SANCION_NOTIFICADA_CORREO'), 2, 'es-BO', 'Recibiste una sanción como organizador', '{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "sancion": "string", "fecha_limite": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_IN_APP'), 2, 'es-BO', 'Respondimos tu reclamo', '{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_PUSH'), 2, 'es-BO', 'Respondimos tu reclamo', '{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_CORREO'), 1, 'es-BO', 'Respondimos tu reclamo', '{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;
