@@ -362,6 +362,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON aportes.evento_consumido FROM svc_aportes;
 REVOKE UPDATE ON aportes.evento_apartado FROM svc_aportes;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON aportes.evento_apartado TO svc_aportes;
+REVOKE UPDATE ON aportes.corrida_de_atrasados FROM svc_aportes;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON aportes.corrida_de_atrasados TO svc_aportes;
 REVOKE UPDATE ON auditoria.evento_dominio FROM svc_auditoria;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON auditoria.evento_dominio TO svc_auditoria;
 REVOKE UPDATE ON auditoria.evento_consumido FROM svc_auditoria;
@@ -382,6 +384,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON entregas.evento_consumido FROM svc_entregas;
 REVOKE UPDATE ON entregas.evento_apartado FROM svc_entregas;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON entregas.evento_apartado TO svc_entregas;
+REVOKE UPDATE ON entregas.corrida_de_atrasados FROM svc_entregas;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON entregas.corrida_de_atrasados TO svc_entregas;
 REVOKE UPDATE ON erp.evento_dominio FROM svc_erp;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON erp.evento_dominio TO svc_erp;
 REVOKE UPDATE ON erp.evento_consumido FROM svc_erp;
@@ -392,6 +396,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON garantia.evento_consumido FROM svc_garantia;
 REVOKE UPDATE ON garantia.evento_apartado FROM svc_garantia;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON garantia.evento_apartado TO svc_garantia;
+REVOKE UPDATE ON garantia.corrida_de_atrasados FROM svc_garantia;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON garantia.corrida_de_atrasados TO svc_garantia;
 REVOKE UPDATE ON grupos.evento_dominio FROM svc_grupos;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON grupos.evento_dominio TO svc_grupos;
 REVOKE UPDATE ON grupos.evento_consumido FROM svc_grupos;
@@ -437,6 +443,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON tarifas.evento_consumido FROM svc_tarifas;
 REVOKE UPDATE ON tarifas.evento_apartado FROM svc_tarifas;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON tarifas.evento_apartado TO svc_tarifas;
+REVOKE UPDATE ON tarifas.corrida_de_atrasados FROM svc_tarifas;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON tarifas.corrida_de_atrasados TO svc_tarifas;
 REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;

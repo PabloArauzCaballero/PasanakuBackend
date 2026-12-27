@@ -24,14 +24,17 @@ public class DesembolsoDePrueba {
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000014");
 
     private final ConsultarMisRetiros consulta;
+    private final RetiroDeUnNegocio negocios;
     private final RetirosConProveedor retiros;
     private final Optional<SimuladorDeDesembolso> simulador;
 
     public DesembolsoDePrueba(
             ConsultarMisRetiros consulta,
+            RetiroDeUnNegocio negocios,
             RetirosConProveedor retiros,
             ObjectProvider<SimuladorDeDesembolso> simulador) {
         this.consulta = consulta;
+        this.negocios = negocios;
         this.retiros = retiros;
         this.simulador = Optional.ofNullable(simulador.getIfAvailable());
     }
@@ -42,10 +45,12 @@ public class DesembolsoDePrueba {
     }
 
     public MiRetiro terminar(UUID ordenId, boolean pagado, ContextoSesion ctx) {
-        var retiro = consulta.verPropio(ordenId, ctx);
+        // Quien termina es el titular, o quien administra el negocio; un operador entra por terminarDeOtraPersona.
+        boolean delNegocio = negocios.exigirAdmin(ordenId, ctx);
+        var retiro = ver(ordenId, delNegocio, ctx);
         if (abierto(retiro.estado())) {
             responder(ordenId, pagado, ctx);
-            retiro = consulta.verPropio(ordenId, ctx);
+            retiro = ver(ordenId, delNegocio, ctx);
         }
         exigirFinal(retiro.estado(), pagado);
         return retiro;
@@ -78,6 +83,10 @@ public class DesembolsoDePrueba {
         retiros.despachar(ordenId, sistema);
         proveedor.terminar(ordenId, pagado);
         return retiros.resolver(ordenId, sistema).desenlace();
+    }
+
+    private MiRetiro ver(UUID ordenId, boolean delNegocio, ContextoSesion ctx) {
+        return delNegocio ? negocios.ver(ordenId, ctx) : consulta.verPropio(ordenId, ctx);
     }
 
     private static boolean abierto(String estado) {

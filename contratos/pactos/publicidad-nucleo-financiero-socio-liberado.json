@@ -1,0 +1,33 @@
+{
+ "productor": "publicidad",
+ "consumidor": "nucleo-financiero",
+ "version": 1,
+ "descripcion": "E7 (2026-12-25), R-PUB-35. Al negocio no le queda ninguna coincidencia confirmada: deja de estar frenado. El consumidor lo escribe nucleo-financiero (E1) desde este archivo.",
+ "topico": "aportaya.publicidad.socio_liberado",
+ "tipo": "publicidad.socio_liberado",
+ "agregado": "socio_comercial",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "socioId": "uuid del negocio",
+  "version": "entero que sube con cada freno y cada liberacion de ese negocio"
+ },
+ "consumidorExige": [
+  "socioId",
+  "version"
+ ],
+ "ejemplo": {
+  "socioId": "d0000000-0000-4000-8000-0000000000a2",
+  "version": 1
+ },
+ "garantias": [
+  "la carga es exactamente {socioId, version}: sin el motivo ni a quien se controlo (deber de reserva)",
+  "sale solo cuando no queda ninguna: liberar una de dos no lo emite",
+  "la version crece siempre y puede saltear numeros: el consumidor se queda con la mas alta y descarta la que llega tarde",
+  "de un negocio del que no llego nada se pregunta GET /socios/interno/{socioId}/freno (consultarFrenoDelSocio)"
+ ],
+ "consumidorUsaSiViene": []
+}

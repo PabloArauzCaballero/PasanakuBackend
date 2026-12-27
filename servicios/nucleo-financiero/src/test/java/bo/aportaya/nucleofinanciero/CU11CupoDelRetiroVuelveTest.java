@@ -65,7 +65,6 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
                 new Outbox("nucleo_financiero"),
                 () -> ahora,
                 puente,
-                proveedorDeRetiro,
                 metricas,
                 new MonitoreoDeRetirosPorMonto(),
                 FixturaDeEspejo.actual().salida());
@@ -203,7 +202,7 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
     @DisplayName("compensa · un retiro pagado sigue ocupando el cupo; si se reversa, lo devuelve")
     void elReversoDevuelve() {
         UUID orden = pedir("1000.00");
-        transaccion.execute(t -> retiros.instruirPago(orden, sistema));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
         var pago = transaccion.execute(t -> retiros.confirmarPago(orden, sistema));
         noEntra("0.01", "AP-CU40-02");
         assertThatThrownBy(() -> rechazar(orden)).isInstanceOf(ErrorDeNegocio.class);

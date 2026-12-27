@@ -2,13 +2,18 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Condicion 133 · lo que Tesoreria ve de los retiros que esperan, con el rol real de la base. */
 class CU11RetirosPendientesTest extends BaseConRolReal {
@@ -21,6 +26,15 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
 
     private Http pendientes(String filtro, String... permisos) {
         return pedirComo(fixtura.usuario(), "TESORERIA", get("/contabilidad/retiros-pendientes" + filtro), permisos);
+    }
+
+    /** Otras pruebas de esta base suman el mayor de los negocios: la billetera vuelve a ser de la persona. */
+    @AfterEach
+    void vuelveASerDeLaPersona() {
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'USUARIO', socio_comercial_id = NULL, usuario_id = ? WHERE id = ? AND tipo = 'SOCIO_COMERCIAL'",
+                persona,
+                billetera);
     }
 
     private void pedidoHace(UUID orden, int horas) {
@@ -49,6 +63,7 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         assertThat(filas.get(0).path("horasEsperando").asInt()).isEqualTo(50);
         assertThat(filas.get(0).path("de").asText()).isEqualTo("PERSONA");
         assertThat(filas.get(0).path("estado").asText()).isEqualTo("AUTORIZADA");
+        assertThat(filas.get(0).path("liberacion").asText()).isEqualTo("NO_HACE_FALTA");
         assertThat(filas.get(0).path("neto").path("monto").asText()).isEqualTo("20.00");
         assertThat(filas.get(1).path("ordenId").asText()).isEqualTo(medio.toString());
         assertThat(primera.crudo()).doesNotContain("4321", persona.toString(), billetera.toString());
@@ -72,5 +87,70 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         assertThat(pendientes("?despuesDeId=" + UUID.randomUUID(), "AUDITORIA_LEER")
                         .codigo())
                 .isEqualTo("AP-CU11-20");
+    }
+
+    /** Con su {@code sesion_id}: una firma sin sesion no vale. */
+    private Http firmar(MockHttpServletRequestBuilder ruta, UUID quien, UUID orden, String... permisos)
+            throws Exception {
+        var r = mvc.perform(ruta.with(Sesiones.enSesion(quien, UUID.randomUUID(), "TESORERIA", permisos))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ordenIds\":[\"%s\"],\"declaroNoTenerParte\":true}".formatted(orden)))
+                .andReturn()
+                .getResponse();
+        return new Http(r.getStatus(), r.getContentAsString());
+    }
+
+    @Test
+    @DisplayName(
+            "rls · dos personas de Tesoreria liberan el de un negocio; sin permiso, 403; el de una persona no se libera")
+    void liberar() throws Exception {
+        UUID orden = retiroPedido("10.00");
+        UUID ana = fixtura.usuario();
+        UUID beto = fixtura.usuario();
+        UUID socio = UUID.randomUUID();
+        String proponer = "/contabilidad/retiros-pendientes/liberaciones";
+        assertThat(firmar(post(proponer), ana, orden, "AUDITORIA_LEER").estado())
+                .isEqualTo(403);
+        assertThat(firmar(post(proponer + "/autorizacion"), ana, orden, "AUDITORIA_LEER")
+                        .estado())
+                .isEqualTo(403);
+        assertThat(firmar(post(proponer), ana, orden, "TESORERIA_OPERAR").codigo())
+                .isEqualTo("AP-CU11-23");
+
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET tipo = 'SOCIO_COMERCIAL', socio_comercial_id = ?, usuario_id = NULL WHERE id = ?",
+                socio,
+                billetera);
+        assertThat(pendientes("", "AUDITORIA_LEER")
+                        .json()
+                        .at("/items/0/liberacion")
+                        .asText())
+                .isEqualTo("FALTA_PROPONER");
+        assertThat(firmar(post(proponer), ana, orden, "TESORERIA_OPERAR").codigo())
+                .as("publicidad no contesta: nadie firma")
+                .isEqualTo("AP-CU11-26");
+        for (UUID quien : new UUID[] {ana, beto}) {
+            otros.contesta(
+                    "/socios/interno/" + socio + "/vinculos/" + quien,
+                    200,
+                    "{\"socioId\":\"%s\",\"usuarioId\":\"%s\",\"vinculado\":false}".formatted(socio, quien));
+        }
+        var primera = firmar(post(proponer), ana, orden, "TESORERIA_OPERAR");
+        assertThat(primera.estado()).as(primera.crudo()).isEqualTo(200);
+        assertThat(primera.json().path("firmados").asInt()).isOne();
+        assertThat(firmar(post(proponer + "/autorizacion"), ana, orden, "TESORERIA_OPERAR")
+                        .codigo())
+                .isEqualTo("AP-CU11-24");
+        assertThat(firmar(post(proponer + "/autorizacion"), beto, orden, "TESORERIA_OPERAR")
+                        .json()
+                        .path("firmados")
+                        .asInt())
+                .isOne();
+        assertThat(pendientes("", "AUDITORIA_LEER")
+                        .json()
+                        .at("/items/0/liberacion")
+                        .asText())
+                .isEqualTo("LIBERADA");
     }
 }

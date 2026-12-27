@@ -2,7 +2,7 @@
 # Los contextos de @SpringBootTest quedan en caché y comparten la base estática de BaseDePrueba. Con @EnableScheduling,
 # sus hilos scheduling-* tomaban órdenes de recarga (FOR UPDATE SKIP LOCKED) mientras corrían los tests del CU-10, que
 # fallaban de forma intermitente (esperaban 1 acreditación y obtenían 0). Las pruebas que ejercitan estos trabajos los
-# invocan a mano (CU10ExpiracionTest, ReconciliacionDeRetirosTest).
+# invocan a mano (CU10ExpiracionTest, CU11DespachoDeRetirosTest).
 aportaya:
   recarga:
     expiracion:

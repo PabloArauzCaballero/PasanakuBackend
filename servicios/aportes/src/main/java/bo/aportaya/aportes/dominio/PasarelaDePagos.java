@@ -8,7 +8,7 @@ import java.util.Optional;
  *
  * <p>Hoy lo cumple un doble ({@code infraestructura.pasarela.simulada}); el adaptador real vive en
  * {@code infraestructura.pasarela.real} y implementa esta misma interfaz sin que dominio ni aplicacion cambien.
- * El otro sentido (lo que la pasarela AVISA) son {@link InterpreteDeWebhook}, {@link VerificadorDeFirmaWebhook} y
+ * El otro sentido (lo que la pasarela AVISA) son {@link InterpreteDeWebhook}, {@link bo.aportaya.plataforma.dominio.VerificadorDeFirmaWebhook} y
  * {@link ProveedorDeSecretoWebhook}.
  *
  * <p>Todo importe viaja como {@link Dinero} (decimal exacto + moneda, regla 91.1). Un pago no es un pago hasta que

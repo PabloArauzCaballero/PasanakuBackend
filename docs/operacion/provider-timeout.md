@@ -10,19 +10,18 @@
   salieron.
 - Alertas de latencia o de tasa de error en las llamadas salientes de
   `nucleo-financiero` hacia el proveedor de retiros (dashboard de
-  `ProveedorDeRetiro` / `resilience4j`, cuando el adaptador HTTP real de
+  `BancoPagador` / `resilience4j`, cuando el adaptador HTTP real de
   H4.S2 esté desplegado).
 - Reclamos de usuarios: "pedí un retiro y no me llegó ni se me devolvió".
 
 ## Qué NO es una falla
 
-`ProveedorDeRetiro.Estado.TIMEOUT` (el puerto, `dominio/puertos/ProveedorDeRetiro.java`)
+No obtener respuesta del banco (puerto `BancoPagador`, `plataforma/comun-dominio`)
 es un resultado **legítimo y esperado**, no una excepción sin controlar. Un
 timeout dice "no se sabe todavía", nunca "no salió" — confundirlos es la
 diferencia entre reconciliar después y pagarle dos veces a alguien (o no
-pagarle nunca) por asumir un rechazo que nunca pasó. Cuando `instruirPago`
-recibe `TIMEOUT`, la orden pasa igual a `EN_PROCESO` (mismo camino que
-`ACEPTADO`) — **nunca** se libera la retención ni se asume rechazo solo
+pagarle nunca) por asumir un rechazo que nunca pasó. La orden ya estaba
+guardada `EN_PROCESO` antes de llamar, y así queda — **nunca** se libera la retención ni se asume rechazo solo
 porque la respuesta tardó.
 
 ## Dashboards y consultas
@@ -74,9 +73,9 @@ proveedor está tardando, antes de que alguien reclame.
 ## Acciones seguras
 
 - **Nada manual sobre `orden_retiro` mientras el proveedor pueda seguir
-  respondiendo tarde.** El job de reconciliación (`ReconciliacionDeRetiros`,
-  `@Scheduled`, cron por defecto cada 5 minutos —
-  `aportaya.retiro.reconciliacion.cron`) ya pregunta por cada orden
+  respondiendo tarde.** El job de reconciliación (`DespachoDeRetiros`,
+  `@Scheduled`, cada 30 segundos por defecto —
+  `aportaya.retiro.despacho.cron`) ya pregunta por cada orden
   `EN_PROCESO` en cada corrida; forzar un estado a mano se adelanta a una
   respuesta real que todavía puede llegar.
 - Si el *circuit breaker* está `OPEN` y se confirma que el proveedor volvió
@@ -90,8 +89,8 @@ proveedor está tardando, antes de que alguien reclame.
 ## Recuperación
 
 1. Cuando el proveedor vuelve a responder, la **siguiente corrida programada**
-   de `ReconciliacionDeRetiros` resuelve automáticamente cada orden
-   `EN_PROCESO`: `ACEPTADO` → `confirmarPago` (pasa a `PAGADA`), `RECHAZADO`
+   de `DespachoDeRetiros` resuelve automáticamente cada orden
+   `EN_PROCESO`: pagada → `confirmarPago` (pasa a `PAGADA`), rechazada
    → `rechazar` (libera la retención). Ver [[withdrawal-reconciliation]] para
    el detalle de ese job.
 2. Si la urgencia lo justifica, se puede disparar la reconciliación fuera de
