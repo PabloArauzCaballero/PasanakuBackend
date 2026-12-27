@@ -277,18 +277,15 @@ class GruposInicioYEtapaWebTest {
         void laEtapaPedidaViaja() throws Exception {
             crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
             assertThat(enviada().etapaMinimaPedida()).isEqualTo("BAJA");
+            assertThat(enviada().topeDelRecargo()).as("omitido, no llega ninguno").isEmpty();
         }
 
         @Test
-        @DisplayName(
-                "el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
+        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda")
         void topeDelRecargo() throws Exception {
             crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"USD\"}")
                     .andExpect(status().isAccepted());
             assertThat(enviada().topeDelRecargo().map(t -> t.moneda() + " " + t)).contains("USD 35.50");
-            org.mockito.Mockito.clearInvocations(cu20);
-            crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
-            assertThat(enviada().topeDelRecargo()).isEmpty();
         }
 
         @Test
