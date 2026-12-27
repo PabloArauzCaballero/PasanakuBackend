@@ -1,0 +1,10 @@
+Se quitó cada cuidado, de a uno, y se corrió su prueba. Después se restauró. «detectada» = falló al menos una.
+
+sin «1 crear la fila antes de comparar»: detectada (3 tests completed, 1 failed)
+sin «2 la cortada no cuenta si otra termino despues»: detectada (9 tests completed, 1 failed)
+sin «2 despues de que empezo, y no cualquier otra»: detectada (9 tests completed, 1 failed)
+sin «3 sin nadie encendido no cuenta»: detectada (9 tests completed, 1 failed)
+sin «3 apagar al arrancar»: detectada (5 tests completed, 1 failed)
+sin «4 la que trabaja no falta»: detectada (9 tests completed, 1 failed)
+sin «4 constancia antes de trabajar»: detectada (9 tests completed, 5 failed)
+sin «4 la que murio en el medio suena»: detectada (9 tests completed, 1 failed)
