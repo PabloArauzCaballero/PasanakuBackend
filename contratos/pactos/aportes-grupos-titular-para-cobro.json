@@ -2,8 +2,8 @@
   "consumidor": "aportes",
   "productor": "grupos",
   "version": 1,
-  "estado": "PROPUESTO por aportes. La mitad consumidora esta probada (TitularParaCobroPorHttpTest). Falta la productora: grupos todavia no tiene la ruta. Hasta entonces PAGO_AUTOMATICO_HABILITADO queda en false.",
-  "descripcion": "consultarTitularParaCobro. De madrugada, sin la sesion de nadie, aportes cobra las cuotas de quienes encendieron el pago automatico. Necesita saber quien es HOY la persona de esa participacion (puede haber cambiado de manos) y si el periodo admite el pago, con la misma regla que consultarAdmisibilidadDePago: CERRADO, LIQUIDADO y CANCELADO no; PROGRAMADO, ABIERTO y EN_GRACIA si. grupoNombre y periodoNumero son los del aviso del cobro (opcionales).",
+  "estado": "VIGENTE desde 2026-12-27. Probado de los dos lados: aportes (TitularParaCobroPorHttpTest) y grupos (TitularParaCobroWebTest, con la base en TitularParaCobroRepositorioTest).",
+  "descripcion": "consultarTitularParaCobro. De madrugada, sin la sesion de nadie, aportes cobra las cuotas de quienes encendieron el pago automatico. Necesita saber quien es HOY la persona de esa participacion (puede haber cambiado de manos) y si el periodo admite el pago, con la misma regla que consultarAdmisibilidadDePago: solo el CANCELADO no. Uno CERRADO o LIQUIDADO si, porque la cuota se sigue debiendo. grupoNombre y periodoNumero son los del aviso del cobro (opcionales).",
   "identidades": {
     "SERVICIO_APORTES": "Authorization: Bearer <credencial de servicio de aportes>; cualquier otro rol, incluida la propia persona, 403"
   },
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "periodo-cerrado",
+      "id": "periodo-cancelado",
       "peticion": {
         "metodo": "GET",
         "ruta": "/grupos/participantes/d1490000-0000-4000-8000-000000000001/periodos/d1490000-0000-4000-8000-000000000002/titular-para-cobro",

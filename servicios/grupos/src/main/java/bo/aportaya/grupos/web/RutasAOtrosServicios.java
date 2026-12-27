@@ -122,6 +122,15 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
         return respuestas.consultarTitularDelParticipante(participanteId, sesion.actual());
     }
 
+    /** CU-21, pago automatico: solo la identidad de servicio de aportes, que de madrugada no tiene la sesion de nadie (98.6). */
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", participanteId.toString());
+        return respuestas.consultarTitularParaCobro(participanteId, periodoId, sesion.actual());
+    }
+
     /** Condicion 105: solo la identidad de servicio de nucleo-financiero pregunta quien es de un grupo (regla 98.6). */
     @Override
     @Permiso("SERVICIO_NUCLEO_FINANCIERO")

@@ -81,4 +81,5 @@ export 'package:aportaya_cliente_grupos/src/model/sorteo_del_detalle.dart';
 export 'package:aportaya_cliente_grupos/src/model/sustitucion_administrador.dart';
 export 'package:aportaya_cliente_grupos/src/model/titular_del_participante.dart';
 export 'package:aportaya_cliente_grupos/src/model/titular_del_turno.dart';
+export 'package:aportaya_cliente_grupos/src/model/titular_para_cobro.dart';
 

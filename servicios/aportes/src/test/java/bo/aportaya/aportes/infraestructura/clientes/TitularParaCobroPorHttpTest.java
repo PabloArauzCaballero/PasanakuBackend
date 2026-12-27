@@ -122,10 +122,10 @@ class TitularParaCobroPorHttpTest {
     }
 
     @Test
-    @DisplayName("LIMITE · período cerrado, y sin el nombre del grupo: son respuestas válidas")
+    @DisplayName("LIMITE · período cancelado, y sin el nombre del grupo: son respuestas válidas")
     void limite() throws Exception {
         arrancar();
-        cuerpo = ejemplo("periodo-cerrado");
+        cuerpo = ejemplo("periodo-cancelado");
         assertThat(adaptador(SERVICIO)
                         .titular(PARTICIPANTE, PERIODO)
                         .orElseThrow()

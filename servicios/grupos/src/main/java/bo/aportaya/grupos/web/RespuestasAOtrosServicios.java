@@ -70,6 +70,22 @@ class RespuestasAOtrosServicios {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /** De quien es hoy y si se le puede cobrar esa cuota. Quien ya no participa, o un periodo de otro grupo: 404 sin cuerpo. */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        return consultas
+                .titularParaCobro(participanteId, periodoId, ctx)
+                .map(t -> new bo.aportaya.grupos.web.generado.modelo.TitularParaCobro()
+                        .participanteId(participanteId)
+                        .periodoId(periodoId)
+                        .usuarioId(t.usuarioId())
+                        .periodoAbierto(t.periodoAbierto())
+                        .grupoNombre(t.grupoNombre())
+                        .periodoNumero(t.periodoNumero()))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     /** Si la persona es o fue del grupo. Grupo inexistente: 404 sin cuerpo. */
     ResponseEntity<bo.aportaya.grupos.web.generado.modelo.PertenenciaAlGrupo> consultarPertenencia(
             UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
