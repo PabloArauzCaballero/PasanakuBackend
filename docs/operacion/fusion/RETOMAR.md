@@ -1,12 +1,16 @@
-# Estado al domingo 27 de diciembre, 01:35 (hora de Bolivia)
+# Estado al domingo 27 de diciembre, 03:30 (hora de Bolivia)
 
 Este bloque manda sobre lo que sigue más abajo.
 
 - **Código del pase, cerrado: `dev` = 4d162bbba47dc5d6360f4620990938c989d1131c.** Tandas #1204, #1205 y #1206. No se fusiona nada más a `dev` hasta terminar el pase, salvo la prueba de iPhone si el dueño lo autoriza.
 - **Guiones del servidor, aprobados por otra persona:** rama `claude/f1-guia-cierre-20261227` en `605dfe8490adb83001f553f6ce9544e77db2e0dc`. Los anteriores no se usan.
-- **CI completa de ese commit:** corrida 52059550246. Falla solo «App — navegación en simulador iOS (macOS)»: la Mac propia no tiene un simulador de iPhone. `preparar` exige esa corrida en verde y no se saltea. Con la Mac lista: `gh api -X POST repos/PabloArauzCaballero/PasanakuBackend/actions/runs/52059550246/rerun-failed-jobs`.
-- **Alternativa, sin autorizar todavía:** el mismo job en `macos-15`, probado en `claude/f1-prueba-iphone-20261227` (corrida 52060153334). Cambia el código final: repetir CI, `fijar.sh` y avisar al ensayo y a la revisión.
-- **Ensayo:** ida y vuelta de la app, SEGUIR. La cadena completa con los guiones finales está corriendo.
+- **CI completa de ese commit (52059550246): en rojo solo por la prueba de iPhone**, porque la Mac propia no tiene simulador. Con ese código, `preparar` no da SEGUIR.
+- **Alternativa lista, a la espera del sí del dueño:** #1207 pasa esa prueba a `macos-15`. Commit `cb3a47fbffff57f410215189741db5ea6101fa43`, CI completa 52066473238 en verde, aprobado por otra persona. Con el sí:
+  1. Marcar #1207 listo y fusionarlo a `dev` con commit de fusión. El código del pase es `cb3a47fbf`, no el commit de fusión.
+  2. Llevar `claude/f1-guia-iphone-20261227` (`9d0b6cf4c`) a `claude/f1-guia-cierre-20261227`; es avance directo.
+  3. Mandarle al dueño la hoja con esos códigos y el «podés empezar».
+- **Fusión a `test`, ya armada:** `claude/f1-pase-a-test-20261227`. Fuera de docs es idéntica a `cb3a47fbf`. Se abre el PR y se fusiona **solo** después de que `cerrar` diga SEGUIR, sin `[skip ci]`.
+- **Ensayo:** ida y vuelta de la app, SEGUIR. La cadena completa y la vuelta atrás, también SEGUIR.
 - **Pase:** domingo; preparar de 08:00 a 10:00, pase de 10:00 a 16:00. Fusiona a `test` solo quien coordina, después de `cerrar`.
 - **Tanda siguiente:** 127 (`claude/s6-archivos-20261226`, subidas aprobadas, faltan las descargas), cuentas rechazadas (`6e5cf2033`, en revisión) y las ramas `claude/f1-*-20261227`.
 
