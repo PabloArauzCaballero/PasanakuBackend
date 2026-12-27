@@ -22,8 +22,8 @@
 | H1.S1.M4 | Aviso de cuentas salteado una sola vez | repetir `desplegar` no lo repite | dos corridas | HECHO |
 | H1.S1.M5 | Piezas, memoria del servidor, apagados y vuelta atrás | `piezas` da SEGUIR sobre el código | salida pegada | HECHO |
 | H1.S1.M6 | Hoja corta y aviso al día | sin fechas ni pasos viejos | lectura | A MEDIAS: falta que `fijar.sh` ponga el código final y el aviso de «sin código» |
-| H1.S1.M7 | Sumar la sexta tanda | su diferencia está en la guía | `git diff` de la rama | TODO: la rama no existía a las 19:00 UTC |
-| H1.S1.M8 | Rehacer los pasos para `test` ya movido (#1209) | la guía no da PARAR por la fusión ya hecha | servidor simulado | TODO: falta saber qué corre hoy en TEST |
+| H1.S1.M7 | Sumar la sexta tanda | su diferencia está en la guía | `git diff` de la rama | DESCARTADO: la coordinadora la dejó para después |
+| H1.S1.M8 | Rehacer los pasos para `test` ya movido (#1209) | la guía no da PARAR por la fusión ya hecha | servidor simulado | HECHO |
 
 ## H2 — Ensayo y memoria
 **CA:** ida y vuelta desde `2cb096d08` sin perder filas; memoria de identidad medida.
@@ -40,3 +40,14 @@
 |---|---|---|
 | La sexta tanda llega tarde | habrá que sumar su diferencia | revisar `git diff` al llegar |
 | Sin servidor real | pasos no probados contra Coolify | dobles, y se declara |
+
+
+## H3 — Levantar TEST caído (encargo de la coordinadora, 27/12)
+**CA:** con TEST caído y `test` ya movido, la guía averigua el estado y levanta TEST sin saltear controles.
+**DoD:** batería `caido.sh` y `cortes-esquema.sh`.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Paso 0 de solo lectura con tres caminos | distingue esquema viejo, nuevo y base caída | `caido.sh` | HECHO |
+| H3.S1.M2 | `cerrar` y `desplegar` con TEST caído y `test` movido | terminan en SEGUIR con respaldo probado | `caido.sh` | HECHO |
+| H3.S1.M3 | Esquema cortado a la mitad | al repetir queda bien | `cortes-esquema.sh` | HECHO |

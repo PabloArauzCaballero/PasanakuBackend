@@ -1,11 +1,22 @@
-> **AVANCE: 8 / 11 — 72,7 %.**
+> **AVANCE: 12 / 13 — 92,3 %.**
 
 # Reporte — Un solo pase a TEST con las tandas cuatro y cinco
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-guia-pase-unico-20261227` · Código ensayado: `d2060b89a` sobre `2cb096d08`
 - Peldaño: VERIFIED contra dobles (servidor simulado) y contra los 17 servicios en contenedores. **Nada corrió en el servidor de TEST.**
 
-> ⛔ **La guía todavía no sirve para hoy.** `test` se movió a `9720b345` (#1209, con la cuarta tanda) mientras se hacía este trabajo, y ese PR dice que TEST está caído. La guía supone TEST andando en `2cb096d08` y `test` sin mover.
+> **TEST está caído** y `test` ya tiene el código de la quinta tanda (`507606e4`, #1211). La guía arranca ahora con `pase.sh mirar` (solo lee) y sigue según lo que diga. Las secciones de abajo sobre «TEST andando» son el primer ensayo; lo de TEST caído está en «TEST caído».
+
+## TEST caído
+| Qué | Comando | Resultado |
+|---|---|---|
+| Paso 0 y sus tres caminos; `cerrar` y `desplegar` con TEST caído | `paralelo.sh` con `PARTES=caido` | 10 de 10: camino 1, camino 2 (43 de 43 tablas nuevas, `volver` se niega) y camino 3; respaldo hecho y probado |
+| Que lo anterior siga igual | `PARTES="revision frenos"` y `fallas` | 56/56, 29/29 y 34/34; los cortes y repeticiones terminan en `SEGUIR` |
+| Trabajo de esquema cortado en 5 puntos y repetido | `ensayo/cortes-esquema.sh` | `listo` las 5 veces, 0 filas perdidas, deriva 0 (`evidencia/cortes-del-esquema.txt`) |
+
+Con TEST caído **no se saltea ningún control; cambia qué se espera**: no se piden 17 servicios andando ni la cola en cero (los mensajes van dentro del respaldo), los interruptores se miran en Coolify y se repiten en `comprobar` con los contenedores arriba, y el ingreso de las cuentas de servicio se prueba en `comprobar`.
+
+No se cambió ningún límite de hora: `cerrar` se niega desde las 16:00 de Bolivia y `desplegar` desde las 18:00.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -35,13 +46,15 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M7 sexta tanda | TODO | que exista la rama |
-| H1.S1.M8 `test` ya movido | TODO | la coordinadora confirma qué corre hoy en TEST (avisada) |
+| H1.S1.M7 sexta tanda | DESCARTADO | la coordinadora la dejó para después |
 
 ## Evidencia
 `evidencia/`: `ensayo-de-datos-d2060b89a.txt`, `ensayo-17-servicios.txt`, `memoria.txt`, `simulado-*.txt`. Capturas: ninguna, no hay cambio visual.
 
 ## No cubierto
+- **Cómo está de verdad el servidor:** qué contenedores hay, si el despliegue automático construyó algo, y si la base responde. Lo dice `mirar`; no se corrió allá.
+- Con TEST caído, probar el ingreso de las cuentas de servicio en `comprobar` no se puede ensayar en el simulador (no entrega tokens).
+- En el simulador, «caído» son contenedores detenidos; no se ensayó que Coolify los haya borrado.
 - El servidor real: Coolify, Gmail, el proxy y la construcción de imágenes allá.
 - En el simulador `preparar` para en 5 comprobaciones que ahí no pueden pasar: corrida del CI, tokens, personal sin ficha, fondos de demostración y construir el esquema (sin red). El esquema sobre datos se ensayó aparte con `datos.sh`.
 - El ensayo de 17 servicios usa pocas cuentas sintéticas; recorre ingreso, perfil, billetera y segundo factor, no los flujos nuevos de las tandas.

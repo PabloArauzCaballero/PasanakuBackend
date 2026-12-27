@@ -53,7 +53,7 @@ El paso 1 termina con: `codigo del pase: cb3a47fbf · guia: 657a7c267b1cc1f9d5cf
 | Hora | Copiar o hacer | Si sale bien |
 |---|---|---|
 | 10:00 | `bash pase/pase.sh cerrar` y, cuando lo pide, escribir `CERRAR` | `SEGUIR`. TEST quedó cerrado, con un respaldo probado |
-| 10:30 | Avisar a la orquestadora. **Fusiona ella, nadie más** | Ella contesta que ya fusionó |
+| 10:30 | Avisar a la orquestadora. **La fusión en `test` ya está hecha** (#1211); si hiciera falta otra, la hace ella, nadie más | Ella contesta que `test` tiene el código |
 | 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
 | 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
 | 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | En Coolify, `aportaya-api`, pestaña «Deployments»: el de más arriba dice **Success**. Si dice Failed o Cancelled, o a los 20 minutos sigue In progress, es `PARAR` |
