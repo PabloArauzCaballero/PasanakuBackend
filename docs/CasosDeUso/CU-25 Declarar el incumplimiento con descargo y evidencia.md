@@ -121,6 +121,11 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > Rutas: `GET /incumplimientos/anulaciones`, `GET /incumplimientos/{id}/anulacion` y
 > `POST .../anulacion/{propuesta,confirmacion,rechazo}`.
 
+> **Aviso de la anulación** (2026-12-27): con `garantia.atraso_desestimado` de origen `ANULACION`, `notificaciones` avisa
+> «Anulamos el caso por mora *código*» (`EXPEDIENTE_ANULADO`) una sola vez, y solo si el aviso de apertura
+> (`DESCARGO_HABILITADO`) quedó en la bandeja de esa persona y podía leerlo (o le salió por correo o push). No dice el
+> motivo. Dice «Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente.»: anular no la paga, y el evento no trae si está pendiente. No deja constancia ni abre plazo.
+
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
@@ -198,7 +203,7 @@ Anular (`R-GAR-32`):
 | `incumplimiento.confirmado` | Cobertura del fondo, sanción, reputación y cobranza | `INCUMPLIMIENTO_RESOLVER` |
 | `incumplimiento.regularizado` | Cancela sanción y compensa la reputación | — |
 | `garantia.atraso_desestimado` | Al aceptarse el descargo o la apelación de un atraso: `aportes` anula el recargo impago o lo deja en la lista de Tesorería para devolverlo ([[CU-19 Reembolsar un pago y atender una disputa]]) | `INCUMPLIMIENTO_RESOLVER` |
-| `garantia.atraso_desestimado` · `garantia.restriccion_levantada` | Al confirmarse la anulación de un expediente | `INCUMPLIMIENTO_RESOLVER`, dos personas y segundo factor de quien confirma |
+| `garantia.atraso_desestimado` · `garantia.restriccion_levantada` | Al confirmarse la anulación de un expediente. Si a la persona se le había avisado la apertura, `notificaciones` le avisa la anulación | `INCUMPLIMIENTO_RESOLVER`, dos personas y segundo factor de quien confirma |
 | — | Trabajo diario que cierra descargos vencidos y prescribe registros | — |
 
 ## Interfaz

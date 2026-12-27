@@ -134,6 +134,16 @@ MiExpediente:
 
 M1 se cerró contra un doble: una copia de la rama de E12, que ya trae #978. M2 sigue pendiente porque los archivos que cambia no están en `dev`.
 
+### H2.S5 — Avisar la anulación
+**CA:** Dada una persona a la que se le avisó la apertura, cuando se anula su expediente por mora, entonces recibe un solo aviso, sin motivo interno, y lee que anular el caso no cancela la cuota.
+**DoD:** microtareas en verde; `scripts/verificar_*.py`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S5.M1 | Plantillas `EXPEDIENTE_ANULADO` y texto de pantalla bloqueada | El catálogo las tiene en los tres canales | `generar_semillas.py`, `:servicios:notificaciones:test` | HECHO |
+| H2.S5.M2 | Consumir `garantia.atraso_desestimado` (`ANULACION`) | Avisa una vez; sin apertura avisada no avisa; no afirma si debe; dice que anular no cancela la cuota | `AvisosDelExpedienteRepositorioTest` | HECHO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
