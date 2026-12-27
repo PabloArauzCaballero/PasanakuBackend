@@ -3,21 +3,30 @@ import 'package:aportaya_diseno/dinero/formatear.dart';
 import '../../dominio/errores.dart';
 import 'crear_grupo_textos.dart';
 import 'dominio/cu20_crear_grupo.dart';
+import 'tope_del_recargo.dart';
 
 /// El mensaje que va en cada campo del formulario, o `null` si ese campo está bien.
-typedef ErroresDeCampo = ({String? nombre, String? monto, String? cupos});
+typedef ErroresDeCampo = ({
+  String? nombre,
+  String? monto,
+  String? cupos,
+  String? tope,
+});
 
 const ErroresDeCampo sinErroresDeCampo = (
   nombre: null,
   monto: null,
   cupos: null,
+  tope: null,
 );
 
-/// Si el rechazo señala un dato del formulario (regla 95.3.2): AP-CU20-07, o un
+/// Si el rechazo señala un dato del formulario (regla 95.3.2): AP-CU20-07, AP-CU20-11 o un
 /// `detalle.campo` que nombre uno de los campos. El resto se dice arriba del botón.
 bool senalaUnCampo(Object? error) =>
     error is ErrorDeApi &&
-    (error.codigo == 'AP-CU20-07' || _campos.contains(error.campoDelServidor));
+    (error.codigo == 'AP-CU20-07' ||
+        error.codigo == 'AP-CU20-11' ||
+        _campos.contains(error.campoDelServidor));
 
 const _campos = {'nombre', 'montoAporte', 'cupos'};
 
@@ -27,14 +36,24 @@ ErroresDeCampo erroresDeCampo(
   Object? error, {
   required String? monto,
   required int cupos,
+  String? tope,
 }) {
   if (!senalaUnCampo(error)) return sinErroresDeCampo;
   final api = error! as ErrorDeApi;
+  if (api.codigo == 'AP-CU20-11') {
+    return (
+      nombre: null,
+      monto: null,
+      cupos: null,
+      tope: _topeRechazado(api, tope),
+    );
+  }
   if (api.codigo != 'AP-CU20-07') {
     return (
       nombre: api.campoDelServidor == 'nombre' ? api.mensaje : null,
       monto: api.campoDelServidor == 'montoAporte' ? api.mensaje : null,
       cupos: api.campoDelServidor == 'cupos' ? api.mensaje : null,
+      tope: null,
     );
   }
   if (api is! ExcesoDeEtapa) {
@@ -42,6 +61,7 @@ ErroresDeCampo erroresDeCampo(
       nombre: null,
       monto: TextosCrearGrupo.etapaSinTopes,
       cupos: TextosCrearGrupo.etapaSinTopes,
+      tope: null,
     );
   }
   final maxCupos = api.cuposMax;
@@ -51,7 +71,16 @@ ErroresDeCampo erroresDeCampo(
     cupos: maxCupos != null && cupos > maxCupos
         ? TextosCrearGrupo.cuposExcedidos(maxCupos)
         : null,
+    tope: null,
   );
+}
+
+/// Con el máximo que mandó el servidor; el mensaje se va al corregir o al dejar el campo vacío.
+String? _topeRechazado(ErrorDeApi api, String? tope) {
+  if (tope == null) return null;
+  final maximo = api is TopeRechazado ? api.maximo : null;
+  if (maximo == null) return api.mensaje;
+  return superaElTope(tope, maximo) ? topeExcedido(maximo) : null;
 }
 
 String? _montoExcedido(String? monto, String? maximo) {

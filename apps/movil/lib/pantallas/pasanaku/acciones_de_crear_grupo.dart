@@ -34,6 +34,13 @@ class AccionesDeCrearGrupo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = rechazo;
+    final motivo = paso > 0
+        ? null
+        : !controles.nombreYMontoListos
+        ? TextosCrearGrupo.continuarBloqueado
+        : controles.topeListo
+        ? null
+        : TextosCrearGrupo.topeBloqueado;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -51,10 +58,8 @@ class AccionesDeCrearGrupo extends StatelessWidget {
                   variante: BotonVariante.primario,
                   expandido: true,
                   // Un botón apagado dice por qué (pasanaku-diseno §4).
-                  motivoDeBloqueo: paso == 0 && !controles.nombreYMontoListos
-                      ? TextosCrearGrupo.continuarBloqueado
-                      : null,
-                  onPressed: paso == 0 && !controles.nombreYMontoListos
+                  motivoDeBloqueo: motivo,
+                  onPressed: motivo != null
                       ? null
                       : () => controles.paso = paso + 1,
                 )

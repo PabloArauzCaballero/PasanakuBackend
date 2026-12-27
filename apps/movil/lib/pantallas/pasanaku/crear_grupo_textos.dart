@@ -28,6 +28,20 @@ abstract final class TextosCrearGrupo {
       'Escribí un nombre de 3 letras o más y el monto de cada aporte para seguir.';
   static const aportePorPeriodo = 'Aporte de cada persona';
 
+  // R-GRP-24 · el tope del recargo por atraso, opcional, que fija cada grupo al crearse.
+  static const topeEtiqueta = 'Tope del recargo por atraso (opcional)';
+  static const topeAyuda =
+      'El recargo por atraso nunca pasa de este monto ni de la cuota. '
+      'Si no ponés nada, el máximo es 100.';
+  static const topeNoEsMonto = 'Escribí un monto como 35,50 o dejalo vacío.';
+  static const topeEnCero = 'Escribí un monto mayor que cero o dejalo vacío.';
+  static String topeExcedido(String maximo) =>
+      'El máximo es $maximo. Bajá el monto o dejalo vacío.';
+  static const topeBloqueado =
+      'Corregí el tope del recargo o dejalo vacío para seguir.';
+  static String topeResumen(String tope) =>
+      'Recargo por atraso: como máximo $tope, y nunca más que la cuota.';
+
   // AP-CU20-07, señalado en el campo que se pasó del tope de la etapa.
   static String cuposExcedidos(int maximo) =>
       'Tu etapa permite grupos de hasta $maximo personas. Elegí $maximo o menos.';

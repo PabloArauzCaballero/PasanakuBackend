@@ -15,12 +15,13 @@ import 'opciones_de_grupo.dart';
 import 'pantalla_crear_grupo.dart';
 import 'selector_de_etapa_minima.dart';
 import 'textos.dart';
+import 'tope_del_recargo.dart';
 
 /// Los tres pasos del asistente «Crear grupo» (H6.S2.M3). Cada uno devuelve su contenido; la
 /// barra de pasos, la vista previa y la acción las pone `FormularioCrearGrupo`.
 /// [alCambiar] reconstruye el formulario cuando se escribe o se elige algo.
 
-/// Paso 1 · nombre del grupo y aporte.
+/// Paso 1 · nombre del grupo, aporte y tope opcional del recargo por atraso.
 List<Widget> pasoNombreYAporte(
   PantallaCrearGrupoControles controles,
   ErroresDeCampo enCampo,
@@ -52,6 +53,12 @@ List<Widget> pasoNombreYAporte(
         valorInicial: controles.monto?.replaceFirst('.', ','),
         onChanged: (v) => cambiar(() => controles.monto = v),
       ),
+    ),
+    const SizedBox(height: Espacio.s5),
+    CampoTopeDelRecargo(
+      controlador: controles.tope,
+      errorDelServidor: enCampo.tope,
+      onChanged: alCambiar,
     ),
   ];
 }
@@ -117,7 +124,11 @@ List<Widget> pasoRevision(
       const SizedBox(height: Espacio.s5),
     ],
     if (resumen != null) ...[
-      Alerta(titulo: TextosCrearGrupo.resumenTitulo, detalle: resumen),
+      Alerta(
+        titulo: TextosCrearGrupo.resumenTitulo,
+        detalle:
+            '$resumen\n${resumenDelTope(leerTope(controles.tope.text).monto)}',
+      ),
       const SizedBox(height: Espacio.s5),
     ],
     const SelectorDeEtapaMinima(),

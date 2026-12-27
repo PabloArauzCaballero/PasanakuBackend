@@ -11,12 +11,16 @@ import 'dominio/cu20_crear_grupo.dart';
 import 'dominio/mis_grupos.dart';
 import 'organismos_crear_grupo.dart';
 import 'textos.dart';
+import 'tope_del_recargo.dart';
 
 /// El contrato que `organismos_crear_grupo.dart` necesita del estado del formulario,
 /// sin exponer el `State` completo (arquitectura atómica: la pantalla es dueña del
 /// estado, el organismo solo lo lee y lo cambia por acá).
 abstract class PantallaCrearGrupoControles {
   TextEditingController get nombre;
+
+  /// El tope del recargo tal como se escribe; se lee con `leerTope`. Vacío = sin tope propio.
+  TextEditingController get tope;
   abstract String? monto;
   abstract String periodicidad;
   abstract int cupos;
@@ -30,6 +34,9 @@ abstract class PantallaCrearGrupoControles {
 
   /// Nombre y monto válidos: lo que hace falta para salir del primer paso.
   bool get nombreYMontoListos;
+
+  /// El tope está vacío o es un importe admitido.
+  bool get topeListo;
 }
 
 /// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
@@ -46,6 +53,8 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     implements PantallaCrearGrupoControles {
   @override
   final nombre = TextEditingController();
+  @override
+  final tope = TextEditingController();
   @override
   String? monto;
   @override
@@ -72,12 +81,16 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   void dispose() {
     nombre.dispose();
+    tope.dispose();
     super.dispose();
   }
 
   /// Se envía lo elegido (UX-M-03); una fecha a medio elegir apaga el botón.
   @override
-  bool get completo => nombreYMontoListos && fechaDeInicio != null;
+  bool get completo => nombreYMontoListos && topeListo && fechaDeInicio != null;
+
+  @override
+  bool get topeListo => leerTope(tope.text).error == null;
 
   @override
   bool get nombreYMontoListos =>
@@ -123,6 +136,7 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           cupos: cupos,
           diaCobro: diaCobro,
           fechaDeInicio: fechaDeInicio!,
+          topeRecargoMora: leerTope(tope.text).monto,
         );
     // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
     final creado = ref.read(crearGrupoProvider);
@@ -131,8 +145,13 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     }
     // Un rechazo que señala un campo lleva al paso donde está ese campo (95.3.2).
     if (creado.hasError && mounted) {
-      final enCampo = erroresDeCampo(creado.error, monto: monto, cupos: cupos);
-      if (enCampo.nombre != null || enCampo.monto != null) {
+      final enCampo = erroresDeCampo(
+        creado.error,
+        monto: monto,
+        cupos: cupos,
+        tope: leerTope(tope.text).monto,
+      );
+      if ((enCampo.nombre ?? enCampo.monto ?? enCampo.tope) != null) {
         setState(() => _paso = 0);
       } else if (enCampo.cupos != null) {
         setState(() => _paso = 1);

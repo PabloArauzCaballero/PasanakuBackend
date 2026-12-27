@@ -7,7 +7,7 @@
 
 ## Alcance
 - IN: tres piezas ya escritas, cada una en su commit, con solo sus cambios propios.
-- OUT: #1061, la cuota con segundo factor y `f4ba6eaa7` (esperan a la persona dueña). La app y el portal.
+- OUT: #1061, la cuota con segundo factor y `f4ba6eaa7` (esperan a la persona dueña). El portal: no tiene pantalla de reglamento.
 
 ### Qué commits son propios de cada pieza
 Salen de `git log $(git merge-base <punta> b192dbb85)..<punta>`; se lleva el resultado final, sin fusionar la rama.
@@ -56,7 +56,7 @@ la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin rec
 | H1.S2.M1 | `grupos` recibe y guarda el tope, y lo pone en el reglamento | 100 entra, 100,01 no | `CU20TopeDelRecargoTest` | HECHO |
 | H1.S2.M2 | El tope viaja en `grupo_iniciado` y con el grupo en marcha no cambia | campo opcional en el pacto | `CU69TopeDelRecargoAlIniciarTest`, `PactoGrupoIniciadoTest` | HECHO |
 | H1.S2.M3 | `aportes` crea la política del grupo y calcula con ella | dos grupos, dos topes; uno en dólares | `CU21TopeDelGrupoTest` | HECHO |
-| H1.S2.M4 | El campo en la app | anotado qué falta | sin Flutter en este entorno | DIFERIDO |
+| H1.S2.M4 | El campo opcional al crear el grupo en la app, y el tope a la vista antes de unirse | vacío no viaja; 100,00 pasa; 100,01, cero y un texto que no es un monto no; el rechazo AP-CU20-11 se lee en su campo | `crear_grupo_tope_test.dart`, `reglamento_con_tope_test.dart` | EN CURSO |
 
 ### H1.S3 — El grupo perfecto espera el descargo (#1150)
 **CA:** Dado un ciclo cerrado con un descargo abierto, cuando el descargo se resuelve, entonces el logro se evalúa una vez.
