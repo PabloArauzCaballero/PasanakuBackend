@@ -49,11 +49,14 @@ final class VerificadoresDeReferencia {
             // P-25 · f72f4580 · ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO, sin monto (exigirSinMonto).
             "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
-            "RECHAZAR_RETIRO", "aportaya-nucleo-financiero");
+            "RECHAZAR_RETIRO", "aportaya-nucleo-financiero",
+            // E6 · notificaciones GobernarProveedores.ACTO, sin monto (EvidenciaDeStepUpJwt lo rechaza si lo trae).
+            "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 
     /** P-25 · los actos que el consumidor exige SIN monto ni moneda ({@code exigirSinMonto} en f72f4580). */
-    static final java.util.Map<String, String> ACTOS_SIN_MONTO_DE_LOS_CONSUMIDORES =
-            java.util.Map.of("VERIFICAR_CUENTA_DESTINO", "aportaya-entregas");
+    static final java.util.Map<String, String> ACTOS_SIN_MONTO_DE_LOS_CONSUMIDORES = java.util.Map.of(
+            "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
+            "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 
     private VerificadoresDeReferencia() {}
 

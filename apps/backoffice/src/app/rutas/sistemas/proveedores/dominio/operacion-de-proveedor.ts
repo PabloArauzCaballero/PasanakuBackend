@@ -97,19 +97,20 @@ export function porQueNoSeCambia(p: ProveedorConOperacion): string | null {
 
 export const NOMBRE_DE_ACCION: Readonly<Record<AccionDeProveedor, string>> = { ENCENDER: 'Encender', APAGAR: 'Apagar', PRIORIDAD: 'Cambiar prioridad' }
 
-/** Lo que provoca el cambio, dicho antes de confirmar. */
-export function efectoDe(accion: AccionDeProveedor, p: ProveedorConOperacion, todos: readonly ProveedorConOperacion[]): string {
-  const cierre = 'No cambia nada hasta que otra persona lo apruebe.'
-  if (accion === 'PRIORIDAD') return `El número más bajo se prueba primero. ${cierre}`
+/** Lo que provoca el cambio: lo lee quien lo pide y quien lo aprueba. */
+export function consecuenciaDe(accion: AccionDeProveedor, p: ProveedorConOperacion, todos: readonly ProveedorConOperacion[]): string {
+  if (accion === 'PRIORIDAD') return 'El número más bajo se prueba primero.'
   if (accion === 'ENCENDER') {
     return p.operacion?.adaptadorReal
-      ? `Va a empezar a llevar mensajes de verdad por ${enPalabras(p.mensajeria?.canales ?? [])}. ${cierre}`
-      : `En este entorno usa el simulador: los mensajes por ${enPalabras(p.mensajeria?.canales ?? [])} van a figurar como enviados sin que nadie los reciba. ${cierre}`
+      ? `Va a empezar a llevar mensajes de verdad por ${enPalabras(p.mensajeria?.canales ?? [])}.`
+      : `En este entorno usa el simulador: los mensajes por ${enPalabras(p.mensajeria?.canales ?? [])} van a figurar como enviados sin que nadie los reciba.`
   }
   const cubiertos = new Set(todos.filter((o) => o.id !== p.id && o.operacion?.encendido).flatMap((o) => o.mensajeria?.canales ?? []))
   const solos = (p.mensajeria?.canales ?? []).filter((c) => !cubiertos.has(c))
-  return solos.length ? `Nadie más lleva ${enPalabras(solos)}: esos avisos no van a salir hasta que se encienda otro. ${cierre}` : `Sus mensajes van a salir por otro proveedor del mismo canal. ${cierre}`
+  return solos.length ? `Nadie más lleva ${enPalabras(solos)}: esos avisos no van a salir hasta que se encienda otro.` : `Sus mensajes van a salir por otro proveedor del mismo canal.`
 }
+/** Lo mismo para quien lo pide, que además tiene que saber que todavía no se aplica. */
+export const efectoDe = (...a: Parameters<typeof consecuenciaDe>): string => `${consecuenciaDe(...a)} No cambia nada hasta que otra persona lo apruebe.`
 
 export function resumenDeCambio(c: CambioDeProveedor): string {
   if (c.accion === 'PRIORIDAD') return `Pasar la prioridad de ${c.proveedorNombre} de ${c.prioridadAnterior} a ${c.prioridadNueva}`

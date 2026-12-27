@@ -33,7 +33,7 @@ import { accionesDe, comoResponde, comoTrabaja, NOMBRE_DE_ACCION, porQueNoSeCamb
           }
           <section aria-labelledby="titulo-acciones" class="bloque">
             <h2 id="titulo-acciones">Pedir un cambio</h2>
-            @if (porQueNo(); as motivo) { <ap-alerta tono="info">{{ motivo }}</ap-alerta> }
+            @if (motivo(); as motivo) { <ap-alerta tono="info">{{ motivo }}</ap-alerta> }
             @if (acciones().length && !habilitado()) {
               <ap-alerta tono="info">{{ aunNo }}</ap-alerta>
             } @else if (pendiente(); as c) {
@@ -81,7 +81,8 @@ export class CajonProveedor {
   protected readonly trabaja = computed(() => this.con(comoTrabaja, []))
   protected readonly responde = computed(() => this.con(comoResponde, []))
   protected readonly acciones = computed(() => this.con(accionesDe, []))
-  protected readonly porQueNo = computed(() => this.con(porQueNoSeCambia, null))
+  /** Con los cambios apagados alcanza con decir eso: «acá solo se cambia la prioridad» lo contradiría. */
+  protected readonly motivo = computed(() => (this.acciones().length && !this.habilitado() ? null : this.con(porQueNoSeCambia, null)))
   private readonly suyos = computed(() => this.cambios().filter((c) => c.proveedorId === this.proveedor()?.id))
   protected readonly pendiente = computed(() => this.suyos().find((c) => c.estado === 'PENDIENTE'))
   protected readonly historial = computed(() => this.suyos().filter((c) => c.estado !== 'PENDIENTE').slice(0, 5))
