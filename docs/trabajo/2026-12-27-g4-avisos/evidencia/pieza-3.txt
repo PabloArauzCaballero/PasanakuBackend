@@ -11,6 +11,7 @@ servicios/identidad test casos 11 fallas 1 salteadas 0
 servicios/identidad test casos 357 fallas 0 salteadas 0
 servicios/identidad webTest casos 272 fallas 0 salteadas 0
 servicios/identidad contractTest casos 26 fallas 0 salteadas 0
+servicios/identidad integrationTest casos 30 fallas 0 salteadas 0
 
 # pantalla · tipos contra el cliente de la base, y contra el nuevo
 src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts(71,3): error TS2353: Object literal may only specify known properties, and 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA' does n

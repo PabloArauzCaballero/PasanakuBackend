@@ -154,8 +154,7 @@ class StepUpV2ContratoCambiarProveedorTest {
     }
 
     @Test
-    @DisplayName(
-            "E6 · invalido: no se firma con monto, sin recurso, ni para otra audiencia")
+    @DisplayName("E6 · invalido: no se firma con monto, sin recurso, ni para otra audiencia")
     void listaCerrada() {
         String p = proveedor.toString();
         invalida("ADMIN", AUD, ACTO, p, "0.00", "BOB");
