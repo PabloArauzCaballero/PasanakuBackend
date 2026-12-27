@@ -49,7 +49,7 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)   // JUnit 5, AssertJ, Testcontainers, ArchUnit
     testImplementation(libs.spring.boot.jdbc)  // DriverManagerDataSource, DataSourceTransactionManager
-    // CU02DiligenciasElevadasKafkaTest arranca un KafkaContainer. Mismo motivo y misma linea que en notificaciones (EJEC-12): sin
+    // CU02DiligenciasElevadasKafkaTest y CUAtrasadosKafkaTest arrancan un KafkaContainer. Mismo motivo y misma linea que en notificaciones (EJEC-12): sin
     // commons-codec el broker no arranca. Solo en pruebas; la version la administra el BOM de Spring Boot.
     testRuntimeOnly("commons-codec:commons-codec")
 }

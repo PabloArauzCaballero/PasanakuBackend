@@ -10,7 +10,7 @@ los cumple en `local`/`test`. Este documento dice qué hacer el día que exista 
 |---|---|---|
 | Pedir: crear orden de cobro / consultar estado | `dominio/PasarelaDePagos` | `infraestructura/pasarela/simulada/PasarelaSimulada` |
 | Avisar: traducir el cuerpo del webhook | `dominio/InterpreteDeWebhook` | `.../simulada/InterpreteDeWebhookJson` |
-| Avisar: firma y ventana ±5 min | `dominio/VerificadorDeFirmaWebhook` (HMAC-SHA256 sobre `timestamp.cuerpo`) | el mismo, sin cambios |
+| Avisar: firma y ventana ±5 min | `VerificadorDeFirmaWebhook` de `plataforma/comun-dominio` (HMAC-SHA256 sobre `timestamp.cuerpo`) | el mismo, sin cambios |
 | Avisar: secreto de verificación | `dominio/ProveedorDeSecretoWebhook` | `infraestructura/SecretoWebhookDeEntorno` (`APORTES_WEBHOOK_SECRETO`) |
 | Emitir un aviso firmado de prueba | `dominio/SimuladorDePagoDePasarela` | solo `PasarelaSimulada` (el real NO lo implementa) |
 | Dedup + conciliación del aviso | `aplicacion/CU100RecibirWebhookPasarela` | sin cambios (usa los puertos) |
@@ -89,3 +89,6 @@ El adaptador real **no** debe devolver `registraOrdenPorCobro() = true` hasta qu
   pasarela, el plazo tiene que ser mayor que lo que ella tarde como máximo en confirmar un cobro.
 - `transaccionProveedor` identifica el cobro: tiene que ser distinta en cada pago, aunque sean de la misma recarga. Con ella se evita sumar dos veces la misma plata.
 - `liquidadaEn` es la fecha en que la persona pagó: decide los topes y el mes que se informa a la UIF.
+- El aviso firmado entra por `POST /billetera/avisos-de-recarga/{proveedor}` y **no acredita nada**: hace que se le pregunte a la pasarela por esa orden en el momento. Para la real hay que escribir su
+  `LectorDeAvisoDeRecarga` (dice de qué orden habla el aviso) y definir `RECARGA_AVISOS_PROVEEDOR` y `RECARGA_AVISOS_SECRETO`. Sin eso, la ruta rechaza todo.
+- Un 503 le pide que insista. Conviene que reintente durante varios días: así llega el pago de una recarga que ya pasó las 72 horas.

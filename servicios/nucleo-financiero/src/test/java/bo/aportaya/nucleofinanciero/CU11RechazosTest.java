@@ -58,7 +58,7 @@ class CU11RechazosTest extends BaseDeBilletera {
     void rechazaRAUD01() {
         Escenario e = escenario("500.00");
         SalidaRetiro s = pedir(e, "100.00", "r-aud01");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
         transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
 
         assertThat(rechazaLaBase("DELETE FROM nucleo_financiero.movimiento_billetera"))
@@ -72,7 +72,7 @@ class CU11RechazosTest extends BaseDeBilletera {
         // faltar, o la cadena deja de poder verificarse.
         Escenario e = escenario("500.00");
         SalidaRetiro s = pedir(e, "100.00", "r-aud03");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
 
         assertThat(contar(

@@ -18,6 +18,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.PagoDeRecargaDePrueba;
 import bo.aportaya.nucleofinanciero.aplicacion.QrDeLaRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.QrDeNegocioDePrueba;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
+import bo.aportaya.nucleofinanciero.aplicacion.RetiroDeUnNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.aplicacion.SimulacionDeOperacion;
 import bo.aportaya.nucleofinanciero.infraestructura.DesembolsosProveedorLocal;
@@ -82,6 +83,9 @@ class SimulacionDeOperacionEnProduccionWebTest {
 
     @MockitoBean
     private ConsultarMisRetiros misRetiros;
+
+    @MockitoBean
+    private RetiroDeUnNegocio retirosDeNegocio;
 
     @MockitoBean
     private RetirosConProveedor retiros;

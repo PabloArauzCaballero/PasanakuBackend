@@ -15,6 +15,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeOrdenesPorSimula
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaQrEmitido;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -53,6 +54,7 @@ public class PagosDePruebaController implements PagosDePruebaApi {
 
     @Override
     @Permiso("BILLETERA_OPERAR")
+    @PermisoAlternativo({"PORTAL_SOCIO"})
     public ResponseEntity<MiRetiro> simularDesembolso(
             UUID ordenId, UUID idempotencyKey, EntradaDesembolsoDePrueba cuerpo) {
         if (!desembolso.getObject().disponible()) {

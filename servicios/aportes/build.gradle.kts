@@ -8,11 +8,8 @@ plugins {
     id("aportaya.mutacion")          // H6.S1 (carril PR4-seguridad): mutation testing, opcional
 }
 
-// H6.S1: dominio puro de `aportes` como primer objetivo de mutation testing —
-// `VerificadorDeFirmaWebhook` (HMAC-SHA256, comparacion en tiempo constante) ya
-// tiene 8 tests unitarios dirigidos (`VerificadorDeFirmaWebhookTest`): es la pieza
-// de seguridad critica de este servicio, y el candidato natural para confirmar que
-// esos tests realmente matan mutantes y no solo ejecutan lineas.
+// H6.S1: dominio puro de `aportes` como primer objetivo de mutation testing. `VerificadorDeFirmaWebhook` y sus pruebas
+// pasaron a `plataforma/comun-dominio` (las recargas de nucleo-financiero verifican la misma firma) y ya no entran aca.
 // `./gradlew :servicios:aportes:pitest`
 pitest {
     targetClasses.set(setOf("bo.aportaya.aportes.dominio.*"))
