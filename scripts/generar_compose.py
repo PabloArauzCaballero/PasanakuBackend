@@ -717,8 +717,9 @@ DE_ENTORNO = {
     # identidad · el telefono de un integrante para su grupo: APAGADO por omision en TEST y produccion (condicion 210).
     "CONTACTO_EN_GRUPO_HABILITADO": "${CONTACTO_EN_GRUPO_HABILITADO:-false}",
     # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
-    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
-    # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
+    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). Tampoco TEST los
+    # enciende todavia: sin la consulta de freno de publicidad cada retiro se rechaza. Si esa variable esta cargada en true
+    # en Coolify, hay que apagarla. Con el perfil `production` y la bandera en true, el
     # servicio no arranca sin el dictamen L-11 (GuardiaDeRetirosDeSocio). Hallazgo H3 de R0 #620: con `:-true` la
     # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
     # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.

@@ -63,7 +63,7 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/retiros-pendientes': {
       sistemas:
-        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',
+        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino. Los de negocio que no salen solos los liberan dos personas con `TESORERIA_OPERAR`; liberar no paga.',
       negocio:
         'Plata que alguien pidió sacar y que todavía no le llegó. El que más espera aparece primero, y los que pasaron un día quedan marcados para que Tesorería pregunte qué los frena.',
     },

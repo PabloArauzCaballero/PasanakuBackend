@@ -167,17 +167,19 @@ aportaya:
 
   socios:
     retiros:
-      # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision: produccion queda asi
-      # hasta el dictamen L-11; el compose de TEST lo enciende. Las reglas son configuracion a confirmar con
-      # Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del negocio, sin comision ni minimo.
+      # MKT Ola 2 (CU-149, D4, D15; ADR-065): el retiro del saldo del socio. APAGADO por omision en todos los
+      # entornos, TEST incluido: el compose lo manda en false y nadie lo enciende hasta que publicidad conteste si el
+      # negocio esta frenado (sin esa consulta cada retiro se rechaza). Produccion, ademas, hasta el dictamen L-11. Las
+      # reglas son configuracion a confirmar con Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del
+      # negocio, sin comision ni minimo.
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
       # Los pedidos desde aca salen solos (fecha con zona). Los anteriores, o todos si falta, esperan dos firmas de Tesoreria.
       despacho-desde: ${SOCIOS_RETIROS_DESPACHO_DESDE:}
-      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
-      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
       # El codigo confirma ESTE retiro (billetera, cuenta bancaria, importe y clave). En false admite uno sin ligar: solo en
       # un perfil de prueba y mientras el portal no lo mande (GuardiaDeSimulaciones).
       exigir-confirmacion-ligada: ${SOCIOS_RETIRO_EXIGIR_LIGADO:true}
+      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
+      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
       dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"

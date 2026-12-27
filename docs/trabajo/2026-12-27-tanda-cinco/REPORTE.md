@@ -40,14 +40,28 @@
 ## Orden de despliegue
 Va después de la cuarta tanda, y no cambia el orden de ella.
 1. **Base primero:** `sql/aplicar.sql` y `60_semillas/sembrar.sql`. Agrega siete columnas y cuatro tablas `corrida_de_atrasados`. No borra nada.
-2. **Temas de Kafka:** los `aportaya.<tipo>.atrasados`, antes de los servicios.
+2. **Temas de Kafka, antes de los servicios:** `bash despliegue/host/crear-topicos.sh aportaya-kafka`. Saca la lista del código y se
+   puede repetir. Crea los `aportaya.<tipo>.atrasados`, `aportaya.publicidad.socio_frenado`, `aportaya.publicidad.socio_liberado` y la
+   cola muerta (`.DLT`) de cada uno. El broker no crea temas solo: sin este paso, el oyente que falla detiene su partición.
 3. **`nucleo-financiero`**, que es quien los lee; después `aportes`, `entregas`, `garantia` y `tarifas`; al final, `auditoria`, Kong y el backoffice.
 4. **Variables nuevas, las tres pueden quedar vacías:** `RECARGA_AVISOS_PROVEEDOR`, `RECARGA_AVISOS_SECRETO` y `SOCIOS_RETIROS_DESPACHO_DESDE`.
-5. **No encender `SOCIOS_RETIROS_HABILITADOS`.** El retiro pregunta a `publicidad` si el negocio está frenado, y esa consulta solo existe en
+5. **Apagar `SOCIOS_RETIROS_HABILITADOS` donde esté encendido, TEST incluido**, y no encenderlo. Un comentario de `application.yml` decía
+   que el compose de TEST lo encendía: no es así, lo manda en `false`, y solo queda encendido si alguien cargó la variable. Corregido. El retiro pregunta a `publicidad` si el negocio está frenado, y esa consulta solo existe en
    `claude/e7-kyp-proveedores-20261225`, que no entró. Sin respuesta, el retiro se rechaza.
 6. **No encender `COMPLETAR_BILLETERAS_HABILITADO`** sin seguir [completar-billeteras](../../operacion/completar-billeteras.md): antes se listan los
    asientos `ENTREGA` y `COBERTURA` sin devolución repetidos por `origen_tipo` y `origen_id`; si sale alguno, lo mira Contabilidad.
 7. Reenviar atrasados es aparte y pide el visto de Contabilidad: [asentar-atrasados](../../operacion/asentar-atrasados.md).
+   Cuatro de los tipos mueven saldos, y un asiento hecho a mano se duplicaría.
+
+## Vuelta atrás
+1. **Antes de volver:** `SOCIOS_RETIROS_HABILITADOS` apagado y **ningún retiro de negocio en camino**: la versión anterior no conoce las
+   dos firmas ni la fecha de despacho. Se ve en Retiros pendientes, o con `estado = 'EN_PROCESO'` en `orden_retiro`.
+2. **La base no se revierte.** Las columnas y las cuatro tablas solo se agregan; la versión anterior no las usa. Los asientos y los
+   movimientos tampoco se tocan: si algo quedó mal, va un contra-asiento.
+3. **Orden:** primero Kong y el backoffice; después los que emiten (`aportes`, `entregas`, `garantia`, `tarifas`) y `auditoria`; **`nucleo-financiero` al
+   final**. Si volviera antes, los `.atrasados` quedarían sin nadie que los lea y la ruta nueva del aviso daría 404.
+4. **Avisos `.atrasados` pendientes:** no arrancar corridas nuevas y esperar a que los oyentes terminen antes de volver
+   `nucleo-financiero`. Los que queden vencen solos en Kafka: no se pierden, siguen en `evento_dominio`, pero hay que reenviarlos.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |

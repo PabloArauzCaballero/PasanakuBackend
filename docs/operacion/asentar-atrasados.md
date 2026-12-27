@@ -14,8 +14,21 @@ están y nadie los asienta. Siguen en la bandeja de salida (`evento_dominio`) de
 ## Qué hace
 
 Vuelve a mandar esos avisos, con el mismo identificador, a un tema aparte: `aportaya.<tipo>.atrasados`. Solo lo leen los oyentes de
-asientos de `nucleo-financiero`; a las personas no les llega ningún aviso viejo. Lo que ya estaba asentado se descarta, así que
-**repetirlo no asienta dos veces**. No cambia nada en la bandeja.
+asientos de `nucleo-financiero`; a las personas no les llega ningún aviso viejo. No cambia nada en la bandeja.
+
+**No solo asienta: cuatro tipos también mueven saldos.** Reenviarlos es mover plata, no solo ordenar la contabilidad:
+
+| Tipo | Qué saldo mueve |
+|---|---|
+| `entregas.desembolso_acreditado` | Sale de la billetera del grupo |
+| `entregas.entrega_reversada` | Deshace lo que movió la entrega |
+| `garantia.cobertura_aplicada` | Sale de la billetera del fondo y entra en la del grupo |
+| `garantia.fondo_devuelto` | **Acredita a personas** su parte del fondo |
+
+Los demás tipos de la lista del paso 1 dejan solo el asiento.
+
+**Repetir el reenvío no asienta dos veces, si el asiento lo hizo el sistema.** Un asiento cargado a mano no lleva la marca del aviso ni
+su origen: el sistema no lo reconoce, y el reenvío lo **duplica en el mayor**. Por eso el paso 2 empieza buscándolos.
 
 ## 1. Ver si hace falta (solo lectura)
 
@@ -50,15 +63,19 @@ SELECT o.tipo, o.consumidor, count(*) AS sin_atender, min(h.ocurrido_en) AS desd
  GROUP BY o.tipo, o.consumidor ORDER BY o.tipo;
 ```
 
-Cero filas: no hay nada que hacer. Puede contar de más algún hecho asentado antes de que existiera la marca; reenviarlo no lo
-duplica.
+Cero filas: no hay nada que hacer. Puede contar de más dos cosas: un hecho que el sistema asentó antes de que existiera la marca,
+que no se duplica, y uno que alguien asentó **a mano**, que sí se duplica (paso 2).
 
 ## 2. Antes de reenviar
 
-1. **Contabilidad da el visto bueno.** El asiento queda con la fecha del día en que se asienta, no con la del hecho.
-2. `CONSUMO_DE_ASIENTOS_HABILITADO=true` y `nucleo-financiero` sano, con las cuentas confirmadas. Si no, los avisos esperan en
+1. **Contabilidad busca asientos manuales de ese rango**, antes de cualquier `PUBLICAR`: los que alguien cargó por esos mismos
+   hechos mientras el consumo estaba apagado. Si hay alguno, no se reenvía: primero Contabilidad decide si lo reversa con su
+   contra-asiento o si ese hecho queda como está.
+2. **Contabilidad da el visto bueno por escrito**, con los tipos, el rango y la cantidad. Si hay alguno de los cuatro tipos que mueven
+   saldos, también Tesorería. El asiento queda con la fecha del día en que se asienta, no con la del hecho.
+3. `CONSUMO_DE_ASIENTOS_HABILITADO=true` y `nucleo-financiero` sano, con las cuentas confirmadas. Si no, los avisos esperan en
    el tema nuevo y ahí también vencen.
-3. Los temas existen: `bash despliegue/host/crear-topicos.sh aportaya-kafka` (se puede repetir).
+4. Los temas existen: `bash despliegue/host/crear-topicos.sh aportaya-kafka` (se puede repetir).
 
 ## 3. Contar y reenviar
 
@@ -85,8 +102,11 @@ Para mandarlos, el mismo comando con `ACCION=PUBLICAR` y tres datos más:
 ```bash
   -e APORTAYA_OUTBOX_ATRASADOS_CANTIDAD=<el total que mostró CONTAR> \
   -e APORTAYA_OUTBOX_ATRASADOS_PERSONA=<usuario de quien lo corre> \
-  -e APORTAYA_OUTBOX_ATRASADOS_MOTIVO="<por qué, sin nombres ni datos de personas>" \
+  -e APORTAYA_OUTBOX_ATRASADOS_MOTIVO="<por qué; aprobó <cargo> el <fecha y hora>>" \
 ```
+
+El motivo dice **quién aprobó, por su cargo, y cuándo**: por ejemplo, `Consumo apagado del 1 al 10; aprobó Contabilidad el 2026-12-28
+10:30`. Sin nombres, documentos ni otros datos de personas: queda guardado para siempre.
 
 Si el número ya no coincide, no manda ninguno. Código de salida `0`: terminó. `3`: no se podía o se cortó, y el log dice cuál.
 

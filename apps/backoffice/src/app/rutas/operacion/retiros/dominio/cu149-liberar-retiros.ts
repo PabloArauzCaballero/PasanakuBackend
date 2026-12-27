@@ -1,0 +1,37 @@
+import { HttpClient } from '@angular/common/http'
+import { inject } from '@angular/core'
+import type { Observable } from 'rxjs'
+import type { EntradaLiberacionDeRetiros } from 'clientes/angular/nucleo-financiero/model/entradaLiberacionDeRetiros'
+import type { SalidaLiberacionDeRetiros } from 'clientes/angular/nucleo-financiero/model/salidaLiberacionDeRetiros'
+import type { ErrorTraducido } from '../../../../nucleo/errores'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { textosRetiros } from '../textos'
+
+export type Firma = 'proponer' | 'autorizar'
+type Firmar = (ordenId: string) => Observable<SalidaLiberacionDeRetiros>
+
+/**
+ * CU-149 · las dos firmas de un retiro de negocio que no sale solo (`proponerLiberacionDeRetiros` y
+ * `autorizarLiberacionDeRetiros`, TESORERIA_OPERAR). Ninguna paga. De a uno: quien firma mira ese retiro. La declaración va
+ * siempre en `true` porque sin marcarla el diálogo no deja firmar.
+ */
+export function crearLiberacion(): Record<Firma, Firmar> {
+  const http = inject(HttpClient)
+  const base = `${inject(GATEWAY)}/contabilidad/retiros-pendientes`
+  const cuerpo = (ordenId: string): EntradaLiberacionDeRetiros => ({ ordenIds: [ordenId], declaroNoTenerParte: true })
+  return {
+    proponer: (id) => http.post<SalidaLiberacionDeRetiros>(`${base}/liberaciones`, cuerpo(id)),
+    autorizar: (id) => http.post<SalidaLiberacionDeRetiros>(`${base}/liberaciones/autorizacion`, cuerpo(id)),
+  }
+}
+
+const E = textosRetiros.liberacion.errores
+/** El rechazo en palabras de la pantalla, nunca el texto crudo del servidor. */
+export function rechazoDeLaFirma(e: ErrorTraducido): { mensaje: string; cambioLaLista: boolean } {
+  const dice = (mensaje: string, cambioLaLista = false) => ({ mensaje, cambioLaLista })
+  if (e.codigo === 'AP-CU11-23' || e.estado === 404 || e.estado === 409) return dice(E.cambio, true)
+  if (e.codigo === 'AP-CU11-24') return dice(E.otraPersona)
+  if (e.codigo === 'AP-CU11-26') return dice(E.sinComprobar)
+  if (e.estado === 403) return dice(E.sinPermiso)
+  return dice(e.sinConexion || e.tiempoAgotado ? E.sinConfirmar : E.generico)
+}

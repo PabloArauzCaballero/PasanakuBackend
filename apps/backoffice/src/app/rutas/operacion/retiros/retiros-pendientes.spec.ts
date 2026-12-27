@@ -47,7 +47,7 @@ describe('RetirosPendientes · [UI contra HTTP simulado] condición 133', () => 
     expect(aTiempo).not.toContain('Un día o más')
   })
 
-  it('aceptado: es de solo lectura: lo único que ofrece la fila es copiar su número; no se descarga', async () => {
+  it('aceptado: con solo el permiso de auditoría es de lectura: lo único que ofrece la fila es copiar su número; no se descarga', async () => {
     const f = await montar(RetirosPendientes, ['AUDITORIA_LEER'])
     await responder(f, pedido(), { ...VACIA, items: [DEMORADO] })
     const botones = [...(f.nativeElement as HTMLElement).querySelectorAll('ap-tabla-de-datos button')]

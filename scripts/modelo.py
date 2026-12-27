@@ -492,6 +492,15 @@ LIMITES_POR_IP = {
     "registrarErrorDeCliente": {"minute": 40, "hour": 120},
 }
 
+# Los avisos firmados de la pasarela: sin sesion, los autentica la firma. El tope por IP y el tamano cortan antes de que el
+# servicio calcule nada. Son propios y no los de RUTAS_SENSIBLES por dos motivos: la pasarela llama siempre desde pocas IP y
+# en rafaga (10 por segundo la frenaria), y el conteo es del propio Kong, no de Redis: sin Redis los pagos tienen que seguir
+# entrando. El que recibe 429 no se pierde: la pasarela reintenta. Tamano: los dos contratos admiten 16384 letras, que en
+# UTF-8 son 64 KB como mucho; el tope general del borde es 12 MB.
+AVISOS_DE_PASARELA = {"recibirWebhookPasarela", "recibirAvisoDeRecarga"}
+LIMITE_DE_AVISOS = {"second": 30, "minute": 900}
+TOPE_DE_AVISO_KB = 64
+
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
 # `upstream` en la maquina de desarrollo. El que no esta, tiene una. La replica 1 es el
 # contenedor del servicio (`aportes:8080`); la N es `aportes-N:8080`, que declara
