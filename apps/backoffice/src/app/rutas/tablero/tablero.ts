@@ -12,7 +12,7 @@ import { PERMISOS_DE_TABLERO } from './propios/permisos-de-tablero'
 import { textosTablero } from './textos'
 
 /** `roles`: además del permiso, la ruta exige uno de estos roles (la guardia `soloRolesDeSistemas`, que no se exporta). */
-type Acceso = { ruta: string; texto: string; permiso: string | readonly string[]; descripcion: string; icono: NombreDeIcono; roles?: readonly string[] }
+type Acceso = { ruta: string; texto: string; permiso: string | readonly string[]; descripcion: string; icono: NombreDeIcono; roles?: readonly string[]; ademas?: string }
 
 /**
  * H1.S4.M1 (B2) · El punto de entrada tras iniciar sesión, en tres bloques:
@@ -116,7 +116,7 @@ export class Tablero {
     { ruta: 'tablero/catalogo-de-datos', texto: 'Catálogo de datos', permiso: 'TABLERO_SISTEMAS_VER', descripcion: 'Cada tabla con por qué existe, su servicio y sus relaciones.', icono: 'baseDeDatos' },
     { ruta: 'tablero/comercial', texto: 'Tablero comercial', permiso: 'TABLERO_COMERCIAL_VER', descripcion: 'Altas, activos, embudo, grupos y retención.', icono: 'tendencia' },
     { ruta: 'operacion', texto: 'Operación', permiso: 'ver:operacion', descripcion: 'Billetera, cobranza, entregas y cierre.', icono: 'actividad' },
-    { ruta: 'operacion/estado', texto: 'Arquitectura y estado', permiso: 'ver:operacion', descripcion: 'Nivel de criticidad y réplicas por servicio.', icono: 'interruptor' },
+    { ruta: 'operacion/estado', texto: 'Arquitectura y estado', permiso: 'TABLERO_SISTEMAS_VER', ademas: 'ver:operacion', descripcion: 'Nivel de criticidad y réplicas por servicio.', icono: 'interruptor' },
     { ruta: 'cumplimiento', texto: 'Cumplimiento', permiso: 'ver:cumplimiento', descripcion: 'UIF, alertas, casos y gobierno.', icono: 'escudo' },
     { ruta: 'admisiones', texto: 'Solicitudes de ingreso', permiso: 'ver:admisiones', descripcion: 'Resolver quién entra a un grupo.', icono: 'personaMas' },
     { ruta: 'grupos', texto: 'Grupos', permiso: 'ver:grupos', descripcion: 'Todos los pasanakus y quién ocupa cada cupo.', icono: 'grupo' },
@@ -129,7 +129,7 @@ export class Tablero {
 
   /** Un acceso que la ruta rechazaría (rebote silencioso a otra sección) no se ofrece: sería un botón que «no funciona». */
   protected visible(a: Acceso): boolean {
-    return [a.permiso].flat().some((p) => this.sesion.puede(p)) && (!a.roles || a.roles.includes(this.sesion.rol() ?? ''))
+    return [a.permiso].flat().some((p) => this.sesion.puede(p)) && (!a.ademas || this.sesion.puede(a.ademas)) && (!a.roles || a.roles.includes(this.sesion.rol() ?? ''))
   }
 
   constructor() {

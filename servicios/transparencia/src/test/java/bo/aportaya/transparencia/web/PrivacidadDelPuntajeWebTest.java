@@ -99,7 +99,7 @@ class PrivacidadDelPuntajeWebTest {
     void catalogoParaBackoffice() throws Exception {
         when(etapas.ejecutar(any())).thenReturn(List.of(INICIAL));
 
-        mvc.perform(get("/reputacion/etapas").with(Sesiones.como("SOPORTE")))
+        mvc.perform(get("/reputacion/etapas").with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigo").value("INICIAL"))
                 .andExpect(jsonPath("$[0].nombre").value("Etapa 1 · Inicial"));

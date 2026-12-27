@@ -3631,6 +3631,35 @@ ALTER TABLE solicitud_cambio_rol
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
   ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
   WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
+-- ADR-095 (H1.S2.M4) · la excepcion temporal de segregacion: la aprueba alguien que no la pidio ni la recibe y dura como
+-- mucho 24 horas (valor provisorio, D-4). Solo nace pendiente, se resuelve una vez y lo pedido no cambia.
+ALTER TABLE excepcion_segregacion
+  ADD CONSTRAINT ck_excepcion_segregacion_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_excepcion_segregacion_plazo CHECK (vence_en > pedida_en AND vence_en <= pedida_en + interval '24 hours'),
+  ADD CONSTRAINT ck_excepcion_segregacion_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_excepcion_segregacion_pendiente
+  ON excepcion_segregacion (usuario_id, rol_id) WHERE (estado = 'PENDIENTE');
+CREATE OR REPLACE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-SEG-21: una excepcion nace pendiente' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.usuario_id, NEW.rol_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en, NEW.vence_en)
+        IS DISTINCT FROM (OLD.usuario_id, OLD.rol_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en, OLD.vence_en) THEN
+    RAISE EXCEPTION 'R-SEG-21: una excepcion se resuelve una sola vez y lo pedido no cambia' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregacion;
+CREATE TRIGGER tg_excepcion_segregacion_resolucion
+  BEFORE INSERT OR UPDATE ON excepcion_segregacion
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve();
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -3987,6 +4016,7 @@ CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS t
 DECLARE
   v_uno TEXT;
   v_otro TEXT;
+  v_nunca BOOLEAN;
 BEGIN
   IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
     RETURN NEW;
@@ -4021,7 +4051,11 @@ BEGIN
     UNION
     SELECT permiso_id FROM del_rol
   )
-  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+  -- Nunca admiten excepcion el par marcado asi ni el que un solo rol reune entero: la excepcion es la del segundo rol.
+  SELECT pa.codigo, pb.codigo,
+         NOT pi.admite_excepcion
+           OR (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol) AND pi.permiso_b_id IN (SELECT permiso_id FROM del_rol))
+    INTO v_uno, v_otro, v_nunca
     FROM identidad.par_incompatible pi
     JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
     JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
@@ -4029,9 +4063,12 @@ BEGIN
           AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
       OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
           AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
-   ORDER BY pa.codigo, pb.codigo
+   ORDER BY 3 DESC, pa.codigo, pb.codigo
    LIMIT 1;
-  IF FOUND THEN
+  IF FOUND AND (v_nunca OR NOT EXISTS (
+       SELECT 1 FROM identidad.excepcion_segregacion e
+        WHERE e.usuario_id = NEW.usuario_id AND e.rol_id = NEW.rol_id AND e.estado = 'APROBADA'
+          AND e.vence_en > now() AND NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= e.vence_en)) THEN
     RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
       NEW.usuario_id, v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';

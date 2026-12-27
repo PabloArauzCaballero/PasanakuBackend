@@ -10,7 +10,6 @@ import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -53,32 +52,28 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
     }
 
     @Override
-    @Permiso("RESPONSABLE_RIESGOS")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<PaginaDeEventosDeRiesgo> listarEventosDeRiesgo(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         return tablero.eventos(estados, limite, antesDe, antesDeId);
     }
 
     @Override
-    @Permiso("RESPONSABLE_SEGURIDAD")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<PaginaDeIncidentes> listarIncidentesDeSeguridad(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         return tablero.incidentes(estados, limite, antesDe, antesDeId);
     }
 
     @Override
-    @Permiso("RESPONSABLE_RIESGOS")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<PaginaDePruebasDeContinuidad> listarPruebasDeContinuidad(
             Integer limite, LocalDate antesDe, UUID antesDeId) {
         return tablero.pruebas(limite, antesDe, antesDeId);
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<PaginaDeActas> listarActasDeComite(Integer limite, LocalDate antesDe, UUID antesDeId) {
         return tablero.actas(limite, antesDe, antesDeId);
     }

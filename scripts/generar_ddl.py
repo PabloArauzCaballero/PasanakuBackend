@@ -99,6 +99,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("orden_cobro", "monto_comision"),
     # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
     ("ticket_atencion", "cuenta_suspendida"),
+    # 2026-12-27 · E13 (H1.S2.M4): si el par admite excepcion temporal. FALSE en los de antes: nunca, hasta que la semilla diga.
+    ("par_incompatible", "admite_excepcion"),
 }
 
 COLUMNAS_AGREGADAS = {

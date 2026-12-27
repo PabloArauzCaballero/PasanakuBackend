@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * El consumidor de {@code congelarRetencionDeCompra} y {@code resolverReclamoDeCompra} (nucleo-financiero 3.53.0) contra
+ * El consumidor de {@code congelarRetencionDeCompra} y {@code resolverReclamoDeCompra} (nucleo-financiero) contra
  * un doble HTTP declarado (regla 65): correcto, limite e invalido. Falta correrlo contra el nucleo real.
  */
 class RetencionEnReclamoPorHttpTest {
@@ -31,7 +31,8 @@ class RetencionEnReclamoPorHttpTest {
     }
 
     @Test
-    @DisplayName("correcto · congela y resuelve con la ruta, el cuerpo, la clave y la identidad de servicio del contrato")
+    @DisplayName(
+            "correcto · congela y resuelve con la ruta, el cuerpo, la clave y la identidad de servicio del contrato")
     void correcto() throws IOException {
         try (var nucleo = new ServidorHttpDePrueba(200, "{}", 0)) {
             assertThat(contra(nucleo, SERVICIO)

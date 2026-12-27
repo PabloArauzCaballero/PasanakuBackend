@@ -307,6 +307,18 @@ vale para siempre.
 
 *Fuente: GU-16 (decisión de Pablo, P-9), CU-135.*
 
+### `ExcepcionSegregacion` / `excepcion_segregacion`
+
+**Qué es.** El pedido de que una persona reúna por un plazo corto un rol que completa un par incompatible que admite excepción.
+
+**Para qué sirve (negocio).** Cubrir una ausencia o una urgencia sin apagar la segregación de funciones: lo pide una persona, lo aprueba otra y vence solo.
+
+**Por qué debe existir.** Sin esta fila, la única salida ante una urgencia sería tocar los accesos a mano, sin plazo ni segunda firma.
+
+**A nivel de sistema.** Quien aprueba no es quien pidió ni quien recibe, y el plazo no pasa de 24 horas (valor provisorio, D-4). La base solo deja escribir la asignación que forma el par si hay una fila `APROBADA` y vigente para esa persona y ese rol, y la asignación no dura más que ella. Los pares con `admite_excepcion = false` no se juntan nunca.
+
+*Fuente: ADR-095, E13 H1.S2.M4.*
+
 ### `CuentaServicio` / `cuenta_servicio`
 
 **Qué es.** El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.

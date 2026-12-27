@@ -1,4 +1,4 @@
-package bo.aportaya.conversaciones.web;
+package bo.aportaya.conversaciones.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

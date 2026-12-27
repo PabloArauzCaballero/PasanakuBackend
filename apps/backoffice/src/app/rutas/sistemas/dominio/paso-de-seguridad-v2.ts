@@ -21,15 +21,14 @@ export type AudienciaDeStepUp = 'aportaya-entregas' | 'aportaya-nucleo-financier
 export type MonedaDeStepUp = `${Moneda}`
 
 /** Los actos de dinero del enum de 1.1.0 y el servicio que los ejecuta (su `aud`). Los sin monto van en `AUDIENCIA_SIN_MONTO`. */
-const ACTOS_DEL_CONTRATO_DE_DINERO = {
+export const AUDIENCIA_DEL_ACTO = {
   AUTORIZAR_ENTREGA: 'aportaya-entregas',
   EMITIR_DESEMBOLSO: 'aportaya-entregas',
   ANULAR_DESEMBOLSO: 'aportaya-entregas',
   APROBAR_RETIRO: 'aportaya-nucleo-financiero',
   RECHAZAR_RETIRO: 'aportaya-nucleo-financiero',
+  CONFIRMAR_RECLAMO_DE_ENTREGA: 'aportaya-conversaciones',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
-/** CU-162 · confirmar un reclamo de entrega. El enum generado de identidad todavía no lo trae: cuando lo traiga, va arriba. */
-export const AUDIENCIA_DEL_ACTO = { ...ACTOS_DEL_CONTRATO_DE_DINERO, CONFIRMAR_RECLAMO_DE_ENTREGA: 'aportaya-conversaciones' } as const
 export type ActoDeDinero = keyof typeof AUDIENCIA_DEL_ACTO
 
 /** Lo que se firma: el acto, sobre qué recurso y por cuánto. La audiencia sale del acto, nunca la elige la pantalla. */
@@ -127,8 +126,8 @@ export function cuerpoDelDesafio(a: Atadura): EntradaDesafioV2 {
   }
   return {
     proposito: EntradaDesafioDeStepUpPropositoEnum.Admin,
-    audiencia: AUDIENCIA_DEL_ACTO[a.acto] as string as Audiencia,
-    acto: a.acto as string as Acto,
+    audiencia: AUDIENCIA_DEL_ACTO[a.acto] as Audiencia,
+    acto: a.acto as Acto,
     recurso: a.recurso.toLowerCase(),
     monto: a.monto,
     moneda: a.moneda as Moneda,

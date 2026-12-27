@@ -128,7 +128,7 @@ abstract class BaseDeSoporte extends BaseDelChat {
                 conversar,
                 avance,
                 vistas,
-                (evidencia, quien, reclamo, monto, moneda) -> ("mfa:" + quien + ":" + reclamo).equals(evidencia));
+                (evidencia, quien, delReclamo, monto, moneda) -> ("mfa:" + quien + ":" + delReclamo).equals(evidencia));
         bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p, new RastroDeLecturas());
         fotos = new AdjuntosDelTicket(
                 tx,

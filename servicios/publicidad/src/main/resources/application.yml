@@ -79,8 +79,9 @@ aportaya:
     # CU-162: cuanto tiene quien compro para contestar un reclamo de entrega (3 dias habiles, configurable).
     reclamos:
       dias-habiles-para-responder: 3
-      # Apagado hasta que identidad emita el segundo factor de la confirmacion: sin eso nadie puede decidir y el
-      # dinero quedaria quieto.
+      # Apagado. No se enciende hasta que TODAS las replicas de nucleo-financiero tengan el codigo de la congelacion.
+      # Si se vuelve atras con reclamos abiertos, esas compras quedan retenidas. Orden de encendido, vuelta atras y
+      # como se resuelve: docs/operacion/Encendido del reclamo de entrega.md
       habilitado: ${PUBLICIDAD_RECLAMOS_HABILITADOS:false}
     # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
     tienda:

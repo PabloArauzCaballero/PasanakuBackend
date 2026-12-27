@@ -86,7 +86,7 @@ class ReclamoDeEntregaWebTest {
                 false);
         when(resolver.proponer(any(), any(), any(), any()))
                 .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, false, null));
-        mvc.perform(post("/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/confirmacion")
+        mvc.perform(post(ruta)
                         .with(AtencionWebTest.operador())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
@@ -144,6 +144,6 @@ class ReclamoDeEntregaWebTest {
                         .content(cuerpo))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.propuestaDeResolucion").doesNotExist());
-        verify(confirmar).confirmar(eq(T), any(), any());
+        verify(confirmar).confirmar(eq(T), any(), any(), any());
     }
 }

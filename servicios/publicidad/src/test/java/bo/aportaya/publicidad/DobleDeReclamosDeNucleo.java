@@ -10,7 +10,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * DOBLE DECLARADO (regla 65) del contrato de reclamo de {@code nucleo-financiero} 3.53.0: congelar y resolver son
+ * DOBLE DECLARADO (regla 65) del contrato de reclamo de {@code nucleo-financiero}: congelar y resolver son
  * idempotentes por reclamo y la decision contraria se rechaza. NO es el nucleo: falta verificar contra el real.
  */
 final class DobleDeReclamosDeNucleo implements RetencionEnReclamo {
