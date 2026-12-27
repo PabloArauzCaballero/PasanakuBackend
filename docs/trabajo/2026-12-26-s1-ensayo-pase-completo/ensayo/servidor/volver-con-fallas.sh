@@ -13,6 +13,8 @@ for caso in ausente cortado; do
 done
 cp "$S/sano.dump" "$D"; systemctl start aportaya-vigia.timer; rm -f vigia/mantenimiento
 echo "== respaldo sano, con el vigia prendido"; ( sleep "${DESHACER_A:-45}"; deshacer; echo "   (la fusion se deshizo)" ) &
-etapa volver "$PAL" 2>&1 | grep -vE '^ *$' | cut -c1-200 | tail -14; wait; abierto; estado
-echo "   respaldo contra la base en uso:"; q 'create database mirar' postgres >/dev/null; docker exec -i aportaya-postgres pg_restore -U pasanaku -d mirar < "$D"; echo "   respaldo: $(cuenta mirar)"; docker exec aportaya-postgres dropdb -U pasanaku mirar
+etapa volver "$PAL" 2>&1 | grep -vE '^ *$' | cut -c1-200 | tail -14; huellas pasanaku > "$S/en-uso.txt"; wait; abierto; estado
+echo "   respaldo contra la base en uso:"; q 'create database mirar' postgres >/dev/null; docker exec -i aportaya-postgres pg_restore -U pasanaku -d mirar < "$D"; echo "   respaldo: $(cuenta mirar)"; huellas mirar > "$S/del-respaldo.txt"
+echo "   tabla por tabla: $(wc -l < "$S/del-respaldo.txt") lineas, $(grep -cE '^[a-z_]+[.]' "$S/del-respaldo.txt") tablas; distintas:"; diff "$S/del-respaldo.txt" "$S/en-uso.txt" | grep '^[<>]' | cut -c1-140 | head -40
+docker exec aportaya-postgres dropdb -U pasanaku mirar
 echo "== el vigia, durante todo esto"; tail -n "${LINEAS:-12}" "$F/vigia.log" | cut -c1-200
