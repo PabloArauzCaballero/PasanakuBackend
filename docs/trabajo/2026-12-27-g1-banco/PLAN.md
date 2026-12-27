@@ -125,6 +125,17 @@ Cada punto lleva su prueba, que tiene que fallar antes del ajuste.
 5. **La restricción de `ANULADO`** se quita una sola vez: el generador ya lo hace.
 6. Al REPORTE, como condición antes de encender el proveedor: pedirle el número de intento en cada aviso.
 
+## Últimos retoques
+
+1. **El motivo de una entrega devuelta no ordena pagar**: dice que hay que pagarla de nuevo o confirmar de quién es. El código del contrato
+   no cambia, solo el texto que se lee. En el REPORTE, qué hacer si `entregas` la rechaza con `AP-CU28-26`.
+2. **ALR-72 para «no se sabe de quién es»**: cuántos grupos y desde cuándo, sin datos de personas. Función de solo lectura para el rol de
+   las alarmas, procedimiento con la consulta y ensayo. Usa la misma regla que `grupos`, y una prueba compara las dos cuentas.
+3. **«Una sola vez» depende del candado** del trabajo: se dice así, y que repetir un aviso no mueve plata.
+4. **Dos pruebas**: una devuelta anotada en `sinNuevaEntrega` no figura como por pagar, y el pago nuevo que llega antes que la devolución
+   del anterior no borra que la persona ya había cobrado.
+5. La prueba que pregunta de quién es un turno lo hace con identidad de sistema.
+
 ## Verificación
 
 Pruebas con PostgreSQL y rol de servicio reales, y Kafka real en la unión entre servicios; que fallen sin el cambio. Esquema aplicado dos
