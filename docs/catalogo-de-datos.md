@@ -5844,6 +5844,8 @@ El registro reputacional se mantiene. Si el deudor aparece años después querie
 
 **Por qué existe.** Es la prueba de las dos personas, y la base la exige antes de dejar escribir la anulación.
 
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
+
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `propuesta_de_anulacion`. Reglas nombradas: `ck_decision_de_anulacion_dos_personas`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -6465,6 +6467,8 @@ Eso resuelve tres problemas de golpe:
 **Para qué sirve.** Anular cierra el caso a favor de la persona imputada y no se deshace: por eso nadie lo hace solo.
 
 **Por qué existe.** Sin la propuesta guardada no se puede demostrar quién pidió la anulación, cuándo ni por qué.
+
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
 **Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`. La referencian `decision_de_anulacion`. Reglas nombradas: `uq_propuesta_de_anulacion_numero`, `ck_propuesta_de_anulacion_motivo`.
 

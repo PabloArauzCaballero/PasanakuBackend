@@ -45302,7 +45302,56 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-25",
+     "titulo": "Declarar el incumplimiento con descargo y evidencia",
+     "endpoints": [
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos",
+       "operationId": "listarDescargosPendientes"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos",
+       "operationId": "declararIncumplimiento"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos/{expedienteId}",
+       "operationId": "consultarExpediente"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo",
+       "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
+       "operationId": "resolverDescargo"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "GET",
+       "ruta": "/grupos/participantes/{participanteId}/titular",
+       "operationId": "consultarTitularDelParticipante"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "descargo_participante",
@@ -49610,7 +49659,56 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-25",
+     "titulo": "Declarar el incumplimiento con descargo y evidencia",
+     "endpoints": [
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos",
+       "operationId": "listarDescargosPendientes"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos",
+       "operationId": "declararIncumplimiento"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/incumplimientos/{expedienteId}",
+       "operationId": "consultarExpediente"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo",
+       "operationId": "presentarDescargo"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/apelacion/resolucion",
+       "operationId": "resolverApelacion"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "POST",
+       "ruta": "/incumplimientos/{expedienteId}/descargo/resolucion",
+       "operationId": "resolverDescargo"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "GET",
+       "ruta": "/grupos/participantes/{participanteId}/titular",
+       "operationId": "consultarTitularDelParticipante"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "reemplazo_participante",
