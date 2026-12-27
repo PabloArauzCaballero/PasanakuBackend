@@ -32,6 +32,8 @@ Sin archivo aparte: es un ensayo local. Se repite entero sobre las puntas finale
   el cliente Dart de identidad y tres ejemplos del simulado, y dos archivos pasaban de 200 líneas.
 
 ## Riesgos residuales
+
+- Con la bandera de retiros de negocio apagada, una orden `EN_PROCESO` que el banco no conoce queda retenida: no se cancela sola y hay que resolverla a mano.
 - Las cuatro ramas, cada una sola, tienen `verificar_*.py` en rojo. La lista por rama se envió a la coordinadora.
 - La rama del ensayo es local: si el contenedor se pierde, se rehace.
 

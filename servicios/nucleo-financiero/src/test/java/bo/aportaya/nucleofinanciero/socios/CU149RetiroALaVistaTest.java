@@ -7,8 +7,8 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetirosPendientes;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.List;
 import java.util.Optional;
@@ -71,10 +71,14 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
                 ana,
                 orden);
 
-        var deAna = ContextoSesion.de(ana, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-        var deOtro = ContextoSesion.de(usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        var deAna =
+                ContextoSesion.de(ana, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        var deOtro = ContextoSesion.de(
+                usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 
-        assertThat(espera(orden, deAna)).singleElement().satisfies(e -> assertThat(e.propuestaPropia()).isTrue());
-        assertThat(espera(orden, deOtro)).singleElement().satisfies(e -> assertThat(e.propuestaPropia()).isFalse());
+        assertThat(espera(orden, deAna)).singleElement().satisfies(e -> assertThat(e.propuestaPropia())
+                .isTrue());
+        assertThat(espera(orden, deOtro)).singleElement().satisfies(e -> assertThat(e.propuestaPropia())
+                .isFalse());
     }
 }
