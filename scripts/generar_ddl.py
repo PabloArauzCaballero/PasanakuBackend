@@ -107,6 +107,9 @@ COLUMNAS_AGREGADAS = {
     ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
     ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
+    # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
+    ("rol", "clase_catalogo"),
     # 2026-12-27 · CU-19: el caso desde el que se pidio el reembolso (R-BIL-58). NULL en los de antes: no se sabe.
     ("reembolso", "origen_clase"),
     ("reembolso", "origen_id"),

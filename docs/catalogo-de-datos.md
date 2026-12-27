@@ -8224,6 +8224,7 @@ El rol `AUDITOR` merece mención aparte: existe para que alguien pueda **leer to
 | `departamento` | VARCHAR(60) | Atributo que representa departamento en el modelo de `rol`. | VARCHAR(60), opcional. | NINGUNA |
 | `descripcion` | VARCHAR(255) | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | VARCHAR(255), opcional. | NINGUNA |
 | `es_sistema` | BOOLEAN | Indicador booleano que señala si sistema en `rol`. | BOOLEAN, obligatoria. | NINGUNA |
+| `clase_catalogo` | VARCHAR(12) | Atributo que representa clase catalogo en el modelo de `rol`. | VARCHAR(12), opcional. | NINGUNA |
 | `creado_por` | UUID | Identificador del usuario u operador que dio de alta el registro. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `retirado_en` | TIMESTAMPTZ | Marca temporal o fecha de retirado en `rol`. | TIMESTAMPTZ, opcional. | NINGUNA |

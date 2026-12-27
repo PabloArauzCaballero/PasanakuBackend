@@ -239,6 +239,14 @@ Entonces se acepta y el monto queda con moneda nula, sin suponer BOB
 Dado un reclamo que trae moneda pero ningún monto
 Cuando se ingresa
 Entonces se acepta sin monto y la moneda no se guarda
+
+Dado un reclamo sin contestar al que le queda menos de un día
+Cuando se consulta su límite
+Entonces figura por vencer y la alarma lo cuenta
+
+Dado un reembolso de cuota pedido desde un reclamo
+Cuando llega dos veces el aviso de que se rechazó
+Entonces queda una sola tarea de reembolso
 ```
 
 ## Ver también

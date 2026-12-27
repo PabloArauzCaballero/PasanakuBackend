@@ -249,6 +249,7 @@ COMMENT ON COLUMN identidad.rol.ambito IS '[NEGOCIO] Atributo que representa amb
 COMMENT ON COLUMN identidad.rol.departamento IS '[NEGOCIO] Atributo que representa departamento en el modelo de `rol`. [SISTEMA] varchar(60), opcional.';
 COMMENT ON COLUMN identidad.rol.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(255), opcional.';
 COMMENT ON COLUMN identidad.rol.es_sistema IS '[NEGOCIO] Indicador booleano que señala si sistema en `rol`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.rol.clase_catalogo IS '[NEGOCIO] Atributo que representa clase catalogo en el modelo de `rol`. [SISTEMA] varchar(12), opcional.';
 COMMENT ON COLUMN identidad.rol.creado_por IS '[NEGOCIO] Identificador del usuario u operador que dio de alta el registro. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN identidad.rol.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.rol.retirado_en IS '[NEGOCIO] Marca temporal o fecha de retirado en `rol`. [SISTEMA] timestamptz, opcional.';

@@ -95,7 +95,7 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "correcto · el rechazo de uno pedido desde un caso avisa una vez, con los campos del pacto y sin importe")
+            "Dado un reembolso pedido desde un caso · Cuando se rechaza · Entonces sale un solo aviso con los campos del pacto y sin importe")
     void avisaConElPacto() throws Exception {
         UUID duena = fixtura.usuario();
         UUID reembolso = pide(duena, pagoDe(duena), "c-1", reclamo);
@@ -124,7 +124,8 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("límite · sin caso no hay aviso; la misma clave con otro caso no es un reintento")
+    @DisplayName(
+            "Dado un reembolso pedido sin caso · Cuando se rechaza o se repite su clave con otro caso · Entonces no hay aviso y el pedido con otro caso no cuenta como reintento")
     void sinCasoYClaveReusada() {
         UUID duena = fixtura.usuario();
         UUID pago = pagoDe(duena);
@@ -161,13 +162,16 @@ class CU19CasoDeOrigenTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("la base tampoco admite medio caso (R-BIL-58)")
+    @DisplayName("rechaza · la base tampoco admite medio caso (R-BIL-58)")
     void medioCaso() {
         UUID duena = fixtura.usuario();
         UUID pago = pagoDe(duena);
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "INSERT INTO aportes.reembolso (id, pago_id, monto, moneda, motivo, estado, solicitado_por, fecha_solicitud, origen_clase) "
-                                + "VALUES (gen_random_uuid(), ?, 1.00, 'BOB', 'DUPLICADO', 'SOLICITADO', ?, now(), 'RECLAMO')",
+                        """
+                        INSERT INTO aportes.reembolso
+                            (id, pago_id, monto, moneda, motivo, estado, solicitado_por, fecha_solicitud, origen_clase)
+                        VALUES (gen_random_uuid(), ?, 1.00, 'BOB', 'DUPLICADO', 'SOLICITADO', ?, now(), 'RECLAMO')
+                        """,
                         pago,
                         duena))
                 .hasMessageContaining("ck_reembolso_origen_entero");

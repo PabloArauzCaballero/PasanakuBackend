@@ -179,6 +179,14 @@ Entonces cuenta los que al cierre seguían sin resolver según su historial
 Dado tickets con y sin respuesta de un operador
 Cuando se calcula el tiempo de primera respuesta del mes
 Entonces promedia solo los respondidos en el mes y dice cuántas personas hay detrás
+
+Dado un ticket resuelto desde el que se pidió un reembolso
+Cuando llega el aviso de que se rechazó
+Entonces queda una nota, vuelve a quien lo atendía y la persona no recibe mensaje
+
+Dado un ticket cerrado desde el que se pidió un reembolso
+Cuando llega el aviso de que se rechazó
+Entonces solo se le agrega la nota y sigue cerrado
 ```
 
 ## Ver también
