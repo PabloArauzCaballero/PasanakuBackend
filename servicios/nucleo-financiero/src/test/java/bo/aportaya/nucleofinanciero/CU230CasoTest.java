@@ -82,7 +82,7 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("se explica, se corrige y lo cierra otra persona: queda el recorrido y la alarma lo descuenta")
+    @DisplayName("cuadre: se explica, se corrige y lo cierra otra persona: queda el recorrido y la alarma lo descuenta")
     void recorridoCompleto() {
         conUnCaso((d, caso) -> {
             int antes = (int) alarmaDelControl(d).get(0);
@@ -96,7 +96,8 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("rechaza que lo cierre o se lo devuelva quien lo explico")
+    @DisplayName(
+            "Dado un caso explicado por una persona · Cuando esa misma persona intenta cerrarlo · Entonces se rechaza con ES_LA_MISMA_PERSONA")
     void laMismaPersona() {
         conUnCaso((d, caso) -> {
             explicar(d, caso);
@@ -107,7 +108,8 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("rechaza cerrar mientras la diferencia sigue")
+    @DisplayName(
+            "Dado un caso explicado y una diferencia que sigue · Cuando otra persona intenta cerrarlo · Entonces se rechaza con LA_DIFERENCIA_SIGUE")
     void sigueDistinto() {
         conUnCaso((d, caso) -> {
             explicar(d, caso);
@@ -116,7 +118,8 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("devuelto vuelve a abierto, la explicacion anterior no se pierde y se puede explicar de nuevo")
+    @DisplayName(
+            "reintento: devuelto vuelve a abierto, la explicacion anterior no se pierde y se puede explicar de nuevo")
     void devuelto() {
         conUnCaso((d, caso) -> {
             explicar(d, caso);
@@ -147,7 +150,7 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("una diferencia que vuelve despues de cerrada abre un caso nuevo")
+    @DisplayName("cuadre: una diferencia que vuelve despues de cerrada abre un caso nuevo")
     void vuelve() {
         conUnCaso((d, caso) -> {
             explicar(d, caso);
@@ -163,11 +166,13 @@ class CU230CasoTest extends BaseDelControlContable {
     /** Sin pasar por la aplicacion: la base sola. */
     @Test
     @DisplayName(
-            "rechaza en la base: la misma persona, un cierre sin control en igual, un caso sin diferencia y editar su origen")
+            "rechaza en la base (R-CTB-26): la misma persona, un cierre sin control en igual, un caso sin diferencia y editar su origen")
     void laBaseSola() {
         String cierre =
-                "UPDATE nucleo_financiero.caso_contable SET estado = 'CERRADO', cerrado_en = now(), cerrado_por = '%s'"
-                        + " WHERE id = '%s'";
+                """
+                UPDATE nucleo_financiero.caso_contable SET estado = 'CERRADO', cerrado_en = now(), cerrado_por = '%s'
+                 WHERE id = '%s'
+                """;
         conUnCaso((d, caso) -> {
             explicar(d, caso);
             rechaza(d, cierre.formatted(otraPersona, caso), "todavía no da igual");
@@ -175,13 +180,17 @@ class CU230CasoTest extends BaseDelControlContable {
             rechaza(d, cierre.formatted(quienExplica, caso), "ck_caso_contable_cerrado");
             rechaza(
                     d,
-                    "UPDATE nucleo_financiero.caso_contable SET diferencia_al_abrir = 0 WHERE id = '" + caso + "'",
+                    "UPDATE nucleo_financiero.caso_contable SET diferencia_al_abrir = 0 WHERE id = '%s'"
+                            .formatted(caso),
                     "no se edita");
             rechaza(
                     d,
-                    "INSERT INTO nucleo_financiero.caso_contable (id, control_contable_id, comparacion, clave, moneda,"
-                            + " diferencia_al_abrir, estado, abierto_en) SELECT gen_random_uuid(), id, 'MASA', 'GRUPOS', 'BOB', 1,"
-                            + " 'ABIERTO', now() FROM nucleo_financiero.control_contable ORDER BY corrido_en DESC LIMIT 1",
+                    """
+                    INSERT INTO nucleo_financiero.caso_contable (id, control_contable_id, comparacion, clave, moneda,
+                           diferencia_al_abrir, estado, abierto_en)
+                    SELECT gen_random_uuid(), id, 'MASA', 'GRUPOS', 'BOB', 1, 'ABIERTO', now()
+                      FROM nucleo_financiero.control_contable ORDER BY corrido_en DESC LIMIT 1
+                    """,
                     "diferencia confirmada");
         });
     }

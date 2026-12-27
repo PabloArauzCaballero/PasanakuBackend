@@ -22,9 +22,9 @@
 | H1.S1.M1 | Unir servidor, web y app | Sin choques pendientes; generados al día | `./gradlew testClasses` y `scripts/regenerar.sh` | HECHO |
 | H1.S1.M2 | Esquema y semillas | Aplica en una base vacía; semillas dos veces | pasos 7 a 11 del trabajo «base» de CI | HECHO |
 | H1.S1.M3 | Período anterior a la cuenta | No se emite y dice qué día se abrió | `integrationTest --tests '*CU15CuentaNueva*'` | HECHO |
-| H1.S1.M4 | Suites de los servicios tocados, en la punta final | 0 fallas | `integrationTest`, `check` | A MEDIAS: solo el extracto sobre #1162 (`1f9e39bfb`): núcleo 1.094 e identidad 555, 0 fallas |
-| H1.S1.M5 | Frontend | lint, tipos, pruebas y accesibilidad | `yarn lint`, `typecheck`, `test:front`, `test:a11y` | A MEDIAS: en la misma punta, todo pasa; se repite en la final |
-| H1.S1.M6 | Sumar #995, #1076, la 203 de E6, la `-h16` de E5 y la corrida 9 | Mismas pruebas sobre la unión nueva | las anteriores | A MEDIAS: #995 (`92baa2564`) y #1076 (`4711bc003`) unidas y compiladas; las demás no llegaron |
+| H1.S1.M4 | Suites de los servicios tocados, en la punta final | 0 fallas | `integrationTest`, `check` | HECHO (cierre 2026-12-27): `test webTest integrationTest` de todo el repositorio |
+| H1.S1.M5 | Frontend | lint, tipos, pruebas y accesibilidad | `yarn lint`, `typecheck`, `test:front`, `test:a11y` | HECHO (cierre 2026-12-27): `lint`, `typecheck`, `test:front`, `test:a11y` y pruebas de la app |
+| H1.S1.M6 | Sumar #995, #1076, la 203 de E6, la `-h16` de E5 y la corrida 9 | Mismas pruebas sobre la unión nueva | las anteriores | HECHO (cierre 2026-12-27): corrida 9, condición 203, #995, #1076 y `-h16` en la punta de la rama |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

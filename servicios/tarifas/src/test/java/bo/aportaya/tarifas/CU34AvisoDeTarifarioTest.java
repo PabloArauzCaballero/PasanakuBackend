@@ -40,11 +40,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     void publicar() {
         avisos = new AvisoDeTarifario(new Datos(dsl), new CambioTarifarioRepositorio(), Reloj.delSistema());
         tarifarioCU = new CU34PublicarTarifario(
-                new Datos(dsl),
-                new CambioTarifarioRepositorio(),
-                new Outbox("tarifas"),
-                Reloj.delSistema(),
-                true);
+                new Datos(dsl), new CambioTarifarioRepositorio(), new Outbox("tarifas"), Reloj.delSistema(), true);
         nuevo = publicado("INCREMENTO", DIAS, 340);
     }
 

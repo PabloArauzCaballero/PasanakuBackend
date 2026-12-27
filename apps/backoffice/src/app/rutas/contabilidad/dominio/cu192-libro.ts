@@ -76,7 +76,8 @@ export function libroContable() {
     },
     /** CU-193 · sumas y saldos, o el mayor de una cuenta, con los días pedidos. */
     async reporte(cual: 'sumas-y-saldos' | 'mayor', params: Record<string, string>): Promise<{ archivo: Blob; hash: string | null }> {
-      const r = await firstValueFrom(http.get(`${base}/contabilidad/reportes/${cual}`, { params, observe: 'response', responseType: 'blob' }))
+      const url = cual === 'mayor' ? `${base}/contabilidad/reportes/mayor` : `${base}/contabilidad/reportes/sumas-y-saldos`
+      const r = await firstValueFrom(http.get(url, { params, observe: 'response', responseType: 'blob' }))
       return { archivo: r.body ?? new Blob(), hash: r.headers.get('X-Hash-Contenido') }
     },
   }

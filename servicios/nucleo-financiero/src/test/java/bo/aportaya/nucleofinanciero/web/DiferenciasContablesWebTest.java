@@ -98,6 +98,27 @@ class DiferenciasContablesWebTest {
     }
 
     @Test
+    @DisplayName("un caso que no existe responde 404 al explicarlo, devolverlo o cerrarlo")
+    void casoAjenoOInexistente() throws Exception {
+        Mockito.doThrow(new CasoContableNoEncontrado()).when(resolver).explicar(any(), any(), any());
+        Mockito.doThrow(new CasoContableNoEncontrado()).when(resolver).devolver(any(), any(), any());
+        Mockito.doThrow(new CasoContableNoEncontrado()).when(resolver).cerrar(any(), any());
+
+        mvc.perform(post("/contabilidad/casos/{casoId}/explicacion", CASO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(EXPLICACION)
+                        .with(Sesiones.como("CONTABILIDAD")))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/contabilidad/casos/{casoId}/devolucion", CASO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(MOTIVO)
+                        .with(Sesiones.como("CONTABILIDAD")))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/contabilidad/casos/{casoId}/cierre", CASO).with(Sesiones.como("CONTABILIDAD")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("el ultimo control: lo que falta para comparar viene sin importe, y sin corridas no hay control")
     void ultimo() throws Exception {
         when(consultas.ultimo(any(), any()))

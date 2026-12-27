@@ -113,6 +113,14 @@ Entonces el archivo sale con cero asientos
 Dado un detalle que empieza como una fórmula
 Cuando se exporta
 Entonces la planilla lo lee como texto
+
+Dado un periodo
+Cuando se baja sumas y saldos
+Entonces debe y haber coinciden y el saldo es el del mayor
+
+Dada una cuenta
+Cuando se baja su mayor
+Entonces corre el saldo desde el inicial y queda quien lo saco
 ```
 
 ## Ver también

@@ -1,0 +1,74 @@
+> **AVANCE: 5 / 8 — 62,5 %.** Filas de `PENDIENTES.txt` de contabilidad: 25 de 30 hechas, 5 bloqueadas.
+
+# Reporte — Cierre de contabilidad, extracto y libro de asientos
+
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-contabilidad-20261227` (desde `deeb430c9`)
+- Peldaño de evidencia: `TESTED`. No hubo servicios reales corriendo juntos ni teléfono.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Control diario del libro (CU-230), con su caso y las alarmas ALR-73 y ALR-74 | `integrationTest`, `webTest`, `probar_con_el_rol.py` | PASS |
+| H1.S1.M3 | El preaviso de tarifas puede correr desde que consta (apagado por defecto) | suites de `tarifas` | PASS |
+| H1.S1.M5 | Diario, mayor y sumas y saldos descargables (CU-193); cada línea de una transferencia dice su billetera | `integrationTest`, pruebas del backoffice, Playwright | PASS |
+| H1.S1.M7 | Regresión, verificadores y frontend | ver Evidencia | PASS |
+| H1.S1.M8 | Cada fila de la lista tiene su veredicto en su PLAN de origen | lectura | hecho |
+
+También: ALR-19 probada (suena a las 25 horas y no a las 2).
+
+## A medias
+Ninguna.
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1.M2 · e15 H2.S1.M8 | BLOQUEADO | El dueño: si alcanza con reembolsar solo lo pagado con saldo, o se trae `-h19` |
+| e15 H2.S1.M7 | BLOQUEADO | El dueño: a dónde vuelve la plata de una cuota pagada por QR |
+| H1.S1.M4 · e15 H3.S1.M9 | BLOQUEADO | E14 (publicidad): publicar el hecho de nota de crédito con fecha obligatoria |
+| e15 H3.S1.M6 | BLOQUEADO | E12 (notificaciones): emitir la constancia del aviso; el dueño: a quiénes se avisa |
+| H1.S1.M6 · e15 H4.S1.M9 | BLOQUEADO | La sesión que coordina: pasar la lista de P3 del revisor R2 |
+
+## Evidencia
+```text
+./gradlew test webTest integrationTest --continue      (todo el repositorio)
+  215 tareas; 1 fallo: CU24MatrizContableTest (dependía del orden de las clases)
+  arreglo reproducido: con la cuenta huérfana sembrada falla; con el arreglo, exit 0
+./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest} --rerun   (con el arreglo)
+  BUILD SUCCESSFUL in 13m 11s · BUILD SUCCESSFUL in 33s
+yarn lint        12 de 12 tareas
+yarn typecheck   17 de 17 tareas
+yarn test:front  17 de 17 tareas
+yarn test:a11y   17 de 17 tareas
+flutter test     3256 pasan, 29 fallan sin la bandera de pagos de prueba
+flutter test --dart-define=PAGOS_DE_PRUEBA=true <los archivos que fallaron>   All tests passed
+scripts/verificar_*.py   18 verificadores, 0 fallan
+scripts/regenerar.sh     exit 0 (nada viejo)
+aplicar.sql sobre una base armada con el sql/ de deeb430c9, dos veces   exit 0; la columna nueva queda
+probar_con_el_rol.py     68 consultas con rol_alarmas, 1 falla (ALR-06, ver Riesgos) antes de sumar ALR-19
+```
+- Capturas: miradas en tres anchos y dos temas (diferencias y libro de asientos); no se versionan y no se publicaron como artifact.
+
+## No cubierto
+- Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
+- Servicios reales corriendo juntos y caída de un dependido (regla 98.8).
+- El CI no corrió: los commits intermedios llevan `[skip ci]`.
+
+## Desvíos del plan
+- La parte de «cada línea dice su billetera» de `1d0483716` se portó a mano: unir el commit entero chocaba con la base.
+- ALR-75 y ALR-76 quedan sin usar.
+
+## Riesgos residuales
+- `probar_con_el_rol.py` marca ALR-06 en la base local sin semillas; sale igual en `deeb430c9`. Falta correrlo sobre una base sembrada.
+- Las versiones 3.50.0 y 3.51.0 del contrato de `nucleo-financiero` las elegí yo; otra rama puede haberlas usado.
+
+## Orden de despliegue
+1. Base: `aplicar.sql` (tablas del control contable, columna `movimiento_contable.auxiliar_id`, restricciones y funciones de alarma).
+2. `nucleo-financiero` (contrato 3.50.0 y 3.51.0) y `tarifas`.
+3. Backoffice.
+4. Reglas de alarmas.
+
+`TARIFAS_PREAVISO_DESDE_CONSTANCIA` se deja en `false` hasta que `notificaciones` emita la constancia.
+
+## Decisiones y ambigüedades
+- Las alarmas que E15 llamaba ALR-47 y ALR-48 quedaron como ALR-73 y ALR-74 (rango asignado a este trabajo).
+- `notificaciones.aviso_de_tarifario_guardado` quedó declarado como hecho sin emisor, con dueño.

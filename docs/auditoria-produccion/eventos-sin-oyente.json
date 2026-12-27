@@ -259,6 +259,10 @@
   "publicidad.socio_liberado": {
    "duena": "E7 · publicidad",
    "que_falta": "Lo emite una rama de E7 que todavía no entró. El oyente espera: avisa que se liberó. Mientras tanto se pregunta antes de cada salida."
+  },
+  "notificaciones.aviso_de_tarifario_guardado": {
+   "duena": "notificaciones (E12) y el dueño del producto, que define a quiénes se avisa",
+   "que_falta": "Emitir el aviso de un tarifario nuevo cuando quede guardado. Hasta entonces TARIFAS_PREAVISO_DESDE_CONSTANCIA queda apagado y el preaviso se cuenta como antes."
   }
  },
  "tope_sin_revisar": 128,
