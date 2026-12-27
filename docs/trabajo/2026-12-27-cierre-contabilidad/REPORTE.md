@@ -24,7 +24,7 @@ Ninguna.
 |---|---|---|
 | H1.S1.M2 · e15 H2.S1.M8 | BLOQUEADO | El dueño: si alcanza con reembolsar solo lo pagado con saldo, o se trae `-h19` |
 | e15 H2.S1.M7 | BLOQUEADO | El dueño: a dónde vuelve la plata de una cuota pagada por QR |
-| H1.S1.M4 · e15 H3.S1.M9 | BLOQUEADO | E14 (publicidad): publicar el hecho de nota de crédito con fecha obligatoria |
+| H1.S1.M4 · e15 H3.S1.M9 | BLOQUEADO | E14 (publicidad): publicar el evento de nota de crédito con fecha obligatoria |
 | e15 H3.S1.M6 | BLOQUEADO | E12 (notificaciones): emitir la constancia del aviso; el dueño: a quiénes se avisa |
 | H1.S1.M6 · e15 H4.S1.M9 | BLOQUEADO | La sesión que coordina: pasar la lista de P3 del revisor R2 |
 
@@ -70,5 +70,7 @@ probar_con_el_rol.py     68 consultas con rol_alarmas, 1 falla (ALR-06, ver Ries
 `TARIFAS_PREAVISO_DESDE_CONSTANCIA` se deja en `false` hasta que `notificaciones` emita la constancia.
 
 ## Decisiones y ambigüedades
+- Choque entre la regla 65 y la 00 en H1.S1.M4 y H1.S1.M6: no hay contrato que simular. No existe evento ni pacto de nota de crédito, y la lista de P3 son hallazgos que no están escritos en ninguna rama. Inventarlos está prohibido por la regla 00, que manda. Quedan BLOQUEADO.
+- El candado de la regla 65 da por declarado todo el plan si encuentra una decisión de negocio en cualquier fila. H1.S1.M2 la tiene, así que el candado ya no señala H1.S1.M6 ni H1.S1.M4: eso no significa que estén simuladas.
 - Las alarmas que E15 llamaba ALR-47 y ALR-48 quedaron como ALR-73 y ALR-74 (rango asignado a este trabajo).
 - `notificaciones.aviso_de_tarifario_guardado` quedó declarado como hecho sin emisor, con dueño.

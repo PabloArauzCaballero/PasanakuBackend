@@ -67,17 +67,17 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.51.0
+  version: 3.52.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.51.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
+    3.52.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
     diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Las lineas de una transferencia dicen su `billeteraId` y la
     planilla suma la columna «Billetera» al final. Compatible: solo agrega.
-    3.51.0, ademas · `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
+    3.52.0, ademas · `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
     `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
-    3.51.0, ademas · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
+    3.51.0 (2026-12-27) · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
     `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior.
 
     3.50.0 (2026-12-27) · ADITIVO. `recibirAvisoDeRecarga` (CU-10): el aviso firmado de la pasarela, que no acredita nada: solo hace

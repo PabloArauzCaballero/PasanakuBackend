@@ -22,7 +22,7 @@
 | H1.S1.M1 | Unir servidor, web y app | Sin choques pendientes; generados al día | `./gradlew testClasses` y `scripts/regenerar.sh` | HECHO |
 | H1.S1.M2 | Esquema y semillas | Aplica en una base vacía; semillas dos veces | pasos 7 a 11 del trabajo «base» de CI | HECHO |
 | H1.S1.M3 | Período anterior a la cuenta | No se emite y dice qué día se abrió | `integrationTest --tests '*CU15CuentaNueva*'` | HECHO |
-| H1.S1.M4 | Suites de los servicios tocados, en la punta final | 0 fallas | `integrationTest`, `check` | HECHO (cierre 2026-12-27): `test webTest integrationTest` de todo el repositorio |
+| H1.S1.M4 | Suites de los servicios tocados, en la punta final | 0 fallas | `integrationTest`, `check` | HECHO (cierre 2026-12-27): `./gradlew test webTest integrationTest`, y `nucleo-financiero` repetido tras el arreglo |
 | H1.S1.M5 | Frontend | lint, tipos, pruebas y accesibilidad | `yarn lint`, `typecheck`, `test:front`, `test:a11y` | HECHO (cierre 2026-12-27): `lint`, `typecheck`, `test:front`, `test:a11y` y pruebas de la app |
 | H1.S1.M6 | Sumar #995, #1076, la 203 de E6, la `-h16` de E5 y la corrida 9 | Mismas pruebas sobre la unión nueva | las anteriores | HECHO (cierre 2026-12-27): corrida 9, condición 203, #995, #1076 y `-h16` en la punta de la rama |
 
