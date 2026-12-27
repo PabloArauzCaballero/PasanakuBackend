@@ -226,6 +226,10 @@ Entonces la aplicación y la base la rechazan
 Dada una factura con un cobro registrado
 Cuando se pide o se aprueba su corrección
 Entonces se rechaza porque ya tiene cobros
+
+Dado un aviso de erp de que la cuenta de una factura dejó de cobrar
+Cuando llega por Kafka, repetido
+Entonces la factura queda confirmada una sola vez
 ```
 
 ## Ver también

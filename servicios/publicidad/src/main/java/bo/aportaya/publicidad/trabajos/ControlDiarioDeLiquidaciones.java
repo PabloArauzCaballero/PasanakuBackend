@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,8 @@ import org.springframework.stereotype.Component;
  *
  * <p>Metrica {@code aportaya.publicidad.liquidacion.control}, etiqueta {@code hallazgo}: {@code sin_liquidar} (un mes terminado
  * que nadie liquido), {@code consumo_posterior} (entra en la proxima factura), {@code facturado_de_mas},
- * {@code campana_descuadrada} y {@code otra_moneda} (los tres piden que alguien mire), y {@code fallos} si no pudo correr.
+ * {@code campana_descuadrada} y {@code otra_moneda} (los tres piden que alguien mire), {@code correccion_sin_confirmar} (aprobada hace mas de las horas
+ * configuradas sin que {@code erp} confirme: ese consumo no se factura) y {@code fallos} si no pudo correr.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.publicidad.trabajos.habilitados", havingValue = "true", matchIfMissing = true)
@@ -33,7 +35,14 @@ public class ControlDiarioDeLiquidaciones {
     private final ConsultarLiquidacionesPendientes consulta;
     private final MeterRegistry metricas;
 
-    public ControlDiarioDeLiquidaciones(ConsultarLiquidacionesPendientes consulta, MeterRegistry metricas) {
+    private final int horasSinConfirmar;
+
+    public ControlDiarioDeLiquidaciones(
+            ConsultarLiquidacionesPendientes consulta,
+            MeterRegistry metricas,
+            @Value("${aportaya.publicidad.trabajos.control-liquidaciones.horas-sin-confirmar:24}")
+                    int horasSinConfirmar) {
+        this.horasSinConfirmar = horasSinConfirmar;
         this.consulta = consulta;
         this.metricas = metricas;
     }
@@ -44,13 +53,15 @@ public class ControlDiarioDeLiquidaciones {
     @SchedulerLock(name = "publicidad-control-liquidaciones", lockAtMostFor = "PT30M", lockAtLeastFor = "PT30S")
     public void correr() {
         try {
-            var control = consulta.controlar(ContextoSesion.deSistema(
-                    PROCESO, new Traza(UUID.randomUUID().toString())));
+            var proceso = ContextoSesion.deSistema(
+                    PROCESO, new Traza(UUID.randomUUID().toString()));
+            var control = consulta.controlar(proceso);
             avisar("sin_liquidar", enTexto(control.sinLiquidar()));
             avisar("consumo_posterior", enTexto(control.consumoPosterior()));
             avisar("facturado_de_mas", enTexto(control.facturadoDeMas()));
             avisar("campana_descuadrada", control.campanasDescuadradas());
             avisar("otra_moneda", control.campanasEnOtraMoneda());
+            avisar("correccion_sin_confirmar", consulta.correccionesSinConfirmar(horasSinConfirmar, proceso));
         } catch (RuntimeException fallo) {
             metricas.counter(METRICA, "hallazgo", "fallos").increment();
             LOG.warn(

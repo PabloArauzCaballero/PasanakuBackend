@@ -4,6 +4,7 @@ import bo.aportaya.erp.infraestructura.AnulacionesRepositorio;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.MovimientoDeDocumento;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pedido;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pendiente;
+import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -38,6 +39,7 @@ public class CU210AnularDocumento {
     private final Reloj reloj;
     private final AnulacionesRepositorio anulaciones = new AnulacionesRepositorio();
     private final PresupuestoRepositorio presupuestos = new PresupuestoRepositorio();
+    private final CobranzasRepositorio cobranzas = new CobranzasRepositorio();
 
     public CU210AnularDocumento(Datos datos, Outbox outbox, Reloj reloj) {
         this.datos = datos;
@@ -81,9 +83,21 @@ public class CU210AnularDocumento {
                     presupuestos.devolver(dsl, documentoId);
                 }
                 informarAlLibro(dsl, tipo, documentoId, anulacionId, ctx);
+                if (tipo == Tipo.CUENTA_POR_COBRAR) {
+                    avisarSiEsDePublicidad(dsl, documentoId, ctx);
+                }
             }
             return null;
         }));
+    }
+
+    /** Anulada su cuenta, publicidad puede volver a facturar ese consumo si corrige la factura. */
+    private void avisarSiEsDePublicidad(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
+        cobranzas
+                .bloqueada(dsl, cuentaId)
+                .map(CobranzasRepositorio.Cuenta::procedencia)
+                .filter(p -> CuentaPorFacturaDePublicidad.ORIGEN.equals(p.tipo()))
+                .ifPresent(p -> AvisosDeCuentaDePublicidad.cuentaAnulada(outbox, dsl, cuentaId, p.id(), ctx));
     }
 
     /** El libro asienta el contra-asiento del original. Lo que nunca se informo no tiene asiento que revertir. */

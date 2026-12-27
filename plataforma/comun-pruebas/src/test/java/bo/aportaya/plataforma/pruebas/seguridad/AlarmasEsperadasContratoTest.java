@@ -23,6 +23,7 @@ class AlarmasEsperadasContratoTest {
             "proveedor_fallando",
             "servicio_sin_senal",
             "mensajes_en_cola_muerta",
+            "mensajes_entre_servicios_sin_procesar",
             "compras_trabadas",
             "errores_de_la_app_sin_registrar",
             "dinero_sin_asentar",

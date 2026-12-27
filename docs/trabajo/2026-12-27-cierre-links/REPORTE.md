@@ -175,3 +175,14 @@ Nada quedó a medio hacer en el código: los fallidos del outbox (A medias) no t
 ## Nota de la unión de la sexta tanda
 
 E10 H5 (una conexión ociosa por servicio) **no quedó aplicado**: el control `scripts/auditoria/verificar_limites_compose.py` exige `minimumIdle` 0 en TEST y la unión lo devolvió a ese valor. La mejora queda para una tanda posterior, con la decisión sobre ese límite.
+
+## Octava tanda (condición para encender `PUBLICIDAD_APROBAR_CORRECCIONES`)
+
+- Anulación confirmada de una cuenta de publicidad: `erp` emite `erp.cuenta_de_publicidad_anulada` y `publicidad` queda
+  habilitada a volver a facturar ese consumo si se corrige la factura. Una nota repetida vuelve a avisar.
+- Control diario: hallazgo `correccion_sin_confirmar` pasadas 24 h (configurable, provisorio). Alarma `ALR-83` por mensajes
+  en colas muertas de Kafka; su expresión pasó `promtool test rules` con cuatro casos. No se corrió `ensayo_alarmas.sh`.
+- Pactos `erp-publicidad-nota-emitida` y `-cuenta-anulada`, con prueba del consumidor sobre Kafka real.
+- Verde: `erp` y `publicidad` (test, webTest, integrationTest, testBarrido), `contractTest`, `spotlessCheck`, `verificar_*`.
+- Despliegue: `erp` y `publicidad` juntos; el tópico nuevo y su cola muerta antes que ellos.
+- Para Contabilidad, sin resolver: factura cobrada en parte o de más, y anulaciones confirmadas antes de este aviso.

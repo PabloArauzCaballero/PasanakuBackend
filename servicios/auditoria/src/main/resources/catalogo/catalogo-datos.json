@@ -97584,7 +97584,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.\n\nPara qué sirve: no dejar corregir una factura que ya tiene un cobro.",
-    "porQue": "publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).\n\n- factura_publicidad_id: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.\n- cobrado_en: cuándo se supo del primer cobro; vacío si todavía no hubo.\n- acreditada_en: cuándo confirmó erp que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar)."
+    "porQue": "publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).\n\n- factura_publicidad_id: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.\n- cobrado_en: cuándo se supo del primer cobro; vacío si todavía no hubo.\n- acreditada_en: cuándo confirmó erp que la cuenta dejó de cobrar la factura, por nota de crédito o por anulación; vacío si no lo confirmó (su consumo no se vuelve a facturar)."
    },
    "reglas": [],
    "columnas": [
@@ -97625,7 +97625,7 @@
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
      "pk": false,
-     "negocio": "cuándo confirmó erp que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar).",
+     "negocio": "cuándo confirmó erp que la cuenta dejó de cobrar la factura, por nota de crédito o por anulación; vacío si no lo confirmó (su consumo no se vuelve a facturar).",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"

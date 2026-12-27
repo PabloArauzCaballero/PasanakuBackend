@@ -1,0 +1,22 @@
+{
+ "productor": "erp",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "CU-104 → CU-114. erp avisa que la nota de credito entro en la cuenta: desde ahi publicidad puede volver a facturar ese consumo. Repetir el aviso no duplica nada.",
+ "topico": "aportaya.erp.nota_de_publicidad_emitida",
+ "tipo": "erp.nota_de_publicidad_emitida",
+ "agregado": "cuenta_por_cobrar",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "cuentaPorCobrarId",
+  "facturaPublicidadId"
+ ],
+ "ejemplo": {
+  "cuentaPorCobrarId": "e8000000-0000-4000-8000-0000000000c1",
+  "facturaPublicidadId": "e8000000-0000-4000-8000-0000000000f1"
+ }
+}

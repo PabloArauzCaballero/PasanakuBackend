@@ -165,7 +165,7 @@ public class NotaDeCreditoRepositorio {
                 cuando);
     }
 
-    /** {@code erp} confirma que la nota entro en su cuenta: desde aca el consumo se puede volver a facturar. */
+    /** {@code erp} confirma que la cuenta dejo de cobrar (nota o anulacion): desde aca el consumo se puede volver a facturar. */
     public void anotarNotaEmitida(DSLContext dsl, UUID cuentaPorCobrarId, UUID facturaId, OffsetDateTime cuando) {
         dsl.execute(
                 """
@@ -174,6 +174,20 @@ public class NotaDeCreditoRepositorio {
                 cuentaPorCobrarId,
                 facturaId,
                 cuando);
+    }
+
+    /** Correcciones aprobadas antes de {@code antesDe} que {@code erp} todavia no confirmo: su consumo no se factura. */
+    public List<UUID> sinConfirmar(DSLContext dsl, OffsetDateTime antesDe) {
+        return dsl.resultQuery(
+                        """
+                        SELECT n.id FROM publicidad.nota_credito_publicidad n
+                         WHERE n.estado = 'APROBADA' AND n.resuelta_en < ?::timestamptz
+                           AND NOT EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad k
+                                  WHERE k.factura_publicidad_id = n.factura_publicidad_id AND k.acreditada_en IS NOT NULL)
+                         ORDER BY n.resuelta_en
+                        """,
+                        antesDe)
+                .fetch(f -> f.get("id", UUID.class));
     }
 
     public record Factura(UUID cuentaId, BigDecimal monto, String moneda, String estado) {}

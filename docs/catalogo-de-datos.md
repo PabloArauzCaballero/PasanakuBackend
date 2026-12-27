@@ -11845,7 +11845,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 - `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
 - `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.
-- `acreditada_en`: cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar).
+- `acreditada_en`: cuándo confirmó `erp` que la cuenta dejó de cobrar la factura, por nota de crédito o por anulación; vacío si no lo confirmó (su consumo no se vuelve a facturar).
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_publicidad`.
 
@@ -11854,7 +11854,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `factura_publicidad_id` | UUID | la factura; vacío si el cobro llegó antes que el aviso de su cuenta. | UUID, opcional, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
 | `cobrado_en` | TIMESTAMPTZ | cuándo se supo del primer cobro; vacío si todavía no hubo. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `acreditada_en` | TIMESTAMPTZ | cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar). | TIMESTAMPTZ, opcional. | NINGUNA |
+| `acreditada_en` | TIMESTAMPTZ | cuándo confirmó `erp` que la cuenta dejó de cobrar la factura, por nota de crédito o por anulación; vacío si no lo confirmó (su consumo no se vuelve a facturar). | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `codigo_de_entrega`
 

@@ -1,0 +1,22 @@
+{
+ "productor": "erp",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "CU-210 → CU-114. erp avisa que se confirmo la anulacion de la cuenta de una factura de publicidad: ya no cobra ese consumo.",
+ "topico": "aportaya.erp.cuenta_de_publicidad_anulada",
+ "tipo": "erp.cuenta_de_publicidad_anulada",
+ "agregado": "cuenta_por_cobrar",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "cuentaPorCobrarId",
+  "facturaPublicidadId"
+ ],
+ "ejemplo": {
+  "cuentaPorCobrarId": "e8000000-0000-4000-8000-0000000000c2",
+  "facturaPublicidadId": "e8000000-0000-4000-8000-0000000000f2"
+ }
+}

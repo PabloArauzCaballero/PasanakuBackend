@@ -853,4 +853,4 @@ suma de las líneas es siempre el `monto_total`.
 
 - `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
 - `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.
-- `acreditada_en`: cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar).
+- `acreditada_en`: cuándo confirmó `erp` que la cuenta dejó de cobrar la factura, por nota de crédito o por anulación; vacío si no lo confirmó (su consumo no se vuelve a facturar).

@@ -8,11 +8,9 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -25,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p><b>Las dos personas son las de publicidad</b>: el evento solo sale cuando otra aprobo lo que la primera pidio (R-PUB-53).
  * Aca no hay ruta para emitir una a mano.
  *
- * <p><b>Una vez</b>: la nota lleva el identificador de la correccion. Repetida, no hace nada; con otros datos, se rechaza.
+ * <p><b>Una vez</b>: la nota lleva el identificador de la correccion. Repetida, solo vuelve a avisar; con otros datos, se rechaza.
  *
  * <p><b>Si dejaria un saldo a favor, no entra</b>: el mensaje va a la cola muerta, la cuenta no se cobra y Contabilidad decide. Cuando la cuenta lo
  * admite (se anulo el cobro, CU-210), el mismo mensaje se reprocesa.
@@ -50,8 +48,8 @@ public class NotaDeCreditoDePublicidad {
     }
 
     /**
-     * Deja dicho que la factura se corrigio, en su propia transaccion: queda aunque la nota no entre. Publicidad ya puede
-     * volver a facturar ese consumo, asi que la cuenta vieja no se cobra mientras tanto.
+     * Deja dicho que la factura se corrigio, en su propia transaccion: queda aunque la nota no entre, y desde ahi la cuenta
+     * vieja no se cobra. Publicidad no vuelve a facturar ese consumo hasta recibir el aviso de {@link #emitir}.
      */
     @Transactional
     public void anotar(Correccion correccion, ContextoSesion ctx) {
@@ -84,6 +82,8 @@ public class NotaDeCreditoDePublicidad {
                 if (!mismos(previa.get(), nota)) {
                     throw new NotaQueNoEntra("ya se emitio con otros datos", correccion);
                 }
+                // El aviso se repite: si el primero no llego, reprocesar el mensaje destraba a publicidad.
+                AvisosDeCuentaDePublicidad.notaEmitida(outbox, dsl, cuenta.id(), correccion.facturaId(), ctx);
                 return Resultado.YA_EMITIDA;
             }
             if (!cuenta.moneda().equals(nota.moneda())) {
@@ -103,17 +103,7 @@ public class NotaDeCreditoDePublicidad {
                             nota.id(), reloj.hoy(), nota.moneda(), nota.monto(), cuenta.procedencia()),
                     ctx);
             // Publicidad recien vuelve a facturar ese consumo cuando la nota entro: si no entra, no se cobra dos veces.
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "erp.nota_de_publicidad_emitida",
-                            "cuenta_por_cobrar",
-                            cuenta.id(),
-                            Map.of(
-                                    "cuentaPorCobrarId", cuenta.id().toString(),
-                                    "facturaPublicidadId",
-                                            correccion.facturaId().toString()),
-                            UUID.fromString(ctx.traza().id())));
+            AvisosDeCuentaDePublicidad.notaEmitida(outbox, dsl, cuenta.id(), correccion.facturaId(), ctx);
             return Resultado.EMITIDA;
         });
     }

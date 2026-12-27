@@ -34,10 +34,25 @@ quién lo hace y cuándo lo define Contabilidad. El **cliente** no se compara: e
 | Motivo | Qué hacer |
 | --- | --- |
 | `dejaria un saldo a favor` | Ya había un cobro. Contabilidad decide: si el cobro estaba mal, se anula con dos personas (CU-210) y se reprocesa el mensaje de la DLT. Si la plata entró, qué hacer con el saldo a favor **no está definido**: el mensaje queda ahí. |
-| `su cuenta esta anulada o por anularse` | Si la anulación se descarta, se reprocesa. Si se confirma, no hace falta: la cuenta ya no se cobra. |
+| `su cuenta esta anulada o por anularse` | Si la anulación se descarta, se reprocesa. Si se confirma, `erp` avisa solo a Publicidad que ese consumo se puede volver a facturar (`erp.cuenta_de_publicidad_anulada`) y no hay que reprocesar nada. |
 | `su cuenta es en otra moneda` o `ya se emitio con otros datos` | No se reprocesa. Avisar a Contabilidad y a quien opera Publicidad con los dos identificadores. |
 
-Reprocesar es seguro: la nota lleva el identificador de la corrección y no entra dos veces.
+Reprocesar es seguro: la nota lleva el identificador de la corrección y no entra dos veces, y el aviso a Publicidad se repite.
+
+**Factura cobrada en parte o de más:** se anota para Contabilidad con los dos identificadores. No se resuelve desde acá.
+
+### 1.2 Una corrección aprobada que `erp` no confirma
+
+**Síntoma.** El control diario de Publicidad suma
+`aportaya_publicidad_liquidacion_control_total{hallazgo="correccion_sin_confirmar"}` cuando una corrección lleva aprobada más
+de 24 horas (`aportaya.publicidad.trabajos.control-liquidaciones.horas-sin-confirmar`) sin confirmación. Ese consumo no se
+vuelve a facturar. Buscá el mensaje en la bandeja de colas muertas (ALR-83) y atendelo según la tabla de §1.1. Una anulación
+confirmada antes de desplegar `erp.cuenta_de_publicidad_anulada` no mandó aviso: pasala a Contabilidad.
+
+### 1.3 Antes de encender `PUBLICIDAD_APROBAR_CORRECCIONES`
+
+El interruptor no se enciende hasta que estén desplegados juntos `erp` (aviso de anulación y repetición del aviso de la nota)
+y `publicidad` (su consumidor y el hallazgo diario), y cargada la alarma ALR-83.
 
 ## 2. Un mes que no se puede facturar por consumo en otra moneda
 

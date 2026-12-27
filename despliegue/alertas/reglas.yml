@@ -317,6 +317,24 @@ reglas:
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
+  # CU-114: un mensaje de Kafka que nadie pudo procesar. La serie nace ya en 1: por eso la resta con `offset` y el `or`.
+  - id: ALR-83
+    nombre: mensajes_entre_servicios_sin_procesar
+    aviso: "Hay un mensaje entre sistemas que no se pudo procesar. Algo quedó a medias: revisalo en mensajes sin procesar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Cayeron mas de :cola_muerta_maximo mensajes en una cola muerta de Kafka en las ultimas 24 horas.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-83-mensajes-entre-servicios-sin-procesar.md
+    fuente: prometheus
+    detector: |
+      count(sum by (topico) ((aportaya_kafka_cola_muerta_total - aportaya_kafka_cola_muerta_total offset 24h) >= 0 or aportaya_kafka_cola_muerta_total) > :cola_muerta_maximo)
+
   - id: ALR-09
     nombre: compras_trabadas
     aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio. Alguien tiene que revisar la causa."

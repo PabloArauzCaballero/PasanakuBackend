@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.CU114CorregirFactura;
 import bo.aportaya.publicidad.consumo.ConsumidorDeCobrosDeErpKafka;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -65,7 +66,10 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
         assertThat(pendientes())
                 .as("sin la confirmacion de erp no se vuelve a facturar")
                 .isEmpty();
+        assertThat(sinConfirmar(24)).as("recien aprobada").doesNotContain(nota.id());
+        assertThat(sinConfirmar(0)).contains(nota.id());
         notaEmitida(factura, cuenta);
+        assertThat(sinConfirmar(0)).as("confirmada").doesNotContain(nota.id());
         assertThat(liquidar(FEBRERO).montoTotal()).isEqualByComparingTo("100.00");
         assertThat(pendientes()).isEmpty();
     }
@@ -171,6 +175,10 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
                         .orElseThrow()
                         .acreditada())
                 .isFalse();
+    }
+
+    private List<UUID> sinConfirmar(int horas) {
+        return comoServicio(() -> consulta.correccionesSinConfirmar(horas, quienAprueba));
     }
 
     private void notaEmitida(UUID factura, UUID cuentaPorCobrar) {
