@@ -1,0 +1,29 @@
+$ ./gradlew comun-dominio:check comun-pruebas:{check,contractTest} nucleo-financiero:{check,webTest,integrationTest,contractTest} auditoria:{check,webTest,integrationTest} comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 17m 18s
+83 actionable tasks: 50 executed, 11 from cache, 22 up-to-date
+servicios/nucleo-financiero [1526, 0, 0, 0] 
+servicios/auditoria [318, 0, 0, 0] 
+plataforma/comun-pruebas [115, 0, 0, 0] 
+plataforma/comun-dominio [117, 0, 0, 0] 
+TOTAL pruebas,fallas,errores,omitidas [2076, 0, 0, 0]
+(columnas: pruebas, fallas, errores, omitidas)
+
+  QuienTieneParteTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 182 pruebas, 0 fallas, 0 omitidas
+  CU11HoraDeEnvioTest: 1 pruebas, 0 fallas
+  CU149RetirosEnviadosRolRealTest: 1 pruebas, 0 fallas
+  CU149FirmaConVinculoTest: 5 pruebas, 0 fallas
+  CU149RetirosEnviadosTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 1111 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 196 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 33 pruebas, 0 fallas, 0 omitidas
+
+Esquema, aplicado dos veces (sql/aplicar.sql):
+- base nueva: rc=0, rc=0
+- base de la rama anterior (#1181) con 200 retiros sinteticos en cuatro estados: rc=0, rc=0
+  filas y huella sin la columna nueva, antes:   200 | 526b5f8338f53de54c3ae1e4a5808e19
+  filas y huella sin la columna nueva, despues: 200 | 526b5f8338f53de54c3ae1e4a5808e19
+  retiros viejos con hora: 0
+- deriva entre las dos (columnas, restricciones, indices, disparadores y politicas): 11701 y 11701, iguales
+
+Generados y verificadores de scripts/: sin diferencias, todos rc=0.

@@ -44,6 +44,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
                     LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
+                    ESQUEMAS_CON_ATRASADOS, INFRA_ATRASADOS,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
@@ -117,6 +118,18 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
+    # 2026-12-25 · condicion 84: lo ultimo que publicidad dijo de la billetera de un negocio. Version NULL = todavia no se sabe, y
+    # entonces se pregunta; frenada_en NULL = puede sacar plata.
+    ("cuenta_billetera", "freno_version"),
+    ("cuenta_billetera", "frenada_en"),
+    # 2026-12-25 · condicion 133: el retiro de un negocio pedido antes de encender el despacho sale solo con dos firmas de
+    # Tesoreria. NULL = nadie lo libero.
+    ("orden_retiro", "liberacion_propuesta_por"),
+    ("orden_retiro", "liberacion_propuesta_en"),
+    ("orden_retiro", "liberada_por"),
+    ("orden_retiro", "liberada_en"),
+    # 2026-12-25 · CU-11: cuando se puso en camino al banco. NULL = no se mando, o se mando antes de guardar la hora.
+    ("orden_retiro", "enviada_en"),
     # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
     # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
     ("obligacion_aporte", "titular_usuario_id"),
@@ -1494,6 +1507,9 @@ def escribir_permisos_finales():
               f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};",
               f"REVOKE UPDATE ON {e}.evento_apartado FROM {r};",
               f"GRANT UPDATE ({', '.join(INFRA_MENSAJERIA['evento_apartado'])}) ON {e}.evento_apartado TO {r};"]
+        if e in ESQUEMAS_CON_ATRASADOS:
+            L += [f"REVOKE UPDATE ON {e}.corrida_de_atrasados FROM {r};",
+                  f"GRANT UPDATE ({', '.join(INFRA_ATRASADOS['corrida_de_atrasados'])}) ON {e}.corrida_de_atrasados TO {r};"]
     L.append("")
     L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
           "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
@@ -1722,6 +1738,32 @@ def _ddl_infra(esquema, tabla):
             f"  CONSTRAINT {ident('pk', esquema, 'evtcons')} PRIMARY KEY (id_evento, consumidor)",
             ");",
             f"COMMENT ON TABLE {q} IS 'Marca de evento ya consumido, por consumidor (ADR-027).';",
+            "",
+        ]
+    if tabla == "corrida_de_atrasados":
+        return [
+            f"-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),",
+            "  persona            VARCHAR(100)  NOT NULL,",
+            "  motivo             VARCHAR(500)  NOT NULL,",
+            "  tipos              VARCHAR(500)  NOT NULL,",
+            "  desde              TIMESTAMPTZ   NOT NULL,",
+            "  hasta              TIMESTAMPTZ   NOT NULL,",
+            "  cantidad           INTEGER       NOT NULL,",
+            "  publicados         INTEGER       NOT NULL DEFAULT 0,",
+            "  ultimo_ocurrido_en TIMESTAMPTZ,",
+            "  ultimo_evento      UUID,",
+            "  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),",
+            "  terminada_en       TIMESTAMPTZ,",
+            f"  CONSTRAINT {ident('pk', esquema, 'corratr')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'persona')} CHECK (btrim(persona) <> ''),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'motivo')} CHECK (length(btrim(motivo)) >= 10),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'rango')} CHECK (desde < hasta),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'cantidad')} CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'corte')} CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))",
+            ");",
+            f"COMMENT ON TABLE {q} IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';",
             "",
         ]
     if tabla == "respuesta_idempotente":
