@@ -6049,6 +6049,21 @@ COMMENT ON COLUMN publicidad.linea_factura_publicidad.periodo_consumo IS '[NEGOC
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.consumo IS '[NEGOCIO] Atributo que representa consumo en el modelo de `linea_factura_publicidad`. [SISTEMA] decimal(14,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.nota_credito_publicidad IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio ncpub [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.factura_publicidad_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `factura_publicidad`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(500), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.solicitada_por IS '[NEGOCIO] Atributo que representa solicitada por en el modelo de `nota_credito_publicidad`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.solicitada_en IS '[NEGOCIO] Marca temporal o fecha de solicitada en `nota_credito_publicidad`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.resuelta_por IS '[NEGOCIO] Atributo que representa resuelta por en el modelo de `nota_credito_publicidad`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `nota_credito_publicidad`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.cobro_de_factura_publicidad IS '[NEGOCIO] Entidad del módulo 14. Entidad de negocio cobfacpub [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.factura_publicidad_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `factura_publicidad`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.cobrado_en IS '[NEGOCIO] Marca temporal o fecha de cobrado en `cobro_de_factura_publicidad`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 15 — INVERSIONES VOLUNTARIAS

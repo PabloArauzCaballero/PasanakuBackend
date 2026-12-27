@@ -8710,6 +8710,48 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
+ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_segregacion;
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);
+ALTER TABLE nota_credito_publicidad DROP CONSTRAINT IF EXISTS ck_nota_credito_publicidad_resolucion;
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_resolucion
+    CHECK ((estado = 'PENDIENTE') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nota_credito_publicidad_vigente
+  ON nota_credito_publicidad (factura_publicidad_id)
+  WHERE estado <> 'RECHAZADA';
+
+CREATE OR REPLACE FUNCTION fn_pub_nota_de_credito() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' OR NOT EXISTS (
+         SELECT 1 FROM publicidad.factura_publicidad f
+          WHERE f.id = NEW.factura_publicidad_id AND f.monto_total = NEW.monto AND f.moneda = NEW.moneda
+            AND f.estado <> 'COBRADA') THEN
+      RAISE EXCEPTION 'R-PUB-53: la nota de la factura % nace pendiente y por su total', NEW.factura_publicidad_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.factura_publicidad_id, NEW.motivo, NEW.monto, NEW.moneda, NEW.solicitada_por, NEW.solicitada_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.factura_publicidad_id, OLD.motivo, OLD.monto, OLD.moneda, OLD.solicitada_por, OLD.solicitada_en) THEN
+    RAISE EXCEPTION 'R-PUB-53: la nota % ya no se modifica', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado <> 'RECHAZADA' AND EXISTS (
+       SELECT 1 FROM publicidad.cobro_de_factura_publicidad c
+        WHERE c.factura_publicidad_id = NEW.factura_publicidad_id AND c.cobrado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-PUB-53: la factura % ya tiene cobros', NEW.factura_publicidad_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_nota_credito_publicidad ON nota_credito_publicidad;
+DROP TRIGGER IF EXISTS tg_nota_credito_publicidad ON nota_credito_publicidad;
+CREATE TRIGGER tg_nota_credito_publicidad
+  BEFORE INSERT OR UPDATE ON nota_credito_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_nota_de_credito();
 
 
 -- ---------------------------------------------------------------------

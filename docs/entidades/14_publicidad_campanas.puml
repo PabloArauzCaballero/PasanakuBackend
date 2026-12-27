@@ -695,6 +695,28 @@ package "Entrega y facturacion" {
     --
     + liquidar(): CuentaPorCobrar
   }
+
+  class NotaCreditoPublicidad <<AR>> {
+    - id: UUID
+    - facturaPublicidadId: UUID
+    - motivo: String
+    - monto: Decimal
+    - moneda: String
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - solicitadaPor: UUID
+    - solicitadaEn: DateTime
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+    --
+    + aprobar(otraPersona: UUID)
+    + rechazar(otraPersona: UUID)
+  }
+
+  class CobroDeFacturaPublicidad <<E>> {
+    - id: UUID
+    - facturaPublicidadId: UUID
+    - cobradoEn: DateTime
+  }
 }
 
 ' ---------- Relaciones ----------
@@ -1394,6 +1416,27 @@ entity "linea_factura_publicidad" as linfacpub {
   moneda : CHAR(3)
 }
 
+entity "nota_credito_publicidad" as ncpub {
+  * id : UUID <<PK>>
+  --
+  # factura_publicidad_id : UUID <<FK, IDX>>
+  motivo : VARCHAR(500)
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(10) <<CK, IDX>>
+  solicitada_por : UUID
+  solicitada_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "cobro_de_factura_publicidad" as cobfacpub {
+  * id : UUID <<PK>>
+  --
+  # factura_publicidad_id : UUID <<FK, NULL, IDX>>
+  cobrado_en : TIMESTAMPTZ <<NULL>>
+}
+
 anunc ||--o| cuentapub : "opera"
 cuentapub ||--o{ campub : "financia"
 campub ||--|{ conjanun : "reparte en"
@@ -1408,6 +1451,8 @@ impanun ||--o| clicanun : "puede derivar en"
 clicanun ||--o| convanun : "puede derivar en"
 cuentapub ||--o{ facpub : "liquida"
 facpub ||--|{ linfacpub : "detalla"
+facpub ||--o{ ncpub : "se corrige con"
+facpub |o--o{ cobfacpub : "se cobra en"
 campub ||--o{ linfacpub : "se cobra en"
 
 sociocom ||--o{ pubcom : "ofrece"

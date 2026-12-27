@@ -64,6 +64,11 @@ ALTER TABLE publicidad.clic_anuncio
   ADD CONSTRAINT fk_clic_anuncio_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.cobro_de_factura_publicidad DROP CONSTRAINT IF EXISTS fk_cobro_de_factura_publicidad_factura_publicidad_id;
+ALTER TABLE publicidad.cobro_de_factura_publicidad
+  ADD CONSTRAINT fk_cobro_de_factura_publicidad_factura_publicidad_id
+  FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.codigo_de_entrega DROP CONSTRAINT IF EXISTS fk_codigo_de_entrega_compra_a_aliado_id;
 ALTER TABLE publicidad.codigo_de_entrega
   ADD CONSTRAINT fk_codigo_de_entrega_compra_a_aliado_id
@@ -232,6 +237,11 @@ ALTER TABLE publicidad.linea_factura_publicidad
 ALTER TABLE publicidad.linea_factura_publicidad DROP CONSTRAINT IF EXISTS fk_linea_factura_publicidad_factura_publicidad_id;
 ALTER TABLE publicidad.linea_factura_publicidad
   ADD CONSTRAINT fk_linea_factura_publicidad_factura_publicidad_id
+  FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.nota_credito_publicidad DROP CONSTRAINT IF EXISTS fk_nota_credito_publicidad_factura_publicidad_id;
+ALTER TABLE publicidad.nota_credito_publicidad
+  ADD CONSTRAINT fk_nota_credito_publicidad_factura_publicidad_id
   FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE publicidad.paquete_asignado_socio DROP CONSTRAINT IF EXISTS fk_paquete_asignado_socio_asignado_por;

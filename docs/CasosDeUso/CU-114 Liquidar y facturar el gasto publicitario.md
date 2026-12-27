@@ -63,6 +63,27 @@ normas: [SIN facturación en línea, Ley 393]
 | 1b | Hay consumo en una moneda distinta a la de la cuenta | `CONSUMO_EN_OTRA_MONEDA`: no se convierte ni se suma; se corrige antes de facturar |
 | — | Se detecta un cobro duplicado del proveedor de pago | Se trata igual que cualquier otro pago duplicado: se concilia y se revierte el excedente, no se acredita dos veces |
 
+## Corregir una factura no cobrada
+
+La factura es append-only. Se corrige con una nota de crédito por su total (`R-PUB-53`), entre dos personas con el permiso
+de liquidar:
+
+1. Una la pide con un motivo (`POST /publicidad/facturas/{facturaId}/correcciones`): queda `PENDIENTE` y nada cambia.
+2. Otra la aprueba o la rechaza (`POST /publicidad/correcciones-de-factura/{notaId}/resolucion`).
+3. Aprobada, la factura deja de contar como cobrada: el consumo que sí correspondía entra en la factura siguiente, y se
+   publica `publicidad.factura_publicidad_corregida` para que `erp` baje la cuenta por cobrar.
+
+| Si | Entonces |
+|---|---|
+| La factura no existe | `AP-CU114-12` |
+| Ya tiene un cobro en `erp` | `AP-CU114-13`: lo resuelve Contabilidad |
+| Ya tiene una nota pendiente o aprobada | `AP-CU114-14` |
+| Quien la pidió intenta resolverla | `AP-CU114-15` |
+| No hay una nota pendiente con ese identificador | `AP-CU114-16` |
+
+Publicidad sabe de los cobros por `erp.cuenta_de_publicidad_abierta` y `erp.cobro_registrado`. Un cobro que todavía no
+llegó no frena la nota: en ese caso el saldo a favor lo resuelve `erp` con Contabilidad.
+
 ## Control diario
 
 Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el
@@ -145,7 +166,7 @@ export const ErroresCU114 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42` · `R-PUB-50` · `R-PUB-51` · `R-PUB-52`
+`R-AUD-01` · `R-PUB-06` · `R-PUB-40` · `R-PUB-41` · `R-PUB-42` · `R-PUB-50` · `R-PUB-51` · `R-PUB-52` · `R-PUB-53`
 
 ## Evidencia que deja
 

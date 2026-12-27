@@ -11214,6 +11214,16 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 | `vista_cobrada` | UUID | Atributo que representa vista cobrada en el modelo de `clic_anuncio`. | UUID, opcional. | NINGUNA |
 
+### `cobro_de_factura_publicidad`
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_publicidad`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, opcional, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
+| `cobrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cobrado en `cobro_de_factura_publicidad`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
 ### `codigo_de_entrega`
 
 **Qué es.** un código de ocho dígitos, de un solo uso, que quien compró muestra al recibir.
@@ -11624,7 +11634,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 
 **Casos de uso que la nombran.** CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-114 Liquidar y facturar el gasto publicitario (`consumoDelPeriodo`, `liquidarPeriodo`)
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `linea_factura_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`, `uq_factura_publicidad_comprobante`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `cuenta_publicitaria`, `erp.cuenta_por_cobrar`, `tarifas.factura_electronica`. La referencian `cobro_de_factura_publicidad`, `linea_factura_publicidad`, `nota_credito_publicidad`. Reglas nombradas: `uq_factura_publicidad_cuenta_periodo`, `uq_factura_publicidad_comprobante`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -11792,6 +11802,23 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `consumo` | DECIMAL(14,4) | Atributo que representa consumo en el modelo de `linea_factura_publicidad`. | DECIMAL(14,4), obligatoria. | NINGUNA |
 | `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+
+### `nota_credito_publicidad`
+
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `factura_publicidad`. Reglas nombradas: `ck_nota_credito_publicidad_segregacion`, `ck_nota_credito_publicidad_resolucion`, `uq_nota_credito_publicidad_vigente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, obligatoria, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
+| `motivo` | VARCHAR(500) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(500), obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `solicitada_por` | UUID | Atributo que representa solicitada por en el modelo de `nota_credito_publicidad`. | UUID, obligatoria. | NINGUNA |
+| `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `nota_credito_publicidad`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `nota_credito_publicidad`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `nota_credito_publicidad`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `pagina_enlaces`
 

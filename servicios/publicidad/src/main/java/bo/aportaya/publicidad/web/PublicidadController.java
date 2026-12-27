@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  * comportamiento correcto, no un error del cliente.
  */
 @RestController
-public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion implements PublicidadApi {
+public class PublicidadController extends RutasDeCorreccionDeFacturas implements PublicidadApi {
 
     private final CU110AltaDeAnunciante cu110;
     private final CU111CrearCampana cu111;

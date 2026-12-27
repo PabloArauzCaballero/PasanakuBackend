@@ -1,0 +1,140 @@
+package bo.aportaya.publicidad;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.aplicacion.CU114CorregirFactura;
+import bo.aportaya.publicidad.consumo.ConsumidorDeCobrosDeErpKafka;
+import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
+import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** CU-114 · corregir una factura no cobrada: nota por el total, dos personas, la original no se toca. */
+class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
+
+    static final String MOTIVO = "se facturo dos veces el mismo mes";
+    CU114CorregirFactura correccion;
+    ConsumidorDeCobrosDeErpKafka cobros;
+    ContextoSesion quienPide;
+    ContextoSesion quienAprueba;
+
+    @BeforeEach
+    void preparar() {
+        var notas = new NotaDeCreditoRepositorio();
+        correccion = new CU114CorregirFactura(
+                new Datos(dsl), notas, new AnuncianteRepositorio(), new Outbox("publicidad"), Reloj.delSistema());
+        cobros = new ConsumidorDeCobrosDeErpKafka(
+                new Datos(dsl), notas, Reloj.delSistema(), transaccion.getTransactionManager());
+        quienPide = contextoDe(UUID.randomUUID());
+        quienAprueba = contextoDe(UUID.randomUUID());
+    }
+
+    @Test
+    @DisplayName("correcto · aprobada por otra persona, la original no cambia y su consumo vuelve a la siguiente")
+    void aprobada() {
+        consumir(ENERO, "100", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
+        assertThat(nota.estado()).isEqualTo("PENDIENTE");
+        assertThat(nota.monto()).isEqualByComparingTo("100.00");
+        assertThat(pendientes()).as("pendiente no cambia lo facturado").isEmpty();
+
+        assertThat(comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba))
+                        .estado())
+                .isEqualTo("APROBADA");
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE id = ? AND monto_total = 100",
+                        factura))
+                .isEqualTo(1);
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM publicidad.evento_dominio WHERE agregado_id = ? AND tipo = 'publicidad.factura_publicidad_corregida'""",
+                        nota.id()))
+                .isEqualTo(1);
+        assertThat(liquidar(FEBRERO).montoTotal()).isEqualByComparingTo("100.00");
+        assertThat(pendientes()).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "limite · pedir dos veces no duplica; rechazada, se puede pedir otra; resuelta no se resuelve de nuevo")
+    void sinDuplicar() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
+
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienAprueba)))
+                .hasMessageContaining("ya tiene una correccion");
+        comoServicio(() -> correccion.resolver(nota.id(), false, quienAprueba));
+        assertThatThrownBy(() -> comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba)))
+                .hasMessageContaining("No hay una correccion pendiente");
+        assertThat(comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide))
+                        .id())
+                .isNotEqualTo(nota.id());
+    }
+
+    @Test
+    @DisplayName("invalido · quien la pide no la resuelve, ni por la aplicacion ni en la base")
+    void mismaPersona() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
+
+        assertThatThrownBy(() -> comoServicio(() -> correccion.resolver(nota.id(), true, quienPide)))
+                .hasMessageContaining("persona distinta");
+        assertThat(rechazaLaBase(
+                        """
+                        UPDATE publicidad.nota_credito_publicidad SET estado = 'APROBADA', resuelta_por = solicitada_por, resuelta_en = now() WHERE id = ?""",
+                        nota.id()))
+                .contains("ck_nota_credito_publicidad_segregacion");
+        assertThat(rechazaLaBase("UPDATE publicidad.nota_credito_publicidad SET monto = 1 WHERE id = ?", nota.id()))
+                .contains("R-PUB-53");
+    }
+
+    @Test
+    @DisplayName("invalido · con un cobro no se corrige, llegue el aviso de la cuenta antes o despues del cobro")
+    void cobrada() {
+        consumir(ENERO, "10", "BOB");
+        consumir(FEBRERO, "20", "BOB");
+        UUID enero = liquidar(ENERO).facturaPublicidadId();
+        UUID febrero = liquidar(FEBRERO).facturaPublicidadId();
+        var pedidaAntesDelCobro = comoServicio(() -> correccion.solicitar(febrero, MOTIVO, quienPide));
+
+        aviso(enero, UUID.randomUUID(), false);
+        aviso(febrero, UUID.randomUUID(), true);
+
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(enero, MOTIVO, quienPide)))
+                .hasMessageContaining("ya tiene cobros");
+        assertThatThrownBy(() -> comoServicio(() -> correccion.resolver(pedidaAntesDelCobro.id(), true, quienAprueba)))
+                .hasMessageContaining("ya tiene cobros");
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(UUID.randomUUID(), MOTIVO, quienPide)))
+                .hasMessageContaining("no existe");
+    }
+
+    /** Los dos avisos de erp, dos veces cada uno: la entrega es al menos una vez y sin orden entre topicos. */
+    private void aviso(UUID factura, UUID cuentaPorCobrar, boolean cuentaPrimero) {
+        String abierta =
+                "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}".formatted(cuentaPorCobrar, factura);
+        String cobro = "{\"cuentaPorCobrarId\":\"%s\"}".formatted(cuentaPorCobrar);
+        String traza = UUID.randomUUID().toString();
+        for (int vez = 0; vez < 2; vez++) {
+            for (boolean primero : new boolean[] {cuentaPrimero, !cuentaPrimero}) {
+                comoServicio(() -> {
+                    cobros.procesar(
+                            primero ? "aportaya.erp.cuenta_de_publicidad_abierta" : "aportaya.erp.cobro_registrado",
+                            traza,
+                            primero ? abierta : cobro);
+                    return null;
+                });
+            }
+        }
+    }
+}

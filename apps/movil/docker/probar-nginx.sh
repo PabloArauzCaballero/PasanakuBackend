@@ -89,7 +89,8 @@ con_br() { curl -s -D - -o "$tmp/cuerpo" -H 'Accept-Encoding: gzip, br' "$1" | t
 for r in "$conhuella" "$arranque" "$assets/assets/FontManifest.json"; do
   ver "brotli $r" 'Content-Encoding: br' "$(con_br "$base/$r" | grep -i '^content-encoding')"
   ver "brotli $r: es el mismo contenido" "$(sha256sum < "$tmp/web/$r")" "$(brotli -dc "$tmp/cuerpo" | sha256sum)"
-  ver "sin brotli $r: llega entero y sin marca" "$(sha256sum < "$tmp/web/$r")" "$(curl -s "$base/$r" | sha256sum)"
+  curl -s -o "$tmp/sin-br" "$base/$r"
+  ver "sin brotli $r: llega entero y sin marca" "$(sha256sum < "$tmp/web/$r")" "$(sha256sum < "$tmp/sin-br")"
   ver "sin brotli $r: sin Content-Encoding" '' "$(cabecera content-encoding "$base/$r")"
 done
 ver 'brotli: el tipo sigue siendo JavaScript' 'application/javascript' "$(cabecera content-type "$base/$conhuella")"

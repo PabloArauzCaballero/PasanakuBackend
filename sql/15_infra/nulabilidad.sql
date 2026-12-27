@@ -982,6 +982,8 @@ ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN pausada_por DROP NOT NU
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN vista_cobrada DROP NOT NULL;
+ALTER TABLE publicidad.cobro_de_factura_publicidad ALTER COLUMN cobrado_en DROP NOT NULL;
+ALTER TABLE publicidad.cobro_de_factura_publicidad ALTER COLUMN factura_publicidad_id DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN anulado_en DROP NOT NULL;
 ALTER TABLE publicidad.codigo_de_entrega ALTER COLUMN usado_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN cancelacion_pedida_en DROP NOT NULL;
@@ -1027,6 +1029,8 @@ ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_por DROP NOT
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.linea_factura_publicidad ALTER COLUMN periodo_consumo DROP NOT NULL;
+ALTER TABLE publicidad.nota_credito_publicidad ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE publicidad.nota_credito_publicidad ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE publicidad.pagina_enlaces ALTER COLUMN version_publicada_id DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN asignado_por DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN motivo DROP NOT NULL;

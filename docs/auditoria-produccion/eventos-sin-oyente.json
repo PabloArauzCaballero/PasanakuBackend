@@ -21,6 +21,10 @@
   "identidad.medida_cuenta_entrega_liberada": "entregas no espera el evento: le pregunta a identidad si hay una medida vigente antes de pagar (CU-134)."
  },
  "falta_oyente": {
+  "publicidad.factura_publicidad_corregida": {
+   "duena": "E14 · erp (H2.S2.M31)",
+   "que_falta": "DINERO. erp baja la cuenta por cobrar de la factura con su asiento inverso, con ajusteId y facturaPublicidadId, en la moneda de la cuenta."
+  },
   "grupos.retiro_liquidado": {
    "duena": "E11 · grupos",
    "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."
