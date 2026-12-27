@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 13 — 100 %.**
+> **AVANCE: 18 / 18 — 100 %.**
 
 # Reporte — Avisos, límite restante y vigilancia
 
@@ -14,7 +14,8 @@
 | H1.S3.M3 | La pantalla ofrece pedir, aprobar y rechazar (#986) | Vitest de Sistemas y Playwright, 3 anchos × 2 temas | PASS: 368 y 13 de 13 · [pieza-3](./evidencia/pieza-3.txt) |
 | H1.S4.M1, M2 | Cinco pruebas de la app en Chrome y límite de tiempo en cada trabajo propio (#1050) | `test:navegador` y comparación con la base | PASS: 5 de 5; solo cambió lo buscado · [pieza-4](./evidencia/pieza-4.txt) |
 | H1.S5.M1, M2 | ALR-67 vigila el control diario del ERP; lo que nadie mide no pasó (#1112) | `ensayo_metricas.py` con `promtool` y los contratos de alarmas | PASS: 10 casos nuevos y 13 contratos, 0 fallas · [pieza-5](./evidencia/pieza-5.txt) |
-| H1.S6.M1, M2 | Generados al día y verificadores, con `dev` unida | `regenerar.sh --rapido` y `scripts/verificar_*.py` | PASS: 16 de 17; el de frontend pide tokens generados · [verificadores](./evidencia/verificadores.txt) |
+| H1.S6.M1, M2 | Generados al día y verificadores, con `dev` unida | `regenerar.sh --rapido` y `scripts/verificar_*.py` | PASS: los 17 (el de frontend, con los tokens generados) · [verificadores](./evidencia/verificadores.txt) |
+| H1.S7.M1–M5 | Los cinco avisos de la revisión, corregidos | pruebas por módulo, `promtool`, Vitest y navegador | PASS; sin cada arreglo, su prueba falla · [revision](./evidencia/revision.txt) · [alarma](./evidencia/revision-alarma.txt) |
 
 ## A medias
 ninguna
@@ -31,7 +32,6 @@ Salidas en [`evidencia/`](./evidencia/). Cada pieza tiene su corrida sin el camb
 | Que se firme otro acto para `aportaya-notificaciones` | Par exacto (acto, servicio) en una lista cerrada | Recorre todos los actos de dinero, sin dinero y de gobierno, con y sin importe | ver [pieza-3](./evidencia/pieza-3.txt) |
 | Que el acto nuevo sirva para otro servicio | La audiencia sale del acto | Cinco audiencias rechazadas; el verificador de referencia de núcleo rechaza la evidencia | ídem |
 | Que un participante lo pida | Solo rol de operador | 403 en los 26 actos | ídem |
-
 | Que la firma de un pedido sirva para otro sobre el mismo proveedor | Quien propone firma una huella de proveedor, acción y prioridad, que notificaciones vuelve a calcular; quien aprueba firma el cambio, que no se puede editar | `CU83FirmaDelPedidoTest`, `RecursoDelPedidoTest` y su par en la pantalla | [revision](./evidencia/revision.txt) |
 
 Riesgo residual: identidad firma la huella sin saber qué dice; quien la interpreta es notificaciones. El motivo no entra en la huella.
@@ -48,6 +48,7 @@ Riesgo residual: identidad firma la huella sin saber qué dice; quien la interpr
 ## No cubierto
 - Las pruebas de `identidad` corrieron con `dev` unida. Las completas de notificaciones y nucleo-financiero son de antes de unirla; `dev` no
   tocó esos dos servicios, y después se repitieron 24 casos de los dos, en verde.
+- Después de la revisión se repitieron las pruebas unitarias, web y de contrato de notificaciones enteras, y su integración solo en CU-80, CU-82 y CU-83.
 - El ciclo de dos personas por HTTP, con `identidad` y `notificaciones` reales, no se repitió sobre esta base. La pantalla se probó contra un
   servidor simulado.
 - La app todavía no muestra `disponible`: dice que se superó el límite, sin la cifra.

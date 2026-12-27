@@ -16,3 +16,13 @@ servicios/nucleo-financiero integrationTest casos 23 fallas 0 salteadas 0
 servicios/erp integrationTest casos 9 fallas 0 salteadas 0
 ## Pantalla (Vitest: sistemas, personal y sha256)
 371 pruebas, 79 archivos, 0 fallas
+## Resto de los modulos
+servicios/notificaciones test casos 218 fallas 0 salteadas 0
+servicios/notificaciones webTest casos 109 fallas 0 salteadas 0
+servicios/notificaciones contractTest casos 1 fallas 0 salteadas 0
+servicios/erp test casos 30 fallas 0 salteadas 0
+servicios/erp contractTest casos 1 fallas 0 salteadas 0
+servicios/identidad test casos 58 fallas 0 salteadas 0
+plataforma/comun-pruebas contractTest casos 13 fallas 0 salteadas 0
+## Navegador · visual-proveedores.e2e.ts (interfaz simulada)
+13 pruebas, 0 fallas

@@ -68,6 +68,17 @@
 | H1.S6.M1 | Generados al día | Ningún archivo cambia | `bash scripts/regenerar.sh --rapido` | HECHO |
 | H1.S6.M2 | Verificadores | Todos en verde, salvo el de frontend sin tokens generados | `scripts/verificar_*.py` | HECHO |
 
+### H1.S7 — Avisos de la revisión independiente
+**CA:** Dado cada aviso, cuando se corrige, entonces una prueba falla si se quita el arreglo. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S7.M1 | La firma dice proveedor, acción y prioridad (#986) | La de «encender» no apaga ni cambia la prioridad | `CU83FirmaDelPedidoTest` | HECHO |
+| H1.S7.M2 | Cuentan las bajas de todos los canales (#1117) | «Sí» con SMS y con WHATSAPP | `CU80PedidosConRolRealTest` | HECHO |
+| H1.S7.M3 | El evento guardado no lleva importe (#1180) | Falla si el importe entra | `CU40EventoDeRechazoTest` | HECHO |
+| H1.S7.M4 | ALR-67 sobrevive a un reinicio (#1112) | Suena hasta la noche siguiente | `ensayo_metricas.py`, `CU104PuestaAlDiaTest` | HECHO |
+| H1.S7.M5 | Límites por encima de lo medido (#1050) | Ninguna corrida buena los supera | duraciones de 480 corridas | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
