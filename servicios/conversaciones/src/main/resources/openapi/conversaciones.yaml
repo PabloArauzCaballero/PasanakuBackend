@@ -1769,7 +1769,7 @@ paths:
         '401':
           description: Sin sesion
 
-  /conversaciones/soporte/tickets/{ticketId}/titular/{usuarioId}:
+  /conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}:
     get:
       operationId: consultarTitularDelTicket    # R-BIL-58, entre servicios
       summary: Si ese caso es de esa persona

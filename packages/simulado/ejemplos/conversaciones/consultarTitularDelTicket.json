@@ -2,7 +2,7 @@
   "servicio": "conversaciones",
   "operacion": "consultarTitularDelTicket",
   "metodo": "get",
-  "ruta": "/conversaciones/soporte/tickets/{ticketId}/titular/{usuarioId}",
+  "ruta": "/conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}",
   "escenarios": {
     "ok": {
       "estado": 200,

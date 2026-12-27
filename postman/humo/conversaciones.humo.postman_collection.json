@@ -15655,14 +15655,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/soporte/tickets/:ticketId/titular/:usuarioId",
+              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/tickets-de-soporte/:ticketId/titular/:usuarioId",
               "host": [
                 "{{base_url}}{{prefijo_api}}"
               ],
               "path": [
                 "conversaciones",
-                "soporte",
-                "tickets",
+                "tickets-de-soporte",
                 ":ticketId",
                 "titular",
                 ":usuarioId"
@@ -15749,14 +15748,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/soporte/tickets/:ticketId/titular/:usuarioId",
+              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/tickets-de-soporte/:ticketId/titular/:usuarioId",
               "host": [
                 "{{base_url}}{{prefijo_api}}"
               ],
               "path": [
                 "conversaciones",
-                "soporte",
-                "tickets",
+                "tickets-de-soporte",
                 ":ticketId",
                 "titular",
                 ":usuarioId"
@@ -15808,14 +15806,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/soporte/tickets/:ticketId/titular/:usuarioId",
+              "raw": "{{base_url}}{{prefijo_api}}/conversaciones/tickets-de-soporte/:ticketId/titular/:usuarioId",
               "host": [
                 "{{base_url}}{{prefijo_api}}"
               ],
               "path": [
                 "conversaciones",
-                "soporte",
-                "tickets",
+                "tickets-de-soporte",
                 ":ticketId",
                 "titular",
                 ":usuarioId"

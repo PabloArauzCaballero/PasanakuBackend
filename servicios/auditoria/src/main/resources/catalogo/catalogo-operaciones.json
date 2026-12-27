@@ -21410,7 +21410,7 @@
     "id": "conversaciones-consultarTitularDelTicket",
     "servicio": "conversaciones",
     "metodo": "GET",
-    "ruta": "/conversaciones/soporte/tickets/{ticketId}/titular/{usuarioId}",
+    "ruta": "/conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}",
     "operationId": "consultarTitularDelTicket",
     "modulo": "conversaciones",
     "cu": null,

@@ -74,7 +74,7 @@ class CasoDeOrigenPorHttpTest {
         assertThat(contra(200, "{\"propio\":false}", 0).esDe(new Origen("TICKET", CASO), PERSONA))
                 .contains(false);
         assertThat(pedido.get())
-                .isEqualTo("/conversaciones/soporte/tickets/" + CASO + "/titular/" + PERSONA
+                .isEqualTo("/conversaciones/tickets-de-soporte/" + CASO + "/titular/" + PERSONA
                         + " Bearer token-de-servicio");
     }
 
