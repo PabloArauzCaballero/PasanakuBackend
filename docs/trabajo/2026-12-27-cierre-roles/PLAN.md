@@ -27,7 +27,7 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 | H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | HECHO |
 | H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | TODO |
 | H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | HECHO |
-| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | TODO |
+| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | A MEDIAS (falta la corrida completa sobre la punta) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -39,4 +39,4 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M8 | Las rutas de Sistemas piden su propio permiso | Contabilidad recibe 403; auditoría sigue entrando | `RutasDeSistemasPorCargoWebTest` y suite de `auditoria` | HECHO |
-| H1.S1.M9 | Cargo `DIRECCION` para aprobar metas (decisión del dueño) | Solo `DIRECCION` tiene `TABLERO_META_APROBAR` | prueba con la semilla real | EN CURSO |
+| H1.S1.M9 | Cargo `DIRECCION` para aprobar metas (decisión del dueño) | Solo `DIRECCION` tiene `TABLERO_META_APROBAR` | prueba con la semilla real | HECHO |
