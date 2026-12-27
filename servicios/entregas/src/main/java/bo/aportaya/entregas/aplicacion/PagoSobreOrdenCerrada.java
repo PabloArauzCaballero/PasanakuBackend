@@ -61,7 +61,7 @@ final class PagoSobreOrdenCerrada {
                 orden.entregaId(),
                 orden.id(),
                 referencia,
-                RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
+                tipoDeIncidencia(dsl, orden, referencia, otroImporte),
                 "CRITICA",
                 "R10-37: el proveedor informo otro pago sobre la orden de desembolso " + orden.id()
                         + (elMismo
@@ -99,7 +99,7 @@ final class PagoSobreOrdenCerrada {
                     orden.entregaId(),
                     orden.id(),
                     referencia,
-                    RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
+                    tipoDeIncidencia(dsl, orden, referencia, otroImporte),
                     "CRITICA",
                     "El proveedor informo otro pago de la orden de desembolso " + orden.id()
                             + ", que el banco ya habia devuelto: posible doble pago. Conciliar con el proveedor antes de"
@@ -147,7 +147,17 @@ final class PagoSobreOrdenCerrada {
 
     private boolean anotado(DSLContext dsl, Orden orden, String referencia, boolean otroImporte) {
         return devoluciones.pagoAnotado(
-                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia, otroImporte);
+                        dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia, otroImporte)
+                || (otroImporte
+                        && devoluciones.pagoAnotado(
+                                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_MONTO, referencia, true));
+    }
+
+    /** Una referencia que ya abrio su posible doble pago no abre otro: si vuelve con otro importe, lo que falta conciliar es el monto. */
+    private String tipoDeIncidencia(DSLContext dsl, Orden orden, String referencia, boolean otroImporte) {
+        return otroImporte && anotado(dsl, orden, referencia, false)
+                ? RetencionDeOrdenRepositorio.TIPO_MONTO
+                : RetencionDeOrdenRepositorio.TIPO_DUPLICADO;
     }
 
     private static boolean deOtroImporte(Orden orden, EntradaRespuesta entrada) {

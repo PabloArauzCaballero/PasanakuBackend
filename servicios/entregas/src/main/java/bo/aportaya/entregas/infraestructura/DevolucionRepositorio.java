@@ -114,7 +114,8 @@ public class DevolucionRepositorio {
 
     /**
      * R10-37 · ¿ese pago, con esa referencia, ya tiene su incidencia de ese tipo? Una devolucion con la misma referencia es otro
-     * hecho, y el mismo pago por otro importe tambien (vale tambien para una cancelacion que lo contradice). Una incidencia que no dice su hecho es de antes: lo dice su tipo.
+     * hecho, y el mismo pago por otro importe tambien (vale tambien para una cancelacion que lo contradice). Una incidencia que
+     * no dice su hecho es de antes: lo dice su tipo.
      */
     public boolean pagoAnotado(DSLContext dsl, UUID ordenId, String tipo, String referencia, boolean otroImporte) {
         boolean sinDecirlo = otroImporte == RetencionDeOrdenRepositorio.TIPO_MONTO.equals(tipo);

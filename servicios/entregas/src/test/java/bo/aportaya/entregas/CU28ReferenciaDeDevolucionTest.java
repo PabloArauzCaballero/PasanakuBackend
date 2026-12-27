@@ -74,8 +74,8 @@ class CU28ReferenciaDeDevolucionTest extends EscenarioDeDevolucion {
     void dosOrdenesALaVez() {
         for (int i = 0; i < 8; i++) {
             Caso una = caso(true, true);
-            Caso otra = caso(true, true);
             UUID ordenUna = emitida(una);
+            Caso otra = caso(true, true);
             UUID ordenOtra = emitida(otra);
             String referencia = "DEV-" + ordenUna.toString().substring(0, 8);
 
