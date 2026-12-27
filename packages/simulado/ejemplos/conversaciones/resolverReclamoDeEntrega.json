@@ -48,7 +48,8 @@
           "respondidoEn": "2026-01-15T10:30:00Z",
           "resolucion": "NEGOCIO",
           "terminadoEn": "2026-01-15T10:30:00Z"
-        }
+        },
+        "cuentaSuspendida": false
       }
     },
     "vacio": {
@@ -95,7 +96,8 @@
           "respondidoEn": "2026-01-15T10:30:00Z",
           "resolucion": "NEGOCIO",
           "terminadoEn": "2026-01-15T10:30:00Z"
-        }
+        },
+        "cuentaSuspendida": false
       }
     },
     "adverso": {
@@ -142,7 +144,8 @@
           "respondidoEn": "2026-01-15T10:30:00Z",
           "resolucion": "NEGOCIO",
           "terminadoEn": "2026-01-15T10:30:00Z"
-        }
+        },
+        "cuentaSuspendida": false
       }
     },
     "aceptado": {
@@ -189,7 +192,8 @@
           "respondidoEn": "2026-01-15T10:30:00Z",
           "resolucion": "NEGOCIO",
           "terminadoEn": "2026-01-15T10:30:00Z"
-        }
+        },
+        "cuentaSuspendida": false
       }
     },
     "intermitente": {
