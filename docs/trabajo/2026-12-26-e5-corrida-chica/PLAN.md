@@ -25,7 +25,7 @@
 | H1.S1.M8 | Sumar AP-CU11-25 y la versión de contrato de la app | unidas y probadas | ídem | HECHO |
 | H1.S1.M9 | El extracto corregido | — | — | DESCARTADO |
 | H1.S1.M10 | El ticket vencido avisa sin nombrar roles | control en verde sin tocar su lista | `RutasPorRolContratoTest` | HECHO |
-| H1.S1.M11 | E2E completo del backoffice en DejaVu Sans | las tres partes en verde | `correr_e2e_backoffice.sh` | A MEDIAS |
+| H1.S1.M11 | E2E completo del backoffice en DejaVu Sans | las tres partes en verde | `correr_e2e_backoffice.sh` | HECHO (2026-12-27 sobre `1b090be67c`: 6, 610 y 597 pruebas) |
 
 El extracto pasa al paso 2 por decisión de F1. La M11 la corre E14 sobre la misma unión.
 

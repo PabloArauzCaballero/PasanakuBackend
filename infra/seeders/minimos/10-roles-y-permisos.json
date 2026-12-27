@@ -1963,6 +1963,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "SEGURIDAD_ACCESO_RESTABLECER"
           }
         },

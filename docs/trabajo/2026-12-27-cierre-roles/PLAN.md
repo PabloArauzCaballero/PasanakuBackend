@@ -21,12 +21,12 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Lote A: recuperación asistida y acceso de personas (E17) | En la base con sus pruebas | suites de identidad, app y backoffice | A MEDIAS |
-| H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | A MEDIAS |
-| H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | A MEDIAS |
-| H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | A MEDIAS |
-| H1.S1.M5 | Lote E: rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | TODO |
-| H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | TODO |
+| H1.S1.M1 | Lote A: recuperación asistida y acceso de personas (E17) | En la base con sus pruebas | suites de identidad, app y backoffice | HECHO |
+| H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | HECHO |
+| H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | HECHO |
+| H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | HECHO |
+| H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | TODO |
+| H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | HECHO |
 | H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | TODO |
 
 ## Riesgos y bloqueos previstos
@@ -34,3 +34,9 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 |---|---|---|
 | Las ramas viejas tienen conflictos | Se rompe algo de la base | Fusión con pruebas del módulo; ninguna prueba se debilita |
 | Lotes tocan generados comunes (contratos, Kong, catálogos) | Conflictos | Se resuelven regenerando, nunca a mano |
+
+## Trabajo agregado durante la sesión (pedido de la sesión orquestadora)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M8 | Las rutas de Sistemas piden su propio permiso | Contabilidad recibe 403; auditoría sigue entrando | `RutasDeSistemasPorCargoWebTest` y suite de `auditoria` | HECHO |
+| H1.S1.M9 | Cargo `DIRECCION` para aprobar metas (decisión del dueño) | Solo `DIRECCION` tiene `TABLERO_META_APROBAR` | prueba con la semilla real | EN CURSO |
