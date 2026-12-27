@@ -12,8 +12,8 @@
 - `aportes` ya rechaza cuando no hay concepto, y el suyo está sembrado: no cambia.
 
 ## Alcance
-- IN: los seis PR y el preaviso medido contra la versión que rige, con sus pruebas, generados y documentos de operación.
-- OUT: #1139; cualquier valor de una tarifa; textos del backoffice y pantallas de la web y la app.
+- IN: los seis PR y el preaviso medido contra la versión que rige, con sus pruebas, generados, documentos de operación y textos de error del backoffice.
+- OUT: #1139; cualquier valor de una tarifa; pantallas de la web y la app; cargar precios desde el backoffice.
 - Ambigüedades registradas: ninguna que bloquee. El valor de cada tarifa lo decide una persona y no se toca.
 
 ## H1 — Las tarifas se nombran, se siembran y se controlan
@@ -72,6 +72,18 @@
 | H1.S8.M1 | Una sola cuenta para el servicio y la base | Suba, concepto nuevo, piso, techo, tramo o impuesto futuro: no entra | `*CU34PreavisoContraLaQueRigeTest` | HECHO |
 | H1.S8.M2 | Lo que sí entra | Rebaja respecto de la que rige, primera publicación y suba con su preaviso cumplido | la misma clase | HECHO |
 | H1.S8.M3 | Cero días no es preaviso | No se publica y no habilita una suba | la misma clase | HECHO |
+
+### H1.S9 — Lo que entra es lo que se avisó (revisión de H1.S8)
+**CA:** Dada una versión avisada, cuando entra en vigencia, entonces cobra lo que se avisó o menos; si no, AP-CU34-01. **DoD:** los de la tabla. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S9.M1 | Guardar lo avisado y compararlo al entrar | Precios, tramos, impuestos, moneda y redondeo; si sube, aviso nuevo | `*CU34LoAvisadoTest` | HECHO |
+| H1.S9.M2 | Lo publicado no se edita | Conceptos, tramos, moneda y redondeo en uso; una versión no nace rigiendo, salvo en la siembra | la misma clase | HECHO |
+| H1.S9.M3 | La misma cuenta que se cobra | Total con IVA e IT y los cuatro redondeos, iguales al centavo en el servicio y en la base | `*CU34MismaCuentaTest` | HECHO |
+| H1.S9.M4 | Importe sin tramo | Cotizar: AP-CU30-01. Poner en vigencia: AP-CU34-08 | las dos clases | HECHO |
+| H1.S9.M5 | Moneda, concepto nuevo gratuito, última que rigió y un concepto por hecho y orden | Otra moneda es suba; gratuito no; una sustituida lleva fecha; índice único | `*CU34LoAvisadoTest` | HECHO |
+| H1.S9.M6 | Controles previos | Lista lo que se empieza a cobrar y pide confirmarlo; cuenta las filas que las reglas nuevas no admiten | `evidencia/diagnosticos.txt` | HECHO |
+| H1.S9.M7 | Textos y ejemplo | AP-CU34-01, 07 y 08 en el backoffice; AP-CU30-01 con 422 en el simulado; instructivo para corregir una versión en preaviso | pruebas del backoffice y del simulado | HECHO |
 
 ### H1.S7 — Regresión
 **CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** HECHO

@@ -27,3 +27,4 @@ rama, vez 2: 60_semillas/sembrar.sql rc=0
        1 | VIGENTE | COM_TRANSF  | GRATUITO       |                  | TRANSFERENCIA_EJECUTADA
 (7 rows)
 
+sembrar_dev.sql y sembrar_volumen.sql sobre esa misma base: rc=0

@@ -1,15 +1,45 @@
-== con el rol del servicio, sobre el SQL de la rama
+Los mismos casos sobre el SQL de 639f4c309 y sobre el de esta rama. Todo se deshace.
 
-    caso     | sube 
--------------+------
- fijo 5 -> 6 | t
-(1 row)
+=== 639f4c309
+v1 rige: ENTRA
+== A1 incremento avisado con el precio de hoy, y a los 31 dias pasa de 5 a 50
+UPDATE concepto EN_PREAVISO: ADMITE
+ADMITE
+ENTRA con 50.00
+== A1 inmutabilidad
+INSERT concepto en VIGENTE: ADMITE
+INSERT tramo en VIGENTE: ADMITE
+INSERT directo VIGENTE, otra version: ADMITE
+editar redondeo en uso: ADMITE
+cambiar la moneda de VIGENTE: ADMITE
+== M2 misma tarifa en otra moneda, rotulada rebaja
+ENTRA
+== M3 v2 rige y rebaja; otra SUSTITUIDO sin fecha y cara (v9)
+ADMITE
+de 5 a 20, sin aviso: ENTRA
+== M4 concepto nuevo gratuito, rotulado rebaja
+R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso
+== B3 dos conceptos activos con el mismo hecho y orden
+ADMITE
 
-                             caso                              | sube 
----------------------------------------------------------------+------
- 5 sin gravar -> 5 gravado, con el IVA desde dentro de 10 dias | t
-(1 row)
-
-psql:17: ERROR:  R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso
-CONTEXT:  PL/pgSQL function fn_tar_validar_preaviso() line 19 at RAISE
-psql:18: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+=== esta rama
+v1 rige: ENTRA
+== A1 incremento avisado con el precio de hoy, y a los 31 dias pasa de 5 a 50
+UPDATE concepto EN_PREAVISO: R-TAR-02: el tarifario EN_PREAVISO es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso
+ADMITE
+ENTRA con 5.00
+== A1 inmutabilidad
+INSERT concepto en VIGENTE: R-TAR-02: el tarifario VIGENTE es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso
+INSERT tramo en VIGENTE: R-TAR-02: el tarifario VIGENTE es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso
+INSERT directo VIGENTE, otra version: R-TAR-08: una versión no nace en VIGENTE; se crea en BORRADOR y entra con su control
+editar redondeo en uso: R-TAR-02: la política de redondeo BOB_COMISION la usa un tarifario publicado; cree otra política
+cambiar la moneda de VIGENTE: R-TAR-02: la moneda de un tarifario VIGENTE es inmutable; cree una versión nueva
+== M2 misma tarifa en otra moneda, rotulada rebaja
+R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso
+== M3 v2 rige y rebaja; otra SUSTITUIDO sin fecha y cara (v9)
+new row for relation "tarifario" violates check constraint "ck_tarifario_sustituido_cerrado"
+de 5 a 20, sin aviso: R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso
+== M4 concepto nuevo gratuito, rotulado rebaja
+ENTRA
+== B3 dos conceptos activos con el mismo hecho y orden
+duplicate key value violates unique constraint "uq_concepto_tarifa_hecho_orden"
