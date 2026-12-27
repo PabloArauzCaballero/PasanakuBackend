@@ -41,7 +41,7 @@
 | H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | TODO |
 | H1.S2.M11 | La respuesta llega a soporte (e4-app-marketplace H7.S1.M2) | 0 diferencias de contrato y llega | guion de reclamo → 0 MAL | TODO |
 | H1.S2.M12 | Cuenta suspendida (e4-cuenta-suspendida H1.S3.M3) | suspender, responder, pagar y volver | guion de suspensión → 0 MAL | TODO |
-| H1.S2.M13 | Reclamo con la cuenta real (e4-reclamo-que-frena H1.S2.M2) | sin persona inventada | `h14.py` y su recorrido | TODO |
+| H1.S2.M13 | Reclamo con la cuenta real (e4-reclamo-que-frena H1.S2.M2) | sin persona inventada | `h14.py` y su recorrido | HECHO |
 | H1.S2.M14 | Soporte, publicidad y núcleo (e5-soporte H7.S2.M5) | el caso completo, con el dinero | guion de reclamo → mayor cuadrado | TODO |
 
 ## H2 — Filas viejas, por contenido y evidencia
