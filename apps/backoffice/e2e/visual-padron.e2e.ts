@@ -60,3 +60,31 @@ for (const estado of ESTADOS) {
     }
   }
 }
+
+const DESCARGA = [
+  { nombre: 'sin-motivo', motivo: '', status: 200, espera: /al menos 10 caracteres\./i },
+  { nombre: 'descargado', motivo: 'Revisión visual de prueba', status: 200, espera: /Padrón descargado/ },
+  { nombre: 'rechazada', motivo: 'Revisión visual de prueba', status: 429, espera: /tope de consultas por hora/ },
+] as const
+
+for (const caso of DESCARGA) {
+  for (const viewport of VIEWPORTS) {
+    for (const tema of TEMAS) {
+      test(`descarga ${caso.nombre} — ${viewport.nombre} × ${tema}`, async ({ page }) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+        await page.emulateMedia({ colorScheme: tema })
+        await page.route(/\/identidad\/participantes\/exportaciones/, (ruta) =>
+          caso.status === 200
+            ? ruta.fulfill({ status: 200, contentType: 'text/csv', body: 'codigoPublico,nombreAbreviado\nAP-SINT-10,Persona S.\n' })
+            : ruta.fulfill({ status: caso.status, contentType: 'application/json', body: JSON.stringify({ codigo: 'AP-LIM-01', mensaje: 'x', trazaId: 'traza-visual' }) }),
+        )
+        await iniciarSesionDePrueba(page, ['PARTICIPANTES_LEER'])
+        await navegarSinRecargar(page, '/cumplimiento/participantes')
+        if (caso.motivo) await page.getByLabel('Por qué consultas').fill(caso.motivo)
+        await page.getByRole('button', { name: 'Descargar padrón' }).click()
+        await expect(page.getByText(caso.espera).last()).toBeVisible()
+        await page.screenshot({ path: `../../.playwright/visual-padron/descarga-${caso.nombre}.${viewport.nombre}.${tema}.png`, fullPage: true })
+      })
+    }
+  }
+}

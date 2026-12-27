@@ -102,4 +102,18 @@ describe('CU-134 · padrón: filtro, páginas y descarga', () => {
     expect(req.request.body).toEqual({ justificacion: MOTIVO });
     req.flush(new Blob(['codigoPublico\n'], { type: 'text/csv' }));
   });
+
+  it('descarga: al pasar el tope dice que es el tope, no un error genérico', async () => {
+    const f = TestBed.createComponent(DirectorioDeParticipantes);
+    await f.whenStable();
+    escribir(f.nativeElement, 'Por qué consultas', MOTIVO);
+    await f.whenStable();
+    pulsar(f.nativeElement, 'Descargar padrón');
+    http
+      .expectOne(EXPORTACION)
+      .flush(new Blob(['{"codigo":"AP-LIM-01"}']), { status: 429, statusText: 'Too Many Requests' });
+    await new Promise((r) => setTimeout(r, 20));
+    await f.whenStable();
+    expect(f.nativeElement.textContent).toContain('tope de consultas por hora');
+  });
 });

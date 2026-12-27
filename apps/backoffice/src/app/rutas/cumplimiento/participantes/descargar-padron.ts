@@ -63,7 +63,7 @@ export class DescargarPadron {
         },
         error: (e: ErrorTraducido) => {
           this.bajando.set(false);
-          this.fallo.set(e.mensaje);
+          this.fallo.set(e.estado === 429 ? T.topeDeDescarga : e.mensaje);
         },
       });
   }
