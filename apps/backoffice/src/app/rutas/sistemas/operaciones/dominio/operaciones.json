@@ -7341,6 +7341,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo mensajes de la operación"
+        },
+        {
+          "nombre": "recortada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hay mensajes mas viejos que no se revisaron"
+        },
+        {
+          "nombre": "ultimosPorParticion",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantos se leen por particion"
         }
       ]
     },
@@ -7349,7 +7363,9 @@
       "disponible": true,
       "mensajes": [
         {}
-      ]
+      ],
+      "recortada": true,
+      "ultimosPorParticion": 0
     },
     "decisiones": [
       {
