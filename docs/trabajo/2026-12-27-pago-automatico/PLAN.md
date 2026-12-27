@@ -69,6 +69,31 @@ Todo lo demás es de otras ramas: #1060 (`163c42d37` y sus uniones), #1149, #977
 | H1.S3.M2 | Regresión de `aportes` y `notificaciones` | 0 fallas | `./gradlew :servicios:aportes:check :servicios:notificaciones:check` | HECHO |
 | H1.S3.M3 | Verificadores | Todos en verde | `for v in scripts/verificar_*.py` | HECHO |
 
+## H2 — Lo que faltaba para poder encenderlo
+Pedido por la coordinadora el 27/12, después de la primera entrega. Amplía el alcance a `grupos` (una ruta), `notificaciones` (un aviso) y las alertas.
+
+**CA:** Dada la función apagada, cuando se la quiera encender, entonces `grupos` ya contesta de quién es la participación, la persona se entera de cada cambio y Operación se entera si algo falla. **DoD:** los de abajo y la regresión. **Estado:** TODO
+
+### H2.S1 — Las tres piezas
+**CA:** cada pieza tiene prueba. **DoD:** los comandos. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Unir dev `4d162bbba` | Es parte de la rama | `git merge-base --is-ancestor 4d162bbba HEAD` | HECHO |
+| H2.S1.M2 | `consultarTitularParaCobro` en `grupos`, aditiva, solo para la cuenta de servicio de `aportes` | El productor y el consumidor cumplen el mismo pacto; cualquier otra sesión, 403 | `./gradlew :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | TODO |
+| H2.S1.M3 | Aviso a la persona cuando lo enciende o lo apaga | Un aviso por cambio; repetir lo mismo no avisa | `integrationTest --tests '*PagoAutomatico*'` en `aportes` y `notificaciones` | TODO |
+| H2.S1.M4 | Dos alertas, con su procedimiento | Suenan con el caso y callan sin él | `AlarmasContratoTest` y `promtool test rules` | TODO |
+
+### H2.S2 — Cierre
+**CA:** nada se rompe. **DoD:** los comandos. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Derivados y verificadores | La segunda corrida no cambia nada; todos en verde | `scripts/regenerar.sh`, `scripts/verificar_*.py` | TODO |
+| H2.S2.M2 | Regresión de `aportes`, `notificaciones`, `grupos` y `comun-pruebas` | 0 fallas | `./gradlew` de cada uno | TODO |
+
+Versiones de contrato: `grupos.yaml` pasa a 3.15.0, porque `claude/f1-g1-banco-20261227` usa 3.14.0 y `claude/f1-g3-mora-20261227` usa 3.12.0; `aportes.yaml`, a 4.13.0, porque mora usa 4.12.0.
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
