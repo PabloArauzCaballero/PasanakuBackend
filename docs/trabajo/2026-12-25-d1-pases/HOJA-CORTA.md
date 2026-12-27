@@ -17,7 +17,7 @@
 
 **Nunca:** pegar claves en un chat, fusionar en `test`, ni apretar «Redeploy» en Coolify si esta hoja no lo dice.
 
-**Desde las 08:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR`: se repite `preparar` y, con `SEGUIR`, otra vez `desplegar`.
+**Desde las 08:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR` y la orquestadora va a pedir que se repita `preparar` y, con `SEGUIR`, otra vez `desplegar`.
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
