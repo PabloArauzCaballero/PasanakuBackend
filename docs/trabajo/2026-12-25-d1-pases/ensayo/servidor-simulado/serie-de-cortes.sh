@@ -23,7 +23,7 @@ echo "== desplegar otra vez, ya desplegado"; bash pase/pase.sh desplegar | grep 
 echo "== volver"; (/usr/bin/sleep 20; bash sim/deshacer) & c volver "$VUE" 3 "BORRAR LO NUEVO"; wait; estado
 [ "${1:-}" != desplegar ] || { echo FIN; exit; }
 fi
-segundo() { rm -f pase/estado/*; lista; echo CERRAR | bash pase/pase.sh cerrar | grep -E '^(SEGUIR|PARAR)'; bash sim/fusionar; }
+segundo() { bash sim/fusionar; rm -f pase/estado/*; lista; echo CERRAR | bash pase/pase.sh cerrar | grep -E '^(SEGUIR|PARAR)'; }
 if [ "${1:-}" != tercero ]; then
 echo "== segundo pase, cortado con el cambio de base a medio aplicar"; segundo
 c desplegar "$CON" 'cuando:[ "$(docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc "select count(*) from information_schema.tables where table_type=\$\$BASE TABLE\$\$")" -gt 610 ]'; estado

@@ -4,13 +4,12 @@
 listo() { rm -f pase/estado/*; for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
 ver() { local r e m=MAL; case $1 in "todo sano"* | abrir) e=SEGUIR ;; "sin escribir"*) e="No se" ;; *) e=PARAR ;; esac; r=$(echo "${3:-}" | bash pase/pase.sh "$2" 2>&1 | grep -E '^(PARAR|SEGUIR|No se)' | head -1 | cut -c1-150); [[ $r != "$e"* ]] || m=bien; printf '%-4s %-52s %s\n' "$m" "$1" "$r"; }
 cerrar() { listo preparar canales; ver "$1" cerrar CERRAR; }
-bash sim/deshacer
 cp sim/coolify.env sim/c; sed -i /ALARMAS_SERVICIO_CLAVE/d sim/coolify.env; cerrar "falta una cuenta en Coolify"; cp sim/c sim/coolify.env
 sed -i s/COMPRA_EXIGIR_SEGUNDO_FACTOR=true/COMPRA_EXIGIR_SEGUNDO_FACTOR=false/ sim/coolify.env; cerrar "un interruptor mal cargado"; cp sim/c sim/coolify.env
 echo TRASPASO_DE_CUPO_HABILITADO=true >> sim/coolify.env; cerrar "un interruptor que va apagado"; cp sim/c sim/coolify.env
 cp fake/systemctl sim/s; sed -i 's/echo inactive/echo active/' fake/systemctl; cerrar "el despliegue automatico sigue activo"; cp sim/s fake/systemctl
 cp fake/date sim/d; sed -i 's/echo 8/echo 17/' fake/date; cerrar "son las 17"; cp sim/d fake/date
-git -C gh.git update-ref refs/heads/test cb3a47fbffff57f410215189741db5ea6101fa43; cerrar "en test hay algo que la guia no conoce"; bash sim/deshacer
+git -C gh.git update-ref refs/heads/test cb3a47fbffff57f410215189741db5ea6101fa43; cerrar "en test hay algo que la guia no conoce"; bash sim/fusionar
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "alter role pasanaku set statement_timeout='1ms'" > /dev/null 2>&1; cerrar "la base no contesta"; docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "set statement_timeout=0" -c "alter role pasanaku reset statement_timeout" > /dev/null
 listo preparar canales; ver "sin escribir la palabra" cerrar no
 cerrar "todo sano: cerrar"
