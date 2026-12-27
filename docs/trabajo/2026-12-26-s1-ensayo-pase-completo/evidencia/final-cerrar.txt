@@ -1,0 +1,24 @@
+Esto CIERRA TEST hasta que termine el pase.
+[1/18] Paso 1-B · Probar la lectura de Coolify (no cambia nada) ... SEGUIR
+[2/18] Paso 1-D · Anotar con qué valores corre TEST (no cambia nada) ... SEGUIR
+[3/18] Paso 1-D · Que esté cargado todo lo de «Qué cargar» ... SEGUIR
+[4/18] Paso 1-D · Tres interruptores que tienen que seguir apagados ... SEGUIR
+[5/18] Paso 1-D · Reemplazo, disolución y traspaso, sin cargar ... SEGUIR
+[6/18] Paso 1-D · Interruptores bien escritos ... SEGUIR
+[7/18] Paso 2 · Frenar lo automático ... SEGUIR
+[8/18] Paso 4 · La hora ... SEGUIR
+[9/18] Paso 4 · La hora ... SEGUIR
+[10/18] Paso 4 · La hora ... SEGUIR
+[11/18] Paso 4 · La hora ... SEGUIR
+[12/18] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[13/18] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[14/18] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[15/18] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[16/18] Paso 4 · Dejar que termine lo que quedó en camino ... SEGUIR
+[17/18] Paso 4-B · Se edita el archivo que ya está en el servidor. No se reemplaza por el del repositorio ... SEGUIR
+[18/18] Paso 4-C · Instalar los guiones del pase, antes de fusionar ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-cerrar.txt
+SEGUIR
+Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar
+salida 0 · 13s

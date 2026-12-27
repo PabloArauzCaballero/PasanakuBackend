@@ -1,0 +1,146 @@
+[1/75] Antes de empezar · Corrida completa del CI ... PARAR
+    corrida 52059550246
+    PARAR: termino en in_progress
+           App — navegación en simulador iOS (macOS): failure
+           Release iOS (macOS): in_progress
+[2/75] Antes de empezar · Cómo está TEST de verdad, no solo qué dice la rama ... SEGUIR
+[3/75] Antes de empezar · Qué versión corre hoy TEST ... SEGUIR
+[4/75] Antes de empezar · Que los servicios de #1183 y #1190 hayan quedado arriba ... SEGUIR
+[5/75] Antes de empezar · Que #1001 esté desplegado de verdad ... SEGUIR
+[6/75] Antes de empezar · Piezas del pase ... SEGUIR
+[7/75] Paso 1-B · Probar la lectura de Coolify (no cambia nada) ... SEGUIR
+[8/75] Paso 1-B · Un token por cada cuenta, con lo cargado en Coolify ... SEGUIR
+[9/75] Paso 1-B · La clave de las entregas de la tienda ... SEGUIR
+[10/75] Paso 1-C · 2. Nadie del personal queda afuera ... AVISAR
+    SET
+     codigo_publico | super_admin |                      que                      
+    ----------------+-------------+-----------------------------------------------
+     SINT-E2E-OP    | f           | MIRAR: no acepto la invitacion; mandarle otra
+    (1 row)
+[11/75] Paso 1-D · Anotar con qué valores corre TEST (no cambia nada) ... SEGUIR
+[12/75] Paso 1-D · Que esté cargado todo lo de «Qué cargar» ... SEGUIR
+[13/75] Paso 1-D · Tres interruptores que tienen que seguir apagados ... SEGUIR
+[14/75] Paso 1-D · Topes de correo viejos ... SEGUIR
+[15/75] Paso 1-D · Reemplazo, disolución y traspaso, sin cargar ... SEGUIR
+[16/75] Paso 1-D · Interruptores bien escritos ... SEGUIR
+[17/75] Paso 1-E · Se hace primero, y se puede hacer ya mismo ... AVISAR
+    SIN DATO: ninguna construccion completa en este registro
+[18/75] Paso 2 · Para que la app web de TEST ofrezca «Simular carga» ... SEGUIR
+[19/75] Paso 2-B · Mirar la base (no cambia nada) ... ANOTADO
+[20/75] Paso 3 · Mirar los datos (no cambia nada) ... AVISAR: entregas sin asiento: 1 · personas de Contabilidad: 0
+     asientos descuadrados                                     |     0
+     rescates de inversion viejos                              |     0
+     creditos de rescate pendientes con el importe viejo       |     0
+     cuentas de desarrollo con datos reales                    |     0
+     representantes de negocio sin rol                         |     0
+     comprobantes de publicidad repetidos                      |     0
+     cuotas acreditadas por un aviso que no confirmaba el pago |     0
+     tarifas cargadas, sin la de entrega                       |     0
+    (10 rows)
+    entregas sin asiento: 1
+    asientos=true socios=true
+    personas con rol CONTABILIDAD: 0
+[21/75] Paso 3 · El registro en el mayor, en este orden y sin saltear ninguno ... ANOTADO
+[22/75] Paso 3 · Devoluciones del fondo y comisiones devueltas ... SEGUIR
+[23/75] Paso 3 · Devoluciones del fondo y comisiones devueltas ... ANOTADO
+[24/75] Paso 3 · Administradores y altas del personal ... AVISAR: que Sistemas revise esta lista de cargos
+     SERVICIO_ERP               |                1 |                1
+     SERVICIO_GARANTIA          |                1 |                1
+     SERVICIO_GRUPOS            |                1 |                1
+     SERVICIO_INVERSIONES       |                1 |                1
+     SERVICIO_KYC               |                1 |                1
+     SERVICIO_NUCLEO_FINANCIERO |                1 |                1
+     SERVICIO_ORGANIZADOR       |                1 |                1
+     SERVICIO_PUBLICIDAD        |                1 |                1
+     SERVICIO_TRANSPARENCIA     |                1 |                1
+     SOPORTE                    |                1 |                0
+     TESORERIA                  |                2 |                1
+    (20 rows)
+[25/75] Paso 3 · Grupos con plata que ya se entregó ... ANOTADO
+[26/75] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[27/75] Paso 3 · Participantes con la cuenta suspendida ... SEGUIR
+[28/75] Paso 3 · Compras con el plazo cumplido ... SEGUIR
+[29/75] Paso 3 · Descargos ya aceptados ... SEGUIR
+[30/75] Paso 3 · Inversiones vivas ... SEGUIR
+[31/75] Paso 3 · Administradores sin ficha de personal ... SEGUIR
+[32/75] Paso 3 · Expedientes de medidas sobre cuentas, abiertos ... SEGUIR
+[33/75] Paso 3 · Catálogo de impuestos ... AVISAR
+    codigos distintos a la vez|0
+    comisiones por revisar|0
+    cotizaciones en uso por revisar|0
+    sin comprobar|0
+    vigentes IT|5
+    vigentes IVA|5
+    AVISAR
+[34/75] Paso 3 · Control previo del libro ... PARAR: hay movimientos sin asiento
+    Pager usage is off.
+    BEGIN
+    SET
+              caso          | cuantos 
+    ------------------------+---------
+     por_agregar            |       1
+     inversiones_y_rescates |       0
+     compras_a_negocios     |       0
+     los_demas              |      17
+    (4 rows)
+    ROLLBACK
+[35/75] Paso 3 · Días ya cerrados ... SEGUIR
+[36/75] Paso 3 · Reembolsos que figuran pagados y no volvieron a ninguna billetera ... SEGUIR
+[37/75] Paso 3 · Reversos de cuotas que entraron por QR ... SEGUIR
+[38/75] Paso 3 · Personas que pidieron irse de un grupo y siguen activas ... ANOTADO
+[39/75] Paso 3 · Cuentas con datos de registro inválidos ... ANOTADO
+[40/75] Paso 3 · Grupos terminados, retiros y devoluciones ... ANOTADO
+[41/75] Paso 3 · Pago automático ya activado ... ANOTADO
+[42/75] Paso 3 · Entregas ya pagadas sin fecha ni monto ... SEGUIR
+[43/75] Paso 3 · Movimientos repetidos ... SEGUIR
+[44/75] Paso 3 · Transferencias viejas a un grupo ... ANOTADO
+[45/75] Paso 3 · Retiros sin terminar ... AVISAR: hay retiros sin terminar
+       estado   | billetera | moneda | cuantos |   desde    | sin_retencion 
+    ------------+-----------+--------+---------+------------+---------------
+     AUTORIZADA | USUARIO   | BOB    |       1 | 2026-12-26 |             0
+    (1 row)
+[46/75] Paso 3 · Expedientes de mora ... ANOTADO
+[47/75] Paso 3 · Tipo de cambio ... AVISAR
+        par    |               para               |  valor   | fuente |   fecha    |  vale_hasta   |          que           
+    -----------+----------------------------------+----------+--------+------------+---------------+------------------------
+     BOB a USD | toda operacion en bolivianos     | 0.143678 | MANUAL | 2026-12-27 | no vence sola | SEGUIR
+     USD a BOB | comisiones con tarifa en dolares |          |        |            |               | AVISAR: no hay vigente
+    (2 rows)
+[48/75] Paso 3 · Ancho de las columnas de avisos ... ANOTADO
+[49/75] Paso 3 · Retiros de grupos y reembolsos, si el pase trae el paquete de E11 ... SEGUIR
+[50/75] Paso 3 · Saldos contables, si el pase trae #1094 ... SEGUIR
+[51/75] Paso 3 · Tamaño de las tablas ... ANOTADO
+[52/75] Paso 3 · Nivel de identidad que se le pide al representante de un negocio, si el pase trae #977 ... SEGUIR
+[53/75] Paso 3 · Control de listas ... ANOTADO
+[54/75] Paso 3 · Mensajes apartados por error ... SEGUIR
+[55/75] Paso 3 · Cuotas pagadas cuya plata ya volvió ... ANOTADO
+[56/75] Paso 3 · Reversos de cuotas que ya se deshicieron ... ANOTADO
+[57/75] Paso 3 · Reversos deshechos, de cualquier movimiento ... ANOTADO
+[58/75] Paso 3 · Cuotas que figuran pagadas y cuyo cobro el libro rechazó o no tiene ... ANOTADO
+[59/75] Paso 3 · Cuáles son, una por una ... AVISAR: ya estan asi hoy, antes del pase, y no lo frenan: 1 entrega sin su asiento; 10 cuota pagada sin pagos que alcancen; 11 cuota pagada sin su cobro 
+    tiene importes o identificadores: se mira solo en el servidor, en /opt/aportaya/respaldos/pase/preparar-065.txt
+[60/75] Paso 3 · Superusuarios que no recibirían los avisos de seguridad ... SEGUIR
+[61/75] Paso 3 · Fondos de garantía ... PARAR
+    PARAR
+[62/75] Paso 3 · Eventos que no salieron (espera 5 minutos) ... SEGUIR
+[63/75] Paso 3 · Porcentajes de tarifas e impuestos, si el pase trae #1158 ... SEGUIR
+[64/75] Paso 3 · Medidas sobre cuentas sin aviso registrado ... ANOTADO
+[65/75] Paso 3 · Disoluciones, reemplazos y traspasos ya iniciados ... ANOTADO
+[66/75] Paso 3 · Personas aprobadas con la cuenta trabada ... ANOTADO
+[67/75] Paso 3 · Personas con funciones incompatibles ... SEGUIR
+[68/75] Paso 3 · Cuentas de servicio y fondo de garantía ... SEGUIR
+[69/75] Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando) ... SEGUIR
+[70/75] Paso 3-C · Se hace en la preparación ... SEGUIR
+[71/75] Paso 3-C · Se hace en la preparación ... ANOTADO
+[72/75] Paso 4 · La hora ... SEGUIR
+[73/75] Paso 4 · La hora ... SEGUIR
+[74/75] Paso 6 · Que las imágenes viejas queden guardadas ... SEGUIR
+[75/75] Entre comprobar y confirmar · Alta de un negocio, con plaza y rubro ... AVISAR: hay 0 personas y hacen falta 2 distintas
+    0
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-preparar.txt
+PARAR · Antes de empezar · Corrida completa del CI · guia, linea 116
+PARAR: hay movimientos sin asiento · Paso 3 · Control previo del libro · guia, linea 880
+PARAR · Paso 3 · Fondos de garantía · guia, linea 1249
+PARAR: 3 sin resolver
+salida 1 · 399s

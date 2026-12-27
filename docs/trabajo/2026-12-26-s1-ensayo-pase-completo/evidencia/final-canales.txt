@@ -1,0 +1,6 @@
+[1/2] Paso 3-C · Se hace en la preparación ... SEGUIR
+[2/2] Paso 3-C · Se hace en la preparación ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-canales.txt
+SEGUIR
+salida 0 · 12s

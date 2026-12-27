@@ -1,9 +1,8 @@
-> **AVANCE: 21 / 23 — 91,3 %.**
+> **AVANCE: 23 / 23 — 100,0 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
-> **Retomado el 27/12. Código: SEGUIR. Guiones (`489fa6b9b`): SEGUIR en las etapas**, sin ningún PARAR sin explicar. Falta repetir con los guiones y el SHA finales. Ver «Segunda pasada»; lo de abajo que hable de «alarmas» quedó corregido.
-> Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
+> **Cierre del 27/12, 02:20 de Bolivia: SEGUIR.** Guiones definitivos `605dfe849` (guiones `45ece9bdf`), código `4d162bbba`: cadena del servidor hasta `abrir` y vuelta atrás. Las secciones de más abajo anteriores a «Cadena definitiva» son historia y quedan superadas por ella.
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
 - Peldaño: `VERIFIED` en esta máquina, con datos sintéticos y el banco simulado. El servidor de TEST no se tocó.
@@ -106,21 +105,12 @@ No es el servidor de TEST: sirven para comparar, no para prometer.
 | Corte de la ida · de la vuelta | 2 min 55 s · 2 min 59 s |
 
 ## A medias
-### H1.S4.M2 — Cerrar, desplegar, comprobar, confirmar y abrir
-- Qué anda: `cerrar` y `desplegar` terminan en SEGUIR con `bdd403577`.
-- Qué no anda: `comprobar`, `confirmar` y `abrir` no arrancan por el freno de «alarmas».
-- Qué falta exactamente: el arreglo de S2, y correr esas tres etapas. Con el arreglo en mi copia, `comprobar` empezó y la corté: marcaba sin sanar a `alarmas`, que acá no tiene su cuenta de servicio.
-- Dónde quedó: `ensayo/servidor/`. Los contenedores están detenidos, sin borrar.
-### H1.S4.M4 — Volver con el vigía andando
-- Qué anda: SEGUIR en 174 s, versión anterior arriba, 17 servicios, y personas, asientos, debe y haber iguales a los del respaldo.
-- Qué no anda: nada visto, con el arreglo de «alarmas» en mi copia.
-- Qué falta exactamente: comparar tabla por tabla, y repetir con el arreglo de S2.
-- Dónde quedó: `ensayo/servidor/volver-con-fallas.sh`.
+
+Ninguna.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S5.M1 | TODO | El SHA final de `dev`, después de las 02:00 del domingo |
+
+Ninguno.
 
 ## Cómo repetirlo
 ```bash
@@ -174,3 +164,27 @@ Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensay
 Comparación de `volver` contra el respaldo (537 tablas, funciones, secuencias y restricciones): las restricciones son las mismas (cambia cómo se imprimen), hay actividad posterior de los servicios, y las semillas de la versión vieja agregan 2 impuestos y 1 umbral por correr en un día distinto.
 
 Hecho a mano o simulado en esta pasada: estados de `preparar`, `canales`, `comprobar` y `confirmar` anotados a mano; fichas de 3 administradores sintéticos; la persona que lee la alarma; el paso 7-B; la marca de pase en curso repuesta para probar `volver` después de `abrir`.
+
+## Cadena definitiva (27/12), guiones `45ece9bdf`, código `4d162bbba`
+
+Instalados como en el paso 1 de la hoja, sin copia arreglada. Salidas en `evidencia/final-*.txt`.
+
+| Etapa | Resultado | Tiempo |
+|---|---|---|
+| preparar | 3 PARAR: CI sin corrida; libro y fondos de garantía (datos sintéticos). Piezas, colas y «Qué cargar» SEGUIR; 3-B 22 s + 22 s | 399 s |
+| canales / cerrar | SEGUIR | 12 s / 13 s |
+| desplegar | SEGUIR, sin PARAR falso por reinicios ni detenidos | 170 s (construir imágenes: 19 min) |
+| comprobar | SEGUIR; 1 AVISAR: la línea de precalentamiento de `grupos` no estaba todavía | 383 s |
+| redespliegue / confirmar | SEGUIR; las 22 filas de dinero viejas salen AVISAR | 105 s / 176 s |
+| abrir | SEGUIR | 1 s |
+| volver, con el vigía andando | respaldo ausente y cortado: PARAR sin tocar la base; sano: SEGUIR | 185 s |
+
+- **Fila de dinero nueva** (guiones `36baec7d9`, `evidencia/servidor3-confirmar-fila-nueva.txt`): con la misma cantidad de filas, una cuota con otra diferencia hizo que `confirmar` dijera PARAR, y fue su único PARAR; repuesta, SEGUIR. El archivo de la consulta y ese bloque no cambiaron después.
+- **Defecto encontrado y corregido por la orquestadora:** `reinicios()` pedía `{{.Id}}` a `docker inspect` y perdía los contenedores sin control de salud (daba PARAR falso en «Topes»).
+- **Volver:** 537 tablas; difieren solo tablas de eventos, candados de tareas y actividad de ingreso posteriores al respaldo. El vigía no reinició nada; avisó 12 veces `sin_consumidor`.
+- **Ida y vuelta de la app:** corrida con `15ecc5a55`. `4d162bbba` no cambia ningún archivo fuera de `docs/`, así que no se repitió.
+
+**Hecho a mano, por ser el montaje:** `preparar` anotado como SEGUIR; alarma leída y paso 7-B simulados; `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_LISTAS_SIMULADAS` cargadas.
+
+**No cubierto:** `cuentas` y `correo` en esta corrida; el CI; Coolify real, el servidor de TEST y sus datos; construir imágenes dentro de `desplegar`.
+

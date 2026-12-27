@@ -56,7 +56,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S4.M1 | Montaje con forma de servidor: carpetas, nombres de contenedores, vigía y Coolify simulado | `pase.sh ver` responde | `bash pase/pase.sh ver` | HECHO |
-| H1.S4.M2 | Cerrar, desplegar, comprobar, confirmar y abrir | Cada etapa termina en SEGUIR | `bash pase/pase.sh <etapa>` | A MEDIAS |
+| H1.S4.M2 | Cerrar, desplegar, comprobar, confirmar y abrir | Cada etapa termina en SEGUIR | `bash pase/pase.sh <etapa>` | HECHO |
 | H1.S4.M3 | Reabrir después de cerrar, con operaciones hechas después de reabrir | No se pierde ninguna operación al volver a cerrar | huella por tabla y mayor | HECHO |
 | H1.S4.M4 | Volver, con el vigía andando | El vigía no interfiere y la base queda igual a la del respaldo | huella por tabla | HECHO |
 | H1.S4.M5 | Respaldo cortado | El guion da PARAR y no toca la base | `bash pase/pase.sh <etapa>` con el archivo truncado | HECHO |
@@ -69,7 +69,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Ida y vuelta con el SHA final, reconstruyendo solo lo que cambió | Sin `MAL` y sin PARAR | `repetir.sh 2cb096d08 <sha-final> …` | TODO |
+| H1.S5.M1 | Ida y vuelta con el SHA final, reconstruyendo solo lo que cambió | Sin `MAL` y sin PARAR | `repetir.sh 2cb096d08 <sha-final> …` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
