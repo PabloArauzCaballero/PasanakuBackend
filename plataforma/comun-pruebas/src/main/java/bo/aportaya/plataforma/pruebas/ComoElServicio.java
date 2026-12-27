@@ -66,6 +66,11 @@ public final class ComoElServicio {
         return new DriverManagerDataSource(url(), usuario(), clave());
     }
 
+    /** El dueno sobre otra base de la prueba, por ejemplo una recien sembrada ({@code BaseDePrueba.otraBase}). */
+    public static DataSource duenoDe(String url) {
+        return new DriverManagerDataSource(url, usuario(), clave());
+    }
+
     /**
      * La misma persona y la misma traza, con la sesion que identidad le abre a quien opera el backoffice y a las cuentas de
      * servicio ({@code SesionesController.ROL_DE_OPERADOR}). Es para las operaciones que piden un permiso del personal:

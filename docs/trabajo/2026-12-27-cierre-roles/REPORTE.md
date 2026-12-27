@@ -78,7 +78,7 @@ Backoffice sobre la punta de código:  Test Files 342 passed (342) · Tests 2515
 flutter analyze sobre la punta:       No issues found!
 Verificadores:                        19/19 (verificar_rol_real repetido tras ajustar la prueba de Dirección)
 SQL sobre base nueva:                 aplicar.sql rc=0; sembrar.sql repetida rc=0
-CargoDireccionRepositorioTest:        rc=0
+CargoDireccionRepositorioTest:        integrationTest 1 de 1, 0 fallos (20:52 UTC)
 
 Servicios sobre la punta (corrida detenida a los 14 min por el corte; lo que terminó, 0 fallos):
   conversaciones  test 64 · integrationTest 274 · webTest 148 · contractTest 1

@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.stream.Collectors;
 import org.jooq.DSLContext;
@@ -19,7 +20,8 @@ class CargoDireccionRepositorioTest {
             "Dado el catálogo sembrado · Cuando se mira quién aprueba metas · Entonces solo Dirección, sin dinero ni personas, y se da entre dos")
     void soloDireccionApruebaMetas() {
         // Solo lee el catalogo sembrado: no hay codigo de servicio bajo prueba.
-        DSLContext base = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+        DSLContext base =
+                DSL.using(ComoElServicio.duenoDe(BaseDePrueba.otraBase("cargo_direccion")), SQLDialect.POSTGRES);
 
         assertThat(base.fetch(
                                 """
