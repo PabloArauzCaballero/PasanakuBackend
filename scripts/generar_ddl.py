@@ -105,6 +105,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 COLUMNAS_AGREGADAS = {
     # 2026-12-27 · CU-114: erp confirmo que la nota de credito entro. NULL en las de antes: ninguna se aprobo (nace apagado).
     ("cobro_de_factura_publicidad", "acreditada_en"),
+    # 2026-12-27 · R-BIL-40: el reclamo de entrega de una compra. NULL en las de antes: ninguna tenia uno.
+    ("retencion_saldo", "reclamo_id"),
+    ("retencion_saldo", "reclamo_resuelto_en"),
     # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
     ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
@@ -115,9 +118,6 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-27 · CU-19: el caso desde el que se pidio el reembolso (R-BIL-58). NULL en los de antes: no se sabe.
     ("reembolso", "origen_clase"),
     ("reembolso", "origen_id"),
-    # 2026-12-27 · R-BIL-40: el reclamo de entrega de una compra. NULL en las de antes: ninguna tenia uno.
-    ("retencion_saldo", "reclamo_id"),
-    ("retencion_saldo", "reclamo_resuelto_en"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo

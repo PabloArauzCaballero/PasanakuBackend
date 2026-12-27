@@ -202,6 +202,10 @@ void main() {
     },
   );
 
+  test('AP-CU00-06, la clave cerrada, suelta la clave: no traba a la persona', () {
+    expect(codigosDeRechazoDefinitivo, contains('AP-CU00-06'));
+  });
+
   test('AP-CU11-25 es un rechazo seguro: ese pedido no se hizo', () {
     expect(codigosDeRechazoDefinitivo, contains('AP-CU11-25'));
   });

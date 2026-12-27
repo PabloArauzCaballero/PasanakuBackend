@@ -79,7 +79,6 @@ info:
     3.54.0 (2026-12-27) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
     `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;
     `marcarEjecucionPendiente` y `pagarAlAliado` siguen y cierran el reclamo. Ninguna compra sin reclamo cambia.
-
     3.53.0 (2026-12-27) · ADITIVO. `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
     `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
     3.52.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el

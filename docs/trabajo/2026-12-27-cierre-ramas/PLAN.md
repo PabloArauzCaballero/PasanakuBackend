@@ -36,6 +36,10 @@
 | H1.S1.M10 | Movimientos con la frase del extracto (pedido de la coordinadora) | La lista muestra la frase que manda el servidor, no la glosa del libro | `*CU13DescripcionDeMovimiento*`, `descripcion_del_movimiento_test` → verde | HECHO |
 | H1.S1.M11 | Botón «Invitar a un número» desde el grupo (ídem) | Lo ve solo quien el servidor deja invitar | `boton_invitar_a_un_numero_test` → 3 de 3 | HECHO |
 | H1.S1.M12 | Grupos pasa a 3.20.0 (ídem: la 3.19.0 la usa otra rama) | El contrato no repite una versión ajena | `:servicios:grupos:contractTest` → verde | HECHO |
+| H1.S1.M13 | Unir la sexta tanda y renumerar contratos | Sin choques; aportes 4.16.0, núcleo 3.55.0 | regresión de núcleo, grupos, aportes, auditoría | HECHO |
+| H1.S1.M14 | `AP-CU00-06` suelta la clave en app y backoffice | Una clave cerrada no traba | `idempotencia_por_intento_test`, `rechazos-definitivos.spec` | HECHO |
+| H1.S1.M15 | Cada organizador ve solo sus invitaciones | Prueba con dos en el mismo grupo | `CU69PendientesTest` → 3 de 3 | HECHO |
+| H1.S1.M16 | El pago por QR en un local no se lee como compra en la tienda | Movimientos y extracto dicen la frase del local | `DescripcionDeMovimientoTest` | HECHO |
 
 ### H1.S2 — Comprobar y entregar
 **CA:** nada se rompe. **DoD:** ídem. **Estado:** HECHO

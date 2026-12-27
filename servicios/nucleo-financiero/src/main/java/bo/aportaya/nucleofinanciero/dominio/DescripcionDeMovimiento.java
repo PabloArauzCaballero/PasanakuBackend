@@ -6,6 +6,11 @@ package bo.aportaya.nucleofinanciero.dominio;
  */
 public final class DescripcionDeMovimiento {
 
+    /** Las dos patas del pago por QR en un local: comparten tipo con la compra en la tienda y solo la glosa las separa. */
+    public static final String PAGO_EN_UN_NEGOCIO = "Pago en un negocio";
+
+    public static final String COBRO_EN_EL_LOCAL = "Cobro por QR en el local";
+
     private DescripcionDeMovimiento() {}
 
     public static String de(String tipo, boolean credito, String glosa) {
@@ -21,7 +26,7 @@ public final class DescripcionDeMovimiento {
             case "COBRO_COMISION" -> "Comisión";
             case "COBRO_IMPUESTO" -> "Impuesto";
             case "RECARGO_MORA" -> "Recargo por atraso";
-            case "COMPRA_A_ALIADO" -> credito ? "Venta en la tienda" : "Compra en la tienda";
+            case "COMPRA_A_ALIADO" -> conUnNegocio(credito, glosa);
             case "COMPRA_EN_MERCADO" -> "Compra de un turno";
             case "COBERTURA_GARANTIA" -> "Cobertura del fondo de garantía";
             case "REPOSICION_GARANTIA" -> "Reposición al fondo de garantía";
@@ -31,6 +36,13 @@ public final class DescripcionDeMovimiento {
             // Un tipo nuevo no puede dejar a nadie sin extracto: se muestra sin nombre propio, con su referencia.
             default -> credito ? "Ingreso" : "Egreso";
         };
+    }
+
+    private static String conUnNegocio(boolean credito, String glosa) {
+        if (PAGO_EN_UN_NEGOCIO.equals(glosa) || COBRO_EN_EL_LOCAL.equals(glosa)) {
+            return glosa;
+        }
+        return credito ? "Venta en la tienda" : "Compra en la tienda";
     }
 
     private static String conConcepto(String que, String concepto) {

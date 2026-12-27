@@ -56,4 +56,24 @@ class CU69PendientesTest extends BaseDeCU69 {
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-07"));
     }
+
+    @Test
+    @DisplayName("rechaza · quien administra el mismo grupo no ve las invitaciones que mando el otro")
+    void cadaUnoLasSuyas() {
+        UUID grupo = grupoConCupoLibre();
+        UUID primero = participanteActivo(grupo);
+        UUID segundo = (UUID) dslFixtura
+                .fetchOne(
+                        """
+                        UPDATE grupos.participante SET es_organizador = true WHERE id = (SELECT id FROM grupos.participante
+                        WHERE grupo_id = ? AND estado = 'ACTIVO' AND usuario_id <> ? LIMIT 1) RETURNING usuario_id""",
+                        grupo,
+                        primero)
+                .get(0);
+        UUID delPrimero = invitar(grupo, primero, "+59176000105", false).invitacionId();
+        UUID delSegundo = invitar(grupo, segundo, "+59176000106", false).invitacionId();
+
+        assertThat(pendientes(grupo, primero, 50)).extracting(InvitacionVigente::id).containsExactly(delPrimero);
+        assertThat(pendientes(grupo, segundo, 50)).extracting(InvitacionVigente::id).containsExactly(delSegundo);
+    }
 }
