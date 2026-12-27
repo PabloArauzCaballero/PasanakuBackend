@@ -22,6 +22,8 @@ transferirse. Falta usar el destino `PARTICIPANTE`, `nombreEnElGrupo` y `grupoNo
 
 ## Segunda revisión
 
+Commits `048b927b6` a `80b15f296`, más el de este reporte.
+
 | Punto | Qué cambió | Prueba |
 |---|---|---|
 | 1 · entrega devuelta que no se hace de nuevo | `grupos` lo dice en `grupos.reparto_del_cierre` (`sinNuevaEntrega`); `nucleo-financiero` reserva solo las que se pagan de nuevo. Si pasa con el grupo ya repartido, sale otro aviso y se suma solo lo nuevo | `CU65RepartoConDevueltaTest` (3) y `CU215SinNuevaEntregaTest` (4), con el mismo ejemplo del pacto |
@@ -100,7 +102,7 @@ Qué hacer:
 | Devolución de otro importe | `CU28DevolucionDelBancoTest`, `CU28PagoDeOtroImporteTest` |
 | Saldo ya gastado | `CU24EntregaDevueltaEnBilleteraTest`: no queda a medias (`AP-CU12-01`) |
 | 0, 1 y 2 pagos × 0, 1 y 2 devoluciones × intento sin desenlace × orden de llegada | `CU28CadaPagoConSuDevolucionTest`, 36 casos |
-| Pago de otro importe × 0, 1 y 2 devoluciones; repetida; de otra orden | `CU28PagoDeOtroImporteTest`, 14 casos |
+| Pago de otro importe × 0, 1 y 2 devoluciones; repetida; de otra orden | `CU28PagoDeOtroImporteTest`, 16 casos |
 | Avisos repetidos o en otro orden entre servicios | `CU24EntregaDevueltaKafkaTest` (Kafka real) y las del turno en `grupos` |
 
 ## Pruebas
@@ -109,16 +111,17 @@ Qué hacer:
 
 | Módulo | Unidad | Web | Contrato | Integración |
 |---|---|---|---|---|
-| entregas | 115 | 132 | 12 | 317 (CU-28, CU-18, CU-133); CU-28 otra vez tras el último cambio: 196 |
-| nucleo-financiero | 301 | 246 | 30 | 522 (CU-12, CU-14, CU-24, CU-215) |
-| grupos | 161 | 265 | 13 | 90 (turno, CU-65, compañero, detalle); 53 tras el último cambio |
+| entregas | 115 | 132 | 12 | 328 (CU-28 207; CU-18, CU-133 y lectores 121) |
+| nucleo-financiero | 301 | 246 | 30 | 526 (CU-24 y CU-215 210; CU-12, CU-14, consumidores y todo movimiento con asiento 316) |
+| grupos | 161 | 265 | 13 | 510 (la suite completa) |
 | notificaciones | 217 | 109 | 1 | 152 (CU-80 y movimientos) |
 
-Además: backoffice, cuentas destino, 36; `packages/simulado`, 820. No se corrieron las suites de integración completas de cada módulo,
-solo lo tocado.
+Además: backoffice, cuentas destino, 36; `packages/simulado`, 820. `notificaciones`, backoffice y simulado son de la primera
+revisión: no se tocaron después. En `entregas` y `nucleo-financiero` la integración es la de lo tocado, no la suite completa.
 
 Pruebas que fallan sin el cambio: 7 de 21 de la devolución con otros intentos; 8 de CU-24 y CU-215 sin la anotación; 28 de 36 de la
-tabla antes de la regla única; 6 de 14 del pago de otro importe antes de separarlo; la del foco en el backoffice.
+tabla antes de la regla única; 6 de 14 del pago de otro importe antes de separarlo; la del foco en el backoffice. En la segunda revisión, con el código
+anterior: 10 de 25 en `entregas` (2 del pago, 5 de la aclaración y 3 de la referencia), 1 de 4 en `nucleo-financiero` y 2 de 3 en `grupos`.
 
 `scripts/regenerar.sh --rapido` al día, esquema aplicado dos veces sin error y los 17 `scripts/verificar_*.py` en verde.
 
