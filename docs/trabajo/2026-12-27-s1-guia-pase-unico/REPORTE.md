@@ -36,6 +36,9 @@ No se cambió ningún límite de hora: `cerrar` se niega desde las 16:00 de Boli
 ## Veredicto de la revisión
 Revisora 2: **APTO** sobre `d750d32af`. Se sumaron sus recomendaciones: pausar el despliegue automático antes de cargar variables; `restaurar` para el vigía y el despliegue y revisa el disco; el contenedor prestado se borra solo (`--rm`); `URL_COMPROBAR_EXTRACTO` en la lista. Repetido en el simulador: borrados 18/18, caído 14/14, revisión 56/56, frenos 29/29, fallas 34/34. No se repitieron los cortes de `cerrar`/`desplegar`: esos pasos no cambiaron.
 
+## Último retoque
+El contenedor prestado y su archivo se borran también si `cuentas` se corta (ensayado con INT y TERM; con `kill -9` queda hasta 15 minutos y se borra solo). La hoja dice que hoy no se cargan `*_SERVICIO_*` ni `*_ARCHIVOS_*` y que `correo` va mañana. Simulador: borrados 20/20, caído 14/14.
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
