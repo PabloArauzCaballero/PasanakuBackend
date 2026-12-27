@@ -6,6 +6,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Icono, type NombreDeIcono } from '@aportaya/ui/icono/icono'
 import { ExplicadorDeVista } from '../../nucleo/explicador-de-vista'
 import { Sesion } from '../../nucleo/sesion'
+import { AREAS_PROPIAS, PERMISO_DE_TODOS_LOS_TABLEROS } from './dominio/areas-propias'
 import { BANDEJAS, lectorDeBandejas, traducirError, type DefinicionDeBandeja } from './dominio/bandejas'
 import { TarjetaDeBandeja, type EstadoDeTarjeta } from './tarjeta-de-bandeja'
 import { PERMISOS_DE_TABLERO } from './propios/permisos-de-tablero'
@@ -112,6 +113,7 @@ export class Tablero {
   protected readonly accesos: Acceso[] = [
     { ruta: 'tablero/mios', texto: 'Mis tableros', permiso: PERMISOS_DE_TABLERO, descripcion: 'Los que armaste y los que comparte tu área.', icono: 'grafico' },
     { ruta: 'tablero/financiero', texto: 'Tablero financiero', permiso: 'TABLERO_FINANCIERO_VER', descripcion: 'Dinero entrante y saliente, mora, fondo y turnos.', icono: 'moneda' },
+    ...Object.entries(AREAS_PROPIAS).map(([area, a]) => ({ ruta: `tablero/${area}`, texto: a.titulo, permiso: [a.permiso, PERMISO_DE_TODOS_LOS_TABLEROS], descripcion: a.proposito, icono: a.icono })),
     { ruta: 'tablero/sistemas', texto: 'Tablero de sistemas', permiso: 'TABLERO_SISTEMAS_VER', descripcion: 'Tráfico, errores, latencia y endpoints del día.', icono: 'servidor' },
     { ruta: 'tablero/catalogo-de-datos', texto: 'Catálogo de datos', permiso: 'TABLERO_SISTEMAS_VER', descripcion: 'Cada tabla con por qué existe, su servicio y sus relaciones.', icono: 'baseDeDatos' },
     { ruta: 'tablero/comercial', texto: 'Tablero comercial', permiso: 'TABLERO_COMERCIAL_VER', descripcion: 'Altas, activos, embudo, grupos y retención.', icono: 'tendencia' },

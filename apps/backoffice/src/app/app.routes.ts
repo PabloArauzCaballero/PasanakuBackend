@@ -2,6 +2,7 @@ import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requiereAlguno, requierePermiso, requiereSesion } from './nucleo/permisos'
 import { PERMISOS_DE_TABLERO } from './rutas/tablero/propios/permisos-de-tablero'
+import { AREAS_PROPIAS, PERMISO_DE_TODOS_LOS_TABLEROS } from './rutas/tablero/dominio/areas-propias'
 import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo'
 
@@ -65,6 +66,14 @@ export const routes: Routes = [
         data: { tipo: 'financiero' },
         title: 'Tablero financiero · AportaYa',
       },
+      // Los tableros de las demás áreas: una sola pantalla, con los indicadores que el servidor diga.
+      ...Object.entries(AREAS_PROPIAS).map(([area, a]) => ({
+        path: `tablero/${area}`,
+        canMatch: [requiereAlguno(a.permiso, PERMISO_DE_TODOS_LOS_TABLEROS)],
+        loadComponent: () => import('./rutas/tablero/tablero-de-area').then((m) => m.TableroDeArea),
+        data: { area },
+        title: `${a.titulo} · AportaYa`,
+      })),
       // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
       {
         path: 'tablero/mios',

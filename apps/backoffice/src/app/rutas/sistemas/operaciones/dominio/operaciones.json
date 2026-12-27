@@ -8094,6 +8094,167 @@
     "flujo": null
   },
   {
+    "id": "auditoria-entregarArchivoDeExportacion",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/reportes/exportaciones/{exportacionId}/archivo",
+    "operationId": "entregarArchivoDeExportacion",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Entrega el archivo de una exportacion vigente y cuenta la descarga",
+    "explicacionNegocio": "Mismas condiciones que la autorizacion de descarga (solicitante, vencimiento, tope), mas el permiso de la definicion. El archivo se arma de nuevo y solo se entrega si su huella coincide con la de la ejecucion. Un reporte cuyo archivo va cifrado todavia no se entrega por aca.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `entregarArchivoDeExportacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_entregarArchivoDeExportacion",
+      "campos": [
+        {
+          "nombre": "exportacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro exportacionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "exportacionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo, en el formato de la exportacion",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Ya se esta generando otro PDF (AP-CU58-10); reintentar en unos segundos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-descargarTableroEnArchivo",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/indicadores/archivo",
+    "operationId": "descargarTableroEnArchivo",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "El tablero del periodo como planilla o PDF, con lo mismo que muestra la pantalla",
+    "explicacionNegocio": "Aplica el mismo permiso, las mismas areas y la misma regla de publicacion que /indicadores: lo que en pantalla sale oculto, en el archivo sale sin numero y con su motivo.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `descargarTableroEnArchivo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_descargarTableroEnArchivo",
+      "campos": [
+        {
+          "nombre": "periodo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro periodo"
+        },
+        {
+          "nombre": "formato",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro formato"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "periodo": "1",
+      "formato": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo, en el formato pedido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "La sesion no tiene permiso de ningun tablero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Ya se esta generando otro PDF (AP-CU98-06); reintentar en unos segundos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-publicarTablero",
     "servicio": "auditoria",
     "metodo": "GET",
@@ -8230,7 +8391,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin AUDITORIA_LEER ni ningun permiso de tablero. Con un permiso de tablero solo vuelven sus familias (TABLERO_FINANCIERO_VER: FINANZAS y RIESGO; TABLERO_COMERCIAL_VER: NEGOCIO; TABLERO_SISTEMAS_VER: OPERACION): el filtro es del servidor.",
+        "condicion": "Sin AUDITORIA_LEER ni ningun permiso de tablero. Solo vuelven las areas del permiso de tablero (1.1.0: AUDITORIA_LEER ya no abre ninguna; los cargos de Direccion y Auditoria ven todas): el filtro es del servidor.",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
