@@ -1,0 +1,22 @@
+$ ./gradlew :servicios:{cumplimiento,publicidad,auditoria}:{test,integrationTest} :servicios:nucleo-financiero:integrationTest :plataforma:comun-pruebas:{test,contractTest} spotlessCheck --continue
+auditoria test 140/140 · integrationTest 209/209
+cumplimiento test 67/67 · integrationTest 498/498
+publicidad test 209/209 · integrationTest 625/625
+nucleo-financiero integrationTest 1449/1449
+comun-pruebas test 84/84 · contractTest 84/85
+  X MatrizDeAutorizacionContratoTest: CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE no esta sembrado (venia de la base 70cf7ca9e; el cargo lo decide el dueño)
+spotlessCheck: cumplimiento y publicidad corregidos y vueltos a correr (rc=0). comun-archivos:spotlessJavaCheck en rojo sin cambios de este trabajo.
+Despues de partir archivos: publicidad test + integrationTest en verde (BUILD SUCCESSFUL).
+
+$ ng test (sin a11y)
+Test Files 1 failed | 344 passed (345) · Tests 1 failed | 2549 passed (2550)
+  X tareas-por-rol.spec.ts (mismo cargo pendiente)
+$ ng test --include='src/**/*.a11y.spec.ts'
+Test Files 55 passed (55) · Tests 122 passed (122)
+$ playwright test e2e/coincidencias.e2e.ts e2e/socios/visual-socios.e2e.ts e2e/socios/alta-de-socio.e2e.ts --retries 0   (UI contra doble)
+22 passed
+
+$ sql/aplicar.sql dos veces en base nueva: rc=0, rc=0
+$ actualizacion: esquema de 70cf7ca9e y despues el nuevo, dos veces: rc=0, rc=0, rc=0
+$ prueba_humo.sql en base recien aplicada: 197 OK de 197 declaradas, 0 problemas
+$ verificar_*.py: 18 corridos; boveda y criterios quedaron rc=0 despues de corregir el caso de uso
