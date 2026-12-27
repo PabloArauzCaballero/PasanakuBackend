@@ -196,6 +196,7 @@ package "Desembolso" {
     - metodoVerificacion: String <<MICRODEPOSITO | NOMBRE_COINCIDE | MANUAL>>
     - verificadaEn: DateTime
     - bloqueadaHasta: DateTime <<enfriamiento tras cambio>>
+    - enEsperaDesde: DateTime <<NULL>>
     --
     + verificar(codigo): Boolean
     + marcarPrincipal()
@@ -498,6 +499,7 @@ entity "cuenta_bancaria_beneficiario" as ctabco {
   verificada_en : TIMESTAMPTZ <<NULL>>
   verificacion_ref : VARCHAR(120) <<NULL>>
   bloqueada_hasta : TIMESTAMPTZ <<NULL>>
+  en_espera_desde : TIMESTAMPTZ <<NULL>>
 }
 
 entity "orden_desembolso" as ordendes {

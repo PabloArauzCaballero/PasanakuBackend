@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.web;
 
+import bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
@@ -17,6 +18,7 @@ import bo.aportaya.entregas.web.generado.modelo.EntradaVerificacionOperador;
 import bo.aportaya.entregas.web.generado.modelo.LigaduraDeCuentaDestino;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobro;
 import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobroCuenta;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeCuentasPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.SalidaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionDePrueba;
@@ -29,6 +31,7 @@ import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -57,6 +60,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
     private final SesionDeLaPeticion sesion;
     private final ConsultarMiCuentaDeCobro miCuenta;
     private final VerificacionDeCuentaDePrueba verificacionDePrueba;
+    private final CU18ListarCuentasPorVerificar porVerificar;
 
     public CuentasBancariasController(
             CU18RegistrarCuentaDestino cu18,
@@ -65,7 +69,8 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             TitularDeLaBilletera titular,
             SesionDeLaPeticion sesion,
             ConsultarMiCuentaDeCobro miCuenta,
-            VerificacionDeCuentaDePrueba verificacionDePrueba) {
+            VerificacionDeCuentaDePrueba verificacionDePrueba,
+            CU18ListarCuentasPorVerificar porVerificar) {
         this.cu18 = cu18;
         this.confirmadas = confirmadas;
         this.verificacionPorOperador = verificacionPorOperador;
@@ -73,6 +78,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         this.sesion = sesion;
         this.miCuenta = miCuenta;
         this.verificacionDePrueba = verificacionDePrueba;
+        this.porVerificar = porVerificar;
     }
 
     /**
@@ -126,6 +132,20 @@ public class CuentasBancariasController implements CuentasBancariasApi {
                         org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
                 .getRequest()
                 .getRemoteAddr();
+    }
+
+    /** Condicion 78 · la cola del operador. El motivo solo ayuda a la pantalla: al decidir, la regla se aplica de nuevo. */
+    @Override
+    @Permiso("VERIFICACION_RESOLVER")
+    public ResponseEntity<PaginaDeCuentasPorVerificar> listarCuentasPorVerificar(
+            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-18", "por-verificar");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if (despuesDeFecha != null && despuesDeId == null) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
+        return ResponseEntity.ok(ColaDeCuentas.respuesta(
+                porVerificar.pagina(limite, despuesDeFecha, despuesDeId, ip(), sesion.actual())));
     }
 
     /**

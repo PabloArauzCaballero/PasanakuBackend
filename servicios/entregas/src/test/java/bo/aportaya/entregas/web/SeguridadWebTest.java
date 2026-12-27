@@ -29,6 +29,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.entregas.aplicacion.RetomarEntregaFallida retomas;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar cu18ListarCuentasPorVerificar;
+
+    @MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas consultarEstadoDeLasFirmas;
 
     @MockitoBean

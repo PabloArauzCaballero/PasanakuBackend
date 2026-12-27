@@ -75,6 +75,8 @@ ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS prepar
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_por IS 'FK, NULL';
 ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS registrado_por UUID;
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.registrado_por IS 'FK, NULL';
+ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD COLUMN IF NOT EXISTS en_espera_desde TIMESTAMPTZ;
+COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.en_espera_desde IS 'NULL';
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD COLUMN IF NOT EXISTS verificacion_ref VARCHAR(120);
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.verificacion_ref IS 'NULL';
 ALTER TABLE entregas.deduccion_entrega ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
