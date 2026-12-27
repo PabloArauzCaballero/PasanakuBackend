@@ -40,14 +40,22 @@ public class TurnoRepositorio {
     }
 
     /**
-     * Un pago devuelto de alguien que se retiro DESPUES de cobrar: pago todas sus cuotas para poder irse, asi que el turno sigue
-     * siendo suyo. Quien se fue antes de cobrar ({@code ACREEDORA}) no: a ese se le devuelve lo que aporto.
+     * Un pago devuelto de alguien que se retiro DESPUES de cobrar: el turno sigue siendo suyo. Quien se fue antes de cobrar no,
+     * aunque la cuenta le haya quedado en cero: a ese se le devuelve lo que aporto.
      */
     private static final String DE_QUIEN_YA_CUMPLIO =
             """
             (SELECT s.participante_id FROM grupos.solicitud_retiro s
               WHERE t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL
-                AND s.participante_id = t.cobrado_por AND s.posicion <> 'ACREEDORA')
+                AND s.participante_id = t.cobrado_por AND s.ya_habia_cobrado)
+            """;
+
+    /** SQL: el banco devolvio el pago del turno {@code t} a alguien que se retiro y no se sabe si ya habia cobrado. No se supone. */
+    static final String SIN_SABER_DE_QUIEN =
+            """
+            (t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL AND EXISTS (
+                SELECT 1 FROM grupos.solicitud_retiro s
+                 WHERE s.participante_id = t.cobrado_por AND s.ya_habia_cobrado IS NULL))
             """;
 
     /** SQL: el turno {@code t} tiene a quien entregarse, con la misma regla que {@link #titularDelTurno}: de quien es, o NULL. */
@@ -72,6 +80,30 @@ public class TurnoRepositorio {
             (EXISTS (SELECT 1 FROM grupos.evento_consumido c WHERE c.consumidor = ? AND c.id_evento = p.id)
              AND NOT EXISTS (SELECT 1 FROM grupos.turno tc WHERE tc.cobrado_por = p.id AND tc.estado <> 'COBRADO'))
             """;
+
+    /**
+     * Completa si ya habia cobrado al irse quien figura cobrando ese turno, en los retiros que no lo guardaron. Va ANTES de cambiar
+     * el turno: la entrega nueva pisa {@code confirmado_en}. {@code ACREEDORA} es siempre que no: asi la calculo el retiro. Las
+     * demas salen de cuando se entrego algun turno suyo y de cuando se anoto aca que cobro; si no coinciden, queda sin dato.
+     */
+    public void completarSiYaHabiaCobrado(DSLContext dsl, UUID turnoId) {
+        dsl.execute(
+                """
+                UPDATE grupos.solicitud_retiro s SET ya_habia_cobrado = CASE
+                         WHEN s.posicion = 'ACREEDORA' THEN false
+                         WHEN h.entregado <= s.solicitado_en AND h.anotado <= s.solicitado_en THEN true
+                         WHEN h.entregado > s.solicitado_en AND h.anotado > s.solicitado_en THEN false
+                       END
+                  FROM (SELECT t.cobrado_por,
+                               (SELECT min(o.confirmado_en) FROM grupos.turno o WHERE o.cobrado_por = t.cobrado_por) AS entregado,
+                               (SELECT c.consumido_en FROM grupos.evento_consumido c
+                                 WHERE c.id_evento = t.cobrado_por AND c.consumidor = ?) AS anotado
+                          FROM grupos.turno t WHERE t.id = ?) h
+                 WHERE s.participante_id = h.cobrado_por AND s.ya_habia_cobrado IS NULL
+                """,
+                MARCA_DE_COBRO,
+                turnoId);
+    }
 
     /** El estado del turno, bloqueado, solo si es de ESE periodo y ESE grupo. */
     public Optional<String> bloquear(DSLContext dsl, UUID turnoId, UUID periodoId, UUID grupoId) {
@@ -163,10 +195,10 @@ public class TurnoRepositorio {
                                         WHERE g.id = p.grupo_id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO'))
                            AND EXISTS (SELECT 1 FROM grupos.turno t WHERE t.periodo_id = p.id)
                            AND NOT EXISTS (SELECT 1 FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
-                                            WHERE t.periodo_id = p.id AND (c.estado <> 'LIBRE' OR %s IS NOT NULL))
+                                            WHERE t.periodo_id = p.id AND (c.estado <> 'LIBRE' OR %s IS NOT NULL OR %s))
                         RETURNING p.id
                         """
-                                .formatted(DE_QUIEN_YA_CUMPLIO),
+                                .formatted(DE_QUIEN_YA_CUMPLIO, SIN_SABER_DE_QUIEN),
                         hoy)
                 .map(f -> f.get(0, UUID.class));
         for (UUID periodo : periodos) {

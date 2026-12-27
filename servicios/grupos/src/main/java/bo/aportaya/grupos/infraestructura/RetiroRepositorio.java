@@ -37,6 +37,7 @@ public class RetiroRepositorio {
             boolean requiereReemplazo,
             java.math.BigDecimal liquidacionCalculada,
             java.math.BigDecimal deudaAlIrse,
+            boolean yaHabiaCobrado,
             Optional<UUID> clave,
             OffsetDateTime ahora) {
         return dsl.insertInto(SOLICITUD_RETIRO)
@@ -49,6 +50,7 @@ public class RetiroRepositorio {
                 // Es el MONTO liquidado, no una bandera: el nombre enganya y el tipo no.
                 .set(SOLICITUD_RETIRO.LIQUIDACION_CALCULADA, liquidacionCalculada)
                 .set(SOLICITUD_RETIRO.DEUDA_AL_IRSE, deudaAlIrse)
+                .set(SOLICITUD_RETIRO.YA_HABIA_COBRADO, yaHabiaCobrado)
                 .set(
                         SOLICITUD_RETIRO.CLAVE_IDEMPOTENCIA,
                         clave.map(UUID::toString).orElse(null))

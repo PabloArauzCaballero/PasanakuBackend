@@ -150,7 +150,7 @@ class CU65RepartoConDevueltaTest extends BaseDeCicloCompleto {
 
     private void avisar() {
         var aviso = new AvisarRepartoDelCierre(new Datos(dsl), new RepartoDelGrupoRepositorio(), new Outbox("grupos"));
-        comoServicio(() -> aviso.avisar(500, new Traza(UUID.randomUUID().toString())));
+        comoServicio(() -> aviso.avisar(500, AvisarRepartoDelCierre.NADA, new Traza(UUID.randomUUID().toString())));
     }
 
     private static List<JsonNode> avisos(UUID grupo) {

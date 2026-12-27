@@ -169,7 +169,7 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
     }
 
     private void avisar() {
-        comoServicio(() -> repartos().avisar(500, new Traza(UUID.randomUUID().toString())));
+        comoServicio(() -> repartos().avisar(500, AvisarRepartoDelCierre.NADA, new Traza(UUID.randomUUID().toString())));
     }
 
     private int avisos(UUID grupo) {

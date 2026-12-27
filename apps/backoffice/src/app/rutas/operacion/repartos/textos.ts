@@ -28,7 +28,7 @@ export const textosRepartos = {
 export const textosCierres = {
   titulo: 'Grupos por revisar',
   proposito:
-    'Grupos que terminaron y no quedaron en cero, o a los que les falta una entrega en el libro. La plata sin dueño no se reparte sola: hay que averiguar de quién es.',
+    'Grupos que terminaron y no quedaron en cero, o que esperan una entrega. Si el banco devolvió una, los demás del grupo cobran después de que se pague de nuevo. La plata sin dueño no se reparte sola: hay que averiguar de quién es.',
   vacio: 'No hay grupos por revisar.',
   explicacionVacio: 'Todos los grupos que terminaron quedaron en cero.',
   denegado: 'Estos grupos los consulta Tesorería.',
@@ -36,6 +36,7 @@ export const textosCierres = {
   columnas: { recibidoEn: 'Terminó', motivo: 'Qué pasa', queda: 'Plata que quedó', grupoId: 'Grupo' },
   motivos: {
     FALTA_EL_ASIENTO_DE_UNA_ENTREGA: 'Falta el asiento de una entrega',
+    FALTA_PAGAR_UNA_ENTREGA_DEVUELTA: 'Falta pagar una entrega que el banco devolvió: los demás esperan',
     QUEDA_PLATA_SIN_DUENO: 'Quedó plata sin dueño',
   },
   sinSaber: 'Todavía no se sabe',

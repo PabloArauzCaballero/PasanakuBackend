@@ -11,6 +11,8 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,12 +45,22 @@ public class AvisarRepartoDelCierre {
         this.outbox = outbox;
     }
 
-    /** @return cuantos grupos se avisaron en esta vuelta. */
+    /** Sin nada que volver a mandar. */
+    public static final OffsetDateTime NADA = OffsetDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+
+    /**
+     * {@code reemitirDesde}: vuelve a mandar, una sola vez, los avisos con {@code sinNuevaEntrega} anteriores a ese momento, para
+     * cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que llegue: si no, los
+     * mandaria en cada vuelta.
+     *
+     * @return cuantos grupos se avisaron en esta vuelta.
+     */
     @Transactional
-    public int avisar(int limite, Traza traza) {
+    public int avisar(int limite, OffsetDateTime reemitirDesde, Traza traza) {
+        OffsetDateTime desde = reemitirDesde.isAfter(OffsetDateTime.now()) ? NADA : reemitirDesde;
         UUID correlacion = UUID.fromString(traza.id());
         return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), dsl -> {
-            List<Terminado> terminados = repartos.sinAvisar(dsl, TIPO, limite);
+            List<Terminado> terminados = repartos.sinAvisar(dsl, TIPO, desde, limite);
             for (Terminado g : terminados) {
                 outbox.emitir(
                         dsl,
@@ -82,6 +94,12 @@ public class AvisarRepartoDelCierre {
     @Transactional(readOnly = true)
     public int sinDatoDeEntrega(Traza traza) {
         return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), repartos::sinDatoDeEntrega);
+    }
+
+    /** Cuantos grupos esperan que una persona diga si quien se retiro ya habia cobrado. */
+    @Transactional(readOnly = true)
+    public int sinSaberDeQuien(Traza traza) {
+        return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), repartos::sinSaberDeQuien);
     }
 
     private static Map<String, Object> turno(TurnoCobrado t) {

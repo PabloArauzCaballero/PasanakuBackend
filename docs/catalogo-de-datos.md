@@ -6652,6 +6652,8 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 `requiereReemplazo` refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes.
 
+`yaHabiaCobrado` guarda si esa persona ya había cobrado su turno al irse. La posición no alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no se pueden reconstruir: lo resuelve una persona.
+
 **Por qué existe.** Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado.
 
 **Casos de uso que la nombran.** CU-65 Retirarse de un grupo (`solicitarRetiro`)
@@ -6671,6 +6673,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `liquidacion_calculada` | DECIMAL(14,2) | Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `deuda_al_irse` | DECIMAL(14,2) | Atributo que representa deuda al irse en el modelo de `solicitud_retiro`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `ya_habia_cobrado` | BOOLEAN | Atributo que representa ya habia cobrado en el modelo de `solicitud_retiro`. | BOOLEAN, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 
 ### `sorteo_turnos`

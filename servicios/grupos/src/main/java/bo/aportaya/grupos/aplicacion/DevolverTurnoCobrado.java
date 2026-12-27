@@ -70,6 +70,7 @@ public class DevolverTurnoCobrado {
             turnos.bloquear(dsl, aviso.turnoId(), aviso.periodoId(), aviso.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se devuelve nada"));
+            turnos.completarSiYaHabiaCobrado(dsl, aviso.turnoId());
             if (!turnos.devolver(dsl, aviso.turnoId(), aviso.entregaId(), aviso.devueltoEn())) {
                 return Resultado.SOLO_ANOTADO;
             }

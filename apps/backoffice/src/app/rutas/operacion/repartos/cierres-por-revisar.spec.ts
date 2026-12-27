@@ -14,12 +14,19 @@ const fila = (n: number, motivo: string, monto: string): CierrePorRevisar => ({
   queda: { monto, moneda: 'BOB' as NonNullable<CierrePorRevisar['queda']>['moneda'] },
 })
 const ESPERA = fila(1, 'FALTA_EL_ASIENTO_DE_UNA_ENTREGA', '0.00')
+const DEVUELTA = fila(3, 'FALTA_PAGAR_UNA_ENTREGA_DEVUELTA', '0.00')
 const SOBRA = fila(2, 'QUEDA_PLATA_SIN_DUENO', '1250.50')
 
 describe('CierresPorRevisar · [UI contra HTTP simulado] CU-215', () => {
   let http: HttpTestingController
   beforeEach(() => (http = configurar()))
   const pedido = () => http.expectOne((r) => r.url === `${GW}/contabilidad/cierres-de-grupos`)
+
+  it('aceptado: una entrega devuelta dice que hay que pagarla y que los demás esperan', async () => {
+    const f = await montar(CierresPorRevisar, ['TESORERIA_OPERAR'])
+    await responder(f, pedido(), { items: [DEVUELTA] })
+    for (const t of ['Falta pagar una entrega que el banco devolvió: los demás esperan', 'Todavía no se sabe']) expect(texto(f)).toContain(t)
+  })
 
   it('aceptado: motivo en palabras e importe con moneda; donde falta el asiento no se inventa un cero', async () => {
     const f = await montar(CierresPorRevisar, ['TESORERIA_OPERAR'])

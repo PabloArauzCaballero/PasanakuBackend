@@ -127,6 +127,9 @@ COLUMNAS_AGREGADAS = {
     ("solicitud_reverso", "motivo_rechazo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
     ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-27 · CU-65: si ya habia cobrado su turno al irse. NULL en los retiros de antes hasta que un aviso de ese turno lo
+    # completa, y si no se puede saber.
+    ("solicitud_retiro", "ya_habia_cobrado"),
     # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
     ("solicitud_retiro", "clave_idempotencia"),
     # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los

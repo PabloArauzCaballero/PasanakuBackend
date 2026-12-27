@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.GrupoTerminado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.Retirado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.TurnoCobrado;
 import bo.aportaya.nucleofinanciero.consumo.ConsumidorDeRepartoKafka;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
@@ -175,6 +177,60 @@ class CU215SinNuevaEntregaTest extends BaseDeReparto {
         cadaUnoLoSuyo(k);
         assertThat(texto("SELECT queda_sin_dueno FROM nucleo_financiero.cierre_de_grupo WHERE grupo_id = ?", grupo))
                 .isEqualTo("200.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado quien se fue debiendo y ya recibió lo suyo · Cuando llega otro aviso y una cuota suya que se debitó tarde · Entonces esa cuota vuelve entera, una sola vez, sin descontar de nuevo la deuda")
+    void segundoAvisoConAlguienYaLiquidado() {
+        var c = cicloConRetiro();
+        UUID grupo = c.a().grupo();
+        BigDecimal deB = saldoDelLibro(c.b().billetera());
+        BigDecimal deC = saldoDelLibro(c.c().billetera());
+        var deudor = new Retirado(
+                c.solicitud(), c.c().participante(), c.c().usuario(), bs("70.00"), Optional.of(bs("30.00")));
+        var primero = aviso(c, "70.00");
+        repartir(new GrupoTerminado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                grupo,
+                primero.bolsa(),
+                primero.turnos(),
+                List.of(deudor),
+                List.of()));
+        assertThat(saldoDelLibro(c.c().billetera()).subtract(deC)).isEqualByComparingTo("70.00");
+
+        // A quien cobro el segundo turno tampoco se le paga de nuevo, y otra cuota de quien ya se liquido entra tarde.
+        devolver(devolucion(c.entregaB(), grupo, 1, "200.00", "0.00"));
+        procesar(cobrado(c.c(), "50.00"));
+        var otro = new Retirado(
+                UUID.randomUUID(), c.b().participante(), c.b().usuario(), bs("300.00"), Optional.of(bs("0.00")));
+        var segundo = new GrupoTerminado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                grupo,
+                primero.bolsa(),
+                primero.turnos().subList(0, 1),
+                List.of(deudor, otro),
+                List.of(c.entregaB()));
+        repartir(segundo);
+        repartir(conOtroId(segundo));
+        reintentar(grupo);
+
+        assertThat(saldoDelLibro(c.c().billetera()).subtract(deC))
+                .as("los 70 y su cuota tardia, menos lo que salio por ella")
+                .isEqualByComparingTo("70.00");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = ? AND participante_id = ? AND estado = 'PAGADO'",
+                        grupo,
+                        c.c().participante()))
+                .isEqualTo(2);
+        assertThat(saldoDelLibro(c.b().billetera()).subtract(deB))
+                .as("100 de su bolsa y 200 de lo que aporto")
+                .isEqualByComparingTo("300.00");
+        assertThat(texto("SELECT queda_sin_dueno FROM nucleo_financiero.cierre_de_grupo WHERE grupo_id = ?", grupo))
+                .as("la deuda, una sola vez")
+                .isEqualTo("30.00");
     }
 
     private static String texto(String sql, UUID id) {

@@ -578,6 +578,7 @@ ALTER TABLE grupos.solicitud_retiro ALTER COLUMN deuda_al_irse DROP NOT NULL;
 ALTER TABLE grupos.solicitud_retiro ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE grupos.solicitud_retiro ALTER COLUMN plan_regularizacion_id DROP NOT NULL;
 ALTER TABLE grupos.solicitud_retiro ALTER COLUMN posicion DROP NOT NULL;
+ALTER TABLE grupos.solicitud_retiro ALTER COLUMN ya_habia_cobrado DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN anulado_en DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN aportes_entropia DROP NOT NULL;
 ALTER TABLE grupos.sorteo_turnos ALTER COLUMN fecha_revelado_prevista DROP NOT NULL;

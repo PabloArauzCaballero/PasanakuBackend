@@ -153,6 +153,8 @@ ALTER TABLE grupos.solicitud_retiro ADD COLUMN IF NOT EXISTS deuda_al_irse NUMER
 COMMENT ON COLUMN grupos.solicitud_retiro.deuda_al_irse IS 'NULL';
 ALTER TABLE grupos.solicitud_retiro ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN grupos.solicitud_retiro.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE grupos.solicitud_retiro ADD COLUMN IF NOT EXISTS ya_habia_cobrado BOOLEAN;
+COMMENT ON COLUMN grupos.solicitud_retiro.ya_habia_cobrado IS 'NULL';
 ALTER TABLE grupos.traspaso_cupo ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN grupos.traspaso_cupo.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE grupos.turno ADD COLUMN IF NOT EXISTS cobrado_por UUID;

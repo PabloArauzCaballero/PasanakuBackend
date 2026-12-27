@@ -253,6 +253,22 @@ Entonces sale otro aviso con esa entrega, una sola vez
 Dado un pago devuelto de quien todavía lo tiene que cobrar, siga en el grupo o se haya ido después de cobrar
 Cuando el grupo avisa su cierre
 Entonces sigue en la lista de turnos y no se le devuelve además lo que aportó
+
+Dado quien se fue sin haber cobrado, le haya quedado algo a favor, nada o una deuda
+Cuando el banco devuelve lo que igual se le pagó
+Entonces el turno no es suyo, el grupo termina y su plata entra al reparto
+
+Dado quien cobró y después se fue, sin deuda o con ella
+Cuando el banco devuelve su pago una vez y otra
+Entonces el turno sigue siendo suyo y el grupo lo espera
+
+Dado un retiro de antes del que no se puede saber si ya había cobrado
+Cuando el banco devuelve su pago
+Entonces no se paga, no se anula ni se reparte, queda contado y sigue cuando una persona lo aclara
+
+Dado un aviso de cierre que recibió una versión anterior
+Cuando se pide volver a mandar los de antes de un momento
+Entonces sale uno más con lo mismo, una sola vez, y uno futuro espera
 ```
 
 ## Ver también

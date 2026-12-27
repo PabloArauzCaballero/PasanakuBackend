@@ -43,7 +43,10 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | — | Quien se fue había vuelto a entrar al mismo grupo | Cada participación va por separado: lo que puso con la que cobró no se devuelve |
 | — | Queda en el grupo plata que no es de nadie | No se reparte: Tesorería la ve con su importe (`R-BIL-52`) |
 | — | El banco devolvió una entrega y se paga de nuevo | Su plata queda apartada para esa entrega: no completa la bolsa de otros ni figura sin dueño |
-| — | El banco devolvió una entrega y ya no se hace, porque quien la cobró se había retirado antes | Lo dice `grupos` (`sinNuevaEntrega`): su plata entra al reparto cuando el libro la muestra de vuelta, y esa persona recupera lo que aportó, menos lo que haya recibido para completar esa bolsa |
+| — | El banco devolvió una entrega y ya no se hace, porque quien la cobró se había retirado sin haber cobrado antes | Lo dice `grupos` (`sinNuevaEntrega`): su plata entra al reparto cuando el libro la muestra de vuelta, y esa persona recupera lo que aportó, menos lo que haya recibido para completar esa bolsa |
+| — | Esa entrega sí se paga de nuevo, pero todavía no se pagó | Los demás esperan. Tesorería lo ve en los cierres por revisar: `FALTA_PAGAR_UNA_ENTREGA_DEVUELTA` |
+| — | No se sabe si quien se retiró ya había cobrado (retiros de antes) | No se paga ni se reparte: `grupos` lo cuenta en cada vuelta y sigue cuando una persona lo aclara |
+| — | El aviso lo recibió una versión que no lee `sinNuevaEntrega` | `grupos` lo vuelve a mandar con `aportaya.grupos.trabajos.reparto-del-cierre.reemitir-desde` |
 | — | Eso pasa con el grupo ya repartido | `grupos` avisa otra vez y se suma solo lo nuevo |
 | — | El aviso llega dos veces | No se anota ni se paga nada nuevo |
 | — | Hay recargos por mora de quien esperó | No entran en este reparto: se apartan |
@@ -173,6 +176,14 @@ Entonces su bolsa ya no se completa, y cada uno recibe lo suyo una sola vez
 Dado quien ya recibió lo que faltaba de esa bolsa
 Cuando el banco devuelve el pago y no se hace de nuevo
 Entonces eso se descuenta de lo que aportó, y lo que sobra queda a la vista de Tesorería
+
+Dado quien se fue debiendo y ya recibió lo suyo
+Cuando llega otro aviso y una cuota suya que se debitó tarde
+Entonces esa cuota vuelve entera, una sola vez, sin descontar de nuevo la deuda
+
+Dado un grupo que terminó con el pago de un turno devuelto por el banco
+Cuando Tesorería mira los cierres
+Entonces ve que falta pagarlo y que los demás esperan, y al pagarlo todos cobran
 ```
 
 ## Ver también

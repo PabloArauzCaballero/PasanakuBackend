@@ -68,6 +68,7 @@ public class MarcarTurnoCobrado {
             String estado = turnos.bloquear(dsl, aviso.turnoId(), aviso.periodoId(), aviso.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se marca nada"));
+            turnos.completarSiYaHabiaCobrado(dsl, aviso.turnoId());
             // Tambien si ya figuraba cobrado: es la entrega nueva, y la devolucion de la anterior no la puede deshacer.
             if (!turnos.cobrar(dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId(), aviso.entregadoEn())) {
                 return Resultado.YA_DEVUELTO;
