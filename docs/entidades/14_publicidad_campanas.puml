@@ -572,6 +572,7 @@ package "Enlaces para compartir (ADR-088)" {
     - destinoVigente: String <<NULL hasta que haya uno aprobado>>
     - estado: String <<SIN_DESTINO | ACTIVO | PAUSADO>>
     - venceEn: DateTime
+    - sinApp: String <<WEB | TIENDA>>
     - version: Integer
     - creadoPor: UUID
     - creadoEn: DateTime
@@ -607,6 +608,47 @@ package "Enlaces para compartir (ADR-088)" {
     - motivo: String
     - hechoPor: UUID
     - hechoEn: DateTime
+  }
+
+  class PaginaDeEnlaces <<AR>> {
+    - id: UUID
+    - codigo: String <<al azar, no cambia nunca>>
+    - nombre: String
+    - borrador: Json <<bloques tipados, sin HTML>>
+    - version: Integer
+    - versionPublicadaId: UUID <<NULL hasta publicar>>
+    - creadoPor: UUID
+    - creadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + guardarBorrador(bloques)
+    + publicar(motivo)
+    + restaurar(numero)
+  }
+
+  class VersionDePagina {
+    - id: UUID
+    - paginaEnlacesId: UUID
+    - numero: Integer
+    - contenido: Json <<inmutable>>
+    - estado: String <<PENDIENTE | PUBLICADA | RECHAZADA | REEMPLAZADA>>
+    - via: String <<LISTA_PERMITIDA | OTRA_PERSONA>>
+    - restauradaDe: Integer
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - resueltaPor: UUID <<distinta de propuestaPor>>
+    - resueltaEn: DateTime
+    - motivoDecision: String
+  }
+
+  class AperturaDiaria {
+    - id: UUID
+    - recursoTipo: String <<ENLACE | PAGINA>>
+    - recursoId: UUID
+    - dia: Date <<hora de Bolivia>>
+    - tipo: String <<CLIC | ESCANEO | VISTA>>
+    - robot: Boolean
+    - total: Long
   }
 }
 
@@ -1122,6 +1164,7 @@ entity "enlace_corto" as enlcor {
   destino_vigente : VARCHAR(2048) <<NULL>>
   estado : VARCHAR(12) <<CK, IDX>>
   vence_en : TIMESTAMPTZ <<NULL>>
+  sin_app : VARCHAR(8) <<CK>>
   version : INTEGER <<CK: >= 1>>
   creado_por : UUID <<M1>>
   creado_en : TIMESTAMPTZ
@@ -1154,6 +1197,46 @@ entity "historial_enlace" as histenl {
   motivo : VARCHAR(300) <<NULL>>
   hecho_por : UUID <<M1>>
   hecho_en : TIMESTAMPTZ
+}
+
+entity "pagina_enlaces" as pagenl {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(16) <<UQ>>
+  nombre : VARCHAR(80)
+  borrador : JSONB
+  version : INTEGER <<CK: >= 1>>
+  version_publicada_id : UUID <<NULL>>
+  creado_por : UUID <<M1>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "version_pagina_enlaces" as verpag {
+  * id : UUID <<PK>>
+  --
+  # pagina_enlaces_id : UUID <<FK, IDX>>
+  numero : INTEGER <<CK: >= 1>>
+  contenido : JSONB
+  estado : VARCHAR(12) <<CK, IDX>>
+  via : VARCHAR(16) <<CK>>
+  restaurada_de : INTEGER <<NULL>>
+  propuesta_por : UUID <<M1>>
+  propuesta_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL, M1>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_decision : VARCHAR(300) <<NULL>>
+}
+
+entity "apertura_diaria" as apedia {
+  * id : UUID <<PK>>
+  --
+  recurso_tipo : VARCHAR(8) <<CK>>
+  recurso_id : UUID
+  dia : DATE
+  tipo : VARCHAR(8) <<CK>>
+  robot : BOOLEAN
+  total : BIGINT <<CK: >= 0>>
 }
 
 entity "termino_sentimiento" as termsen {
@@ -1461,6 +1544,7 @@ note bottom of expkyb
 end note
 
 enlcor ||--o{ propdes : "destinos propuestos"
+pagenl ||--o{ verpag : "versiones"
 enlcor ||--o{ histenl : "quien cambio que"
 
 note bottom of enlcor

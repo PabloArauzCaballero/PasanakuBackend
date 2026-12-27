@@ -61,7 +61,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.publicidad.aplicacion.MostrarAnuncioEnLaApp app;
 
     @MockitoBean
-    private     private bo.aportaya.publicidad.enlaces.aplicacion.CU185AdministrarEnlaces cu185AdministrarEnlaces;
+    private bo.aportaya.publicidad.enlaces.aplicacion.CU185AdministrarEnlaces cu185AdministrarEnlaces;
 
     @MockitoBean
     private bo.aportaya.publicidad.enlaces.aplicacion.ConsultarEnlaces consultarEnlaces;

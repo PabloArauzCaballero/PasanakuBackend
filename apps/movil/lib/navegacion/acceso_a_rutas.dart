@@ -64,6 +64,8 @@ AccesoDeRuta accesoDe(String ruta) {
   final camino = Uri.parse(ruta).path;
   if (_soloSinSesion.contains(camino)) return AccesoDeRuta.soloSinSesion;
   if (camino.startsWith('/pasanaku/unirse/')) return AccesoDeRuta.publica;
+  // CU-188: quien abre un enlace corto no tiene por qué tener cuenta.
+  if (camino.startsWith('/enlace/')) return AccesoDeRuta.publica;
   if (_publicas.contains(camino)) return AccesoDeRuta.publica;
   return AccesoDeRuta.privada;
 }
