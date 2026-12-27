@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
@@ -14,14 +16,20 @@ import 'ayudas_crear_grupo.dart';
 ///
 /// Backend simulado: cada respuesta de `POST /grupos` sale en orden (`grupos.yaml`); `null` es un corte de red.
 /// Devuelve las claves con que salió cada envío.
-List<String?> _servidor(Dio dio, List<Map<String, dynamic>?> respuestas) {
+/// Con [espera], ninguna respuesta llega hasta que se completa.
+List<String?> _servidor(
+  Dio dio,
+  List<Map<String, dynamic>?> respuestas, {
+  Future<void>? espera,
+}) {
   final claves = <String?>[];
   dio.interceptors.add(
     InterceptorsWrapper(
-      onRequest: (o, h) {
+      onRequest: (o, h) async {
         if (o.method != 'POST' || o.path != '/grupos') return h.next(o);
         claves.add(o.headers['Idempotency-Key'] as String?);
         final cuerpo = respuestas.removeAt(0);
+        if (espera != null) await espera;
         h.reject(
           cuerpo == null
               ? DioException.connectionError(requestOptions: o, reason: 'corte')
@@ -55,12 +63,13 @@ Future<List<String?>> _montar(
   List<Map<String, dynamic>?> respuestas, {
   Widget pantalla = const PantallaCrearGrupo(),
   List<Override> extra = const [],
+  Future<void>? espera,
 }) async {
   tester.view.physicalSize = const Size(1080, 7000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final (:dio, adaptador: _) = dioSimulado();
-  final claves = _servidor(dio, respuestas);
+  final claves = _servidor(dio, respuestas, espera: espera);
   await tester.pumpWidget(conApp(pantalla, dio: dio, extra: extra));
   await asentar(tester);
   if (pantalla is _Antes) await _entrar(tester);
@@ -210,6 +219,28 @@ void main() {
       await _llenarYCrear(tester);
       expect(claves, hasLength(2));
       expect(claves.last, claves.first);
+    },
+  );
+
+  testWidgets(
+    'salir mientras se crea el grupo no da error cuando llega la respuesta',
+    (tester) async {
+      final respuesta = Completer<void>();
+      final claves = await _montar(
+        tester,
+        [_yaUsada],
+        pantalla: const _Antes(),
+        espera: respuesta.future,
+      );
+      expect(claves, hasLength(1), reason: 'el pedido ya salió');
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await asentar(tester);
+      expect(find.byType(PantallaCrearGrupo), findsNothing);
+
+      respuesta.complete();
+      await asentar(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('entrar'), findsOneWidget);
     },
   );
 

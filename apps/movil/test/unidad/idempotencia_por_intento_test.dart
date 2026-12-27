@@ -176,6 +176,18 @@ void main() {
     },
   );
 
+  test('soltar la clave de «Crear grupo» al salir no toca la de un pago', () async {
+    final claves = c.read(idempotenciaProvider.notifier);
+    final grupo = claves.claveDe('cu20-crear-grupo');
+    final pago = claves.claveDe('cu12-pago', contenido: '100.00');
+
+    claves.cerrarAlSalir('cu20-crear-grupo');
+    await pumpEventQueue();
+
+    expect(claves.claveDe('cu12-pago', contenido: '100.00'), pago);
+    expect(claves.claveDe('cu20-crear-grupo'), isNot(grupo));
+  });
+
   test('AP-CU11-25 es un rechazo seguro: ese pedido no se hizo', () {
     expect(codigosDeRechazoDefinitivo, contains('AP-CU11-25'));
   });
