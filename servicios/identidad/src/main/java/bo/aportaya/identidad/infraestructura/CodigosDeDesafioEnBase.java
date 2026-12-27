@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.infraestructura;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import bo.aportaya.plataforma.datos.Datos;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,9 @@ import org.springframework.stereotype.Repository;
  * <p>Las filas son de la persona pero las escribe el proceso de identidad, igual que el resto de los tokens: se usa el rol de
  * sistema solo lo que dura cada sentencia ({@link Datos#comoSistema}), y exige una transaccion abierta (la del ingreso o del
  * step-up que lo llama), asi un codigo emitido en una peticion que revierte no queda vivo.
+ *
+ * <p>Con el codigo van el proposito y la huella de la operacion, en sus columnas y tambien DENTRO del hash: una fila sin ellas
+ * (las de una version anterior) no coincide con ninguna operacion, y una version anterior no acepta las que las llevan.
  */
 @Repository
 public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
@@ -30,7 +34,8 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     private static final String VIVO_CON_LOCK =
             """
             SELECT id, hash_token FROM identidad.token_verificacion
-            WHERE usuario_id = ? AND proposito = ? AND estado IN ('EMITIDO','ENVIADO') AND expira_en > ?::timestamptz
+            WHERE usuario_id = ? AND proposito = ? AND proposito_operacion = ? AND huella_operacion = ?
+              AND estado IN ('EMITIDO','ENVIADO') AND expira_en > ?::timestamptz
             ORDER BY emitido_en DESC LIMIT 1 FOR UPDATE
             """;
     private static final String CONSUMIR =
@@ -57,12 +62,15 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
         return instante.atOffset(ZoneOffset.UTC);
     }
 
-    private String huella(UUID usuarioId, String codigo) {
-        return secretos.firmar("desafio-factor", usuarioId + ":" + codigo);
+    private String huella(UUID usuarioId, OperacionAConfirmar operacion, String codigo) {
+        return secretos.firmar(
+                "desafio-factor",
+                String.join(":", usuarioId.toString(), operacion.proposito(), operacion.huella(), codigo));
     }
 
     @Override
-    public UUID guardar(UUID usuarioId, String codigo, Instant ahora, Duration vigencia) {
+    public UUID guardar(
+            UUID usuarioId, OperacionAConfirmar operacion, String codigo, Instant ahora, Duration vigencia) {
         return Datos.comoSistema(dsl, () -> {
             var politica = dsl.fetchOne(
                     """
@@ -91,21 +99,23 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
                     INSERT INTO identidad.token_verificacion (id, usuario_id, politica_id, tipo_token, proposito,
                     hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en, expira_en,
                     intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id,
-                    clave_idempotencia, uso_unico, clicks)
+                    clave_idempotencia, uso_unico, clicks, proposito_operacion, huella_operacion)
                     VALUES (?, ?, ?, 'OTP', ?, ?, 'HMAC-SHA256', ?, 'desafio', 'EMITIDO', ?::timestamptz,
-                    ?::timestamptz, 0, ?, 0, '0.0.0.0'::inet, 'identidad', ?, ?, true, 0)
+                    ?::timestamptz, 0, ?, 0, '0.0.0.0'::inet, 'identidad', ?, ?, true, 0, ?, ?)
                     """,
                     id,
                     usuarioId,
                     politica.get("id", UUID.class),
                     PROPOSITO,
-                    huella(usuarioId, codigo),
+                    huella(usuarioId, operacion, codigo),
                     CANAL,
                     utc(ahora),
                     utc(ahora.plus(vigencia)),
                     politica.get("max_intentos_validacion", Short.class),
                     UUID.randomUUID(),
-                    "FACTOR:" + id);
+                    "FACTOR:" + id,
+                    operacion.proposito(),
+                    operacion.huella());
             return id;
         });
     }
@@ -141,17 +151,20 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     }
 
     @Override
-    public boolean entregado(UUID usuarioId, Instant ahora) {
+    public boolean entregado(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
         return Datos.comoSistema(
                 dsl,
                 () -> dsl.fetchExists(dsl.selectOne()
                         .from("identidad.token_verificacion")
                         .where(
                                 """
-                                usuario_id = ? AND proposito = ? AND estado = 'ENVIADO' AND expira_en > ?::timestamptz
+                                usuario_id = ? AND proposito = ? AND proposito_operacion = ? AND huella_operacion = ?
+                                AND estado = 'ENVIADO' AND expira_en > ?::timestamptz
                                 """,
                                 usuarioId,
                                 PROPOSITO,
+                                operacion.proposito(),
+                                operacion.huella(),
                                 utc(ahora))));
     }
 
@@ -169,15 +182,17 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     }
 
     @Override
-    public boolean consumir(UUID usuarioId, String presentado, Instant ahora) {
+    public boolean consumir(UUID usuarioId, OperacionAConfirmar operacion, String presentado, Instant ahora) {
         return Datos.comoSistema(dsl, () -> {
-            var fila = dsl.fetchOne(VIVO_CON_LOCK, usuarioId, PROPOSITO, utc(ahora));
+            var fila = dsl.fetchOne(
+                    VIVO_CON_LOCK, usuarioId, PROPOSITO, operacion.proposito(), operacion.huella(), utc(ahora));
             if (fila == null) {
                 return false;
             }
             boolean coincide = MessageDigest.isEqual(
                     fila.get("hash_token", String.class).getBytes(StandardCharsets.UTF_8),
-                    huella(usuarioId, presentado == null ? "" : presentado).getBytes(StandardCharsets.UTF_8));
+                    huella(usuarioId, operacion, presentado == null ? "" : presentado)
+                            .getBytes(StandardCharsets.UTF_8));
             // Un solo uso, acierte o no: el intento fallido tambien mata el codigo (BLOQUEADO_POR_INTENTOS).
             dsl.execute(coincide ? CONSUMIR : BLOQUEAR, utc(ahora), fila.get("id", UUID.class));
             return coincide;

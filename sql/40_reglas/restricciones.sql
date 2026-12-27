@@ -4285,9 +4285,17 @@ CREATE TRIGGER tg_voto_inmutable
   FOR EACH ROW EXECUTE FUNCTION fn_grp_voto_inmutable();
 
 -- R-GRP-09 · un acuerdo abierto por tipo y objeto
-CREATE UNIQUE INDEX IF NOT EXISTS uq_acuerdo_abierto
-  ON acuerdo (grupo_id, tipo, COALESCE(referencia_afectada_id, grupo_id))
-  WHERE estado = 'EN_VOTACION';
+-- Si la base ya trae dos abiertos sobre lo mismo, el esquema se aplica igual y avisa: cual de los dos sigue lo decide una
+-- persona. El indice queda puesto la proxima vez que se aplique sin repetidos.
+DROP INDEX IF EXISTS uq_acuerdo_abierto;
+DO $$
+BEGIN
+  CREATE UNIQUE INDEX uq_acuerdo_abierto
+    ON acuerdo (grupo_id, tipo, COALESCE(referencia_afectada_id, grupo_id))
+    WHERE estado = 'ABIERTO';
+EXCEPTION WHEN unique_violation THEN
+  RAISE WARNING 'R-GRP-09: hay votaciones abiertas repetidas y uq_acuerdo_abierto no se creo. Ver docs/operacion/votaciones-repetidas.sql';
+END $$;
 
 -- R-GRP-12 · retiro deudor exige plan
 ALTER TABLE solicitud_retiro DROP CONSTRAINT IF EXISTS ck_retiro_deudor_con_plan;

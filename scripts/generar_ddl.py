@@ -436,6 +436,10 @@ COLUMNAS_AGREGADAS = {
     # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
     ("periodo", "cuotas_confirmadas"),
     ("periodo", "cuotas_confirmadas_en"),
+    # 2026-12-27 · CU-04: para que operacion salio un codigo de segundo factor. NULL en los de antes: no confirman ninguna y se
+    # pide otro. Siguen NULL en los demas tokens.
+    ("token_verificacion", "proposito_operacion"),
+    ("token_verificacion", "huella_operacion"),
 }
 # Importes que ganan decimales: (tabla, columna) -> tipo nuevo. Se cambia solo si la base todavia tiene el de antes, y ampliar
 # no pierde nada. Una vista cuesta 4 decimales; guardada con 2, tres vistas de 0,0040 sumaban cero.

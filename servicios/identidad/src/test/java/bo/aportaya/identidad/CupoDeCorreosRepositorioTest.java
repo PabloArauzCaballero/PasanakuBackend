@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Motivo;
 import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
@@ -238,7 +239,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         comoServicio(() -> factor.emitir(beto, "CORREO", "beto@ejemplo.test"));
         assertThat(salidas.enviados).hasSize(antes + 1);
         comoServicio(() -> factor.validar(beto, "CORREO", "000000"));
-        var sinCodigo = comoServicio(() -> factor.emitirPorCorreo(beto, "beto@ejemplo.test", "RETIRO", true));
+        var sinCodigo = comoServicio(() ->
+                factor.emitirPorCorreo(beto, "beto@ejemplo.test", OperacionAConfirmar.de("RETIRO", null, null), true));
         assertThat(sinCodigo.id()).isNull();
         assertThat(sinCodigo.desde()).isBetween(hora.get(), hora.get().plusSeconds(60));
         assertThat(salidas.enviados).hasSize(antes + 1);
@@ -262,7 +264,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         for (int vuelta = 0; vuelta < 30; vuelta++) {
             hora.updateAndGet(h -> h.plusSeconds(61));
             for (UUID cuenta : diez) {
-                comoServicio(() -> factor.emitirPorCorreo(cuenta, "cuenta@ejemplo.test", "RETIRO", true));
+                comoServicio(() -> factor.emitirPorCorreo(
+                        cuenta, "cuenta@ejemplo.test", OperacionAConfirmar.de("RETIRO", null, null), true));
                 comoServicio(() -> factor.validar(cuenta, "CORREO", "000000"));
                 comoServicio(() -> factor.emitir(cuenta, "CORREO", "cuenta@ejemplo.test"));
             }
@@ -271,7 +274,8 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
                 .isEqualTo(10 * 10);
         int antes = salidas.enviados.size();
         UUID ana = persona();
-        assertThat(comoServicio(() -> factor.emitirPorCorreo(ana, "ana@ejemplo.test", "RETIRO", true))
+        assertThat(comoServicio(() -> factor.emitirPorCorreo(
+                                ana, "ana@ejemplo.test", OperacionAConfirmar.de("RETIRO", null, null), true))
                         .id())
                 .isNotNull();
         assertThat(salidas.enviados).hasSize(antes + 1);

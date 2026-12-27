@@ -47,7 +47,7 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
         fixtura.factor(persona, "TOTP", true, true);
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenAnswer(i -> UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         stepUp = new CU04StepUp(
                 new Datos(dsl),
                 new AccesoRepositorio(),
