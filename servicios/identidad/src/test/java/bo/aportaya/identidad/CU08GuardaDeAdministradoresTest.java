@@ -199,7 +199,7 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
 
             assertThat(concesiones())
                     .doesNotContain("SUPER_ADMIN FONDO_ADMINISTRAR", "ADMIN_PLATAFORMA FONDO_ADMINISTRAR");
-            assertThat(columna("SELECT cuantos FROM identidad.fn_ops_cargos_bajo_minimo()"))
+            assertThat(columna("SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()"))
                     .isEqualTo(1);
         });
     }
@@ -258,7 +258,7 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
             assertThat(revocar("RESPONSABLE_SEGURIDAD", 1)).isEqualTo(1);
             assertThat(deSeguridad("UPDATE identidad.usuario SET estado = 'BLOQUEADO_SEGURIDAD'"))
                     .isEqualTo(1);
-            assertThat(columna("SELECT cuantos FROM identidad.fn_ops_cargos_bajo_minimo()"))
+            assertThat(columna("SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()"))
                     .isEqualTo(1);
         });
     }

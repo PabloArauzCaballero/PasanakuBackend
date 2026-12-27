@@ -37,4 +37,4 @@ No se borra `identidad.decision_de_acceso` ni se devuelven tareas a los administ
 1. Anexar al registro la salida de la sentencia y la hora.
 2. La persona entra, confirma su segundo factor y cambia su clave.
 3. Quien atestigua revisa la bitácora y da aviso a Seguridad.
-4. `SELECT cuantos FROM identidad.fn_ops_cargos_bajo_minimo();` tiene que devolver cero.
+4. `SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo();` tiene que devolver cero.

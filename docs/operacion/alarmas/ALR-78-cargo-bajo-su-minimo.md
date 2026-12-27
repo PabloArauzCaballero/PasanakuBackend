@@ -10,7 +10,7 @@ La siembra avisa «D-1 sigue aplicada y algún cargo quedó bajo su mínimo», o
 ## Diagnóstico
 
 ```sql
-SELECT cuantos, desde FROM identidad.fn_ops_cargos_bajo_minimo();
+SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo();
 ```
 
 Mínimos: dos personas activas en Seguridad (`RESPONSABLE_SEGURIDAD`) y una en Tesorería (`TESORERIA`).

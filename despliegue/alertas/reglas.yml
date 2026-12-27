@@ -1097,9 +1097,9 @@ reglas:
     evento_notificable: OPERACION_CARGO_BAJO_MINIMO
     runbook: docs/operacion/alarmas/ALR-78-cargo-bajo-su-minimo.md
     detector: |
-      SELECT cuantos FROM identidad.fn_ops_cargos_bajo_minimo()
+      SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()
     evidencia: |
-      SELECT cuantos, desde FROM identidad.fn_ops_cargos_bajo_minimo()
+      SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
