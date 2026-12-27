@@ -52,7 +52,8 @@ class CatalogoConEmisorTest {
     private static final Set<String> ARMADOS = Set.of("RETIRO_", "RETIRO_DEL_NEGOCIO_");
 
     /** Nombran los tipos sin mandarlos. */
-    private static final Set<String> NO_MANDAN = Set.of("AvisoEnPantallaBloqueada.java", "PrioridadDelCorreo.java");
+    private static final Set<String> NO_MANDAN =
+            Set.of("AvisoEnPantallaBloqueada.java", "AvisosDeCobranzaYGrupos.java", "PrioridadDelCorreo.java");
 
     @Test
     @DisplayName("cada aviso activo del catalogo tiene quien lo mande, o esta anotado con lo que le falta")

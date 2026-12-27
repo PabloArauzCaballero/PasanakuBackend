@@ -1,5 +1,6 @@
 package bo.aportaya.erp.web;
 
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRA_GRANDE;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
 
@@ -28,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 abstract class ArchivosDeFacturaController extends AnulacionesController {
 
     private final CU212ArchivoDeFactura cu212;
+    private final ConsultarListadosDeErp listados;
     private final SesionDeLaPeticion sesion;
 
     protected ArchivosDeFacturaController(
@@ -37,6 +39,7 @@ abstract class ArchivosDeFacturaController extends AnulacionesController {
             SesionDeLaPeticion sesion) {
         super(cu210, listados, sesion);
         this.cu212 = cu212;
+        this.listados = listados;
         this.sesion = sesion;
     }
 
@@ -55,18 +58,20 @@ abstract class ArchivosDeFacturaController extends AnulacionesController {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")
-    @PermisoAlternativo({PAGAR, REPORTES})
+    @PermisoAlternativo({PAGAR, REPORTES, COMPRA_GRANDE})
     public ResponseEntity<ArchivosDeFactura> listarArchivosDeFactura(UUID facturaId) {
         Traza.marcarCasoDeUso("CU-212", facturaId.toString());
+        FacturasQueVeQuienPaga.exigirQueLeToque(facturaId, listados, sesion);
         return ResponseEntity.ok(mapear(cu212.listar(facturaId, sesion.actual())));
     }
 
     /** Siempre como descarga: el navegador no abre en nuestro sitio algo que subio una persona. */
     @Override
     @Permiso("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")
-    @PermisoAlternativo({PAGAR, REPORTES})
+    @PermisoAlternativo({PAGAR, REPORTES, COMPRA_GRANDE})
     public ResponseEntity<Resource> descargarArchivoDeFactura(UUID facturaId, UUID archivoId) {
         Traza.marcarCasoDeUso("CU-212", archivoId.toString());
+        FacturasQueVeQuienPaga.exigirQueLeToque(facturaId, listados, sesion);
         var descarga = cu212.descargar(facturaId, archivoId, sesion.actual());
         return ResponseEntity.ok()
                 .header(MapeoDeErp.CABECERA_DE_HASH, descarga.hash())

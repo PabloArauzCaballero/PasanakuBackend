@@ -99,7 +99,10 @@ abstract class ListadosDeErpController implements ErpApi {
         if (visibles.isEmpty()) {
             return ResponseEntity.ok(new PaginaDeFacturas().items(List.of()));
         }
-        var pagina = listados.facturas(filtro(visibles.get(), limite, antesDe, antesDeId), sesion.actual());
+        var pedido = filtro(visibles.get(), limite, antesDe, antesDeId);
+        var pagina = FacturasQueVeQuienPaga.soloLasDeSegundaFirma(sesion)
+                ? listados.facturas(pedido, sesion.actual(), true)
+                : listados.facturas(pedido, sesion.actual());
         return ResponseEntity.ok(new PaginaDeFacturas()
                 .items(pagina.items().stream()
                         .map(MapeoDeListados::factura)

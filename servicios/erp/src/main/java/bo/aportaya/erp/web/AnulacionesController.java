@@ -1,6 +1,7 @@
 package bo.aportaya.erp.web;
 
 import static bo.aportaya.erp.web.PermisosDeContabilidad.COBRAR;
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRA_GRANDE;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
@@ -35,12 +36,14 @@ import org.springframework.http.ResponseEntity;
 abstract class AnulacionesController extends ListadosDeErpController {
 
     private final CU210AnularDocumento cu210;
+    private final ConsultarListadosDeErp listados;
     private final SesionDeLaPeticion sesion;
 
     protected AnulacionesController(
             CU210AnularDocumento cu210, ConsultarListadosDeErp listados, SesionDeLaPeticion sesion) {
         super(listados, sesion);
         this.cu210 = cu210;
+        this.listados = listados;
         this.sesion = sesion;
     }
 
@@ -105,9 +108,10 @@ abstract class AnulacionesController extends ListadosDeErpController {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_PAGAR")
-    @PermisoAlternativo({CUENTAS_POR_PAGAR, REPORTES})
+    @PermisoAlternativo({CUENTAS_POR_PAGAR, REPORTES, COMPRA_GRANDE})
     public ResponseEntity<PagosDeFactura> listarPagosDeFactura(UUID facturaId) {
         Traza.marcarCasoDeUso("CU-103", facturaId.toString());
+        FacturasQueVeQuienPaga.exigirQueLeToque(facturaId, listados, sesion);
         return ResponseEntity.ok(MapeoDeAnulaciones.pagos(cu210.pagosDe(facturaId, sesion.actual())));
     }
 

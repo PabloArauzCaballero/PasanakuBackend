@@ -198,7 +198,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
   ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
-  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE)
+  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('VOTACION_FRENAR', 'Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)', 'acuerdo', 'FRENAR', FALSE, 'ALTO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -593,7 +594,11 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR')),
-  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE'))
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.

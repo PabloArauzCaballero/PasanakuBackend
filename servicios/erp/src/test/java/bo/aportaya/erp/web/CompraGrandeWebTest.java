@@ -3,6 +3,7 @@ package bo.aportaya.erp.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -155,6 +156,38 @@ class CompraGrandeWebTest {
         mvc.perform(get("/erp/topes-de-compra").with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(aprobarFactura, topes);
+    }
+
+    @Test
+    @DisplayName(
+            "200 y 403 · Direccion lee periodos y lo de la factura que firma; ni cuentas, cobros, anulaciones ni cargar")
+    void loQueLeeQuienFirma() throws Exception {
+        var direccion = Sesiones.como("DIRECCION", "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE");
+        mvc.perform(get("/erp/facturas-de-proveedor/{id}/archivos", DOCUMENTO).with(direccion))
+                .andExpect(status().isOk());
+        verify(listados).exigirQuePidaSegundaFirma(eq(DOCUMENTO), any());
+        for (String ruta : new String[] {
+            "/erp/cuentas-por-cobrar",
+            "/erp/terceros/" + DOCUMENTO + "/cuentas",
+            "/erp/cuentas-por-cobrar/" + DOCUMENTO + "/cobros",
+            "/erp/anulaciones-pendientes",
+            "/erp/ordenes-de-compra",
+            "/erp/proveedores"
+        }) {
+            mvc.perform(get(ruta).with(direccion)).andExpect(status().isForbidden());
+        }
+        enviar(post("/erp/facturas-de-proveedor/{id}/aprobacion", DOCUMENTO), direccion, "{}")
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(aprobarFactura, cu103, cuentas);
+    }
+
+    @Test
+    @DisplayName("Quien paga no pasa por el filtro de la segunda firma")
+    void quienPagaNoSeAcota() throws Exception {
+        mvc.perform(get("/erp/facturas-de-proveedor/{id}/archivos", DOCUMENTO)
+                        .with(Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_PAGAR")))
+                .andExpect(status().isOk());
+        verify(listados, never()).exigirQuePidaSegundaFirma(any(), any());
     }
 
     private ResultActions enviar(MockHttpServletRequestBuilder pedido, RequestPostProcessor sesion, String cuerpo)

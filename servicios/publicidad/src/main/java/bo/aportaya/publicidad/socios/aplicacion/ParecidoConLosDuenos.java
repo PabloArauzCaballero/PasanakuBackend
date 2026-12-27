@@ -4,14 +4,16 @@ import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.DocumentosEnKyc;
 import bo.aportaya.publicidad.socios.dominio.NombreDePersona;
 import bo.aportaya.publicidad.socios.infraestructura.PartesDeclaradasRepositorio.Dueno;
+import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.slf4j.MDC;
@@ -29,12 +31,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ParecidoConLosDuenos {
 
-    /** Hilos de plataforma, sin hilos virtuales (deuda cerrada en el barrido); daemon para no frenar el apagado. */
-    private static final Executor HILOS = Executors.newCachedThreadPool(tarea -> {
-        var hilo = new Thread(tarea, "parecido-duenos");
-        hilo.setDaemon(true);
-        return hilo;
-    });
+    private static final int HILOS = 8;
+    private static final int EN_ESPERA = 64;
+
+    /** De plataforma y acotados: con la cola llena la pregunta se da por no contestada, que es 503. */
+    private final ThreadPoolExecutor hilos =
+            new ThreadPoolExecutor(HILOS, HILOS, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(EN_ESPERA));
 
     private final DocumentosEnKyc kyc;
     private final AccesosDeIdentidad identidad;
@@ -47,6 +49,12 @@ public class ParecidoConLosDuenos {
         this.kyc = kyc;
         this.identidad = identidad;
         this.plazo = plazo;
+        hilos.allowCoreThreadTimeOut(true);
+    }
+
+    @PreDestroy
+    void cerrar() {
+        hilos.shutdown();
     }
 
     public boolean es(UUID usuarioId, List<Dueno> duenos) {
@@ -87,16 +95,23 @@ public class ParecidoConLosDuenos {
     }
 
     /** Con la traza de quien llama, para que la bitacora del cliente se pueda cruzar. */
-    private static CompletableFuture<Boolean> aparte(Supplier<Boolean> pregunta) {
+    private CompletableFuture<Boolean> aparte(Supplier<Boolean> pregunta) {
         Map<String, String> traza = MDC.getCopyOfContextMap();
-        return CompletableFuture.supplyAsync(
-                () -> {
-                    if (traza != null) {
-                        MDC.setContextMap(traza);
-                    }
-                    return pregunta.get();
-                },
-                HILOS);
+        Supplier<Boolean> conTraza = () -> {
+            if (traza != null) {
+                MDC.setContextMap(traza);
+            }
+            try {
+                return pregunta.get();
+            } finally {
+                MDC.clear();
+            }
+        };
+        try {
+            return CompletableFuture.supplyAsync(conTraza, hilos);
+        } catch (RejectedExecutionException colaLlena) {
+            return CompletableFuture.failedFuture(colaLlena);
+        }
     }
 
     /** Nulo si no contesto a tiempo o fallo. */

@@ -65061,6 +65061,99 @@
     }
   },
   {
+    "id": "identidad-comprobarPermisoVigente",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/permisos-vigentes/comprobacion",
+    "operationId": "comprobarPermisoVigente",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Si una persona tiene HOY alguno de esos permisos o cargos",
+    "explicacionNegocio": "SOLO `SERVICIO_NOTIFICACIONES`: se pregunta justo antes de mandar el aviso de umbral de un indicador, para que quien perdio el area o el cargo deje de recibirlo. Contesta si o no; una cuenta que no puede entrar es no.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `comprobarPermisoVigente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_comprobarPermisoVigente",
+      "campos": [
+        {
+          "nombre": "usuario",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuario"
+        },
+        {
+          "nombre": "alguno",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro alguno"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisoComprobado",
+      "campos": [
+        {
+          "nombre": "vigente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuario": "ejemplo-uuid",
+      "alguno": "1"
+    },
+    "payloadRespuesta": {
+      "vigente": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La respuesta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-listarPermisos",
     "servicio": "identidad",
     "metodo": "GET",

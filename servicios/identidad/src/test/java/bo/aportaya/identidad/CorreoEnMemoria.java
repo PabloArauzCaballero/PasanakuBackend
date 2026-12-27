@@ -49,7 +49,7 @@ final class CorreoEnMemoria implements CorreoDeVerificacion {
 
     @Override
     public void enviarCodigoDeRecuperacionAsistida(String destino, String codigo, Duration vigencia) {
-        registrar(new Enviado(destino, codigo, vigencia, false));
+        registrar(new Enviado(destino, codigo, vigencia, false, null));
     }
 
     final java.util.List<String> reemplazados = new java.util.concurrent.CopyOnWriteArrayList<>();
