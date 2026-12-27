@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router'
+import { requierePermiso } from '../../nucleo/permisos'
 import { detectarModoFuentesDeSistemas, provideFuentesDeSistemas } from './dominio/proveedor-fuentes'
 import { soloRolesDeSistemas } from './guardia-rol-sistemas'
 
@@ -43,6 +44,7 @@ export const rutasSistemas: Routes = [
       { path: 'cuentas-de-servicio', loadComponent: () => import('./cuentas-de-servicio/pantalla-cuentas-de-servicio').then((m) => m.PantallaCuentasDeServicio), title: 'Cuentas de servicio · Sistemas · AportaYa' },
       { path: 'usuarios-internos/:id', loadComponent: () => import('./usuarios-internos/pantalla-usuario-interno-detalle').then((m) => m.PantallaUsuarioInternoDetalle), title: 'Detalle de usuario interno · Sistemas · AportaYa' },
       { path: 'roles-internos', loadComponent: () => import('./roles-internos/pantalla-roles-internos').then((m) => m.PantallaRolesInternos), title: 'Roles internos · Sistemas · AportaYa' },
+      { path: 'excepciones-de-segregacion', canMatch: [requierePermiso('SEGREGACION_EXCEPCION_APROBAR')], loadComponent: () => import('./excepciones-de-segregacion/pantalla-excepciones').then((m) => m.PantallaExcepciones), title: 'Excepciones de segregación · Sistemas · AportaYa' },
       { path: 'permisos-internos', loadComponent: () => import('./permisos-internos/pantalla-permisos-internos').then((m) => m.PantallaPermisosInternos), title: 'Permisos internos · Sistemas · AportaYa' },
       { path: 'operaciones', loadComponent: () => import('./operaciones/pantalla-operaciones').then((m) => m.PantallaOperaciones), title: 'Operaciones del sistema · Sistemas · AportaYa' },
       { path: 'operaciones/:id', loadComponent: () => import('./operaciones/pantalla-operacion-detalle').then((m) => m.PantallaOperacionDetalle), title: 'Ficha de operación · Sistemas · AportaYa' },
