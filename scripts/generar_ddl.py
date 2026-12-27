@@ -477,6 +477,8 @@ TIPOS_AMPLIADOS = {
 # Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
 LARGOS_AMPLIADOS = {
     ("hecho_contable_recibido", "hecho"): 30,
+    # El NIT del negocio admite 30 (socio_comercial.numero_documento) y el control lo copia.
+    ("cribado_de_socio", "documento"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.

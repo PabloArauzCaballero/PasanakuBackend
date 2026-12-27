@@ -1125,7 +1125,7 @@ entity "cribado_de_socio" as cribsoc {
   cribado_id : UUID <<UQ, polimorfica>>
   sobre : VARCHAR(12) <<CK>>
   nombre : VARCHAR(150)
-  documento : VARCHAR(20)
+  documento : VARCHAR(30)
   # representante_id : UUID <<FK, NULL>>
   resultado : VARCHAR(25) <<CK>>
   listas_simuladas : BOOLEAN <<NULL>>

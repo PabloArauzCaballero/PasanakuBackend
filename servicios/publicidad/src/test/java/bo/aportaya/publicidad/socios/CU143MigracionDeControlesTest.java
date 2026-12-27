@@ -40,6 +40,29 @@ class CU143MigracionDeControlesTest extends BaseDeSocios {
         assertThat(frenado(socio)).isFalse();
     }
 
+    @Test
+    @DisplayName(
+            "Dado un negocio con un NIT de treinta caracteres y un control anterior · Cuando se vuelve a aplicar el"
+                    + " esquema · Entonces el control se copia entero")
+    void nitLargo() throws IOException {
+        UUID socio = socioNuevo();
+        UUID cribado = UUID.randomUUID();
+        String nit = "1".repeat(30);
+        fixtura.execute("UPDATE publicidad.socio_comercial SET numero_documento = ? WHERE id = ?", nit, socio);
+        fixtura.execute(
+                """
+                INSERT INTO cumplimiento.cribado_contraparte (id, tipo_contraparte, referencia_id, resultado, coincidencias,
+                    versiones_listas, listas_simuladas, solicitado_por, clave_idempotencia)
+                VALUES (?, 'PERSONA_JURIDICA', ?, 'SIN_COINCIDENCIA', 0, 'sintetica', FALSE, 'prueba', ?)
+                """,
+                cribado,
+                socio,
+                cribado.toString());
+        fixtura.execute(migracion());
+        assertThat(uno("SELECT documento FROM publicidad.cribado_de_socio WHERE cribado_id = ?", cribado))
+                .isEqualTo(nit);
+    }
+
     private static String migracion() throws IOException {
         Path dir = Path.of("").toAbsolutePath();
         while (!Files.exists(dir.resolve("sql/40_reglas/restricciones.sql"))) {

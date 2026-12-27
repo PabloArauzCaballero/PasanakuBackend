@@ -5798,7 +5798,7 @@ COMMENT ON COLUMN publicidad.cribado_de_socio.socio_comercial_id IS '[NEGOCIO] e
 COMMENT ON COLUMN publicidad.cribado_de_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento, por valor; una fila por cada uno. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.cribado_de_socio.sobre IS '[NEGOCIO] `NEGOCIO` (con su representante) o `BENEFICIARIO`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.cribado_de_socio.nombre IS '[NEGOCIO] a quién se controló. Dato personal: no va a bitácoras. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.cribado_de_socio.documento IS '[NEGOCIO] su documento o NIT; hacia afuera sale enmascarado. [SISTEMA] varchar(20), obligatoria (NOT NULL), sensibilidad PERSONAL.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.documento IS '[NEGOCIO] su documento o NIT; hacia afuera sale enmascarado. [SISTEMA] varchar(30), obligatoria (NOT NULL), sensibilidad PERSONAL.';
 COMMENT ON COLUMN publicidad.cribado_de_socio.representante_id IS '[NEGOCIO] quién era el representante legal cuando se hizo; vacío en el de un beneficiario. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.cribado_de_socio.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.cribado_de_socio.listas_simuladas IS '[NEGOCIO] si salió de listas inventadas para pruebas. [SISTEMA] boolean, opcional.';

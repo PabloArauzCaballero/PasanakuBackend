@@ -99249,12 +99249,12 @@
     },
     {
      "nombre": "documento",
-     "tipo": "VARCHAR(20)",
+     "tipo": "VARCHAR(30)",
      "nulable": false,
      "pk": false,
      "negocio": "su documento o NIT; hacia afuera sale enmascarado.",
      "origenNegocio": "ficha",
-     "sistema": "VARCHAR(20), obligatoria, sensibilidad personal.",
+     "sistema": "VARCHAR(30), obligatoria, sensibilidad personal.",
      "sensibilidad": "PERSONAL"
     },
     {

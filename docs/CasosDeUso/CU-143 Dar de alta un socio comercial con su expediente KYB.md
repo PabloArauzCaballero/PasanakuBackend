@@ -204,6 +204,10 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 ## Criterios de aceptación
 
 ```gherkin
+Dado un negocio con un NIT de treinta caracteres y un control anterior
+Cuando se vuelve a aplicar el esquema
+Entonces el control se copia entero
+
 Dado un negocio con una coincidencia ya liberada
 Cuando se vuelve a aplicar el esquema dos veces
 Entonces la copia queda liberada y el negocio no vuelve a frenarse
