@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core'
 import type { PaginaVisible } from 'clientes/angular/publicidad/model/paginaVisible'
-import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina-vista'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { GATEWAY } from '../nucleo/gateway'
 

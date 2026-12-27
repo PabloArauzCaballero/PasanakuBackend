@@ -9,7 +9,7 @@ import { Sesion } from '../../../nucleo/sesion'
 import { traducirError } from '../../publicidad/dominio/lotes-por-cursor'
 import { accionesDePagina, type PaginaPublicable, type VersionDePagina } from '../dominio/cu186-paginas'
 import { textosPaginas } from './textos-de-paginas'
-import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina-vista'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina'
 
 /** CU-186 · La segunda persona ve el contenido con cada destino a la vista y aprueba o rechaza con motivo. */
 @Component({

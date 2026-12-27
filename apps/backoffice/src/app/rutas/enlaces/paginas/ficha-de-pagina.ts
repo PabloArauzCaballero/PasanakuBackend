@@ -18,7 +18,7 @@ import { AprobacionDeVersion } from './aprobacion-de-version'
 import { EditorDeBloques } from './editor-de-bloques'
 import { textosPaginas } from './textos-de-paginas'
 import { VersionesDePagina } from './versiones-de-pagina'
-import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina-vista'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina'
 
 const t = textosPaginas
 
