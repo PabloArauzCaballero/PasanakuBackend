@@ -46,7 +46,29 @@ class CargoDireccionRepositorioTest {
                         "TABLERO_FINANCIERO_VER",
                         "TABLERO_COMERCIAL_VER",
                         "TABLERO_SISTEMAS_VER",
-                        "TABLERO_META_APROBAR");
+                        "TABLERO_META_APROBAR",
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE");
+        // La segunda aprobacion de compras grandes (CU-211) es decision del dueno: la tiene solo Direccion y no la
+        // junta
+        // nadie que compre, apruebe o pague.
+        assertThat(base.fetch(
+                                """
+                                SELECT r.codigo FROM identidad.rol r
+                                JOIN identidad.rol_permiso rp ON rp.rol_id = r.id
+                                JOIN identidad.permiso p ON p.id = rp.permiso_id
+                                WHERE p.codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE'
+                                """)
+                        .getValues(0, String.class))
+                .containsExactly("DIRECCION");
+        assertThat(
+                        base.fetchValue(
+                                """
+                        SELECT count(*) FROM identidad.par_incompatible i
+                        JOIN identidad.permiso a ON a.id = i.permiso_a_id
+                        JOIN identidad.permiso b ON b.id = i.permiso_b_id
+                        WHERE 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE' IN (a.codigo, b.codigo)
+                        """))
+                .isEqualTo(3L);
         var riesgos =
                 permisos.stream().collect(Collectors.toMap(f -> f.get(0, String.class), f -> f.get(1, String.class)));
         assertThat(ReglasDeRolPersonalizado.exigeCuatroOjos(riesgos.keySet(), riesgos))

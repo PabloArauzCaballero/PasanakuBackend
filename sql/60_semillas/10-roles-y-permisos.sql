@@ -56,7 +56,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
-  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros; no mueve dinero ni administra personas', NULL)
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas', NULL)
 ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
   WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
@@ -71,6 +71,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CATALOGO_EDITAR', 'Editar catálogos regulatorios', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CATALOGO_DATOS_EDITAR', 'Editar la ficha de gobierno de las tablas del catálogo de datos: estado, revisión, responsable y retención (CU-130)', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'Dar de alta y de baja activos fijos', 'activo_fijo', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE', 'Segunda aprobación de una compra grande y su tope (CU-103, CU-211); lo tiene solo Dirección', 'orden_compra', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_CERRAR', 'Cerrar un período o ejercicio contable', 'periodo_contable', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_COBRAR', 'Registrar cobros de cuentas por cobrar', 'cuenta_por_cobrar', 'GESTIONAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_COMPRAS', 'Dar de alta terceros comerciales y aprobar órdenes de compra', 'orden_compra', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
@@ -585,7 +586,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
-  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR'))
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
@@ -635,7 +637,10 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).'),
   ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).'),
   ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).'),
-  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).')
+  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).')
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b
