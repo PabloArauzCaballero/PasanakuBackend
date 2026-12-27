@@ -98,7 +98,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M2 | Alta de proveedor | Error del servidor junto a su campo, sin perder lo escrito | prueba de la pantalla → verde | HECHO |
 | H2.S3.M3 | Nueva orden de compra | Se elige el proveedor por nombre | prueba de la pantalla → verde | HECHO |
 | H2.S3.M4 | Registrar factura desde una orden | Muestra cuánto queda de la orden | prueba de la pantalla → verde | HECHO |
-| H2.S3.M5 | Ficha de la factura con su asiento | Espera que entre #1076, que trae la pantalla del asiento. Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
+| H2.S3.M5 | Ficha de la factura con su asiento | Espera que entre #1076, que trae la pantalla del asiento. Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | HECHO |
 | H2.S3.M6 | Pedir y confirmar una anulación desde la pantalla | Factura, pago y cuenta por cobrar; la cola dice qué espera a otra persona | prueba de la pantalla → verde | HECHO |
 | H2.S3.M7 | Recorrer las anulaciones contra el ERP real, con varias personas | Pedir, confirmar, descartar, la misma persona no confirma, dos a la vez → una | `playwright test -c playwright.erp-real.config.ts anulaciones` → verde | HECHO |
 | H2.S3.M8 | Decir que el ambiente no registra pagos ni cobros (#1018) | El servidor lo informa; sin botón y con qué hacer | `playwright test -c playwright.erp-real.config.ts dinero` → verde | HECHO |
