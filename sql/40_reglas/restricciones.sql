@@ -6141,6 +6141,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_documento_erp
 DROP FUNCTION IF EXISTS fn_ops_hechos_contables_en_espera();
 CREATE OR REPLACE FUNCTION fn_ops_hechos_sin_asentar(p_minutos INTEGER)
 RETURNS TABLE (motivo TEXT, hecho TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+BEGIN
+  -- Sin el plazo, ninguna fila cumpliría la comparación y la alarma daría cero: callada, no bien.
+  IF p_minutos IS NULL THEN
+    RAISE EXCEPTION 'ALR-59: falta el parámetro de minutos' USING ERRCODE = 'null_value_not_allowed';
+  END IF;
+  RETURN QUERY
   SELECT 'NO_LLEGO', coalesce(e.payload ->> 'hecho', 'SIN_DATO') || CASE WHEN e.tipo = 'erp.hecho_contable_anulado' THEN ' (anulación)' ELSE '' END,
          count(*), min(e.ocurrido_en)
     FROM erp.evento_dominio e
@@ -6159,8 +6165,8 @@ RETURNS TABLE (motivo TEXT, hecho TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
          SELECT 1 FROM nucleo_financiero.asiento_contable a
           WHERE a.origen_tipo = h.origen_tipo AND a.origen_id = h.origen_id
             AND (a.asiento_reversa_id IS NOT NULL) = (h.anulacion_id IS NOT NULL))
-   GROUP BY 1, 2
-$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+   GROUP BY 1, 2;
+END $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_hechos_sin_asentar(INTEGER) FROM PUBLIC;
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
