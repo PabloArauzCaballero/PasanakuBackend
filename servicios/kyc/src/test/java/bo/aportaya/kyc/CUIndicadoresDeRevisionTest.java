@@ -100,16 +100,19 @@ class CUIndicadoresDeRevisionTest {
         assertThat(de(c, 1).unidad()).isEqualTo(Indicador.Unidad.HORAS);
         assertThat(de(c, 1).valor())
                 .isEqualByComparingTo("2.17")
-                .isEqualByComparingTo(
-                        directo("SELECT round((sum(EXTRACT(EPOCH FROM resuelta_en) - EXTRACT(EPOCH FROM iniciada_en))"
-                                + " / 3600 / count(*))::numeric, 2)" + resueltas));
+                .isEqualByComparingTo(directo(
+                        """
+                SELECT round((sum(EXTRACT(EPOCH FROM resuelta_en) - EXTRACT(EPOCH FROM iniciada_en)) / 3600 /
+                count(*))::numeric, 2)%s"""
+                                .formatted(resueltas)));
         assertThat(c.get(1).personas().total()).isEqualTo(2);
         assertThat(de(c, 2).codigo()).isEqualTo("RECHAZO_DE_IDENTIDAD");
         assertThat(de(c, 2).denominador()).isEqualByComparingTo("3");
         assertThat(de(c, 2).valor())
-                .isEqualByComparingTo(
-                        directo("SELECT round(100.0 * count(*) FILTER (WHERE estado = 'RECHAZADA') / count(*), 2)"
-                                + resueltas));
+                .isEqualByComparingTo(directo(
+                        """
+                SELECT round(100.0 * count(*) FILTER (WHERE estado = 'RECHAZADA') / count(*), 2)%s"""
+                                .formatted(resueltas)));
         // Una persona con rechazo y una sin ninguno: el menor de los dos grupos.
         assertThat(c.get(2).personas().total()).isEqualTo(1);
     }

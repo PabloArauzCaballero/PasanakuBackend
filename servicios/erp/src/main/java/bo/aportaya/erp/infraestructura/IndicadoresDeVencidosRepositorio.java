@@ -43,36 +43,45 @@ public class IndicadoresDeVencidosRepositorio {
                AND NOT erp.fn_ctb_anulado('FACTURA', d.id)
             """;
 
+    // Se arman una sola vez y solo con constantes: nada de afuera entra al texto de la consulta.
+    private static final String SUMA =
+            """
+            SELECT COALESCE(sum(x.falta), 0), count(*) FROM (%s) x WHERE x.falta > 0
+            """;
+
+    private static final String POR_TERCERO =
+            """
+            SELECT x.quien, x.falta FROM (%s) x WHERE x.falta > 0
+            """;
+
+    private static final String SUMA_POR_COBRAR = SUMA.formatted(POR_COBRAR);
+    private static final String SUMA_POR_PAGAR = SUMA.formatted(POR_PAGAR);
+    private static final String CLIENTES = POR_TERCERO.formatted(POR_COBRAR);
+    private static final String PROVEEDORES = POR_TERCERO.formatted(POR_PAGAR);
+
     public Vencido porCobrar(DSLContext dsl, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        return sumar(dsl, POR_COBRAR, cierre, fin, moneda);
+        return sumar(dsl, SUMA_POR_COBRAR, cierre, fin, moneda);
     }
 
     public Vencido porPagar(DSLContext dsl, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        return sumar(dsl, POR_PAGAR, cierre, fin, moneda);
+        return sumar(dsl, SUMA_POR_PAGAR, cierre, fin, moneda);
     }
 
     public PersonasDetras clientes(DSLContext dsl, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        return terceros(dsl, POR_COBRAR, cierre, fin, moneda);
+        return terceros(dsl, CLIENTES, cierre, fin, moneda);
     }
 
     public PersonasDetras proveedores(DSLContext dsl, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        return terceros(dsl, POR_PAGAR, cierre, fin, moneda);
+        return terceros(dsl, PROVEEDORES, cierre, fin, moneda);
     }
 
-    private static Vencido sumar(DSLContext dsl, String base, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        Record r = dsl.fetchSingle(
-                "SELECT COALESCE(sum(x.falta), 0), count(*) FROM (" + base + ") x WHERE x.falta > 0",
-                fin,
-                moneda,
-                cierre);
+    private static Vencido sumar(DSLContext dsl, String consulta, LocalDate cierre, OffsetDateTime fin, String moneda) {
+        Record r = dsl.fetchSingle(consulta, fin, moneda, cierre);
         return new Vencido(r.get(0, BigDecimal.class), r.get(1, Long.class));
     }
 
     private static PersonasDetras terceros(
-            DSLContext dsl, String base, LocalDate cierre, OffsetDateTime fin, String moneda) {
-        return PersonasDetras.deImportes(
-                dsl,
-                DSL.resultQuery(
-                        "SELECT x.quien, x.falta FROM (" + base + ") x WHERE x.falta > 0", fin, moneda, cierre));
+            DSLContext dsl, String consulta, LocalDate cierre, OffsetDateTime fin, String moneda) {
+        return PersonasDetras.deImportes(dsl, DSL.resultQuery(consulta, fin, moneda, cierre));
     }
 }

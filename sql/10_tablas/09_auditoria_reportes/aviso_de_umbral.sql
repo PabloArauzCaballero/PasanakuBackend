@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS auditoria.aviso_de_umbral (
   CONSTRAINT ck_aviso_de_umbral_sentido CHECK (sentido IN ('BAJO', 'SOBRE'))
 );
 
-COMMENT ON TABLE auditoria.aviso_de_umbral IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador';
+COMMENT ON TABLE auditoria.aviso_de_umbral IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. El umbral que una persona configura sobre un indicador para que le avisen.';
 COMMENT ON COLUMN auditoria.aviso_de_umbral.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.aviso_de_umbral.persona_id IS 'UQ+codigo, IDX';
 COMMENT ON COLUMN auditoria.aviso_de_umbral.sentido IS 'CK';

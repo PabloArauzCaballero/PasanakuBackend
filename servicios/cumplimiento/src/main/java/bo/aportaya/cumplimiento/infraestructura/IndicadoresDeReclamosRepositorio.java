@@ -28,6 +28,24 @@ public class IndicadoresDeReclamosRepositorio {
                    BETWEEN ? AND ?
             """;
 
+    // Se arman una sola vez y solo con constantes: nada de afuera entra al texto de la consulta.
+    private static final String EN_PLAZO =
+            """
+            SELECT count(*) FILTER (WHERE fecha_respuesta <= limite), count(*) FROM (%s) v
+            """
+                    .formatted(VENCIAN);
+
+    private static final String PERSONAS =
+            """
+            SELECT usuario_id FROM (%s) v
+            """.formatted(VENCIAN);
+
+    private static final String PERSONAS_FUERA =
+            """
+            SELECT usuario_id FROM (%s) v WHERE fecha_respuesta IS NULL OR fecha_respuesta > limite
+            """
+                    .formatted(VENCIAN);
+
     public long ingresados(DSLContext dsl, LocalDate desde, LocalDate hasta) {
         return dsl.fetchSingle(
                         """
@@ -53,24 +71,14 @@ public class IndicadoresDeReclamosRepositorio {
     }
 
     public Cumplidos enPlazo(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        Record r = dsl.fetchSingle(
-                "SELECT count(*) FILTER (WHERE fecha_respuesta <= limite), count(*) FROM (" + VENCIAN + ") v",
-                desde,
-                hasta);
+        Record r = dsl.fetchSingle(EN_PLAZO, desde, hasta);
         return new Cumplidos(r.get(0, Long.class), r.get(1, Long.class));
     }
 
     /** Los dos grupos tienen que ser bastantes: quienes tuvieron alguno fuera de plazo y quienes no. */
     public PersonasDetras personasDelPlazo(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        PersonasDetras todas =
-                PersonasDetras.contar(dsl, DSL.resultQuery("SELECT usuario_id FROM (" + VENCIAN + ") v", desde, hasta));
-        PersonasDetras fuera = PersonasDetras.contar(
-                dsl,
-                DSL.resultQuery(
-                        "SELECT usuario_id FROM (" + VENCIAN + ") v"
-                                + " WHERE fecha_respuesta IS NULL OR fecha_respuesta > limite",
-                        desde,
-                        hasta));
+        PersonasDetras todas = PersonasDetras.contar(dsl, DSL.resultQuery(PERSONAS, desde, hasta));
+        PersonasDetras fuera = PersonasDetras.contar(dsl, DSL.resultQuery(PERSONAS_FUERA, desde, hasta));
         return PersonasDetras.deTasa(fuera, todas);
     }
 

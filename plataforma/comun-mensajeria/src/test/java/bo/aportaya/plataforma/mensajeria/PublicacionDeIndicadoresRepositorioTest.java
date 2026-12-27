@@ -126,7 +126,9 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
                         "2026-09-28",
                         "2026-09-29",
                         "2026-09-30",
-                        "2026-09");
+                        "2026-09",
+                        // Y el mes en curso, que desde E16 M6 tambien se mide.
+                        "2026-10");
         assertThat(emitidos("2026-09")).isEqualTo(1);
     }
 
@@ -148,7 +150,7 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         var a = new Anotador("2026-09-30");
         publicacion(a, "2026-10-01", 0, 0).diario();
 
-        assertThat(a.pedidos).hasSize(8).endsWith("2026-09-30", "2026-09");
+        assertThat(a.pedidos).hasSize(9).endsWith("2026-09-30", "2026-09", "2026-10");
         assertThat(emitidos("2026-09-30")).isZero();
         assertThat(emitidos("2026-09")).isEqualTo(1);
     }

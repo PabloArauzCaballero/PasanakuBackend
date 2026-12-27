@@ -1,70 +1,96 @@
-# Reporte — cierre de los tableros (intermedio)
+# Reporte — cierre de los tableros
 
-> **AVANCE: 2 / 16 — 12,5 %.** Una descartada aparte. Trabajo en curso: este reporte no es el de cierre.
+> **AVANCE: 12 / 16 — 75 %.** Tres a medias y una descartada.
 
-- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227`
-- Peldaño de evidencia (el más bajo de las áreas): `WRITTEN` (metas, avisos, recorrido web)
-
-El número es bajo porque casi todo lo escrito en `auditoria` e indicadores cambió después de su última
-corrida, y falta repetirla con la semilla unida (regla 30).
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
+- Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
 
 ## Completado
-| ID | Qué se logró | Comando | Resultado |
+| ID | Qué se logró | Verificación | Resultado |
 |---|---|---|---|
-| H1.S1.M2 | El expediente nuevo enlaza al anulado que reemplaza (`10ae240b5`) | `ng test` de cumplimiento | 381 pruebas en verde, `evidencia/expediente-reemplazo.txt` |
-| H1.S1.M11 | Riesgos y mora: los indicadores coinciden con la consulta directa | `integrationTest` de `aportes`, `garantia`, `entregas` | 13, 7 y 5 en verde, `evidencia/riesgos-y-mora.txt` |
+| M1 | Cada cargo ve las áreas que le tocan | pruebas de `auditoria` (`AreasVisiblesTest`) | PASS |
+| M2 | El expediente nuevo enlaza al anulado que reemplaza | `ng test` de cumplimiento | PASS, `evidencia/expediente-reemplazo.txt` |
+| M3 | Tablero en CSV y PDF; lo oculto sale sin número | `CU98ArchivoDelTableroTest`, e2e | PASS |
+| M4 | CU-58 entrega el archivo con permiso, rastro y vencimiento | `CU58EntregarArchivoTest` | PASS (salvo reportes sensibles, ver Riesgos) |
+| M5 | Metas: se proponen y aprueban antes del período | `CUMetasTest`, `CUMetasApiTest` | PASS |
+| M6 | Avisos de umbral: uno por día, correo sin cifras | `CUAvisosDeUmbralTest`, `CU80AvisoDeUmbralTest` | PASS |
+| M7 | Valor del mes en curso, solo cantidades | `CUIndicadoresEnCursoTest` | PASS |
+| M8 | Retención v2 y comisiones | `grupos`, `EsperaPorMaduracionTest` | PASS |
+| M10 | Contabilidad | `nucleo-financiero`, `erp` | PASS |
+| M11 | Riesgos y mora | `aportes`, `garantia`, `entregas` | PASS |
+| M13 | Operaciones | `kyc`, `notificaciones` | PASS |
+| M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts` | PASS |
 
 ## A medias
-### H1.S1.M1, M3, M4 — áreas por cargo, descarga CSV/PDF y archivo de CU-58
-- Qué anda: escritas y subidas (`c85c087a9`, `f3b7e4374`, `147c7df38`); `auditoria` daba 141 unitarias y 216 de integración en verde.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: repetir las pruebas de `auditoria` cuando termine el trabajo de metas, que toca los mismos archivos.
-- Dónde quedó: subido en la rama.
+### M12 — Cumplimiento y Soporte
+- Qué anda: indicadores de cumplimiento y reclamos.
+- Qué no anda: faltan `REQUERIMIENTOS_VENCIDOS`, `TICKETS_ABIERTOS`, `PRIMERA_RESPUESTA_TICKET`.
+- Qué falta exactamente: `REQUERIMIENTOS_VENCIDOS` lo destraba el dueño: decidir si el cálculo automático puede contar requerimientos. Los dos de tickets se calculan en `conversaciones`.
+- Dónde quedó: subido y compila.
 
-### H1.S1.M5 y M6 — metas y avisos de umbral
-- Qué anda: tres tablas en el modelo y su SQL generado; el resto se está escribiendo.
-- Qué no anda: en la última corrida fallaban `MetasApiTest` y `ArquitecturaTest.laWebNoTieneReglas`, y el backoffice no compilaba (`avisos-de-umbral.ts`).
-- Qué falta exactamente: terminar, poner en verde, revisar y subir.
-- Dónde quedó: sin commit; el árbol de trabajo todavía no compila.
+### M14 — Marketing
+- Qué anda: anuncios mostrados, toques, tasa, conversiones y presupuesto consumido.
+- Qué no anda: falta `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
+- Qué falta exactamente: `CLICS_EN_ENLACES` espera los enlaces cortos (E9).
+- Dónde quedó: subido y compila.
 
-### H1.S1.M8 — retención y comisiones
-- Qué anda: `RETENCION_60D` v2 sale recién a los 61 días (`0f413cf3d`); `grupos` 560 de integración en verde; la fórmula de comisiones v2 ya estaba en la semilla.
-- Qué no anda: sin el ajuste de espera en `auditoria`, la retención no se publica.
-- Qué falta exactamente: el ajuste está escrito con su prueba (`EsperaPorMaduracionTest`), sin commit; falta correrlo y subirlo.
-- Dónde quedó: código subido salvo el ajuste.
-
-### H1.S1.M10, M12, M13, M14, M15 — indicadores por área
-- Qué anda: calculados en los servicios dueños y subidos (`c72da9952`, `0f413cf3d`), con pruebas en verde al escribirlos; 28 definiciones unidas a la semilla, sin metas.
-- Qué no anda: dos casos de `CU192OperacionesRealesTest` (`nucleo-financiero`) fallan, también en una copia limpia de `5465b0596`. No están `TICKETS_ABIERTOS`, `PRIMERA_RESPUESTA_TICKET`, `REQUERIMIENTOS_VENCIDOS`, `AVISOS_COMERCIALES_ABIERTOS` ni `CLICS_EN_ENLACES`.
-- Qué falta exactamente: repetir las pruebas con la semilla unida. `CLICS_EN_ENLACES` espera a E9; `REQUERIMIENTOS_VENCIDOS` necesita que el dueño decida si el cálculo automático puede contar requerimientos.
-- Dónde quedó: subido; compila.
-
-### H1.S1.M16 — Sistemas y Dirección
-- Qué anda: el backoffice ofrece cada área a quien tiene `TABLERO_VER`.
-- Qué no anda: el recorrido `e2e/tableros-por-area.e2e.ts` todavía no corrió.
-- Qué falta exactamente: correrlo y mirar las capturas.
-- Dónde quedó: escrito.
+### M15 — Comercial
+- Qué anda: indicadores de `grupos` y de ventas.
+- Qué no anda: falta `AVISOS_COMERCIALES_ABIERTOS`.
+- Qué falta exactamente: su cálculo en `notificaciones`.
+- Dónde quedó: subido y compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M7 | TODO | Nada externo: valor en curso, solo cantidades. |
-| H1.S1.M9 | DESCARTADO | Se escribe con el primer desglose. |
+| M9 (desgloses) | DESCARTADO | No hay ningún desglose todavía; la regla se escribe con el primero. A confirmar. |
+
+## Variables
+| Variable | Valor por defecto | Nota |
+|---|---|---|
+| `TABLEROS_CARGOS_QUE_VEN_TODO` | `EXECUTIVE_READONLY,AUDITOR_INTERNO,AUDITOR_READONLY,SUPER_ADMIN` | `auditoria`; el compose ya la pasa |
+| `INDICADORES_RELLENO_MESES` / `_DIAS` | servicio 0; compose 13 / 35 | ahora la leen también `cumplimiento`, `erp`, `notificaciones`, `publicidad` |
+
+`auditoria.archivos.maximo-de-paginas: 100` es configuración fija. `auditoria` depende ahora de `comun-documentos`.
+
+## Cambio de base (SQL)
+Todo en `sql/`, generado; `sql/aplicar.sql` sobre una base con el esquema de `dev` corre dos veces sin error (`evidencia/base-existente.txt`).
+- Tablas nuevas: `auditoria.meta_de_indicador`, `aviso_de_umbral`, `aviso_emitido` (sin UPDATE ni DELETE), `indicador_en_curso`.
+- `ck_area_de_tablero_area` se amplía (DROP y ADD del CHECK).
+- Semillas: `15-eventos-y-plantillas` (evento y plantilla del aviso), `23-indicadores-tableros`.
+
+## Orden de despliegue
+1. `sql/aplicar.sql` y después `sql/60_semillas/sembrar.sql`.
+2. Temas: `aportaya.auditoria.umbral_cruzado` y su `.DLT`; `indicador_calculado` y `sin_valor` (con DLT) de `cumplimiento`, `kyc`, `notificaciones`, `erp`, `publicidad`.
+3. `notificaciones`, después los demás servicios dueños de indicadores, después `auditoria`.
+4. Backoffice.
 
 ## Evidencia
-`evidencia/expediente-reemplazo.txt`, `evidencia/riesgos-y-mora.txt`. Capturas: ninguna todavía.
+- `evidencia/pruebas-java.txt`: 12 769 pruebas de Java, 0 fallas, 0 salteadas; la puerta de cobertura de `comun-pruebas` falla (no lo modifica la rama).
+- `evidencia/backoffice-y-verificadores.txt`, `evidencia/base-existente.txt`, `evidencia/expediente-reemplazo.txt`, `evidencia/riesgos-y-mora.txt`.
+- Capturas de las pantallas cambiadas: 24 (tres anchos, dos temas), miradas, tomadas antes de unir `dev`. No se versionan y no se publicaron como adjunto: quedaron en el contenedor de la sesión.
 
 ## No cubierto
-Nada probado con Kafka real ni con los servicios levantados. Sin capturas. Sin correr `regenerar.sh` completo ni los verificadores sobre el estado final.
+Kafka real y servicios levantados. Envío real del correo. Backoffice contra el backend real (el e2e lo simula). Capturas posteriores a la unión de `dev`.
 
 ## Desvíos del plan
-`FamiliasVisiblesTest` se reemplazó por `AreasVisiblesTest` porque el requisito cambió (áreas por cargo). La pantalla de reportes ahora ofrece archivo, y su prueba cambió con ese requisito.
+- `FamiliasVisiblesTest` se reemplazó por `AreasVisiblesTest`: cambió el requisito (áreas por cargo).
+- La pantalla de reportes ahora ofrece archivo y su prueba cambió con ese requisito.
+- Dos expectativas cambiaron en `PublicacionDeIndicadoresRepositorioTest`.
 
 ## Riesgos residuales
-- Cargos que solo tienen `AUDITORIA_LEER` dejan de ver indicadores.
-- Orden de despliegue: primero el cambio de base, después `auditoria`, la semilla y los temas nuevos.
+- **Nadie puede aprobar metas todavía:** `TABLERO_META_APROBAR` no está en ningún cargo. Lo asigna la sesión de roles; después se borra su línea en `tareas-que-no-cierran.txt`.
+- Los cargos que solo tienen `AUDITORIA_LEER` dejan de ver indicadores.
+- El archivo de un reporte sensible no se entrega hasta que el dueño decida el cifrado. XLSX no se entrega.
+- Una cantidad en curso que vuelve a 0 conserva la última cifra provisoria hasta el cierre.
+- `ALR-80` a `ALR-82` no se usaron.
 
 ## Decisiones y ambigüedades
-- El archivo de CU-58 no se guarda: se vuelve a generar y solo se entrega si coincide la huella. El de datos sensibles no se entrega hasta que el dueño decida el cifrado. XLSX no se entrega.
-- «Reportes en plazo» cuenta enviados o aceptados a tiempo; los nunca generados no entran. A confirmar con Cumplimiento.
-- Vencido por cobrar y por pagar incluye lo que vence el día del cierre. A confirmar con Contabilidad.
+| Supuesto tomado | A quién confirmar |
+|---|---|
+| El archivo de CU-58 se vuelve a generar y solo se entrega si coincide la huella | Dueño |
+| «Reportes en plazo» cuenta enviados o aceptados a tiempo; los nunca generados no entran | Cumplimiento |
+| Vencido por cobrar y por pagar incluye lo que vence el día del cierre | Contabilidad |
+| La meta la propone quien ve el área (`TABLERO_COMPARTIR`), la aprueba otra persona y aprobada no cambia | Dueño |
+| El aviso de umbral es un correo transaccional sin cifras, sobre el valor mensual visible | Dueño |
+| Operaciones no ve `ENTREGAS_PENDIENTES` ni el tiempo de turno | Dirección |

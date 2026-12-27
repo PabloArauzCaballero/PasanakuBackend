@@ -126,14 +126,29 @@ class CUIndicadoresDeVencidosTest extends BaseDeErp {
         String[] t = tipos.split(",");
         String inicial = documento.endsWith("cobrar") ? "d.monto_cobrado" : "d.monto_pagado";
         String fuera = documento.endsWith("cobrar") ? "INCOBRABLE" : "ANULADA";
-        return dslFixtura
-                .fetchOne("SELECT COALESCE(SUM(f.falta), 0) FROM (SELECT d.monto - " + inicial
-                        + " - COALESCE((SELECT SUM(m.monto) FROM " + movimiento + " m WHERE m." + enlace
-                        + " = d.id AND m." + fecha + " < timestamptz '1905-07-01 00:00:00-04' AND "
-                        + sinAnular.formatted(t[1], "m") + "), 0) AS falta FROM " + documento
-                        + " d WHERE d.moneda = 'BOB' AND d.fecha_vencimiento <= DATE '1905-06-30' AND d.estado <> '"
-                        + fuera + "' AND " + sinAnular.formatted(t[0], "d") + ") f WHERE f.falta > 0")
-                .get(0, BigDecimal.class);
+        String consulta =
+                """
+                SELECT COALESCE(SUM(f.falta), 0)
+                  FROM (SELECT d.monto - %1$s
+                               - COALESCE((SELECT SUM(m.monto) FROM %2$s m
+                                            WHERE m.%3$s = d.id
+                                              AND m.%4$s < timestamptz '1905-07-01 00:00:00-04'
+                                              AND %5$s), 0) AS falta
+                          FROM %6$s d
+                         WHERE d.moneda = 'BOB' AND d.fecha_vencimiento <= DATE '1905-06-30'
+                           AND d.estado <> '%7$s' AND %8$s) f
+                 WHERE f.falta > 0
+                """
+                        .formatted(
+                                inicial,
+                                movimiento,
+                                enlace,
+                                fecha,
+                                sinAnular.formatted(t[1], "m"),
+                                documento,
+                                fuera,
+                                sinAnular.formatted(t[0], "d"));
+        return dslFixtura.fetchOne(consulta).get(0, BigDecimal.class);
     }
 
     private static BigDecimal monto(List<Calculado> c, String codigo) {

@@ -30,7 +30,8 @@ class CU80AvisoDeUmbralTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("un correo a quien puso el umbral, con el indicador y sin cifras; la segunda entrega no manda nada")
+    @DisplayName(
+            "Dado un umbral cruzado con su evento · Cuando se consume dos veces · Entonces sale un solo correo a quien lo puso, sin cifras")
     void unCorreo() {
         enTransaccionQueSeDeshace(() -> {
             UUID quien = fixtura.usuario();

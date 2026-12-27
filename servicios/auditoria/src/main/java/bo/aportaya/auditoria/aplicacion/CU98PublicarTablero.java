@@ -6,6 +6,7 @@ import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.SentidoDeMeta;
 import bo.aportaya.auditoria.dominio.Variacion;
+import bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -13,6 +14,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -47,16 +49,22 @@ public class CU98PublicarTablero {
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
     private final MargenMinimo margenMinimo;
+    private final IndicadorEnCursoRepositorio enCurso;
+    private final Reloj reloj;
 
     public CU98PublicarTablero(
             Datos datos,
             IndicadorRepositorio indicadores,
             IndicadorSinValorRepositorio huecos,
-            MargenMinimo margenMinimo) {
+            MargenMinimo margenMinimo,
+            IndicadorEnCursoRepositorio enCurso,
+            Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
         this.margenMinimo = margenMinimo;
+        this.enCurso = enCurso;
+        this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
@@ -80,11 +88,14 @@ public class CU98PublicarTablero {
         UUID dimensionId = entrada.dimensionId().orElse(null);
 
         return datos.conContexto(ctx, dsl -> {
-            List<Indicador> publicados =
+            List<Indicador> cerrados =
                     indicadores.delPeriodo(dsl, entrada.periodo(), dimension.name(), dimensionId, publico).stream()
                             .filter(fila -> duenos.contains(fila.duenoFamilia()))
                             .map(fila -> publicar(dsl, fila, entrada, dimension, dimensionId, publico))
                             .toList();
+            List<Indicador> publicados = dimension == Dimension.GLOBAL
+                    ? TarjetasEnCurso.sumar(dsl, enCurso, reloj, entrada.periodo(), duenos, cerrados)
+                    : cerrados;
 
             // Provisorio es del tablero entero y no de cada tarjeta: si un solo
             // indicador del periodo se calculo sin cuadrar, la lectura de todos queda

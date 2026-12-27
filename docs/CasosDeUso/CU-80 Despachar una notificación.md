@@ -379,6 +379,10 @@ Entonces el beneficiario recibe una sola vez qué corregir y que su plata sigue 
 Dado un cobro devuelto y vuelto a pagar
 Cuando se acredita el segundo pago
 Entonces el beneficiario también recibe ese aviso
+
+Dado un umbral cruzado con su evento
+Cuando se consume dos veces
+Entonces sale un solo correo a quien lo puso, sin cifras
 ```
 
 ## Ver también

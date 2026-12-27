@@ -23,7 +23,8 @@ class CU98ArchivoDelTableroTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("lo que la pantalla oculta sale en el archivo sin numero y con su motivo")
+    @DisplayName(
+            "Dado un indicador que la pantalla oculta · Cuando se baja el tablero en archivo · Entonces sale sin número y con su motivo")
     void ocultoSaleOculto() {
         String visto = "ARCHIVO_VISTO";
         String oculto = "ARCHIVO_OCULTO";
@@ -52,7 +53,7 @@ class CU98ArchivoDelTableroTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("el PDF se genera como PDF")
+    @DisplayName("Dado el tablero de un período · Cuando se pide en PDF · Entonces el archivo es un PDF")
     void pdf() {
         assertThat(archivo(EscribirArchivo.Formato.PDF, Set.of("Riesgos"))).startsWith("%PDF-");
     }

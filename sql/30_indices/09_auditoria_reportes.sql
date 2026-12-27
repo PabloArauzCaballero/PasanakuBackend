@@ -120,6 +120,9 @@ CREATE INDEX IF NOT EXISTS ix_aviso_de_umbral_persona_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_emitido_dia_aviso_de_umbral_id
   ON auditoria.aviso_emitido (dia, aviso_de_umbral_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_en_curso_unidad_periodo_codigo
+  ON auditoria.indicador_en_curso (unidad, periodo, codigo);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace

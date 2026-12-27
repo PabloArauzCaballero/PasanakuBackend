@@ -28,8 +28,9 @@ public class MetaRepositorio {
     static final Field<BigDecimal> VIGENTE = DSL.coalesce(APROBADA, DSL.field("k.meta", BigDecimal.class));
 
     private static final String COLUMNAS =
-            "SELECT id, codigo, unidad, periodo, valor, estado, propuesta_por, propuesta_en, aprobada_por, aprobada_en, version"
-                    + " FROM auditoria.meta_de_indicador";
+            """
+                SELECT id, codigo, unidad, periodo, valor, estado, propuesta_por, propuesta_en, aprobada_por,
+                aprobada_en, version FROM auditoria.meta_de_indicador""";
 
     /** De a uno por meta: entre mirar si existe y guardarla no se mete otra propuesta. */
     public void deAUno(DSLContext dsl, String codigo, String unidad, String periodo) {

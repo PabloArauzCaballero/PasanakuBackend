@@ -13,6 +13,6 @@ CREATE TABLE IF NOT EXISTS auditoria.aviso_emitido (
   CONSTRAINT pk_aviso_emitido PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE auditoria.aviso_emitido IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] Poder demostrar todo lo anterior ante un reclamo o un regulador';
+COMMENT ON TABLE auditoria.aviso_emitido IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] Cada aviso de umbral que salió, con el día, el periodo y el valor que lo disparó.';
 COMMENT ON COLUMN auditoria.aviso_emitido.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.aviso_emitido.aviso_de_umbral_id IS 'FK, UQ+dia';
