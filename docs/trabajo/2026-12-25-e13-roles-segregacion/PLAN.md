@@ -37,8 +37,8 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
-| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
-| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS (2026-12-27: sembradas las filas 7 y 8, 17 pares; `CU08ParesIncompatiblesTest` y `SegregacionDeFuncionesTest` PASS y siembra dos veces con salida 0. Faltan las filas 1 a 5: BLOQUEADO por D-1 y D-2, lo destraba el dueño) |
+| H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | A MEDIAS (2026-12-27: `RISK_MANAGER`, `COMPLIANCE_MANAGER`, `COMPLIANCE_ANALYST`, `AUDITOR_READONLY` y `SUPPORT_AGENT` no se ofrecen ni se dan; `CU08DuplicadosSinAsignarTest` y `RolesControllerWebTest` PASS. `ADMIN_PLATAFORMA` sigue ofrecido porque tiene permisos que `SUPER_ADMIN` no: BLOQUEADO por D-1. La siembra de arranque todavía los admite: se decide en H4.S1.M3) |
 | H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
 | H1.S1.M5 | `MARKETING` crea campañas y `MARKETING_MANAGER` las aprueba | Ninguno tiene los dos permisos | `SegregacionDeFuncionesTest` | HECHO |
 
@@ -113,7 +113,7 @@ superadministradores sin el sí del usuario.
 | H2.S1.M8 | La bitácora de eventos no muestra ni guarda documentos, cuentas, teléfonos ni correos | Se tapan al leer y al escribir; la fila guardada no cambia | `CUBitacoraDeAccesosTest` y corrida real de los que escriben | HECHO |
 | H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | BLOQUEADO (DECISION_REQUIRED: lo confirma el usuario; código listo en -h19, sin integrar) |
 | H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
-| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
+| H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | HECHO (2026-12-27: `POST /identidad/participantes/exportaciones`, mismo permiso y mismo tope horario que la búsqueda; `CU134DescargaDelPadronTest` con `svc_identidad` y `DescargaDelPadronWebTest` PASS en la corrida completa de `identidad`) |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |
 
@@ -122,7 +122,7 @@ superadministradores sin el sí del usuario.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | TODO |
+| H2.S2.M1 | Vencimiento de la revelación | Vencida, hay que volver a pedirla | `integrationTest` con reloj fijo | A MEDIAS (2026-12-27: el servidor da `venceEn` a los 15 min, D-3 provisorio; `CU134VencimientoDeRevelacionTest` con reloj fijo PASS. Falta verificar la pantalla) |
 
 ## H3 — Sistemas se entera siempre
 **CA:** Dado un cambio de acceso o una revelación, cuando ocurre, entonces cada superusuario recibe un correo, o aparece una alarma visible.

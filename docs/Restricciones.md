@@ -65,7 +65,7 @@ fn_<dominio>_<accion>  función
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
-| `R-TKT` | Tickets de soporte | 4 |
+| `R-TKT` | Tickets de soporte | 7 |
 
 ---
 
@@ -2964,6 +2964,8 @@ CREATE TRIGGER tg_cribado_contraparte_transicion
 | R-CON-06 | No se opera sin contrato de adhesión aceptado | ASFI | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
 | R-CON-07 | Debe existir tarifario publicado vigente | ASFI | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-CON-08 | Los extractos se archivan con hash | ASFI | [[CU-15 Emitir extracto y certificado de saldo]] |
+| R-CON-09 | Una devolución rechazada deja una sola tarea en su reclamo: dice quién la toma y cómo se cierra, quien reclama no la ve, y quien rechazó no la cierra | Que lo prometido a la persona no se pierda (condición 160) | [[CU-52 Atender un reclamo en plazo]] |
+| R-CON-10 | Un reclamo se cierra a favor solo con una devolución de ese reclamo y esa persona, por el mismo monto y moneda, ya autorizada, y una devolución repara un solo reclamo | No contestarle «te lo devolvemos» a nadie sin que sea cierto (condición 184) | [[CU-52 Atender un reclamo en plazo]] |
 
 ```sql
 -- R-CON-01 · plazo guardado, nunca recalculado
@@ -3032,6 +3034,35 @@ ALTER TABLE estado_cuenta_billetera
   ADD CONSTRAINT ck_extracto_cuadra CHECK (
       saldo_final = saldo_inicial + total_creditos - total_debitos
   );
+
+-- R-CON-09 · la tarea que deja en un reclamo su devolución rechazada (condición 160). Una por devolución. Quien reclama no la ve ni
+-- la toma aunque sea del cargo: su propio reclamo lo atienden otros. Una tarea resuelta no cambia.
+CREATE UNIQUE INDEX uq_tarea_de_reclamo_origen ON tarea_de_reclamo (origen_clase, origen_id);
+CREATE INDEX ix_tarea_de_reclamo_abiertas ON tarea_de_reclamo (vence_en, id) WHERE estado <> 'RESUELTA';
+ALTER TABLE tarea_de_reclamo
+  ADD CONSTRAINT ck_tarea_de_reclamo_tomada CHECK (
+      (estado = 'PENDIENTE') = (tomada_por IS NULL) AND (tomada_por IS NULL) = (tomada_en IS NULL)
+  ),
+  ADD CONSTRAINT ck_tarea_de_reclamo_resuelta CHECK (
+      (estado = 'RESUELTA') = (resuelta_por IS NOT NULL)
+      AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
+                                    AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
+  );
+
+-- R-CON-10 · una devolución repara un solo reclamo. El resto (de quién es, por cuánto y si está autorizada) lo sabe tarifas y lo
+-- comprueba CU-52 antes de cerrar: esta base no lee la ajena.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_devolucion
+  ON reclamo_cliente (devolucion_comision_id) WHERE devolucion_comision_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
+  BEFORE UPDATE ON tarea_de_reclamo
+  FOR EACH ROW WHEN (OLD.estado = 'RESUELTA')
+  EXECUTE FUNCTION cumplimiento.fn_con_tarea_resuelta_final();
 ```
 
 ---
@@ -4965,6 +4996,18 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-CON-09 · quién ve la tarea de un reclamo: el sistema y el cargo, salvo que sea quien reclama.
+ALTER TABLE tarea_de_reclamo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tarea_de_reclamo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_tarea_de_reclamo_reservada ON tarea_de_reclamo
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())))
+  WITH CHECK (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())));
 
 -- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
 -- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
@@ -9179,6 +9222,9 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
+| R-TKT-05 | La resolución de un reclamo de entrega se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
+| R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
 ```sql
 -- R-TKT-01 · la garantia es el sellado append-only (sql/35_append_only), emitido desde la lista
@@ -9271,6 +9317,89 @@ ALTER TABLE conversaciones.ticket_atencion
   AND (estado <> 'RESUELTO' OR resuelto_en IS NOT NULL)
   AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
   AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
+
+-- R-TKT-05 · una sola resolucion, de alguien que no es parte, y el ticket espera al reclamo.
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_coherente CHECK (
+      ((estado = 'RESUELTO') = (resolucion IS NOT NULL))
+  AND ((resolucion IS NULL) = (motivo_resolucion IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_por IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_en IS NULL))
+  AND ((estado = 'CERRADO') = (causa_cierre IS NOT NULL))
+  AND ((causa_cierre IS NULL) = (cerrado_en IS NULL))
+  AND (estado <> 'EN_REVISION' OR respondido_en IS NOT NULL));
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
+      cliente_id <> abierto_por
+  AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
+  END IF;
+  IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+     OR NEW.compra_id IS DISTINCT FROM OLD.compra_id OR NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.abierto_por IS DISTINCT FROM OLD.abierto_por OR NEW.motivo IS DISTINCT FROM OLD.motivo
+     OR NEW.monto IS DISTINCT FROM OLD.monto OR NEW.moneda IS DISTINCT FROM OLD.moneda
+     OR NEW.vence_respuesta_en IS DISTINCT FROM OLD.vence_respuesta_en
+     OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % no cambia de partes, importe ni plazo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_reclamo_entrega_guardas
+  BEFORE UPDATE ON conversaciones.reclamo_entrega
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_reclamo_guardas();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_espera_al_reclamo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RESUELTO', 'CERRADO') AND NEW.estado IS DISTINCT FROM OLD.estado
+     AND EXISTS (SELECT 1 FROM conversaciones.reclamo_entrega r
+                  WHERE r.ticket_atencion_id = NEW.id AND r.estado IN ('ESPERANDO_CLIENTE', 'EN_REVISION')) THEN
+    RAISE EXCEPTION 'R-TKT-05: el ticket % tiene un reclamo de entrega sin resolver', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
+  BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
+-- R-TKT-06 · una encuesta de 1 a 5, y solo de un ticket cerrado (que no se reabre: R-TKT-02).
+ALTER TABLE conversaciones.encuesta_ticket
+  ADD CONSTRAINT ck_encuesta_ticket_escala CHECK (puntaje BETWEEN 1 AND 5);
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM conversaciones.ticket_atencion t
+                  WHERE t.id = NEW.ticket_atencion_id AND t.estado = 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-06: el ticket % todavia no esta cerrado', NEW.ticket_atencion_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_encuesta_ticket_de_cerrado
+  BEFORE INSERT ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_encuesta_de_cerrado();
+
+-- R-TKT-07 · el titulo encuentra una sola respuesta activa, y nadie pisa el cambio de otro.
+CREATE UNIQUE INDEX uq_respuesta_guardada_titulo_activa
+  ON conversaciones.respuesta_guardada (lower(titulo)) WHERE activa;
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_respuesta_version() RETURNS trigger AS $$
+BEGIN
+  IF NEW.version <> OLD.version + 1 THEN
+    RAISE EXCEPTION 'R-TKT-07: la respuesta guardada % avanza de a una version', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_respuesta_guardada_version
+  BEFORE UPDATE ON conversaciones.respuesta_guardada
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_respuesta_version();
 ```
 
 ## R-INV — Inversiones voluntarias

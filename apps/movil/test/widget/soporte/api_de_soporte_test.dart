@@ -60,6 +60,7 @@ void main() {
     responde(a.onGet, '$_t/x/mensajes', 'listarMensajesDeMiTicket');
     responde(a.onGet, '/conversaciones/soporte/horario', 'consultarAtencion');
     responde(a.onPost, '$_t/x/cierre', 'cerrarMiTicket');
+    responde(a.onPut, '$_t/x/encuesta', 'calificarMiTicket');
     responde(
       a.onPost,
       '/conversaciones/soporte/tiempo-real/boletos',
@@ -71,6 +72,7 @@ void main() {
     expect(hilo.elementos.single.adjuntoId, isNotNull);
     expect((await api.consultarAtencion()).primeraRespuestaMinutos, 1);
     expect((await api.cerrar('x')).codigo, isNotEmpty);
+    expect((await api.calificar('x', 5, comentario: 'Bien')).puntaje, 1);
     expect(await api.emitirBoleto(), isNotEmpty);
   });
 
@@ -183,6 +185,7 @@ void main() {
         'verAdjuntoDeMiTicket',
         'marcarLeidoMiTicket',
         'cerrarMiTicket',
+        'calificarMiTicket',
         'emitirBoletoDeSoporte',
       });
       final adaptador = File(

@@ -51,7 +51,7 @@ public class RolesController implements RolesApi {
         if (Boolean.TRUE.equals(asignablesAPersonalInterno)) {
             // GU-13: el selector de roles de un operador no ofrece los de participante, grupo, anunciante ni servicio.
             roles = roles.stream()
-                    .filter(rol -> RolesParaPersonalInterno.admite(rol.getCodigo(), rol.getAmbito()))
+                    .filter(rol -> RolesParaPersonalInterno.admiteAsignacionNueva(rol.getCodigo(), rol.getAmbito()))
                     .toList();
         }
         return ResponseEntity.ok(roles);

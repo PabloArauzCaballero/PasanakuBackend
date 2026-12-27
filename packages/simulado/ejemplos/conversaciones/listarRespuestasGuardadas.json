@@ -1,0 +1,63 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarRespuestasGuardadas",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/respuestas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "respuestaId": "b0ba3486-e89d-4fb0-8827-4b369957b436",
+            "titulo": "titulo",
+            "texto": "texto",
+            "categoria": "ACCESO",
+            "version": 1,
+            "actualizadaPor": {
+              "operadorId": "f7800aca-c61f-4322-819f-59e8bd9f5dec",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "actualizadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "respuestaId": "b0ba3486-e89d-4fb0-8827-4b369957b436",
+            "titulo": "titulo",
+            "texto": "texto",
+            "categoria": "ACCESO",
+            "version": 1,
+            "actualizadaPor": {
+              "operadorId": "f7800aca-c61f-4322-819f-59e8bd9f5dec",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "actualizadaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU161-07",
+        "mensaje": "La operación fue rechazada por la regla AP-CU161-07.",
+        "detalle": {},
+        "trazaId": "traza-listarRespuestasGuardadas-rechazo"
+      }
+    }
+  }
+}

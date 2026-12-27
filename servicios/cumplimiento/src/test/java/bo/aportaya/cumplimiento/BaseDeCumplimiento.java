@@ -15,6 +15,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU47EvaluarRiesgoDeProducto;
 import bo.aportaya.cumplimiento.aplicacion.CU48CalibrarReglas;
 import bo.aportaya.cumplimiento.aplicacion.CU49DesignarOficial;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU53ElevarReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU54EscalarPlanesVencidos;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
@@ -90,6 +91,8 @@ abstract class BaseDeCumplimiento {
     static CU48CalibrarReglas reglaCU;
     static CU49DesignarOficial oficialCU;
     static CU52AtenderReclamo reclamoCU;
+    static CU52ResponderReclamo respuestaCU;
+    static final DevolucionDelReclamoDeEnsayo DEVOLUCIONES = new DevolucionDelReclamoDeEnsayo();
     static CU53ElevarReclamo instanciaCU;
     static CU56EjecutarPruebaDeContinuidad continuidadCU;
     static CU94ElevarAlComite comiteCU;

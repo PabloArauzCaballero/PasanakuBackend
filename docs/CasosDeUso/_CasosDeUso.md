@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 166
+total_casos: 167
 fecha: 2026-08-14
 ---
 
@@ -262,6 +262,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 | [[CU-160 Pedir ayuda y conversar con soporte]] | Abrir un ticket desde Ayuda o desde un movimiento y seguirlo en vivo | Participante | ADR-075 · Regla 90.1.3 |
 | [[CU-161 Atender los tickets de soporte]] | Bandeja con vencimientos, tomar, reasignar, notas internas e historial | Soporte | ADR-075 · Regla 90.2.7 |
+| [[CU-162 Resolver el reclamo de entrega de un negocio]] | Escuchar al cliente y decidir a quién le corresponde el dinero retenido de una compra | Soporte | ADR-075 · Regla 91.4 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 | [[CU-180 Armar y aprobar un aviso comercial al teléfono]] | Escribir, probar y aprobar entre dos personas | Operador · Aprobador de publicidad | Regla 90.2.8 |
 | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] | Una vez por persona, con permiso, descanso y tope | Sistema | Regla 90.2.8 |

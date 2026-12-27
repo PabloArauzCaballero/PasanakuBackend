@@ -131,9 +131,11 @@ abstract class RutasDeParticipantes implements IdentidadApi {
         ContextoSesion ctx = sesion.actual();
         String campo = e.getCampo().getValue();
         return consulta.revelar(usuarioId, campo, e.getJustificacion(), e.getEvidenciaMfa(), ip(), ctx)
-                .map(valor -> ResponseEntity.ok(new DatoRevelado()
+                .map(dato -> ResponseEntity.ok(new DatoRevelado()
                         .campo(DatoRevelado.CampoEnum.fromValue(campo))
-                        .valor(valor)))
+                        .valor(dato.valor())
+                        .venceEn(dato.venceEn())
+                        .vigenciaSegundos((int) CU134ConsultarParticipante.VIGENCIA_DE_LA_REVELACION.toSeconds())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 

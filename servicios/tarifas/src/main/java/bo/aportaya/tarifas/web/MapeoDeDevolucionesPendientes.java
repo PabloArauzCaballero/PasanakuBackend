@@ -1,7 +1,9 @@
 package bo.aportaya.tarifas.web;
 
+import bo.aportaya.tarifas.aplicacion.DevolucionParaElReclamo.Hallada;
 import bo.aportaya.tarifas.aplicacion.DevolucionesPendientes.Fila;
 import bo.aportaya.tarifas.aplicacion.DevolucionesPendientes.Pagina;
+import bo.aportaya.tarifas.web.generado.modelo.DevolucionDeUnReclamo;
 import bo.aportaya.tarifas.web.generado.modelo.DevolucionPendiente;
 import bo.aportaya.tarifas.web.generado.modelo.PaginaDeDevolucionesPendientes;
 
@@ -20,6 +22,16 @@ final class MapeoDeDevolucionesPendientes {
             salida.setProximoDespuesDeId(ultima.devolucionId());
         }
         return salida;
+    }
+
+    static DevolucionDeUnReclamo deUnReclamo(Hallada d) {
+        var r = new DevolucionDeUnReclamo();
+        r.setDevolucionId(d.devolucionId());
+        r.setReclamoId(d.reclamoId());
+        r.setUsuarioId(d.usuarioId());
+        r.setMonto(MapeoDeTarifas.dinero(d.monto()));
+        r.setEstado(DevolucionDeUnReclamo.EstadoEnum.fromValue(d.estado()));
+        return r;
     }
 
     private static DevolucionPendiente fila(Fila f) {

@@ -55,6 +55,8 @@ const ESPERADO: Record<string, string[]> = {
   MERCHANT_OPERATIONS: [],
   AUDITOR_READONLY: ['operacion', 'contabilidad', 'configuracion'],
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
+  // La jefatura de soporte solo abre Soporte, que esta lista de secciones no mira: se comprueba aparte, abajo.
+  SUPPORT_MANAGER: [],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],
@@ -90,8 +92,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta y tres roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(53)
+  it('el catálogo parseado tiene los cincuenta y cuatro roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(54)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 
@@ -100,6 +102,12 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
       expect(seccionesDe(rol)).toEqual(esperado)
     })
   }
+
+  it('Soporte lo abren quienes atienden; las respuestas guardadas las cambia solo la jefatura', () => {
+    const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => alcanza(permiso, tokenDe(r), true)).sort()
+    expect(quienes('ver:soporte')).toEqual(['SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
+    expect(quienes('RESPUESTA_SOPORTE_EDITAR')).toEqual(['SUPPORT_MANAGER'])
+  })
 
   it('participante y organizador (los roles de la app) solo tienen tablero y ayuda en el backoffice', () => {
     for (const rol of ['PARTICIPANTE', 'ORGANIZADOR']) {

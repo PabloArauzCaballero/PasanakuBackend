@@ -54,6 +54,9 @@ final class AsignacionesPedidas {
         if (!haceFalta(dsl, rolId)) {
             return Optional.empty();
         }
+        // Un duplicado tampoco queda esperando aprobacion.
+        asignar.exigirRolQueSeSigueDando(
+                dsl, rolId, accesos.ambitoDelRol(dsl, rolId).orElse(""));
         Set<String> permisos = accesos.permisosDelRol(dsl, rolId);
         // El conflicto se dice ya: nadie tiene que aprobar algo que la regla va a rechazar igual.
         asignar.exigirSinConflicto(dsl, pedida.usuarioId(), rolId, ahora);

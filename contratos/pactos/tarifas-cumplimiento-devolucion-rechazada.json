@@ -1,0 +1,41 @@
+{
+ "productor": "tarifas",
+ "consumidor": "cumplimiento",
+ "version": 1,
+ "descripcion": "Se rechazó o se retiró una devolución de comisión pedida por un reclamo (CU-33, condición 160): cumplimiento le deja una tarea a quien los atiende (R-CON-09). Productor: CU33RechazarDevolucion por su outbox. Consumidor: AbrirTareaDeReclamo vía ConsumidorDeDevolucionesRechazadasKafka. Lo comparten CU33RechazoTest (productor) y ConsumidorDeDevolucionesRechazadasKafkaTest (consumidor).",
+ "topico": "aportaya.tarifas.devolucion_rechazada",
+ "tipo": "tarifas.devolucion_rechazada",
+ "agregado": "devolucion_comision",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "devolucionId": "uuid de la devolución rechazada",
+  "reclamoId": "uuid del reclamo que la pidió; sin reclamo no hay evento",
+  "motivo": "motivo codificado con el que se pidió; el texto del rechazo no viaja",
+  "retirada": "true si la retiró quien la pidió",
+  "rechazadaPor": "uuid de la persona del cargo",
+  "rechazadaEn": "instante del rechazo, ISO-8601 con desfase"
+ },
+ "consumidorExige": [
+  "devolucionId",
+  "reclamoId",
+  "motivo",
+  "retirada",
+  "rechazadaPor",
+  "rechazadaEn"
+ ],
+ "ejemplo": {
+  "devolucionId": "f0000000-0000-4000-8000-000000000001",
+  "reclamoId": "f0000000-0000-4000-8000-000000000002",
+  "motivo": "RECLAMO_PROCEDENTE",
+  "retirada": "false",
+  "rechazadaPor": "f0000000-0000-4000-8000-000000000003",
+  "rechazadaEn": "2026-12-25T15:00:00Z"
+ },
+ "garantias": [
+  "una tarea por devolución, aunque el aviso llegue dos veces",
+  "sin importe, sin datos de la persona y sin el texto del rechazo"
+ ]
+}
