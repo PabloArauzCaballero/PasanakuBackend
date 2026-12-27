@@ -1120,25 +1120,6 @@ reglas:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
 
-# El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
-# un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
-outbox:
-  esquemas: [aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones,
-             kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia]
-  condicion: >-
-    (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
-    OR (estado = 'TOMADO' AND tomado_en < now() - make_interval(mins => :cola_minutos))
-    OR estado = 'FALLIDO'
-  # ALR-54: el aviso `r` ya fallo, sigue sin salir, y hay otro posterior de su mismo agregado esperandolo. «Ya fallo» se mira
-  # por estado, intentos y proximo intento: rol_alarmas no lee el texto del error, y el rescate pone los intentos en cero.
-  retiene: >-
-    r.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
-    AND (r.estado = 'FALLIDO' OR r.intentos > 0 OR r.proximo_intento_en IS NOT NULL)
-    AND r.ocurrido_en < now() - make_interval(mins => :cola_minutos)
-    AND EXISTS (SELECT 1 FROM {esquema}.evento_dominio p
-                 WHERE p.agregado_id = r.agregado_id AND p.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
-                   AND (p.ocurrido_en, p.id) > (r.ocurrido_en, r.id))
-
   - id: ALR-50
     nombre: control_de_negocio_por_aclarar
     # Se enciende (borrando esta linea) cuando el proceso de E6 sepa callar fuera de Cumplimiento el codigo de una alarma reservada.
@@ -1161,6 +1142,23 @@ outbox:
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()
 
+  - id: ALR-78
+    nombre: huella_de_documento_sin_comparar
+    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
+      documento es de una persona parte de un negocio.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-78-huella-de-documento-sin-comparar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
@@ -1179,20 +1177,3 @@ outbox:
     AND EXISTS (SELECT 1 FROM {esquema}.evento_dominio p
                  WHERE p.agregado_id = r.agregado_id AND p.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
                    AND (p.ocurrido_en, p.id) > (r.ocurrido_en, r.id))
-
-  - id: ALR-78
-    nombre: huella_de_documento_sin_comparar
-    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
-    enlace: /sistemas/servicios
-    descripcion: >-
-      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
-      documento es de una persona parte de un negocio.
-    severidad: CRITICA
-    reservada: false
-    responsable_rol: SYSTEMS_ADMIN
-    escalamiento_rol: RESPONSABLE_SEGURIDAD
-    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
-    runbook: docs/operacion/alarmas/ALR-78-huella-de-documento-sin-comparar.md
-    fuente: prometheus
-    detector: |
-      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
