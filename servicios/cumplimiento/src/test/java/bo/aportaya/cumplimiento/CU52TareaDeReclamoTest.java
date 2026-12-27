@@ -169,7 +169,7 @@ class CU52TareaDeReclamoTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "R-BIL-58 · el reembolso rechazado usa la misma tarea, unica por reembolso; el titular no revela lo ajeno")
+            "Dado un reembolso de cuota pedido desde un reclamo · Cuando llega dos veces el aviso de que se rechazó · Entonces queda una sola tarea de reembolso")
     void deUnReembolso() {
         UUID reembolso = UUID.randomUUID();
         var aviso = new DevolucionRechazada(

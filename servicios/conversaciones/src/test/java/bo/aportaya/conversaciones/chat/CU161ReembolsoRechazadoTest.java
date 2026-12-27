@@ -43,7 +43,7 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
 
     @Test
     @DisplayName(
-            "correcto · deja una nota y devuelve el caso resuelto a quien lo atendia; la persona no recibe mensaje")
+            "Dado un ticket resuelto desde el que se pidió un reembolso · Cuando llega el aviso de que se rechazó · Entonces queda una nota, vuelve a quien lo atendía y la persona no recibe mensaje")
     void devuelveElResuelto() {
         UUID persona = usuario();
         UUID operador = usuario();
@@ -67,8 +67,10 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
         assertThat(contar("SELECT count(*)::int FROM conversaciones.nota_ticket WHERE ticket_atencion_id = ?", ticket))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM conversaciones.ticket_atencion WHERE id = ? AND estado = 'EN_ATENCION' "
-                                + "AND asignado_a = ? AND resuelto_en IS NULL",
+                        """
+                        SELECT count(*)::int FROM conversaciones.ticket_atencion
+                         WHERE id = ? AND estado = 'EN_ATENCION' AND asignado_a = ? AND resuelto_en IS NULL
+                        """,
                         ticket,
                         operador))
                 .isEqualTo(1);
@@ -78,7 +80,8 @@ class CU161ReembolsoRechazadoTest extends BaseDeSoporte {
     }
 
     @Test
-    @DisplayName("límite · a un caso cerrado solo se le agrega la nota: no se reabre")
+    @DisplayName(
+            "Dado un ticket cerrado desde el que se pidió un reembolso · Cuando llega el aviso de que se rechazó · Entonces solo se le agrega la nota y sigue cerrado")
     void cerrado() {
         UUID operador = usuario();
         UUID ticket = tomadoPor(usuario(), operador);

@@ -253,6 +253,10 @@ paths:
             B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
             `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
             su `codigo` no es de un CU). No se solicita nada.
+        '503':
+          description: >-
+            `AP-CU19-11`: el dueño del caso de `origen` no contestó y no se puede comprobar que sea de quien pide.
+            No se pide nada; se reintenta (`Retry-After`).
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
         # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
@@ -1728,7 +1732,7 @@ components:
       required: [clase, id]
       description: >-
         El reclamo o el caso de soporte desde el que se pide. Tiene que ser de quien pide (422 `AP-CU19-10`); si su dueño no
-        contesta no se pide (503). Si el reembolso se rechaza, el caso se entera. Sin caso no se manda.
+        contesta no se pide (503 `AP-CU19-11`). Si el reembolso se rechaza, el caso se entera. Sin caso no se manda.
       properties:
         clase: { type: string, enum: [RECLAMO, TICKET] }
         id: { type: string, format: uuid }

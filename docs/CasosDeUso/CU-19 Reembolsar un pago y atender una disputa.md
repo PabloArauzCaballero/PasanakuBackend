@@ -261,6 +261,14 @@ Entonces la cuota vuelve a figurar pagada, una sola vez, y se puede devolver de 
 Dado un reembolso SOLICITADO
 Cuando otra persona del cargo lo rechaza con su motivo
 Entonces queda RECHAZADO sin asiento y su importe se puede volver a pedir
+
+Dado un reembolso pedido desde un caso
+Cuando se rechaza
+Entonces sale un solo aviso con los campos del pacto y sin importe
+
+Dado un reembolso pedido sin caso
+Cuando se rechaza o se repite su clave con otro caso
+Entonces no hay aviso y el pedido con otro caso no cuenta como reintento
 ```
 
 ## Ver también
