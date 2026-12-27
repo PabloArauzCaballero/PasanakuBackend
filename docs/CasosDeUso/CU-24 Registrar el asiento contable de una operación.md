@@ -215,6 +215,18 @@ Dado un asiento de las 23:30 de Bolivia
 Cuando se filtra por ese día
 Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen
 Y un rango al revés se rechaza con AP-CU24-08
+
+Dada una entrega que el banco devolvió
+Cuando una persona quiere reversarla
+Entonces CU-14 la rechaza (AP-CU14-01) y la plata vuelve una sola vez
+
+Dada una entrega que una persona ya reversó
+Cuando el banco avisa que la devolvió
+Entonces no vuelve otra vez, y el pago nuevo sale
+
+Dado un reverso pedido y todavía sin autorizar
+Cuando el banco devuelve la entrega
+Entonces la plata vuelve por el banco y autorizarlo después se rechaza
 ```
 
 ## Ver también

@@ -508,6 +508,38 @@ Entonces la entrega no se libera y la orden queda RETENIDA para conciliar
 Dada una orden que el banco había rechazado
 Cuando llega una devolución de esa orden
 Entonces la orden no cambia y queda una incidencia crítica
+
+Dados unos pagos y unas devoluciones
+Cuando llegan en cualquier orden
+Entonces la entrega se libera solo si cada pago hecho o posible tiene su devolución
+
+Dada una entrega confirmada con otro intento sin desenlace
+Cuando el banco devuelve el pago
+Entonces no se libera y queda una sola incidencia crítica
+
+Dada una orden retenida con un pago informado y otro intento sin desenlace
+Cuando el banco devuelve ese pago
+Entonces sigue RETENIDA con sus incidencias abiertas
+
+Dado un intento sin respuesta
+Cuando el proveedor confirma tarde ese pago
+Entonces se cierra ESE intento y la devolución que sigue se aplica
+
+Dada una orden agotada sin desenlace que el banco devolvió
+Cuando llega la confirmación tardía
+Entonces no se da por entregada: puede ser la plata que volvió
+
+Dado un pago de otro importe
+Cuando llegan 0, 1 o 2 devoluciones, repetidas y en cualquier orden
+Entonces la entrega no se paga otra vez y su incidencia sigue abierta hasta que la cierra una persona
+
+Dada una devolución repetida o de otro importe
+Cuando hay dos pagos
+Entonces cuenta una sola vez, o ninguna, y no se libera
+
+Dada una devolución ya usada por una orden
+Cuando el banco la informa para otra
+Entonces no cuenta: la otra no se libera y queda para conciliar
 ```
 
 ## Ver también

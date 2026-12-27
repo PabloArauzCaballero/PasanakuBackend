@@ -221,6 +221,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Identificado(Cuantas resultado, UUID usuarioId, String nombreEnElGrupo, String grupoNombre) {}
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Alias(boolean existe, UUID usuarioId) {}
 
     /** Lo que este servicio lee de {@code consultarMisCompromisos}. Un campo nuevo del otro lado no rompe la lectura. */

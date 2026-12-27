@@ -18,8 +18,10 @@ class CU12TransferenciaRepetidaTest extends BaseDeTransferenciaConfirmada {
     /** Lo que contesta {@code grupos}; {@link #SIN_RESPUESTA}: tarda mas que lo que se le espera. */
     private void contesta(int estado) {
         if (estado == SIN_RESPUESTA) {
+            otros.respuestas.put(COMPANERO, new OtrosServicios.Respuesta(200, "{\"resultado\":\"NINGUNA\"}", 6_000));
             otros.respuestas.put(ALIAS, new OtrosServicios.Respuesta(200, "{\"existe\":false}", 6_000));
         } else {
+            otros.contesta(COMPANERO, estado, "{}");
             otros.contesta(ALIAS, estado, "{}");
         }
     }

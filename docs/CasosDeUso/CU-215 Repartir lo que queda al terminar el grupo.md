@@ -150,6 +150,14 @@ Entonces se le devuelve lo de cada vez, una sola vez
 Dada una persona con un reparto
 Cuando otra consulta los suyos
 Entonces no lo ve
+
+Dado un grupo con pagos que esperan plata
+Cuando el banco devuelve una entrega
+Entonces esa plata no paga lo de otros, y alcanza para pagarla de nuevo
+
+Dado un grupo repartido
+Cuando el banco devuelve una entrega y se vuelve a pagar
+Entonces nunca figura como plata sin dueño
 ```
 
 ## Ver también

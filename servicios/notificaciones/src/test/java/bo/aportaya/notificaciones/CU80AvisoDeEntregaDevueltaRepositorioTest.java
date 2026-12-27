@@ -16,9 +16,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /** El banco devolvio un cobro ya confirmado: la persona se entera de que corregir. Lee el ejemplo del pacto. */
-class AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
+class CU80AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
 
     private static final String DEVUELTA = "entregas.desembolso_devuelto";
+    private static final String ACREDITADO = "entregas.desembolso_acreditado";
     private static final Path PACTO =
             Path.of("../../contratos/pactos/entregas-notificaciones-desembolso-devuelto.json");
 
@@ -42,7 +43,8 @@ class AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
         "UN_CODIGO_NUEVO, Revisá los datos de tu cuenta de cobro"
     })
     @DisplayName(
-            "evento duplicado: la devolucion avisa una sola vez por orden, dice que corregir y que la plata sigue reservada")
+            "Dado un cobro que el banco devolvió porque la cuenta está cerrada · Cuando notificaciones lo consume · Entonces"
+                    + " el beneficiario recibe una sola vez qué corregir y que su plata sigue reservada")
     void queCorregir(String motivo, String dice) {
         UUID persona = fixtura.usuario();
         UUID orden = UUID.randomUUID();
@@ -57,6 +59,30 @@ class AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
                 .startsWith("Tu cobro volvió del banco |")
                 .contains("1500.00", dice, "sigue reservada para tu turno")
                 .doesNotContain(motivo);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un cobro devuelto y vuelto a pagar · Cuando se acredita el segundo pago · Entonces el beneficiario también recibe ese aviso")
+    void vueltoAPagar() {
+        UUID persona = fixtura.usuario();
+        UUID primera = UUID.randomUUID();
+        UUID segunda = UUID.randomUUID();
+
+        llega(ACREDITADO, UUID.randomUUID(), primera, DE_NOCHE, acreditado(persona));
+        llega(DEVUELTA, UUID.randomUUID(), primera, DE_NOCHE, delPacto(persona).toString());
+        llega(ACREDITADO, UUID.randomUUID(), segunda, DE_NOCHE, acreditado(persona));
+        llega(ACREDITADO, UUID.randomUUID(), segunda, DE_NOCHE, acreditado(persona));
+
+        assertThat(bandeja(persona)).hasSize(3);
+        assertThat(bandeja(persona).stream().filter(a -> a.toString().startsWith("¡Te tocó la bolsa! |")))
+                .as("uno por cada pago")
+                .hasSize(2);
+    }
+
+    private static String acreditado(UUID persona) {
+        return "{\"entregaId\":\"%s\",\"grupoId\":\"%s\",\"usuarioId\":\"%s\",\"monto\":\"1500.00\",\"moneda\":\"BOB\",\"referenciaProveedor\":\"r\"}"
+                .formatted(UUID.randomUUID(), UUID.randomUUID(), persona);
     }
 
     @Test
