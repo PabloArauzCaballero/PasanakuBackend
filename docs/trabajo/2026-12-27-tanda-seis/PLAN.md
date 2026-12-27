@@ -18,7 +18,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Ensayo con lo que haya subido | Los choques están resueltos y compila | `./gradlew testClasses`, `yarn turbo run typecheck` → 0 | TODO |
+| H1.S1.M1 | Ensayo con lo que haya subido | Los choques están resueltos y compila | `./gradlew testClasses`, `yarn turbo run typecheck` → 0 | HECHO (con las puntas f50a901690, a27ae66ba5, b94998bc5a y ffe3086b45; typecheck sin Flutter) |
 | H1.S1.M2 | Contabilidad, punta aprobada | Adentro, contrato 3.51.0 | `git merge-base --is-ancestor` → 0 | TODO |
 | H1.S1.M3 | Roles, punta aprobada | Adentro | el mismo → 0 | TODO |
 | H1.S1.M4 | Tableros, punta aprobada | Adentro | el mismo → 0 | TODO |
