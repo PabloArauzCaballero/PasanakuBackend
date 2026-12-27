@@ -11319,7 +11319,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:posicion",
+          "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:bloqueId",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
@@ -11328,7 +11328,7 @@
             "publicas",
             ":codigo",
             "bloques",
-            ":posicion"
+            ":bloqueId"
           ],
           "variable": [
             {
@@ -11337,13 +11337,13 @@
               "description": "Identificador; se encadena desde una peticion anterior."
             },
             {
-              "key": "posicion",
-              "value": "{{posicion}}",
+              "key": "bloqueId",
+              "value": "{{bloqueId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
             }
           ]
         },
-        "description": "## Redirige al destino publicado de un bloque\n\nSIN sesion. 302 y sin cache; nunca recibe una direccion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `abrirBloqueDePagina` |\n| **Ruta** | `GET /api/v1/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `302`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Redirige al destino publicado de un bloque\n\nSIN sesion. 302 y sin cache; nunca recibe una direccion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `abrirBloqueDePagina` |\n| **Ruta** | `GET /api/v1/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `302`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -11600,6 +11600,10 @@
       "value": ""
     },
     {
+      "key": "bloqueId",
+      "value": ""
+    },
+    {
       "key": "campanaId",
       "value": ""
     },
@@ -11721,10 +11725,6 @@
     },
     {
       "key": "piezaId",
-      "value": ""
-    },
-    {
-      "key": "posicion",
       "value": ""
     },
     {

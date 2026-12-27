@@ -76,12 +76,11 @@ public class ConsultarPaginas {
     }
 
     /** A donde lleva el bloque publicado en esa posicion, si es un enlace. */
-    public Optional<BloqueAbierto> destinoDeBloque(String codigo, int posicion, Traza traza) {
-        return publicada(codigo, traza)
-                .filter(p -> posicion >= 0 && posicion < p.bloques().size())
-                .filter(p -> p.bloques().get(posicion).esEnlace())
-                .map(p -> new BloqueAbierto(
-                        p.paginaId(), p.bloques().get(posicion).destino()));
+    public Optional<BloqueAbierto> destinoDeBloque(String codigo, UUID bloqueId, Traza traza) {
+        return publicada(codigo, traza).flatMap(p -> p.bloques().stream()
+                .filter(b -> b.esEnlace() && b.identificador().equals(bloqueId))
+                .findFirst()
+                .map(b -> new BloqueAbierto(p.paginaId(), b.destino())));
     }
 
     public record BloqueAbierto(UUID paginaId, String destino) {}

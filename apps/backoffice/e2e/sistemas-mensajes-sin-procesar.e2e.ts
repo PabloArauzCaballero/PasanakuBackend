@@ -22,13 +22,14 @@ test('mensajes sin procesar: lista, confirmación y reproceso', async ({ page })
   const errores: string[] = []
   page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
   const json = (cuerpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) })
-  await page.route((u) => u.pathname.endsWith('/plataforma/colas-muertas'), (r) => r.fulfill(json({ disponible: true, mensajes: MENSAJES })))
+  await page.route((u) => u.pathname.endsWith('/plataforma/colas-muertas'), (r) => r.fulfill(json({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: MENSAJES })))
   await page.route((u) => u.pathname.endsWith('/reprocesos'), (r) => r.fulfill(json({ republicados: 3, estacionados: 0 })))
   await abrirSesionDePruebaYNavegar(page, PERMISOS, 'PLATAFORMA', '/sistemas/mensajes-sin-procesar')
   await expect(page.getByRole('row').filter({ hasText: 'Apartado' }).first()).toBeVisible()
   const recorrer = async (nombre: string) => {
     for (const v of Object.keys(VIEWPORTS) as Viewport[]) for (const t of TEMAS) await capturar(page, 'cu191', nombre, v, t)
   }
+  await expect(page.getByText('Puede haber más mensajes')).toBeVisible()
   await recorrer('mensajes')
   await page.getByRole('button', { name: 'Reprocesar aportaya.aportes.periodo_recaudado' }).first().click()
   const dialogo = page.getByRole('dialog', { name: 'Reprocesar mensajes' })

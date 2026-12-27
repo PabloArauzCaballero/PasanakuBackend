@@ -24,7 +24,7 @@ describe('PantallaColasMuertas · CU-191', () => {
     await vista.whenStable()
   }
   const abrirYEscribir = async (motivo: string) => {
-    await listar({ disponible: true, mensajes: [mensaje()] })
+    await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [mensaje()] })
     boton(/^\s*Reprocesar/)!.click()
     await vista.whenStable()
     const area = raiz().querySelector('textarea')!
@@ -49,18 +49,24 @@ describe('PantallaColasMuertas · CU-191', () => {
   })
 
   it('con datos: cola, motivo en palabras y situación, sin violaciones de accesibilidad', async () => {
-    await listar({ disponible: true, mensajes: [mensaje(), mensaje('ESTACIONADO')].map((m, i) => ({ ...m, posicion: i })) })
+    await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [mensaje(), mensaje('ESTACIONADO')].map((m, i) => ({ ...m, posicion: i })) })
     for (const t of [TOPICO, 'La base de datos falló', 'Pendiente', 'Apartado', 'Se revisa a mano']) expect(texto()).toContain(t)
     expect((await axe(vista.nativeElement)).violations).toEqual([])
+    expect(texto()).not.toContain('Se leen solo')
+  })
+
+  it('si la lectura se recortó lo dice, y no lo dice cuando entró todo', async () => {
+    await listar({ disponible: true, recortada: true, ultimosPorParticion: 100, mensajes: [mensaje()] })
+    expect(texto()).toContain('Se leen solo los últimos 100')
   })
 
   it('vacía', async () => {
-    await listar({ disponible: true, mensajes: [] })
+    await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [] })
     expect(texto()).toContain('No hay mensajes sin procesar')
   })
 
   it('la cola no responde: no se lee como vacía', async () => {
-    await listar({ disponible: false, mensajes: [] })
+    await listar({ disponible: false, recortada: false, ultimosPorParticion: 0, mensajes: [] })
     expect(texto()).toContain('No es lo mismo que')
     expect(texto()).not.toContain('No hay mensajes sin procesar')
   })
@@ -85,7 +91,7 @@ describe('PantallaColasMuertas · CU-191', () => {
     expect(envio.request.body).toEqual({ motivo: 'se corrigió el permiso' })
     envio.flush({ republicados: 1, estacionados: 0 })
     await new Promise((r) => setTimeout(r))
-    await listar({ disponible: true, mensajes: [] })
+    await listar({ disponible: true, recortada: false, ultimosPorParticion: 100, mensajes: [] })
     expect(texto()).toContain('Se volvieron a entregar 1')
   })
 

@@ -141,11 +141,14 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.9.0
+  version: 5.10.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.10.0 (2026-12-27) · CU-186: el boton de una pagina publica se abre por `bloqueId`, no por posicion. Rompe la ruta
+    anterior: publicidad y la web se despliegan juntos.
 
     5.9.0 (2026-12-27) · freno de un negocio (CU-143, R-PUB-35), aditivo: `listarCoincidenciasDeSocios`, `verCoincidenciaDeSocio` y las
     internas `consultarParticipacionEnExpediente` (cumplimiento) y `consultarFrenoDelSocio` (nucleo-financiero, que ya la llamaba).
@@ -3803,7 +3806,7 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaVisible' }
         '404': { description: No disponible }
 
-  /paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}:
+  /paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}:
     get:
       operationId: abrirBloqueDePagina                          # CU-186
       summary: Redirige al destino publicado de un bloque
@@ -3812,7 +3815,7 @@ paths:
       security: []
       parameters:
         - { name: codigo, in: path, required: true, schema: { type: string } }
-        - { name: posicion, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 39 } }
+        - { name: bloqueId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '302':
           description: Al destino publicado
@@ -4406,8 +4409,9 @@ components:
     BloqueVisible:
       type: object
       additionalProperties: false
-      required: [posicion, tipo, texto]
+      required: [id, posicion, tipo, texto]
       properties:
+        id: { type: string, format: uuid, description: Sale del contenido; cambia si el bloque cambia }
         posicion: { type: integer }
         tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
         texto: { type: string }

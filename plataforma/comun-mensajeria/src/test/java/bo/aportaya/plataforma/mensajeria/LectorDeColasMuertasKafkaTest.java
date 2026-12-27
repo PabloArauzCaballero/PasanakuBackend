@@ -62,6 +62,16 @@ class LectorDeColasMuertasKafkaTest {
                     .filteredOn(m -> m.topico().equals(topico))
                     .hasSize(2);
 
+            // Con lugar para uno solo por particion, el mas viejo no se lee y la bandeja lo dice.
+            @SuppressWarnings("unchecked")
+            var consumidores = (org.springframework.kafka.core.ConsumerFactory<Object, Object>)
+                    ctx.getBean(org.springframework.kafka.core.ConsumerFactory.class);
+            var angosta = new LectorDeColasMuertas(consumidores, 3, 1).bandeja();
+            assertThat(angosta.recortada()).isTrue();
+            assertThat(angosta.mensajes())
+                    .filteredOn(m -> m.topico().equals(topico))
+                    .hasSize(1);
+
             assertThat(reproceso.reprocesar(topico, Duration.ofSeconds(60)))
                     .isEqualTo(new ReprocesoDeColaMuerta.Resultado(1, 1));
             assertThat(lector.de(topico))

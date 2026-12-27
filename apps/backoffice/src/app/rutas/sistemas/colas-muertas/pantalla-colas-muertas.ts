@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -17,12 +18,13 @@ import { DialogoReprocesar } from './dialogo-reprocesar'
 @Component({
   selector: 'ap-pantalla-colas-muertas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, ListadoDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CifrasDeSistemas, DialogoReprocesar, ListadoDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Sistemas" [titulo]="t.titulo" [descripcion]="t.proposito">
         <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="bandeja.isLoading()" (pulsado)="bandeja.reload()">Volver a consultar</ap-boton>
       </ap-cabecera-de-pagina>
+      @if (recortada(); as cuantos) { <ap-alerta tono="aviso" titulo="Puede haber más mensajes">Se leen solo los últimos {{ cuantos }} de cada partición de cada cola: hay anteriores que no se revisaron, y las cifras no los cuentan.</ap-alerta> }
       @if (aviso(); as texto) { <p class="nota" role="status">{{ texto }}</p> }
       <ap-cifras-de-sistemas etiqueta="Resumen de la bandeja" [cifras]="cifras()" [carga]="carga()" />
       <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por cola, motivo o evento." [exportables]="exportables" nombreDeRegistros="mensajes" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="bandeja.reload()">
@@ -51,6 +53,7 @@ export class PantallaColasMuertas {
   protected readonly eligiendo = signal<string | null>(null)
   protected readonly aviso = signal<string | null>(null)
   private readonly salida = computed(() => (this.bandeja.hasValue() ? this.bandeja.value() : undefined))
+  protected readonly recortada = computed(() => (this.salida()?.recortada ? this.salida()!.ultimosPorParticion : null))
   private readonly cargaHttp = cargaDe(this.bandeja)
   /** La cola no respondió: no se sabe. No es una bandeja vacía. */
   protected readonly carga = computed<CargaDeListado>(() => (this.salida()?.disponible === false ? { tipo: 'sin-fuente', mensaje: this.t.sinFuente } : this.cargaHttp()))
