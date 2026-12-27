@@ -84,8 +84,7 @@ public class ControlesEnListasRepositorio {
      * negocio se crea al abrir el expediente, antes de pedir su primer control.
      */
     public boolean exigirAnotado(DSLContext dsl, UUID socioId, UUID cribadoId) {
-        if (!dsl.fetchExists(
-                dsl.selectOne().from("publicidad.socio_comercial").where("id = ?::uuid", socioId))) {
+        if (!dsl.fetchExists(dsl.selectOne().from("publicidad.socio_comercial").where("id = ?::uuid", socioId))) {
             return false;
         }
         if (!dsl.fetchExists(

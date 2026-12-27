@@ -106,9 +106,12 @@ class CU143CoincidenciasTest extends BaseDeSocios {
                     ahora());
             return null;
         });
-        assertThat(coincidencias.intervino(socio, abrio, "127.0.0.1", sesionDe(usuario()))).isTrue();
-        assertThat(coincidencias.intervino(socio, envio, "127.0.0.1", sesionDe(usuario()))).isTrue();
-        assertThat(coincidencias.intervino(socio, decidio, "127.0.0.1", sesionDe(usuario()))).isFalse();
+        assertThat(coincidencias.intervino(socio, abrio, "127.0.0.1", sesionDe(usuario())))
+                .isTrue();
+        assertThat(coincidencias.intervino(socio, envio, "127.0.0.1", sesionDe(usuario())))
+                .isTrue();
+        assertThat(coincidencias.intervino(socio, decidio, "127.0.0.1", sesionDe(usuario())))
+                .isFalse();
         assertThat(coincidencias.intervino(socio, usuario(), "127.0.0.1", sesionDe(usuario())))
                 .isFalse();
         assertThatThrownBy(() -> coincidencias.intervino(UUID.randomUUID(), abrio, "127.0.0.1", sesionDe(usuario())))

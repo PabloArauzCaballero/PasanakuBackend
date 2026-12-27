@@ -39,7 +39,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * MKT Ola 2 · CU-143 (lado cumplimiento): el contrato HTTP completo de {@link CribadosController} (L3.H2.M3).
- *
  * <p>Matriz de autorizacion negativa (regla 80.2.3): sin sesion 401; una persona (operador, participante) no criba ni
  * consulta; el servicio que pidio el cribado NO lo resuelve (BFLA); el oficial no criba. Con el permiso correcto:
  * 201/200 con respuesta minima (sin nombre, sin NIT, sin fundamento), 409 AP-CU143-10/-11, 404, 503 con
@@ -54,7 +53,8 @@ class CribadosControllerWebTest {
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000cc");
     private static final String CUERPO = "{\"tipoContraparte\":\"PERSONA_JURIDICA\",\"referenciaId\":\"" + SOCIO
             + "\",\"razonSocial\":\"Socio Sintetico SRL\",\"nit\":\"1234567\"}";
-    private static final String RESOLUCION = "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}";
+    private static final String RESOLUCION =
+            "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}";
     private static final OffsetDateTime CREADO = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
     @Autowired
@@ -95,8 +95,6 @@ class CribadosControllerWebTest {
     private void sinTocarCasosDeUso() {
         verifyNoInteractions(cribar, consultar, decidir);
     }
-
-    // ---- autorizacion
 
     @Test
     @DisplayName("sin sesion: cribar, consultar y resolver responden 401")
@@ -257,7 +255,8 @@ class CribadosControllerWebTest {
             "resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver")
     void resolverEntradaInvalida() throws Exception {
         var oficial = Sesiones.como("CRIBADO_RESOLVER");
-        mvc.perform(resolverCon("{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}")
+        mvc.perform(resolverCon(
+                                "{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}")
                         .with(oficial))
                 .andExpect(status().isBadRequest());
         mvc.perform(resolverCon("{\"decision\":\"DESCARTADA\",\"fundamento\":\"corto\"}")

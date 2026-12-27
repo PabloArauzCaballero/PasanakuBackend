@@ -83,7 +83,8 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
     }
 
     private bo.aportaya.publicidad.socios.dominio.Freno freno(UUID negocio) {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), vinculos, frenoRepo, enCumplimiento, metricas)
+        return new CoincidenciasDeSocio(
+                        tx, new CoincidenciasRepositorio(), vinculos, frenoRepo, enCumplimiento, metricas)
                 .freno(negocio, sesionDe(usuario()));
     }
 

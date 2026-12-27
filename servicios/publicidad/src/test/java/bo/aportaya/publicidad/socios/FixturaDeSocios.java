@@ -1,8 +1,13 @@
 package bo.aportaya.publicidad.socios;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.SufijoUnico;
+import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
+import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
@@ -167,5 +172,37 @@ abstract class FixturaDeSocios {
                                 false),
                         java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
         return cribado;
+    }
+
+    static BeneficiarioFinal beneficiario(String nombre, String documento, String porcentaje) {
+        return new BeneficiarioFinal(
+                UUID.randomUUID(),
+                nombre,
+                documento,
+                BeneficiarioFinal.Criterio.PARTICIPACION,
+                new java.math.BigDecimal(porcentaje),
+                false,
+                null);
+    }
+
+    static int version(UUID socio) {
+        return contar(
+                "SELECT COALESCE(version, 0) FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio);
+    }
+
+    static boolean existe(UUID usuario) {
+        return contar("SELECT count(*) FROM identidad.usuario WHERE id = ?", usuario) == 1;
+    }
+
+    static AsignacionDeAcceso rol(String rol) {
+        return new AsignacionDeAcceso(rol, List.of(), true, java.util.Set.of());
+    }
+
+    static AsignacionDeAcceso aMedida(PermisoDelSocio... permisos) {
+        return new AsignacionDeAcceso("A_MEDIDA", List.of(permisos), true, java.util.Set.of());
+    }
+
+    static ArchivoPorLeer porLeer(byte[] datos) {
+        return ArchivoPorLeer.de(datos);
     }
 }

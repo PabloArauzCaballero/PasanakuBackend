@@ -171,9 +171,11 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
         declarar(socio, abrio, "TITULAR SOCIOS ANTIGUA", "1000003");
         declarar(socio, abrio, "Socios Dueña Persona", "1000004");
         UUID ajeno = usuario();
-        assertThat(coincidencias().intervino(socio, ajeno, "127.0.0.1", sesionDe(ajeno))).isFalse();
+        assertThat(coincidencias().intervino(socio, ajeno, "127.0.0.1", sesionDe(ajeno)))
+                .isFalse();
         for (UUID parte : List.of(abrio, representante, conAcceso, duena, exDuena)) {
-            assertThat(coincidencias().intervino(socio, parte, "127.0.0.1", sesionDe(ajeno))).isTrue();
+            assertThat(coincidencias().intervino(socio, parte, "127.0.0.1", sesionDe(ajeno)))
+                    .isTrue();
             for (String decision : List.of("APROBAR", "OBSERVAR", "RECHAZAR")) {
                 assertThatThrownBy(() -> resolver(socio, decision, "Motivo de prueba", sesionDe(parte)))
                         .isInstanceOfSatisfying(

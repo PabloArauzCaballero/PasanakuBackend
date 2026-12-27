@@ -75,7 +75,9 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     public ResponseEntity<ParticipacionEnExpediente> consultarParticipacionEnExpediente(UUID socioId, UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-143", "participacion");
         return ResponseEntity.ok(new ParticipacionEnExpediente(
-                socioId, usuarioId, coincidencias.getObject().intervino(socioId, usuarioId, ipDeOrigen(), sesion.actual())));
+                socioId,
+                usuarioId,
+                coincidencias.getObject().intervino(socioId, usuarioId, ipDeOrigen(), sesion.actual())));
     }
 
     @Override

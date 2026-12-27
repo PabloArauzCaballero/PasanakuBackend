@@ -46,9 +46,7 @@ public class CU143DecidirCoincidencia {
         private static final long serialVersionUID = 1L;
 
         public Intervino() {
-            super(
-                    INTERVINO,
-                    "Cargaste este expediente o sos parte del negocio: la resuelve otra persona.");
+            super(INTERVINO, "Cargaste este expediente o sos parte del negocio: la resuelve otra persona.");
         }
 
         Intervino(String mensaje) {

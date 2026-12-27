@@ -9,6 +9,8 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 const ID = 'c4000000-0000-4000-8000-000000000001'
 const SOCIO = '6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41'
 const DIR = '../../.playwright/backoffice/visual/coincidencias'
+const CONFIRMADA_EN = '2026-12-02T15:00:00Z'
+const CRUZADO = { ordenId: '00000000-0000-4000-8000-000000000009', estado: 'PAGADA', neto: { monto: '150.00', moneda: 'BOB' }, pedidoEn: '2026-12-02T14:59:00Z', enviadoEn: '2026-12-02T15:00:01Z', pagadoEn: '2026-12-02T15:04:00Z' }
 const coincidencia = { cribadoId: ID, socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', sobre: 'BENEFICIARIO', nombre: 'Dueña Sintética', documentoEnmascarado: '***567', estado: 'POR_RESOLVER', intervine: false, listasSimuladas: true, desde: '2026-12-01T12:00:00Z' }
 const expediente = {
   socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', nit: '1234567', estadoSocio: 'POSTULADO', estado: 'OBSERVADO', faltantes: ['CRIBADO_BENEFICIARIOS'], creadoEn: '2026-12-01T12:00:00Z',
@@ -23,9 +25,11 @@ async function preparar(page: Page): Promise<unknown[]> {
   await page.route(`**/api/v1/socios/coincidencias/${ID}`, (r) => r.fulfill({ json: coincidencia }))
   await page.route(`**/api/v1/socios/expedientes/${SOCIO}`, (r) => r.fulfill({ json: expediente }))
   await page.route('**/api/v1/cribados/**', (r) => {
+    if (r.request().method() === 'GET') return r.fulfill({ json: { cribadoId: ID, resueltoEn: CONFIRMADA_EN } })
     decisiones.push(r.request().postDataJSON())
     return r.fulfill({ json: { cribadoId: ID } })
   })
+  await page.route(`**/api/v1/billeteras-de-socio/${SOCIO}/retiros/enviados*`, (r) => r.fulfill({ json: { items: [CRUZADO], proximoCursor: null } }))
   await iniciarSesionDePrueba(page, ['OFICIAL_CUMPLIMIENTO', 'CRIBADO_VER', 'ver:cumplimiento'])
   return decisiones
 }
@@ -74,6 +78,8 @@ for (const [nombre, width, height] of [['movil', 360, 800], ['tablet', 768, 1024
       await navegarSinRecargar(page, `/cumplimiento/coincidencias/${ID}`)
       await expect(page.getByRole('heading', { name: 'Liberar al negocio' })).toBeVisible()
       await page.evaluate(() => window.scrollTo(0, 0))
+      await expect(page.getByRole('heading', { name: 'Retiros después de la confirmación' })).toBeVisible()
+      await expect(page.getByText('Pagado', { exact: true })).toBeVisible()
       await foto('liberar')
       await page.route(`**/api/v1/socios/coincidencias/${ID}`, (r) => r.fulfill({ json: { ...coincidencia, sobre: 'NEGOCIO', nombre: coincidencia.razonSocial, listasSimuladas: false, estado: 'POR_ACLARAR' } }))
       await navegarSinRecargar(page, '/cumplimiento/coincidencias')
