@@ -99,6 +99,52 @@ class CU28PagoDeOtroImporteTest extends EscenarioDeDevolucion {
         assertThat(sinDevolver(ordenUna)).as("la primera no cambia").isZero();
     }
 
+    @Test
+    @DisplayName(
+            "Dada una devolución por otro importe · Cuando llega un pago por otro importe con la misma referencia y después una devolución entera · Entonces el pago queda anotado y la entrega no se paga otra vez")
+    void laMismaReferenciaParaDosHechos() {
+        Caso c = caso(true, true);
+        UUID orden = emitida(c);
+        String n = orden.toString().substring(0, 8);
+        devolucion(orden, "OTRO-" + n, "ERROR_DEL_BANCO", "3000.00");
+        pago(orden, "OTRO-" + n, "5000.00");
+        pago(orden, "OTRO-" + n, "5000.00");
+        devolucion(orden, "DEV-" + n, "ERROR_DEL_BANCO", "6000.00");
+
+        assertThat(estadoDeLaOrden(orden)).isEqualTo("RETENIDA");
+        assertThat(discrepancias(c, "ABIERTA"))
+                .as("la devolucion y el pago, una de cada uno")
+                .isEqualTo(2);
+        assertThat(sinDevolver(orden)).isPositive();
+        assertThat(eventos("entregas.desembolso_devuelto")).isZero();
+        assertThatThrownBy(() -> emitida(c)).isInstanceOf(RuntimeException.class);
+        assertThatThrownBy(() -> liberarEnLaBase(orden, "SUELTA-" + n)).hasMessageContaining("R-DES-10");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un pago ya anotado por su importe · Cuando llega con la misma referencia y otro importe · Entonces es otro hecho: queda para conciliar y ninguna devolución lo compensa")
+    void elMismoPagoPorOtroImporte() {
+        for (boolean repetidoAntes : new boolean[] {false, true}) {
+            Caso c = caso(true, true);
+            UUID orden = emitida(c);
+            String n = orden.toString().substring(0, 8);
+            pago(orden, "PAGO-" + n);
+            if (repetidoAntes) {
+                pago(orden, "OTRO-" + n);
+                devolucion(orden, "DEV-" + n + "-1", "ERROR_DEL_BANCO", "6000.00");
+            }
+            String referencia = repetidoAntes ? "OTRO-" + n : "PAGO-" + n;
+            pago(orden, referencia, "5000.00");
+            pago(orden, referencia, "5000.00");
+            devolucion(orden, "DEV-" + n + "-2", "ERROR_DEL_BANCO", "6000.00");
+
+            assertThat(estadoDeLaOrden(orden)).isEqualTo("ACREDITADA");
+            assertThat(sinDevolver(orden)).isEqualTo(1);
+            assertThatThrownBy(() -> emitida(c)).isInstanceOf(RuntimeException.class);
+        }
+    }
+
     private void devolver(UUID orden, String n, int cuantas) {
         IntStream.rangeClosed(1, cuantas)
                 .forEach(i -> devolucion(orden, "DEV-" + n + "-" + i, "ERROR_DEL_BANCO", "6000.00"));

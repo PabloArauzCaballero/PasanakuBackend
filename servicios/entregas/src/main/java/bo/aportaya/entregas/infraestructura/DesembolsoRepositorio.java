@@ -205,16 +205,21 @@ public class DesembolsoRepositorio {
     }
 
     /**
-     * Como {@link #cerrarIntentoPendiente}, cuando el banco dice que paso con la plata: sin uno en curso, eso aclara el ultimo que
-     * quedo {@code TIMEOUT}. Se cierra ESE, uno solo; agregar otra fila lo dejaria desconocido para siempre.
+     * Como {@link #cerrarIntentoPendiente}, cuando el banco aclara que paso: sin uno en curso, cierra el ultimo {@code TIMEOUT}.
      */
     public Optional<Integer> cerrarIntentoAclarado(
-            DSLContext dsl, UUID ordenId, OffsetDateTime ahora, String resultado, String codigo, String mensaje) {
-        return cerrarIntentoPendiente(dsl, ordenId, ahora, resultado, codigo, mensaje, null)
+            DSLContext dsl,
+            UUID ordenId,
+            OffsetDateTime ahora,
+            String resultado,
+            String codigo,
+            String mensaje,
+            OffsetDateTime reintento) {
+        return cerrarIntentoPendiente(dsl, ordenId, ahora, resultado, codigo, mensaje, reintento)
                 .or(() -> dsl.fetchOptional(
                                 """
                         UPDATE entregas.intento_desembolso
-                           SET resultado = ?, finalizado_en = ?::timestamptz, codigo_error = ?, mensaje_proveedor = ?, reintentable_en = NULL
+                           SET resultado = ?, finalizado_en = ?::timestamptz, codigo_error = ?, mensaje_proveedor = ?, reintentable_en = ?::timestamptz
                          WHERE id = (SELECT i.id FROM entregas.intento_desembolso i
                                       WHERE i.orden_desembolso_id = ? AND i.resultado = 'TIMEOUT'
                                       ORDER BY i.numero_intento DESC LIMIT 1)
@@ -223,6 +228,7 @@ public class DesembolsoRepositorio {
                                 ahora,
                                 codigo,
                                 mensaje,
+                                reintento,
                                 ordenId)
                         .map(r -> r.get(0, Integer.class)));
     }

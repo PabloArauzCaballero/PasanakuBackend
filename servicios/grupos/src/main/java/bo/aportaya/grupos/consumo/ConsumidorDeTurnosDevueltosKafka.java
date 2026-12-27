@@ -51,6 +51,7 @@ public class ConsumidorDeTurnosDevueltosKafka {
                         a.uuid("periodoId"),
                         a.uuid("turnoId"),
                         a.uuid("ordenId"),
+                        a.uuid("entregaId"),
                         a.momento("devueltoEn")));
     }
 }

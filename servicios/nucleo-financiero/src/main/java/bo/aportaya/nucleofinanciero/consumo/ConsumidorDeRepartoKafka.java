@@ -74,13 +74,21 @@ public class ConsumidorDeRepartoKafka {
                         Dinero.de(texto(r, "maximo"), moneda),
                         r.hasNonNull("deuda") ? Optional.of(Dinero.de(texto(r, "deuda"), moneda)) : Optional.empty()));
             }
+            // Opcional: un grupos anterior no lo manda, y entonces la plata de una entrega devuelta se guarda.
+            List<UUID> sinNuevaEntrega = new ArrayList<>();
+            if (sobre.trae("sinNuevaEntrega")) {
+                for (JsonNode e : sobre.lista("sinNuevaEntrega")) {
+                    sinNuevaEntrega.add(UUID.fromString(e.asText()));
+                }
+            }
             return new GrupoTerminado(
                     sobre.eventoId(),
                     sobre.correlationId(),
                     sobre.uuid("grupoId"),
                     Dinero.de(sobre.texto("bolsa"), moneda),
                     List.copyOf(turnos),
-                    List.copyOf(retirados));
+                    List.copyOf(retirados),
+                    List.copyOf(sinNuevaEntrega));
         } catch (IllegalArgumentException | ErrorDeDominio | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

@@ -2,6 +2,7 @@ package bo.aportaya.entregas.infraestructura;
 
 import java.time.OffsetDateTime;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -111,6 +112,72 @@ public class DevolucionRepositorio {
                 .get(0, Boolean.class);
     }
 
+    /**
+     * R10-37 · ¿ese pago, con esa referencia, ya tiene su incidencia de ese tipo? Una devolucion con la misma referencia es otro
+     * hecho, y el mismo pago por otro importe tambien (vale tambien para una cancelacion que lo contradice). Una incidencia que no dice su hecho es de antes: lo dice su tipo.
+     */
+    public boolean pagoAnotado(DSLContext dsl, UUID ordenId, String tipo, String referencia, boolean otroImporte) {
+        boolean sinDecirlo = otroImporte == RetencionDeOrdenRepositorio.TIPO_MONTO.equals(tipo);
+        return dsl.fetchSingle(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM entregas.incidencia_entrega
+                         WHERE tipo = ? AND evidencias @> jsonb_build_array(
+                               jsonb_build_object('ordenId', ?::text, 'referenciaProveedor', ?::text))
+                           AND (evidencias @> jsonb_build_array(jsonb_build_object('hecho', ?::text))
+                             OR (? AND NOT jsonb_path_exists(evidencias, '$[*].hecho'))))""",
+                        tipo,
+                        ordenId.toString(),
+                        referencia,
+                        (otroImporte ? Hecho.PAGO_DE_OTRO_IMPORTE : Hecho.PAGO).name(),
+                        sinDecirlo)
+                .get(0, Boolean.class);
+    }
+
+    /**
+     * ¿El banco ya uso esa referencia de devolucion en otra orden, aplicada o por conciliar? Toma la referencia: dos ordenes que la
+     * reciben a la vez se ponen en fila, y la segunda lo ve.
+     */
+    public boolean usadaEnOtraOrden(DSLContext dsl, UUID ordenId, String referencia) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended('entregas.devolucion:' || ?::text, 0))", referencia);
+        return dsl.fetchSingle(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM entregas.orden_desembolso WHERE devolucion_ref = ? AND id <> ?)
+                            OR EXISTS (SELECT 1 FROM entregas.incidencia_entrega
+                                        WHERE (evidencias @> jsonb_build_array(jsonb_build_object('referenciaProveedor', ?::text, 'hecho', 'DEVOLUCION'))
+                                            OR evidencias @> jsonb_build_array(jsonb_build_object('referenciaProveedor', ?::text, 'hecho', 'DEVOLUCION_DE_OTRO_IMPORTE')))
+                                          AND NOT evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text)))""",
+                        referencia,
+                        ordenId,
+                        referencia,
+                        referencia,
+                        ordenId.toString())
+                .get(0, Boolean.class);
+    }
+
+    /** Una devolucion por conciliar: su referencia y por que volvio, en un codigo nuestro. */
+    public record Anotada(String referencia, String motivo) {}
+
+    /** Las devoluciones de esa orden, por su importe, que quedaron por conciliar; la primera que llego, primero. */
+    public List<Anotada> porConciliar(DSLContext dsl, UUID ordenId) {
+        return dsl.fetch(
+                        """
+                        SELECT evidencias -> 0 ->> 'referenciaProveedor' AS referencia, evidencias -> 0 ->> 'motivo' AS motivo
+                          FROM entregas.incidencia_entrega
+                         WHERE evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text, 'hecho', 'DEVOLUCION'))
+                         ORDER BY abierta_en, id""",
+                        ordenId.toString())
+                .map(f -> new Anotada(f.get("referencia", String.class), f.get("motivo", String.class)));
+    }
+
+    /** Con el motivo, en un codigo nuestro: hace falta si la devolucion se aplica mas tarde. */
+    public void decirQueFue(DSLContext dsl, UUID incidenciaId, Hecho hecho, String motivo) {
+        decirQueFue(dsl, incidenciaId, hecho);
+        dsl.execute(
+                "UPDATE entregas.incidencia_entrega SET evidencias = jsonb_set(evidencias, '{0,motivo}', to_jsonb(?::text)) WHERE id = ?",
+                motivo,
+                incidenciaId);
+    }
+
     /** La incidencia recien abierta dice que hecho la causo: es lo que cuenta {@link #pagosSinDevolver}. */
     public void decirQueFue(DSLContext dsl, UUID incidenciaId, Hecho hecho) {
         dsl.execute(
@@ -139,8 +206,11 @@ public class DevolucionRepositorio {
 
     /** Lo que el banco informo, en la evidencia de su incidencia. Sin decirlo, es un pago por el importe de la orden. */
     public enum Hecho {
+        PAGO,
         DEVOLUCION,
         DEVOLUCION_DE_OTRO_IMPORTE,
+        /** La referencia no entra en la columna: no se puede aplicar ni cuenta como devolucion. */
+        DEVOLUCION_SIN_REFERENCIA_VALIDA,
         PAGO_DE_OTRO_IMPORTE
     }
 }

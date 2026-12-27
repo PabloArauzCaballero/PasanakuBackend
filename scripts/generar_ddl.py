@@ -553,7 +553,7 @@ VALORES = {
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
-    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO", "ANULADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],

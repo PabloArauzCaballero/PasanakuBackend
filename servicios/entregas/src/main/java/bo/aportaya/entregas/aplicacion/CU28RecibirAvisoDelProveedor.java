@@ -127,10 +127,17 @@ public class CU28RecibirAvisoDelProveedor {
                             aviso.referencia(),
                             aviso.codigoError(),
                             aviso.mensaje(),
-                            aviso.monto()),
+                            aviso.monto(),
+                            aviso.eventoId()),
                     ctx);
-            BITACORA.info("aviso de desembolso aplicado: orden={} estado={}", aviso.ordenId(), intento.estado());
-            return new Salida(Resultado.PROCESADO, intento.estado());
+            // Si aclaro lo ultimo que faltaba de un pago que el banco ya habia devuelto, esa devolucion se aplica ahora. Va aparte y
+            // en cada aviso: si se corta en el medio, el aviso que el proveedor repite lo completa.
+            String estado = devolucion
+                    .recalcular(aviso.ordenId(), ctx)
+                    .map(DevolucionDelBanco.Salida::estadoDeLaOrden)
+                    .orElse(intento.estado());
+            BITACORA.info("aviso de desembolso aplicado: orden={} estado={}", aviso.ordenId(), estado);
+            return new Salida(Resultado.PROCESADO, estado);
         } catch (ErrorDeNegocio e) {
             if (CodigoError.de(28, 5).equals(e.codigo())) {
                 BITACORA.warn("aviso de desembolso sobre una orden inexistente");

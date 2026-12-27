@@ -10059,7 +10059,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado.
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_pagado`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_estado`, `ck_reparto_del_cierre_pagado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

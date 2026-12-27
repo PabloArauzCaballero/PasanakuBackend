@@ -50,6 +50,19 @@ public class TurnoRepositorio {
                 AND s.participante_id = t.cobrado_por AND s.posicion <> 'ACREEDORA')
             """;
 
+    /** SQL: el turno {@code t} tiene a quien entregarse, con la misma regla que {@link #titularDelTurno}: de quien es, o NULL. */
+    static final String DUENO =
+            """
+            coalesce((SELECT d.id FROM grupos.cupo dc JOIN grupos.participante d ON d.id = dc.participante_id
+                       WHERE dc.id = t.cupo_id AND d.estado IN (%s)), %s)
+            """
+                    .formatted(
+                            EstadoDeParticipante.VINCULADOS.stream()
+                                    .map(e -> "'" + e.name() + "'")
+                                    .sorted()
+                                    .collect(java.util.stream.Collectors.joining(", ")),
+                            DE_QUIEN_YA_CUMPLIO);
+
     /**
      * SQL: esa persona cobro su turno. La marca queda aunque el banco devuelva el pago; deja de valer cuando el turno que cobro
      * ya no figura cobrado. Sin {@code cobrado_por} (cobros de antes de guardarlo) vale la marca sola. Un solo parametro: la marca.
@@ -92,11 +105,18 @@ public class TurnoRepositorio {
                 == 1;
     }
 
-    /** Anota que el banco devolvio el pago. Cierto si el turno figuraba cobrado por esa entrega y vuelve a estar pendiente. */
-    public boolean devolver(DSLContext dsl, UUID turnoId, OffsetDateTime devueltoEn) {
+    /**
+     * Anota que el banco devolvio el pago, y de que entrega era: puede llegar antes que el cobro. Cierto si el turno figuraba
+     * cobrado por esa entrega y vuelve a estar pendiente.
+     */
+    public boolean devolver(DSLContext dsl, UUID turnoId, UUID entregaId, OffsetDateTime devueltoEn) {
         dsl.execute(
-                "UPDATE grupos.turno SET devuelto_en = GREATEST(devuelto_en, ?::timestamptz) WHERE id = ?",
+                """
+                UPDATE grupos.turno SET devuelto_en = GREATEST(devuelto_en, ?::timestamptz), entrega_id = coalesce(entrega_id, ?)
+                 WHERE id = ?
+                """,
                 devueltoEn,
+                entregaId,
                 turnoId);
         return dsl.execute(
                         """

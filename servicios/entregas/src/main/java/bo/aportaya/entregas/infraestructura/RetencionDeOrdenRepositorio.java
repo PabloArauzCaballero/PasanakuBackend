@@ -206,18 +206,6 @@ public class RetencionDeOrdenRepositorio {
                         referenciaProveedor));
     }
 
-    /** R10-37 · ¿ya hay una incidencia de ese tipo por esa referencia del proveedor sobre esa orden? (una sola) */
-    public boolean hayIncidenciaDeReferencia(DSLContext dsl, UUID ordenId, String tipo, String referenciaProveedor) {
-        return dsl.fetchExists(DSL.selectOne()
-                .from(DSL.table(DSL.name("entregas", "incidencia_entrega")))
-                .where(DSL.field("tipo", String.class).eq(tipo))
-                .and(DSL.condition(
-                        "evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text,"
-                                + " 'referenciaProveedor', ?::text))",
-                        ordenId.toString(),
-                        referenciaProveedor)));
-    }
-
     /** R10-37 · solo se concilia sola la RETENIDA por desenlace desconocido (R10-33), sin monto en discusion ni devolucion por conciliar. */
     public boolean retenidaPorDesenlace(DSLContext dsl, UUID ordenId) {
         var deLaOrden = DSL.condition("evidencias @> ?::jsonb", JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"));

@@ -22,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
  * entrega, cuanto era la bolsa completa y quien se retiro. No dice cuanto salio ni cuanto aporto cada uno: eso lo lee el dueño
  * del libro (regla 91.1.5).
  *
- * <p>Sale una vez por grupo, por el outbox. Si saliera otra vez, quien lo recibe no anota nada nuevo.
+ * <p>Sale una vez por grupo, por el outbox; y otra si despues el banco devuelve una entrega que no se hace de nuevo. Quien lo
+ * recibe suma solo lo que no sabia.
  */
 @Service
 public class AvisarRepartoDelCierre {
@@ -66,6 +67,10 @@ public class AvisarRepartoDelCierre {
                                         "retirados",
                                                 repartos.retirados(dsl, g.grupoId()).stream()
                                                         .map(AvisarRepartoDelCierre::retirado)
+                                                        .toList(),
+                                        "sinNuevaEntrega",
+                                                repartos.sinNuevaEntrega(dsl, g.grupoId()).stream()
+                                                        .map(UUID::toString)
                                                         .toList()),
                                 correlacion));
             }

@@ -55,6 +55,30 @@ abstract class EscenarioDeDevolucion extends EscenarioDeDesembolso {
                         .formatted(UUID.randomUUID(), orden, referencia, codigo, monto));
     }
 
+    /** El proveedor aclara que no ejecuto un pago. {@code evento}: el mismo es el aviso repetido. */
+    protected Salida noEjecutada(UUID orden, String evento) {
+        return avisar(
+                """
+                {"eventoId":"%s","ordenId":"%s","exitoso":false,"codigoError":"CUENTA_CERRADA","mensaje":"no ejecutada"}"""
+                        .formatted(evento, orden));
+    }
+
+    protected void intentoSinDesenlace(UUID orden, int numero) {
+        dslFixtura.execute(
+                """
+                INSERT INTO entregas.intento_desembolso
+                    (id, orden_desembolso_id, numero_intento, iniciado_en, finalizado_en, resultado, codigo_error)
+                VALUES (gen_random_uuid(), ?, ?, now(), now(), 'TIMEOUT', 'TIMEOUT')""",
+                orden,
+                numero);
+    }
+
+    protected String resultados(UUID orden) {
+        return texto(
+                "SELECT string_agg(resultado, ',' ORDER BY numero_intento) FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?",
+                orden);
+    }
+
     /** El proveedor no dice si pago. */
     protected void noContesta(UUID orden) {
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(

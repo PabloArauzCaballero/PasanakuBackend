@@ -21,9 +21,9 @@ public class CierreDeGrupoRepositorio {
     /** {@code aviso}: el JSON con que llego. */
     public record Cierre(String estado, String aviso) {}
 
-    /** Guarda el aviso. Otro aviso del mismo grupo no lo cambia. */
-    public void recibir(DSLContext dsl, UUID grupoId, Moneda moneda, String aviso) {
-        dsl.execute(
+    /** Guarda el aviso. Falso si ya habia uno de ese grupo: no lo cambia. */
+    public boolean recibir(DSLContext dsl, UUID grupoId, Moneda moneda, String aviso) {
+        return dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.cierre_de_grupo
                     (grupo_id, estado, aviso, queda_sin_dueno, moneda, recibido_en, revisado_en)
@@ -32,7 +32,16 @@ public class CierreDeGrupoRepositorio {
                 """,
                 grupoId,
                 aviso,
-                moneda.name());
+                moneda.name())
+                == 1;
+    }
+
+    /** El aviso con lo que trajo otro posterior: se vuelve a calcular lo que falta. Con la fila tomada. */
+    public void corregir(DSLContext dsl, UUID grupoId, String aviso) {
+        dsl.execute(
+                "UPDATE nucleo_financiero.cierre_de_grupo SET aviso = ?::jsonb, estado = 'ESPERA_ENTREGAS' WHERE grupo_id = ?",
+                aviso,
+                grupoId);
     }
 
     /** Tomado: una sola vuelta a la vez por grupo. Va antes que las billeteras. */

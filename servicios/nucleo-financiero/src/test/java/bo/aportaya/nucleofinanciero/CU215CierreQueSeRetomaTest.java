@@ -159,6 +159,6 @@ class CU215CierreQueSeRetomaTest extends BaseDeReparto {
                 new Retirado(
                         UUID.randomUUID(), quien.participante(), quien.usuario(), bs("0.00"), Optional.of(bs("0.00"))));
         return new GrupoTerminado(
-                g.eventoId(), g.correlationId(), g.grupoId(), g.bolsa(), g.turnos(), List.copyOf(retirados));
+                g.eventoId(), g.correlationId(), g.grupoId(), g.bolsa(), g.turnos(), List.copyOf(retirados), List.of());
     }
 }

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.reparto_del_cierre (
   CONSTRAINT pk_reparto_del_cierre PRIMARY KEY (id),
   CONSTRAINT ck_reparto_del_cierre_tipo CHECK (tipo IN ('COMPLETA_BOLSA', 'DEVOLUCION')),
   CONSTRAINT ck_reparto_del_cierre_monto CHECK (monto > 0),
-  CONSTRAINT ck_reparto_del_cierre_estado CHECK (estado IN ('PAGADO', 'PENDIENTE'))
+  CONSTRAINT ck_reparto_del_cierre_estado CHECK (estado IN ('ANULADO', 'PAGADO', 'PENDIENTE'))
 );
 
 COMMENT ON TABLE nucleo_financiero.reparto_del_cierre IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. Un pago que corresponde al terminar un grupo: completar una bolsa que salió corta o devolverle lo aportado a quien se retiró.';

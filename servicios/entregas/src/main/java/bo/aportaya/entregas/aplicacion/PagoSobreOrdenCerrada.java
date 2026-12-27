@@ -47,13 +47,17 @@ final class PagoSobreOrdenCerrada {
             return;
         }
         var acreditada = retenciones.pagoInformado(dsl, orden.id());
+        boolean otroImporte = deOtroImporte(orden, entrada);
+        boolean elMismo = acreditada.isPresent() && acreditada.get().equals(referencia);
+        // El mismo pago dicho ahora por otro importe se contradice: tambien queda para conciliar.
         if (acreditada.isEmpty()
-                || acreditada.get().equals(referencia)
-                || retenciones.hayIncidenciaDeReferencia(
-                        dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+                || (elMismo && !otroImporte)
+                || anotado(dsl, orden, referencia, otroImporte)) {
             return;
         }
-        retencion.aclararConOtroPago(dsl, orden, entrada, ahora);
+        if (!elMismo && !anotado(dsl, orden, referencia, !otroImporte)) {
+            retencion.aclararConOtroPago(dsl, orden, entrada, ahora);
+        }
         var incidencia = retenciones.abrirIncidencia(
                 dsl,
                 orden.entregaId(),
@@ -62,10 +66,12 @@ final class PagoSobreOrdenCerrada {
                 RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
                 "CRITICA",
                 "R10-37: el proveedor informo otro pago sobre la orden de desembolso " + orden.id()
-                        + ", ya acreditada con otra referencia: posible doble pago. Conciliar con el proveedor.",
+                        + (elMismo
+                                ? ", ya acreditada, con la misma referencia y otro importe. Conciliar con el proveedor."
+                                : ", ya acreditada con otra referencia: posible doble pago. Conciliar con el proveedor."),
                 slaHoras,
                 ahora);
-        if (deOtroImporte(orden, entrada)) {
+        if (otroImporte) {
             devoluciones.decirQueFue(dsl, incidencia, Hecho.PAGO_DE_OTRO_IMPORTE);
         }
         BITACORA.warn("CU-28 · R10-37 otro pago sobre orden acreditada: orden={}", orden.id());
@@ -89,8 +95,7 @@ final class PagoSobreOrdenCerrada {
         if (!otroImporte && (conocida.isEmpty() || conocida.get().equals(referencia))) {
             return nada;
         }
-        if (!retenciones.hayIncidenciaDeReferencia(
-                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+        if (!anotado(dsl, orden, referencia, otroImporte)) {
             var incidencia = retenciones.abrirIncidencia(
                     dsl,
                     orden.entregaId(),
@@ -122,10 +127,7 @@ final class PagoSobreOrdenCerrada {
      */
     private SalidaIntento sobreRechazada(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         String referencia = entrada.referenciaProveedor();
-        if (!entrada.exitoso()
-                || referencia == null
-                || retenciones.hayIncidenciaDeReferencia(
-                        dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+        if (!entrada.exitoso() || referencia == null || anotado(dsl, orden, referencia, false)) {
             return new SalidaIntento(null, orden.estado(), 0, null, false);
         }
         int numero = retencion.cerrarIntento(dsl, orden, entrada, ahora);
@@ -143,6 +145,11 @@ final class PagoSobreOrdenCerrada {
                 ahora);
         BITACORA.warn("CU-28 · H19 pago informado sobre orden rechazada: orden={}", orden.id());
         return new SalidaIntento(orden.id(), orden.estado(), numero, null, true);
+    }
+
+    private boolean anotado(DSLContext dsl, Orden orden, String referencia, boolean otroImporte) {
+        return devoluciones.pagoAnotado(
+                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia, otroImporte);
     }
 
     private static boolean deOtroImporte(Orden orden, EntradaRespuesta entrada) {

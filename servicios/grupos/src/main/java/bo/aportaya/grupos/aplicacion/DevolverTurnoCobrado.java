@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <ul>
  *   <li><b>El orden no esta garantizado</b> (son dos temas): queda anotado cuando se devolvio. Si la entrega que deshace llega
  *       despues, {@link MarcarTurnoCobrado} no la marca; si ya entro un pago mas nuevo, esta no lo deshace.
- *   <li><b>Un grupo terminado no se reabre</b>: el turno queda pendiente y el pago nuevo lo vuelve a marcar.
+ *   <li><b>Un grupo terminado no se reabre</b>: el turno queda pendiente y el pago nuevo lo vuelve a marcar. Si ya no tiene
+ *       dueño, {@link AvisarRepartoDelCierre} avisa que esa entrega no se hace de nuevo.
  *   <li><b>No mueve plata</b>: el contra-asiento y el pago nuevo son de {@code entregas} y del mayor.
  * </ul>
  */
@@ -44,6 +45,7 @@ public class DevolverTurnoCobrado {
             UUID periodoId,
             UUID turnoId,
             UUID ordenId,
+            UUID entregaId,
             OffsetDateTime devueltoEn) {}
 
     private final Datos datos;
@@ -68,7 +70,7 @@ public class DevolverTurnoCobrado {
             turnos.bloquear(dsl, aviso.turnoId(), aviso.periodoId(), aviso.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se devuelve nada"));
-            if (!turnos.devolver(dsl, aviso.turnoId(), aviso.devueltoEn())) {
+            if (!turnos.devolver(dsl, aviso.turnoId(), aviso.entregaId(), aviso.devueltoEn())) {
                 return Resultado.SOLO_ANOTADO;
             }
             if (!enCurso) {

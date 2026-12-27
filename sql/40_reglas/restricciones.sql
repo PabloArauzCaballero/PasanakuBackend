@@ -4533,6 +4533,11 @@ CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
 -- R-BIL-50 · el reparto al terminar el grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
   ON reparto_del_cierre (tipo, referencia_id);
+-- La tabla existe desde antes de ANULADO: CREATE TABLE no la toca y la lista vieja no lo admite.
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_estado;
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_estado;
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_estado CHECK (estado IN ('PENDIENTE', 'PAGADO', 'ANULADO'));
 ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;
 ALTER TABLE reparto_del_cierre
   ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (

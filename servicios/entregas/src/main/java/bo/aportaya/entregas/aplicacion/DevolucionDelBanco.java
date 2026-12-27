@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.slf4j.Logger;
@@ -38,8 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li><b>Antes que la confirmacion</b> (los avisos no traen orden): nunca se dio por entregada, asi que no hay nada que
  *       reversar. La confirmacion que llegue despues no la acredita ({@link PagoSobreOrdenCerrada}).
  *   <li><b>Repetida</b>: la misma referencia no hace nada.
- *   <li><b>Lo que no cierra</b> (importe distinto, otra referencia, una orden anulada o rechazada, otro pago hecho o
- *       posible sin su devolucion): no se mueve nada y queda una incidencia CRITICA por referencia, para que una persona lo concilie.
+ *   <li><b>Lo que no cierra</b> (importe distinto, otra referencia, una que ya uso otra orden o que no entra en la columna, una orden
+ *       anulada o rechazada, otro pago hecho o posible sin su devolucion): no se mueve nada y queda una incidencia CRITICA por
+ *       referencia, para que una persona lo concilie ({@link PorConciliar}).
  * </ul>
  */
 @Service
@@ -68,7 +70,7 @@ public class DevolucionDelBanco {
     private final RetencionDeOrdenRepositorio retenciones;
     private final Outbox outbox;
     private final Reloj reloj;
-    private final int slaHoras;
+    private final PorConciliar porConciliar;
 
     public DevolucionDelBanco(
             Datos datos,
@@ -86,7 +88,7 @@ public class DevolucionDelBanco {
         this.retenciones = retenciones;
         this.outbox = outbox;
         this.reloj = reloj;
-        this.slaHoras = (int) sla.toHours();
+        this.porConciliar = new PorConciliar(devoluciones, retenciones, (int) sla.toHours());
     }
 
     @Transactional
@@ -101,18 +103,53 @@ public class DevolucionDelBanco {
             if (anterior.isPresent() && anterior.get().equals(entrada.referencia())) {
                 return new Salida(Resultado.YA_DEVUELTA, orden.estado());
             }
+            if (PorConciliar.noEntra(entrada.referencia())) {
+                return porConciliar.sinReferenciaValida(dsl, orden, entrada, ahora);
+            }
             if (!entrada.monto().equals(orden.monto())) {
-                return conciliar(
+                return porConciliar.anotar(
                         dsl,
                         orden,
                         entrada,
-                        RetencionDeOrdenRepositorio.TIPO_MONTO,
+                        Hecho.DEVOLUCION_DE_OTRO_IMPORTE,
                         "devolvio un importe distinto del pagado",
                         ahora);
             }
             if (anterior.isPresent()) {
                 return otraDevolucion(dsl, orden, entrada, ahora);
             }
+            // Antes de marcar: la referencia es unica en la base, y con una ya usada no se sabe de que orden es la plata.
+            if (devoluciones.usadaEnOtraOrden(dsl, orden.id(), entrada.referencia())) {
+                return porConciliar.conReferenciaDeOtra(dsl, orden, entrada, ahora);
+            }
+            return aplicar(dsl, orden, entrada, ctx, ahora);
+        });
+    }
+
+    /**
+     * Despues de un aviso que aclara un intento: si las devoluciones que ya estaban anotadas cubren todo lo pagado o posible, se
+     * aplica la primera. Vacio si no hay nada que aplicar; repetirlo no hace nada.
+     */
+    @Transactional
+    public Optional<Salida> recalcular(UUID ordenId, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var orden = desembolsos.bloquear(dsl, ordenId).orElseThrow();
+            if (!List.of("ACREDITADA", "RETENIDA").contains(orden.estado())
+                    || devoluciones.pagosSinDevolver(dsl, ordenId, null) > 0) {
+                return Optional.empty();
+            }
+            return devoluciones.porConciliar(dsl, ordenId).stream()
+                    .filter(d -> !devoluciones.yaAnotada(
+                                    dsl, ordenId, d.referencia(), Hecho.DEVOLUCION_DE_OTRO_IMPORTE)
+                            && !devoluciones.usadaEnOtraOrden(dsl, ordenId, d.referencia()))
+                    .findFirst()
+                    .map(d -> aplicar(
+                            dsl, orden, new Entrada(ordenId, d.referencia(), d.motivo(), orden.monto()), ctx, ahora));
+        });
+    }
+
+    private Salida aplicar(DSLContext dsl, Orden orden, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
             var entrega = entregas.bloquear(dsl, orden.entregaId()).orElseThrow();
             if ("ACREDITADA".equals(orden.estado()) && "ENTREGADA".equals(entrega.estado())) {
                 return deshacer(dsl, orden, entrega, entrada, ctx, ahora);
@@ -120,24 +157,23 @@ public class DevolucionDelBanco {
             if (RetencionEnVuelo.VIVAS.contains(orden.estado()) || "RETENIDA".equals(orden.estado())) {
                 return antesDeLaConfirmacion(dsl, orden, entrega, entrada, ctx, ahora);
             }
-            return conciliar(
+            return porConciliar.anotar(
                     dsl,
                     orden,
                     entrada,
-                    RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
+                    Hecho.DEVOLUCION,
                     "devolvio la plata de una orden " + orden.estado() + " (entrega " + entrega.estado() + ")",
                     ahora);
-        });
     }
 
     /** De una orden ya liberada vuelve mas plata: o es de un segundo pago que faltaba explicar, o no se sabe de que es. */
     private Salida otraDevolucion(DSLContext dsl, Orden orden, Entrada entrada, OffsetDateTime ahora) {
         boolean faltaba = devoluciones.pagosSinDevolver(dsl, orden.id(), null) > 0;
-        var salida = conciliar(
+        var salida = porConciliar.anotar(
                 dsl,
                 orden,
                 entrada,
-                RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
+                Hecho.DEVOLUCION,
                 "informo otra devolucion, con otra referencia",
                 ahora);
         if (faltaba && devoluciones.pagosSinDevolver(dsl, orden.id(), null) <= 0) {
@@ -150,7 +186,7 @@ public class DevolucionDelBanco {
     private Salida deshacer(
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
         if (devoluciones.pagosSinDevolver(dsl, orden.id(), entrada.referencia()) > 0) {
-            return conciliar(dsl, orden, entrada, RetencionDeOrdenRepositorio.TIPO_CONTRADICCION, CON_OTRO_PAGO, ahora);
+            return porConciliar.anotar(dsl, orden, entrada, Hecho.DEVOLUCION, CON_OTRO_PAGO, ahora);
         }
         String motivo = marcar(dsl, orden, entrada, ahora);
         boolean movida = entregas.cambiarEstado(
@@ -191,11 +227,11 @@ public class DevolucionDelBanco {
             DSLContext dsl, Orden orden, Entrega entrega, Entrada entrada, ContextoSesion ctx, OffsetDateTime ahora) {
         if (devoluciones.pagosSinDevolver(dsl, orden.id(), entrada.referencia()) > 0) {
             retenciones.retener(dsl, orden.id(), RetencionEnVuelo.VIVAS, null);
-            return conciliar(
+            return porConciliar.anotar(
                     dsl,
                     desembolsos.bloquear(dsl, orden.id()).orElseThrow(),
                     entrada,
-                    RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
+                    Hecho.DEVOLUCION,
                     CON_OTRO_PAGO,
                     ahora);
         }
@@ -224,34 +260,11 @@ public class DevolucionDelBanco {
         }
         // Cada pago posible tiene su devolucion: ya no queda ninguno por aclarar.
         while (desembolsos
-                .cerrarIntentoAclarado(dsl, orden.id(), ahora, "FALLIDO", motivo, null)
+                .cerrarIntentoAclarado(dsl, orden.id(), ahora, "FALLIDO", motivo, null, null)
                 .isPresent()) {
             BITACORA.info("CU-28 · intento aclarado por la devolucion: orden={}", orden.id());
         }
         devoluciones.resolverIncidencias(dsl, orden.id(), CUBIERTO, ahora);
         return motivo;
-    }
-
-    private Salida conciliar(
-            DSLContext dsl, Orden orden, Entrada entrada, String tipo, String que, OffsetDateTime ahora) {
-        var hecho = RetencionDeOrdenRepositorio.TIPO_MONTO.equals(tipo)
-                ? Hecho.DEVOLUCION_DE_OTRO_IMPORTE
-                : Hecho.DEVOLUCION;
-        if (!devoluciones.yaAnotada(dsl, orden.id(), entrada.referencia(), hecho)) {
-            var incidencia = retenciones.abrirIncidencia(
-                    dsl,
-                    orden.entregaId(),
-                    orden.id(),
-                    entrada.referencia(),
-                    tipo,
-                    "CRITICA",
-                    "El banco " + que + ", sobre la orden de desembolso " + orden.id()
-                            + ". No se movio nada: conciliar con el proveedor.",
-                    slaHoras,
-                    ahora);
-            devoluciones.decirQueFue(dsl, incidencia, hecho);
-            BITACORA.warn("CU-28 · devolucion para conciliar: orden={}, estado={}", orden.id(), orden.estado());
-        }
-        return new Salida(Resultado.PARA_CONCILIAR, orden.estado());
     }
 }
