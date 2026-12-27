@@ -26,6 +26,10 @@ public class BandejaDeReclamosRepositorio {
                COALESCE(r.plazo_prorrogado_hasta, r.plazo_respuesta) AS limite_vigente, r.responsable_id
         """;
 
+    private static final String TEXTO =
+            ", r.descripcion, r.resultado, r.respuesta, r.fecha_respuesta, r.devolucion_comision_id"
+                    + " FROM cumplimiento.reclamo_cliente r ";
+
     private static final String SQL_BASE =
             COLUMNAS + " FROM cumplimiento.reclamo_cliente r WHERE r.estado = ANY(?::varchar[])";
     private static final String SQL_CON_CURSOR = SQL_BASE
@@ -46,19 +50,33 @@ public class BandejaDeReclamosRepositorio {
         return dsl.fetch(SQL_SIN_CURSOR, estadosArr, limite).map(BandejaDeReclamosRepositorio::enBandeja);
     }
 
+    /** Los de una persona, el mas nuevo primero. El dueno va en la consulta, ademas de la politica de fila. */
+    public List<Ficha> propios(
+            DSLContext dsl, UUID usuarioId, Optional<OffsetDateTime> desde, Optional<UUID> desdeId, int limite) {
+        String cursor = desde.isPresent() ? " AND (r.fecha_ingreso, r.id) < (?::timestamptz, ?::uuid)" : "";
+        Object[] valores = desde.isPresent()
+                ? new Object[] {usuarioId, desde.get(), desdeId.orElseThrow(), limite}
+                : new Object[] {usuarioId, limite};
+        return dsl.fetch(
+                        COLUMNAS + TEXTO + "WHERE r.usuario_id = ?" + cursor
+                                + " ORDER BY r.fecha_ingreso DESC, r.id DESC LIMIT ?",
+                        valores)
+                .map(BandejaDeReclamosRepositorio::enFicha);
+    }
+
     public Optional<Ficha> ficha(DSLContext dsl, UUID reclamoId) {
-        return Optional.ofNullable(dsl.fetchOne(
-                        COLUMNAS
-                                + ", r.descripcion, r.resultado, r.respuesta, r.fecha_respuesta, r.devolucion_comision_id"
-                                + " FROM cumplimiento.reclamo_cliente r WHERE r.id = ?",
-                        reclamoId))
-                .map(f -> new Ficha(
-                        enBandeja(f),
-                        f.get("descripcion", String.class),
-                        f.get("resultado", String.class),
-                        f.get("respuesta", String.class),
-                        f.get("fecha_respuesta", OffsetDateTime.class),
-                        f.get("devolucion_comision_id", UUID.class)));
+        return Optional.ofNullable(dsl.fetchOne(COLUMNAS + TEXTO + "WHERE r.id = ?", reclamoId))
+                .map(BandejaDeReclamosRepositorio::enFicha);
+    }
+
+    private static Ficha enFicha(Record f) {
+        return new Ficha(
+                enBandeja(f),
+                f.get("descripcion", String.class),
+                f.get("resultado", String.class),
+                f.get("respuesta", String.class),
+                f.get("fecha_respuesta", OffsetDateTime.class),
+                f.get("devolucion_comision_id", UUID.class));
     }
 
     private static EnBandeja enBandeja(Record f) {

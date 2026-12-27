@@ -5,8 +5,11 @@ import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.ConsultarMisReclamos;
+import bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.ConsultarTitularDelReclamo200Response;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeTarea;
@@ -14,6 +17,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FrenoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.LimiteDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeMisReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeTareasDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
@@ -52,6 +56,7 @@ public class ReclamosController implements ReclamosApi {
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
     private final CU52ResponderReclamo respuestas;
+    private final ObjectProvider<ConsultarMisReclamos> mios;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
@@ -59,11 +64,13 @@ public class ReclamosController implements ReclamosApi {
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
             CU52ResponderReclamo respuestas,
+            ObjectProvider<ConsultarMisReclamos> mios,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
         this.respuestas = respuestas;
+        this.mios = mios;
         this.sesion = sesion;
     }
 
@@ -98,6 +105,19 @@ public class ReclamosController implements ReclamosApi {
         salida.setPlazoRespuesta(ingreso.salida().plazoRespuesta());
         salida.setDiasHabilesPlazo(ingreso.salida().diasHabilesPlazo());
         return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PaginaDeMisReclamos> listarMisReclamos(
+            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-52", "mios");
+        return ResponseEntity.ok(MapeoDeReclamos.mios(mios.getObject()
+                .listar(
+                        limite,
+                        Optional.ofNullable(despuesDeFecha),
+                        Optional.ofNullable(despuesDeId),
+                        sesion.actual())));
     }
 
     // La cola del Punto de Reclamo: sin texto ni persona, por eso alcanza RECLAMO_VER.
@@ -235,5 +255,19 @@ public class ReclamosController implements ReclamosApi {
         var ctx = sesion.actual();
         var resuelta = tareas.getObject().resolver(tareaId, cuerpo.getDecision().getValue(), cuerpo.getNota(), ctx);
         return ResponseEntity.ok(MapeoDeTareas.tarea(resuelta, ctx.usuarioId()));
+    }
+
+    /** Diferido: las pruebas web de las demas rutas no arman esta pieza. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<TitularDelReclamo> titulares;
+
+    // Lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<ConsultarTitularDelReclamo200Response> consultarTitularDelReclamo(
+            UUID reclamoId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-19", reclamoId.toString());
+        return ResponseEntity.ok(new ConsultarTitularDelReclamo200Response()
+                .propio(titulares.getObject().esDe(reclamoId, usuarioId, sesion.actual())));
     }
 }

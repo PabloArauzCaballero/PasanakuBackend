@@ -33,7 +33,9 @@ Una sola casilla para todos los roles. Cada rol recibe su propio alias, y todos 
 *=persona@correo.example
 ```
 
-Eso invita a `persona+super_admin@correo.example`, `persona+tesoreria@correo.example` y así con cada rol interno. Con Gmail
+Eso invita a `persona+super_admin@correo.example`, `persona+tesoreria@correo.example` y así con cada uno de los 14 roles raíz
+(`docs/trabajo/2026-12-25-e13-roles-segregacion/INVENTARIO-Y-MATRIZ.md` §3). Las especialidades solo se siembran si se
+nombran en la lista. Los roles duplicados no se siembran: una línea que los nombre hace rechazar la lista entera. Con Gmail
 el `+` funciona sin configurar nada.
 
 Para que un rol vaya a otra persona, se agrega después de una coma:

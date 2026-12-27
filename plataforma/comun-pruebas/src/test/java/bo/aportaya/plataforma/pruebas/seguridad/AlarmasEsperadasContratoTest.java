@@ -58,7 +58,8 @@ class AlarmasEsperadasContratoTest {
             "caso_retenido",
             "avisos_de_mora_demorados",
             "grupo_perfecto_sin_resolver",
-            "entrega_devuelta_sin_saber_de_quien");
+            "entrega_devuelta_sin_saber_de_quien",
+            "reclamo_por_vencer");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

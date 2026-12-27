@@ -6,6 +6,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
+import bo.aportaya.conversaciones.aplicacion.soporte.TitularDelTicket;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
 import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
@@ -13,6 +14,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.AsignacionDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.BoletoDeTiempoReal;
 import bo.aportaya.conversaciones.web.generado.modelo.CategoriaDeTicket;
+import bo.aportaya.conversaciones.web.generado.modelo.ConsultarTitularDelTicket200Response;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaEstado;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaLectura;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaMensajeDeTicket;
@@ -56,6 +58,19 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     private ObjectProvider<CU161Atender> atender;
     private ObjectProvider<CU162ResolverReclamoDeEntrega> resolver;
     private RespuestasDelTicket hilo;
+
+    @Autowired
+    private ObjectProvider<TitularDelTicket> titulares;
+
+    // Lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<ConsultarTitularDelTicket200Response> consultarTitularDelTicket(
+            UUID ticketId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-19", ticketId.toString());
+        return ResponseEntity.ok(new ConsultarTitularDelTicket200Response()
+                .propio(titulares.getObject().esDe(ticketId, usuarioId, sesion().actual())));
+    }
 
     @Autowired
     void conAtencion(

@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 30,
    "tablasDeNegocio": 25,
-   "columnas": 298,
+   "columnas": 300,
    "relaciones": 46,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -5703,7 +5703,8 @@
    },
    "reglas": [
     "uq_reembolso_clave",
-    "ck_reembolso_moneda"
+    "ck_reembolso_moneda",
+    "ck_reembolso_origen_entero"
    ],
    "columnas": [
     {
@@ -5831,6 +5832,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_clase",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa origen clase en el modelo de reembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en reembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -5879,7 +5900,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, pago. La referencian historial_estado_reembolso. Reglas nombradas: uq_reembolso_clave, ck_reembolso_moneda.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, pago. La referencian historial_estado_reembolso. Reglas nombradas: uq_reembolso_clave, ck_reembolso_moneda, ck_reembolso_origen_entero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

@@ -24,6 +24,16 @@ class ListaDeSiembraTest {
     }
 
     @Test
+    @DisplayName("limite: el comodin siembra los 14 roles raiz; una especialidad solo entra con su propia linea")
+    void comodinSoloRaiz() {
+        var roles = new java.util.ArrayList<>(RolesParaPersonalInterno.RAIZ);
+        roles.add("MODERADOR_DE_PRUEBA");
+        assertThat(ListaDeSiembra.leer("*=a@example.com", roles)).hasSize(14).doesNotContainKey("MODERADOR_DE_PRUEBA");
+        assertThat(ListaDeSiembra.leer("*=a@example.com\nMODERADOR_DE_PRUEBA=b@example.com", roles))
+                .hasSize(15);
+    }
+
+    @Test
     @DisplayName("limite: sin comodin solo van los roles nombrados; comas, lineas vacias y comentarios se admiten")
     void soloLosNombrados() {
         assertThat(ListaDeSiembra.leer("# lista\n\nSOPORTE=a@example.com,TESORERIA=b@example.com,", ROLES))

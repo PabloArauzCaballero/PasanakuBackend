@@ -1,6 +1,6 @@
 # Reporte — Que quien atiende el caso se entere de una devolución rechazada
 
-> **AVANCE: 8 / 16 — 50.0 %.** En pausa desde el 2026-12-26, a la espera de que se retome.
+> **AVANCE: 16 / 16 — 100 %.** Sin Kafka real ni recorrido entre servicios levantados.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h18`
 - Peldaño de evidencia alcanzado: `TESTED` en el servidor. Falta toda la pantalla: nadie ve todavía la tarea.
@@ -19,17 +19,19 @@
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S2, H2, H3.S1.M4 | TODO | nada externo |
+ninguna microtarea del plan
+
+## Completado el 2026-12-27 (sobre la rama de cierre de roles)
+| ID | Qué se logró | Prueba | Resultado |
+|---|---|---|---|
+| H1.S2.M1, M2 | Tareas arriba de la bandeja de reclamos: tomar y cerrar; el diálogo de rechazo dice que se avisa | unitarias de `operacion` 298, E2E `tareas-de-reclamo` y `por-autorizar` (backend simulado) | PASS |
+| H2.S1.M1 a M5 | El reembolso de cuota guarda su caso; si se rechaza, el reclamo recibe la tarea o el ticket la nota | suites de `aportes`, `cumplimiento`, `conversaciones` | PASS |
+| H3.S1.M4 | Lo por autorizar muestra el plazo del reclamo y ALR-77 avisa antes de que venza | suites de `tarifas`, unitaria, E2E | PASS |
 
 ## Cómo seguir
-1. Unir la base para TEST vigente en esta rama y regenerar.
-2. Pedido de la revisión: un resultado PARCIAL con monto tiene que exigir la devolución igual que FAVORABLE, en el servicio y en la base; y el cambio de manos de una tarea vencida tiene que quedar en la bitácora.
-3. Salida escrita para los reclamos viejos sin moneda.
-4. Pantalla (H1.S2): tareas en la bandeja de reclamos, con «urgente» en palabras; la tarea abierta en la pantalla de respuesta; sacar «hoy no se entera solo» del diálogo de rechazo.
-5. H3.S1.M4: `tarifas` devuelve el reclamo en lo pendiente de autorizar y el backoffice muestra su fecha límite (`GET /reclamos/limites` ya existe).
-6. H2 completo: que quien atiende el caso se entere si se rechaza el reembolso de una cuota, y un aviso en la campana a quien lo pidió.
+Del pedido de la revisión, fuera de este plan y sin hacer: que PARCIAL con monto exija devolución igual que FAVORABLE; que el cambio de
+manos de una tarea vencida quede en la bitácora; salida para reclamos viejos sin moneda; aviso en la campana a quien pidió el reembolso.
+La app todavía no manda `origen` al pedir un reembolso.
 
 ## Evidencia
 ```text
@@ -38,7 +40,7 @@ check de los dos servicios, comun-pruebas:test y testBarrido               BUILD
 esquema desde test y desde dev, dos veces cada uno: 0 errores
 regenerar.sh, segunda corrida: Todo al dia: no cambio ningun archivo generado.
 ```
-- Artifact de capturas: ninguno: sin cambio visual todavía.
+- Artifact de capturas: no se versionan; quedaron en la máquina de la sesión y se miraron (móvil, tableta, escritorio, claro y oscuro).
 
 ## No cubierto
 - El mensaje cruzando un Kafka real entre los dos servicios. Cada lado se probó contra el pacto.
@@ -47,7 +49,8 @@ regenerar.sh, segunda corrida: Todo al dia: no cambio ningun archivo generado.
 ninguno
 
 ## Riesgos residuales
-- Hasta tener la pantalla, la tarea existe y nadie la ve.
+- Un ticket cerrado solo recibe la nota: no se reabre. Uno resuelto vuelve a quien lo atiende. A confirmar con Soporte.
+- ALR-77 avisa a 24 h del límite: valor provisorio.
 - La regla de una devolución por reclamo es un índice único: si hubiera repetidos viejos, la base lo rechaza al crearlo. Hay que mirarlo antes de desplegar.
 
 ## Decisiones y ambigüedades

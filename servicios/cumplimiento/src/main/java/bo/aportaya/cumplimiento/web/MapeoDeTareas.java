@@ -41,6 +41,7 @@ final class MapeoDeTareas {
         r.setTareaId(t.id());
         r.setReclamoId(t.reclamoId());
         r.setCodigo(t.codigo());
+        r.setOrigen(TareaDeReclamo.OrigenEnum.fromValue(t.origenClase()));
         r.setDevolucionId(t.devolucionId());
         r.setMotivo(TareaDeReclamo.MotivoEnum.fromValue(t.motivo()));
         r.setRetirada(t.retirada());
@@ -61,6 +62,7 @@ final class MapeoDeTareas {
                     r.setReclamoId(l.reclamoId());
                     r.setLimiteVigente(l.limiteVigente());
                     r.setAbierto(l.abierto());
+                    r.setPorVencer(l.porVencer());
                     return r;
                 })
                 .toList();

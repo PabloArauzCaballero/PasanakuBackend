@@ -46,9 +46,9 @@ alcance: servicios/* · plataforma/* · despliegue/*
 | Artefacto | Estado |
 | --- | --- |
 <<<<<<< HEAD
-| `docs/` — bóveda | **Completa**: 162 casos de uso, 371 entidades, 665 relaciones, 309 restricciones, 78 ADR |
+| `docs/` — bóveda | **Completa**: 162 casos de uso, 371 entidades, 665 relaciones, 310 restricciones, 78 ADR |
 =======
-| `docs/` — bóveda | **Completa**: 162 casos de uso, 371 entidades, 665 relaciones, 309 restricciones, 78 ADR |
+| `docs/` — bóveda | **Completa**: 162 casos de uso, 371 entidades, 665 relaciones, 310 restricciones, 78 ADR |
 >>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 | `sql/` — esquema | **Generado y aplicable**: `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` |
 | `infra/seeders/` — catálogos | **Listos**: **20** catálogos mínimos (van a producción) + **14** de prueba |
@@ -569,9 +569,9 @@ cambian el gate de tres fases:
 | `R-BIL-20` | La partida doble cuadra **también en moneda** | CU-10 | 6 |
 
 <<<<<<< HEAD
-Total vigente: **309 restricciones definidas**, todas citadas por al menos un caso.
+Total vigente: **310 restricciones definidas**, todas citadas por al menos un caso.
 =======
-Total vigente: **309 restricciones definidas**, todas citadas por al menos un caso.
+Total vigente: **310 restricciones definidas**, todas citadas por al menos un caso.
 >>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 
 ---
