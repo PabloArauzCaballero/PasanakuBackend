@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.entregas.aplicacion.ActoDeOperador;
+import bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
@@ -60,6 +61,9 @@ class CuentaPorVerificarWebTest {
 
     @MockitoBean
     private TitularDeLaBilletera titular;
+
+    @MockitoBean
+    private CU18ListarCuentasPorVerificar porVerificar;
 
     @MockitoBean
     private ConsultarMiCuentaDeCobro miCuenta;

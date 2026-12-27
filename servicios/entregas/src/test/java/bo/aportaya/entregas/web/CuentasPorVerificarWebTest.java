@@ -16,6 +16,7 @@ import bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar.Pagina;
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
+import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.CuentaEnEspera;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
@@ -48,6 +49,9 @@ class CuentasPorVerificarWebTest {
 
     @MockitoBean
     private CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
+    private RevisarCuentaPorDecidir porDecidir;
 
     @MockitoBean
     private ConsultarMiCuentaDeCobro miCuenta;
