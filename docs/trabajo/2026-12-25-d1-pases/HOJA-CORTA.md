@@ -1,60 +1,98 @@
-# Pase a TEST: qué hacer hoy y mañana
+# Pase a TEST: qué hacer el domingo 27
 
-**Hoy sábado se prepara (2 horas, TEST sigue andando). Mañana domingo 27, de 08:00 a 14:00 de Bolivia, se hace el pase (TEST cerrado).** Si hoy no se puede, se prepara el domingo a las 05:30.
+**De 08:00 a 10:00 se prepara, y TEST sigue andando. De 10:00 a 16:00 se hace el pase, y TEST está cerrado.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se lee la última palabra.
 
-- Entrar con `ssh root@161.97.85.216` y trabajar en `/opt/aportaya`. Cada paso es un solo comando, y termina en **`SEGUIR`** o en **`PARAR`**. **Si no dice `SEGUIR`, es `PARAR`.**
-- Con `PARAR`: no hacer nada más, y mandarle a la orquestadora lo que muestra.
-- Si algo se corta o el servidor se reinicia, repetir el mismo comando.
-- No pegar claves en ningún chat. Desde ahora nadie fusiona en `test`, y en Coolify **no se aprieta «Redeploy»** si esta hoja no lo dice.
+## Cómo se trabaja
 
-## Hoy, sábado
+1. Abrir una terminal y entrar con `ssh root@161.97.85.216`. Después, `cd /opt/aportaya`. Si se corta la conexión, repetir esas dos cosas.
+2. Copiar el comando **entero**, pegarlo y apretar Enter. No pegar el siguiente hasta que termine.
+3. Leer el final:
 
-**No empezar hasta que la orquestadora diga que los guiones están revisados.**
+| Al final dice | Qué hacer |
+|---|---|
+| **`SEGUIR`** | Salió bien. Pasar al paso que sigue |
+| **`AVISAR`**, en algún renglón | No frena. Contárselo a la orquestadora |
+| **`PARAR`** | **No hacer nada más.** Mandar a la orquestadora lo que se ve en pantalla y esperar su respuesta |
+| Nada de eso, o se cortó | Es como `PARAR`. Para mirar: `bash pase/pase.sh ver`. Si la conexión se cortó o el servidor se reinició, repetir el mismo comando: está hecho para repetirse |
 
-**1.** Bajar los guiones revisados. Tiene que mostrar el mismo código que `V`:
+**Nunca:** pegar claves en un chat, fusionar en `test`, ni apretar «Redeploy» en Coolify si esta hoja no lo dice.
+
+**No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
+
+## De 08:00 a 10:00 · Preparar
+
+**Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
 ```bash
-V=bdd403577f53933a9ea9af23dff81e4e405a0913; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
+I=0000000000000000000000000000000000000000; cd /opt/aportaya
+git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
-| # | Qué hacer | ¿Se repite el domingo? |
+El paso 1 termina con: `codigo del pase: 000000000 · guia: 0000000000000000000000000000000000000000` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
+
+| Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 2 | `bash pase/pase.sh cuentas` — pausa el despliegue automático y **crea en la base** las cuentas de los servicios. | No |
-| 3 | En Coolify, aplicación `aportaya-api`, mirar que «Auto Deploy» esté **apagado**. Después, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. Las claves de los servicios se miran con `less /opt/aportaya/secretos/ARCHIVO` y se sale con `q`: así no quedan en pantalla. | No |
-| 4 | `bash pase/pase.sh correo` — manda un correo de prueba. Confirmar que llegó. | No |
-| 5 | `bash pase/pase.sh preparar` — revisa todo y ensaya el cambio sobre una copia. Mandar el resumen a la orquestadora. **Hoy tiene que decir `SEGUIR` o `PARAR SOLO POR EL CI`**: esa prueba se hace con el código final. | **Sí** |
-| 6 | `bash pase/pase.sh canales` — crea los canales nuevos, vacíos. No cambia lo que ya anda. | **Sí** |
-| 7 | Avisar a quienes prueban y confirmar a las personas de abajo. | No |
+| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas de los servicios |
+| 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
+| 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
+| 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir |
+| 6 | `bash pase/pase.sh canales` | `SEGUIR` |
+| 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |
 
-## Mañana, domingo
+- `PARAR SOLO POR EL CI`, en el paso 5: hacer el paso 6 y avisar. Antes de cerrar hay que repetir el 5 y que diga `SEGUIR`.
+- Si la orquestadora cambia el código del paso 1, repetir los pasos 1, 5 y 6 con la hoja nueva.
+- **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Después de esa hora, no hay pase.
 
-| Hora | Qué hacer |
+## De 10:00 a 16:00 · El pase
+
+| Hora | Copiar o hacer | Si sale bien |
+|---|---|---|
+| 10:00 | `bash pase/pase.sh cerrar` y, cuando lo pide, escribir `CERRAR` | `SEGUIR`. TEST quedó cerrado, con un respaldo probado |
+| 10:30 | Avisar a la orquestadora. **Fusiona ella, nadie más** | Ella contesta que ya fusionó |
+| 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
+| 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
+| 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | El despliegue termina bien |
+| 13:30 | Las personas de abajo prueban con la app nueva. En el backoffice, una propone `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1` y otra lo aprueba | Todas dicen que anduvo |
+| 14:00 | Con 15 minutos o más desde el «Redeploy»: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
+| 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md). Terminó |
+
+**Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra.
+
+**Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez.
+
+## Si algo sale mal
+
+| Qué pasó | Qué hacer, solo cuando la orquestadora lo diga |
 |---|---|
-| 07:00 | Repetir los pasos 1, 5 y 6, con el código que mande la orquestadora. **Los tres tienen que decir `SEGUIR`. Si no, no hay pase.** |
-| 08:00 | `bash pase/pase.sh cerrar` — cierra TEST, guarda un respaldo y prueba que sirva. |
-| 08:30 | Avisar a la orquestadora. **Fusiona ella, nadie más.** |
-| 08:35 | `bash pase/pase.sh desplegar` — espera la fusión y la app nueva, construye e instala: unas 2 horas y media. Al terminar, TEST queda abierto. |
-| 11:10 | `bash pase/pase.sh comprobar`. Con `SEGUIR`: en Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y redesplegar. Las personas prueban con la app nueva. En el backoffice, una persona propone `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1` y otra lo aprueba. |
-| 12:00 | Quince minutos o más después de redesplegar: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba. |
-| 12:40 | `bash pase/pase.sh abrir` — vuelve a prender lo automático. Mandar el [aviso](./AVISO-A-QUIENES-PRUEBAN.md). |
+| `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir` y después `bash pase/pase.sh abandonar`: TEST queda como estaba |
+| Se preparó y al final no hay pase | `bash pase/pase.sh abandonar` |
+| `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 10:00.** La orquestadora deshace la fusión con un commit nuevo |
 
-- **No cerrar TEST después de las 12:00.**
-- **Si a las 14:00 no terminó,** llamar a quien decide volver atrás. Volver atrás tiene que terminar antes de las 20:00 y borra lo cargado desde las 08:00: `bash pase/pase.sh volver`, y la orquestadora deshace la fusión con un commit nuevo.
-- **Si el pase no se hace:** `bash pase/pase.sh reabrir`, si TEST quedó cerrado, y después `bash pase/pase.sh abandonar`.
+**Volver atrás tiene que terminar antes de las 20:00**: a esa hora el servidor borra imágenes que podría necesitar.
 
 ## Personas que hacen falta
 
 | Quién | Cuántas | Cuándo |
 |---|---|---|
-| Quien opera el servidor, con acceso a Coolify | 1 | Hoy 2 horas; mañana, de 07:00 a 14:00 |
-| Orquestadora, que fusiona | 1 | Mañana, de 07:00 a 14:00 |
-| Quien decide volver atrás | 1 | Mañana, por teléfono |
-| Personas de prueba, con teléfono Android | 2 distintas | Mañana, de 11:10 a 12:40 |
-| Administradores, con su autenticador | 2 distintos | Mañana, de 11:10 a 12:40 |
-| Cumplimiento | 2 distintas | Mañana, de 11:10 a 12:40 |
-| Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | Mañana, de 11:10 a 12:40 |
-| Quien propone y quien aprueba parámetros financieros | 2 distintas | Mañana, de 11:10 a 12:40 |
-| Sistemas, para ver la alarma de prueba | 1 | Mañana, de 12:00 a 12:40 |
-| Contabilidad y Tesorería | 1 y 1 | Avisadas hoy; mañana, desde las 11:10 |
+| Quien opera el servidor, con acceso a Coolify | 1 | De 08:00 a 16:00 |
+| Orquestadora, que fusiona | 1 | De 08:00 a 16:00 |
+| Quien decide volver atrás | 1 | De 10:00 a 20:00, por teléfono |
+| Personas de prueba, con teléfono Android | 2 distintas | De 13:10 a 14:40 |
+| Administradores, con su autenticador | 2 distintos | De 13:10 a 14:40 |
+| Cumplimiento | 2 distintas | De 13:10 a 14:40 |
+| Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | De 13:10 a 14:40 |
+| Quien propone y quien aprueba parámetros financieros | 2 distintas | De 13:10 a 14:40 |
+| Sistemas, para ver la alarma de prueba | 1 | De 14:00 a 14:40 |
+| Contabilidad y Tesorería | 1 y 1 | Avisadas antes de las 10:00; desde las 13:10 |
 
 Una persona puede cubrir dos filas, salvo donde dice «distintas». El detalle está en [PASOS-DE-LA-PERSONA.md](./PASOS-DE-LA-PERSONA.md). Las horas son estimadas: nadie lo ensayó en este servidor.
+
+## Solo para la orquestadora: poner el código final
+
+En su copia de la rama de los guiones, nunca en el servidor. Con el commit de 40 letras y números que se va a fusionar:
+
+```bash
+git fetch origin COMMIT_FINAL && bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh COMMIT_FINAL && git push origin HEAD
+```
+
+Cambia el código del pase en un solo archivo, `guiones/PASE`, y vuelve a fijar los códigos del paso 1 de esta hoja. Después hay que mandarle la hoja nueva a quien opera.

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Deja fijo que se instala en el servidor. Lo corre la orquestadora en su copia del repositorio, NUNCA en el servidor.
+#   fijar.sh <commit del pase, 40 letras y numeros>   cambia guiones/PASE y fija todo
+#   fijar.sh                                          fija todo con el codigo que ya esta en guiones/PASE
+# Hace hasta tres commits: los guiones, instalar.sh con el commit de los guiones, y la hoja corta con el commit de instalar.sh. No sube nada.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+no() { echo "PARAR: $*"; exit 1; }
+[ -z "$(git status --porcelain -uno)" ] || no "hay cambios sin guardar en esta copia"
+if [ $# -gt 0 ]; then
+  [[ $1 =~ ^[0-9a-f]{40}$ ]] || no "el commit del pase va completo: 40 letras y numeros"
+  git cat-file -e "$1^{commit}" 2> /dev/null || no "ese commit no esta en esta copia; antes, git fetch origin $1"
+  echo "$1" > guiones/PASE
+fi
+PASE=$(cat guiones/PASE)
+guardar() { git diff --quiet -- "$1" || git commit -q -m "docs(pase): $2 [skip ci]" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>${CLAUDE_SESSION:+
+Claude-Session: $CLAUDE_SESSION}" -- "$1"; }
+guardar guiones/PASE "codigo del pase ${PASE:0:9}"
+# Si despues de lo fijado solo cambiaron instalar.sh, la hoja o los reportes, lo que se instala es lo mismo y no se mueve.
+INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/extraer.py consultas ensayo/probar-correo.py)
+G=$(git log -1 --format=%H -- "${INSTALA[@]}")
+sed -i "s/^FIJADO=.*/FIJADO=$G/" guiones/instalar.sh
+guardar guiones/instalar.sh "instalar.sh fija los guiones ${G:0:9}"
+I=$(git log -1 --format=%H -- guiones/instalar.sh)
+[ "$(grep -cE '^I=[0-9a-f]{40}; ' HOJA-CORTA.md)" = 1 ] || no "la hoja corta no tiene su linea «I=»"
+sed -i -E "s/^I=[0-9a-f]{40}; /I=$I; /; s/^(El paso 1 termina con: \`codigo del pase: )[0-9a-f]{9} · guia: [0-9a-f]{40}/\1${PASE:0:9} · guia: $G/" HOJA-CORTA.md
+guardar HOJA-CORTA.md "la hoja corta fija instalar.sh ${I:0:9}"
+echo "codigo del pase: $PASE"; echo "guiones:         $G"; echo "instalar.sh:     $I"; echo "hoja corta:      $(git log -1 --format=%H -- HOJA-CORTA.md)"
+echo "SEGUIR: ahora, subirlo con: git push origin HEAD"

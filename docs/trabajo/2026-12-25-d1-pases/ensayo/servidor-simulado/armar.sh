@@ -52,10 +52,11 @@ printf '#!/bin/bash\n[ "$1" = "+%%-H" ] && { echo 8; exit; }\nexec /usr/bin/date
 printf '#!/bin/bash\nexec /usr/bin/sleep 0.2\n' > fake/sleep
 cat > fake/curl <<'C'
 #!/bin/bash
+case "$*" in *sslip.io* | *161.97.*) echo "$*" >> /opt/aportaya/sim/llamo-a-test; exit 7 ;; esac # nunca, desde un ensayo
 case "$*" in *releases*) printf ' "target_commitish": "%s",\n "browser_download_url": "https://x/a.apk"\n' "$(git -C /opt/aportaya/gh.git rev-parse refs/heads/test)" ;;
   *a.apk*) printf PK ;; *"sin sesion"*) echo '401 sin sesion' ;; *http_code*) echo "200 ${@: -1}" ;; *) exec /usr/bin/curl "$@" ;; esac
 C
 chmod +x fake/*
-echo "export PATH=$R/venv/bin:$R/fake:\$PATH SIM=$R/sim SIM_ANTES=$ANTES DOCKER_REAL=$(command -v docker) PASE_ESPERA=0; cd $R" > sim/entorno
+echo "export PATH=$R/venv/bin:$R/fake:\$PATH SIM=$R/sim SIM_ANTES=$ANTES DOCKER_REAL=$(command -v docker) PASE_ESPERA=0 DOMINIO_DE_TEST=ensayo.invalid; cd $R" > sim/entorno
 python3 -m venv venv && venv/bin/pip -q install argon2-cffi cryptography
 bash "$YO/instalar-simulado.sh" "$GUIA"

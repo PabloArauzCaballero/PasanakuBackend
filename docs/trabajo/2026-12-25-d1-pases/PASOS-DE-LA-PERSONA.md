@@ -2,9 +2,9 @@
 
 La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace cada comando, qué mirar y qué hacer si dice `PARAR`. Cada comprobación está explicada en la [guía](./GUIA-DEL-PASE.md); el resumen dice en qué línea.
 
-**Desde hoy, en TEST:** no fusionar nada en `test`, no redesplegar desde Coolify salvo donde se pide, no suspender cuentas, no cerrar días, y no aprobar reembolsos de cuotas pagadas por QR.
+**Hasta que termine el pase, en TEST:** no fusionar nada en `test`, no redesplegar desde Coolify salvo donde se pide, no suspender cuentas, no cerrar días, y no aprobar reembolsos de cuotas pagadas por QR.
 
-## Antes de cerrar (sábado, o domingo desde las 05:30)
+## Antes de cerrar (domingo, de 08:00 a 10:00)
 
 | Comando | Qué hace | Si dice `PARAR` |
 |---|---|---|
@@ -16,14 +16,14 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 
 `AVISAR` no frena: se manda igual a la orquestadora. Lo que dice «tiene importes» se mira solo en el servidor.
 
-## Con TEST cerrado (domingo, desde las 08:00)
+## Con TEST cerrado (domingo, desde las 10:00)
 
 | Comando | Qué hace | Si dice `PARAR` |
 |---|---|---|
 | `cerrar` | Pide escribir `CERRAR`. Cierra la entrada, espera que termine lo pendiente, guarda el respaldo, **lo restaura en otra base para probarlo**, protege PostgreSQL e instala los guiones del pase | Todavía no cambió nada importante. `bash pase/pase.sh reabrir` deja TEST como estaba |
 | Fusión | La hace la orquestadora | Si `test` no queda igual al código del pase, `desplegar` no sigue |
 | `desplegar` | Espera la fusión y la app nueva, confirma los canales, detiene los servicios viejos, cambia la base, construye e instala | Antes de detener los servicios: avisar, y `reabrir`. Después: no se reabre, se corrige o se vuelve atrás |
-| `comprobar` | Los frenos: páginas, cuentas, mensajes, funciones apagadas. Crea las cuentas de `alarmas` y `notificaciones` | Cerrar la entrada con el comando que muestra, y avisar |
+| `comprobar` | Se copia de la hoja corta con la dirección de TEST adelante. Los frenos: páginas, cuentas, mensajes, funciones apagadas. Crea las cuentas de `alarmas` y `notificaciones` | Cerrar la entrada con el comando que muestra, y avisar |
 | Coolify | Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y redesplegar. Solo con `comprobar` en `SEGUIR` | — |
 | `confirmar` | Quince minutos después del redespliegue. Alarma de prueba, asientos, interruptores, topes y colas | Casi siempre alcanza con esperar y repetir. Si se repite, avisar |
 | `abrir` | Prende lo automático | Avisar |
@@ -34,7 +34,7 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 
 **Para mirar por dónde va,** desde otra terminal: `bash pase/pase.sh ver`. Si se corta la conexión, el comando sigue.
 
-## Qué prueba cada persona, de 11:10 a 12:40
+## Qué prueba cada persona, de 13:10 a 14:40
 
 La lista completa está en el paso 7 de la guía. Una misma persona puede cubrir dos filas, salvo donde dice «distintas».
 

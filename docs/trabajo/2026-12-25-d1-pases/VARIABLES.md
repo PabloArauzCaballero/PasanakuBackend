@@ -10,7 +10,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*, **despué
 | `URL_BACKOFFICE` | `https://backoffice.aportaya.161.97.85.216.sslip.io` |
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | `true` |
 | `CONSUMO_DE_ASIENTOS_HABILITADO` y `CONSUMO_DE_SOCIOS_HABILITADO` | `true` |
-| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | `-` (un guion). Se borra el domingo, después de `comprobar` |
+| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | `-` (un guion). Se borra después de `comprobar` |
 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` |
 | `RETIRO_DESEMBOLSO_MODO` | `prueba` |
 | `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `BASICO` |

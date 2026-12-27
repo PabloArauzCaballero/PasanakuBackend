@@ -2,7 +2,7 @@
 # Rompe una cosa por vez y mira que la etapa diga PARAR; al final, todo sano. Despues hay que volver a armar, o correr «reabrir».
 . /opt/aportaya/sim/entorno; P=$(cat pase/PASE)
 listo() { rm -f pase/estado/*; for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
-ver() { local r; r=$(echo "${3:-}" | bash pase/pase.sh "$2" 2>&1 | grep -E '^(PARAR|SEGUIR|No se)' | head -1 | cut -c1-150); printf '%-52s %s\n' "$1" "$r"; }
+ver() { local r e m=MAL; case $1 in "todo sano"* | abrir) e=SEGUIR ;; "sin escribir"*) e="No se" ;; *) e=PARAR ;; esac; r=$(echo "${3:-}" | bash pase/pase.sh "$2" 2>&1 | grep -E '^(PARAR|SEGUIR|No se)' | head -1 | cut -c1-150); [[ $r != "$e"* ]] || m=bien; printf '%-4s %-52s %s\n' "$m" "$1" "$r"; }
 cerrar() { listo preparar canales; ver "$1" cerrar CERRAR; }
 bash sim/deshacer
 cp sim/coolify.env sim/c; sed -i /ALARMAS_SERVICIO_CLAVE/d sim/coolify.env; cerrar "falta una cuenta en Coolify"; cp sim/c sim/coolify.env
@@ -24,7 +24,15 @@ cp sim/topicos sim/t; sed -i '/entregas.desembolso_acreditado$/d;/campana_pausad
 cp sim/interruptores sim/n; sed -i s/retiros.habilitados=false/retiros.habilitados=true/ sim/interruptores; listo desplegar; ver "retiros de negocios encendidos" comprobar; cp sim/n sim/interruptores
 cp fake/curl sim/u; sed -i 's/echo "200/echo "503/' fake/curl; listo desplegar; ver "una pagina no contesta" comprobar; cp sim/u fake/curl
 listo desplegar; ver "todo sano: comprobar" comprobar
+listo desplegar; DOMINIO_DE_TEST='' ver "sin la direccion de TEST" comprobar
+# «alarmas» esta arriba y usa la imagen del esquema. Sin el arreglo, toda etapa despues de desplegar daba PARAR: se lo saca y se comprueba que la prueba lo nota.
+huella() { (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella); }
+echo "   andando con la imagen del esquema: $(docker ps --filter ancestor=aportaya/esquema:test --format '{{.Names}}' | cut -d- -f1 | paste -sd' ')"
+cp pase/pase.sh sim/p; sed -i "s/docker ps --filter ancestor=aportaya.esquema:test --format '{{.Names}}' | grep -qv '^alarmas-'/[ -n \"\$(docker ps -q --filter ancestor=aportaya\/esquema:test)\" ]/" pase/pase.sh; cmp -s sim/p pase/pase.sh && echo "MAL  no se pudo sacar el arreglo"; huella
+listo desplegar; ver "sin el arreglo de alarmas: comprobar" comprobar; listo comprobar; ver "sin el arreglo de alarmas: confirmar" confirmar; listo confirmar; ver "sin el arreglo de alarmas: abrir" abrir; ver "sin el arreglo de alarmas: volver" volver no
+cp sim/p pase/pase.sh; huella; listo comprobar; echo "   con el arreglo, confirmar corre $(bash pase/pase.sh confirmar 2>&1 < /dev/null | tee sim/confirmar.log | grep -c '^\[') comandos; dice «por detras» $(grep -c 'por detras' sim/confirmar.log) veces"
 touch sim/esquema-corriendo; listo desplegar; ver "el cambio de base sigue por detras" comprobar; rm sim/esquema-corriendo
 # de «abrir» se deja solo su comando: los otros miran cargos y parametros que la demostracion no tiene
 cp pase/bloques/indice.tsv sim/indice; grep -P '\tabrir\t' sim/indice > pase/bloques/indice.tsv; (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella)
 listo confirmar; touch pase/estado/base-tocada; ver "abrir" abrir; ls respaldos | grep -c pase-en-curso; ver "volver despues de abrir" volver "BORRAR LO NUEVO"
+[ ! -e sim/llamo-a-test ] && echo "bien ninguna llamada a la direccion publica" || echo "MAL  se llamo a TEST"

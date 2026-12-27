@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Baja la guia y los guiones del pase a /opt/aportaya/pase. No toca TEST. Se puede repetir: conserva lo ya anotado.
-# Uso: instalar.sh <commit de 40 letras y numeros>. Un commit y no una rama: se corre lo que se reviso.
+# Instala un commit exacto y no una rama: se corre lo que se reviso. Lo escribe fijar.sh; otro solo se pasa como argumento en los ensayos.
+FIJADO=0000000000000000000000000000000000000000
 set -euo pipefail
 RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 DOCS=docs/trabajo/2026-12-25-d1-pases
-VERSION=${1:-}
-[[ $VERSION =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: falta el commit de la hoja corta, completo"; exit 1; }
+VERSION=${1:-$FIJADO}
+[[ $VERSION =~ ^[0-9a-f]{40}$ ]] || { echo "PARAR: el commit de los guiones esta mal escrito"; exit 1; }
 cd "$RAIZ"
 mkdir -p respaldos pase/estado; chmod 700 respaldos; [ ! -d secretos ] || chmod 700 secretos
 exec 8> pase/.corriendo; flock -n 8 || { echo "PARAR: hay una etapa corriendo; no se cambian los guiones"; exit 1; }

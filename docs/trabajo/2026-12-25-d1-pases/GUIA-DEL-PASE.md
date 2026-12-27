@@ -2,9 +2,9 @@
 
 Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJA-CORTA.md](./HOJA-CORTA.md):** dice qué comando correr y a qué hora. Esta guía explica cada paso, y qué hacer cuando algo dice `PARAR`.
 
-> **UN SOLO PASE, CON TODO.** Reemplaza al plan de dos pasos. Lleva lo que iba en el paso 1 y las dos tandas del 26/12 (#1204 y #1205). Se prepara el sábado, o el domingo temprano; se hace el **domingo 27/12, de 08:00 a 14:00 de Bolivia**. A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
+> **UN SOLO PASE, CON TODO.** Reemplaza al plan de dos pasos. Lleva lo que iba en el paso 1 y las dos tandas del 26/12 (#1204 y #1205). El **domingo 27/12, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
-- **De dónde a dónde:** de `2cb096d08`, lo que hoy tiene `test`, al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si entra otra tanda, se cambia ahí, y en el servidor se repite `instalar.sh` y `preparar`.
+- **De dónde a dónde:** de `2cb096d08`, lo que hoy tiene `test`, al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repiten los pasos 1, 5 y 6 de la hoja corta.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
@@ -15,7 +15,8 @@ Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJ
 Los comandos de esta guía los corre, en orden, un guion que se baja al servidor. No hay que copiarlos uno por uno. La guía es la única copia: el guion los saca de acá.
 
 ```bash
-V=COMMIT_DE_LA_HOJA_CORTA; cd /opt/aportaya && git -C repo fetch -q origin $V && git -C repo show $V:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash -s -- $V
+I=COMMIT_DE_LA_HOJA_CORTA; cd /opt/aportaya
+git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1-pases/guiones/instalar.sh | bash
 ```
 
 | Comando | Pasos que hace | Cambia algo |
@@ -26,7 +27,7 @@ V=COMMIT_DE_LA_HOJA_CORTA; cd /opt/aportaya && git -C repo fetch -q origin $V &&
 | `bash pase/pase.sh canales` | Paso 3-C, con `preparar` en `SEGUIR`, o con un solo `PARAR`: el del CI | Crea canales vacíos. TEST sigue andando |
 | `bash pase/pase.sh cerrar` | Pasos 2, 4, 4-B y 4-C | **Cierra TEST** |
 | `bash pase/pase.sh desplegar` | Pasos 5, 5-B y 6. Espera la fusión y la app nueva | **Cambia la base y los servicios, y abre TEST** |
-| `bash pase/pase.sh comprobar` | Paso 7, los frenos | Crea las dos cuentas que faltan |
+| `DOMINIO_DE_TEST=<dirección> bash pase/pase.sh comprobar` | Paso 7, los frenos. La dirección está en la hoja corta; sin ella no arranca | Crea las dos cuentas que faltan |
 | `bash pase/pase.sh confirmar` | Paso 7, lo que se mira después de Coolify | Manda una alarma de prueba |
 | `bash pase/pase.sh abrir` | Paso 8 | Prende lo automático |
 | `bash pase/pase.sh reabrir` | Abre TEST como estaba, si se cerró y todavía no se cambió la base | Sí |
@@ -268,7 +269,7 @@ y se avisa.
 
 En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md): secciones 1, 2 y 3.
 
-**Primero, `pase.sh cuentas`: deja en pausa el despliegue automático.** Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue del domingo. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
+**Primero, `pase.sh cuentas`: deja en pausa el despliegue automático.** Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**. **La de transferir es obligatoria** (orquestadora, 26/12): si no se carga, queda en `false` y el pase no se cierra. Mismo orden que las otras: primero la app publicada (paso 5). La de comprar ya vale `true` si no se carga, pero un `false` viejo en Coolify le gana. Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. **La app de hoy no avisa sola que hay una versión nueva** (T1): por eso el aviso va por mensaje. Lo corrige E4 en la corrida chica, y T1 lo comprueba en vivo; es condición del pase. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
@@ -278,7 +279,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga.** El servidor de este pase no la lee. Si ya está cargada, borrarla.
 - **`PUBLICIDAD_PUBLICOS_POR_COMPRAS` no se carga** (es la única nueva de las dos tandas): queda en `false`, y los anuncios no se eligen por lo que la persona compró.
-- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra el domingo, en el paso 7.
+- **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra en el paso 7.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -585,9 +586,9 @@ tiempos | tee respaldos/tiempos-de-construccion.txt
 
 Mandar esa salida a la orquestadora y a F1: no tiene claves ni datos personales.
 
-- **`SEGUIR`:** la última construcción completa entró en las 2 horas reservadas. La ventana de 08:00 a 14:00 queda con 1 hora y 20 minutos de margen.
+- **`SEGUIR`:** la última construcción completa entró en las 2 horas reservadas. La ventana de 10:00 a 16:00 queda con 1 hora y 20 minutos de margen.
 - **`AVISAR`:** tarda más. Hasta 3 horas y 20 minutos todavía entra, sin margen. Con más, la orquestadora agranda la ventana o cambia el día **antes** de avisar a quienes prueban.
-- **`SIN DATO`:** avisar. No se inventa un número: se reserva lo que dice la tabla de tiempos, y el domingo se cierra a las 08:00 en punto.
+- **`SIN DATO`:** avisar. No se inventa un número: se reserva lo que dice la tabla de tiempos, y se cierra a las 10:00 en punto.
 
 **Por qué no se construye todo antes de cerrar.** Los servicios se compilan contra la base ya actualizada, y con la base nueva los servicios viejos rechazan transferencias. El guion hace las dos cosas juntas, con la entrada cerrada, y es el que se ensayó. Construir aparte y saltear ese paso sería un camino sin probar.
 
@@ -833,7 +834,7 @@ expedientes
 
 Con `PARAR`, avisar la cantidad a la orquestadora **antes de seguir**. No tocar ninguno.
 
-**Catálogo de impuestos** (condición 303). Solo lee. **Se corre el sábado**, y se repite el domingo.
+**Catálogo de impuestos** (condición 303). Solo lee. Lo corre `preparar`, a la mañana.
 
 <!-- pase: preparar | sin=PARAR -->
 ```bash
@@ -847,7 +848,7 @@ impuestos antes "$PASE" | tee respaldos/impuestos-antes.txt
 
 Se espera `1` en cada `vigentes`, y `0` en `codigos distintos a la vez` y en las dos `por revisar`. `sin comprobar` se anota.
 
-- **`PARAR`:** no empezar ni cerrar ningún día. Avisar a F1, a E13 y a Contabilidad, con lo que muestra. Si `codigos distintos a la vez` no da `0`, Contabilidad contesta por escrito antes del domingo.
+- **`PARAR`:** no empezar ni cerrar ningún día. Avisar a F1, a E13 y a Contabilidad, con lo que muestra. Si `codigos distintos a la vez` no da `0`, Contabilidad contesta por escrito antes de cerrar TEST.
 - **`AVISAR`:** se puede seguir, sin cerrar ningún día. Pasarle las cantidades a la orquestadora y a Contabilidad.
 - **Nadie corrige nada a mano.** Guardar las dos salidas: se comparan después.
 
@@ -1325,11 +1326,11 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 4. **Quien opera el servidor no cambia ningún valor por su cuenta**, aunque el mensaje diga «cerrar a mano».
 5. Con la corrección hecha, repetir `impuestos` y este paso. Recién con `SEGUIR` se puede cortar.
 
-Por eso `impuestos` se corre el sábado aunque todavía no haya PR, y este paso apenas lo haya. **Si el domingo a las 08:00 no está resuelto, el pase se posterga.**
+Lo corre `preparar`, a la mañana. **Si a las 10:00 no está resuelto, no se cierra TEST; y si a las 12:00 tampoco, el pase se posterga.**
 
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
-**Se hace el sábado**, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 2dd060be4, igual a 33248b721: son 502, faltan 94). Si después no se hace el pase, quedan vacíos y no molestan.
+**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 2dd060be4, igual a 33248b721: son 502, faltan 94). Si después no se hace el pase, quedan vacíos y no molestan.
 
 Pegar la función, que se usa también en el paso 5-B:
 
@@ -1359,7 +1360,7 @@ Primero solo mirar:
 canales "$PASE" | sed "s/^PARAR$/se crean con: bash pase\/pase.sh canales/"
 ```
 
-Crearlos va en su propia etapa, `bash pase/pase.sh canales`, que solo corre si `preparar` terminó sin ningún `PARAR` (hoy se admite uno, el de la corrida del CI):
+Crearlos va en su propia etapa, `bash pase/pase.sh canales`, que solo corre si `preparar` terminó sin ningún `PARAR` (se admite uno, el de la corrida del CI; para `cerrar`, ninguno):
 
 <!-- pase: canales | juez=memoria_kafka -->
 ```bash
@@ -1384,7 +1385,7 @@ a_tiempo() { [ "$(TZ=America/La_Paz date +%-H)" -lt "$1" ] && echo SEGUIR || ech
 a_tiempo 16
 ```
 
-Con `PARAR`, dejarlo para mañana. La hoja corta pide no cerrar después de las 12:00. A las 16:00 es el freno: quedan cuatro horas para esperar la app, construir y cargar los datos antes de las 20:00.
+Con `PARAR`, dejarlo para mañana. La hoja corta pide no cerrar después de las 12:00: con 6 horas se llega a las 18:00, y quedan 2 para volver atrás. **Ese límite no se corre con el horario:** desde las 20:00 no se cargan datos iniciales, y a esa hora Coolify borra las imágenes sin uso. El guion frena recién a las 16:00.
 
 Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:
 
@@ -1703,7 +1704,7 @@ Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
 4. Desplegar esa aplicación y comprobar:
 
    ```bash
-   P=https://socios.aportaya.161.97.85.216.sslip.io
+   P=https://socios.${DOMINIO_DE_TEST:?falta la direccion de TEST}
    curl -s -o /dev/null -w '%{http_code} portal\n' $P/; curl -s -o /dev/null -w '%{http_code} sin sesion\n' $P/api/v1/socios/mios
    ```
 
@@ -1750,7 +1751,7 @@ con las variables del servicio: borrarlo al terminar el pase. Lo ensayé así co
 <!-- pase: comprobar | juez=paginas | esperar=10 -->
 ```bash
 docker ps --format '{{.Names}} {{.Status}}' | grep -E 'unhealthy|starting|Restarting'
-B=aportaya.161.97.85.216.sslip.io
+B=${DOMINIO_DE_TEST:-falta-la-direccion.invalid} # la da quien corre el comando (hoja corta); sin ella, ninguna pagina contesta y es PARAR
 for u in https://$B/ https://backoffice.$B/ https://app.$B/ https://api.$B/api/v1/version; do curl -s -o /dev/null -w "%{http_code} $u\n" $u; done
 curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuarios/yo/perfil
 ```
@@ -2565,20 +2566,40 @@ Repetir el paso 7. `pasanaku_pase_` con la fecha y la hora queda guardada, por s
 
 ---
 
+## Lo automático, contra el horario del domingo
+
+Leído en el código del pase, el 27/12. Hora de Bolivia. Lo que esté programado a mano en el servidor no se ve desde el repositorio.
+
+| Qué | A qué hora | Contra 08:00 a 16:00 |
+|---|---|---|
+| Limpieza de imágenes de Coolify | 20:00, todos los días | **No choca si se termina antes.** Una construcción o una vuelta atrás que pase de las 20:00 puede perder imágenes |
+| Datos iniciales | No se cargan entre las 20:00 y las 24:00 | Igual: por eso no se cierra después de las 12:00 |
+| Cotización oficial (`tarifas`) | 08:00 y 12:00 | **Choca la de las 12:00**, que es el reintento: los servicios están detenidos. Alcanza con que la de las 08:00 haya salido; `preparar` mira la vigente («Tipo de cambio»). Si avisa que no hay o que vence, mandarlo antes de cerrar: la próxima es el lunes a las 08:00 |
+| Recordatorios de aportes | 08:15 | No choca: salen durante la preparación, con la versión de antes. Con el horario anterior caían con TEST cerrado |
+| Avisos por hora de `aportes` y `garantia` | De 09:10 a 19:40 | Se saltean mientras están detenidos y siguen a la hora siguiente |
+| Trabajos de la noche (mora, cierres, controles del libro) | De 00:05 a 06:45 | No chocan |
+| Trabajos cada pocos minutos | Todo el día | Se detienen con los servicios (paso 6) y siguen solos |
+| Despliegue automático | Cada 2 minutos | En pausa desde `cuentas`. No vuelve solo, ni con un reinicio, hasta `abrir` o `abandonar` |
+| Vigía del servidor | Cada minuto | En pausa desde `cerrar` hasta `abrir`, `reabrir` o `volver` |
+| Respaldo de la base | No hay uno por horario en el repositorio | Lo hacen `cerrar` y el propio despliegue |
+| Tareas programadas de GitHub | Ninguna | — |
+
+Ningún guion pide que la preparación sea el día anterior: `cerrar` exige que `preparar` haya terminado bien hace menos de 12 horas. Por la hora, `cerrar` se niega desde las 16:00 y `desplegar` desde las 18:00. Los dos leen la hora de Bolivia, no la del servidor.
+
 ## Cuánto tarda y qué se ensayó
 
-**Avisar que TEST va a estar cerrado 6 horas, de 08:00 a 14:00 de Bolivia.** Puede volver antes. La construcción es la parte más larga: el paso 1-E dice cuánto tardó la última vez en este servidor.
+**Avisar que TEST va a estar cerrado 6 horas, de 10:00 a 16:00 de Bolivia.** Puede volver antes. La construcción es la parte más larga: el paso 1-E dice cuánto tardó la última vez en este servidor.
 
 | Tramo, con TEST cerrado | Reservar | De dónde sale |
 |---|---|---|
 | Cerrar, respaldar, probar el respaldo, proteger la base e instalar los guiones | 30 minutos | Estimado; el respaldo de T1 tardó menos de un segundo, con una base chica |
 | Fusionar, esperar la app y confirmar los canales | 30 minutos | La app: medida, 16 a 23. Los canales ya están creados desde el paso 3-C |
-| Construir | 2 horas | Se lee el sábado en el registro del servidor (paso 1-E). Como referencia, en una máquina de 4 núcleos el primer servicio tardó 2 minutos y cada uno de los siguientes, menos de medio minuto, sin contar las webs ni la app |
+| Construir | 2 horas | Se lee en la preparación, en el registro del servidor (paso 1-E). Como referencia, en una máquina de 4 núcleos el primer servicio tardó 2 minutos y cada uno de los siguientes, menos de medio minuto, sin contar las webs ni la app |
 | Reemplazar los servicios | 10 minutos | Medido en ensayo: 2 minutos y medio |
 | Comprobar todo antes de avisar que volvió | 1 hora y media | Estimado: hay esperas de 5, 10 y 15 minutos, y hacen falta varias personas |
 | Margen, para repetir una construcción | 1 hora y 20 minutos | — |
 
-**Si a las 14:00 no dice `listo en`**, avisar a la orquestadora: se decide si seguir o volver atrás. Volver atrás puede llevar otra construcción, y tiene que terminar antes de las 20:00.
+**Si a las 16:00 no dice `listo en`**, avisar a la orquestadora: se decide si seguir o volver atrás. Volver atrás puede llevar otra construcción, y tiene que terminar antes de las 20:00.
 
 Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética. **El servidor va a tardar más.**
 

@@ -8,6 +8,9 @@ cd "$_RAIZ" || exit 1
 _P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_RAIZ/respaldos" "$_SALIDAS"; [ ! -d secretos ] || chmod 700 secretos
 if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/||'; tail -n 5 logs/autodespliegue.log; exit 0; fi
 case $_ETAPA in cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
+# La direccion publica no esta escrita en ningun guion: la da quien corre el comando. Asi un ensayo nunca llama a TEST.
+if [ "$_ETAPA" = comprobar ] && ! [[ ${DOMINIO_DE_TEST:-} =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
+  echo "PARAR: falta la direccion de TEST. Copiar entero el comando de la hoja corta, desde DOMINIO_DE_TEST="; exit 1; fi
 trap '' HUP # si se corta la conexion, sigue; con «ver» se mira por donde va
 exec 8> "$_P/.corriendo"; flock -n 8 || { echo "PARAR: ya hay una etapa corriendo. Mirar con: bash pase/pase.sh ver"; exit 1; }
 ( cd "$_P" && [ -s huella ] && sha256sum --quiet -c huella ) > /dev/null 2>&1 || { echo "PARAR: los guiones estan incompletos o alguien los cambio. Repetir el paso 1 de la hoja corta"; exit 1; }
@@ -98,7 +101,7 @@ solo_ci() { [ "$_ETAPA" = preparar ] && [ "$_FALTAN" = 1 ] && grep '^PARAR' "$_R
 terminar() {
   echo; echo "Resumen, para mandar a la orquestadora: $_RESUMEN"
   if [ "$_FALTAN" = 0 ]; then anotar SEGUIR; echo SEGUIR
-  elif solo_ci; then anotar SOLO-CI; echo "PARAR SOLO POR EL CI: hoy es lo esperado. Se puede seguir con «canales»; para «cerrar» hay que repetir «preparar» y que diga SEGUIR"
+  elif solo_ci; then anotar SOLO-CI; echo "PARAR SOLO POR EL CI: falta la corrida completa del codigo final; avisar a la orquestadora. Se puede seguir con «canales»; para «cerrar» hay que repetir «preparar» y que diga SEGUIR"
   else anotar PARAR; grep '^PARAR' "$_RESUMEN"; echo "PARAR: $_FALTAN sin resolver"; exit 1; fi
 }
 

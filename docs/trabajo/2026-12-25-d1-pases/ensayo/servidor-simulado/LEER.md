@@ -2,7 +2,9 @@
 
 Monta en `/opt/aportaya` una máquina con PostgreSQL real, los datos sintéticos de desarrollo y el esquema real de las dos versiones. Docker, Coolify, Kafka, systemd, GitHub y el despliegue son dobles: no se construyen imágenes ni se levantan servicios.
 
-`bash todo.sh 2cb096d08 <código del pase> <commit de los guiones> <carpeta de salidas>` corre todo, en unos 20 minutos. Hace falta Docker y Python. `desarmar.sh` lo borra. **Se niega a correr si ya existe un `/opt/aportaya` que no es suyo.**
+`bash todo.sh 2cb096d08 <código del pase> <commit de los guiones> <carpeta de salidas>` corre todo, en unos 20 minutos. Hace falta Docker y Python. `desarmar.sh` lo borra.
+
+`paralelo.sh <versión vieja> <código del pase> <commit de los guiones> <carpeta de salidas> <carpeta de trabajo>` hace lo mismo en cinco servidores simulados a la vez, **cada uno sin red** (`unshare -n`), con su Docker, sus procesos y su `/opt`. Tarda unos 12 minutos. Las líneas empiezan con `bien` o `MAL`. **Se niega a correr si ya existe un `/opt/aportaya` que no es suyo.**
 
 | Archivo | Qué prueba |
 |---|---|

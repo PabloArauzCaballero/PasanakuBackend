@@ -2,13 +2,13 @@
 
 La parte de los retiros la aprobó la orquestadora.
 
-## 1. El sábado
+## 1. Antes de cerrar (lo antes posible; a más tardar, el domingo a las 08:00)
 
-> **El domingo 27, de 08:00 a 14:00, AportaYa de prueba va a estar cerrado** porque instalamos una versión nueva. Puede volver antes: te avisamos.
+> **El domingo 27, de 10:00 a 16:00, AportaYa de prueba va a estar cerrado** porque instalamos una versión nueva. Puede volver antes: te avisamos.
 >
 > **No instales la app nueva hasta que te digamos que ya abrió**, aunque la veas publicada antes.
 >
-> Terminá antes de las 07:30 lo que tengas a medias. Si algo sale mal y hay que volver a la versión anterior, se pierde lo que cargues después de esa hora.
+> Terminá antes de las 09:30 lo que tengas a medias. Si algo sale mal y hay que volver a la versión anterior, se pierde lo que cargues después de esa hora.
 
 ## 2. El domingo, cuando TEST volvió
 
@@ -49,6 +49,6 @@ Se manda recién con todas las comprobaciones bien.
 
 ## 4. Solo si hubo que volver a la versión anterior
 
-> **AportaYa de prueba volvió a la versión anterior** por un problema en la instalación. Se perdió lo que se cargó después de las 08:00 de hoy.
+> **AportaYa de prueba volvió a la versión anterior** por un problema en la instalación. Se perdió lo que se cargó después de las 10:00 de hoy.
 >
 > Si ya instalaste la app nueva, vas a ver el cartel «Hay una versión nueva»: no hagas nada, ya tenés la última. Podés seguir usándola, pero no vas a poder comprar hasta la próxima instalación. Te avisamos cuándo es.

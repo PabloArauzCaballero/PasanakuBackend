@@ -21,6 +21,8 @@ if a[0] == 'ps':
         if all(re.search(p, n) for p in filtros):
             print(n if '-q' in a or '-aq' in a else fmt.replace('{{.Names}}', n).replace('{{.Status}}', 'Up 2 hours (healthy)').replace('{{.Image}}', 'aportaya/x'))
 elif a[0] in ('stop', 'start'):
+    if a[0] == 'stop' and any(x.startswith('alarmas-') for x in a): # al detenerla se cae su conexion directa a la base
+        os.system(REAL + " exec aportaya-postgres psql -U pasanaku -d postgres -qtAc \"select pg_terminate_backend(pid) from pg_stat_activity where application_name='alarmas'\" > /dev/null")
     c = leer(); hay = {n for n, _ in c} | {'aportaya-pgbouncer', 'coolify'}
     for x in a[1:]: print(x) if x in hay else print('No such container: ' + x, file=sys.stderr)
     guardar([(n, ('no' if a[0] == 'stop' else 'si') if n in a[1:] else e) for n, e in c])

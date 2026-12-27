@@ -5,7 +5,8 @@ huella() { (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella);
 solo() { cp pase/bloques/indice.tsv sim/indice; grep -P "$1" sim/indice > pase/bloques/indice.tsv; huella; } # deja solo esos comandos
 todos() { cp sim/indice pase/bloques/indice.tsv; huella; }
 puesto() { rm -f pase/estado/*; for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
-et() { echo "${3:-}" | bash pase/pase.sh "$2" > sim/f.log 2>&1; printf '%-46s %s\n' "$1" "$(grep -E '^(PARAR|SEGUIR|No se)' sim/f.log | head -1 | cut -c1-170)"; }
+et() { echo "${3:-}" | bash pase/pase.sh "$2" > sim/f.log 2>&1; local e m=MAL r; case $1 in "Gmail contesta bien" | sano | "canales, con eso" | cerrar | reabrir | abandonar | *"palabra completa") e=SEGUIR ;; *"escribe VOLVER") e="No se" ;; *) e=PARAR ;; esac
+  r=$(grep -E '^(PARAR|SEGUIR|No se)' sim/f.log | head -1 | cut -c1-170); [[ $r != "$e"* ]] || m=bien; printf '%-4s %-46s %s\n' "$m" "$1" "$r"; }
 datos() { docker exec aportaya-postgres psql -U pasanaku -d pasanaku -tAc 'select (select count(*) from identidad.usuario)||$$ personas y $$||(select count(*) from nucleo_financiero.transaccion_billetera)||$$ movimientos$$'; }
 if [ "${1:-}" != volver ]; then # con «volver» empieza desde ahi
 echo "== correo"; cat > sim/gmail.py <<'G'
@@ -36,6 +37,8 @@ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -qc "insert into iden
 truncate -s $(($(stat -c %s "$D") * 6 / 10)) "$D"; et "respaldo cortado" volver "BORRAR LO NUEVO"; datos; cp sim/bueno "$D"; truncate -s -2000 "$D"; et "respaldo cortado casi al final" volver "BORRAR LO NUEVO"; datos; rm "$D"; et "respaldo ausente" volver "BORRAR LO NUEVO"; datos; cp sim/bueno "$D"
 printf '#!/bin/bash\ncase "$*" in *"df -Pk"*) echo x; echo "/dev/x 100 90 1000 90%% /"; exit;; esac\nexec "%s/fake/docker" "$@"\n' "$PWD" > sim/docker; mkdir -p sim/poco; mv sim/docker sim/poco/docker; chmod +x sim/poco/docker; PATH=$PWD/sim/poco:$PATH et "sin lugar en el disco" volver "BORRAR LO NUEVO"; datos; ls vigia
 echo "SEGUIR $P 1 x" > pase/estado/desplegar; et "ya se abrio, y escribe VOLVER" volver VOLVER; sed 's/Escribir.*//' sim/f.log | head -6; datos
+docker exec -d -e PGAPPNAME=alarmas aportaya-postgres psql -U pasanaku -d pasanaku -c 'select pg_sleep(3600)' # alarmas entra directo a la base: sin detenerla no se puede cambiar el nombre
+echo "   conexiones de alarmas: $(docker exec aportaya-postgres psql -U pasanaku -d postgres -tAc "select count(*) from pg_stat_activity where application_name='alarmas'")"
 (/usr/bin/sleep 15; bash sim/deshacer) & et "ya se abrio, con la palabra completa" volver "BORRAR LO NUEVO"; wait; datos; echo "   andando: $(grep -c " si$" sim/contenedores)"; et "volver otra vez" volver VOLVER
 bash sim/deshacer; echo "== reabrir"; puesto preparar canales; et "cerrar" cerrar CERRAR; et "abandonar con TEST cerrado" abandonar; et "reabrir" reabrir; et "volver despues de reabrir" volver VOLVER
 bash sim/fusionar; et "abandonar con la fusion sin deshacer" abandonar; bash sim/deshacer; et "abandonar" abandonar; ls pase/estado | wc -l
