@@ -119,8 +119,8 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `IDENTIDAD_SIEMBRA_ARCHIVO` | no | CU-197 | No cargarla | Vacía: no se siembra a nadie |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |
-| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **`true`, solo en TEST** | En `false`, o sin ella y sin la 216, nadie puede aprobar el alta de un negocio |
-| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7) | **`true`, solo en TEST** (lo decidió el usuario). Se carga antes de desplegar; `preparar` frena si el código la trae y no está en `true` | Queda en `false`: ningún alta de negocio termina. Con un código sin la 216 no hace nada |
+| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **`true`, solo en TEST**; `preparar` frena si no | En `false`, nadie puede aprobar el alta de un negocio |
+| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7) | **`true`, solo en TEST** (lo decidió el usuario). Se carga antes de desplegar; `preparar` frena si no está en `true` | Queda en `false`: ningún alta de negocio termina. |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | no | E15 `-h14` | `1.1.04` en TEST, con esa cuenta ya sembrada. En producción, **vacía** hasta que Contabilidad confirme cuenta y banco | Pagos a proveedores y cobros quedan esperando; no se pierde nada |
 | `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada.** No se enciende en ningún ambiente hasta que Contabilidad defina la cuenta y exista su asiento (condición 270) | Queda en `false`, que es lo decidido |

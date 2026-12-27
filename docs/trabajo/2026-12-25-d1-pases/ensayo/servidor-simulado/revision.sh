@@ -29,7 +29,11 @@ ver "desplegar dice la salida" 'PARAR.*cargo.*repetir.*preparar.*desplegar' desp
 bash pase/pase.sh preparar < /dev/null > sim/preparar2.log 2>&1; paran > sim/paran-despues
 cmp -s sim/paran-antes sim/paran-despues && echo "bien preparar corre con TEST cerrado y fusionado, y para solo en lo mismo que antes ($(grep -c . sim/paran-despues))" || { echo "MAL  preparar para en algo mas, o no corrio:"; diff sim/paran-antes sim/paran-despues; tail -2 sim/preparar2.log; }
 cmp -s sim/fi respaldos/funciones-incompatibles.txt && echo "bien preparar volvio a tomar la lista de cargos" || echo "MAL  la lista de cargos no se volvio a tomar"
+ver "desplegar no sigue: esa ultima preparar no dio SEGUIR" 'PARAR: antes hay que terminar bien «preparar»' desplegar; listo preparar
 echo 14 > sim/hora; ver "desplegar a las 14, despues de repetir preparar" '^SEGUIR' desplegar; grep -q 'AVISAR: son las' sim/v.log && echo "bien y avisa por la hora" || echo "MAL  no avisa por la hora"; rm sim/hora
+
+Q=pase/textos/pase/despliegue/diagnosticos/personas_con_permisos_incompatibles.sql; cp $Q sim/pq; echo "select 'sin nada'" > $Q; B=$(basename "$(grep -l 'tee respaldos/funciones-incompatibles' pase/bloques/[0-9]*.sh)" .sh); solo "^$B\t"; rm -f pase/estado/base-tocada
+ver "preparar con la lista de cargos mal" '^PARAR' preparar; cmp -s sim/fi respaldos/funciones-incompatibles.txt && echo "bien y queda la lista anterior" || echo "MAL  piso la lista anterior"; cp sim/pq $Q; cp sim/fi respaldos/funciones-incompatibles.txt; todos; listo preparar
 
 echo "== 1 · Reinicios"
 c() { grep -o "^$1-[^ ]*" sim/contenedores; }
@@ -41,13 +45,20 @@ solo "^$A\t"; rm -f pase/estado/base-tocada; ver "preparar avisa los reinicios v
 if [ -n "$D" ]; then solo "^$D\t"; listo cerrar; ver "desplegar toma la cuenta" '^SEGUIR' desplegar; todos; fi
 solo '\tjuez=topes'
 T "reinicios viejos, todo sano" '^SEGUIR$'
+V=respaldos/reinicios-vistos.txt
 echo "$(c grupos) 1" >> sim/reinicios; T "grupos se reinicia ahora" 'PARAR: grupos-.* se reinicio 1 veces'; T "repetir, sin reinicios nuevos" '^SEGUIR$'
-sed -i "s/^grupos-.*/$(c grupos) 2/" sim/reinicios; T "grupos se reinicia otra vez" 'PARAR: grupos-.* se reinicio 1 veces'
-sed -i 's/kafka 3/kafka 4/' sim/reinicios; T "Kafka se reinicia ahora" 'PARAR: aportaya-kafka se reinicio 1 veces'
+grep -q 'AVISAR: reinicios desde «desplegar»: 1 grupos' sim/v.log && echo "bien y queda como AVISAR" || echo "MAL  el reinicio se perdio"
+cp $V sim/vi; cp respaldos/reinicios-base.txt sim/ba; cp sim/contenedores sim/c1
+sed -i "s/^grupos-.*/$(c grupos) 2/" sim/reinicios; T "grupos se reinicia otra vez" 'PARAR: un servicio se reinicio dos veces.*2 grupos'; T "repetir: no se borra solo" 'PARAR: un servicio se reinicio dos veces.*2 grupos'
+cp sim/vi $V; cp sim/ba respaldos/reinicios-base.txt; sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-777777777777 si/' sim/contenedores; sed -i /^grupos/d sim/reinicios; echo "$(c grupos) 1" >> sim/reinicios
+T "una vez antes del Redeploy y otra despues" 'PARAR: un servicio se reinicio dos veces.*2 grupos'; cp sim/c1 sim/contenedores; sed -i /^grupos/d sim/reinicios; rm -f $V; cp sim/ba respaldos/reinicios-base.txt
+sed -i 's/kafka 3/kafka 4/' sim/reinicios; T "Kafka se reinicia ahora" 'PARAR: aportaya-kafka se reinicio 1 veces'; rm -f $V
 echo grupos > sim/sin-salud; T "grupos sin salud" 'PARAR: grupos-.* no esta sano'; T "repetir, sigue sin salud" 'PARAR: grupos-.* no esta sano'; rm sim/sin-salud
+echo "grafana-abcdefghijklmnopqrstuvwx-111111111111 no" >> sim/contenedores; T "un servicio detenido" 'PARAR: esta detenido grafana-'
+echo "grafana-abcdefghijklmnopqrstuvwx-222222222222 si" >> sim/contenedores; T "detenido, con otro igual andando" '^SEGUIR$'; sed -i /^grafana/d sim/contenedores
 sed -i 's/otroproyecto 5/otroproyecto 6/' sim/reinicios; T "se reinicia otro proyecto de la maquina: avisa y sigue" 'AVISAR.*otroproyecto'; grep -q '^SEGUIR$' sim/v.log || echo "MAL  no siguio"
-sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-999999999999 si/' sim/contenedores; sed -i /^grupos/d sim/reinicios; T "despues del Redeploy, contenedores nuevos" '^SEGUIR$'
-sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-888888888888 si/' sim/contenedores; echo "$(c identidad) 2" >> sim/reinicios; T "despues del Redeploy, identidad se reinicio" 'PARAR: identidad-.* se reinicio 2 veces'
+sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-999999999999 si/' sim/contenedores; T "despues del Redeploy, contenedores nuevos" '^SEGUIR$'
+sed -i -E 's/^([a-z-]+-[a-z]{24})-[0-9]+ si/\1-888888888888 si/' sim/contenedores; echo "$(c identidad) 1" >> sim/reinicios; T "despues del Redeploy, identidad se reinicio" 'PARAR: identidad-.* se reinicio 1 veces'
 todos; rm sim/reinicios; cp sim/co sim/contenedores
 
 echo "== 3 · Cerrar la entrada por un PARAR y volver"
@@ -61,13 +72,14 @@ B=$(basename "$(grep -l 'colas-antes.txt.*diff\|diff respaldos/colas-antes' pase
 echo "== 5 · Listas simuladas"
 rm -f pase/estado/base-tocada; N=$(basename "$(grep -l '^cargadas' pase/bloques/[0-9]*.sh | head -1)" .sh); V=$(basename "$(grep -lF '$ver=explode' pase/bloques/[0-9]*.sh | head -1)" .sh); solo "^($N|$V)\t"; cp sim/coolify.env sim/c
 L='^PARAR'
-ver "el codigo no la trae" '^SEGUIR' preparar
-echo '      CRIBADO_LISTAS_SIMULADAS: "${CRIBADO_LISTAS_SIMULADAS:-false}"' >> pase/textos/pase/docker-compose.coolify.yml; huella
-ver "el codigo la trae y no esta cargada" "$L" preparar; grep -o 'cargar CRIBADO.*' sim/v.log | head -1
-echo CRIBADO_LISTAS_SIMULADAS=false >> sim/coolify.env; ver "cargada en false" "$L" preparar
-cp sim/c sim/coolify.env; echo CRIBADO_LISTAS_SIMULADAS=true >> sim/coolify.env; ver "cargada en true" '^SEGUIR' preparar; cp sim/c sim/coolify.env
+ver "las dos en true" '^SEGUIR' preparar
+for x in CRIBADO_LISTAS_SIMULADAS CRIBADO_DOBLE_DISPONIBLE; do
+  sed -i "/^$x=/d" sim/coolify.env; ver "$x sin cargar" "$L" preparar; grep -o "cargar $x.*" sim/v.log | head -1
+  echo "$x=false" >> sim/coolify.env; ver "$x en false" "$L" preparar; cp sim/c sim/coolify.env
+done
+sed -i /^CRIBADO_LISTAS/d sim/coolify.env
 cp "pase/bloques/$N.sh" sim/b; cp pase/bloques/funciones.sh sim/fu; sed -i '/CRIBADO_LISTAS_SIMULADAS=true/d' "pase/bloques/$N.sh" pase/bloques/funciones.sh; huella
-ver "sin el freno, no cargada: la prueba lo nota (SEGUIR)" '^SEGUIR' preparar; cp sim/b "pase/bloques/$N.sh"; cp sim/fu pase/bloques/funciones.sh; todos
+ver "sin el freno, no cargada: la prueba lo nota (SEGUIR)" '^SEGUIR' preparar; cp sim/b "pase/bloques/$N.sh"; cp sim/fu pase/bloques/funciones.sh; cp sim/c sim/coolify.env; todos
 echo "== 6 · Dinero que no cuadra: lo viejo avisa, lo nuevo frena"
 rm -f pase/estado/base-tocada
 bloques() { local f; for f in $(grep -lE "$1" pase/bloques/[0-9]*.sh); do basename "$f" .sh; done | paste -sd'|'; }

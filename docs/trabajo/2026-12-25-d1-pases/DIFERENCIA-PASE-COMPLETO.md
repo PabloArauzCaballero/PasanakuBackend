@@ -61,4 +61,4 @@ Con datos sintéticos, en PostgreSQL 16 ([evidencia](../2026-12-26-s2-guia-pase-
 
 ## Lo que sigue sin entrar
 
-307, #1147, la cuota con código (#1197), la 286, la 216 y la 116.
+La cuota con código (#1197). La 127 y las cuentas rechazadas pueden entrar o no: se decide el 27/12.

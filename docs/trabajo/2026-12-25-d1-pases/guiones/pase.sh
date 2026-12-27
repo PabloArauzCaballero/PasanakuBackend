@@ -117,7 +117,8 @@ case $_ETAPA in
     echo "Esto CIERRA TEST hasta que termine el pase."; palabra CERRAR
     correr cerrar para; [ "$_FALTAN" = 0 ] || echo "Si se decide no seguir: bash pase/pase.sh reabrir"
     terminar; echo "Avisar a la orquestadora que puede fusionar. Ya se puede correr: bash pase/pase.sh desplegar" ;;
-  desplegar) exige bien cerrar; correr desplegar para; terminar; echo "TEST esta abierto, pero falta comprobar: no avisar todavia." ;;
+  desplegar) exige bien cerrar; exige bien preparar # si se repitio despues de cerrar, vale esa ultima
+    correr desplegar para; terminar; echo "TEST esta abierto, pero falta comprobar: no avisar todavia." ;;
   comprobar) exige bien desplegar
     [ ! -e "$_P/estado/volviendo" ] || { echo "PARAR: se esta volviendo a la version de antes. Terminar con «volver»"; exit 1; }
     if [ -z "$(docker ps -q --filter name='^gateway-')" ]; then # se cerro a mano por un PARAR: sin entrada no hay que comprobar

@@ -2,7 +2,7 @@
 
 Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJA-CORTA.md](./HOJA-CORTA.md):** dice qué comando correr y a qué hora. Esta guía explica cada paso, y qué hacer cuando algo dice `PARAR`.
 
-> **UN SOLO PASE, CON TODO.** Reemplaza al plan de dos pasos. Lleva lo que iba en el paso 1 y las dos tandas del 26/12 (#1204 y #1205). El **domingo 27/12, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
+> **UN SOLO PASE, CON TODO.** Reemplaza al plan de dos pasos. Lleva lo que iba en el paso 1 y las tres tandas (#1204, #1205 y #1206). El **domingo 27/12, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
 - **De dónde a dónde:** de `2cb096d08`, lo que hoy tiene `test`, al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repiten los pasos 1, 5 y 6 de la hoja corta.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
@@ -48,9 +48,9 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 | Qué | Cómo queda |
 |---|---|
 | Pagar la cuota con código | Se paga como hoy, sin código. `CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga |
-| Registrar la cuenta donde se cobra, desde la app | Sigue sin poder hacerse, como hoy. No es una falla del pase |
+| Registrar la cuenta donde se cobra, desde la app | Se puede: la app nueva pide el código (65 y 208). Con la app anterior, no |
 | Confirmar que un retiro igual «es otro» | Se rechaza con su motivo (condición 205, con observaciones) |
-| Aviso de transferencia repetida (286) | No hay aviso, como hoy. Su servidor tampoco entra |
+| Transferencia igual a una de hace menos de 5 minutos (286) | Avisa y pide confirmar que es otra |
 | Listas simuladas con cartel (216) y revisión del poder (116) | **Solo en TEST: `CRIBADO_LISTAS_SIMULADAS=true` y `CRIBADO_DOBLE_DISPONIBLE=true`**; las demás `CRIBADO_*` no se tocan |
 
 **Para saber qué falta fusionar en `dev`, en qué orden y con qué vistos:** [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md). Esta guía empieza cuando eso terminó.
@@ -71,7 +71,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 **Los pedidos sobre datos personales** (acceso, corrección, borrado) no se atienden en TEST desde el sistema: esa función se estrena en producción (E18).
 
-**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. Se arregla con la app de E2, que no entra en este pase. **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
+**Registrar la cuenta donde se cobra puede no andar hoy desde la app** (AP-CU18-17). **Este pase lo arregla.** La versión de TEST a1cea2507 ya pide la confirmación, salvo que `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` esté cargada en `false`, y la app de ese mismo código todavía no la manda. Leído en el código, sin probar en TEST. La app nueva sí la manda (65 y 208). **No cambiar esa variable sin decisión de la orquestadora**: apaga una confirmación.
 
 **No encender las inversiones (`INVERSIONES_ORDENES_HABILITADAS`, y con el aliado `INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7. Los retiros de negocios, además, no se encienden en ningún ambiente hasta que #1181 esté dentro y probado con dos equipos distintos retirando a la vez (orquestadora). El resto de los requisitos está en `RIESGOS-MAIN.md`.
 
@@ -81,7 +81,7 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] **La hora:** el pase no carga datos iniciales **entre las 20:00 y las 24:00 de Bolivia**, porque lo cargado a esa hora rige recién al día siguiente (T1). Se empieza de mañana; los pasos 4 y 6 lo comprueban.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
-- [ ] **Nada de lo que quedó afuera entró por error:** ni la cuota con código (E2 y E17), ni la 286. Lo comprueba «piezas», abajo.
+- [ ] **Nada de lo que quedó afuera entró por error:** la cuota con código (E2 y E17). Lo comprueba «piezas», abajo.
 - [ ] **#1175 y #1177 van juntos, o ninguno**, y con ellos la condición 217: un asiento que queda en espera avisa a una persona.
 - [ ] **Retiro repetido (condición 205), con observaciones:** la app explica el motivo del rechazo `AP-CU11-25` (E4, con visto de R1). Aceptada por la orquestadora y por R7 solo para TEST. Lo comprueba «piezas», abajo.
 - [ ] **La 285 está en el pase** (fotos y audios sin datos del teléfono): se estrenan los adjuntos de soporte. Lo comprueba «piezas».
@@ -142,7 +142,7 @@ Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que s
 <!-- pase: preparar | seguir -->
 ```bash
 docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
-reinicios() { docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Id}}|{{.Name}}|{{.RestartCount}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' | sort; }
+reinicios() { docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.Id}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
 reinicios > respaldos/reinicios-antes.txt; awk -F'|' '$3 > 0 {print "AVISAR: ya tenia " $3 " reinicios antes del pase, no frena: " substr($2, 2)}' respaldos/reinicios-antes.txt
 nproc; free -m
 [ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3072 ] && echo SEGUIR || echo PARAR
@@ -228,7 +228,6 @@ piezas() {
   git -C "$r" cat-file -e "$c:servicios/aportes/src/main/resources/application.yml" 2>/dev/null || { echo "FALTA  no se pudo leer el commit"; f=1; }
   sin "cuota con codigo, servidor (queda afuera)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
   sin "cuota con codigo, app (queda afuera)" apps/movil/lib/dominio/operacion_a_confirmar.dart PAGO_CUOTA
-  git -C "$r" ls-tree -r --name-only "$c" servicios/nucleo-financiero/src/main | grep -q TransferenciaIgualRepositorio && { echo "SOBRA  transferencia igual, servidor (286, queda afuera)"; f=1; } || echo "bien   sin transferencia igual (286)"
   mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
   for s in garantia grupos; do mira "reemplazo y disolucion, interruptor en $s (E12 -h24)" servicios/$s/src/main/resources/application.yml 'REEMPLAZO_Y_DISOLUCION_HABILITADO:false'; done
   git -C "$r" grep -qE 'TRASPASO_DE_CUPO_HABILITADO:false' "$c" -- 'servicios/*/src/main/resources/application.yml' && echo "bien   traspaso de cupo, interruptor (E12)" || { echo "FALTA  traspaso de cupo, interruptor (E12)"; f=1; }
@@ -259,6 +258,20 @@ piezas() {
   mira "invitacion que no corresponde (309)" apps/movil/lib/pantallas/pasanaku/pantalla_unirse.dart 309
   mira "invitar a otro numero con otra clave (311)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_invitar_al_grupo.dart 'claveDe\('
   mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocarInvitacionDelGrupo
+  # La tercera tanda, del 27/12. La 127 y las cuentas rechazadas no se miran: pueden estar o no
+  mira "transferencia igual, servidor (286)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-25 +TRANSFERENCIA_IGUAL_RECIENTE'
+  mira "transferencia igual, app (286)" apps/movil/lib/dominio/transferencia_igual.dart AP-CU12-25
+  mira "invitar por numero responde igual a todos (307)" servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/QuienYaIntegra.java 'class|record|interface'
+  mira "tope de invitaciones, en la app (307)" apps/movil/lib/pantallas/pasanaku/limite_de_invitaciones.dart 'class LimiteDeInvitaciones'
+  mira "fotos guardadas sin sus metadatos (111)" plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/OrientacionExif.java 'class OrientacionExif'
+  mira "cuenta donde se cobra, con codigo en la app (65 y 208)" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart evidenciaMfa
+  mira "recarga sin QR (245)" apps/movil/lib/pantallas/billetera/recarga_sin_qr.dart 'class RecargaSinQr'
+  mira "la clave se conserva al cerrar la app (284 y 181)" apps/movil/lib/dominio/operacion_en_duda.dart vigenciaParaRepetir
+  mira "analitica por sucursal (218)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/aplicacion/CU150AnaliticaDelSocio.java 'algunas sucursales'
+  mira "listas simuladas, marcadas (216)" docker-compose.coolify.yml CRIBADO_LISTAS_SIMULADAS
+  mira "quien atiende un negocio, aviso (120 y 277)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/aplicacion/DifundirMiembros.java miembro_de_socio_actualizado
+  mira "quien atiende un negocio, en los chats (120 y 277)" servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ConsumidorDeMiembrosKafka.java miembro_de_socio_actualizado
+  mira "el poder lo abre Cumplimiento, con motivo (116)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/dominio/MotivoDeApertura.java 'record MotivoDeApertura'
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
 piezas repo "$PASE"
@@ -277,10 +290,10 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. **La app de hoy no avisa sola que hay una versión nueva** (T1): por eso el aviso va por mensaje. Lo corrige E4 en la corrida chica, y T1 lo comprueba en vivo; es condición del pase. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
-- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` no se toca:** si no está cargada vale `true`, igual que hoy. La app que manda ese código no entra en este pase. Si está cargada en `false`, no cambiarla: avisar a la orquestadora.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` no se toca:** si no está cargada vale `true`, igual que hoy, y la app de este pase manda ese código. Si está cargada en `false`, no cambiarla: avisar a la orquestadora.
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` y `TRASPASO_DE_CUPO_HABILITADO` no se cargan.** Si faltan, quedan apagados, que es como tienen que estar. Si alguno ya está cargado en `true`, borrarlo.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` no se carga.** El servidor de este pase no la lee. Si ya está cargada, borrarla.
-- **`PUBLICIDAD_PUBLICOS_POR_COMPRAS` no se carga** (es la única nueva de las dos tandas): queda en `false`, y los anuncios no se eligen por lo que la persona compró.
+- **`PUBLICIDAD_PUBLICOS_POR_COMPRAS` no se carga** (nueva): queda en `false`, y los anuncios no se eligen por lo que la persona compró.
 - **`APORTAYA_RETENCION_VENCIMIENTO_CRON` va en `-`** desde ahora, y se borra en el paso 7.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
@@ -494,6 +507,9 @@ cargadas() {
   for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO; do
     grep -E "^$v=" "$f" | grep -qv '=(vacia)$' && { echo "borrar $v"; mal=1; }
   done
+  if texto pase docker-compose.coolify.yml | grep -q CRIBADO_DOBLE_DISPONIBLE; then # en false, la fuente de listas aparece caida
+    grep -qxF CRIBADO_DOBLE_DISPONIBLE=true "$f" || { echo "cargar CRIBADO_DOBLE_DISPONIBLE=true"; mal=1; }
+  fi
   # Solo si el codigo del pase la trae (condicion 216): sin ella no termina ningun alta de negocio, y con otro perfil cumplimiento no arranca.
   [ -s pase/textos/pase/docker-compose.coolify.yml ] || { echo "PARAR: no se pudo leer el codigo del pase"; return; }
   if texto pase docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then
@@ -1122,7 +1138,7 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
 
-**Control de listas.** `CRIBADO_DOBLE_DISPONIBLE` queda en **`true`** en TEST: en `false`, la fuente aparece caída y nadie puede aprobar el alta de un negocio (leído en el código). `CRIBADO_DOBLE_REGISTROS` y las demás quedan como estén. `preparar` no frena por esta: anota los valores, para mirarlos:
+**Control de listas.** `CRIBADO_DOBLE_DISPONIBLE` queda en **`true`** en TEST: en `false`, la fuente aparece caída y nadie puede aprobar el alta de un negocio (leído en el código). `CRIBADO_DOBLE_REGISTROS` y las demás quedan como estén. `preparar` y `cerrar` frenan si no está en `true`. Los valores se anotan:
 
 <!-- pase: preparar | info -->
 ```bash
@@ -1203,7 +1219,7 @@ avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **N
 
 <!-- pase: preparar | juez=dinero_antes | reservado -->
 ```bash
-dinero() { texto guia consultas/dinero-que-no-cuadra.sql | sql -XtA; }
+dinero() { texto guia consultas/dinero-que-no-cuadra.sql | sql -qXtA; }
 ( umask 077; dinero > respaldos/dinero-antes.txt ); cat respaldos/dinero-antes.txt
 ```
 
@@ -1308,7 +1324,7 @@ Sin filas, no hay nadie trabado. Si hay, después del pase se sigue `docs/operac
 
 <!-- pase: preparar | juez=incompatibles -->
 ```bash
-texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.txt
+texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | tee respaldos/funciones-incompatibles.nueva # pasa a ser la lista solo si el juicio la acepta
 ```
 
 - `S1`: personas que reúnen dos funciones incompatibles. No frena, pero se corrige **ahora** desde el backoffice, quitando uno de los dos roles con su motivo.
@@ -1358,7 +1374,7 @@ Lo corre `preparar`, a la mañana. **Si a las 10:00 no está resuelto, no se cie
 
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
-**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 2dd060be4, igual a 33248b721: son 502, faltan 94). Si después no se hace el pase, quedan vacíos y no molestan.
+**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 4d162bbba: son 504, faltan 96). Si después no se hace el pase, quedan vacíos y no molestan.
 
 Pegar la función, que se usa también en el paso 5-B:
 
@@ -1573,7 +1589,7 @@ Con el código ya en `test` y antes de construir, repetir la consulta de funcion
 texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | diff respaldos/funciones-incompatibles.txt - && echo IGUAL
 ```
 
-Tiene que salir `IGUAL`. Si no, alguien cambió un cargo después de `preparar`. La salida, con TEST cerrado y la fusión ya hecha: repetir `bash pase/pase.sh preparar`, que vuelve a tomar la lista y revisa que siga bien, y con `SEGUIR` repetir `bash pase/pase.sh desplegar`. Si `preparar` dice `PARAR`, avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
+Tiene que salir `IGUAL`. Si no, alguien cambió un cargo después de `preparar`. La salida, con TEST cerrado y la fusión ya hecha: repetir `bash pase/pase.sh preparar`, que vuelve a tomar la lista y revisa que siga bien, y con `SEGUIR` repetir `bash pase/pase.sh desplegar`. `desplegar` no sigue si esa última `preparar` no terminó en `SEGUIR`. Si dice `PARAR`, avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
 
 **Esperar la app nueva antes de construir.** Se compila sola al fusionar y tarda unos 20 minutos; mientras, el paso 5-B se puede ir haciendo. El despliegue del paso 6 vuelve a abrir la entrada, así que la app
 tiene que estar publicada antes:
@@ -1729,7 +1745,7 @@ Y las entregas pagadas (condición 304): ya no puede quedar ninguna en `se compl
 
 <!-- pase: desplegar | seguir -->
 ```bash
-reinicios > respaldos/reinicios-base.txt; reinicios_nuevos respaldos/reinicios-antes.txt respaldos/reinicios-base.txt | grep ' se reinicio ' | sed 's/^PARAR/AVISAR/'
+rm -f respaldos/reinicios-vistos.txt; reinicios > respaldos/reinicios-base.txt; reinicios_nuevos respaldos/reinicios-antes.txt respaldos/reinicios-base.txt | grep ' se reinicio ' | sed 's/^PARAR/AVISAR/'
 [ -s respaldos/reinicios-base.txt ] && echo SEGUIR || echo "PARAR: no se pudo leer cuantas veces se reinicio cada contenedor"
 ```
 
@@ -2024,7 +2040,7 @@ Tienen que salir dos `SEGUIR`. Con `PARAR`, esperar un minuto y repetir una vez:
 
 **Si más adelante TEST está caído cerca de un día o más**, antes de levantarlo se repiten los tres pasos: apagado, contar, encender.
 
-**Listas simuladas** (condición 216) y **revisión del poder del representante** (condición 116): solo si entra la tercera tanda. Si el código del pase la trae, la etapa `preparar` pide cargar `CRIBADO_LISTAS_SIMULADAS=true` y comprueba el perfil del servicio. Si no la trae, no hace falta.
+**Listas simuladas** (condición 216) y **revisión del poder del representante** (condición 116): entran en este pase. `preparar` pide `CRIBADO_LISTAS_SIMULADAS=true` y `CRIBADO_DOBLE_DISPONIBLE=true`, y comprueba el perfil del servicio. El poder y los documentos sueltos de un negocio los abre solo Cumplimiento, escribiendo el motivo; a Publicidad se los niega.
 
 **Alta de un negocio, con plaza y rubro** (#1178). Hacen falta **dos personas distintas con `OPERADOR_PUBLICIDAD`**: una lo carga y otra lo aprueba. Contar cuántas hay:
 
@@ -2091,9 +2107,10 @@ nombra: sin espacios, mayúsculas ni comillas.
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
-- [ ] Registrar o cambiar la cuenta para retirar: la app todavía no manda el código, así que tiene que **rechazarla y no guardar nada**. Es lo mismo que hoy.
+- [ ] Registrar o cambiar la cuenta para retirar: la app pide el código y la guarda. Con un código equivocado, **no guarda nada**. Para retirar a esa cuenta hay que esperar un día (7-B).
+- [ ] **Dos transferencias iguales** (286), a la misma persona y en menos de 5 minutos: la segunda avisa y no mueve plata hasta confirmar que es otra.
 - [ ] **Dos retiros iguales** (condición 205): pedir uno, y enseguida otro con el mismo importe a la misma cuenta. El segundo se rechaza, el saldo no baja de nuevo, y la app dice por qué. Si muestra «Algo salió mal de nuestro lado», avisar a la orquestadora. Si en TEST no hay quien conteste por el proveedor de prueba, el primero queda en camino y sigue frenando otro igual.
-- [ ] **Reintentos** (condición 181; se anota y no frena, porque su app no entra en este pase). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
+- [ ] **Reintentos** (condiciones 284 y 181; su app entra en este pase). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
 - [ ] **Tres intentos que tienen que ser rechazados** (condición 185), con la sesión de quien administra un grupo de prueba. Los tres dan `422` y «Todavía no está disponible», y el grupo queda igual. Un `404` no sirve de prueba: es que el grupo no es de esa persona.
       - Disolver: `POST /garantia/grupos/{grupoId}/disolucion` con `{"causal":"CAUSA_GRAVE","motivo":"prueba de instalación"}` → `AP-CU67-07`.
       - Votar una disolución: `POST /acuerdos`, con la cabecera `Idempotency-Key`, y `{"grupoId":"…","tipo":"DISOLUCION","descripcion":"prueba de instalación","diasVotacion":7}` → `AP-CU63-07`.
@@ -2194,7 +2211,7 @@ docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={
 grep '^/identidad-' respaldos/topes-despues.txt; reinicios > respaldos/reinicios-ahora.txt
 ```
 
-`identidad` tiene que decir `cpu=2000000000 memoria=1073741824`. Los reinicios se comparan con la cuenta tomada al terminar `desplegar`: los viejos no frenan. El «Redeploy» crea los contenedores de nuevo, y esos empiezan de cero. Si uno se reinició, dice `PARAR` con su nombre, y esa cuenta pasa a ser la nueva base: al repetir `confirmar`, pasa solo si no se volvió a reiniciar y está sano. Lo de otros proyectos de la máquina se avisa y no frena.
+`identidad` tiene que decir `cpu=2000000000 memoria=1073741824`. Los reinicios se comparan con la cuenta tomada al terminar `desplegar`: los viejos no frenan. El «Redeploy» crea los contenedores de nuevo, y esos empiezan de cero. Si uno se reinició, dice `PARAR` con su nombre. Al repetir `confirmar`, si no se volvió a reiniciar y está sano, sigue, pero queda siempre como `AVISAR` en el resumen. **Con dos reinicios del mismo servicio es `PARAR`, y no se borra repitiendo:** hay que encontrar la causa. Resuelta, y solo si la orquestadora lo dice, se empieza la cuenta de nuevo con `rm respaldos/reinicios-vistos.txt`. También frena un servicio detenido sin otro igual andando. Lo de otros proyectos de la máquina se avisa y no frena.
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 

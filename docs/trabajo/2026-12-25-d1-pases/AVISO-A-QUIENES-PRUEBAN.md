@@ -26,13 +26,14 @@ Se manda recién con todas las comprobaciones bien.
 >
 > **Qué hay de nuevo:**
 > - **Tus avisos** quedan guardados en la app: tocá la campana para verlos, aunque el teléfono no haya sonado. La publicidad va en su propia pestaña.
+> - Podés **registrar o cambiar la cuenta donde cobrás**: la app pide un código. Para retirar a una cuenta nueva hay que esperar un día.
+> - Si mandás dos veces lo mismo a la misma persona en menos de 5 minutos, la app te avisa y te pregunta si es otra.
 > - Podés **anular una invitación** que hiciste por número, e invitar a otra persona sin cerrar la app.
 > - Si abrís una invitación que no es para vos, la app te lo explica.
 > - Podés ver **anuncios** de negocios dentro de la app. Siempre dicen «Publicidad».
 >
 > **Lo que todavía no anda:**
 > - Cuando invitás a alguien por su número, la app no le avisa. Mandale vos el enlace que aparece en pantalla.
-> - Registrar o cambiar desde la app la cuenta donde cobrás. Llega en una próxima versión.
 >
 > Si algo falla, contanos qué estabas haciendo, a qué hora y el código de referencia que muestra la pantalla. No mandes contraseñas, códigos ni fotos de documentos.
 

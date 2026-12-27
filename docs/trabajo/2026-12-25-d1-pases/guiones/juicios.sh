@@ -89,6 +89,7 @@ j_incompatibles() {
   [ "$s2" = 0 ] || { echo "PARAR: S2 no esta vacia"; return; }
   [ "$n" -ge 2 ] || { echo "PARAR: hay $n personas que administran accesos y hacen falta 2"; return; }
   [ "$(columna "$1" ve_todas_las_filas)" = t ] || { echo "PARAR: S4 no dice t"; return; }
+  mv respaldos/funciones-incompatibles.nueva respaldos/funciones-incompatibles.txt || { echo "PARAR: no se pudo guardar la lista"; return; } # con PARAR queda la anterior
   [ "$s1" = 0 ] && echo SEGUIR || echo "AVISAR: $s1 filas en S1; se corrige desde el backoffice"
 }
 j_modelo() { { grep -q 'modelo A: true' "$1" || [ "$(valor_hoy MODELO_A_HABILITADO)" = true ]; } && echo "PARAR: borrar MODELO_A_HABILITADO en Coolify" || echo SEGUIR; }
@@ -124,7 +125,7 @@ j_interruptores() {
   grep -E 'modelo-a|dinero-real|retiros\.habilitados|doble-local' "$1" | grep -v '=false$' > /dev/null && { echo "PARAR: hay uno encendido que tiene que estar apagado"; return; }; echo SEGUIR
 }
 j_topes() {
-  local bajo
+  local bajo vistos
   [ "$(wc -l < "$1")" = 1 ] && grep -qE '^/identidad-.* cpu=2000000000 memoria=1073741824 reinicios=[0-9]+$' "$1" || { echo "PARAR: identidad no tiene sus topes"; return; }
   sin_marca() { sed -nE 's#^/?([a-z-]+[a-z])(-[a-z0-9]{20,}(-[0-9]+)?)? cpu=([0-9]+) memoria=([0-9]+).*#\1 \4 \5#p' "$1"; }
   bajo=$(awk 'NR==FNR {C[$1]=$2; M[$1]=$3; next} $1 in C {n++; if (($2>0 && $2<C[$1]) || ($3>0 && $3<M[$1])) print $1} END {if (n<17) print "se compararon solo " n+0}' <(sin_marca respaldos/topes-antes.txt) <(sin_marca respaldos/topes-despues.txt) | paste -sd' ')
@@ -132,14 +133,20 @@ j_topes() {
   [ -s respaldos/reinicios-ahora.txt ] || { echo "PARAR: no se pudo leer cuantas veces se reinicio cada contenedor"; return; }
   bajo=$(reinicios_nuevos respaldos/reinicios-base.txt respaldos/reinicios-ahora.txt)
   cp respaldos/reinicios-ahora.txt respaldos/reinicios-base.txt # ya se conto: al repetir, frena solo si vuelve a pasar
-  if grep -q '^PARAR' <<< "$bajo"; then echo "PARAR: $(sed -n 's/^PARAR: //p' <<< "$bajo" | paste -sd';'). Avisar; repetir «confirmar» en 15 minutos"
-  elif [ -n "$bajo" ]; then echo "AVISAR: $(sed 's/^AVISAR: //' <<< "$bajo" | paste -sd';')"; else echo SEGUIR; fi
+  # quedan anotados desde «desplegar», por servicio: el nombre del contenedor cambia al redesplegar
+  sed -nE 's/^PARAR: (.*) se reinicio ([0-9]+) veces$/\1|\2/p' <<< "$bajo" | sed -E 's/-[a-z0-9]+-[0-9]+\|/|/' >> respaldos/reinicios-vistos.txt
+  vistos=$(awk -F'|' '{n[$1]+=$2} END {for (s in n) print n[s] " " s}' respaldos/reinicios-vistos.txt | sort -rn | paste -sd';' | sed 's/;/; /g')
+  if grep -qE '(^|; )([2-9]|[0-9]{2,}) ' <<< "$vistos"; then echo "PARAR: un servicio se reinicio dos veces o mas desde «desplegar»: $vistos. No se borra repitiendo: avisar a la orquestadora"
+  elif grep -q '^PARAR' <<< "$bajo"; then echo "PARAR: $(sed -n 's/^PARAR: //p' <<< "$bajo" | paste -sd';'). Avisar; repetir «confirmar» en 15 minutos"
+  elif [ -n "$bajo$vistos" ]; then echo "AVISAR: ${vistos:+reinicios desde «desplegar»: $vistos. }$(sed 's/^AVISAR: //' <<< "$bajo" | paste -sd';')"; else echo SEGUIR; fi
 }
 reinicios_nuevos() { # antes · ahora: cada contenedor contra su cuenta anterior, por su identificador; uno recreado empieza de cero
   awk -F'|' -v p="^/(aportaya|gateway|alarmas|prometheus|otel-collector|grafana|backoffice|web|movil|portal-socios|$(ls repo/servicios | paste -sd'|'))-" '
     FILENAME==ARGV[1] {b[$1]=$3; next} {mio=($2 ~ p); n=$3-b[$1]; c=substr($2, 2)}
     n>0 {print (mio ? "PARAR" : "AVISAR") ": " c " se reinicio " n " veces"}
-    mio && $4!="healthy" && $4!="running" {print "PARAR: " c " no esta sano (" $4 ")"}' "$([ -s "$1" ] && echo "$1" || echo /dev/null)" "$2"
+    {s=c; sub(/-[a-z0-9]+-[0-9]+$/, "", s)} $4 ~ /^(exited|dead|created)$/ {if (mio) {q[s]=c " (" $4 ", salida " $5 ")"; if ($5!="0" || s !~ /^aportaya-/) m[s]=1}; next} {anda[s]=1}
+    mio && $4!="healthy" && $4!="running" {print "PARAR: " c " no esta sano (" $4 ")"}
+    END {for (s in m) if (!(s in anda)) print "PARAR: esta detenido " q[s]}' "$([ -s "$1" ] && echo "$1" || echo /dev/null)" "$2"
 }
 dinero_leido() { [ "$(tail -n 1 "$1" 2> /dev/null)" = 'leido|entero' ]; }
 dinero_que() { awk -F'|' '$1!="leido" {n[$2]++} END {for (q in n) print n[q] " " q}' "$@" | sort | paste -sd';' | sed 's/;/; /g'; } # cantidades, sin identificadores

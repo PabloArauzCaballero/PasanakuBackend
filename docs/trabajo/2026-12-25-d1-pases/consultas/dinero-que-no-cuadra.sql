@@ -1,5 +1,6 @@
 -- Solo lectura. Cada fila de dinero que no cuadra, con su identificador: «clave|que es». Se guarda en el servidor y no se copia a ningun lado.
 -- La clave es la misma antes y despues del pase: asi «confirmar» separa lo nuevo de lo que ya estaba. La ultima linea dice que se leyo entera.
+SET row_security = off; -- si no puede ver todas las filas, da error en vez de contar de menos
 WITH libro AS (SELECT clave_idempotencia FROM nucleo_financiero.transaccion_billetera WHERE estado IN ('APLICADA', 'REVERSADA') AND clave_idempotencia LIKE 'aporte-cobrado:%'),
 rechazo AS (SELECT DISTINCT payload->>'pagoId' AS pago FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.aporte_no_aplicado'),
 cuota AS (SELECT id, monto_pagado FROM aportes.obligacion_aporte WHERE estado IN ('PAGADO', 'PAGADO_PARCIAL')),

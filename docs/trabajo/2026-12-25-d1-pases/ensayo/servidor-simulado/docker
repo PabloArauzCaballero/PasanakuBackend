@@ -12,7 +12,8 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.Id}}|' in todo): # sim/reini
     lee = lambda f: [l.split() for l in open(F + f)] if os.path.exists(F + f) else []
     for x in [y for y in a[1:] if not y.startswith('-') and '{{' not in y]:
         n = next((l[1] for l in lee('/reinicios') if x.startswith(l[0])), '0'); mal = any(x.startswith(l[0]) for l in lee('/sin-salud'))
-        print(f"id-{x}|/{x}|{n}|{'unhealthy' if mal else 'healthy'}" if '{{.Id}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
+        quieto = [x, 'no'] in leer()
+        print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.Id}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 if a[0] == 'exec' and 'kafka-' in todo and os.path.exists(F + '/kafka-caido'): sys.exit('Error response from daemon: container aportaya-kafka is not running')
 if 'aportaya-postgres' in a or any(re.match('ensayo-esquema', x) or x.endswith('_aportaya-postgres') for x in a[1:3]) or a[0] in ('compose', 'rename', 'run', 'rm', 'volume', 'network', 'cp', 'build', 'create'): real()
