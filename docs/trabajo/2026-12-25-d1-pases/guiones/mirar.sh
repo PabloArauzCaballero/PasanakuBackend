@@ -5,6 +5,7 @@ PG=aportaya-postgres
 titulo() { printf '\n== %s\n' "$*"; }
 corto() { cut -c1-200; }
 
+git -C repo fetch -q origin test < /dev/null 2> /dev/null # solo descarga el codigo, para comparar
 titulo "Hora en Bolivia"; TZ=America/La_Paz date '+%d/%m %H:%M'
 titulo "Despliegue automatico y vigia"
 for u in aportaya-autodespliegue.timer aportaya-autodespliegue.service aportaya-vigia.timer; do echo "$u: $(systemctl is-active $u 2> /dev/null || true)"; done
@@ -45,13 +46,15 @@ q "select 'trabajo de esquema corriendo ahora' from pg_stat_activity where datna
 
 if [ "$hay" = 0 ]; then camino="CAMINO 1 · la base esta sana con el esquema de antes: seguir con la hoja corta"
 else
-  camino="CAMINO 2 · el esquema nuevo ya esta aplicado, entero o en parte ($hay de $total): se sigue con la hoja corta y el pase lo vuelve a aplicar. Volver a 2cb096d08 con el respaldo de hoy NO sirve: avisar a la orquestadora"
+  camino="CAMINO 2 · el esquema nuevo ya esta aplicado, entero o en parte ($hay de $total): se sigue con la hoja corta y el pase lo vuelve a aplicar. Volver a 2cb096d08 con el respaldo de hoy NO sirve (ver «Si algo sale mal» de la hoja): avisar a la orquestadora"
 fi
+if [ -z "${SOLO_MIRAR:-}" ]; then
 # Solo se anota antes de empezar el pase: despues, lo que hay es obra del propio pase.
 if [ ! -e pase/estado/base-tocada ] && [ ! -e pase/estado/cerrar ] && [ ! -e respaldos/pase-en-curso.txt ]; then
   if [ "$hay" = 0 ]; then rm -f pase/estado/esquema-ya-nuevo; else date > pase/estado/esquema-ya-nuevo; fi
   sanos=$(docker ps --filter health=healthy --format '{{.Names}}' | grep -cE "^(gateway|$(ls repo/servicios | paste -sd'|'))-")
   esperados=$(($(ls repo/servicios | wc -l) + 1))
   if [ "$sanos" = "$esperados" ]; then rm -f pase/estado/caido; else date > pase/estado/caido; echo "TEST esta caido: $sanos de $esperados sanos (los servicios y la entrada). El pase no le va a exigir que este andando"; fi
+fi
 fi
 echo; echo "$camino"

@@ -210,7 +210,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet 9720b345 "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet 9720b345 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet "$PASE" "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
     c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); if [ -e pase/estado/caido ] && { [ -z "$c" ] || [ "$(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null)" != healthy ]; }; then echo "AVISAR: $s no esta sano (TEST caido, paso 0)"; continue; fi
     [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
@@ -362,9 +362,22 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 # el guion lee llaves de «identidad» y necesita su contenedor en marcha. Con TEST caido se arranca solo ese y se lo vuelve a parar.
 _i=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); _enc=
 if [ -e pase/estado/caido ] && [ -n "$_i" ] && [ -z "$(docker ps -q --filter name="^$_i\$")" ]; then docker start "$_i" >/dev/null && _enc=$_i && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
+if [ -e pase/estado/caido ] && [ -z "$_i" ]; then # sin contenedor de identidad (borrado): el guion lee de uno prestado con lo cargado en Coolify
+  _f=$(mktemp /dev/shm/identidad.XXXXXX); docker rm -f prestada-identidad >/dev/null 2>&1
+  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(in_array($v->key,["PERFIL_SPRING","MFA_LLAVES","MFA_LLAVE_VIGENTE","SEGURIDAD_PIMIENTA"])) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null \
+    | python3 -c 'import sys,base64
+for l in sys.stdin:
+    k,_,v=l.strip().partition("="); v=base64.b64decode(v).decode()
+    if v: print(("SPRING_PROFILES_ACTIVE" if k=="PERFIL_SPRING" else k)+"="+v)' | sort -u > "$_f"
+  if [ "$(wc -l < "$_f")" = 4 ]; then
+    docker run -d --name prestada-identidad --network none --env-file "$_f" --entrypoint sleep "$(docker inspect -f '{{.Config.Image}}' $PG)" 900 >/dev/null && export IDENTIDAD_CONTENEDOR=prestada-identidad && echo "identidad no tiene contenedor: se presta uno con lo cargado en Coolify"
+  else echo "PARAR: falta en Coolify alguna de PERFIL_SPRING, MFA_LLAVES, MFA_LLAVE_VIGENTE o SEGURIDAD_PIMIENTA; cargarlas y repetir"; fi
+  rm -f "$_f"
+fi
 bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
 [ -z "$_enc" ] || { docker stop "$_enc" >/dev/null && echo "identidad queda detenida, como estaba"; }
+[ -z "${IDENTIDAD_CONTENEDOR:-}" ] || { docker rm -f prestada-identidad >/dev/null; unset IDENTIDAD_CONTENEDOR; }
 ```
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Con una línea `SIN ARCHIVO`, parar: si las

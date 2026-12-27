@@ -5,7 +5,7 @@
 set -u; Y=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" != dentro ]; then
   mkdir -p "$4" "$5"; S=$(realpath "$4"); W=$(realpath "$5")
-  for p in ${PARTES:-fallas cerrar desplegar segundo frenos revision caido}; do
+  for p in ${PARTES:-fallas cerrar desplegar segundo frenos revision caido borrado}; do
     unshare -nmp --fork --mount-proc bash "$Y/paralelo.sh" dentro "$p" "$1" "$2" "$3" "$S" "$W" > "$S/armado-$p.log" 2>&1 & done
   wait; tail -qn 1 "$S"/armado-*.log; exit
 fi
@@ -19,6 +19,6 @@ for _ in $(seq 60); do docker info > /dev/null 2>&1 && break; sleep 1; done
 docker load -q -i "$W/pg16.tar"; docker load -q -i "$W/minio.tar"; cd /
 bash "$Y/armar.sh" "$3" "$4" "$5" 2>&1 | tail -3; [ -s /opt/aportaya/pase/huella ] || { echo "PARAR: no se pudo armar $p"; kill %1; wait; rm -rf "$D"; exit 1; }
 ( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; grep _ARCHIVOS_ secretos/almacen-test.env >> sim/coolify.env; bash pase/pase.sh preparar < /dev/null ) > "$S/preparar-$p.txt" 2>&1
-case $p in caido) bash "$Y/$p.sh" "$S" ;; fallas | frenos | revision) bash "$Y/$p.sh" ;; *) bash "$Y/serie-de-cortes.sh" "$p" ;; esac > "$S/$p.txt" 2>&1
+case $p in caido | borrado) bash "$Y/$p.sh" "$S" ;; fallas | frenos | revision) bash "$Y/$p.sh" ;; *) bash "$Y/serie-de-cortes.sh" "$p" ;; esac > "$S/$p.txt" 2>&1
 [ ! -e /opt/aportaya/sim/llamo-a-test ] || echo "MAL: se llamo a TEST"
 bash "$Y/desarmar.sh" > /dev/null 2>&1; kill %1; wait; rm -rf "$D"; echo "FIN $p"

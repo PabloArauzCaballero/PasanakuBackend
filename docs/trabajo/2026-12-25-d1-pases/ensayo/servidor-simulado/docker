@@ -16,6 +16,8 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.ID}}|' in todo): # sim/reini
         print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 if a[0] == 'exec' and 'kafka-' in todo and os.path.exists(F + '/kafka-caido'): sys.exit('Error response from daemon: container aportaya-kafka is not running')
+if a[0] == 'exec' and 'prestada-identidad' in a: real() # el contenedor prestado es de verdad
+if a[0] == 'inspect' and 'NetworkSettings' in todo: print('127.0.0.1 '); sys.exit()
 if a[0] == 'exec' and 'printenv' in a and 'aportaya-postgres' not in a and 'aportaya-minio' not in a: # como el de verdad: no se entra a un contenedor detenido
     x = a[a.index('printenv') - 1]
     if not x or [x, 'no'] in leer(): sys.exit(f'Error response from daemon: container {x} is not running')
@@ -55,7 +57,10 @@ elif a[0] == 'exec' and 'kafka-consumer-groups' in a:
     if '--reset-offsets' in a: print(f"{a[a.index('--group') + 1]} {a[a.index('--topic') + 1]} 0 0")
 elif a[0] == 'exec' and 'coolify' in a:
     v = dict(l.rstrip('\n').split('=', 1) for l in open(F + '/coolify.env'))
-    if '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
+    if '"MFA_LLAVES"' in todo or 'str_contains($v->key,"_SERVICIO_")' in todo:
+        import base64; q = ('PERFIL_SPRING', 'MFA_LLAVES', 'MFA_LLAVE_VIGENTE', 'SEGURIDAD_PIMIENTA') if 'MFA_LLAVES' in todo else [k for k in v if '_SERVICIO_' in k]
+        print('\n'.join(k + '=' + base64.b64encode(v[k].encode()).decode() for k in q if k in v))
+    elif '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
     elif '_ARCHIVOS_(' in todo: print('\n'.join(k + '=' + x for k, x in v.items() if re.match('(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_', k)))
     elif 'CUENTAS_LEIDAS' in todo: print('\n'.join('CON_VALOR=' + k for k, x in v.items() if x and ('_SERVICIO_' in k or '_ARCHIVOS_' in k)) + '\nPERFIL_DE_PRUEBA\nCUENTAS_LEIDAS')
     elif 'aplicacion 13' in todo: print('aplicacion 13: aportaya-api', end='')

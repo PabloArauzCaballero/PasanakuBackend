@@ -1,5 +1,6 @@
 # Pase a TEST: qué hacer el día del pase
 
+> **Todavía sin el visto de Revisora 2: no pasar del paso 0 (mirar) hasta que la orquestadora lo diga.**
 
 **TEST está caído. Va en dos tramos: HOY se mira, se respalda y se cargan las cuentas y las variables, sin cortar ni construir nada. MAÑANA, desde las 08:00, se prepara, se cierra y se despliega.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
@@ -24,7 +25,14 @@
 
 ## HOY · a cualquier hora, con TEST caído
 
-Nada de esto corta ni construye. Si no se llega hoy, se hace mañana antes del paso 5.
+Nada de esto corta, construye ni arranca servicios. Si no se llega hoy, se hace mañana antes del paso 2.
+
+| Paso | Copiar o hacer | Si sale bien |
+|---|---|---|
+| 0 | El bloque de [MIRAR.md](./MIRAR.md), entero. No hace falta instalar nada antes. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
+| 1 | Bajar los guiones (abajo) | `SEGUIR` |
+| 1-bis | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
+| 1-ter | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar de [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) **todo menos las cuentas de servicio (`*_SERVICIO_*`) y las ocho del almacén (`*_ARCHIVOS_*`)**, y guardar. **No redesplegar** | Quedó cargado. El paso 5 lo revisa |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -35,21 +43,14 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 
 El paso 1 termina con: `codigo del pase: 84c61c883 · guia: 42623b210e4c68446bd6209049310dd7e6cd90e4` y, abajo, `SEGUIR`. Si los códigos no son esos, es `PARAR`.
 
-| Paso | Copiar o hacer | Si sale bien |
-|---|---|---|
-| 1-bis | `bash pase/pase.sh mirar`. Solo lee. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
-| 1-ter | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
-| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas. Con TEST caído arranca `identidad` un momento y la vuelve a parar |
-| 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
-| 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
-
 ## MAÑANA · desde las 08:00
 
-`preparar` vale 12 horas: se corre mañana, no hoy.
-
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 1 y 1-bis | Repetir `bash pase/pase.sh mirar` | Lo mismo que ayer |
+| 1-cuater | `bash pase/pase.sh mirar`. Anota cómo está TEST; los pasos que siguen lo usan | Lo mismo que ayer |
+| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas. Con TEST caído arranca `identidad` un momento, o si no tiene contenedor presta uno, y lo deja como estaba |
+| 3 | En Coolify, cargar lo que faltaba de la lista: las `*_SERVICIO_*` y las `*_ARCHIVOS_*`. Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env`. **No redesplegar** | Toda la lista quedó cargada |
+| 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
 | 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir. Si pide confirmar tarifas que cobran, mandarlo a la orquestadora: ella dice el comando con `TARIFA_CONFIRMADA=` |
 | 6 | `bash pase/pase.sh canales` | `SEGUIR` |
 | 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |
@@ -81,6 +82,8 @@ El paso 1 termina con: `codigo del pase: 84c61c883 · guia: 42623b210e4c68446bd6
 |---|---|
 | `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir`. Para `abandonar`, antes la orquestadora deshace la fusión, que ya está hecha |
 | Se preparó y al final no hay pase | `bash pase/pase.sh abandonar` |
+| `mirar` dijo `CAMINO 2` y algo falla | **No hay vuelta a la versión de antes** (`volver` se niega: la base ya tiene el esquema nuevo). Se corrige y se repite la etapa que falló. Si lo que se rompió son los datos: `bash pase/pase.sh restaurar respaldos/ARCHIVO.dump` (sin archivo, los lista) y escribir `RESTAURAR`. Guarda antes lo que hay, deja los servicios detenidos y después se empieza otra vez desde `mirar`. Lo cargado después de ese respaldo deja de verse |
+| `guardadas`, en `desplegar`, dice que no hay imagen | Las imágenes de la versión anterior se borraron: no se podría volver atrás. Parar y mandarlo a la orquestadora |
 | `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 10:00.** La orquestadora deshace la fusión con un commit nuevo |
 
 **Volver atrás tiene que terminar antes de las 20:00**: a esa hora el servidor borra imágenes que podría necesitar.
