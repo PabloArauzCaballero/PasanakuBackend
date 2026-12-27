@@ -12,6 +12,7 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "listasSimuladas": false,
         "resueltoEn": "2026-12-05T14:00:00Z",
         "creadoEn": "2026-12-05T14:00:00Z"
       }
@@ -24,6 +25,7 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "listasSimuladas": false,
         "resueltoEn": "2026-12-05T14:00:00Z",
         "creadoEn": "2026-12-05T14:00:00Z"
       }
@@ -36,6 +38,7 @@
         "resultado": "COINCIDENCIA_POTENCIAL",
         "coincidencias": 1,
         "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "listasSimuladas": false,
         "resueltoEn": null,
         "creadoEn": "2026-12-05T14:00:00Z"
       }
@@ -48,6 +51,7 @@
         "resultado": "SIN_COINCIDENCIA",
         "coincidencias": 0,
         "versionesListas": "ONU-2026-11-30;OFAC-2026-12-01;UIF-BO-2026-11-28",
+        "listasSimuladas": false,
         "resueltoEn": "2026-12-05T14:00:00Z",
         "creadoEn": "2026-12-05T14:00:00Z"
       }
