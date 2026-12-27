@@ -25,9 +25,11 @@ class CU52RechazosTest extends BaseDeCumplimiento {
     private UUID usuario;
     private String punto;
     private ContextoSesion ctx;
+    private ContextoSesion atiende;
 
     @BeforeEach
     void escenario() {
+        atiende = quienAtiende();
         usuario = fixtura.usuario();
         punto = "APP-" + UUID.randomUUID().toString().substring(0, 8);
         gobiernoFixtura.puntoDeReclamo(punto, "APP", true);
@@ -148,7 +150,7 @@ class CU52RechazosTest extends BaseDeCumplimiento {
         var salida = transaccion.execute(t -> reclamoCU.ingresar(reclamo("18.00"), ctx));
 
         assertThatThrownBy(() -> transaccion.execute(t -> respuestaCU.responder(
-                        new EntradaRespuesta(salida.reclamoId(), "FAVORABLE", "Tenia razon", null), ctx)))
+                        new EntradaRespuesta(salida.reclamoId(), "FAVORABLE", "Tenia razon", null), atiende)))
                 .hasMessageContaining("exige la devolucion");
 
         assertThat(rechazaLaBase(

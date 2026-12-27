@@ -127,7 +127,16 @@ public class CU53ElevarReclamo {
 
         return datos.conContexto(ctx, dsl -> {
             if (!reclamos.resolverInstancia(
-                    dsl, entrada.instanciaId(), entrada.resolucion(), entrada.montoResarcido(), ahora)) {
+                    dsl,
+                    entrada.instanciaId(),
+                    ctx.usuarioId(),
+                    entrada.resolucion(),
+                    entrada.montoResarcido(),
+                    ahora)) {
+                if (reclamos.instanciaDeSuPropioReclamo(dsl, entrada.instanciaId(), ctx.usuarioId())) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(53, 4), "No podes resolver tu propio reclamo: lo resuelve otra persona.");
+                }
                 throw new ErrorDeNegocio(CodigoError.de(53, 2), "Esa instancia ya fue resuelta o desistida.");
             }
             outbox.emitir(
