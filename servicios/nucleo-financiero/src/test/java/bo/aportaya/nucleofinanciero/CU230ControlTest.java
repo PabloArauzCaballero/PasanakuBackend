@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
 class CU230ControlTest extends BaseDelControlContable {
 
     @Test
-    @DisplayName("cuadre: con todo igual deja la constancia, dice igual en cada masa y no abre ningun caso")
+    @DisplayName(
+            "Dado un libro que coincide con las billeteras y con el banco · Cuando corre el control · Entonces deja su constancia y no abre ningún caso")
     void todoIgual() {
         coincidiendo(d -> {
             conciliar(d, custodia(d), DIA, libroDeCustodia(d), "0");
@@ -30,6 +31,23 @@ class CU230ControlTest extends BaseDelControlContable {
                             .get(0, java.time.OffsetDateTime.class)
                             .toInstant())
                     .isEqualTo(SEGUNDA);
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un movimiento de billetera sin su asiento · Cuando el control corre dos veces · Entonces la segunda confirma la diferencia y abre un solo caso")
+    void movimientoSinAsiento() {
+        coincidiendo(d -> {
+            var billeteras = new FixturaDeBilletera(d);
+            billeteras.billetera(billeteras.usuario(), "SIMPLIFICADA", new BigDecimal("50.00"));
+
+            correr(d, PRIMERA);
+            assertThat(casosDe(d, "MASA", "PERSONAS")).isEmpty();
+
+            correr(d, SEGUNDA);
+            assertThat(resultado(d, "MASA", "PERSONAS")).containsExactly("DISTINTO", true);
+            assertThat(casosDe(d, "MASA", "PERSONAS")).containsExactly("ABIERTO -50.00");
         });
     }
 
@@ -130,7 +148,7 @@ class CU230ControlTest extends BaseDelControlContable {
 
     @Test
     @DisplayName(
-            "rechaza dar por igual lo que no se comparo: sin la conciliacion de todas las cuentas, sin dato y sin caso")
+            "Dado un día sin conciliación de la custodia · Cuando corre el control · Entonces la comparación con el banco queda SIN_DATO")
     void sinDato() {
         coincidiendo(d -> {
             conciliar(d, custodia(d), DIA, libroDeCustodia(d), "0");
@@ -144,17 +162,20 @@ class CU230ControlTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("rechaza que el servicio edite una constancia o invente el paso de un caso")
+    @DisplayName("rechaza que el servicio edite una constancia o invente el paso de un caso (R-AUD-01, R-CTB-22)")
     void constanciaInmutable() {
         for (String sql : new String[] {
             "UPDATE nucleo_financiero.control_contable SET distintas = 0",
             "DELETE FROM nucleo_financiero.resultado_control_contable",
             "UPDATE nucleo_financiero.paso_caso_contable SET nota = 'x'",
-            "INSERT INTO nucleo_financiero.paso_caso_contable (id, caso_contable_id, paso, ocurrido_en)"
-                    + " VALUES (gen_random_uuid(), gen_random_uuid(), 'CERRADO', now())",
-            "DELETE FROM nucleo_financiero.caso_contable"
+            """
+            INSERT INTO nucleo_financiero.paso_caso_contable (id, caso_contable_id, paso, ocurrido_en)
+            VALUES (gen_random_uuid(), gen_random_uuid(), 'CERRADO', now())
+            """,
+            "DELETE FROM nucleo_financiero.caso_contable",
+            "UPDATE nucleo_financiero.cuenta_contable SET saldo = 0"
         }) {
-            assertThat(rechazaLaBase("SET LOCAL ROLE svc_nucleo_financiero; " + sql))
+            assertThat(rechazaLaBase("SET LOCAL ROLE svc_nucleo_financiero; %s".formatted(sql)))
                     .as(sql)
                     .contains("permission denied");
         }

@@ -234,6 +234,10 @@
   "publicidad.venta_en_local": {
    "duena": "E3 · publicidad",
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
+  },
+  "notificaciones.aviso_de_tarifario_guardado": {
+   "duena": "notificaciones (E12) y el dueño del producto, que define a quiénes se avisa",
+   "que_falta": "Emitir el aviso de un tarifario nuevo cuando quede guardado. Hasta entonces TARIFAS_PREAVISO_DESDE_CONSTANCIA queda apagado y el preaviso se cuenta como antes."
   }
  },
  "tope_sin_revisar": 128,

@@ -29,8 +29,10 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
     /** Coberturas y entregas llevan la clave de su asiento, no la del origen: se buscan por el asiento. */
     private static UUID delOrigen(UUID origenId) {
         return (UUID) dslFixtura.fetchValue(
-                "SELECT t.id FROM nucleo_financiero.transaccion_billetera t"
-                        + " JOIN nucleo_financiero.asiento_contable a ON a.id = t.asiento_contable_id WHERE a.origen_id = ?",
+                """
+                SELECT t.id FROM nucleo_financiero.transaccion_billetera t
+                  JOIN nucleo_financiero.asiento_contable a ON a.id = t.asiento_contable_id WHERE a.origen_id = ?
+                """,
                 origenId);
     }
 

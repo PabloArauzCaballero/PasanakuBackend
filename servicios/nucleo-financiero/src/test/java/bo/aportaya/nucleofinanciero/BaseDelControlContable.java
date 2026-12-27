@@ -34,20 +34,25 @@ abstract class BaseDelControlContable extends BaseDeCustodia {
     void coincidiendo(Consumer<DSLContext> prueba) {
         desdeCero(d -> {
             // Lo que dejaron otras pruebas: el libro pasa a decir lo que dicen sus billeteras.
-            igualar(d, "2.1.01", "'USUARIO','CUSTODIA_INVERSION'");
-            igualar(d, "2.1.02", "'GRUPO'");
-            igualar(d, "2.1.03", "'FONDO_GARANTIA','FONDO_GRUPO'");
-            igualar(d, "2.1.04", "'SUSPENSO_NO_IDENTIFICADO'");
-            igualar(d, "2.3.02", "'SOCIO_COMERCIAL','OBLIGACION_ALIADOS'");
+            igualar(d, "2.1.01", "USUARIO", "CUSTODIA_INVERSION");
+            igualar(d, "2.1.02", "GRUPO");
+            igualar(d, "2.1.03", "FONDO_GARANTIA", "FONDO_GRUPO");
+            igualar(d, "2.1.04", "SUSPENSO_NO_IDENTIFICADO");
+            igualar(d, "2.3.02", "SOCIO_COMERCIAL", "OBLIGACION_ALIADOS");
             d.execute("UPDATE nucleo_financiero.cuenta_custodia SET estado = 'INACTIVA' WHERE estado = 'ACTIVA'");
             prueba.accept(d);
         });
     }
 
-    private static void igualar(DSLContext d, String codigo, String tipos) {
-        d.execute("UPDATE nucleo_financiero.cuenta_contable SET saldo = (SELECT COALESCE(SUM(saldo_total), 0)"
-                + " FROM nucleo_financiero.cuenta_billetera WHERE moneda = 'BOB' AND tipo IN (" + tipos
-                + ")) WHERE codigo = '" + codigo + "'");
+    private static void igualar(DSLContext d, String codigo, String... tipos) {
+        d.execute(
+                """
+                UPDATE nucleo_financiero.cuenta_contable SET saldo = (SELECT COALESCE(SUM(saldo_total), 0)
+                  FROM nucleo_financiero.cuenta_billetera WHERE moneda = 'BOB' AND tipo = ANY(?))
+                 WHERE codigo = ?
+                """,
+                tipos,
+                codigo);
     }
 
     static UUID custodia(DSLContext d) {
