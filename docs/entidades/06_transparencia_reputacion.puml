@@ -641,6 +641,19 @@ entity "logro_de_grupo" as logrogrp {
   otorgado_en : TIMESTAMPTZ
 }
 
+entity "logro_pendiente" as logropend {
+  * id : UUID <<PK>>
+  --
+  # grupo_id : UUID <<FK, UQ+ciclo+codigo>>
+  ciclo : SMALLINT <<CK: >= 1>>
+  codigo : VARCHAR(30)
+  estado : VARCHAR(15) <<CK: PENDIENTE|OTORGADO|NO_CORRESPONDE>>
+  correlation_id : UUID
+  pendiente_desde : TIMESTAMPTZ
+  revisado_en : TIMESTAMPTZ <<NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "etapa" as etapa {
   * id : UUID <<PK>>
   --
