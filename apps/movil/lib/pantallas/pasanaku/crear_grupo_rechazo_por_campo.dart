@@ -28,6 +28,10 @@ bool senalaUnCampo(Object? error) =>
         error.codigo == 'AP-CU20-11' ||
         _campos.contains(error.campoDelServidor));
 
+/// AP-CU20-07: lo marcado se pasa de lo que permite la etapa.
+bool esDeEtapa(Object? error) =>
+    error is ErrorDeApi && error.codigo == 'AP-CU20-07';
+
 const _campos = {'nombre', 'montoAporte', 'cupos'};
 
 /// Reparte el rechazo en los campos, comparando los topes del servidor con lo que está
@@ -75,12 +79,14 @@ ErroresDeCampo erroresDeCampo(
   );
 }
 
-/// Con el máximo que mandó el servidor; el mensaje se va al corregir o al dejar el campo vacío.
+/// Con el máximo que mandó el servidor. Si lo escrito no lo pasa, o no vino un máximo, vale el mensaje general mientras el
+/// monto sea el que se rechazó: se va al cambiarlo o al dejar el campo vacío.
 String? _topeRechazado(ErrorDeApi api, String? tope) {
   if (tope == null) return null;
-  final maximo = api is TopeRechazado ? api.maximo : null;
-  if (maximo == null) return api.mensaje;
-  return superaElTope(tope, maximo) ? topeExcedido(maximo) : null;
+  if (api is! TopeRechazado) return api.mensaje;
+  final maximo = api.maximo;
+  if (maximo != null && superaElTope(tope, maximo)) return topeExcedido(maximo);
+  return tope == api.enviado ? api.mensaje : null;
 }
 
 String? _montoExcedido(String? monto, String? maximo) {

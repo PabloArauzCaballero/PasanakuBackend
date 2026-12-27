@@ -62,7 +62,10 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
       state = AsyncData(r.data);
     } catch (e) {
       if (!ref.mounted) return;
-      state = AsyncError(rechazoDeCrear(e), StackTrace.current);
+      state = AsyncError(
+        rechazoDeCrear(e, tope: topeRecargoMora),
+        StackTrace.current,
+      );
     }
   }
 }
@@ -86,9 +89,9 @@ class ExcesoDeEtapa extends ErrorDeApi {
   final String? aporteMax;
 }
 
-/// AP-CU20-11 (tope del recargo fuera de lo admitido) con el `detalle.maximo` del servidor.
+/// AP-CU20-11 (tope del recargo fuera de lo admitido) con el `detalle.maximo` del servidor, si vino, y el tope que se mandó.
 class TopeRechazado extends ErrorDeApi {
-  TopeRechazado(ErrorDeApi base, this.maximo)
+  TopeRechazado(ErrorDeApi base, {this.maximo, this.enviado})
     : super(
         codigo: base.codigo,
         trazaId: base.trazaId,
@@ -97,22 +100,25 @@ class TopeRechazado extends ErrorDeApi {
       );
 
   /// En la forma del contrato (`100.00`), nunca un `double`.
-  final String maximo;
+  final String? maximo;
+  final String? enviado;
 }
 
 /// Desenvuelve el rechazo como [errorDeDominio], y al AP-CU20-07 y al AP-CU20-11 les suma sus topes.
-Object rechazoDeCrear(Object e) {
+Object rechazoDeCrear(Object e, {String? tope}) {
   final base = errorDeDominio(e);
   if (base is! ErrorDeApi) return base;
   final cuerpo = e is DioException ? e.response?.data : null;
   final detalle = cuerpo is Map ? cuerpo['detalle'] : null;
-  if (detalle is! Map) return base;
   if (base.codigo == 'AP-CU20-11') {
-    final maximo = detalle['maximo'];
-    return maximo is String && _importe.hasMatch(maximo)
-        ? TopeRechazado(base, maximo)
-        : base;
+    final maximo = detalle is Map ? detalle['maximo'] : null;
+    return TopeRechazado(
+      base,
+      maximo: maximo is String && _importe.hasMatch(maximo) ? maximo : null,
+      enviado: tope,
+    );
   }
+  if (detalle is! Map) return base;
   if (base.codigo != 'AP-CU20-07') return base;
   final cupos = detalle['cuposMax'];
   final aporte = detalle['aporteMax'];

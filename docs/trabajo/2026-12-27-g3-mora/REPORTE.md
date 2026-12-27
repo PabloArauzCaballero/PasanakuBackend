@@ -1,4 +1,4 @@
-> **AVANCE: 19 / 19 — 100 %.**
+> **AVANCE: 23 / 23 — 100 %.**
 
 # Reporte — Mora, tope del recargo por grupo y grupo perfecto
 
@@ -35,6 +35,10 @@
 | H1.S4.M4 | ALR-71: grupo perfecto pendiente hace más de 30 días, con procedimiento | el mismo ensayo, `GrupoPerfectoPendienteResilienciaTest` |
 | H1.S4.M5 | Diagnóstico de grupos con tope propio sin su política | [revision-diagnostico.txt](./evidencia/revision-diagnostico.txt) |
 | H1.S4.M6 | R-GRP-24 dice qué condiciones conserva un grupo con tope propio | lectura |
+| H1.S5.M1 | AP-CU20-02 dice «Puede que el grupo ya se haya creado. Miralo en Grupos antes de crear otro.» | `crear_grupo_tras_corte_test.dart`; [falla sin cada cambio](./evidencia/revision-app-mutaciones.txt) |
+| H1.S5.M2 | El error del tope se lee entero a 320 px con letra al 200 % | `crear_grupo_tope_rechazo_test.dart` |
+| H1.S5.M3 | El campo queda marcado aunque el máximo recibido no sea menor que lo escrito, hasta que cambia | la misma prueba |
+| H1.S5.M4 | «Revisá lo marcado» se va al corregir; si no se marcó ningún campo, el motivo se explica abajo | las dos pruebas anteriores y `crear_grupo_plan_test.dart` |
 
 ## A medias
 ninguna
@@ -57,8 +61,8 @@ transparencia          67   82          238      0
   de los avisos de CU-25, las de grupo perfecto y todos los contratos de `comun-pruebas`, sin rojos.
 - `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh` completo, con clientes y ejemplos: nada por cambiar.
 - `verificar_*.py`: 17 de 17 en verde.
-- App: `test_front.sh` 2674 y accesibilidad 36, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
-  simulado. El campo se miró a 360 px, con letra normal y al 200 %.
+- App: `test_front.sh` 2678 y accesibilidad 36, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
+  simulado. El campo se miró a 320 y 360 px con letra al 200 %.
 
 ## Dinero (regla 91.6)
 Ninguna pieza cambia un asiento. **Idempotencia:** una política por grupo y una fila por cuota, con índice único. **Cuadre:** topes
@@ -78,7 +82,8 @@ distintos, dólares y cuota menor que el tope. **Redondeo:** el de siempre. **Re
 1. Correr `despliegue/diagnosticos/topes_de_recargo_fuera_del_maximo.sql`: tiene que volver vacío. Después, el esquema.
 2. `aportes`, y comprobar que quedó arriba con la versión nueva.
 3. `garantia`, `grupos` y `transparencia`, en cualquier orden.
-4. Correr `despliegue/diagnosticos/grupos_con_tope_sin_politica_propia.sql` a los pocos minutos: tiene que volver vacío. Una fila es un grupo que
+4. La app, después de `grupos`: manda `topeRecargoMora`, que un `grupos` anterior no conoce.
+5. Correr `despliegue/diagnosticos/grupos_con_tope_sin_politica_propia.sql` a los pocos minutos: tiene que volver vacío. Una fila es un grupo que
    arrancó antes de que `aportes` supiera leer su tope. No cargarle la política a mano: sus cuotas ya apuntan a la general, y cambiar las
    condiciones de un grupo en marcha lo decide la persona dueña.
 
@@ -91,10 +96,12 @@ La pieza 2 cambió por decisión de la persona dueña. Las tres piezas se subier
 
 ## Riesgos residuales
 Un grupo que arranca con `aportes` todavía en la versión anterior pierde su tope propio y queda con el general: por eso `aportes` va antes, y el
-diagnóstico del paso 4 dice si pasó. `aportes` no lo repara solo: no lee la base de `grupos` y ningún aviso posterior al inicio trae el tope.
+diagnóstico del paso 5 dice si pasó. `aportes` no lo repara solo: no lee la base de `grupos` y ningún aviso posterior al inicio trae el tope.
 Probado con cinco grupos: [revision-diagnostico.txt](./evidencia/revision-diagnostico.txt).
 
 ## Decisiones y ambigüedades
+- `grupos` usa AP-CU20-02 solo por la clave del envío (falta, o ya creó otro grupo), nunca por una cuenta no habilitada: eso se retiró en
+  su versión 3.0.0. Por eso alcanza un texto.
 - Umbrales provisorios de las alarmas: un día para ALR-70 y 30 días para ALR-71 (`logro_dias`).
 - Supuestos a confirmar: el tope se fija al crear el grupo; en marcha no cambia; tiene que ser mayor que cero.
 - El reglamento nombra el tope solo si el grupo lo fijó. El resumen al crear lo dice siempre.

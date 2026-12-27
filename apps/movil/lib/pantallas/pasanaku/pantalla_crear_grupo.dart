@@ -37,6 +37,9 @@ abstract class PantallaCrearGrupoControles {
 
   /// El tope está vacío o es un importe admitido.
   bool get topeListo;
+
+  /// El último rechazo marcó un campo: su aviso se va cuando ese campo se corrige.
+  bool get rechazoMarcado;
 }
 
 /// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
@@ -64,6 +67,8 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   int diaCobro = diaDeCobroSugerido;
   int _paso = 0;
+  @override
+  bool rechazoMarcado = false;
 
   /// Cambiar de paso reconstruye la pantalla entera: el `PopScope` y el formulario leen lo mismo.
   @override
@@ -151,6 +156,7 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
         cupos: cupos,
         tope: leerTope(tope.text).monto,
       );
+      setState(() => rechazoMarcado = enCampo != sinErroresDeCampo);
       if ((enCampo.nombre ?? enCampo.monto ?? enCampo.tope) != null) {
         setState(() => _paso = 0);
       } else if (enCampo.cupos != null) {

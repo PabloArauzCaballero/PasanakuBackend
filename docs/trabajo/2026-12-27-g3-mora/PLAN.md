@@ -81,6 +81,18 @@ la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin rec
 | H1.S4.M5 | Encontrar un grupo que arrancó con `grupos` antes que `aportes` | solo aparece el grupo sin su política | `grupos_con_tope_sin_politica_propia.sql` en una base real | HECHO |
 | H1.S4.M6 | R-GRP-24 dice qué condiciones conserva un grupo con tope propio | escrito en la regla y en el reporte | lectura | HECHO |
 
+### H1.S5 — Ajustes de la revisión de la app (`93c10fd57`)
+**CA:** Dado un rechazo al crear el grupo, cuando la persona lo lee y corrige, entonces el texto es cierto, se lee entero y se va.
+**DoD:** cada prueba falla sin su cambio · `test_front.sh`, accesibilidad, `dart format` y `flutter analyze` sin observaciones.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | AP-CU20-02 dice que el grupo puede estar creado | corte de red, un dato cambiado: misma clave y texto nuevo | `crear_grupo_tras_corte_test.dart` | HECHO |
+| H1.S5.M2 | El error del tope se lee entero a 320 px con letra al 200 % | ningún renglón cortado | `crear_grupo_tope_rechazo_test.dart` | HECHO |
+| H1.S5.M3 | El campo queda marcado aunque el máximo recibido no sea menor | hasta que cambia el valor | `crear_grupo_tope_rechazo_test.dart` | HECHO |
+| H1.S5.M4 | El aviso «Revisá lo marcado» se va al corregir | y si no se marcó nada, se explica | `crear_grupo_tope_rechazo_test.dart`, `crear_grupo_plan_test.dart`, `crear_grupo_tras_corte_test.dart` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

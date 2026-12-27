@@ -109,6 +109,7 @@ class FormularioCrearGrupo extends StatelessWidget {
             controles: controles,
             enviando: estado.isLoading,
             rechazo: rechazo,
+            enCampo: enCampo,
             onEnviar: onEnviar,
           ),
         );

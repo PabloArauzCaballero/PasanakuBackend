@@ -52,4 +52,5 @@ abstract final class TextosCrearGrupo {
       'Bajá el monto o la cantidad.';
   static const revisaLoMarcado =
       'Revisá lo marcado en el formulario: tu etapa todavía no permite un grupo así.';
+  static const revisaElCampo = 'Revisá lo marcado en el formulario.';
 }

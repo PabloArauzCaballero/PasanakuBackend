@@ -37,6 +37,7 @@ class Campo extends StatelessWidget {
     this.sugerenciasDeAutocompletado = const [],
     this.alturaMinimaEtiqueta,
     this.lineasDeAyuda = 2,
+    this.lineasDeError = 3,
   });
 
   final String etiqueta;
@@ -87,6 +88,7 @@ class Campo extends StatelessWidget {
   final Iterable<String> sugerenciasDeAutocompletado;
   final double? alturaMinimaEtiqueta;
   final int lineasDeAyuda;
+  final int lineasDeError;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +159,7 @@ class Campo extends StatelessWidget {
               context,
               ayuda: ayuda,
               lineasDeAyuda: lineasDeAyuda,
+              lineasDeError: lineasDeError,
               ejemplo: ejemplo,
               lineasDeEjemplo: oculto ? 1 : lineas,
               error: error,

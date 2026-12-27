@@ -65,8 +65,9 @@ class CampoTopeDelRecargo extends StatelessWidget {
     tipoDeTeclado: const TextInputType.numberWithOptions(decimal: true),
     formateadores: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))],
     ayuda: TextosCrearGrupo.topeAyuda,
-    // Con la letra grande la ayuda ocupa más renglones: no se corta.
+    // Con la letra grande la ayuda y el error ocupan más renglones: no se cortan.
     lineasDeAyuda: 8,
+    lineasDeError: 8,
     error: errorDelServidor ?? leerTope(controlador.text).error,
     onChanged: (_) => onChanged(),
   );
