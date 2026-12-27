@@ -156,4 +156,4 @@ Entonces recibe 409 AP-CU185-02 y no se pisa el cambio
 
 ## Ver también
 
-[[CU-112 Moderar una pieza creativa]] · [[ADR-088 Motor de enlaces dentro de publicidad]]
+[[CU-112 Moderar una pieza creativa]] · [[ADR-088 Motor de enlaces dentro de publicidad]] · [[CU-186 Armar y publicar una pagina de enlaces]] · [[CU-187 Ver las aperturas de enlaces y paginas]] · [[CU-188 Abrir un enlace en la app, en la web o en la tienda]]
