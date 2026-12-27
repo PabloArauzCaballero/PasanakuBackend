@@ -18,6 +18,13 @@ Con TEST caído **no se saltea ningún control; cambia qué se espera**: no se p
 
 No se cambió ningún límite de hora: `cerrar` se niega desde las 16:00 de Bolivia y `desplegar` desde las 18:00.
 
+## Dos tramos y código final
+- `guiones/PASE` = `84c61c883` (mismo código que `d2060b89a`; `test` en `507606e4` lo contiene y suma solo documentos). La guía ya lo comprueba así.
+- La hoja se parte en HOY (mirar, `respaldar`, cuentas, variables, correo) y MAÑANA desde las 08:00 (`preparar`, `canales`, `cerrar`, `desplegar`).
+- `cuentas` necesita el contenedor de `identidad` en marcha: con TEST caído lo arranca mientras corre y lo vuelve a parar.
+- Simulador con la fusión ya hecha: revisión 56/56, fallas 34/34, TEST caído 13/13, frenos 29/29; cortes de `cerrar`, `desplegar` y segundo pase repetidos terminan en `SEGUIR`.
+- `preparar` no acepta la corrida por push `52156720007` (18 de 20 controles salteados): hace falta una `workflow_dispatch` sobre `84c61c883`.
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
