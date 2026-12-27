@@ -17,7 +17,7 @@ Para quien escribe `10-roles-y-permisos.json`. El lote D no la toca.
 | `RISK_MANAGER` | `RECLAMO_DE_ENTREGA_CONFIRMAR` |
 
 `SUPPORT_MANAGER` **no** recibe `REVERSO_AUTORIZAR`. El permiso nuevo abre confirmar o rechazar la propuesta y leer la
-ficha de un ticket con reclamo; nada más. Hasta que la fila esté, `verificar_pruebas_web` falla y nadie puede confirmar.
+ficha de un ticket con reclamo; nada más. **Ya sembrada** en `c53b0641e8`.
 
 Quien tiene `REVERSO_AUTORIZAR` no puede ejecutar entregas (incompatibilidad sembrada): revisar si este permiso lleva la
 misma fila frente a `ENTREGA_EJECUTAR`.

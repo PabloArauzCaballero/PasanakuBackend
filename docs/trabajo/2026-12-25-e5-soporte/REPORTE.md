@@ -135,13 +135,12 @@ reclamo, su importe y su moneda; rechazar la propuesta no mueve dinero y lo hace
 `claude/f1-cierre-ramas-20261227` y no se hizo el recorrido con los tres servicios. No hay pantalla del portal de negocios
 para abrir el reclamo ni recorrido en navegador de la confirmación. No se implementó `publicidad.reclamo_de_entrega_respondido`.
 
-**Falta para encender.** Unir la congelación del núcleo; dar a quien confirma el permiso
-([filas pedidas](../2026-12-27-cierre-roles/filas-de-semilla-lote-d.md)); recorrido con los servicios reales.
+**Falta para encender.** Unir la congelación del núcleo; aplicar la semilla con el permiso nuevo; recorrido con los servicios reales.
 
 **Orden de despliegue.** 1) `sql/aplicar.sql`; 2) `identidad` 2.42.0; 3) `conversaciones` y backoffice; 4) núcleo con la congelación, en todas las réplicas;
 5) `publicidad`; 6) encender ([detalle y vuelta atrás](../../operacion/Encendido%20del%20reclamo%20de%20entrega.md)).
 
 **Ajuste del permiso (mismo día).** Confirmar pide `RECLAMO_DE_ENTREGA_CONFIRMAR`; con ese permiso se lee la ficha de un
 ticket con reclamo y nada más. Probado en navegador (escritorio y móvil, backend e identidad simulados); la prueba encontró
-que la guardia de la bandeja redirigía la ficha a quien no atiende, y quedó corregido. **Hasta que la semilla tenga el
-permiso**, `matriz-de-roles` y `tareas-por-rol` del backoffice fallan y nadie puede confirmar.
+que la guardia de la bandeja redirigía la ficha a quien no atiende, y quedó corregido. La fila ya está sembrada (`c53b0641e8`).
+Queda en rojo `tareas-por-rol` por tres rutas de excepciones de segregación de `identidad`, sin pantalla.
