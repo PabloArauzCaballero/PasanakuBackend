@@ -4,7 +4,7 @@ import { ERRORES_DE_LA_EMPRESA } from './errores-de-la-empresa'
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano. Un `403` responde «no tenés acceso»
  * y nada más: detallarlo confirma que el recurso existe.
  */
-export type ErrorTraducido = { mensaje: string; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
+export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato: un código estable (nunca texto del servidor) con el que la pantalla elige su frase. */ razon?: string; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
 
 const CATALOGO: Readonly<Record<string, string>> = {
   ...ERRORES_DE_LA_EMPRESA,
@@ -111,6 +111,16 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU240-04': 'Ya llegaste al máximo de tableros. Borrá alguno para guardar otro.',
   'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
   'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
+  // CU-185 · enlaces cortos. Los de un campo (01, 05 y 07) los reparte además `rutas/enlaces/dominio/cu185-enlaces.ts`.
+  'AP-CU185-01': 'Ese destino no se puede usar. Tiene que ser una dirección https de un sitio público.',
+  'AP-CU185-02': 'Otra persona cambió este enlace mientras lo tenías abierto. Volvé a cargarlo y revisá antes de guardar; lo que escribiste sigue acá.',
+  'AP-CU185-03': 'Este destino lo pediste vos: lo tiene que decidir otra persona.',
+  'AP-CU185-04': 'Ese destino ya se decidió o se cambió por otro. Volvé a cargar el enlace.',
+  'AP-CU185-05': 'Contá por qué. Queda en el historial.',
+  'AP-CU185-06': 'Este enlace todavía no tiene un destino aprobado: no hay nada que pausar ni reanudar.',
+  'AP-CU185-07': 'El vencimiento tiene que ser una fecha futura.',
+  'AP-CU185-08': 'No pudimos seguir la lista desde donde estaba. Volvé a la primera página.',
+  'AP-CU185-09': 'No encontramos ese enlace. Buscalo en la lista.',
   // GU-C · cuenta del operador (`/cuenta/*`). Cada pantalla de `rutas/acceso` los mapea además a su campo.
   'AP-CU09-01': 'La clave actual no coincide. Revisala y probá de nuevo.',
   'AP-CU09-02': 'Esa clave no sirve: usá una más larga y que no contenga tu teléfono ni tu documento.',
