@@ -38,6 +38,9 @@ enum FallaDelSegundoFactor {
   /// La operación sigue sin hacer. Con autenticador no pasa.
   sinCodigoPorAhora,
 
+  /// AP-CU09-14: la clave se recuperó hace poco, o el equipo está revisando la cuenta.
+  cuentaEnEspera,
+
   /// Cualquier otra: se muestra el error traducido.
   otra,
 }
@@ -70,7 +73,7 @@ class EstadoDelSegundoFactor {
   /// Con qué retiro se abrió el desafío (`monto|destino`): si cambia, este desafío ya no sirve.
   final String? ligadura;
 
-  /// Con [FallaDelSegundoFactor.enEnfriamiento] o [FallaDelSegundoFactor.sinCodigoPorAhora]:
+  /// Con [FallaDelSegundoFactor.enEnfriamiento], `cuentaEnEspera` o `sinCodigoPorAhora`:
   /// desde cuándo se puede seguir, si lo dijo.
   final DateTime? habilitadoDesde;
 
@@ -114,6 +117,7 @@ FallaDelSegundoFactor fallaDelSegundoFactor(Object error) {
       (_, 'AP-CU04-05') || (429, _) => FallaDelSegundoFactor.demasiadosIntentos,
       (_, 'AP-CU04-06') => FallaDelSegundoFactor.sinFactorInscripto,
       (_, 'AP-CU04-11') => FallaDelSegundoFactor.enEnfriamiento,
+      (_, 'AP-CU09-14') => FallaDelSegundoFactor.cuentaEnEspera,
       (_, 'AP-CU04-17') => FallaDelSegundoFactor.sinCodigoPorAhora,
       _ => FallaDelSegundoFactor.otra,
     };

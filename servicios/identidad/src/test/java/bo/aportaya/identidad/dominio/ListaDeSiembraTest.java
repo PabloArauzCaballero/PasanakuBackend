@@ -28,9 +28,7 @@ class ListaDeSiembraTest {
     void comodinSoloRaiz() {
         var roles = new java.util.ArrayList<>(RolesParaPersonalInterno.RAIZ);
         roles.add("MODERADOR_DE_PRUEBA");
-        assertThat(ListaDeSiembra.leer("*=a@example.com", roles))
-                .hasSize(14)
-                .doesNotContainKey("MODERADOR_DE_PRUEBA");
+        assertThat(ListaDeSiembra.leer("*=a@example.com", roles)).hasSize(14).doesNotContainKey("MODERADOR_DE_PRUEBA");
         assertThat(ListaDeSiembra.leer("*=a@example.com\nMODERADOR_DE_PRUEBA=b@example.com", roles))
                 .hasSize(15);
     }

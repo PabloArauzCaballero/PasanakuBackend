@@ -44,6 +44,8 @@ El único canal que hoy se confirma con un código es el **correo** del alta. SM
 7. **Vía asistida para quien perdió también el correo** (segunda entrega): se pide sin sesión, con un correo nuevo
    confirmado y pruebas de identidad; una persona del equipo verifica y **otra** aprueba (lo exige la base); hay una espera
    en la que se avisa a los canales viejos y la dueña puede frenarla; recién entonces sale el código al correo nuevo.
+   El segundo factor solo se retira si la persona declaró haberlo perdido y las dos firmas lo vieron. Los topes se cuentan
+   en la base, antes de guardar una foto. Las fotos se conservan 90 días: es una propuesta, la confirma Cumplimiento.
 
 ## Motivo
 
@@ -71,6 +73,19 @@ El único canal que hoy se confirma con un código es el **correo** del alta. SM
 - El plazo se calcula al consultar, no se guarda: bajarlo acorta también las esperas en curso.
 - El freno alcanza a lo que exige esa firma. Lo que saca plata sin pedirla (invertir, activar el pago automático) la tiene
   que exigir su servicio.
+- **Teléfono robado con la sesión abierta.** Quien lo tiene puede frenar el pedido de la dueña, y el sistema no sabe quién
+  de las dos es. Se cancela una sola vez; el segundo freno pasa el caso a dos personas con comprobación en vivo y el
+  teléfono viejo deja de alcanzarlo. El caso no se resuelve solo: a los siete días se avisa cada día a quien supervisa.
+- **Quien no tiene sesión no puede retener plata.** La revisión encontró que pedidos repetidos por un extraño mantenían
+  frenada a la dueña. Ahora la salida se retiene solo con la identidad comprobada por el equipo, con un tope por cuenta de
+  siete días en noventa que un pedido nuevo no renueva. El costo: entre el segundo freno y esa comprobación, quien tiene el
+  teléfono y su autenticador todavía puede sacar plata; para eso está la suspensión por seguridad (CU-134).
+- **Vía cerrada.** Tras un rechazo en vivo, los pedidos nuevos por esa cuenta siguen el recorrido de una que no existe. Una
+  dueña de verdad que quedó ahí tiene que hacerse ver por el equipo para que la reabran.
+- **El tope por origen** cuenta por dirección de red, que en una red móvil comparten muchas personas. Es de 200 al día y
+  configurable; llegado al tope, la respuesta es la misma y el correo no sale.
+- **Dar de baja una foto** es marcarla en el almacén. Borrar los bytes le toca al barrido de retención, que hoy no existe:
+  entra con la baja de cuenta. Si el proceso se corta entre guardar una foto y anotarla, esa foto queda sin marcar.
 - La web no guarda una huella entre pestañas: quien solo ingresó por web no tiene teléfono conocido y va a la vía asistida.
 - A confirmar: con Cumplimiento, las 24 horas; con el usuario, que pagar una cuota quede fuera de la espera.
 

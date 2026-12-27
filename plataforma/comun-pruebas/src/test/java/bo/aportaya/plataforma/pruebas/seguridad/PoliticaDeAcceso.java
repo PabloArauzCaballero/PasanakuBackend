@@ -30,6 +30,8 @@ final class PoliticaDeAcceso {
             "consultarCostoDeOperacion",
                     "el precio de cargar o retirar se puede saber antes de tener cuenta (CU-30); sin datos de nadie, con "
                             + "limite por IP en Kong",
+            "consultarRecuperacionAsistida",
+                    "quien perdio el acceso no tiene sesion: exige la credencial de SU pedido y solo dice en que esta (CU-09)",
             "verificarSorteo", "verificacion publica del sorteo (CU-61)",
             "verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)",
             "listarBloques", "los eslabones se publican para auditarlos (CU-72)",
@@ -47,7 +49,7 @@ final class PoliticaDeAcceso {
                             + "y todo otro caso es el mismo 403 (TitularDelExpediente)");
 
     /** Una ruta publica que CAMBIA estado: sin sesion, algo tiene que autenticar o limitar. */
-    static final Map<String, ControlCompensatorio> PUBLICAS_QUE_ESCRIBEN = Map.ofEntries(
+    static final Map<String, ControlCompensatorio> PUBLICAS_QUE_ESCRIBEN = RutasPublicasDeRecuperacion.junto(Map.ofEntries(
             Map.entry(
                     "recibirWebhookPasarela",
                     new ControlCompensatorio(
@@ -192,7 +194,7 @@ final class PoliticaDeAcceso {
                             "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
                             "FirmaDeRegistro\\.firmaValida",
                             "L6: lo llaman el paso de respaldo y el ensayo de restauracion, sin usuario; la misma firma HMAC "
-                                    + "y la misma ventana que registrarDespliegue")));
+                                    + "y la misma ventana que registrarDespliegue"))));
 
     // No hay lista de «publicas que escriben sin control»: el ultimo hallazgo (subirDocumento) se
     // cerro con el token de alta. Una ruta publica que escribe y no figura arriba rompe la matriz.

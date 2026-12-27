@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 public class ConsumidorDeAvisosDeAccesoKafka {
 
     static final String TEMA = "aportaya." + AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO;
+    static final String TEMA_EN_ESPERA = "aportaya." + AvisoDeAccesoDeOperador.TIPO_EN_ESPERA;
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AvisoDeAccesoDeOperador avisos;
@@ -39,7 +40,9 @@ public class ConsumidorDeAvisosDeAccesoKafka {
         this.avisos = avisos;
     }
 
-    @KafkaListener(topics = TEMA, groupId = "${spring.application.name}-avisos-de-acceso")
+    @KafkaListener(
+            topics = {TEMA, TEMA_EN_ESPERA},
+            groupId = "${spring.application.name}-avisos-de-acceso")
     public void alRecibir(ConsumerRecord<String, String> mensaje) {
         avisos.registrar(eventoId(mensaje), leer(mensaje));
     }
@@ -55,7 +58,8 @@ public class ConsumidorDeAvisosDeAccesoKafka {
     static Aviso leer(ConsumerRecord<String, String> mensaje) {
         try {
             String tipo = cabecera(mensaje, "type");
-            if (!AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO.equals(tipo)) {
+            if (!AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO.equals(tipo)
+                    && !AvisoDeAccesoDeOperador.TIPO_EN_ESPERA.equals(tipo)) {
                 throw new IllegalArgumentException("tipo inesperado: " + tipo);
             }
             UUID correlacion = UUID.fromString(cabecera(mensaje, "correlation_id"));
@@ -79,8 +83,12 @@ public class ConsumidorDeAvisosDeAccesoKafka {
                     texto(carga, "accion"),
                     UUID.fromString(texto(carga, "afectadoId")),
                     destinatarios,
-                    correlacion);
-        } catch (JsonProcessingException | IllegalArgumentException ilegible) {
+                    correlacion,
+                    carga.hasNonNull("habilitadaDesde")
+                            ? java.time.OffsetDateTime.parse(
+                                    carga.get("habilitadaDesde").asText())
+                            : null);
+        } catch (JsonProcessingException | IllegalArgumentException | java.time.DateTimeException ilegible) {
             throw new IllegalArgumentException(
                     "El aviso de acceso no se puede leer: " + ilegible.getMessage(), ilegible);
         }

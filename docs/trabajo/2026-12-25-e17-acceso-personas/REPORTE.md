@@ -1,4 +1,7 @@
-> **AVANCE: 22 / 30 — 73,3 %.**
+> **AVANCE: 26 / 30 — 86,7 %.**
+
+> [!warning] Cierre del 27-12
+> La rama compartida `claude/f1-cierre-roles-20261227` trae en rojo, por cambios ajenos a este lote, `RutasPorRolContratoTest` (cinco roles de `RolesParaPersonalInterno`) y el límite de líneas de `matriz-de-roles.spec.ts`. No se tocaron.
 
 # Reporte — Acceso de personas
 
@@ -25,31 +28,23 @@
 | H2.S1.M1 a M4 | El alta exige 18 años, una fecha posible y un nombre, en el servidor y en la base; la ficha muestra la edad y señala a un menor (rama `-h5`, #1098) | suites de identidad y kyc, 282 pruebas y 9 e2e del backoffice | PASS |
 | H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
 
+### Integrado el 27-12 sobre la base de cierre de roles
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S3 | La vía asistida entra en la base, con el cupo de correos, el rol real del servicio en sus pruebas y el texto de sus avisos (`bfdea24dfb`) | `:servicios:identidad:integrationTest`, `:servicios:notificaciones:integrationTest` | identidad 767 de 768 (una de tiempo, ver No cubierto); notificaciones en verde |
+| H1.S1.M10 | Cada ruta que cambia estado donde se mueve plata está declarada: con segundo factor, exceptuada con motivo o sin salida | `:plataforma:comun-pruebas:contractTest --tests '*SalidasDeDineroContratoTest'` | 5 de 5 |
+| H1.S2.M2 | La pantalla de retiro dice desde cuándo se puede ante `AP-CU09-14` | `bash apps/movil/scripts/test_front.sh` | 2718 en verde |
+| H1.S2.M3, H1.S3.M5 | Tres anchos y dos temas, miradas, sin desbordes | generadores de capturas y `playwright test e2e/visual-recuperaciones-asistidas.e2e.ts` | 132 de la app; 30 de 30 del backoffice |
+
 ## A medias
 
-### H1.S2.M2 — El retiro en espera dice desde cuándo se puede
-- Qué anda: el servidor responde `AP-CU09-14` con `detalle.habilitadoDesde`; la pantalla final de la recuperación muestra la fecha.
-- Qué no anda: la pantalla de retiro muestra un texto genérico ante ese código.
-- Qué falta exactamente: sumar el código a `fallaDelSegundoFactor` en billetera. Es de E2 y se le pidió; su rama `-h3` ya lee ese campo para otro caso.
-- Dónde quedó: `apps/movil/lib/dominio/cu11_estado_del_segundo_factor.dart`, sin tocar.
-
-### H1.S3.M5 — Pantallas de la vía asistida
-- Qué anda: app y backoffice con sus estados, en tres anchos y dos temas, con las capturas miradas (visual del backoffice 18 de 18, contra respuestas simuladas).
-- Qué no anda: nada conocido. No se ejercitaron las dos pantallas contra el servidor real; el servidor sí, por HTTP.
-- Qué falta exactamente: publicar las capturas como artifact de CI, que sale con el PR.
-- Dónde quedó: rama `-h2`, compila. Los dos permisos los siembra E13: hasta que entren, la bandeja responde 403 a todos.
-
-### H1.S2.M3 — Capturas en tres anchos y dos temas
-- Qué anda: 42 capturas generadas y miradas, sin desbordes; se corrigieron dos textos a partir de ellas.
-- Qué no anda: nada observado.
-- Qué falta exactamente: publicarlas como artifact del CI y enlazarlas acá.
-- Dónde quedó: `test/capturas/clave_olvidada_capturas_test.dart`.
+ninguna
 
 ## Pendiente
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M10 | TODO | La segunda barrera en `comun-web`; va después de la condición 35 |
 | H3.S1.M1 a M4 | TODO en esta rama | En la rama `-h8`: escrito, con pruebas en verde; falta la regresión, el recorrido real y R4 |
 
 ## Evidencia
@@ -64,7 +59,7 @@ PASS 12 aviso en la bandeja por Kafka, uno por cambio · 2
 PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 ```
 
-- Artifact de capturas: pendiente del CI del PR.
+- Artifact de capturas: pendiente del CI del PR. Las del 27-12 se miraron en `/tmp/capturas-A/` (no se versionan).
 
 ## Seguridad (regla 90.6)
 
@@ -75,6 +70,10 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## No cubierto
 
+- `SalidasDeDineroContratoTest` lee los contratos: no prueba que el servidor exija el código; eso lo prueban las pruebas de cada caso de uso.
+- `CambioDeClaveSinAgotarConexionesRepositorioTest` falló una vez por 20 ms sobre su tope de 5 s en la corrida completa, con la máquina cargada; corrida sola pasó 5 de 5, después de que `sembrarPolitica` use la conexión que recibe.
+- Lo del 27-12 no se ejercitó contra servicios levantados ni por Kong.
+
 - Mientras `CUOTA_EXIGIR_SEGUNDO_FACTOR` esté en false (así queda en TEST hasta que esté la app de E2), una cuota se paga con saldo sin código y sin mirar la espera. Hasta encenderlo, esa parte de la condición no se cumple ahí.
 - Invertir no pide segundo factor: la espera no lo alcanza.
 - El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.
@@ -84,6 +83,9 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## Desvíos del plan
 
+- El artifact de CI de las capturas se reemplazó por capturas locales miradas, por encargo del 27-12.
+- El pedido asistido sin sesión reserva su correo en el cupo de altas, no en el reservado para recuperación.
+
 - El diseño cambió después de la primera versión: un solo canal nunca alcanza. Desde un teléfono nuevo no sale código y corresponde la vía asistida; un código nuevo invalida el anterior.
 - El cambio de clave con la sesión abierta también avisa por todos los canales.
 - El plan no preveía tocar `notificaciones` ni `auditoria` más allá del aviso: se sumó la bitácora, que CU-09 exige.
@@ -91,7 +93,6 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## Riesgos residuales
 
-- `verificar_boveda.py` queda en rojo por «códigos correlativos» de CU-09: `AP-CU09-13` lo trae #993 y acá se usa el 14. Se resuelve al integrar #993; si esto entra antes, hay que renumerar.
 - Hasta que exista la vía asistida, quien cambió de teléfono o reinstaló la app solo tiene soporte.
 - El plazo de 24 horas se calcula al consultar: bajarlo acorta también las esperas en curso.
 - Un reinicio con correos en cola los pierde; el código vence y la persona pide otro.
