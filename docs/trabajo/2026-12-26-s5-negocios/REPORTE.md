@@ -1,9 +1,9 @@
-> **AVANCE: 29 / 32 — 90,6 %.**
+> **AVANCE: 32 / 32 — 100 %.**
 
 # Reporte — Condiciones de negocios: 120 y 277, 218, 116 y 216
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s5-negocios-20261226`, sobre `claude/f1-tanda-dos-servidor-20261226` en `2dd060be4`
-- Peldaño de evidencia: `WRITTEN` en lo de la segunda revisión (H6.S3); `REGRESSION_VERIFIED` hasta `9dc592817`, con pantallas miradas contra servidor simulado. La revisión pidió correcciones: están en H6 y falta que las vuelvan a mirar.
+- Peldaño de evidencia: `REGRESSION_VERIFIED`; lo de la segunda revisión (H6.S3), `publicidad` sobre `e91b1877a` y `conversaciones` sobre `ae46868cb`. Pantallas miradas contra servidor simulado. La revisión pidió correcciones: están en H6 y falta que las vuelvan a mirar.
 - Commits: 120 y 277 `bbc5a9872` · 218 `3e68b0d5b` · 116 `539088ebf` · 216 `ed6dd4f3d` · pruebas de pantalla `63deea9b2` · correcciones de la revisión: el último de la rama
 
 ## Completado
@@ -35,14 +35,12 @@
 | H6.S1.M9 | ADR-070 con el nombre vigente del aviso y una sola sentencia en `restricciones.sql` | `regenerar.sh` | PASS |
 | H6.S2.M1 | Reseñas y Sugerencias dicen que son de todo el negocio | spec y capturas | PASS |
 | H6.S2.M2 | Dos documentos del mismo tipo se distinguen, el título no llama reservado al NIT y el aviso nombra cuál falló | spec y capturas | PASS |
+| H6.S3.M1 | La ficha deja en el registro el permiso con el que se entró, y el motivo no acepta letras que no se ven | `*QuienAbreLosReservadosWebTest`, `*MotivoDeAperturaTest` | PASS |
+| H6.S3.M2 | Editar o habilitar un paquete y cambiar o quitar un acceso toman los vínculos por id | `*CU175VinculosEnOrdenTest` | PASS |
+| H6.S3.M3 | El reintento sin tope rige solo si la base no está disponible, también con la conexión cortada en medio, sin bloqueo a tiempo o en solo lectura | `*ReintentoDeMiembrosTest`, `*ConexionCortadaRepositorioTest`, `*CU155AccesoQueSeQuitaKafkaTest` | PASS |
 
 ## A medias
-### H6.S3.M1 a M3 — Segunda revisión
-- Qué anda: con una versión anterior del código las pruebas dirigidas pasaron, y cada una falló al quitar su corrección. Los `verificar_*.py` pasan con la final.
-- Qué no anda: nada conocido; la versión final no se compiló ni se probó.
-- Qué falta exactamente: después de esas pruebas se reescribió con parámetros la consulta de `DifusionDeMiembrosRepositorio` y cambió la conexión de
-  `CU155AccesoQueSeQuitaKafkaTest`. Faltan `spotlessApply`, las suites de `publicidad` y `conversaciones` y `testBarrido`: la corrida completa se detuvo antes de terminar.
-- Dónde quedó: en la punta de la rama. No fusionar hasta que esas suites pasen.
+ninguna
 
 ## Pendiente
 ninguna
@@ -50,14 +48,16 @@ ninguna
 ## Evidencia
 | Suite | Pruebas | Fallas |
 |---|---|---|
-| publicidad: test · webTest · integrationTest | 183 · 234 · 581 | 0 |
+| publicidad: test · webTest · integrationTest | 187 · 234 · 586 | 0 |
 | cumplimiento: test · webTest · integrationTest | 65 · 153 · 491 | 0 |
-| conversaciones: test · webTest · integrationTest | 31 · 140 · 219 | 0 |
+| conversaciones: test · webTest · integrationTest | 56 · 140 · 222 | 0 |
 | backoffice · portal del negocio | 2559 · 188 | 0 |
 
 - [`evidencia/regresion.txt`](./evidencia/regresion.txt) y [`evidencia/verificadores.txt`](./evidencia/verificadores.txt): salidas de lo de arriba.
 - [`evidencia/fallan-sin-el-cambio.txt`](./evidencia/fallan-sin-el-cambio.txt): las pruebas de cada condición fallan al quitar su cambio.
 - [`evidencia/correcciones-de-la-revision.txt`](./evidencia/correcciones-de-la-revision.txt): lo corrido para H6, con los tiempos y qué falla sin cada corrección.
+- [`evidencia/segunda-revision.txt`](./evidencia/segunda-revision.txt): lo corrido para H6.S3. Las suites de `publicidad` y `conversaciones` de la tabla son de esa corrida;
+  las de `cumplimiento` y las webs son anteriores, y ese código no cambió.
 - [`evidencia/recorrido-miembros.txt`](./evidencia/recorrido-miembros.txt) y [`evidencia/recorrido-documentos-y-listas.txt`](./evidencia/recorrido-documentos-y-listas.txt): servicios, base y Kafka reales.
 - [`evidencia/produccion-no-arranca.txt`](./evidencia/produccion-no-arranca.txt): el contenedor de `cumplimiento` en producción con las listas simuladas.
 - Capturas: miradas en 360, 768 y 1280 px, claro y oscuro (`cumplimiento-negocios-visual`, `visual-socios`, `capturas` del portal). La toma del poder reservado
