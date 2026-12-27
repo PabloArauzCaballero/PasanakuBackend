@@ -131,7 +131,7 @@ Novena tanda, 2026-12-25 (salidas en `evidencia/novena-tanda.txt`):
 | H3.S1.M1 · El correo llega | TODO | La rama `-h3` de E12, que registra el canal |
 | H3.S1.M3 · Alarma si el correo no sale | TODO | Las alarmas de E6 |
 | H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
-| H1.S3.M18 · `SUPPORT_MANAGER` | BLOQUEADO | Que #983 de E5 entre a `dev`: el permiso para atender tickets nace ahí |
+| H1.S3.M18 · `SUPPORT_MANAGER` | HECHO el 2026-12-27 (`8d68b9499f`) | Nada. Queda por confirmar con el dueño: con `TICKET_ATENDER` puede decidir un reclamo de entrega, que mueve dinero retenido |
 | H4.S1.M5 · Cada cargo termina sus tareas desde la pantalla | TODO | Nada; ver `RECORRIDO-POR-CARGO.md` para lo ya medido |
 | H1.S4.M5 · Hash de la respuesta a una autoridad | TODO | Lo sugirió R6; no frena |
 | Parte B: H1.S1.M3, H1.S2.M4, M5, H2.S1.M3, M4, M5, H2.S2, H4 | TODO | Va después de la parte A, con D-1 a D-8 provisorias |
