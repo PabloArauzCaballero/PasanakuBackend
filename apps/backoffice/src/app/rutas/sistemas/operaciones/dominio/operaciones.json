@@ -7291,6 +7291,176 @@
     "flujo": null
   },
   {
+    "id": "auditoria-listarColasMuertas",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/plataforma/colas-muertas",
+    "operationId": "listarColasMuertas",
+    "modulo": "colasMuertas",
+    "cu": null,
+    "proposito": "Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo",
+    "explicacionNegocio": "Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarColasMuertas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "BandejaDeColasMuertas",
+      "campos": [
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo disponible de la operación"
+        },
+        {
+          "nombre": "mensajes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "disponible": true,
+      "mensajes": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La bandeja. Con `disponible` en falso la cola no respondio y la lista va vacia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-reprocesarColaMuerta",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/plataforma/colas-muertas/{topico}/reprocesos",
+    "operationId": "reprocesarColaMuerta",
+    "modulo": "colasMuertas",
+    "cu": null,
+    "proposito": "Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto",
+    "explicacionNegocio": "Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `reprocesarColaMuerta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReprocesarCola",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResultadoDeReproceso",
+      "campos": [
+        {
+          "nombre": "republicados",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo republicados de la operación"
+        },
+        {
+          "nombre": "estacionados",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estacionados de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "republicados": 1,
+      "estacionados": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cuantos se volvieron a entregar y cuantos quedaron apartados por el tope",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Un campo fuera de su dominio (AP-VAL)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin INCIDENTE_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU191-01 NADA_QUE_REPROCESAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU191-02 COLA_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-declararIncidente",
     "servicio": "auditoria",
     "metodo": "POST",
@@ -60063,6 +60233,165 @@
     }
   },
   {
+    "id": "identidad-exportarParticipantes",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/participantes/exportaciones",
+    "operationId": "exportarParticipantes",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Descarga enmascarada del padron, armada por el servidor, con rastro por persona (CU-134)",
+    "explicacionNegocio": "Columnas: codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro y las tres marcas. No lleva telefono, correo ni apellido completo. Deja una fila en registro_acceso_datos (EXPORTACION) por cada persona del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `exportarParticipantes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `exportarParticipantes`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaExportacionParticipantes",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: ACTIVO, BAJA_VOLUNTARIA, BLOQUEADO_SEGURIDAD, ELIMINADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "justificacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo justificacion de la operación"
+        },
+        {
+          "nombre": "ticketSoporteId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 30",
+          "descripcion": "Campo ticketSoporteId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "estado": "ACTIVO",
+      "justificacion": "Ejemplo de texto",
+      "ticketSoporteId": "Ejemplo de texto"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo CSV (UTF-8, encabezado incluido)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Supero el tope de busquedas por hora; `Retry-After` dice cuando volver a intentar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-abrirFichaDeParticipante",
     "servicio": "identidad",
     "metodo": "POST",
@@ -60389,6 +60718,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 150",
           "descripcion": "Campo valor de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde ese momento hay que volver a pedirlo"
+        },
+        {
+          "nombre": "vigenciaSegundos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Cuanto mostrarlo, contado desde que llega (no depende del reloj del navegador)"
         }
       ]
     },
@@ -60399,7 +60742,9 @@
     },
     "payloadRespuesta": {
       "campo": "TELEFONO",
-      "valor": "Ejemplo de texto"
+      "valor": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "vigenciaSegundos": 1
     },
     "decisiones": [
       {
