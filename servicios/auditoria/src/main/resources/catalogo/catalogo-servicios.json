@@ -213,9 +213,9 @@
       "contrato": {
         "ruta": "servicios/erp/src/main/resources/openapi/erp.yaml",
         "titulo": "erp",
-        "version": "1.3.0",
+        "version": "1.5.0",
         "descripcion": "Servicio erp. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 35
+        "rutas": 42
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -405,9 +405,9 @@
       "contrato": {
         "ruta": "servicios/kyc/src/main/resources/openapi/kyc.yaml",
         "titulo": "kyc",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
-        "rutas": 15
+        "rutas": 16
       },
       "fuentes": {
         "contrato": "openapi info",

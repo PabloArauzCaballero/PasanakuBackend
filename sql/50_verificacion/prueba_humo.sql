@@ -204,9 +204,10 @@ $q$);
 -- 93 → 95 al sellar conversaciones.encuesta_ticket (R-TKT-06) y conversaciones.version_respuesta_guardada (2026-12-27).
 -- 95 → 99 al unir la sexta tanda: control_contable, resultado_control_contable y paso_caso_contable (R-CTB-25 y 26) y
 -- auditoria.aviso_emitido (ADR-098).
-SELECT CASE WHEN count(*) = 99
-            THEN 'OK    · R-AUD-01 las 99 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 99 tablas selladas' END
+-- 99 → 108 al unir ERP (101 por si solo) con enlaces, contabilidad y tableros: el total se conto en la base unida.
+SELECT CASE WHEN count(*) = 108
+            THEN 'OK    · R-AUD-01 las 108 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 108 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

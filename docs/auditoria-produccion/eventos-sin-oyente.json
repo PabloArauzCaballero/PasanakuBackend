@@ -46,10 +46,6 @@
    "duena": "E15 · tarifas y erp",
    "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
-  "erp.cobro_registrado": {
-   "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
-  },
   "erp.activo_depreciado": {
    "duena": "E15 · tarifas y erp",
    "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
@@ -221,20 +217,12 @@
   "identidad.medida_cuenta_apelada": {
    "duena": "por asignar",
    "que_falta": "Falta confirmar cómo se entera quien resuelve: hoy lo ve al abrir el expediente."
-  },
-  "publicidad.factura_publicidad_corregida": {
-   "duena": "E14 · erp (H2.S2.M31)",
-   "que_falta": "DINERO. erp baja la cuenta por cobrar de la factura con su asiento inverso, con ajusteId y facturaPublicidadId, en la moneda de la cuenta."
   }
  },
  "oyentes_sin_emisor": {
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
-  },
-  "publicidad.factura_publicidad_corregida": {
-   "duena": "E8 · publicidad (H3.S1.M7)",
-   "que_falta": "Lo emite la rama claude/f1-cierre-links-20261227, que todavía no entró. Al unir las dos se quita de acá y de falta_oyente."
   },
   "publicidad.reclamo_de_entrega_abierto": {
    "duena": "E3 · publicidad",
