@@ -146,7 +146,7 @@ valor se compara con el último **mensual que ven las áreas**; lo no publicado 
 indicador y día, y el mismo valor del mismo mes no se repite. Se ve en el backoffice y llega por correo con el código y
 el nombre del indicador, sin valores (`auditoria.umbral_cruzado`, consumido por `notificaciones`). Antes de mandar,
 `notificaciones` le pregunta a `identidad` si la persona todavía tiene un permiso o cargo que vea ese indicador: quien
-perdió el área o el cargo no lo recibe, y puede ver su aviso y apagarlo.
+perdió el área o el cargo no lo recibe, y, si conserva algún permiso de tablero, puede ver su aviso y apagarlo.
 
 **Descarga** (`GET /indicadores/archivo?periodo&formato=CSV|PDF`). Mismo permiso, mismas áreas y misma regla de
 publicación que la pantalla: lo oculto sale sin número y con su motivo. `NO_ENTRA_EN_PDF`: se ofrece CSV.
