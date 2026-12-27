@@ -10,7 +10,7 @@ echo "== punto de partida"; estado
 if [ "${1:-}" != segundo ]; then
 [ "${1:-}" != desplegar ] || { lista; echo CERRAR | bash pase/pase.sh cerrar | grep -E "^(SEGUIR|PARAR)"; }
 if [ "${1:-}" != desplegar ]; then
-bash pase/pase.sh preparar < /dev/null | tail -8; lista
+[ -s respaldos/funciones-incompatibles.txt ] || bash pase/pase.sh preparar < /dev/null | tail -8; lista
 c cerrar "$GW" 0 CERRAR; c cerrar "$RES" 0.3 CERRAR; c cerrar "$PRU" 2 CERRAR; c cerrar "$PG4" 0.4 CERRAR
 sed -i '/init: true/d' pg/docker-compose.yml; docker compose -p pgserv -f pg/docker-compose.yml up -d > /dev/null 2>&1; /usr/bin/sleep 3; c cerrar "$PG4" 1.2 CERRAR
 sed -i '/init: true/d' pg/docker-compose.yml; docker compose -p pgserv -f pg/docker-compose.yml up -d > /dev/null 2>&1; /usr/bin/sleep 3; c cerrar "$PG4" 0.8 CERRAR; estado; echo "   base con init: $(docker inspect -f '{{.HostConfig.Init}}' aportaya-postgres)"

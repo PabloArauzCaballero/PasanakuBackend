@@ -10,14 +10,15 @@ if [ "${1:-}" != dentro ]; then
   wait; tail -qn 1 "$S"/armado-*.log; exit
 fi
 p=$2; S=$6; W=$7; D=$W/$p; mkdir -p "$D"/{opt,docker}
-mount --make-rprivate /; mount -t tmpfs t /run; mount -t tmpfs t /dev/shm; mount --bind "$D/opt" /opt; ip link set lo up
+mount --make-rprivate /; mount -t tmpfs t /run; mount -t tmpfs t /dev/shm; mount --bind "$D/opt" /opt; mount -t tmpfs -o size=60G /simulado /var/lib/docker; 
+python3 -c "import fcntl,socket,struct; fcntl.ioctl(socket.socket(), 0x8914, struct.pack('16sH14x', b'lo', 1))" # enciende solo 127.0.0.1
 export PIP_NO_INDEX=1 PIP_FIND_LINKS=$W/ruedas; unset HTTPS_PROXY HTTP_PROXY https_proxy http_proxy
-ip route | grep -q . && { echo "PARAR: hay red"; exit 1; }
+[ "$(wc -l < /proc/net/route)" -le 1 ] || { echo "PARAR: hay red"; exit 1; }
 dockerd --data-root "$D/docker" --iptables=false --ip6tables=false > "$S/dockerd-$p.log" 2>&1 &
 for _ in $(seq 60); do docker info > /dev/null 2>&1 && break; sleep 1; done
 docker load -q -i "$W/pg16.tar"; cd /
 bash "$Y/armar.sh" "$3" "$4" "$5" 2>&1 | tail -3; [ -s /opt/aportaya/pase/huella ] || { echo "PARAR: no se pudo armar $p"; kill %1; wait; rm -rf "$D"; exit 1; }
-( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; [ "$p" != fallas ] || bash pase/pase.sh preparar < /dev/null ) > "$S/preparar-$p.txt" 2>&1
+( . /opt/aportaya/sim/entorno; bash pase/pase.sh cuentas; bash pase/pase.sh preparar < /dev/null ) > "$S/preparar-$p.txt" 2>&1
 case $p in fallas | frenos) bash "$Y/$p.sh" ;; *) bash "$Y/serie-de-cortes.sh" "$p" ;; esac > "$S/$p.txt" 2>&1
 [ ! -e /opt/aportaya/sim/llamo-a-test ] || echo "MAL: se llamo a TEST"
 bash "$Y/desarmar.sh" > /dev/null 2>&1; kill %1; wait; rm -rf "$D"; echo "FIN $p"

@@ -12,4 +12,4 @@ Monta en `/opt/aportaya` una máquina con PostgreSQL real, los datos sintéticos
 | `serie-de-cortes.sh` | `kill -9` en cada comando que cambia algo, y repetir la etapa |
 | `frenos.sh` | Una falla por vez, y que la etapa diga `PARAR` |
 
-En `preparar` hay cuatro `PARAR` propios del simulador: la corrida del CI, los tokens de las cuentas y dos de los datos de demostración.
+Sin red, `preparar` suma un `PARAR`: el ensayo sobre una copia (3-B) no puede construir su imagen. Para ese, usar `todo.sh`. En `preparar` hay cuatro `PARAR` propios del simulador: la corrida del CI, los tokens de las cuentas y dos de los datos de demostración.
