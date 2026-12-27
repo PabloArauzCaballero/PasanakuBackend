@@ -42,7 +42,7 @@ abstract class RutasDeArchivoDeTablero extends RutasDeMetas {
 
     /** ADR-098: quienes ya ven cada movimiento en el libro. */
     protected final Publico publicoDe(String cargo) {
-        return venElLibro.contains(cargo) ? Publico.LIBRO : Publico.AREAS;
+        return AreasVisibles.tieneCargo(cargo, quienDescarga.permisos(), venElLibro) ? Publico.LIBRO : Publico.AREAS;
     }
 
     @Override
