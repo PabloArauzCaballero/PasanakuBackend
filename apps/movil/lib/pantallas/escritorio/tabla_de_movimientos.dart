@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
+import '../../dominio/dia_boliviano.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
@@ -150,10 +151,10 @@ class TablaDeMovimientos extends StatelessWidget {
   }
 }
 
-/// La misma hora local que la fila del celular (`lista_de_movimientos.dart`), con el año:
+/// La misma hora de Bolivia que la fila del celular (`lista_de_movimientos.dart`), con el año:
 /// en una tabla que cruza períodos, «03/11» solo no alcanza.
 String _fecha(DateTime registrado) {
-  final l = registrado.toLocal();
+  final l = enBolivia(registrado);
   String dos(int n) => n.toString().padLeft(2, '0');
   return '${dos(l.day)}/${dos(l.month)}/${l.year} · ${dos(l.hour)}:${dos(l.minute)}';
 }

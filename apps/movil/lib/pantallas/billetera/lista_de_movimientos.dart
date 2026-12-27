@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
+import '../../dominio/dia_boliviano.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
@@ -97,7 +98,7 @@ class FilaDeMovimiento extends StatelessWidget {
   Widget build(BuildContext context) {
     final esCredito =
         movimiento.sentido == MovimientoBilleteraSentidoEnum.CREDITO;
-    final instante = movimiento.registradoEn.toLocal();
+    final instante = enBolivia(movimiento.registradoEn);
     final fecha =
         '${instante.day.toString().padLeft(2, '0')}/'
         '${instante.month.toString().padLeft(2, '0')} · '

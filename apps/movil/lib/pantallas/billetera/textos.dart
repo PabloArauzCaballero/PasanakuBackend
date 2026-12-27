@@ -185,6 +185,8 @@ abstract final class TextosBilletera {
   static const detalleDelPeriodo = 'Detalle del período';
   static const sinMovimientosConEseFiltro =
       'No hay movimientos de este tipo en el período. Probá con «Todos».';
+  static const periodoSinCargar =
+      'No cargamos los movimientos de este período: acá solo están tus últimos 100. Bajá el PDF para verlos.';
   static const lecturaCorta =
       'Mostramos tus últimos 100 movimientos; los más viejos del período pueden no aparecer.';
   static const compartirCertificado = 'Compartir certificado de saldo';

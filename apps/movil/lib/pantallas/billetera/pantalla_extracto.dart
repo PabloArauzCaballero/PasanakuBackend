@@ -5,14 +5,18 @@ import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/cu15_emitir_extracto.dart';
+import '../../dominio/dia_boliviano.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'eleccion_de_periodo.dart';
 import 'recargable.dart';
 import 'resultado_del_extracto.dart';
+import 'movimientos_del_periodo.dart';
 import 'textos.dart';
 import 'textos_del_extracto.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
@@ -39,13 +43,19 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
   late DateTimeRange? _rango = widget.rangoInicial;
 
   Future<void> _elegirPeriodo() async {
-    final ahora = DateTime.now();
+    final hoy = diaEnBolivia();
     final elegido = await showDateRangePicker(
       context: context,
-      firstDate: ahora.subtract(const Duration(days: 365 * 5)),
-      lastDate: ahora,
+      firstDate: hoy.subtract(const Duration(days: 365 * 5)),
+      lastDate: hoy,
+      currentDate: hoy,
     );
-    if (elegido != null) setState(() => _rango = elegido);
+    if (elegido == null || !mounted) return;
+    if (!periodoAdmitido(elegido)) {
+      mostrarSnackbar(context, TextosDelExtracto.extractoRangoInvalido);
+      return;
+    }
+    setState(() => _rango = elegido);
   }
 
   /// La acción de elegir fechas. Sin período es la única acción de la pantalla y va dentro
@@ -91,6 +101,10 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
                       hasta: rango.end,
                     );
                     ref.invalidate(extractoProvider(parametros));
+                    // El detalle sale de otra lectura: sin esto quedaba la vieja.
+                    ref.invalidate(
+                      movimientosBilleteraProvider(widget.cuentaId),
+                    );
                     try {
                       await ref.read(extractoProvider(parametros).future);
                     } on Object {
