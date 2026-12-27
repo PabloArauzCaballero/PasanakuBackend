@@ -5,11 +5,18 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
+import bo.aportaya.nucleofinanciero.aplicacion.IndicadoresFinancieros;
+import bo.aportaya.nucleofinanciero.infraestructura.IndicadoresDelMayorRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -90,6 +97,43 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
                         t))
                 .isEqualTo(1);
         System.out.println("ASIENTO | entre personas | " + lineas(t));
+    }
+
+    @Test
+    @DisplayName("Dado dos transferencias entre personas y el reverso de una"
+            + " · Cuando se calcula lo transferido del día"
+            + " · Entonces suma solo la que sigue en pie, leída del mayor")
+    void transferidoDelDia() {
+        BigDecimal antes = transferidoHoy();
+
+        transferir(destino, bob("120.50"), "tab-a-" + remitente);
+        UUID devuelta = transferir(destino, bob("80.00"), "tab-b-" + remitente);
+        Reversos.pedirYAutorizar(
+                transaccion,
+                reversoCU,
+                new EntradaReverso(
+                        "r-" + devuelta, devuelta, "ERROR_OPERATIVO", "Se transfirio a la persona equivocada"),
+                operadorDe(fixtura.usuario()),
+                fixtura.usuario());
+
+        assertThat(transferidoHoy().subtract(antes)).isEqualByComparingTo("120.50");
+    }
+
+    /** El indicador tal como se publica, calculado como lo hace el servicio: en contexto de sistema. */
+    private BigDecimal transferidoHoy() {
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        var hoy = PeriodoDeTablero.dia(LocalDate.now(Reloj.ZONA));
+        return transaccion
+                .execute(t -> new Datos(dsl)
+                        .conContexto(sistema, d -> new IndicadoresFinancieros(new IndicadoresDelMayorRepositorio())
+                                .calcular(d, hoy)))
+                .stream()
+                .map(c -> c.indicador())
+                .filter(i -> i.codigo().equals("TRANSFERIDO_ENTRE_PERSONAS") && i.moneda() == Moneda.BOB)
+                .map(i -> i.valor() == null ? BigDecimal.ZERO : i.valor())
+                .findFirst()
+                .orElseThrow();
     }
 
     @Test
