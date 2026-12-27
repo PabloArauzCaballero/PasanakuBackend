@@ -1,29 +1,14 @@
-# Estado al sábado 26 de diciembre, 17:35 (hora de Bolivia)
+# Estado al domingo 27 de diciembre, 01:35 (hora de Bolivia)
 
 Este bloque manda sobre lo que sigue más abajo.
 
-- **En `dev`: 33248b721.** Primera tanda (#1204) y segunda (#1205) fusionadas, comprobadas por ascendencia.
-- **Plan del pase: uno solo**, domingo 27 de 08:00 a 14:00, con lo que esté en `dev` al cerrar el código (domingo 02:00). #1203 queda de respaldo.
-- **Tercera tanda:** rama `claude/f1-tanda-tres-20261226`, un solo PR. Entra solo lo aprobado por otra persona y en verde antes de las 02:00.
-
-| Pieza | Rama | Punta | Revisión |
-|---|---|---|---|
-| 307 y #1147 | `claude/s3-307-y-1147-20261226` | `dbd74474b` | Aprobada; ya unida a la tanda |
-| 218 y 216 | `claude/s5-negocios-20261226` | `3168c8cf1` | Aprobadas |
-| 120, 277 y 116 | la misma | a entregar encima | 120 y 277 aprobadas con arreglos pedidos; 116 devuelta |
-| 111 | `claude/s6-fotos-111-20261226` | a entregar | Aprobada en `6debb7cd3`; ajustes pedidos |
-| 127 | `claude/s6-archivos-20261226` | `37d93caf2` | Devuelta; si no está a las 23:30 pasa a la siguiente |
-| 245 | `claude/s4-dinero-app-20261226` | `e3de82e7b` | Aprobada |
-| 65, 208, 284, 181 y 286 | la misma | a entregar encima | Devueltas; a las 23:00 se separa lo que no esté |
-| Cuota con código | `claude/s4-dinero-app-20261226` | `811240c82` | No entra al domingo: falta decisión de la persona dueña |
-
-**Cuidado:** la punta de `claude/s4-dinero-app-20261226` lleva la cuota (`f4ba6eaa7`). De esa rama se une solo el SHA limpio que entregue S4, nacido de `e3de82e7b`, comprobando que `f4ba6eaa7` no sea su antecesor.
-
-- **Ensayo del pase:** `claude/s1-ensayo-pase-completo-20261226` (`bddd3442d`), ida y vuelta: SEGUIR. Se repite con el commit final.
-- **Guiones del servidor:** `claude/s2-guia-pase-completo-20261226`. `ffac38806` NO está aprobado: nadie los corre hasta que otra persona apruebe la versión corregida.
-- **CI del commit final:** corrida manual de `ci.yml` sobre una rama con ese commit exacto; la de `dev` por push omite lo que no cambió.
-- **Falta de personas:** quién opera el servidor (hoy y domingo desde las 07:00) y dos personas de publicidad.
-- **Sesiones:** S1 a S6 llevan la etiqueta `aportaya-pase-domingo`.
+- **Código del pase, cerrado: `dev` = 4d162bbba47dc5d6360f4620990938c989d1131c.** Tandas #1204, #1205 y #1206. No se fusiona nada más a `dev` hasta terminar el pase, salvo la prueba de iPhone si el dueño lo autoriza.
+- **Guiones del servidor, aprobados por otra persona:** rama `claude/f1-guia-cierre-20261227` en `605dfe8490adb83001f553f6ce9544e77db2e0dc`. Los anteriores no se usan.
+- **CI completa de ese commit:** corrida 52059550246. Falla solo «App — navegación en simulador iOS (macOS)»: la Mac propia no tiene un simulador de iPhone. `preparar` exige esa corrida en verde y no se saltea. Con la Mac lista: `gh api -X POST repos/PabloArauzCaballero/PasanakuBackend/actions/runs/52059550246/rerun-failed-jobs`.
+- **Alternativa, sin autorizar todavía:** el mismo job en `macos-15`, probado en `claude/f1-prueba-iphone-20261227` (corrida 52060153334). Cambia el código final: repetir CI, `fijar.sh` y avisar al ensayo y a la revisión.
+- **Ensayo:** ida y vuelta de la app, SEGUIR. La cadena completa con los guiones finales está corriendo.
+- **Pase:** domingo; preparar de 08:00 a 10:00, pase de 10:00 a 16:00. Fusiona a `test` solo quien coordina, después de `cerrar`.
+- **Tanda siguiente:** 127 (`claude/s6-archivos-20261226`, subidas aprobadas, faltan las descargas), cuentas rechazadas (`6e5cf2033`, en revisión) y las ramas `claude/f1-*-20261227`.
 
 ---
 
@@ -41,7 +26,7 @@ El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se
 
 ## Tanda tres y siguiente
 
-- Tanda tres: #1206. Cierre de `dev`, cerca de las 02:30. Pase a TEST, domingo de 10:00 a 16:00; se prepara de 08:00 a 10:00.
+- Tanda tres: #1206. Fusionada a las 00:55. Pase a TEST, domingo de 10:00 a 16:00; se prepara de 08:00 a 10:00.
 - Guiones: `claude/f1-guia-cierre-20261227`. El código final se fija con `guiones/fijar.sh`.
 - Para la tanda siguiente, ramas `claude/f1-*-20261227`: `g1-banco` (#1064, #1078, #1086, #1138), `g2-tarifas` (#1059, #1121, #1131, #1134, #1148, #1158), `g3-mora` (reemplaza #1188 y #1019; #1137, #1150), `g4-avisos` (#1117, #1180, #986, #1050, #1112) y `cuentas-rechazadas`.
 - Ya están en `dev` o en la tanda tres; se cierran cuando `dev` los tenga: #1156, #1147, #1115, #1079, #1107.
