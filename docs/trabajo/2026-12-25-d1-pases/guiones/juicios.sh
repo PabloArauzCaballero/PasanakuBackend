@@ -125,10 +125,26 @@ j_interruptores() {
 }
 j_topes() {
   local bajo
-  [ "$(wc -l < "$1")" = 1 ] && grep -qE '^/identidad-.* cpu=2000000000 memoria=1073741824 reinicios=0$' "$1" || { echo "PARAR: algun servicio se reinicio, o identidad no tiene sus topes"; return; }
+  [ "$(wc -l < "$1")" = 1 ] && grep -qE '^/identidad-.* cpu=2000000000 memoria=1073741824 reinicios=[0-9]+$' "$1" || { echo "PARAR: identidad no tiene sus topes"; return; }
   sin_marca() { sed -nE 's#^/?([a-z-]+[a-z])(-[a-z0-9]{20,}(-[0-9]+)?)? cpu=([0-9]+) memoria=([0-9]+).*#\1 \4 \5#p' "$1"; }
   bajo=$(awk 'NR==FNR {C[$1]=$2; M[$1]=$3; next} $1 in C {n++; if (($2>0 && $2<C[$1]) || ($3>0 && $3<M[$1])) print $1} END {if (n<17) print "se compararon solo " n+0}' <(sin_marca respaldos/topes-antes.txt) <(sin_marca respaldos/topes-despues.txt) | paste -sd' ')
-  [ -z "$bajo" ] && echo SEGUIR || echo "PARAR: tienen menos que antes, o no se pudo comparar: $bajo"
+  [ -z "$bajo" ] || { echo "PARAR: tienen menos que antes, o no se pudo comparar: $bajo"; return; }
+  [ -s respaldos/reinicios-ahora.txt ] || { echo "PARAR: no se pudo leer cuantas veces se reinicio cada contenedor"; return; }
+  bajo=$(reinicios_nuevos respaldos/reinicios-base.txt respaldos/reinicios-ahora.txt)
+  cp respaldos/reinicios-ahora.txt respaldos/reinicios-base.txt # ya se conto: al repetir, frena solo si vuelve a pasar
+  if grep -q '^PARAR' <<< "$bajo"; then echo "PARAR: $(sed -n 's/^PARAR: //p' <<< "$bajo" | paste -sd';'). Avisar; repetir «confirmar» en 15 minutos"
+  elif [ -n "$bajo" ]; then echo "AVISAR: $(sed 's/^AVISAR: //' <<< "$bajo" | paste -sd';')"; else echo SEGUIR; fi
+}
+reinicios_nuevos() { # antes · ahora: cada contenedor contra su cuenta anterior, por su identificador; uno recreado empieza de cero
+  awk -F'|' -v p="^/(aportaya|gateway|alarmas|prometheus|otel-collector|grafana|backoffice|web|movil|portal-socios|$(ls repo/servicios | paste -sd'|'))-" '
+    FILENAME==ARGV[1] {b[$1]=$3; next} {mio=($2 ~ p); n=$3-b[$1]; c=substr($2, 2)}
+    n>0 {print (mio ? "PARAR" : "AVISAR") ": " c " se reinicio " n " veces"}
+    mio && $4!="healthy" && $4!="running" {print "PARAR: " c " no esta sano (" $4 ")"}' "$([ -s "$1" ] && echo "$1" || echo /dev/null)" "$2"
+}
+j_cargos() {
+  grep -qx IGUAL "$1" && { echo SEGUIR; return; }
+  tocada && echo "PARAR: cambio un cargo y el pase ya cambio la base. No repetir «preparar»: avisar a la orquestadora" \
+    || echo "PARAR: cambio un cargo despues de «preparar». Avisar, repetir «bash pase/pase.sh preparar» y, con SEGUIR, «bash pase/pase.sh desplegar»"
 }
 j_ultimo_cero() { grep -qx 'salida 0' "$1" && [ "$(tail -n 1 "$1")" = 0 ] && echo SEGUIR || echo "PARAR: quedaron mensajes apartados"; }
 j_llaves() {

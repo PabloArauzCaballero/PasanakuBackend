@@ -20,8 +20,10 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*, **despué
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | `1:` y al azar; `1` |
 | `INVITACIONES_CLAVE` 🔒, `SOCIOS_CUENTAS_PIMIENTA` 🔒 y `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Al azar, una distinta para cada una |
 | `ALARMAS_BD_CLAVE` 🔒 y `GRAFANA_ADMIN_PASSWORD` 🔒 | Al azar, una distinta para cada una |
+| `CRIBADO_LISTAS_SIMULADAS` | `true`, solo en TEST. El código la trae en `false`, y sin ella ningún alta de negocio termina |
+| `CRIBADO_DOBLE_DISPONIBLE` | `true`, solo en TEST. En `false`, la fuente de listas aparece caída |
 
-**No tocar:** `SEGURIDAD_PIMIENTA`, `MFA_LLAVES`, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` y ninguna `CRIBADO_*`.
+**No tocar:** `SEGURIDAD_PIMIENTA`, `MFA_LLAVES`, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` y las demás `CRIBADO_*`: solo se cargan las dos de la tabla.
 
 **Si están cargadas, borrarlas:** `MODELO_A_HABILITADO` en `true` (con ella `garantia` no arranca), `CUOTA_EXIGIR_SEGUNDO_FACTOR`, `PUBLICIDAD_PUBLICOS_POR_COMPRAS`, `REEMPLAZO_Y_DISOLUCION_HABILITADO`, `TRASPASO_DE_CUPO_HABILITADO`, `EXIGIR_CUENTA_DE_SERVICIO`, `ALARMAS_VIGIA_HABILITADO`, `CONTACTO_EN_GRUPO_HABILITADO`, `NOTIFICACIONES_CORREO_TOPE_DIARIO`, `NOTIFICACIONES_CORREO_RESERVADO`, `NOTIFICACIONES_CORREO_ALARMAS` y las `IDENTIDAD_CORREO_*`.
 
@@ -117,8 +119,8 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `IDENTIDAD_SIEMBRA_ARCHIVO` | no | CU-197 | No cargarla | Vacía: no se siembra a nadie |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |
-| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **Paso 1: dejarla como esté. Paso 2: borrarla**, también en `false` | Sin ella y sin la 216, nadie puede aprobar el alta de un negocio |
-| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7), solo si entra la tercera tanda | **`true`, solo en TEST** (lo decidió el usuario). Se carga antes de desplegar; `preparar` la pide si el código la trae | Sin la 216 no hace nada |
+| `CRIBADO_DOBLE_DISPONIBLE` | no | #977 y la 216 | **`true`, solo en TEST** | En `false`, o sin ella y sin la 216, nadie puede aprobar el alta de un negocio |
+| `CRIBADO_LISTAS_SIMULADAS` | no | la 216 (E7) | **`true`, solo en TEST** (lo decidió el usuario). Se carga antes de desplegar; `preparar` frena si el código la trae y no está en `true` | Queda en `false`: ningún alta de negocio termina. Con un código sin la 216 no hace nada |
 | `CUENTA_LOGICA_BANCO_PROPIO_BOB` | no | E15 `-h14` | `1.1.04` en TEST, con esa cuenta ya sembrada. En producción, **vacía** hasta que Contabilidad confirme cuenta y banco | Pagos a proveedores y cobros quedan esperando; no se pierde nada |
 | `URL_COMPROBAR_EXTRACTO` | no | E15, sin entrar todavía | La dirección pública donde se comprueba un extracto | Sin ella, o sin la cuenta de servicio de `nucleo-financiero`, el extracto responde 503 |
 | `INVERSIONES_ORDENES_HABILITADAS` | no | #1004 | **Nada.** No se enciende en ningún ambiente hasta que Contabilidad defina la cuenta y exista su asiento (condición 270) | Queda en `false`, que es lo decidido |
@@ -156,7 +158,7 @@ Además de todo lo anterior, con claves **propias**, nunca las de TEST:
 | `APORTES_WEBHOOK_SECRETO` 🔒 | 32 caracteres o más | aportes no arranca |
 | `URL_BACKOFFICE` | La dirección `https://` de producción | Identidad no arranca |
 | `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | Propia | **publicidad no arranca** (en TEST sí arrancaba) |
-| `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_LISTAS_SIMULADAS` | `false` | Con `true` el servicio no arranca. En `false`, las altas de proveedores quedan frenadas hasta que Cumplimiento elija la fuente real |
+| `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_LISTAS_SIMULADAS` | `false` **en producción** (en TEST, las dos en `true`) | Con `true` el servicio no arranca. En `false`, las altas de proveedores quedan frenadas hasta que Cumplimiento elija la fuente real |
 | `RETIRO_DESEMBOLSO_MODO` | `proveedor` | Con `prueba`, el servicio de dinero no arranca |
 | `SOCIOS_RETIRO_EXIGIR_LIGADO` y el equivalente de personas | `true` | Con `false`, el servicio de dinero no arranca, a propósito |
 | `CODIGO_CORREO_FIJO`, `IDENTIDAD_FACTOR_CORREO_OPERADOR` | No cargarlas | Un perfil productivo las ignora |

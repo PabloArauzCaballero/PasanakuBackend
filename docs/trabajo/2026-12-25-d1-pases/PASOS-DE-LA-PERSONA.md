@@ -23,7 +23,7 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 | `cerrar` | Pide escribir `CERRAR`. Cierra la entrada, espera que termine lo pendiente, guarda el respaldo, **lo restaura en otra base para probarlo**, protege PostgreSQL e instala los guiones del pase | Todavía no cambió nada importante. `bash pase/pase.sh reabrir` deja TEST como estaba |
 | Fusión | La hace la orquestadora | Si `test` no queda igual al código del pase, `desplegar` no sigue |
 | `desplegar` | Espera la fusión y la app nueva, confirma los canales, detiene los servicios viejos, cambia la base, construye e instala | Antes de detener los servicios: avisar, y `reabrir`. Después: no se reabre, se corrige o se vuelve atrás |
-| `comprobar` | Se copia de la hoja corta con la dirección de TEST adelante. Los frenos: páginas, cuentas, mensajes, funciones apagadas. Crea las cuentas de `alarmas` y `notificaciones` | Cerrar la entrada con el comando que muestra, y avisar |
+| `comprobar` | Se copia de la hoja corta con la dirección de TEST adelante. Los frenos: páginas, cuentas, mensajes, funciones apagadas. Crea las cuentas de `alarmas` y `notificaciones` | Cerrar la entrada con el comando que muestra, y avisar. Con el arreglo hecho, repetir `comprobar`: abre la entrada solo |
 | Coolify | Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y redesplegar. Solo con `comprobar` en `SEGUIR` | — |
 | `confirmar` | Quince minutos después del redespliegue. Alarma de prueba, asientos, interruptores, topes y colas | Casi siempre alcanza con esperar y repetir. Si se repite, avisar |
 | `abrir` | Prende lo automático | Avisar |
@@ -45,5 +45,5 @@ La lista completa está en el paso 7 de la guía. Una misma persona puede cubrir
 | Cumplimiento (`OFICIAL_CUMPLIMIENTO`) | 2 distintas | Aprobar un cliente nuevo, y probar una apelación: quien rechazó no la resuelve |
 | Publicidad (`OPERADOR_PUBLICIDAD`) | 2 distintas | Alta de un negocio inventado y una campaña de prueba: una carga y otra aprueba. **Antes no hacían falta; con este pase, sí** |
 | Quienes proponen y aprueban parámetros financieros | 2 distintas | La espera de un día para retirar a una cuenta nueva (7-B). Sin eso no se avisa que TEST volvió |
-| Sistemas | 1 | Ver la alarma de prueba en su campana y marcarla como leída |
+| Sistemas: quien tiene el cargo «Administrador técnico de servicios» (`SYSTEMS_ADMIN`); si no hay nadie, un administrador de plataforma | 1 | Ver la alarma de prueba en su campana y marcarla como leída |
 | Tesorería y Contabilidad | 1 y 1, distintas | Contabilidad pasa a conciliar la custodia, y ve lo atrasado que se asienta |

@@ -12,10 +12,12 @@
 |---|---|
 | **`SEGUIR`** | Salió bien. Pasar al paso que sigue |
 | **`AVISAR`**, en algún renglón | No frena. Contárselo a la orquestadora |
-| **`PARAR`** | **No hacer nada más.** Mandar a la orquestadora lo que se ve en pantalla y esperar su respuesta |
+| **`PARAR`** | **No hacer nada más.** Mandar a la orquestadora lo que se ve en pantalla y esperar su respuesta. Hay solo dos excepciones: si lo dice `comprobar`, además cerrar la entrada; si lo dice `confirmar`, esperar 15 minutos y repetirlo una vez |
 | Nada de eso, o se cortó | Es como `PARAR`. Para mirar: `bash pase/pase.sh ver`. Si la conexión se cortó o el servidor se reinició, repetir el mismo comando: está hecho para repetirse |
 
 **Nunca:** pegar claves en un chat, fusionar en `test`, ni apretar «Redeploy» en Coolify si esta hoja no lo dice.
+
+**Desde las 08:00 y hasta que `desplegar` termine, nadie da ni quita cargos en el backoffice.** Si pasa, `desplegar` dice `PARAR`: se repite `preparar` y, con `SEGUIR`, otra vez `desplegar`.
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
@@ -41,7 +43,7 @@ El paso 1 termina con: `codigo del pase: 33248b721 · guia: 7cbbb9e93857568bac6b
 
 - `PARAR SOLO POR EL CI`, en el paso 5: hacer el paso 6 y avisar. Antes de cerrar hay que repetir el 5 y que diga `SEGUIR`.
 - Si la orquestadora cambia el código del paso 1, repetir los pasos 1, 5 y 6 con la hoja nueva.
-- **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Después de esa hora, no hay pase.
+- **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Desde esa hora no hay pase, y `cerrar` dice `PARAR`.
 
 ## De 10:00 a 16:00 · El pase
 
@@ -51,14 +53,14 @@ El paso 1 termina con: `codigo del pase: 33248b721 · guia: 7cbbb9e93857568bac6b
 | 10:30 | Avisar a la orquestadora. **Fusiona ella, nadie más** | Ella contesta que ya fusionó |
 | 10:35 | `bash pase/pase.sh desplegar`. Tarda unas 2 horas y media: no tocar nada | `SEGUIR`. TEST quedó abierto con la versión nueva. Todavía no avisar |
 | 13:10 | `DOMINIO_DE_TEST=aportaya.161.97.85.216.sslip.io bash pase/pase.sh comprobar` | `SEGUIR` |
-| 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | El despliegue termina bien |
-| 13:30 | Las personas de abajo prueban con la app nueva. En el backoffice, una propone `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1` y otra lo aprueba | Todas dicen que anduvo |
+| 13:20 | En Coolify, borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` y **ahora sí** apretar «Redeploy». Anotar la hora en que termina | En Coolify, `aportaya-api`, pestaña «Deployments»: el de más arriba dice **Success**. Si dice Failed o Cancelled, o a los 20 minutos sigue In progress, es `PARAR` |
+| 13:30 | Las personas de abajo prueban con la app nueva. En el backoffice, **Plataforma → Configuración → Parámetros financieros**: una busca `ENFRIAMIENTO_DE_CUENTA_DESTINO`, aprieta «Proponer cambio» y carga `1`; otra, con su sesión, lo aprueba en «Pendientes de mi aprobación» | Todas dicen que anduvo |
 | 14:00 | Con 15 minutos o más desde el «Redeploy»: `bash pase/pase.sh confirmar`. Sistemas tiene que ver la alarma de prueba y marcarla como leída | `SEGUIR` |
 | 14:40 | `bash pase/pase.sh abrir` | `SEGUIR`. Mandar los [avisos 2 y 3](./AVISO-A-QUIENES-PRUEBAN.md). Terminó |
 
-**Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra.
+**Si `comprobar` dice `PARAR`,** además de avisar, cerrar la entrada con el comando que muestra. Cuando la orquestadora diga que está resuelto, copiar otra vez el mismo comando de las 13:10: abre la entrada solo y vuelve a revisar.
 
-**Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez.
+**Si `confirmar` dice `PARAR`,** avisar, esperar 15 minutos y repetirlo una vez. Si nombra un servicio que se reinició, al repetir pasa solo si no volvió a reiniciarse.
 
 ## Si algo sale mal
 
@@ -74,7 +76,7 @@ El paso 1 termina con: `codigo del pase: 33248b721 · guia: 7cbbb9e93857568bac6b
 
 | Quién | Cuántas | Cuándo |
 |---|---|---|
-| Quien opera el servidor, con acceso a Coolify | 1 | De 08:00 a 16:00 |
+| El dueño, que maneja el servidor y Coolify | 1 | De 08:00 a 16:00 |
 | Orquestadora, que fusiona | 1 | De 08:00 a 16:00 |
 | Quien decide volver atrás | 1 | De 10:00 a 20:00, por teléfono |
 | Personas de prueba, con teléfono Android | 2 distintas | De 13:10 a 14:40 |
@@ -82,7 +84,7 @@ El paso 1 termina con: `codigo del pase: 33248b721 · guia: 7cbbb9e93857568bac6b
 | Cumplimiento | 2 distintas | De 13:10 a 14:40 |
 | Publicidad: una carga un negocio y otra lo aprueba | 2 distintas | De 13:10 a 14:40 |
 | Quien propone y quien aprueba parámetros financieros | 2 distintas | De 13:10 a 14:40 |
-| Sistemas, para ver la alarma de prueba | 1 | De 14:00 a 14:40 |
+| Sistemas, para ver la alarma de prueba: quien tiene el cargo «Administrador técnico de servicios». Si no hay nadie, un administrador de plataforma | 1 | De 14:00 a 14:40 |
 | Contabilidad y Tesorería | 1 y 1 | Avisadas antes de las 10:00; desde las 13:10 |
 
 Una persona puede cubrir dos filas, salvo donde dice «distintas». El detalle está en [PASOS-DE-LA-PERSONA.md](./PASOS-DE-LA-PERSONA.md). Las horas son estimadas: nadie lo ensayó en este servidor.
@@ -95,4 +97,4 @@ En su copia de la rama de los guiones, nunca en el servidor. Con el commit de 40
 git fetch origin COMMIT_FINAL && bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh COMMIT_FINAL && git push origin HEAD
 ```
 
-Cambia el código del pase en un solo archivo, `guiones/PASE`, y vuelve a fijar los códigos del paso 1 de esta hoja. Después hay que mandarle la hoja nueva a quien opera.
+Cambia el código del pase en un solo archivo, `guiones/PASE`, y vuelve a fijar los códigos del paso 1 de esta hoja. Después hay que mandarle la hoja nueva al dueño.

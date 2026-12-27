@@ -48,13 +48,14 @@ printf '%s_EXIGIR_SEGUNDO_FACTOR=true\n' TRANSFERENCIA COMPRA CUENTA_DESTINO > s
   for x in GRUPOS ENTREGAS INVERSIONES GARANTIA KYC NUCLEO_FINANCIERO ERP CUMPLIMIENTO PUBLICIDAD TRANSPARENCIA APORTES NOTIFICACIONES ALARMAS; do printf "${x}_SERVICIO_%s=(cargada)\n" TELEFONO CLAVE TOTP_SEMILLA; done; } > sim/coolify.env
 cp "$YO/docker" "$YO/reconstruir" fake/
 printf '#!/bin/bash\ncase "$*" in *is-active*) shift; for u in "$@"; do echo inactive; done;; *list-timers*) echo aportaya-autodespliegue.timer;; esac\n' > fake/systemctl
-printf '#!/bin/bash\n[ "$1" = "+%%-H" ] && { echo 8; exit; }\nexec /usr/bin/date "$@"\n' > fake/date # siempre de maniana: el freno de la hora se prueba aparte
+printf '#!/bin/bash\n[ "$1" = "+%%-H" ] && { cat /opt/aportaya/sim/hora 2>/dev/null || echo 8; exit; }\nexec /usr/bin/date "$@"\n' > fake/date # siempre de maniana: otra hora: sim/hora
 printf '#!/bin/bash\nexec /usr/bin/sleep 0.2\n' > fake/sleep
 cat > fake/curl <<'C'
 #!/bin/bash
 case "$*" in *sslip.io* | *161.97.*) echo "$*" >> /opt/aportaya/sim/llamo-a-test; exit 7 ;; esac # nunca, desde un ensayo
+abierta() { grep -q "^gateway-.* si$" /opt/aportaya/sim/contenedores; } # con la entrada cerrada, nadie contesta
 case "$*" in *releases*) printf ' "target_commitish": "%s",\n "browser_download_url": "https://x/a.apk"\n' "$(git -C /opt/aportaya/gh.git rev-parse refs/heads/test)" ;;
-  *a.apk*) printf PK ;; *"sin sesion"*) echo '401 sin sesion' ;; *http_code*) echo "200 ${@: -1}" ;; *) exec /usr/bin/curl "$@" ;; esac
+  *a.apk*) printf PK ;; *"sin sesion"*) abierta && echo '401 sin sesion' || echo '000 sin sesion' ;; *http_code*) abierta && echo "200 ${@: -1}" || echo "000 ${@: -1}" ;; *) exec /usr/bin/curl "$@" ;; esac
 C
 chmod +x fake/*
 echo "export PATH=$R/venv/bin:$R/fake:\$PATH SIM=$R/sim SIM_ANTES=$ANTES DOCKER_REAL=$(command -v docker) PASE_ESPERA=0 DOMINIO_DE_TEST=ensayo.invalid; cd $R" > sim/entorno

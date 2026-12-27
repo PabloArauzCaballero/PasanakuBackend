@@ -51,7 +51,7 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 | Registrar la cuenta donde se cobra, desde la app | Sigue sin poder hacerse, como hoy. No es una falla del pase |
 | Confirmar que un retiro igual «es otro» | Se rechaza con su motivo (condición 205, con observaciones) |
 | Aviso de transferencia repetida (286) | No hay aviso, como hoy. Su servidor tampoco entra |
-| Listas simuladas con cartel (216) y revisión del poder (116) | **No tocar ninguna variable `CRIBADO_*`** |
+| Listas simuladas con cartel (216) y revisión del poder (116) | **Solo en TEST: `CRIBADO_LISTAS_SIMULADAS=true` y `CRIBADO_DOBLE_DISPONIBLE=true`**; las demás `CRIBADO_*` no se tocan |
 
 **Para saber qué falta fusionar en `dev`, en qué orden y con qué vistos:** [RETOMAR.md, de F1](https://github.com/pabloarauzcaballero/pasanakubackend/blob/claude/f1-retomar-20261226/docs/operacion/fusion/RETOMAR.md). Esta guía empieza cuando eso terminó.
 
@@ -142,6 +142,8 @@ Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que s
 <!-- pase: preparar | seguir -->
 ```bash
 docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
+reinicios() { docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Id}}|{{.Name}}|{{.RestartCount}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' | sort; }
+reinicios > respaldos/reinicios-antes.txt; awk -F'|' '$3 > 0 {print "AVISAR: ya tenia " $3 " reinicios antes del pase, no frena: " substr($2, 2)}' respaldos/reinicios-antes.txt
 nproc; free -m
 [ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3072 ] && echo SEGUIR || echo PARAR
 ```
@@ -1120,14 +1122,14 @@ sql -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables WHERE n_
 grep -qx 'SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO' respaldos/valores-de-test.txt && echo SEGUIR || echo "PARAR: cargar SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO en Coolify y repetir el paso 1-D"
 ```
 
-**Control de listas: no se toca nada.** Las variables `CRIBADO_DOBLE_DISPONIBLE` y `CRIBADO_DOBLE_REGISTROS` quedan **como estén hoy**. Si se borra la primera y valía `true`, nadie puede aprobar el alta de un negocio (leído en el código). Solo se anotan:
+**Control de listas.** `CRIBADO_DOBLE_DISPONIBLE` queda en **`true`** en TEST: en `false`, la fuente aparece caída y nadie puede aprobar el alta de un negocio (leído en el código). `CRIBADO_DOBLE_REGISTROS` y las demás quedan como estén. `preparar` no frena por esta: anota los valores, para mirarlos:
 
 <!-- pase: preparar | info -->
 ```bash
 grep -E '^CRIBADO_' respaldos/valores-de-test.txt | tee respaldos/cribado-antes.txt; echo SEGUIR
 ```
 
-**Más adelante**, con la 216 desplegada, las dos se borran y se carga `CRIBADO_LISTAS_SIMULADAS`. En producción, ninguna, nunca.
+**`CRIBADO_LISTAS_SIMULADAS=true` sí se carga, solo en TEST:** el código la trae en `false`, y sin ella ningún alta de negocio termina. En producción, ninguna, nunca.
 
 **Personas restringidas sin aviso, para Cobranzas, si el pase trae #1065.** Antes del pase la tabla de avisos puede no existir, así que se cuenta después (paso 7). Avisarle a Cobranzas: desde esta versión nadie queda restringido
 por un expediente sin constancia de aviso. Quien ya lo estaba sigue así hasta que se le avise o abra su caso en la app; ahí empieza su plazo y la restricción se levanta sola, con motivo `R-GAR-21` y sin nombre
@@ -1382,10 +1384,11 @@ Tiene que terminar en `SEGUIR`. Lo probé con un Kafka real y los canales de la 
 <!-- pase: cerrar | seguir -->
 ```bash
 a_tiempo() { [ "$(TZ=America/La_Paz date +%-H)" -lt "$1" ] && echo SEGUIR || echo "PARAR: son las $(TZ=America/La_Paz date +%H:%M) en Bolivia"; }
-a_tiempo 16
+# si un intento anterior ya cerro la entrada, terminarlo no se frena a las 12
+[ -n "$(docker ps -q --filter name='^gateway-')" ] && a_tiempo 12 || a_tiempo 16
 ```
 
-Con `PARAR`, dejarlo para mañana. La hoja corta pide no cerrar después de las 12:00: con 6 horas se llega a las 18:00, y quedan 2 para volver atrás. **Ese límite no se corre con el horario:** desde las 20:00 no se cargan datos iniciales, y a esa hora Coolify borra las imágenes sin uso. El guion frena recién a las 16:00.
+Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega a las 18:00, y quedan 2 para volver atrás. **Ese límite no se corre con el horario:** desde las 20:00 no se cargan datos iniciales, y a esa hora Coolify borra las imágenes sin uso. Si TEST ya quedó cerrado por un intento anterior, repetir `cerrar` se puede hasta las 16:00.
 
 Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:
 
@@ -1398,7 +1401,9 @@ Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay camb
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
-git -C repo fetch -q origin test && git -C repo diff --quiet 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+test_es() { git -C repo diff --quiet "$1" FETCH_HEAD -- . ':!docs'; }
+# con «cerrar» ya terminado, la fusion del pase es lo esperado: asi se puede repetir «preparar». Al correr «cerrar» esa marca no esta.
+git -C repo fetch -q origin test && { test_es 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 || { bien cerrar && test_es "$PASE"; }; } && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1420,9 +1425,9 @@ for i in $(seq 20); do P=$(sin_publicar | awk -F'|' '{s+=$2; n++} END {print (n>
 
 Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar`, y avisar. Reabrir con `docker start` del gateway si se va a demorar. Se vuelven a contar los mensajes apartados, ya con todo quieto: volver atrás restaura la base, no Kafka, y así se sabe cuáles son del pase:
 
-<!-- pase: cerrar | info -->
+<!-- pase: cerrar | seguir -->
 ```bash
-colas > respaldos/colas-antes.txt; echo "colas con mensajes apartados: $(awk '$2 > 0' respaldos/colas-antes.txt | wc -l) de $(grep -c . respaldos/colas-antes.txt)"
+colas > respaldos/colas-antes.txt; [ -s respaldos/colas-antes.txt ] && echo SEGUIR || echo "PARAR: Kafka no contesta, no se pudieron contar los mensajes apartados"; echo "colas con mensajes apartados: $(awk '$2 > 0' respaldos/colas-antes.txt | wc -l) de $(grep -c . respaldos/colas-antes.txt)"
 ```
 
 Después, el respaldo, con el conteo de lo que lleva adentro:
@@ -1530,12 +1535,12 @@ git -C repo fetch -q origin test && git -C repo diff --quiet "$PASE" FETCH_HEAD 
 
 Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):
 
-<!-- pase: desplegar | dice=^IGUAL$ -->
+<!-- pase: desplegar | juez=cargos -->
 ```bash
 texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql -X | diff respaldos/funciones-incompatibles.txt - && echo IGUAL
 ```
 
-Tiene que salir `IGUAL`, o solo menos personas en `S1`. Con otra diferencia, **parar** y avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
+Tiene que salir `IGUAL`. Si no, alguien cambió un cargo después de `preparar`. La salida, con TEST cerrado y la fusión ya hecha: repetir `bash pase/pase.sh preparar`, que vuelve a tomar la lista y revisa que siga bien, y con `SEGUIR` repetir `bash pase/pase.sh desplegar`. Si `preparar` dice `PARAR`, avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
 
 **Esperar la app nueva antes de construir.** Se compila sola al fusionar y tarda unos 20 minutos; mientras, el paso 5-B se puede ir haciendo. El despliegue del paso 6 vuelve a abrir la entrada, así que la app
 tiene que estar publicada antes:
@@ -1586,7 +1591,10 @@ Se crean de a uno, porque corre dentro del contenedor de Kafka: con poca memoria
 <!-- pase: desplegar | seguir -->
 ```bash
 a_tiempo 18
+[ "$(TZ=America/La_Paz date +%-H)" -lt 14 ] || echo "AVISAR: son las $(TZ=America/La_Paz date +%H:%M). Si sale mal, puede no alcanzar para volver atras antes de las 20:00: avisar a la orquestadora"
 ```
+
+Desde las 14:00 avisa y sigue: TEST ya está cerrado. Son 4 horas hasta terminar `confirmar` y 2 para volver atrás.
 
 Con `PARAR`, no lanzarlo: avisar a la orquestadora, que decide si TEST espera cerrado hasta después de las 00:00 o vuelve a la versión anterior. Si se cerró la terminal, volver a pegar la función del paso 4.
 
@@ -1682,6 +1690,14 @@ Y las entregas pagadas (condición 304): ya no puede quedar ninguna en `se compl
 <!-- pase: desplegar | sin=se completan solas|PARAR|ERROR -->
 ```bash
 ( de_d1 entregas-pagadas-sin-datos | tee respaldos/entregas-304-despues.txt ) 2>&1
+```
+
+**Cuántas veces se reinició cada contenedor**, para comparar en `confirmar`. Lo que se reinició mientras se desplegaba se avisa acá:
+
+<!-- pase: desplegar | seguir -->
+```bash
+reinicios > respaldos/reinicios-base.txt; reinicios_nuevos respaldos/reinicios-antes.txt respaldos/reinicios-base.txt | grep ' se reinicio ' | sed 's/^PARAR/AVISAR/'
+[ -s respaldos/reinicios-base.txt ] && echo SEGUIR || echo "PARAR: no se pudo leer cuantas veces se reinicio cada contenedor"
 ```
 
 ## Paso 6-B · El portal del proveedor (solo la primera vez)
@@ -1807,7 +1823,7 @@ Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién
 
 ### Seis frenos, antes de avisar que TEST volvió
 
-El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los seis.
+El paso 6 ya abrió la entrada. **Si uno dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver y repetir `comprobar`: vuelve a abrir la entrada solo, y mira todo otra vez.
 
 **1 · Ningún canal sin crear.** La misma comparación del paso 5-B, ahora con todo arriba:
 
@@ -1917,9 +1933,9 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 Con `comprobar` en `SEGUIR`, en Coolify, con un solo redespliegue de `aportaya-api`:
 
 1. Borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON`. **Solo si `comprobar` dijo `SEGUIR` en «Encender» de las compras con el plazo cumplido.**
-2. Redesplegar. TEST contesta `503` uno o dos minutos.
+2. Redesplegar. TEST contesta `503` uno o dos minutos. **Cómo se ve que terminó bien:** en Coolify, aplicación `aportaya-api`, pestaña *Deployments*: el de más arriba pasa de *In progress* a **Success**. Con *Failed* o *Cancelled*, o si a los 20 minutos sigue *In progress*, es `PARAR`.
 
-En el backoffice, `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1`: una persona lo propone y otra lo aprueba (paso 7-B). Mientras, las personas de prueba hacen la lista de abajo. **Quince minutos después del despliegue**, `bash pase/pase.sh confirmar`; alguien de Sistemas tiene que mirar la campana y marcar la alarma como leída.
+En el backoffice, `ENFRIAMIENTO_DE_CUENTA_DESTINO` en `1`: una persona lo propone y otra lo aprueba (paso 7-B). Mientras, las personas de prueba hacen la lista de abajo. **Quince minutos después del despliegue**, `bash pase/pase.sh confirmar`; alguien de Sistemas tiene que mirar la campana y marcar la alarma como leída. **«Sistemas»** es quien tiene el cargo `SYSTEMS_ADMIN` (Administrador técnico de servicios); si nadie lo tiene, el aviso le llega a `ADMIN_PLATAFORMA`.
 
 **Que el gateway vea a todos después de redesplegar:**
 
@@ -2132,15 +2148,15 @@ docker logs "$(docker ps --format '{{.Names}}' | grep '^nucleo-financiero-' | he
 
 **`identidad` y su memoria van juntas, también para volver atrás.** Con 512 MB, la versión nueva no arranca y dice por qué. No cambiar una sin la otra.
 
-**Topes de cada contenedor.** Ninguno puede quedar por debajo de lo que tenía en vivo, y ninguno reiniciado:
+**Topes de cada contenedor.** Ninguno puede quedar por debajo de lo que tenía en vivo, ni reiniciarse ahora, ni estar sin salud:
 
 <!-- pase: confirmar | juez=topes -->
 ```bash
-docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}}' | sort | tee respaldos/topes-despues.txt | grep -v 'reinicios=0'
-grep identidad respaldos/topes-despues.txt
+docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}}' | sort > respaldos/topes-despues.txt
+grep '^/identidad-' respaldos/topes-despues.txt; reinicios > respaldos/reinicios-ahora.txt
 ```
 
-La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=2000000000 memoria=1073741824`.
+`identidad` tiene que decir `cpu=2000000000 memoria=1073741824`. Los reinicios se comparan con la cuenta tomada al terminar `desplegar`: los viejos no frenan. El «Redeploy» crea los contenedores de nuevo, y esos empiezan de cero. Si uno se reinició, dice `PARAR` con su nombre, y esa cuenta pasa a ser la nueva base: al repetir `confirmar`, pasa solo si no se volvió a reiniciar y está sano. Lo de otros proyectos de la máquina se avisa y no frena.
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 
@@ -2226,9 +2242,9 @@ sin_reprocesar aportaya.aportes.reembolso_ejecutado
 
 **Otras colas que crecieron.** Cada línea es un canal con mensajes apartados nuevos: avisar a quien lo lleva.
 
-<!-- pase: confirmar | info -->
+<!-- pase: confirmar | sin=PARAR | info -->
 ```bash
-colas | diff respaldos/colas-antes.txt - | grep '^>' || echo ninguna
+colas > respaldos/colas-despues.txt; [ -s respaldos/colas-despues.txt ] || echo "PARAR: Kafka no contesta"; diff respaldos/colas-antes.txt respaldos/colas-despues.txt | grep '^>' || echo ninguna
 ```
 
 **Devoluciones de más, si el pase trae el paquete de E11** (condición 135). Tiene que coincidir con la segunda tabla de `respaldos/devoluciones-antes.txt`; sin casos, `0`. Son para una persona de Tesorería:
@@ -2267,7 +2283,10 @@ Tienen que salir dos resúmenes **iguales** y la cantidad en `0`. Si no, no avis
 ## Paso 7-B · Cargar la espera de la cuenta destino
 
 El usuario decidió **1 día** entre que alguien cambia su cuenta y puede retirar. Sin este dato nadie puede verificar una cuenta ni retirar.
-En el backoffice, en Parámetros financieros: `ENFRIAMIENTO_DE_CUENTA_DESTINO`, valor `1` (son días). Una persona lo propone y **otra distinta** lo aprueba.
+En el backoffice, menú **Plataforma → Configuración → Parámetros financieros**. Piden el permiso `TARIFARIO_ADMINISTRAR` (cargos `SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `COMERCIAL`).
+
+1. Una persona busca `ENFRIAMIENTO_DE_CUENTA_DESTINO`, aprieta «Proponer cambio», escribe `1` (son días), la fuente de la decisión y su fecha, y aprieta «Registrar propuesta».
+2. **Otra distinta**, con su propia sesión, entra a la misma pantalla y, en «Pendientes de mi aprobación», aprieta «Aprobar».
 
 Comprobar que quedó **vigente**. Cada persona que cargue una cuenta para cobrar la necesita:
 
@@ -2530,7 +2549,7 @@ vuelve() { # primero se restaura aparte, sin tocar nada: solo si salio entero se
   [ "${libre:-0}" -gt "${hace:-999999999999}" ] || { no_se_toco "no hay lugar en el disco para restaurar: libres ${libre:-?} KB, hacen falta ${hace:-?}"; return; }
   docker exec $PG createdb -U "$ADMIN" -T template0 pasanaku_vuelta
   docker exec -i $PG pg_restore -U "$ADMIN" -d pasanaku_vuelta --exit-on-error < "$D" || { no_se_toco "el respaldo no se pudo restaurar entero"; return; }
-  echo RESTAURA BIEN
+  echo RESTAURA BIEN; touch pase/estado/volviendo # desde aca «comprobar» no abre la entrada
   # «alarmas» entra directo a la base, sin PgBouncer: andando, no dejaria cambiar los nombres
   docker ps --format '{{.Names}}' | grep -E "^(gateway|alarmas|$(ls repo/servicios | paste -sd'|'))-" | xargs -r docker stop
   docker stop aportaya-pgbouncer
@@ -2584,7 +2603,7 @@ Leído en el código del pase, el 27/12. Hora de Bolivia. Lo que esté programad
 | Respaldo de la base | No hay uno por horario en el repositorio | Lo hacen `cerrar` y el propio despliegue |
 | Tareas programadas de GitHub | Ninguna | — |
 
-Ningún guion pide que la preparación sea el día anterior: `cerrar` exige que `preparar` haya terminado bien hace menos de 12 horas. Por la hora, `cerrar` se niega desde las 16:00 y `desplegar` desde las 18:00. Los dos leen la hora de Bolivia, no la del servidor.
+Ningún guion pide que la preparación sea el día anterior: `cerrar` exige que `preparar` haya terminado bien hace menos de 12 horas. Por la hora, `cerrar` se niega desde las 12:00 (desde las 16:00 si TEST ya estaba cerrado); `desplegar` avisa desde las 14:00 y se niega desde las 18:00, porque a las 20:00 ya no se cargan datos iniciales. Los dos leen la hora de Bolivia, no la del servidor.
 
 ## Cuánto tarda y qué se ensayó
 

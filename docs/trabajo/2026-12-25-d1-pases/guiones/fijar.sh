@@ -20,10 +20,12 @@ guardar guiones/PASE "codigo del pase ${PASE:0:9}"
 INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/extraer.py consultas ensayo/probar-correo.py)
 G=$(git log -1 --format=%H -- "${INSTALA[@]}")
 sed -i "s/^FIJADO=.*/FIJADO=$G/" guiones/instalar.sh
+grep -qx "FIJADO=$G" guiones/instalar.sh || no "instalar.sh no quedo con el commit de los guiones"
 guardar guiones/instalar.sh "instalar.sh fija los guiones ${G:0:9}"
 I=$(git log -1 --format=%H -- guiones/instalar.sh)
 [ "$(grep -cE '^I=[0-9a-f]{40}; ' HOJA-CORTA.md)" = 1 ] || no "la hoja corta no tiene su linea «I=»"
 sed -i -E "s/^I=[0-9a-f]{40}; /I=$I; /; s/^(El paso 1 termina con: \`codigo del pase: )[0-9a-f]{9} · guia: [0-9a-f]{40}/\1${PASE:0:9} · guia: $G/" HOJA-CORTA.md
+grep -qE "^I=$I; " HOJA-CORTA.md && grep -qF "El paso 1 termina con: \`codigo del pase: ${PASE:0:9} · guia: $G\`" HOJA-CORTA.md || { git checkout -q -- HOJA-CORTA.md; no "la hoja corta no quedo con los codigos nuevos: revisar sus lineas «I=» y «El paso 1 termina con»"; }
 guardar HOJA-CORTA.md "la hoja corta fija instalar.sh ${I:0:9}"
 echo "codigo del pase: $PASE"; echo "guiones:         $G"; echo "instalar.sh:     $I"; echo "hoja corta:      $(git log -1 --format=%H -- HOJA-CORTA.md)"
 echo "SEGUIR: ahora, subirlo con: git push origin HEAD"
