@@ -45,3 +45,15 @@ testBarrido y spotlessCheck -> BUILD SUCCESSFUL
 esquema y siembra dos veces sobre una base anterior, más las semillas de desarrollo y de volumen -> rc=0
 test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver; los diez verificar_*.py -> todos en 0
 regenerar.sh --rapido -> «Todo al dia: no cambio ningun archivo generado.»
+
+Cuarta vuelta (H1.S11), sobre los módulos que toca:
+tarifas test -> 84, 0, 0
+tarifas webTest -> 116, 0, 0
+tarifas integrationTest -> 304, 0, 0
+grupos integrationTest (*CU20*) -> 34, 0, 0
+cumplimiento integrationTest (*CU05*, *CUCumplimiento*) -> 27, 0, 0
+nucleo-financiero integrationTest (contra tarifas real) -> 9, 0, 0
+aportes integrationTest (contra tarifas real) -> 4, 0, 0
+testBarrido y spotlessCheck de tarifas -> BUILD SUCCESSFUL
+esquema y siembra dos veces sobre una base anterior, más las semillas de desarrollo y de volumen -> rc=0
+test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver; los diez verificar_*.py -> todos en 0

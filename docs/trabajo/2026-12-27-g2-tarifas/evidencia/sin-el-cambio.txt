@@ -59,3 +59,18 @@ FALLA CU34ReglasDeLaBaseTest | rechaza cambiar el codigo o la version de lo publ
 FALLA CU34ReglasDeLaBaseTest | rechaza un redondeo por debajo del centavo o que no cae en centavos justos | java.lang.AssertionError: [0.0050] Expecting actual: "" to contain: "ck_politica_redondeo_centavo"
 FALLA CU34ReglasDeLaBaseTest | rechaza que una version nazca rigiendo; la siembra puede y un servicio que se haga pasar por ella no | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-08"
 25 pruebas corridas
+
+=== H1.S11: tomar la clave de la version, candado compartido al editar, sin mirar el cierre ni el hecho en uso
+FALLA CU34ALaVezTest | concurrencia: dos que corrigen y avisan la misma version van de a uno, y la segunda se entera | 0,6) in relation "tarifario" SQL statement "SELECT 1 FROM catalogo.tari
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 1 |  by process 119. Hint: See server log for query details. Where: 
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 2 | ail: Process 146 waits for ExclusiveLock on advisory lock [16384
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 4 | tail: Process 202 waits for ExclusiveLock on advisory lock [1638
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 5 | ail: Process 229 waits for ExclusiveLock on advisory lock [16384
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 6 |  by process 257. Hint: See server log for query details. Where: 
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 7 |  by process 283. Hint: See server log for query details. Where: 
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 8 | etail: Process 310 waits for ExclusiveLock on advisory lock [163
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 9 | tail: Process 338 waits for ExclusiveLock on advisory lock [1638
+FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia su base a la vez salen bien las dos · vez 10 | ail: Process 364 waits for ExclusiveLock on advisory lock [1638
+FALLA CU34ReglasDeLaBaseTest | rechaza cerrar la que rige con una fecha anterior a la de otra que ya se cerro | java.lang.AssertionError: [SUSTITUIDO] Expecting actual: "" to contain: "R-TAR
+FALLA CU34ReglasDeLaBaseTest | rechaza cambiar el codigo de un hecho que usa un tarifario publicado; el de un borrador si | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-
+17 pruebas corridas
