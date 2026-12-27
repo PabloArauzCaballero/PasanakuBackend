@@ -330,6 +330,8 @@ package "Ejecucion del Pago" {
     - aprobadoPor: UUID
     - fechaSolicitud: DateTime
     - fechaEjecucion: DateTime
+    - origenClase: String <<RECLAMO | TICKET. El caso desde el que se pidio; vacio si no vino de ninguno>>
+    - origenId: UUID
     --
     + aprobar(aprobadorId)
     + ejecutar()
@@ -951,6 +953,8 @@ entity "reembolso" as reemb {
   clave_idempotencia : VARCHAR(100) <<NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_ejecucion : TIMESTAMPTZ <<NULL>>
+  origen_clase : VARCHAR(10) <<CK, NULL>>
+  origen_id : UUID <<NULL>>
 }
 
 entity "historial_estado_pago" as histpago {

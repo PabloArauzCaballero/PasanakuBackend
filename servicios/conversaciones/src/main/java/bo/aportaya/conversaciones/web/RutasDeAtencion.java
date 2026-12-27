@@ -27,6 +27,8 @@ import bo.aportaya.conversaciones.web.generado.modelo.OperadorDeSoporte;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeBandeja;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeHistorial;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.TitularDelTicket;
+import bo.aportaya.conversaciones.web.generado.modelo.ConsultarTitularDelTicket200Response;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeNotas;
 import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
@@ -53,6 +55,19 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     private ObjectProvider<CU161Bandeja> bandeja;
     private ObjectProvider<CU161Atender> atender;
     private RespuestasDelTicket hilo;
+
+    @Autowired
+    private ObjectProvider<TitularDelTicket> titulares;
+
+    // Lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<ConsultarTitularDelTicket200Response> consultarTitularDelTicket(
+            UUID ticketId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-19", ticketId.toString());
+        return ResponseEntity.ok(new ConsultarTitularDelTicket200Response()
+                .propio(titulares.getObject().esDe(ticketId, usuarioId, sesion().actual())));
+    }
 
     @Autowired
     void conAtencion(

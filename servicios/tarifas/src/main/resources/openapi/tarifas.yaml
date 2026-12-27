@@ -83,6 +83,7 @@ info:
 
 
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
+    `listarDevolucionesPendientes` suma `reclamoId`, opcional.
 
     6.5.0 (2026-12-27) · UNA OPERACION SIN TARIFA SE RECHAZA. Cambia lo que significa AP-CU30-01 en `cotizarComision` (regla 98.1.3),
     por eso es una version 6: antes venia con `detalle.gratuita: true`; ahora dice que falta la tarifa, sin `detalle`, y quien pregunta rechaza.
@@ -1030,6 +1031,7 @@ components:
         yaDevuelto: { type: string, pattern: '^\d+\.\d{2}$' }
         queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que se puede devolver todavia, sin contar esta }
         impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, SIN_SOLICITANTE, NO_QUEDA], description: Por que quien mira no puede autorizarla }
+        reclamoId: { type: string, format: uuid, description: El reclamo por el que se pidio. Ausente si no nacio de uno }
     EntradaDevolucion:
       type: object
       additionalProperties: false

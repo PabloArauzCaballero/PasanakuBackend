@@ -22,7 +22,7 @@ export const textosPorAutorizar = {
   proposito: 'Lo que otra persona pidió devolver y espera una segunda firma. Autorizar mueve plata y no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
   clases: {
     reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.', alRechazar: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.' },
-    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.', alRechazar: 'No se devuelve plata ni sale nota de crédito. Es definitivo, pero se puede pedir otra. Si venía de un reclamo, avisá a quien lo atiende: hoy no se entera solo.' },
+    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.', alRechazar: 'No se devuelve plata ni sale nota de crédito. Es definitivo, pero se puede pedir otra. Si venía de un reclamo, a quien lo atiende le queda una tarea para verlo.' },
     reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.', alRechazar: 'No se devuelve plata y la cuota sigue como está. Es definitivo, pero se puede pedir otro.' },
   },
   vacioExplica: 'Cuando alguien pida uno, aparece acá. Lo más viejo va primero.',
@@ -30,6 +30,14 @@ export const textosPorAutorizar = {
   motivos: MOTIVOS,
   sobre: { transaccion: 'Transacción', comision: 'Comisión', pago: 'Pago' },
   cifras: { cobrado: 'Se cobró', yaDevuelto: 'Ya se devolvió', queda: 'Queda por devolver', sinEsta: 'Queda por devolver, sin contar esta', pago: 'Importe del pago', otros: 'Otros reembolsos del mismo pago', conEste: 'Queda del pago después de este' },
+  reclamo: {
+    limite: 'Nació de un reclamo sin contestar. Hay que contestarlo antes del',
+    contestado: 'Nació de un reclamo que ya se contestó. Su plazo era el',
+    porVencer: 'Por vencer',
+    vencido: 'Plazo vencido',
+    enPlazo: 'En plazo',
+    sinDato: 'Nació de un reclamo, pero no pudimos consultar su fecha límite.',
+  },
   pidio: 'Lo pidió',
   vos: 'Vos',
   sinSolicitante: 'No quedó registrado',

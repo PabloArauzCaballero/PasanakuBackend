@@ -72,6 +72,14 @@ public class PagosController extends RutasDeRecargosPorDevolver {
             return ResponseEntity.notFound().build();
         }
 
+        var origen = cuerpo.getOrigen() == null
+                ? null
+                : new CasoDeOrigen.Origen(
+                        cuerpo.getOrigen().getClase().getValue(), cuerpo.getOrigen().getId());
+        if (origen != null) {
+            cu19.exigirCasoPropio(origen, sesion.actual());
+        }
+
         var salida = cu19.solicitar(
                 new CU19ReembolsarPago.EntradaReembolso(
                         pagoId,

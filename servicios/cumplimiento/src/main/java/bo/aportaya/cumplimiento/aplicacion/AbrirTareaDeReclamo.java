@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CU-52 · se rechazo una devolucion pedida por un reclamo: queda una tarea para quien los atiende (R-CON-09). No reabre el reclamo ni
+ * CU-52 · se rechazo una devolucion pedida por un reclamo (de una comision o el reembolso de una cuota): queda una tarea para quien los atiende (R-CON-09). No reabre el reclamo ni
  * le contesta a la persona: eso lo decide alguien.
  */
 @Service
@@ -63,7 +63,7 @@ public class AbrirTareaDeReclamo {
                     dsl,
                     new Nueva(
                             e.reclamoId(),
-                            "COMISION",
+                            e.origenClase(),
                             e.devolucionId(),
                             e.motivo(),
                             e.retirada(),
@@ -82,5 +82,29 @@ public class AbrirTareaDeReclamo {
             String motivo,
             boolean retirada,
             UUID rechazadaPor,
-            OffsetDateTime rechazadaEn) {}
+            OffsetDateTime rechazadaEn,
+            String origenClase) {
+
+        /** La devolucion de una comision, el primer origen que hubo. */
+        public DevolucionRechazada(
+                UUID eventoId,
+                UUID correlationId,
+                UUID devolucionId,
+                UUID reclamoId,
+                String motivo,
+                boolean retirada,
+                UUID rechazadaPor,
+                OffsetDateTime rechazadaEn) {
+            this(
+                    eventoId,
+                    correlationId,
+                    devolucionId,
+                    reclamoId,
+                    motivo,
+                    retirada,
+                    rechazadaPor,
+                    rechazadaEn,
+                    "COMISION");
+        }
+    }
 }

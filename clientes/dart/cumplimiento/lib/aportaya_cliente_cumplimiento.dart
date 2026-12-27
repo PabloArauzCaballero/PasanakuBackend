@@ -20,6 +20,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/beneficiario_a_cribar.da
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/consultar_titular_del_reclamo200_response.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/contrato_vigente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/control_de_operaciones.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';

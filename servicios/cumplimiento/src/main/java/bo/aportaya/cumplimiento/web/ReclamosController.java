@@ -5,8 +5,10 @@ import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
+import bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.ConsultarTitularDelReclamo200Response;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeTarea;
@@ -235,5 +237,19 @@ public class ReclamosController implements ReclamosApi {
         var ctx = sesion.actual();
         var resuelta = tareas.getObject().resolver(tareaId, cuerpo.getDecision().getValue(), cuerpo.getNota(), ctx);
         return ResponseEntity.ok(MapeoDeTareas.tarea(resuelta, ctx.usuarioId()));
+    }
+
+    /** Diferido: las pruebas web de las demas rutas no arman esta pieza. */
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<TitularDelReclamo> titulares;
+
+    // Lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_APORTES")
+    public ResponseEntity<ConsultarTitularDelReclamo200Response> consultarTitularDelReclamo(
+            UUID reclamoId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-19", reclamoId.toString());
+        return ResponseEntity.ok(new ConsultarTitularDelReclamo200Response()
+                .propio(titulares.getObject().esDe(reclamoId, usuarioId, sesion.actual())));
     }
 }

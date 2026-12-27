@@ -81,7 +81,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.14.0
+  version: 4.15.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1721,6 +1721,17 @@ components:
           # DESCARGO_ACEPTADO no se ofrece aca: lo pone el servidor en `pedirDevolucionDeRecargo`. El CU-19 nombra otros tres que
           # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
+        origen: { $ref: '#/components/schemas/CasoDeOrigenDelReembolso' }
+    CasoDeOrigenDelReembolso:
+      type: object
+      additionalProperties: false
+      required: [clase, id]
+      description: >-
+        El reclamo o el caso de soporte desde el que se pide. Tiene que ser de quien pide (422 `AP-CU19-10`); si su dueño no
+        contesta no se pide (503). Si el reembolso se rechaza, el caso se entera. Sin caso no se manda.
+      properties:
+        clase: { type: string, enum: [RECLAMO, TICKET] }
+        id: { type: string, format: uuid }
     SalidaReembolso:
       type: object
       additionalProperties: false

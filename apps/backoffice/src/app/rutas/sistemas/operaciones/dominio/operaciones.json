@@ -279,6 +279,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO",
           "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "origen",
+          "tipo": "CasoDeOrigenDelReembolso",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El reclamo o el caso de soporte desde el que se pide. Tiene que ser de quien pide (422 `AP-CU19-10`); si su dueño no contesta no se pide (503). Si el reembolso se rechaza, el caso se entera. Sin caso no se manda."
         }
       ]
     },
@@ -313,7 +320,11 @@
         "monto": {},
         "moneda": {}
       },
-      "motivo": "DISPUTA"
+      "motivo": "DISPUTA",
+      "origen": {
+        "clase": {},
+        "id": {}
+      }
     },
     "payloadRespuesta": {
       "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -20023,6 +20034,92 @@
     "flujo": null
   },
   {
+    "id": "conversaciones-consultarTitularDelTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/soporte/tickets/{ticketId}/titular/{usuarioId}",
+    "operationId": "consultarTitularDelTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Si ese caso es de esa persona",
+    "explicacionNegocio": "La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`. Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `consultarTitularDelTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelTicket",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ticketId"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": [
+        {
+          "nombre": "propio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propio de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ticketId": "ejemplo-uuid",
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "propio": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La respuesta, exista o no el caso",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin identidad de servicio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "cumplimiento-elevarDiligencia",
     "servicio": "cumplimiento",
     "metodo": "POST",
@@ -22387,7 +22484,8 @@
       {
         "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "limiteVigente": "2026-10-20T14:30:00Z",
-        "abierto": true
+        "abierto": true,
+        "porVencer": true
       }
     ],
     "decisiones": [
@@ -22623,11 +22721,18 @@
           "descripcion": "El del reclamo"
         },
         {
+          "nombre": "origen",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: COMISION, REEMBOLSO",
+          "descripcion": "Si se rechazo la devolucion de una comision o el reembolso de una cuota"
+        },
+        {
           "nombre": "devolucionId",
           "tipo": "string (uuid)",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo devolucionId de la operación"
+          "descripcion": "La devolucion de comision o el reembolso rechazado"
         },
         {
           "nombre": "motivo",
@@ -22701,6 +22806,7 @@
       "tareaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "codigo": "Ejemplo de texto",
+      "origen": "COMISION",
       "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "motivo": "ENTREGA_ANULADA",
       "retirada": true,
@@ -22825,11 +22931,18 @@
           "descripcion": "El del reclamo"
         },
         {
+          "nombre": "origen",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: COMISION, REEMBOLSO",
+          "descripcion": "Si se rechazo la devolucion de una comision o el reembolso de una cuota"
+        },
+        {
           "nombre": "devolucionId",
           "tipo": "string (uuid)",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo devolucionId de la operación"
+          "descripcion": "La devolucion de comision o el reembolso rechazado"
         },
         {
           "nombre": "motivo",
@@ -22904,6 +23017,7 @@
       "tareaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "codigo": "Ejemplo de texto",
+      "origen": "COMISION",
       "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "motivo": "ENTREGA_ANULADA",
       "retirada": true,
@@ -27244,6 +27358,99 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-consultarTitularDelReclamo",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/{reclamoId}/titular/{usuarioId}",
+    "operationId": "consultarTitularDelReclamo",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Si ese caso es de esa persona",
+    "explicacionNegocio": "La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`. Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarTitularDelReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelReclamo",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro reclamoId"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": [
+        {
+          "nombre": "propio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propio de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reclamoId": "ejemplo-uuid",
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "propio": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La respuesta, exista o no el caso",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin identidad de servicio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

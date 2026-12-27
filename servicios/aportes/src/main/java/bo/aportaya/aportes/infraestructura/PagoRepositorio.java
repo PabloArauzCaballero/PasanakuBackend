@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.aplicacion.CasoDeOrigen;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -183,6 +184,19 @@ public class PagoRepositorio {
             UUID solicitadoPor,
             String claveIdempotencia,
             OffsetDateTime ahora) {
+        return solicitarReembolso(dsl, pagoId, monto, motivo, solicitadoPor, claveIdempotencia, ahora, null);
+    }
+
+    /** Con el caso desde el que se pidio (R-BIL-58), o {@code null} si no vino de ninguno. */
+    public Optional<UUID> solicitarReembolso(
+            DSLContext dsl,
+            UUID pagoId,
+            Dinero monto,
+            String motivo,
+            UUID solicitadoPor,
+            String claveIdempotencia,
+            OffsetDateTime ahora,
+            CasoDeOrigen.Origen origen) {
 
         UUID id = UUID.randomUUID();
         // SQL-SEGURO: literal de texto (bloque triple-comillas), `?` con bind real, sin entrada interpolada.
@@ -190,8 +204,9 @@ public class PagoRepositorio {
         int filas = dsl.execute(
                 """
                 INSERT INTO aportes.reembolso
-                    (id, pago_id, monto, moneda, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud)
-                SELECT ?, pago.id, ?, ?, ?, 'SOLICITADO', ?, ?, ?::timestamptz
+                    (id, pago_id, monto, moneda, motivo, estado, solicitado_por, clave_idempotencia, fecha_solicitud,
+                     origen_clase, origen_id)
+                SELECT ?, pago.id, ?, ?, ?, 'SOLICITADO', ?, ?, ?::timestamptz, ?, ?::uuid
                   FROM aportes.pago
                  WHERE pago.id = ?
                    AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
@@ -205,6 +220,8 @@ public class PagoRepositorio {
                 solicitadoPor,
                 claveIdempotencia,
                 ahora,
+                origen == null ? null : origen.clase(),
+                origen == null ? null : origen.id(),
                 pagoId);
         return filas == 1 ? Optional.of(id) : Optional.empty();
     }

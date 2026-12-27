@@ -118,7 +118,16 @@ INSERT INTO grupos.participante (id, grupo_id, usuario_id, estado, reputacion_al
 SELECT md5('alr72:d')::uuid, md5('alr72:g')::uuid, md5('alr72:u')::uuid, 'ACTIVO', 0, 0, 0 FROM generate_series(1, {duenos});
 INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion)
 SELECT md5('alr72:c')::uuid, md5('alr72:g')::uuid, 1, md5('alr72:d')::uuid, 'OCUPADO', 1 FROM generate_series(1, {duenos});"""
+# ALR-77: un reclamo sin contestar. {limite}: cuanto le queda (negativo: ya vencio). {estado}: el del reclamo.
+RECLAMO = """
+INSERT INTO cumplimiento.reclamo_cliente (codigo, usuario_id, punto_reclamo_id, categoria, producto, descripcion, canal_ingreso, estado,
+       dias_habiles_plazo, plazo_respuesta, conservar_hasta)
+VALUES ('PRUEBA-ALR77', gen_random_uuid(), gen_random_uuid(), 'SERVICIO', 'prueba', 'prueba', 'APP', '{estado}', 5,
+       now() + make_interval(hours => :reclamo_horas) + interval '{limite} minutes', current_date + 4000);"""
 CASOS = [
+    ("ALR-77", "un reclamo sin contestar al que le queda menos del umbral", RECLAMO.format(estado="INGRESADO", limite=-1), 1),
+    ("ALR-77", "uno al que todavia le queda mas", RECLAMO.format(estado="INGRESADO", limite=1), 0),
+    ("ALR-77", "uno ya contestado", RECLAMO.format(estado="CERRADO", limite=-1), 0),
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
     ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),

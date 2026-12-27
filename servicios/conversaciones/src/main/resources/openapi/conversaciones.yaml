@@ -88,7 +88,7 @@
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
@@ -1605,6 +1605,31 @@ paths:
           description: Sin permiso TICKET_ATENDER
         '401':
           description: Sin sesion
+
+  /soporte/tickets/{ticketId}/titular/{usuarioId}:
+    get:
+      operationId: consultarTitularDelTicket    # R-BIL-58, entre servicios
+      summary: Si ese caso es de esa persona
+      description: >-
+        La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`.
+        Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, exista o no el caso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [propio]
+                properties:
+                  propio: { type: boolean }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
 
 components:
   parameters:

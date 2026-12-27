@@ -106,6 +106,37 @@ class PagosControllerWebTest {
         }
 
         @Test
+        @DisplayName("R-BIL-58 · el caso de origen se comprueba antes de pedir; a medias o de otra clase es 400")
+        void conCasoDeOrigen() throws Exception {
+            when(cu19.esPagoDelSolicitante(any(), any())).thenReturn(true);
+            when(cu19.solicitar(any(), any()))
+                    .thenReturn(new CU19ReembolsarPago.SalidaSolicitud(REEMBOLSO, "SOLICITADO", bob("0.00")));
+            var caso = new bo.aportaya.aportes.aplicacion.CasoDeOrigen.Origen("RECLAMO", DISPUTA);
+
+            pedirCon("{\"clase\":\"RECLAMO\",\"id\":\"" + DISPUTA + "\"}").andExpect(status().isCreated());
+
+            var orden = org.mockito.Mockito.inOrder(cu19);
+            orden.verify(cu19).exigirCasoPropio(eq(caso), any());
+            orden.verify(cu19)
+                    .solicitar(org.mockito.ArgumentMatchers.argThat(e -> caso.equals(e.origen())), any());
+            org.mockito.Mockito.clearInvocations(cu19);
+
+            pedirCon("{\"clase\":\"RECLAMO\"}").andExpect(status().isBadRequest());
+            pedirCon("{\"id\":\"" + DISPUTA + "\"}").andExpect(status().isBadRequest());
+            pedirCon("{\"clase\":\"COMPRA\",\"id\":\"" + DISPUTA + "\"}").andExpect(status().isBadRequest());
+            verifyNoInteractions(cu19);
+        }
+
+        private org.springframework.test.web.servlet.ResultActions pedirCon(String origen) throws Exception {
+            return mvc.perform(post("/pagos/{id}/reembolsos", PAGO)
+                    .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                    .header("Idempotency-Key", CLAVE)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"monto\":{\"monto\":\"350.00\",\"moneda\":\"BOB\"},\"motivo\":\"DUPLICADO\",\"origen\":" + origen
+                            + "}"));
+        }
+
+        @Test
         @DisplayName("quien lo pidio NO puede aprobarlo: aprobar exige REVERSO_AUTORIZAR")
         void quienPideNoAprueba() throws Exception {
             mvc.perform(post("/pagos/reembolsos/{id}/aprobacion", REEMBOLSO)

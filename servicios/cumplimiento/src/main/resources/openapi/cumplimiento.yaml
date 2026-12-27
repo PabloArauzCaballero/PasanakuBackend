@@ -127,7 +127,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.6.0   # 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 3.7.0   # 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1562,6 +1562,31 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reclamos/{reclamoId}/titular/{usuarioId}:
+    get:
+      operationId: consultarTitularDelReclamo    # R-BIL-58, entre servicios
+      summary: Si ese caso es de esa persona
+      description: >-
+        La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`.
+        Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: reclamoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, exista o no el caso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [propio]
+                properties:
+                  propio: { type: boolean }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -2114,11 +2139,12 @@ components:
     LimiteDeReclamo:
       type: object
       additionalProperties: false
-      required: [reclamoId, limiteVigente, abierto]
+      required: [reclamoId, limiteVigente, abierto, porVencer]
       properties:
         reclamoId:     { type: string, format: uuid }
         limiteVigente: { type: string, format: date-time }
         abierto:       { type: boolean, description: Falso si ya se contesto }
+        porVencer:     { type: boolean, description: 'Sin contestar y con el limite ya pasado o por llegar (aviso-antes-de-vencer)' }
     PaginaDeTareasDeReclamo:
       type: object
       additionalProperties: false
@@ -2129,13 +2155,14 @@ components:
     TareaDeReclamo:
       type: object
       additionalProperties: false
-      required: [tareaId, reclamoId, codigo, devolucionId, motivo, retirada, rechazadaEn, venceEn, estado, urgente, laRechazaste, laTenes]
+      required: [tareaId, reclamoId, codigo, origen, devolucionId, motivo, retirada, rechazadaEn, venceEn, estado, urgente, laRechazaste, laTenes]
       properties:
         tareaId:      { type: string, format: uuid }
         reclamoId:    { type: string, format: uuid }
         codigo:       { type: string, description: El del reclamo }
-        devolucionId: { type: string, format: uuid }
-        motivo:       { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE], description: Por que se habia pedido la devolucion }
+        origen:       { type: string, enum: [COMISION, REEMBOLSO], description: Si se rechazo la devolucion de una comision o el reembolso de una cuota }
+        devolucionId: { type: string, format: uuid, description: La devolucion de comision o el reembolso rechazado, segun origen }
+        motivo:       { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE, DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO], description: Por que se habia pedido la devolucion }
         retirada:     { type: boolean, description: La retiro quien la habia pedido }
         rechazadaEn:  { type: string, format: date-time }
         venceEn:      { type: string, format: date-time }

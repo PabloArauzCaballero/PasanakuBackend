@@ -166,4 +166,39 @@ class CU52TareaDeReclamoTest extends BaseDeCumplimiento {
         assertThatThrownBy(() -> dslFixtura.execute(cierre.formatted(otra, nota), devolucion))
                 .hasStackTraceContaining("R-CON-09");
     }
+
+    @Test
+    @DisplayName("R-BIL-58 · el reembolso rechazado usa la misma tarea, unica por reembolso; el titular no revela lo ajeno")
+    void deUnReembolso() {
+        UUID reembolso = UUID.randomUUID();
+        var aviso = new DevolucionRechazada(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                reembolso,
+                reclamo,
+                "DUPLICADO",
+                false,
+                UUID.randomUUID(),
+                VIERNES,
+                "REEMBOLSO");
+
+        assertThat(llega(aviso)).isTrue();
+        assertThat(llega(aviso)).isFalse();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.tarea_de_reclamo WHERE origen_clase = 'REEMBOLSO' AND origen_id = ?",
+                        reembolso))
+                .isEqualTo(1);
+
+        var titular = new bo.aportaya.cumplimiento.aplicacion.TitularDelReclamo(new Datos(dsl), new ReclamoRepositorio());
+        var servicio = como(UUID.randomUUID(), "SERVICIO_APORTES");
+        assertThat(transaccion.<Boolean>execute(t -> {
+                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                    return titular.esDe(reclamo, usuario, servicio);
+                }))
+                .isTrue();
+        assertThat(transaccion.<Boolean>execute(t -> titular.esDe(reclamo, UUID.randomUUID(), servicio)))
+                .isFalse();
+        assertThat(transaccion.<Boolean>execute(t -> titular.esDe(UUID.randomUUID(), usuario, servicio)))
+                .isFalse();
+    }
 }

@@ -514,6 +514,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
 | R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-57 | Quien pagó una cuota no aprueba su reembolso ni rechaza el que pidió otra persona. De quién es la cuota, cuando el pago fue automático, lo sabe `grupos` y lo comprueba el servicio | Segregación de funciones · la plata la autoriza quien no la recibe | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-58 | El caso de origen de un reembolso va entero o no va: clase (`RECLAMO` o `TICKET`) e identificador. Los pedidos sin caso, y los de antes, quedan sin origen | A quién avisar si se rechaza (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1387,6 +1388,10 @@ ALTER TABLE historial_estado_reembolso
       estado_anterior <> 'RECHAZADO'
       AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
+
+-- R-BIL-58 · el caso de origen va entero o no va. Sin clave foranea: el reclamo es de `cumplimiento` y el ticket de `conversaciones`.
+ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS ck_reembolso_origen_entero;
+ALTER TABLE aportes.reembolso ADD CONSTRAINT ck_reembolso_origen_entero CHECK ((origen_clase IS NULL) = (origen_id IS NULL));
 
 -- R-BIL-57 · quien pagó la cuota no decide su reembolso. SECURITY DEFINER de alcance mínimo: contesta sin depender de las
 -- políticas de fila de la sesión. Retirar el propio pedido sigue permitido. Un pago automático no dice quién pagó: eso lo
@@ -7553,6 +7558,17 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
                       WHERE c.id = t.cupo_id AND p.estado IN ('ACEPTADO_PENDIENTE_FIRMA', 'ACTIVO', 'EN_MORA', 'SUSPENDIDO'))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-77 · reclamos sin contestar cuyo limite vigente ya paso o llega dentro de `p_horas`, esperen o no que alguien autorice su
+-- devolucion (CU-52, R-CON-10). Cuantos y el limite mas cercano: ni que reclamo ni de quien. Cuenta lo mismo que
+-- TareasAbiertasRepositorio.cuentas mas los ya vencidos: los compara CU52AtenderTareasTest.
+CREATE OR REPLACE FUNCTION fn_ops_reclamos_por_vencer(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(coalesce(r.plazo_prorrogado_hasta, r.plazo_respuesta))
+    FROM cumplimiento.reclamo_cliente r
+   WHERE r.estado IN ('INGRESADO', 'EN_ANALISIS')
+     AND coalesce(r.plazo_prorrogado_hasta, r.plazo_respuesta) < now() + make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -7624,6 +7640,8 @@ REVOKE ALL ON FUNCTION fn_ops_logros_pendientes(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_logros_pendientes(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_reclamos_por_vencer(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_reclamos_por_vencer(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;

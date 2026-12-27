@@ -1,0 +1,35 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "consultarTitularDelTicket",
+  "metodo": "get",
+  "ruta": "/soporte/tickets/{ticketId}/titular/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU151-01",
+        "mensaje": "No se escribe a si mismo",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularDelTicket-rechazo"
+      }
+    }
+  }
+}
