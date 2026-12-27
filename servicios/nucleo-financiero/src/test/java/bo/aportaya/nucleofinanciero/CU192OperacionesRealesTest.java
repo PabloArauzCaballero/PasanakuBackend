@@ -26,6 +26,14 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                 "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?", clave);
     }
 
+    /** Coberturas y entregas llevan la clave de su asiento, no la del origen: se buscan por el asiento. */
+    private static UUID delOrigen(UUID origenId) {
+        return (UUID) dslFixtura.fetchValue(
+                "SELECT t.id FROM nucleo_financiero.transaccion_billetera t"
+                        + " JOIN nucleo_financiero.asiento_contable a ON a.id = t.asiento_contable_id WHERE a.origen_id = ?",
+                origenId);
+    }
+
     private List<MovimientoDelLibro> de(ClaseDeOperacion clase, UUID id) {
         return control.deOperaciones(dslFixtura, clase, List.of(id)).getOrDefault(id, List.of());
     }
@@ -68,8 +76,8 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         Map<String, UUID> reales = new LinkedHashMap<>();
         reales.put("cuota", transaccion("aporte-cobrado:" + otra.pagoId()));
         reales.put("reembolso", transaccion("reembolso-ejecutado:" + reembolso.reembolsoId()));
-        reales.put("cobertura", transaccion("cobertura-aplicada:" + coberturaId));
-        reales.put("entrega", transaccion("entrega-acreditada:" + entregaId));
+        reales.put("cobertura", delOrigen(coberturaId));
+        reales.put("entrega", delOrigen(entregaId));
         reversar(reales.get("cuota"));
         reversar(reales.get("cobertura"));
         reales.values().forEach(id -> Asentado.exigir(dslFixtura, id));
@@ -96,7 +104,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
         UUID entregaId = UUID.randomUUID();
         entregar(cobertura(coberturaId, a.grupo(), "50.00"));
         entregar(entrega(entregaId, a.grupo(), "150.00", "0.00"));
-        UUID deLaCobertura = transaccion("cobertura-aplicada:" + coberturaId);
+        UUID deLaCobertura = delOrigen(coberturaId);
 
         // Como quedaria si la billetera moviera otro importe: con las reglas apagadas y sin confirmar.
         var situaciones = new java.util.ArrayList<SituacionContable>();
@@ -106,7 +114,7 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                     t.execute(
                             "UPDATE nucleo_financiero.transaccion_billetera SET monto_total = monto_total * 2 WHERE id IN (?, ?)",
                             deLaCobertura,
-                            transaccion("entrega-acreditada:" + entregaId));
+                            delOrigen(entregaId));
                     situaciones.add(control.deOperaciones(t, ClaseDeOperacion.MOVIMIENTO, List.of(deLaCobertura))
                             .get(deLaCobertura)
                             .get(0)
