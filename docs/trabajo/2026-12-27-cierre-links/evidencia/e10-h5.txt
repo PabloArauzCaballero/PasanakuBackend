@@ -1,0 +1,15 @@
+E10 H5 · primer pedido tras el reposo, contra PgBouncer 'transaction' + Postgres 16 en contenedores locales
+(java -cp <pgjdbc, HikariCP, slf4j> MedirPrimerPedido.java · 200 repeticiones por caso)
+
+  minimum-idle=0  n=200  p50=4.79 ms  p95=6.10 ms
+  minimum-idle=1  n=200  p50=0.30 ms  p95=0.51 ms
+
+Conexiones: +1 cliente ocioso del pooler por servicio desplegado (17 frente a MAX_CLIENT_CONN=1000).
+En modo transaccion un cliente ocioso no retiene conexion del servidor; el maximo por pool (5) no cambia,
+asi que la cuenta contra max_connections=300 queda igual.
+
+M3 · lecturas publicas sin sesion y por que ninguna se cachea todavia (NO medidas bajo carga):
+  verificarCertificado, verificarSorteo, verificarCadena  la respuesta ES la comprobacion: cacheada dejaria de serlo
+  listarBloques                                           candidata (solo agrega); falta el trafico real para decidir
+  verPaginaPublica                                        sale con no-store: pausar o retirar tiene que verse ya
+  consultarInvitacion, consultarCostoDeOperacion          POST/por datos de quien pregunta
