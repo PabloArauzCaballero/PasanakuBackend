@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Una vez</b>: la nota lleva el identificador de la correccion. Repetida, no hace nada; con otros datos, se rechaza.
  *
- * <p><b>Si dejaria un saldo a favor, no entra</b>: el mensaje va a la cola muerta y Contabilidad decide. Cuando la cuenta lo
+ * <p><b>Si dejaria un saldo a favor, no entra</b>: el mensaje va a la cola muerta, la cuenta no se cobra y Contabilidad decide. Cuando la cuenta lo
  * admite (se anulo el cobro, CU-210), el mismo mensaje se reprocesa.
  */
 @Service
@@ -45,6 +45,22 @@ public class NotaDeCreditoDePublicidad {
         this.notas = notas;
         this.outbox = outbox;
         this.reloj = reloj;
+    }
+
+    /**
+     * Deja dicho que la factura se corrigio, en su propia transaccion: queda aunque la nota no entre. Publicidad ya puede
+     * volver a facturar ese consumo, asi que la cuenta vieja no se cobra mientras tanto.
+     */
+    @Transactional
+    public void anotar(Correccion correccion, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            notas.anotarCorreccion(
+                    dsl,
+                    correccion.ajusteId(),
+                    correccion.facturaId(),
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            return null;
+        });
     }
 
     @Transactional

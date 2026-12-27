@@ -99,11 +99,11 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 36,
-   "tablasDeNegocio": 31,
-   "columnas": 290,
-   "relaciones": 67,
-   "appendOnly": 20,
+   "tablas": 37,
+   "tablasDeNegocio": 32,
+   "columnas": 293,
+   "relaciones": 68,
+   "appendOnly": 21,
    "conDatosPersonales": 5,
    "servicio": "erp"
   },
@@ -36251,6 +36251,78 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "correccion_de_publicidad",
+   "esquema": "erp",
+   "tipo": "NEGOCIO",
+   "modulo": "13",
+   "nombreModulo": "Contabilidad Financiera y ERP",
+   "servicio": "erp",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Que publicidad corrigió una factura, anotado apenas llega. Mientras no tenga su nota_de_credito, la cuenta de esa factura no se cobra.",
+    "porQue": "hasta este módulo, todo lo que la plataforma cobra pasa por la billetera de un participante (módulo 03/10). Pero la facturación de publicidad (módulo 14) es a un anunciante — que puede ser un socio_comercial externo sin billetera en la plataforma. cuenta_por_cobrar es el puente: origen_tipo = 'FACTURA_PUBLICIDAD' apunta a factura_publicidad.id (M14), y desde ahí todo el seguimiento de cobro es igual de riguroso que el de cualquier otra plata que entra: pendiente, cobrada parcial, cobrada, o declarada incobrable con motivo."
+   },
+   "notaDeSistema": "origen_tipo/origen_id es polimórfica, igual que asiento_contable.origen_id en M3 — mismo patrón, no uno nuevo. Es la única tabla de M13 que M14 conoce: la publicidad no inventa su propio circuito de cobro.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_publicidad_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_publicidad",
+     "negocio": "Referencia por clave foránea a la entidad factura_publicidad.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a factura_publicidad, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "recibida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de recibida en correccion_de_publicidad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "factura_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_correccion_de_publicidad_factura_publicidad_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de publicidad.factura_publicidad.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "cuenta_de_proveedor",
@@ -96609,6 +96681,16 @@
     "entrantes": [
      {
       "columna": "factura_publicidad_id",
+      "tabla": "correccion_de_publicidad",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_correccion_de_publicidad_factura_publicidad_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "factura_publicidad_id",
       "tabla": "linea_factura_publicidad",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -96619,7 +96701,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_publicitaria, erp.cuenta_por_cobrar, tarifas.factura_electronica. La referencian linea_factura_publicidad. Reglas nombradas: uq_factura_publicidad_cuenta_periodo, uq_factura_publicidad_comprobante.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_publicitaria, erp.cuenta_por_cobrar, tarifas.factura_electronica. La referencian erp.correccion_de_publicidad, linea_factura_publicidad. Reglas nombradas: uq_factura_publicidad_cuenta_periodo, uq_factura_publicidad_comprobante.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

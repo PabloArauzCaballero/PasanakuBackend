@@ -39,8 +39,9 @@ public class ConsumidorDeCorreccionesDePublicidadKafka {
         Correccion correccion = leer(registro);
         var traza =
                 new Traza(UUID.fromString(cabecera(registro, "correlation_id")).toString());
-        var resultado = notas.emitir(
-                correccion, ContextoSesion.deSistema(ConsumidorDeFacturasDePublicidadKafka.PROCESO, traza));
+        var sistema = ContextoSesion.deSistema(ConsumidorDeFacturasDePublicidadKafka.PROCESO, traza);
+        notas.anotar(correccion, sistema);
+        var resultado = notas.emitir(correccion, sistema);
         BITACORA.info(
                 "correccion {} de la factura de publicidad {} -> {}",
                 correccion.ajusteId(),

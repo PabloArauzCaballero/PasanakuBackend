@@ -32817,17 +32817,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `correccion_de_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "resolucion_de_tope",
+        "tabla": "tope_de_compra",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `resolucion_de_tope` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -34993,9 +34993,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `correccion_de_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -35148,9 +35148,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `crearOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `correccion_de_publicidad` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -35391,9 +35391,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "aprobacion_factura_proveedor",
+        "tabla": "correccion_de_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `correccion_de_publicidad` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -36996,9 +36996,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_compra` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `correccion_de_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -37123,9 +37123,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `proponerTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `correccion_de_publicidad` al invocar `proponerTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -37280,9 +37280,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "tope_de_compra",
+        "tabla": "correccion_de_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_compra` al invocar `resolverTopeDeCompra`.",
+        "impacto": "Afecta el estado de negocio de `correccion_de_publicidad` al invocar `resolverTopeDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -39421,17 +39421,17 @@
       },
       {
         "esquema": "erp",
-        "tabla": "asiento_plantilla",
+        "tabla": "correccion_de_publicidad",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `asiento_plantilla` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `correccion_de_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "erp",
-        "tabla": "linea_plantilla_asiento",
+        "tabla": "asiento_plantilla",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `linea_plantilla_asiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `asiento_plantilla` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

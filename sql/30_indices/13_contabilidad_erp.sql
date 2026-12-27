@@ -85,6 +85,9 @@ CREATE INDEX IF NOT EXISTS ix_cobro_cuenta_por_cobrar_cuenta_por_cobrar_id
 CREATE INDEX IF NOT EXISTS ix_nota_de_credito_cuenta_por_cobrar_id
   ON erp.nota_de_credito (cuenta_por_cobrar_id);
 
+CREATE INDEX IF NOT EXISTS ix_correccion_de_publicidad_factura_publicidad_id
+  ON erp.correccion_de_publicidad (factura_publicidad_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_categoria_activo_fijo_codigo
   ON erp.categoria_activo_fijo (codigo);
 

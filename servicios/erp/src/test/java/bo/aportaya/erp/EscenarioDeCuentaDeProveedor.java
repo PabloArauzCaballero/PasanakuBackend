@@ -1,19 +1,14 @@
 package bo.aportaya.erp;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import bo.aportaya.erp.aplicacion.CU102CuentaDeProveedor;
 import bo.aportaya.erp.dominio.CuentaBancaria;
 import bo.aportaya.erp.infraestructura.CuentasDeProveedorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
 /** Lo que comparten las pruebas de la cuenta bancaria de un proveedor (R-CTB-60), con {@code svc_erp}. Valores sinteticos. */
 abstract class EscenarioDeCuentaDeProveedor extends EscenarioDeAnulacion {
@@ -69,11 +64,5 @@ abstract class EscenarioDeCuentaDeProveedor extends EscenarioDeAnulacion {
                     """,
                     cuenta);
         });
-    }
-
-    protected static void rechazaCon(String codigo, ThrowingCallable accion) {
-        assertThatThrownBy(accion).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
-                        ((ErrorDeNegocio) e).codigo().valor())
-                .isEqualTo(codigo));
     }
 }

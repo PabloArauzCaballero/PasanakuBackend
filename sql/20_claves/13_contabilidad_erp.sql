@@ -94,6 +94,11 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar
   ADD CONSTRAINT fk_cobro_cuenta_por_cobrar_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.correccion_de_publicidad DROP CONSTRAINT IF EXISTS fk_correccion_de_publicidad_factura_publicidad_id;
+ALTER TABLE erp.correccion_de_publicidad
+  ADD CONSTRAINT fk_correccion_de_publicidad_factura_publicidad_id
+  FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_cuenta_de_proveedor_propuesta_por;
 ALTER TABLE erp.cuenta_de_proveedor
   ADD CONSTRAINT fk_cuenta_de_proveedor_propuesta_por
