@@ -142,7 +142,7 @@ Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que s
 <!-- pase: preparar | seguir -->
 ```bash
 docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
-reinicios() { docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.Id}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
+reinicios() { docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.ID}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
 reinicios > respaldos/reinicios-antes.txt; awk -F'|' '$3 > 0 {print "AVISAR: ya tenia " $3 " reinicios antes del pase, no frena: " substr($2, 2)}' respaldos/reinicios-antes.txt
 nproc; free -m
 [ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3072 ] && echo SEGUIR || echo PARAR
