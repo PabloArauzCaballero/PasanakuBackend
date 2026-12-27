@@ -39,6 +39,7 @@ p -c 'alter database pasanaku allow_connections false' -c "select count(pg_termi
 sleep 2
 if ! p -c "alter database pasanaku rename to $v" < /dev/null; then p -c 'alter database pasanaku allow_connections true' < /dev/null; echo "PARAR: no se pudo apartar la base de hoy. No se cambio nada"; exit 1; fi
 p -c 'alter database pasanaku_restaurada rename to pasanaku' < /dev/null || { echo "PARAR: repetir este mismo comando: termina de poner el respaldo"; exit 1; }
+p -c "alter database $v allow_connections true" < /dev/null # lo apartado tiene que poder leerse
 # lo anotado del pase ya no corresponde a esta base
 rm -f pase/estado/*; [ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-restaurado.txt
 echo "SEGUIR: la base tiene los datos del respaldo: $(cuenta pasanaku)"

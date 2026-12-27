@@ -360,23 +360,23 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 <!-- pase: cuentas | juez=cuentas -->
 ```bash
 # el guion lee llaves de «identidad» y necesita su contenedor en marcha. Con TEST caido se arranca solo ese y se lo vuelve a parar.
-_i=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); _enc=
-if [ -e pase/estado/caido ] && [ -n "$_i" ] && [ -z "$(docker ps -q --filter name="^$_i\$")" ]; then docker start "$_i" >/dev/null && _enc=$_i && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
-if [ -e pase/estado/caido ] && [ -z "$_i" ]; then # sin contenedor de identidad (borrado): el guion lee de uno prestado con lo cargado en Coolify
-  _f=$(mktemp /dev/shm/identidad.XXXXXX); docker rm -f prestada-identidad >/dev/null 2>&1
+IDC=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); ENCENDIDA=
+if [ -e pase/estado/caido ] && [ -n "$IDC" ] && [ -z "$(docker ps -q --filter name="^$IDC\$")" ]; then docker start "$IDC" >/dev/null && ENCENDIDA=$IDC && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
+if [ -e pase/estado/caido ] && [ -z "$IDC" ]; then # sin contenedor de identidad (borrado): el guion lee de uno prestado con lo cargado en Coolify
+  PRESTADO=$(mktemp /dev/shm/identidad.XXXXXX); docker rm -f prestada-identidad >/dev/null 2>&1
   docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(in_array($v->key,["PERFIL_SPRING","MFA_LLAVES","MFA_LLAVE_VIGENTE","SEGURIDAD_PIMIENTA"])) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null \
     | python3 -c 'import sys,base64
 for l in sys.stdin:
     k,_,v=l.strip().partition("="); v=base64.b64decode(v).decode()
-    if v: print(("SPRING_PROFILES_ACTIVE" if k=="PERFIL_SPRING" else k)+"="+v)' | sort -u > "$_f"
-  if [ "$(wc -l < "$_f")" = 4 ]; then
-    docker run -d --name prestada-identidad --network none --env-file "$_f" --entrypoint sleep "$(docker inspect -f '{{.Config.Image}}' $PG)" 900 >/dev/null && export IDENTIDAD_CONTENEDOR=prestada-identidad && echo "identidad no tiene contenedor: se presta uno con lo cargado en Coolify"
+    if v: print(("SPRING_PROFILES_ACTIVE" if k=="PERFIL_SPRING" else k)+"="+v)' | sort -u > "$PRESTADO"
+  if [ "$(wc -l < "$PRESTADO")" = 4 ]; then
+    docker run -d --name prestada-identidad --network none --env-file "$PRESTADO" --entrypoint sleep "$(docker inspect -f '{{.Config.Image}}' $PG)" 900 >/dev/null && export IDENTIDAD_CONTENEDOR=prestada-identidad && echo "identidad no tiene contenedor: se presta uno con lo cargado en Coolify"
   else echo "PARAR: falta en Coolify alguna de PERFIL_SPRING, MFA_LLAVES, MFA_LLAVE_VIGENTE o SEGURIDAD_PIMIENTA; cargarlas y repetir"; fi
-  rm -f "$_f"
+  rm -f "$PRESTADO"
 fi
 bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
-[ -z "$_enc" ] || { docker stop "$_enc" >/dev/null && echo "identidad queda detenida, como estaba"; }
+[ -z "$ENCENDIDA" ] || { docker stop "$ENCENDIDA" >/dev/null && echo "identidad queda detenida, como estaba"; }
 [ -z "${IDENTIDAD_CONTENEDOR:-}" ] || { docker rm -f prestada-identidad >/dev/null; unset IDENTIDAD_CONTENEDOR; }
 ```
 

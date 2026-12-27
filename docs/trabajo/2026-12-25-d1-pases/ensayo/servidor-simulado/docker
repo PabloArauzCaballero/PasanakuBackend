@@ -57,8 +57,8 @@ elif a[0] == 'exec' and 'kafka-consumer-groups' in a:
     if '--reset-offsets' in a: print(f"{a[a.index('--group') + 1]} {a[a.index('--topic') + 1]} 0 0")
 elif a[0] == 'exec' and 'coolify' in a:
     v = dict(l.rstrip('\n').split('=', 1) for l in open(F + '/coolify.env'))
-    if '"MFA_LLAVES"' in todo or 'str_contains($v->key,"_SERVICIO_")' in todo:
-        import base64; q = ('PERFIL_SPRING', 'MFA_LLAVES', 'MFA_LLAVE_VIGENTE', 'SEGURIDAD_PIMIENTA') if 'MFA_LLAVES' in todo else [k for k in v if '_SERVICIO_' in k]
+    if 'CUENTAS_LEIDAS' not in todo and '$ver=explode' not in todo and ('["PERFIL_SPRING","MFA_LLAVES"' in todo or 'str_contains($v->key,"_SERVICIO_")) echo' in todo):
+        import base64; q = ('PERFIL_SPRING', 'MFA_LLAVES', 'MFA_LLAVE_VIGENTE', 'SEGURIDAD_PIMIENTA') if 'PERFIL_SPRING' in todo else [k for k in v if '_SERVICIO_' in k]
         print('\n'.join(k + '=' + base64.b64encode(v[k].encode()).decode() for k in q if k in v))
     elif '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
     elif '_ARCHIVOS_(' in todo: print('\n'.join(k + '=' + x for k, x in v.items() if re.match('(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_', k)))
