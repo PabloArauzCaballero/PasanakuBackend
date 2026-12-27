@@ -84,7 +84,8 @@ class CU191Test extends BaseDeAuditoria {
                 "select motivo, valor_nuevo::text as nuevo from comun.bitacora_evento"
                         + " where entidad = 'cola_muerta' and valor_anterior->>'topico' = ? order by secuencia",
                 topico);
-        assertThat(rastro.getValues("motivo", String.class)).containsExactly("se corrigio el permiso", "se corrigio el permiso");
+        assertThat(rastro.getValues("motivo", String.class))
+                .containsExactly("se corrigio el permiso", "se corrigio el permiso");
         assertThat(rastro.getValues("nuevo", String.class).get(1)).contains("\"republicados\": 1");
     }
 

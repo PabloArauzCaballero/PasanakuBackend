@@ -96,6 +96,12 @@ class ColasMuertasWebTest {
         mvc.perform(reprocesar("se levanto el servicio")
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isForbidden());
+        mvc.perform(post("/plataforma/colas-muertas/{topico}/reprocesos", TOPICO)
+                        .header("Idempotency-Key", "a0000000-0000-4000-8000-0000000000c2")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"no me corresponde\"}")
+                        .with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isForbidden());
         verifyNoInteractions(cu191);
     }
 

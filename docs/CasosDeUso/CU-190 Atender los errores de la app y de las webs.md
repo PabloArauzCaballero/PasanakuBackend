@@ -130,4 +130,4 @@ Entonces responde 404 ERROR_INEXISTENTE
 
 ## Ver también
 
-[[CU-189 Registrar un error de la app o de las webs]] · [[grupo_error_cliente]] · [[bitacora_evento]]
+[[CU-189 Registrar un error de la app o de las webs]] · [[CU-191 Atender los mensajes que nadie pudo procesar]] · [[grupo_error_cliente]] · [[bitacora_evento]]

@@ -13912,6 +13912,11 @@
      "endpoints": []
     },
     {
+     "casoDeUso": "CU-191",
+     "titulo": "Atender los mensajes que nadie pudo procesar",
+     "endpoints": []
+    },
+    {
      "casoDeUso": "CU-194",
      "titulo": "Activar el primer autenticador desde el ingreso",
      "endpoints": []
