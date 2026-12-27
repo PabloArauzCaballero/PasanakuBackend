@@ -118,6 +118,10 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
+    # 2026-12-27 · CU-143: la liberacion de una coincidencia confirmada. NULL en los de antes: no habia como liberar.
+    ("cribado_contraparte", "liberado_por"),
+    ("cribado_contraparte", "liberado_en"),
+    ("cribado_contraparte", "motivo_liberacion"),
     # 2026-12-25 · condicion 84: lo ultimo que publicidad dijo de la billetera de un negocio. Version NULL = todavia no se sabe, y
     # entonces se pregunta; frenada_en NULL = puede sacar plata.
     ("cuenta_billetera", "freno_version"),

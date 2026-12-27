@@ -5,6 +5,8 @@ import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
@@ -70,6 +72,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     static final CargaDelExpedienteRepositorio cargaRepo = new CargaDelExpedienteRepositorio();
     static final PaquetesDeSocioRepositorio paquetesRepo = new PaquetesDeSocioRepositorio();
     static final UUID GENERAL = UUID.fromString("e7000000-0000-4000-8000-000000000001");
+    static final ControlesEnListasRepositorio controlesRepo = new ControlesEnListasRepositorio();
+    static final FrenoDelNegocio frenoRepo = new FrenoDelNegocio(new Outbox("publicidad"));
     static DataSourceTransactionManager transacciones;
     static Datos datos;
 
@@ -135,10 +139,19 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         nucleo = new DoblesDeSocios.Nucleo();
         almacen = new DoblesDeSocios.Almacen();
         accesos = new DoblesDeSocios.Accesos(identidad);
-        expedientes = new ExpedientesDeSocio(tx, expedientesRepo, cargaRepo, paquetesRepo, accesos, nucleo, config);
-        cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
+        expedientes = new ExpedientesDeSocio(tx, expedientesRepo, cargaRepo, controlesRepo, paquetesRepo, accesos, nucleo, config);
+        cargar = new CargarExpediente(
+                tx, expedientesRepo, cargaRepo, controlesRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
-                tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
+                tx,
+                expedientesRepo,
+                cargaRepo,
+                controlesRepo,
+                frenoRepo,
+                expedientes,
+                accesos,
+                cumplimiento,
+                Reloj.delSistema());
         cu175 = new CU175PaquetesDeSocio(
                 tx,
                 roles,
@@ -146,8 +159,6 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new BitacoraDelSocio(),
                 new DifusionDeMiembrosRepositorio(),
                 Reloj.delSistema());
-        cu143 = new CU143AltaDeSocioConKyb(
-                tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), cargaRepo, almacen, Reloj.delSistema());
         var usuariosRepo = new UsuariosDelSocioRepositorio();
@@ -163,6 +174,16 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         var parecido = new ParecidoConLosDuenos(documentosEnKyc, accesos, java.time.Duration.ofMillis(1500));
         vinculos = new VinculosConElNegocio(
                 tx, usuariosRepo, new PartesDeclaradasRepositorio(), parecido, Reloj.delSistema());
+        cu143 = new CU143AltaDeSocioConKyb(
+                tx,
+                expedientesRepo,
+                expedientes,
+                cargaRepo,
+                controlesRepo,
+                vinculos,
+                nucleo,
+                new Outbox("publicidad"),
+                Reloj.delSistema());
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);

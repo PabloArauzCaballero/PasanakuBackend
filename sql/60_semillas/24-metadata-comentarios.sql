@@ -5013,6 +5013,9 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_en IS '[NEGOCIO] cuándo se resolvió. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.clave_idempotencia IS '[NEGOCIO] la clave del pedido; reintentar devuelve el mismo cribado. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.creado_en IS '[NEGOCIO] cuándo se cribó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_por IS '[NEGOCIO] el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_en IS '[NEGOCIO] cuándo; vacío mientras el negocio sigue frenado. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.motivo_liberacion IS '[NEGOCIO] por qué. Solo lo ve cumplimiento. [SISTEMA] varchar(1000), opcional.';
 
 -- ===========================================================================
 -- MÓDULO 13 — CONTABILIDAD FINANCIERA Y ERP
@@ -5602,6 +5605,56 @@ COMMENT ON COLUMN publicidad.representante_legal_anterior.id IS '[NEGOCIO] Ident
 COMMENT ON COLUMN publicidad.representante_legal_anterior.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.representante_legal_anterior.representante_id IS '[NEGOCIO] la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_legal_anterior.reemplazado_en IS '[NEGOCIO] cuándo dejó de representarlo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.coincidencia_por_aclarar IS '[NEGOCIO] el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.
+
+**Para qué sirve**: frenar al negocio de inmediato, sin cobrar ni retirar, mientras se aclara (R-PUB-35).. si `publicidad` se corta justo después de pedir el control, el aviso llega y no hay dónde aplicarlo. Fabricar un control dejaba altas pendientes para siempre; no hacer nada dejaba operar al negocio.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `estado`: `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento.
+- `confirmada_por`: quien la confirmó; no la libera ni aprueba a este negocio.
+- `recibida_en`: cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta.
+- `aclarada_por`: quien la liberó; vacío si se aclaró sola.
+- `aclarada_en`: cuándo dejó de frenar por sí misma. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.cribado_id IS '[NEGOCIO] el cribado de cumplimiento, por valor; una fila por cada uno. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.estado IS '[NEGOCIO] `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.confirmada_por IS '[NEGOCIO] quien la confirmó; no la libera ni aprueba a este negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.recibida_en IS '[NEGOCIO] cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.aclarada_por IS '[NEGOCIO] quien la liberó; vacío si se aclaró sola. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.aclarada_en IS '[NEGOCIO] cuándo dejó de frenar por sí misma. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.cribado_de_socio IS '[NEGOCIO] cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
+
+**Para qué sirve**: que una coincidencia no desaparezca. Sin resolver, o confirmada y sin liberar, frena al negocio aunque después cambien el dueño, el representante o los datos (R-PUB-35).. el expediente guarda un solo resultado, el del control vigente. Cambiar a la persona lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidencia confirmada.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `sobre`: `NEGOCIO` (con su representante) o `BENEFICIARIO`.
+- `nombre`: a quién se controló. Dato personal: no va a bitácoras.
+- `documento`: su documento o NIT; hacia afuera sale enmascarado.
+- `representante_id`: quién era el representante legal cuando se hizo; vacío en el de un beneficiario.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez.
+- `listas_simuladas`: si salió de listas inventadas para pruebas.
+- `resuelto_por`: el oficial de cumplimiento que la resolvió; no aprueba a este negocio.
+- `resuelto_en`: cuándo.
+- `liberado_por`: el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento.
+- `liberado_en`: cuándo; vacío mientras frena.
+- `creado_en`: cuándo se hizo el control. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento, por valor; una fila por cada uno. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.sobre IS '[NEGOCIO] `NEGOCIO` (con su representante) o `BENEFICIARIO`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.nombre IS '[NEGOCIO] a quién se controló. Dato personal: no va a bitácoras. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.documento IS '[NEGOCIO] su documento o NIT; hacia afuera sale enmascarado. [SISTEMA] varchar(20), obligatoria (NOT NULL), sensibilidad PERSONAL.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.representante_id IS '[NEGOCIO] quién era el representante legal cuando se hizo; vacío en el de un beneficiario. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.listas_simuladas IS '[NEGOCIO] si salió de listas inventadas para pruebas. [SISTEMA] boolean, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resuelto_por IS '[NEGOCIO] el oficial de cumplimiento que la resolvió; no aprueba a este negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resuelto_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.liberado_por IS '[NEGOCIO] el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.liberado_en IS '[NEGOCIO] cuándo; vacío mientras frena. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.creado_en IS '[NEGOCIO] cuándo se hizo el control. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.actuacion_expediente_kyb IS '[NEGOCIO] quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
 
 **Para qué sirve**: que nadie que cargó algo del expediente lo apruebe (R-PUB-30), y reconstruirlo.. `abierto_por` solo dice quién lo abrió; si otra persona cargaba los documentos y después aprobaba, los cuatro ojos eran dos.

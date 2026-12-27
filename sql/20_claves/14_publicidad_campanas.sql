@@ -69,6 +69,21 @@ ALTER TABLE publicidad.codigo_de_entrega
   ADD CONSTRAINT fk_codigo_de_entrega_compra_a_aliado_id
   FOREIGN KEY (compra_a_aliado_id) REFERENCES publicidad.compra_a_aliado (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.coincidencia_por_aclarar DROP CONSTRAINT IF EXISTS fk_coincidencia_por_aclarar_aclarada_por;
+ALTER TABLE publicidad.coincidencia_por_aclarar
+  ADD CONSTRAINT fk_coincidencia_por_aclarar_aclarada_por
+  FOREIGN KEY (aclarada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.coincidencia_por_aclarar DROP CONSTRAINT IF EXISTS fk_coincidencia_por_aclarar_confirmada_por;
+ALTER TABLE publicidad.coincidencia_por_aclarar
+  ADD CONSTRAINT fk_coincidencia_por_aclarar_confirmada_por
+  FOREIGN KEY (confirmada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.coincidencia_por_aclarar DROP CONSTRAINT IF EXISTS fk_coincidencia_por_aclarar_socio_comercial_id;
+ALTER TABLE publicidad.coincidencia_por_aclarar
+  ADD CONSTRAINT fk_coincidencia_por_aclarar_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_comprada_por;
 ALTER TABLE publicidad.compra_a_aliado
   ADD CONSTRAINT fk_compra_a_aliado_comprada_por
@@ -128,6 +143,26 @@ ALTER TABLE publicidad.conversion_anuncio DROP CONSTRAINT IF EXISTS fk_conversio
 ALTER TABLE publicidad.conversion_anuncio
   ADD CONSTRAINT fk_conversion_anuncio_impresion_id
   FOREIGN KEY (impresion_id) REFERENCES publicidad.impresion_anuncio (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS fk_cribado_de_socio_liberado_por;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT fk_cribado_de_socio_liberado_por
+  FOREIGN KEY (liberado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS fk_cribado_de_socio_representante_id;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT fk_cribado_de_socio_representante_id
+  FOREIGN KEY (representante_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS fk_cribado_de_socio_resuelto_por;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT fk_cribado_de_socio_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS fk_cribado_de_socio_socio_comercial_id;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT fk_cribado_de_socio_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE publicidad.cuenta_publicitaria DROP CONSTRAINT IF EXISTS fk_cuenta_publicitaria_anunciante_id;
 ALTER TABLE publicidad.cuenta_publicitaria

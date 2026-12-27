@@ -23,6 +23,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dar
 export 'package:aportaya_cliente_cumplimiento/src/model/contrato_vigente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/control_de_operaciones.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/dato_pedido.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/efecto_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_aceptacion.dart';
@@ -34,6 +35,8 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_diligencia_docum
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_envio_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_generacion_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_incidente.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_liberacion_de_cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pedido_de_datos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep_beneficiarios_finales_inner.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_prueba_de_continuidad.dart';
@@ -49,6 +52,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_list
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/formulario_de_operacion.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_contraparte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';

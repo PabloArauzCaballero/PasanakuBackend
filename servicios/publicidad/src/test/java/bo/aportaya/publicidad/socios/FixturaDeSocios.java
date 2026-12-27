@@ -10,6 +10,13 @@ import org.jooq.DSLContext;
 /** Las filas, los archivos y las sesiones SINTETICAS de las pruebas de socios; {@code fixtura} entra como duena de la base. */
 abstract class FixturaDeSocios {
 
+    static volatile bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta diceCumplimiento =
+            bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta.LIBRE;
+
+    static final bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento enCumplimiento = socio -> diceCumplimiento;
+    static final io.micrometer.core.instrument.MeterRegistry metricas =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+
     static final AtomicLong SECUENCIA = new AtomicLong(System.nanoTime() % 1_000_000_000L);
 
     static DSLContext fixtura;
@@ -137,5 +144,28 @@ abstract class FixturaDeSocios {
     static String uno(String sql, Object... p) {
         var f = fixtura.fetchOne(sql, p);
         return f == null ? null : String.valueOf(f.get(0));
+    }
+
+    static boolean frenado(UUID socio) {
+        return "true".equals(uno("SELECT publicidad.negocio_frenado(?)", socio));
+    }
+
+    /** Un control en listas con coincidencia sin resolver, anotado como lo anota el alta. Devuelve su cribado. */
+    static UUID controlAnotado(UUID socio) {
+        UUID cribado = UUID.randomUUID();
+        new bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio()
+                .anotar(
+                        fixtura,
+                        new bo.aportaya.publicidad.socios.dominio.ControlEnListas.Nuevo(
+                                socio,
+                                cribado,
+                                false,
+                                "Persona Sintetica",
+                                "3000020",
+                                null,
+                                "COINCIDENCIA_POTENCIAL",
+                                false),
+                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        return cribado;
     }
 }

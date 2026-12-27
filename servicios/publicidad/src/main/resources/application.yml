@@ -127,6 +127,9 @@ aportaya:
     # Condicion 190: cuanto se espera, en total, a kyc y a identidad. Menor que los 2 s que espera nucleo; pasado, 503.
     vinculos:
       plazo: PT1.5S
+    freno:
+      # Conectar y leer, cada uno: juntos entran en los 2 s que nucleo-financiero espera a publicidad.
+      timeout-cumplimiento: PT0.7S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.

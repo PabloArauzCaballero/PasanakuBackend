@@ -48,6 +48,7 @@ class AlarmasEsperadasContratoTest {
             "sobra_dinero_en_custodia",
             "aprobada_sin_activar",
             "prueba_de_alarmas",
+            "control_de_negocio_por_aclarar",
             "hechos_de_la_empresa_sin_asentar",
             "accesos_de_negocio_sin_avisar",
             "control_del_erp_incompleto",

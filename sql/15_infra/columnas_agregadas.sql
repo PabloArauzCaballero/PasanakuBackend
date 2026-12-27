@@ -65,8 +65,14 @@ ALTER TABLE conversaciones.ticket_atencion ADD COLUMN IF NOT EXISTS vencimiento_
 COMMENT ON COLUMN conversaciones.ticket_atencion.vencimiento_avisado IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS liberado_en TIMESTAMPTZ;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_en IS 'cuándo; vacío mientras el negocio sigue frenado.';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS liberado_por UUID;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_por IS 'el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14).';
 ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS 'si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS motivo_liberacion VARCHAR(1000);
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.motivo_liberacion IS 'por qué. Solo lo ve cumplimiento.';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
 COMMENT ON COLUMN cumplimiento.declaracion_origen_fondos.destino IS 'NULL';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
