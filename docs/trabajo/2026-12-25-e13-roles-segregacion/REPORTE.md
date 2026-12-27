@@ -56,6 +56,12 @@ código no nombra roles. **Despliegue:** primero `sql/aplicar.sql` (agrega la co
 (marca las filas ya sembradas), después identidad. Sin la semilla, los duplicados se ofrecen como antes y el comodín de la
 siembra no invita alias. Probado sobre una base con el esquema y las semillas de `dev` y sobre una limpia: 14 raíz, 5
 duplicados, segunda corrida sin error y `svc_identidad` puede leer la columna.
+
+**Cargo `DIRECCION`** (H1.S1.M9): aprueba metas de tableros; cinco permisos de tablero, sin dinero, personas ni
+`AUDITORIA_LEER`, sin asignados, no raíz. `TABLERO_META_APROBAR` ya existía en la rama (riesgo medio, sin cargo): pasa a
+**riesgo alto** para que el cargo se dé con aprobación de otra persona, y la semilla actualiza las bases ya sembradas. Al
+unir con la rama de tableros debe quedar esa fila. `CargoDireccionRepositorioTest` y la matriz del backoffice PASS. Falta
+`CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE`, que se suma al unir ERP.
 - **No cubierto:** la descarga y la revelación desde la pantalla contra el servidor real; captura del aviso de vencimiento.
 - **Visto y ajeno al lote:** `tareas-por-rol.spec.ts` marca sin pantalla la toma y la resolución de tareas de reclamos, y `matriz-de-roles.spec.ts` pasa las 200 líneas.
 - **Ambigüedad:** la descarga del padrón usa `PARTICIPANTES_LEER` y cuenta para el tope de búsquedas; no se creó un permiso de exportar. A confirmar con el dueño.

@@ -461,6 +461,14 @@
           "es_sistema": true,
           "departamento": "SOPORTE",
           "descripcion": "Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero"
+        },
+        {
+          "codigo": "DIRECCION",
+          "nombre": "Dirección",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "EJECUTIVO",
+          "descripcion": "Aprueba las metas de los tableros; no mueve dinero ni administra personas"
         }
       ]
     },
@@ -1424,11 +1432,11 @@
         },
         {
           "codigo": "TABLERO_META_APROBAR",
-          "descripcion": "Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)",
+          "descripcion": "Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)",
           "recurso": "tablero",
           "accion": "APROBAR_META",
           "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
+          "nivel_riesgo": "ALTO",
           "exige_motivo": true
         },
         {
@@ -5395,8 +5403,62 @@
             "$ref": "permiso",
             "codigo": "RESPUESTA_SOPORTE_EDITAR"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_FINANCIERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMERCIAL_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_META_APROBAR"
+          }
         }
       ]
+    },
+    {
+      "comentario": "Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.",
+      "sql": "UPDATE permiso SET nivel_riesgo = 'ALTO', descripcion = 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)'\n WHERE codigo = 'TABLERO_META_APROBAR'\n   AND (nivel_riesgo IS DISTINCT FROM 'ALTO' OR descripcion IS DISTINCT FROM 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)');"
     },
     {
       "comentario": "La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).",
