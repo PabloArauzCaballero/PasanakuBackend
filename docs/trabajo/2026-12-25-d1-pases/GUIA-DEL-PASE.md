@@ -433,7 +433,8 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 
 <!-- pase: preparar,comprobar | seguir -->
 ```bash
-if [ -e pase/estado/caido ] && ! docker ps --format '{{.Names}}' | grep -q '^identidad-'; then
+if [ "$_ETAPA" = comprobar ] && [ ! -e pase/estado/caido ]; then echo "se probo en «preparar»: SEGUIR"
+elif [ -e pase/estado/caido ] && ! docker ps --format '{{.Names}}' | grep -q '^identidad-'; then
   echo "AVISAR: TEST esta caido y el ingreso no se puede probar ahora: «comprobar» lo repite con TEST arriba"; echo SEGUIR
 else
 docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash pase/cuentas.sh --comprobar coolify grupos entregas inversiones garantia kyc nucleo-financiero erp cumplimiento publicidad transparencia aportes

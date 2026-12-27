@@ -10,7 +10,7 @@ sed -i s/COMPRA_EXIGIR_SEGUNDO_FACTOR=true/COMPRA_EXIGIR_SEGUNDO_FACTOR=false/ s
 echo TRASPASO_DE_CUPO_HABILITADO=true >> sim/coolify.env; cerrar "un interruptor que va apagado"; cp sim/c sim/coolify.env
 cp fake/systemctl sim/s; sed -i 's/echo inactive/echo active/' fake/systemctl; cerrar "el despliegue automatico sigue activo"; cp sim/s fake/systemctl
 cp fake/date sim/d; sed -i 's/echo 8/echo 17/' fake/date; cerrar "son las 17"; cp sim/d fake/date
-bash sim/fusionar; cerrar "alguien fusiono en test antes de tiempo"; bash sim/deshacer
+git -C gh.git update-ref refs/heads/test cb3a47fbffff57f410215189741db5ea6101fa43; cerrar "en test hay algo que la guia no conoce"; bash sim/deshacer
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "alter role pasanaku set statement_timeout='1ms'" > /dev/null 2>&1; cerrar "la base no contesta"; docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "set statement_timeout=0" -c "alter role pasanaku reset statement_timeout" > /dev/null
 listo preparar canales; ver "sin escribir la palabra" cerrar no
 cerrar "todo sano: cerrar"

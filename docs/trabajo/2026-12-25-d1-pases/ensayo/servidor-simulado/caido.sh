@@ -15,7 +15,7 @@ listo() { for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estad
 listo preparar canales; echo 15 > sim/hora; ver "cerrar a las 15, TEST caido y test ya movido" '^SEGUIR' cerrar CERRAR; rm sim/hora
 ls -l respaldos/antes-del-pase-*.dump | awk '{print "   respaldo:", $5, "bytes"}'
 bash sim/fusionar; listo preparar cerrar; ver "desplegar con TEST caido" '^SEGUIR' desplegar; echo "   despues: $(filas); andando: $(grep -c ' si$' sim/contenedores)"
-listo desplegar; ver "comprobar, con TEST ya arriba" '^SEGUIR' comprobar
+listo desplegar; ver "comprobar repite el ingreso (el doble no da tokens: para)" '^PARAR.*Un token' comprobar
 echo "== camino 2"; rm -f pase/estado/* respaldos/pase-en-curso.txt
 ver "esquema nuevo ya aplicado: camino 2" '^CAMINO 2' mirar
 echo "SEGUIR $P 1 x" > pase/estado/desplegar; cp respaldos/antes-del-pase-*.dump sim/b.dump; echo "/opt/aportaya/sim/b.dump x" > respaldos/pase-en-curso.txt; ver "volver se niega con el esquema ya nuevo" '^PARAR: antes del pase la base ya tenia' volver VOLVER; rm -f respaldos/pase-en-curso.txt pase/estado/*
