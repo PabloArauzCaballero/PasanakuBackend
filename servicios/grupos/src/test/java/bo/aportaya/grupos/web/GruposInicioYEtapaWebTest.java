@@ -185,7 +185,7 @@ class GruposInicioYEtapaWebTest {
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "0.00"));
         }
 
-        private ResultActions crear(String etapaMinima, int cupos, String aporte, String... masCampos) throws Exception {
+        private ResultActions crear(String etapaMinima, int cupos, String aporte, String... mas) throws Exception {
             String etapa = etapaMinima == null ? "" : ",\"etapaMinima\":\"" + etapaMinima + "\"";
             return mvc.perform(post("/grupos")
                     .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
@@ -197,7 +197,7 @@ class GruposInicioYEtapaWebTest {
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
                              "fechaDeInicio":"2026-12-01"%s%s}
                             """
-                                    .formatted(aporte, cupos, etapa, String.join("", masCampos))));
+                                    .formatted(aporte, cupos, etapa, String.join("", mas))));
         }
 
         private CU20CrearGrupo.EntradaCreacion enviada() {
@@ -277,7 +277,7 @@ class GruposInicioYEtapaWebTest {
         void laEtapaPedidaViaja() throws Exception {
             crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
             assertThat(enviada().etapaMinimaPedida()).isEqualTo("BAJA");
-            assertThat(enviada().topeDelRecargo()).as("omitido, no llega ninguno").isEmpty();
+            assertThat(enviada().topeDelRecargo()).isEmpty();
         }
 
         @Test
@@ -285,7 +285,8 @@ class GruposInicioYEtapaWebTest {
         void topeDelRecargo() throws Exception {
             crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"USD\"}")
                     .andExpect(status().isAccepted());
-            assertThat(enviada().topeDelRecargo().map(t -> t.moneda() + " " + t)).contains("USD 35.50");
+            assertThat(enviada().topeDelRecargo().map(t -> t.moneda() + " " + t))
+                    .contains("USD 35.50");
         }
 
         @Test
