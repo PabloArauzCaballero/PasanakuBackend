@@ -35,12 +35,14 @@ public class CU34PublicarTarifario {
     private final CambioTarifarioRepositorio tarifarios;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final RelevoDeTarifario relevo;
 
     public CU34PublicarTarifario(Datos datos, CambioTarifarioRepositorio tarifarios, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.relevo = new RelevoDeTarifario(tarifarios);
     }
 
     @Transactional
@@ -197,9 +199,9 @@ public class CU34PublicarTarifario {
                         "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
             }
 
-            // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el
-            // nuevo por solapamiento, que es exactamente lo que tiene que hacer.
-            tarifarios.sustituir(dsl, entradaAnterior(dsl, tarifarioNuevoId), ahora);
+            // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
+            tarifarios.vigenteDe(dsl, nuevo.codigo()).ifPresent(rige -> relevo.hacer(dsl, rige, nuevo, ahora));
             if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
@@ -216,13 +218,6 @@ public class CU34PublicarTarifario {
 
             return new SalidaVigencia(tarifarioNuevoId, "VIGENTE", ahora);
         });
-    }
-
-    private UUID entradaAnterior(org.jooq.DSLContext dsl, UUID nuevoId) {
-        return dsl.select(org.jooq.impl.DSL.field("tarifario_anterior_id", UUID.class))
-                .from(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "tarifario")))
-                .where(org.jooq.impl.DSL.field("id", UUID.class).eq(nuevoId))
-                .fetchOne(0, UUID.class);
     }
 
     public record EntradaPublicacion(

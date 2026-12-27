@@ -2,6 +2,7 @@ package bo.aportaya.tarifas.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -112,6 +113,36 @@ public class CambioTarifarioRepositorio {
                                 .and(DSL.field("estado", String.class).eq(desde)))
                         .execute()
                 == 1;
+    }
+
+    /** La version de ese codigo que hoy rige; no siempre es la anterior de la que va a entrar. */
+    public Optional<Tarifario> vigenteDe(DSLContext dsl, String codigo) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("codigo", String.class).eq(codigo))
+                .and(DSL.field("estado", String.class).eq("VIGENTE"))
+                .orderBy(DSL.field("version").desc())
+                .limit(1)
+                .fetchOptional(f -> f.get("id", UUID.class))
+                .flatMap(id -> ver(dsl, id));
+    }
+
+    /** Lo que la version que rige tiene con tarifa y la nueva no: desde la condicion 98 esas operaciones se rechazarian. */
+    public List<String> operacionesQuePierde(DSLContext dsl, UUID vigenteId, UUID nuevoId) {
+        return dsl.fetch(
+                        """
+                        SELECT DISTINCT h.codigo
+                          FROM tarifas.concepto_tarifa c
+                          JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id AND h.activo
+                         WHERE c.tarifario_id = ? AND c.activo
+                           AND NOT EXISTS (SELECT 1 FROM tarifas.concepto_tarifa n
+                                            WHERE n.tarifario_id = ? AND n.activo
+                                              AND n.hecho_generador_id = c.hecho_generador_id)
+                         ORDER BY h.codigo
+                        """,
+                        vigenteId,
+                        nuevoId)
+                .getValues(0, String.class);
     }
 
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */

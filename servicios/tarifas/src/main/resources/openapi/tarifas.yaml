@@ -52,7 +52,8 @@
 #   AP-CU34-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias en
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
 #   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.2.0,
-#                                        carril L9): se publica desde la ultima
+#                                        carril L9): se publica desde la ultima. Tambien al poner en vigencia una mas vieja que la que rige (6.5.0)
+#   AP-CU34-08  VERSION_INCOMPLETA     · 422: a la version que va a regir le falta la tarifa de una operacion que hoy la tiene
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -86,6 +87,8 @@ info:
     Lo gratuito cotiza 0.00 con su concepto. ORDEN DE DESPLIEGUE: semilla (`COM_COMPRA`), nucleo-financiero 3.48.0 y tarifas.
     Nueva `consultarCostoDeOperacion` (`GET /comisiones/costo`), publica y de solo lectura: el costo de cargar o retirar, con la misma
     cuenta que se cobra.
+    Poner en vigencia una version sin la tarifa de una operacion que hoy la tiene es 422 AP-CU34-08 y no cambia nada; lo gratuito
+    tambien se carga. Se compara con la version que rige; una mas vieja que ella es AP-CU34-07.
 
 
     5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
