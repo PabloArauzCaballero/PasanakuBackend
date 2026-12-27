@@ -87,6 +87,20 @@ Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el p
 
 Si además dice `TEST esta caido`, el pase no le exige estar andando: no espera pedidos en camino ni 17 servicios que detener. El respaldo y su prueba siguen siendo obligatorios.
 
+## Respaldo de hoy (no cierra nada)
+
+`bash pase/pase.sh respaldar`. Copia la base a `respaldos/previo-*.dump` y prueba que se pueda restaurar. No depende de la hora ni de que TEST ande, y no reemplaza al respaldo que `cerrar` hace mañana.
+
+<!-- pase: respaldar | juez=respaldo -->
+```bash
+mkdir -p respaldos; D=/opt/aportaya/respaldos/previo-$(date -u +%Y%m%dT%H%M%SZ).dump
+( umask 077; docker exec $PG pg_dump -U "$ADMIN" -Fc pasanaku > "$D" ) && ls -lh "$D"
+docker exec $PG dropdb -U "$ADMIN" --if-exists prueba_respaldo; docker exec $PG createdb -U "$ADMIN" -T template0 prueba_respaldo
+docker exec -i $PG pg_restore -U "$ADMIN" -d prueba_respaldo --exit-on-error < "$D" && echo RESTAURA BIEN
+for b in pasanaku prueba_respaldo; do docker exec $PG psql -U "$ADMIN" -d $b -tAc "select '$b', (select count(*) from identidad.usuario), (select count(*) from nucleo_financiero.movimiento_contable), (select coalesce(sum(debe),0) from nucleo_financiero.movimiento_contable)"; done
+docker exec $PG dropdb -U "$ADMIN" prueba_respaldo
+```
+
 ## Antes de empezar
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
@@ -345,8 +359,12 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 
 <!-- pase: cuentas | juez=cuentas -->
 ```bash
+# el guion lee llaves de «identidad» y necesita su contenedor en marcha. Con TEST caido se arranca solo ese y se lo vuelve a parar.
+_i=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); _enc=
+if [ -e pase/estado/caido ] && [ -n "$_i" ] && [ -z "$(docker ps -q --filter name="^$_i\$")" ]; then docker start "$_i" >/dev/null && _enc=$_i && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
 bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
+[ -z "$_enc" ] || { docker stop "$_enc" >/dev/null && echo "identidad queda detenida, como estaba"; }
 ```
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Con una línea `SIN ARCHIVO`, parar: si las
@@ -1543,13 +1561,17 @@ Con `PARAR`, no hay pase hoy. No se cierra desde las 12:00: con 6 horas se llega
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
-Y que `test` tenga algo que esta guía conoce: lo que corría, la fusión del 27/12 (`9720b345`, ya hecha) o el código del pase. Con cualquier otra cosa, hay cambios que esta guía no conoce:
+Y que `test` ya contenga el código del pase (la fusión está hecha, #1211) y que lo demás sean documentos:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
-test_es() { git -C repo diff --quiet "$1" FETCH_HEAD -- . ':!docs'; }
-# se admiten tres: lo que corria, la fusion ya hecha del 27/12 (#1209) y el codigo del pase.
-git -C repo fetch -q origin test && { test_es 2cb096d08bfc0a4e9b85321112a229a27b2d70a3 || test_es 9720b345fa8fbf682fad9d8bb2193f9a8c176d8d || test_es "$PASE"; } && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+# «test» tiene que contener el commit del pase, y encima de el solo documentos. Con el repositorio recortado se trae mas historia.
+lleva_el_pase() {
+  git -C repo fetch -q origin test || return 1
+  [ "$(git -C repo rev-parse --is-shallow-repository)" = false ] || git -C repo fetch -q --unshallow origin test || return 1
+  git -C repo merge-base --is-ancestor "$PASE" FETCH_HEAD && git -C repo diff --quiet "$PASE" FETCH_HEAD -- . ':!docs'
+}
+lleva_el_pase && echo SEGUIR || echo "PARAR: test no contiene el codigo del pase, o trae algo mas que documentos: avisar"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
@@ -1683,7 +1705,7 @@ La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirm
 
 <!-- pase: desplegar | seguir | esperar=60 -->
 ```bash
-git -C repo fetch -q origin test && git -C repo diff --quiet "$PASE" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia no tiene el codigo del pase"
+git -C repo fetch -q origin test && git -C repo merge-base --is-ancestor "$PASE" FETCH_HEAD && git -C repo diff --quiet "$PASE" FETCH_HEAD -- . ':!docs' && echo SEGUIR || echo "PARAR: test todavia no tiene el codigo del pase"
 ```
 
 Con el código ya en `test` y antes de construir, repetir la consulta de funciones incompatibles (no cambia nada):

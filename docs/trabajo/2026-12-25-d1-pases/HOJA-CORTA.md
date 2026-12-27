@@ -2,7 +2,7 @@
 
 > **Todavía sin código final: no correr el paso 1 hasta que la orquestadora mande la hoja nueva.** El paso 1 de abajo es el del plan anterior.
 
-**TEST está caído. De 08:00 a 10:00 se mira y se prepara; de 10:00 a 16:00 se hace el pase.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
+**TEST está caído. Va en dos tramos: HOY se mira, se respalda y se cargan las cuentas y las variables, sin cortar ni construir nada. MAÑANA, desde las 08:00, se prepara, se cierra y se despliega.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
 ## Cómo se trabaja
 
@@ -23,7 +23,9 @@
 
 **No empezar hasta que la orquestadora diga que los guiones y el código final están listos.**
 
-## De 08:00 a 10:00 · Preparar
+## HOY · a cualquier hora, con TEST caído
+
+Nada de esto corta ni construye. Si no se llega hoy, se hace mañana antes del paso 5.
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
 
@@ -37,9 +39,18 @@ El paso 1 termina con: `codigo del pase: cb3a47fbf · guia: 657a7c267b1cc1f9d5cf
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
 | 1-bis | `bash pase/pase.sh mirar`. Solo lee. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
-| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas de los servicios y del almacén de archivos |
+| 1-ter | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
+| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas. Con TEST caído arranca `identidad` un momento y la vuelve a parar |
 | 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
 | 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
+
+## MAÑANA · desde las 08:00
+
+`preparar` vale 12 horas: se corre mañana, no hoy.
+
+| Paso | Copiar o hacer | Si sale bien |
+|---|---|---|
+| 1 y 1-bis | Repetir `bash pase/pase.sh mirar` | Lo mismo que ayer |
 | 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir. Si pide confirmar tarifas que cobran, mandarlo a la orquestadora: ella dice el comando con `TARIFA_CONFIRMADA=` |
 | 6 | `bash pase/pase.sh canales` | `SEGUIR` |
 | 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |
@@ -69,7 +80,7 @@ El paso 1 termina con: `codigo del pase: cb3a47fbf · guia: 657a7c267b1cc1f9d5cf
 
 | Qué pasó | Qué hacer, solo cuando la orquestadora lo diga |
 |---|---|
-| `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir` y después `bash pase/pase.sh abandonar`: TEST queda como estaba |
+| `cerrar` dijo `PARAR` y no se sigue | `bash pase/pase.sh reabrir`. Para `abandonar`, antes la orquestadora deshace la fusión, que ya está hecha |
 | Se preparó y al final no hay pase | `bash pase/pase.sh abandonar` |
 | `desplegar` o algo posterior no se arregla, o **a las 16:00 no terminó** | Llamar a quien decide volver atrás. Con su sí: `bash pase/pase.sh volver`, y escribir las palabras que pide. **Se pierde lo cargado desde las 10:00.** La orquestadora deshace la fusión con un commit nuevo |
 

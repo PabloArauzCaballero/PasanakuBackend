@@ -8,7 +8,8 @@ filas() { q 'select (select count(*) from identidad.usuario)||$$ personas, $$||(
 apagar() { sed -i 's/ si$/ no/' sim/contenedores; }
 echo "== camino 1"; ver "con TEST andando: camino 1" '^CAMINO 1' mirar; [ ! -e pase/estado/caido ] && echo "bien no se anota caido" || echo "MAL  anoto caido con TEST andando"
 apagar; ver "con TEST caido: camino 1 y lo anota" '^TEST esta caido' mirar
-git -C gh.git update-ref refs/heads/test 9720b345fa8fbf682fad9d8bb2193f9a8c176d8d
+git -C gh.git update-ref refs/heads/test 507606e4ac2a066f67bc5c350eb34acde8a1a951
+ver "respaldar con TEST caido" '^SEGUIR' respaldar; [ ! -e respaldos/pase-en-curso.txt ] && echo "bien no toca el respaldo del pase" || echo "MAL  escribio pase-en-curso"
 echo "   antes: $(filas)"
 bash pase/pase.sh preparar < /dev/null > "${1:-sim}/preparar-caido.txt" 2>&1; echo "   preparar, lo que para:"; grep -E '^PARAR' respaldos/pase/resumen-preparar.txt | sed 's/ · guia.*//' | sed 's/^/     /'
 listo() { for e in "$@"; do echo "SEGUIR $P $(/usr/bin/date +%s) x" > pase/estado/$e; done; }
@@ -16,6 +17,7 @@ listo preparar canales; echo 15 > sim/hora; ver "cerrar a las 15, TEST caido y t
 ls -l respaldos/antes-del-pase-*.dump | awk '{print "   respaldo:", $5, "bytes"}'
 bash sim/fusionar; listo preparar cerrar; ver "desplegar con TEST caido" '^SEGUIR' desplegar; echo "   despues: $(filas); andando: $(grep -c ' si$' sim/contenedores)"
 listo desplegar; ver "comprobar repite el ingreso (el doble no da tokens: para)" '^PARAR.*Un token' comprobar
+echo "== cuentas con TEST caido"; ver "cuentas con identidad detenida" '^SEGUIR' cuentas; [ "$(grep -c ' si$' sim/contenedores)" != 0 ] || echo "bien identidad queda detenida"
 echo "== camino 2"; rm -f pase/estado/* respaldos/pase-en-curso.txt
 ver "esquema nuevo ya aplicado: camino 2" '^CAMINO 2' mirar
 echo "SEGUIR $P 1 x" > pase/estado/desplegar; cp respaldos/antes-del-pase-*.dump sim/b.dump; echo "/opt/aportaya/sim/b.dump x" > respaldos/pase-en-curso.txt; ver "volver se niega con el esquema ya nuevo" '^PARAR: antes del pase la base ya tenia' volver VOLVER; rm -f respaldos/pase-en-curso.txt pase/estado/*

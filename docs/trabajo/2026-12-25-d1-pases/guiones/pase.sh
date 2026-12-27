@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Corre, en orden, los comandos de la guia del pase. Uso: bash pase/pase.sh <etapa>
-#   mirar · cuentas · correo · preparar · canales · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · abandonar · ver)
+#   mirar · respaldar · cuentas · correo · preparar · canales · cerrar · desplegar · comprobar · confirmar · abrir   (y reabrir · volver · abandonar · ver)
 # Las que cambian TEST paran en el primer PARAR. Las que solo miran siguen, y al final dicen todo lo que hay que resolver.
 # Los nombres de aca llevan «_» para no chocar con los de los comandos de la guia, que corren en esta misma terminal.
 _RAIZ=${APORTAYA_RAIZ:-/opt/aportaya}
 cd "$_RAIZ" || exit 1
 _P=$_RAIZ/pase; _ETAPA=${1:-}; _SALIDAS=$_RAIZ/respaldos/pase; mkdir -p "$_SALIDAS" "$_P/estado"; chmod 700 "$_RAIZ/respaldos" "$_SALIDAS"; [ ! -d secretos ] || chmod 700 secretos
 if [ "$_ETAPA" = ver ]; then grep -H . "$_P"/estado/* 2> /dev/null | sed 's|.*/||'; tail -n 5 logs/autodespliegue.log; exit 0; fi
-case $_ETAPA in mirar | cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
+case $_ETAPA in mirar | respaldar | cuentas | correo | preparar | canales | cerrar | desplegar | comprobar | confirmar | abrir | reabrir | volver | abandonar) ;; *) sed -n '2,3p' "$0"; exit 2 ;; esac
 # La direccion publica no esta escrita en ningun guion: la da quien corre el comando. Asi un ensayo nunca llama a TEST.
 if [ "$_ETAPA" = comprobar ] && ! [[ ${DOMINIO_DE_TEST:-} =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; then
   echo "PARAR: falta la direccion de TEST. Copiar entero el comando de la hoja corta, desde DOMINIO_DE_TEST="; exit 1; fi
@@ -108,7 +108,7 @@ terminar() {
 }
 
 case $_ETAPA in
-  cuentas | correo) correr "$_ETAPA" para; terminar ;;
+  respaldar | cuentas | correo) correr "$_ETAPA" para; terminar ;;
   preparar) tocada && { echo "PARAR: el pase ya empezo a cambiar la base"; exit 1; }
     correr preparar todo; terminar ;;
   canales) [ "$(cut -d' ' -f1,2 "$_P/estado/preparar" 2> /dev/null)" = "SOLO-CI $PASE" ] || exige bien preparar

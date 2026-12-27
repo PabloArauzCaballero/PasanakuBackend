@@ -14,7 +14,7 @@ git -C gh.git update-ref refs/heads/test cb3a47fbffff57f410215189741db5ea6101fa4
 docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "alter role pasanaku set statement_timeout='1ms'" > /dev/null 2>&1; cerrar "la base no contesta"; docker exec aportaya-postgres psql -U pasanaku -d postgres -qc "set statement_timeout=0" -c "alter role pasanaku reset statement_timeout" > /dev/null
 listo preparar canales; ver "sin escribir la palabra" cerrar no
 cerrar "todo sano: cerrar"
-listo preparar cerrar; ver "sin fusionar" desplegar; bash sim/fusionar
+listo preparar cerrar; bash sim/deshacer; ver "sin fusionar" desplegar; bash sim/fusionar
 cp fake/curl sim/u; sed -i 's/"target_commitish": "%s"/"target_commitish": "x%s"/' fake/curl; listo preparar cerrar; ver "la app nueva no salio" desplegar; cp sim/u fake/curl
 echo "# cambiado" >> bin/imagenes.sh; listo preparar cerrar; ver "un guion del servidor no es el del pase" desplegar; for g in bin-antes; do git -C repo show "$P:despliegue/host/imagenes.sh" > bin/imagenes.sh; done
 cp fake/reconstruir sim/r; printf '#!/bin/bash\necho "[2026-12-27T09:00:00] SIN DESPLEGAR - 1 construccion fallo" >> /opt/aportaya/logs/autodespliegue.log\nexit 1\n' > fake/reconstruir; listo preparar cerrar; ver "el despliegue falla" desplegar; ver "reabrir despues de eso" reabrir; cp sim/r fake/reconstruir

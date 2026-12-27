@@ -40,5 +40,5 @@ echo "SEGUIR $P 1 x" > pase/estado/desplegar; et "ya se abrio, y escribe VOLVER"
 docker exec -d -e PGAPPNAME=alarmas aportaya-postgres psql -U pasanaku -d pasanaku -c 'select pg_sleep(3600)' # alarmas entra directo a la base: sin detenerla no se puede cambiar el nombre
 echo "   conexiones de alarmas: $(docker exec aportaya-postgres psql -U pasanaku -d postgres -tAc "select count(*) from pg_stat_activity where application_name='alarmas'")"
 (/usr/bin/sleep 15; bash sim/deshacer) & et "ya se abrio, con la palabra completa" volver "BORRAR LO NUEVO"; wait; datos; echo "   andando: $(grep -c " si$" sim/contenedores)"; et "volver otra vez" volver VOLVER
-bash sim/deshacer; echo "== reabrir"; puesto preparar canales; et "cerrar" cerrar CERRAR; et "abandonar con TEST cerrado" abandonar; et "reabrir" reabrir; et "volver despues de reabrir" volver VOLVER
+bash sim/fusionar; echo "== reabrir"; puesto preparar canales; et "cerrar" cerrar CERRAR; et "abandonar con TEST cerrado" abandonar; et "reabrir" reabrir; et "volver despues de reabrir" volver VOLVER
 bash sim/fusionar; et "abandonar con la fusion sin deshacer" abandonar; bash sim/deshacer; et "abandonar" abandonar; ls pase/estado | wc -l
