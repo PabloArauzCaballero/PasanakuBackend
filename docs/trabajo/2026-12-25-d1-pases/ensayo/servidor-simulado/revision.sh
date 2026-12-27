@@ -34,7 +34,7 @@ echo 14 > sim/hora; ver "desplegar a las 14, despues de repetir preparar" '^SEGU
 echo "== 1 · Reinicios"
 c() { grep -o "^$1-[^ ]*" sim/contenedores; }
 T() { listo comprobar; ver "$1" "$2" confirmar; }
-cp sim/contenedores sim/co; printf 'otroproyecto-web-abc si\naportaya-kafka si\n' >> sim/contenedores
+cp sim/contenedores sim/co; echo 'otroproyecto-web-abc si' >> sim/contenedores
 printf 'aportaya-kafka 3\notroproyecto 5\n' > sim/reinicios
 A=$(basename "$(grep -l 'respaldos/topes-antes' pase/bloques/[0-9]*.sh | head -1)" .sh); D=$(basename "$(grep -l 'respaldos/reinicios-base' pase/bloques/[0-9]*.sh | head -1)" .sh)
 solo "^$A\t"; rm -f pase/estado/base-tocada; ver "preparar avisa los reinicios viejos" 'AVISAR: ya tenia 3 reinicios.*aportaya-kafka' preparar; todos
@@ -59,7 +59,7 @@ echo "== 4 · Kafka caido en confirmar"
 B=$(basename "$(grep -l 'colas-antes.txt.*diff\|diff respaldos/colas-antes' pase/bloques/[0-9]*.sh)" .sh); solo "^$B\t"; listo comprobar; touch sim/kafka-caido; ver "confirmar con Kafka caido" '^PARAR' confirmar; rm sim/kafka-caido; T "confirmar con Kafka andando" '^SEGUIR'; todos
 
 echo "== 5 · Listas simuladas"
-rm -f pase/estado/base-tocada; N=$(basename "$(grep -l '^cargadas' pase/bloques/[0-9]*.sh | head -1)" .sh); V=$(basename "$(grep -l 'php artisan tinker' pase/bloques/[0-9]*.sh | head -1)" .sh); solo "^($N|$V)\t"; cp sim/coolify.env sim/c
+rm -f pase/estado/base-tocada; N=$(basename "$(grep -l '^cargadas' pase/bloques/[0-9]*.sh | head -1)" .sh); V=$(basename "$(grep -lF '$ver=explode' pase/bloques/[0-9]*.sh | head -1)" .sh); solo "^($N|$V)\t"; cp sim/coolify.env sim/c
 L='^PARAR'
 ver "el codigo no la trae" '^SEGUIR' preparar
 echo '      CRIBADO_LISTAS_SIMULADAS: "${CRIBADO_LISTAS_SIMULADAS:-false}"' >> pase/textos/pase/docker-compose.coolify.yml; huella
@@ -76,7 +76,7 @@ dinero_en() { solo "^($Q)\t"; if [ "$1" = confirmar ]; then listo comprobar; els
 clon="select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'clave_idempotencia', gen_random_uuid(), 'referencia_proveedor', gen_random_uuid()))).* from aportes.pago p where estado = 'ACREDITADO' and canal = 'BILLETERA_MOVIL' order by id limit 1"
 R="set session_replication_role = replica;"; pagos() { sql "select count(*) || ' pagos, ' || (select count(*) from entregas.entrega_fondo) || ' entregas' from aportes.pago"; }
 sql "create table public.pago_de_antes as select * from aportes.pago" 
-dinero_en preparar "preparar avisa lo que ya estaba" 'AVISAR: ya estan asi hoy.*cuota.*entrega'
+dinero_en preparar "preparar avisa lo que ya estaba" 'AVISAR: ya estan asi hoy.*entrega.*cuota'
 grep -hE '[0-9a-f]{8}-[0-9a-f]{4}' respaldos/pase/resumen-preparar.txt > /dev/null && echo "MAL  el resumen lleva identificadores" || echo "bien el resumen no lleva identificadores"
 dinero_en cerrar "cerrar anota lo viejo y sigue" '^SEGUIR$'; echo "     anotadas al cerrar: $(($(wc -l < respaldos/dinero-al-cerrar.txt) - 1))"
 sin_apagados() { for f in $(grep -l '^apagados$' pase/bloques/[0-9]*.sh); do sed -i 's/^apagados$/echo SEGUIR/' "$f"; done; huella; } # los interruptores se prueban en frenos.sh
