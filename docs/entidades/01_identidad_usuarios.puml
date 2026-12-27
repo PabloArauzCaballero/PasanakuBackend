@@ -1095,6 +1095,21 @@ entity "solicitud_cambio_rol" as solcamrol {
   motivo_resolucion : VARCHAR(160) <<NULL>>
 }
 
+entity "excepcion_segregacion" as excseg {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  # rol_id : UUID <<FK, IDX>>
+  motivo : VARCHAR(160)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA|VENCIDA>>
+  # pedida_por : UUID <<FK>>
+  pedida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<NULL, FK>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_resolucion : VARCHAR(160) <<NULL>>
+}
+
 entity "cuenta_servicio" as ctasvc {
   * id : UUID <<PK>>
   --
@@ -1113,6 +1128,8 @@ entity "cuenta_servicio" as ctasvc {
 
 usuario ||--o{ solcamrol : "propone"
 rol ||--o{ solcamrol : "es objeto de"
+usuario ||--o{ excseg : "recibe"
+rol ||--o{ excseg : "se concede por excepcion"
 usuario ||--o| ctasvc : "es la cuenta"
 rol ||--o{ ctasvc : "acota"
 
@@ -1134,6 +1151,7 @@ entity "par_incompatible" as parinc {
   # permiso_a_id : UUID <<FK>>
   # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
   motivo : VARCHAR(160)
+  admite_excepcion : BOOLEAN <<DEFAULT FALSE>>
 }
 
 entity "usuario_interno" as usuint {

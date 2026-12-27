@@ -51,7 +51,7 @@ superadministradores sin el sí del usuario.
 | H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | HECHO |
 | H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
 | H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
-| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO (no entró antes del corte: pide tabla nueva y cambiar el disparador R-SEG-21) |
+| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | HECHO (2026-12-27: tabla `excepcion_segregacion`, `par_incompatible.admite_excepcion` para las filas 7 y 8, disparador R-SEG-21 y 5 endpoints. Identidad: `test` 361, `webTest` 282, `integrationTest` 774 con los 5 de `CU08ExcepcionTemporalTest`, `contractTest` 26, sin fallos; después `--tests` de excepciones y `RolesControllerWebTest` PASS. `aplicar.sql` y siembra dos veces sobre una base con datos, salida 0. La pantalla es M5) |
 | H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
 | H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
