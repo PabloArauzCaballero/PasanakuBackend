@@ -1,22 +1,20 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
 import 'ayudas_crear_grupo.dart';
 
-/// Lo que se lee cuando el servidor rechaza el alta y no hay un campo para marcar. Backend simulado: cada respuesta de
-/// `POST /grupos` sale en orden (`grupos.yaml`).
-Future<List<String?>> _montar(
-  WidgetTester tester,
-  List<Map<String, dynamic>?> respuestas,
-) async {
-  tester.view.physicalSize = const Size(1080, 7000);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final (:dio, adaptador: _) = dioSimulado();
+/// Qué se lee, qué clave viaja y qué se vuelve a pedir cuando el alta del grupo falla.
+///
+/// Backend simulado: cada respuesta de `POST /grupos` sale en orden (`grupos.yaml`); `null` es un corte de red.
+/// Devuelve las claves con que salió cada envío.
+List<String?> _servidor(Dio dio, List<Map<String, dynamic>?> respuestas) {
   final claves = <String?>[];
   dio.interceptors.add(
     InterceptorsWrapper(
@@ -28,11 +26,11 @@ Future<List<String?>> _montar(
           cuerpo == null
               ? DioException.connectionError(requestOptions: o, reason: 'corte')
               : DioException.badResponse(
-                  statusCode: 422,
+                  statusCode: cuerpo['estado'] as int? ?? 422,
                   requestOptions: o,
                   response: Response<dynamic>(
                     requestOptions: o,
-                    statusCode: 422,
+                    statusCode: cuerpo['estado'] as int? ?? 422,
                     data: cuerpo,
                   ),
                 ),
@@ -42,13 +40,67 @@ Future<List<String?>> _montar(
       },
     ),
   );
-  await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+  return claves;
+}
+
+const _yaUsada = {
+  'codigo': 'AP-CU20-02',
+  'mensaje': 'x',
+  'trazaId': 'traza-02',
+};
+
+Future<List<String?>> _montar(
+  WidgetTester tester,
+  List<Map<String, dynamic>?> respuestas, {
+  Widget pantalla = const PantallaCrearGrupo(),
+  List<Override> extra = const [],
+}) async {
+  tester.view.physicalSize = const Size(1080, 7000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final (:dio, adaptador: _) = dioSimulado();
+  final claves = _servidor(dio, respuestas);
+  await tester.pumpWidget(conApp(pantalla, dio: dio, extra: extra));
   await asentar(tester);
+  if (pantalla is _Antes) await _entrar(tester);
+  await _llenarYCrear(tester);
+  return claves;
+}
+
+/// La pantalla de la que se entra a «Crear grupo» y a la que se vuelve. Mira la lista, como la pestaña «Grupos».
+class _Antes extends ConsumerWidget {
+  const _Antes();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(misGruposProvider);
+    return Center(
+      child: TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PantallaCrearGrupo()),
+        ),
+        child: const Text('entrar'),
+      ),
+    );
+  }
+}
+
+Future<void> _entrar(WidgetTester tester) async {
+  await tester.tap(find.text('entrar'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _salir(WidgetTester tester) async {
+  tester.state<NavigatorState>(find.byType(Navigator)).pop();
+  await tester.pumpAndSettle();
+  expect(find.byType(PantallaCrearGrupo), findsNothing);
+}
+
+Future<void> _llenarYCrear(WidgetTester tester) async {
   await _escribir(tester, 0, 'Grupo de prueba');
   await _escribir(tester, 1, '200,00');
   await siguientePaso(tester, veces: 2);
   await _crear(tester);
-  return claves;
 }
 
 Future<void> _escribir(WidgetTester tester, int campo, String texto) async {
@@ -65,10 +117,7 @@ void main() {
   testWidgets(
     'corte de red y un dato cambiado: no crea otro y dice que el grupo puede estar creado',
     (tester) async {
-      final claves = await _montar(tester, [
-        null,
-        {'codigo': 'AP-CU20-02', 'mensaje': 'x', 'trazaId': 'traza-02'},
-      ]);
+      final claves = await _montar(tester, [null, _yaUsada]);
       await pasoAnterior(tester);
       await pasoAnterior(tester);
       await _escribir(tester, 0, 'Otro nombre');
@@ -105,6 +154,61 @@ void main() {
         find.textContaining('Tu etapa todavía no permite un grupo de este'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'AP-CU20-02: adentro la clave es la misma aunque se insista; al salir y volver a entrar es otra',
+    (tester) async {
+      final claves = await _montar(tester, [
+        null,
+        _yaUsada,
+        _yaUsada,
+        null,
+      ], pantalla: const _Antes());
+      await _crear(tester);
+      await _crear(tester);
+      expect(claves, hasLength(3));
+      expect(claves.toSet(), hasLength(1), reason: 'adentro no cambia');
+
+      await _salir(tester);
+      await _entrar(tester);
+      await _llenarYCrear(tester);
+      expect(claves, hasLength(4));
+      expect(claves.last, isNotNull);
+      expect(claves.last, isNot(claves.first));
+    },
+  );
+
+  testWidgets(
+    'AP-CU20-02 y después un corte: la clave ya estaba usada y al salir se suelta',
+    (tester) async {
+      final claves = await _montar(tester, [
+        _yaUsada,
+        null,
+        null,
+      ], pantalla: const _Antes());
+      await _crear(tester);
+      await _salir(tester);
+      await _entrar(tester);
+      await _llenarYCrear(tester);
+      expect(claves[1], claves[0]);
+      expect(claves[2], isNot(claves[0]));
+    },
+  );
+
+  testWidgets(
+    'corte sin respuesta: al salir y volver a entrar la clave sigue',
+    (tester) async {
+      final claves = await _montar(tester, [
+        null,
+        null,
+      ], pantalla: const _Antes());
+      await _salir(tester);
+      await _entrar(tester);
+      await _llenarYCrear(tester);
+      expect(claves, hasLength(2));
+      expect(claves.last, claves.first);
     },
   );
 }

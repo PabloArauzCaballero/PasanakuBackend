@@ -15,6 +15,9 @@ import 'etapa_minima.dart';
 class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
   static const formularioId = 'cu20-crear-grupo';
 
+  /// El servidor dijo que esta clave ya creó otro grupo.
+  bool _claveYaUsada = false;
+
   @override
   Future<SalidaGrupo?> build() async {
     ref.watch(generacionDeSesionProvider);
@@ -22,6 +25,13 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
     // selector está en un ListView perezoso y se desmonta al desplazarse. Sin esta
     // escucha la elección se liberaba y `enviar` mandaba la etapa propia, más alta.
     ref.listen(etapaMinimaElegidaProvider, (_, _) {});
+    // La clave ya usada se suelta recién al salir: acá adentro, un segundo toque con otra clave crearía otro grupo.
+    // Tras un corte sin respuesta no se suelta: no se sabe si el grupo se creó.
+    _claveYaUsada = false;
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    ref.onDispose(() {
+      if (_claveYaUsada) idempotencia.cerrarAlSalir(formularioId);
+    });
     return null;
   }
 
@@ -62,10 +72,9 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
       state = AsyncData(r.data);
     } catch (e) {
       if (!ref.mounted) return;
-      state = AsyncError(
-        rechazoDeCrear(e, tope: topeRecargoMora),
-        StackTrace.current,
-      );
+      final rechazo = rechazoDeCrear(e, tope: topeRecargoMora);
+      _claveYaUsada = _claveYaUsada || _esClaveYaUsada(rechazo);
+      state = AsyncError(rechazo, StackTrace.current);
     }
   }
 }
@@ -128,6 +137,8 @@ Object rechazoDeCrear(Object e, {String? tope}) {
     aporteMax: aporte is String ? aporte : null,
   );
 }
+
+bool _esClaveYaUsada(Object e) => e is ErrorDeApi && e.codigo == 'AP-CU20-02';
 
 final _importe = RegExp(r'^\d+\.\d{2}$');
 
