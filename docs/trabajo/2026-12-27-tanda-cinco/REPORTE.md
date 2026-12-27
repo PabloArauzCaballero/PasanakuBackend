@@ -1,9 +1,9 @@
-> **AVANCE: 1 / 14 — 7,1 %.**
+> **AVANCE: 3 / 14 — 21,4 %.**
 
 # Reporte — Quinta tanda hacia `dev`
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-tanda-cinco-20261227`, sobre la cuarta (`4a458dfd2`). Sin PR abierto.
-- Peldaño: `RUNS`. La unión compila; las pruebas y la CI están corriendo. Nada se desplegó.
+- Peldaño: `RUNS` para la unión: compila todo y no queda ningún rojo conocido, pero la integración entera corre en la CI sobre el SHA final. Nada se desplegó.
 
 ## Qué entró
 | Orden | De | Qué trae |
@@ -33,6 +33,10 @@
 | Esquemas de `publicidad.socio_frenado` y `socio_liberado` | Los saca el generador: nadie los publica todavía. Quedan sus pactos, y constan en `eventos-sin-oyente.json` |
 | `generar_compose.py` | `RECARGA_AVISOS_SECRETO` entre los secretos declarados |
 
+| `ConsultarCatalogoDeDatosTest` | Suma `corrida_de_atrasados` a la lista exacta de `aportes` |
+| `BaseDeReenvio` | Pide la imagen de Kafka como las demás pruebas; así la CI la baja del espejo |
+| `AlarmasDeDineroContratoTest` | Declara que `ConsumidorDeFrenosDeSociosKafka` no mueve plata: frena o libera a un negocio |
+
 ## Orden de despliegue
 Va después de la cuarta tanda, y no cambia el orden de ella.
 1. **Base primero:** `sql/aplicar.sql` y `60_semillas/sembrar.sql`. Agrega siete columnas y cuatro tablas `corrida_de_atrasados`. No borra nada.
@@ -49,19 +53,38 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Los PR abiertos clasificados por contenido, y la lista de los que se pueden cerrar, enviada a la coordinadora | tablas de arriba | HECHO |
+| H1.S1.M10 | Una entrega o cobertura guardada con la clave vieja no mueve la plata otra vez, y el diagnóstico ve lo mismo que el trabajo | las tres clases `CU24…Billetera…` | PASS; con el sabotaje fallan 3 de 4 · [pruebas](./evidencia/pruebas.txt) |
+| H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 
 ## A medias
-ninguna
+### H1.S1.M2, M3, M4 y M5 — Las cuatro piezas unidas
+- Qué anda: compilan todas; unitarias, web y contratos de los módulos tocados en verde, y la integración de `comun-mensajeria`.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: que termine la integración de `nucleo-financiero`, `aportes`, `entregas`, `garantia` y `tarifas`.
+- Dónde quedó: en esta rama, que compila.
+
+### H1.S2.M2 — Pruebas de los módulos tocados
+- Qué anda: lo de arriba, y los cinco rojos que aparecieron, corregidos.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: la misma integración, y las pruebas del frontend.
+- Dónde quedó: las corre la CI sobre el SHA final.
 
 ## Pendiente
-@@PENDIENTE
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1.M6, M7 | DESCARTADO | La cuarta tanda ya lo trae |
+| H1.S1.M8, M9 | DESCARTADO | Van en la sexta tanda |
+| H1.S2.M3 | TODO | Que termine la CI sobre el SHA final |
+| H1.S2.M4 | TODO | Que #1208 esté en `dev`, la CI en verde y el visto de la revisión sobre ese SHA |
 
 ## Evidencia
+- [Pruebas](./evidencia/pruebas.txt) y [verificadores](./evidencia/verificadores.txt).
 - [Base](./evidencia/base.txt): actualizar dos veces una base con datos no pierde filas y deja el mismo esquema que una nueva; humo 197 de 197.
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
 - El freno contra `publicidad` de verdad: se probó con dobles (deja pasar, frena y no contesta).
+- `COMPLETAR_BILLETERAS_HABILITADO` sobre datos de producción.
 - El aviso de recarga contra el proveedor real, y el reenvío de atrasados con datos de producción.
 
 ## Desvíos del plan
