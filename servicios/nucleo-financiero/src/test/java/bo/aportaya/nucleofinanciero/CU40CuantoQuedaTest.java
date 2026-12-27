@@ -63,7 +63,7 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
     }
 
     @Test
-    @DisplayName("rechaza · el importe no queda en la bitacora, y el texto tampoco lo dice (el evento: CU40Test)")
+    @DisplayName("rechaza · el importe no queda en la bitacora, y el texto tampoco lo dice (el evento: CU40EventoDeRechazoTest)")
     void sinRastroDelImporte(CapturedOutput salida) {
         fixtura.limite("RETIRO", "ESTANDAR", "DIA", new BigDecimal("437.29"), null);
 

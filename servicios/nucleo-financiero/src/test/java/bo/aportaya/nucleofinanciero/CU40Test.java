@@ -64,26 +64,6 @@ class CU40Test extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("rechaza · cuando quien llama sigue adelante, el evento queda guardado y no lleva ningun importe")
-    void elEventoNoLlevaImporte() {
-        UUID usuario = fixtura.usuario();
-        UUID cuenta = fixtura.billetera(usuario, ESTANDAR, new BigDecimal("5000.00"));
-        fixtura.limite(RETIRO, ESTANDAR, "MES", new BigDecimal("437.29"), null);
-
-        Boolean cabe = transaccion.execute(e -> limitesCU.cabeDentroDe(
-                dsl, new EntradaLimites(cuenta, RETIRO, bob("438.31")), contextoDe(usuario), java.time.Instant.now()));
-
-        assertThat(cabe).isFalse();
-        var eventos = dslFixtura.fetch(
-                "SELECT payload::text AS payload FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.limite_rechazo' AND agregado_id = ?",
-                cuenta);
-        assertThat(eventos).hasSize(1);
-        assertThat(eventos.get(0).get("payload", String.class))
-                .contains("\"concepto\"", "\"motivo\"")
-                .doesNotContain("437", "438");
-    }
-
-    @Test
     @DisplayName(
             "Dado un concepto sin límite configurado para el nivel del usuario · Cuando se evalúa una operación · Entonces se rechaza por ausencia de límite (denegar por omisión)")
     void criterio2() {

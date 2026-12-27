@@ -41,6 +41,10 @@ info:
 
     1.7.1 (2026-12-26) · une 1.6.1 y 1.7.0, sin operaciones ni campos nuevos.
 
+    1.8.0 (2026-12-27) · CU-83, sin cambio de forma: en `proponerCambioDeProveedor` el segundo factor firma el pedido entero
+    (proveedor, accion y prioridad) y no solo el proveedor. Nadie lo usaba todavia: identidad firma el acto desde 2.40.0.
+    `verificarSupresion` cuenta las bajas de todos los canales, tambien SMS y WHATSAPP.
+
 servers:
   - url: /api/v1
 
