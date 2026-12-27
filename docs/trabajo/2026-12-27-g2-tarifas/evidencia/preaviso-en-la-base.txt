@@ -1,0 +1,15 @@
+== con el rol del servicio, sobre el SQL de la rama
+
+    caso     | sube 
+-------------+------
+ fijo 5 -> 6 | t
+(1 row)
+
+                             caso                              | sube 
+---------------------------------------------------------------+------
+ 5 sin gravar -> 5 gravado, con el IVA desde dentro de 10 dias | t
+(1 row)
+
+psql:17: ERROR:  R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso
+CONTEXT:  PL/pgSQL function fn_tar_validar_preaviso() line 19 at RAISE
+psql:18: ERROR:  current transaction is aborted, commands ignored until end of transaction block

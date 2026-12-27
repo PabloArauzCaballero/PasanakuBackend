@@ -12,64 +12,72 @@
 - `aportes` ya rechaza cuando no hay concepto, y el suyo está sembrado: no cambia.
 
 ## Alcance
-- IN: los seis PR, con sus pruebas, generados y documentos de operación.
+- IN: los seis PR y el preaviso medido contra la versión que rige, con sus pruebas, generados y documentos de operación.
 - OUT: #1139; cualquier valor de una tarifa; textos del backoffice y pantallas de la web y la app.
 - Ambigüedades registradas: ninguna que bloquee. El valor de cada tarifa lo decide una persona y no se toca.
 
 ## H1 — Las tarifas se nombran, se siembran y se controlan
 **CA:** Dado el tarifario sembrado, cuando se carga saldo, se retira, se compra o se paga con QR, entonces se cobra lo mismo que antes, y una operación sin tarifa se rechaza.
 **DoD:** pruebas de los módulos tocados, `aplicar.sql` dos veces, generados y verificadores al día.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — #1059 · Los nombres del catálogo y la comisión del QR
-**CA:** Dado un pago con QR en el local, cuando se paga, entonces el negocio recibe el importe entero, por una política escrita. **DoD:** los de la tabla. **Estado:** EN CURSO
+**CA:** Dado un pago con QR en el local, cuando se paga, entonces el negocio recibe el importe entero, por una política escrita. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Recarga y retiro con el hecho del catálogo | Viaja `RECARGA_ACREDITADA` y `RETIRO_EJECUTADO` | `*CotizadorPorHttpTest`, `*CU12PactoTarifasTest`, `*CU12ContraTarifasRealTest` | TODO |
-| H1.S1.M2 | Comisión del QR escrita | Con una tarifa de compra cargada, el QR no la usa | `*CU12PagoANegocioPorQrTest` | TODO |
-| H1.S1.M3 | El pacto de la compra, del lado que responde | Cada interacción da lo que dice el archivo | `*CU13PactoCompra*` | TODO |
-| H1.S1.M4 | Desde cuándo se puede retirar | AP-CU11-03 trae `disponibleDesde` | `*CU11RetiroRechazadoTest`, `*CuentaEnEsperaTest` | TODO |
-| H1.S1.M5 | Instructivo de la espera | Dice qué se carga y quiénes | `docs/operacion/espera-de-cuenta-nueva.md` | TODO |
+| H1.S1.M1 | Recarga y retiro con el hecho del catálogo | Viaja `RECARGA_ACREDITADA` y `RETIRO_EJECUTADO` | `*CotizadorPorHttpTest`, `*CU12PactoTarifasTest`, `*CU12ContraTarifasRealTest` | HECHO |
+| H1.S1.M2 | Comisión del QR escrita | Con una tarifa de compra cargada, el QR no la usa | `*CU12PagoANegocioPorQrTest` | HECHO |
+| H1.S1.M3 | El pacto de la compra, del lado que responde | Cada interacción da lo que dice el archivo | `*CU13PactoCompra*` | HECHO |
+| H1.S1.M4 | Desde cuándo se puede retirar | AP-CU11-03 trae `disponibleDesde` | `*CU11RetiroRechazadoTest`, `*CuentaEnEsperaTest` | HECHO |
+| H1.S1.M5 | Instructivo de la espera | Dice qué se carga y quiénes | `docs/operacion/espera-de-cuenta-nueva.md` | HECHO |
 
 ### H1.S2 — #1121 · Lo gratuito se escribe
-**CA:** Dada una operación sin concepto, cuando se cotiza, entonces se rechaza y no se mueve plata. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** Dada una operación sin concepto, cuando se cotiza, entonces se rechaza y no se mueve plata. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Sembrar `COM_COMPRA` gratuito | La compra cotiza 0,00 | `aplicar.sql` dos veces y consulta | TODO |
-| H1.S2.M2 | Rechazo en los dos servicios | AP-CU30-01, sin `gratuita`; AP-CU13-11 al pagar | `*CU30CompraAAliado*`, `*CU13PactoTarifasTest`, `*CotizadorPorHttpTest` | TODO |
-| H1.S2.M3 | Control en CI | Un hecho sin concepto falla | `verificar_tarifas.py --self-test` | TODO |
+| H1.S2.M1 | Sembrar `COM_COMPRA` gratuito | La compra cotiza 0,00 | `aplicar.sql` dos veces y consulta | HECHO |
+| H1.S2.M2 | Rechazo en los dos servicios | AP-CU30-01, sin `gratuita`; AP-CU13-11 al pagar | `*CU30CompraAAliado*`, `*CU13PactoTarifasTest`, `*CotizadorPorHttpTest` | HECHO |
+| H1.S2.M3 | Control en CI | Un hecho sin concepto falla | `verificar_tarifas.py --self-test` | HECHO |
 
 ### H1.S3 — #1131 · Simulación pública de costos
-**CA:** Dada una persona sin sesión, cuando consulta el costo de cargar o retirar, entonces ve el que se cobra. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** Dada una persona sin sesión, cuando consulta el costo de cargar o retirar, entonces ve el que se cobra. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `GET /comisiones/costo` | Misma cuenta que la cotización; no escribe nada | `*CU30SimulacionPublicaTest` | TODO |
-| H1.S3.M2 | Límite de pedidos en Kong | La ruta pública tiene `rate-limiting` | `generar_gateway.py` sin divergencia | TODO |
+| H1.S3.M1 | `GET /comisiones/costo` | Misma cuenta que la cotización; no escribe nada | `*CU30SimulacionPublicaTest` | HECHO |
+| H1.S3.M2 | Límite de pedidos en Kong | La ruta pública tiene `rate-limiting` | `generar_gateway.py` sin divergencia | HECHO |
 
 ### H1.S4 — #1134 · Control previo al despliegue
-**CA:** Dado un ambiente sin una tarifa, cuando se corre la consulta, entonces dice PARAR y la nombra. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** Dado un ambiente sin una tarifa, cuando se corre la consulta, entonces dice PARAR y la nombra. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | La consulta | SEGUIR completa; PARAR incompleta | `psql -f despliegue/diagnosticos/tarifario_vigente_incompleto.sql` | TODO |
+| H1.S4.M1 | La consulta | SEGUIR completa; PARAR incompleta | `psql -f despliegue/diagnosticos/tarifario_vigente_incompleto.sql` | HECHO |
 
 ### H1.S5 — #1148 · Una versión incompleta no entra en vigencia
-**CA:** Dada una versión sin una tarifa que hoy existe, cuando se la pone en vigencia, entonces AP-CU34-08 y sigue la de antes. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** Dada una versión sin una tarifa que hoy existe, cuando se la pone en vigencia, entonces AP-CU34-08 y sigue la de antes. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | La comprobación contra la que rige | Incompleta: rechazo; completa: entra | `*CU34*` | TODO |
+| H1.S5.M1 | La comprobación contra la que rige | Incompleta: rechazo; completa: entra | `*CU34*` | HECHO |
 
 ### H1.S6 — #1158 · Porcentajes entre 0 y 1
-**CA:** Dado un porcentaje fuera de rango, cuando se guarda, entonces la base lo rechaza. **DoD:** los de la tabla. **Estado:** TODO
+**CA:** Dado un porcentaje fuera de rango, cuando se guarda, entonces la base lo rechaza. **DoD:** los de la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | R-TAR-29 | 30, 1.0001 y −0.0001 no entran; 0.0035 sí | `*CU30RechazosTest` | TODO |
-| H1.S6.M2 | Consulta previa | Cero filas y SEGUIR en una base sana | `psql -f despliegue/diagnosticos/porcentajes_fuera_de_rango.sql` | TODO |
+| H1.S6.M1 | R-TAR-29 | 30, 1.0001 y −0.0001 no entran; 0.0035 sí | `*CU30RechazosTest` | HECHO |
+| H1.S6.M2 | Consulta previa | Cero filas y SEGUIR en una base sana | `psql -f despliegue/diagnosticos/porcentajes_fuera_de_rango.sql` | HECHO |
+
+### H1.S8 — El preaviso se mide contra la versión que rige (pedido durante el trabajo, commit aparte)
+**CA:** Dada una versión publicada sin preaviso, cuando cobra más que la que rige, entonces AP-CU34-01, en el servicio y en la base. **DoD:** los de la tabla. **Estado:** HECHO
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S8.M1 | Una sola cuenta para el servicio y la base | Suba, concepto nuevo, piso, techo, tramo o impuesto futuro: no entra | `*CU34PreavisoContraLaQueRigeTest` | HECHO |
+| H1.S8.M2 | Lo que sí entra | Rebaja respecto de la que rige, primera publicación y suba con su preaviso cumplido | la misma clase | HECHO |
+| H1.S8.M3 | Cero días no es preaviso | No se publica y no habilita una suba | la misma clase | HECHO |
 
 ### H1.S7 — Regresión
-**CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** TODO
+**CA:** Dados los módulos tocados, cuando se corren, entonces 0 fallas. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S7.M1 | Módulos y generados | 0 fallas y nada cambia | Gradle por partes, `regenerar.sh --rapido`, `verificar_*.py` | TODO |
+| H1.S7.M1 | Módulos y generados | 0 fallas y nada cambia | Gradle por partes, `regenerar.sh --rapido`, `verificar_*.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

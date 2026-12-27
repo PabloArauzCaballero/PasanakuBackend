@@ -1,0 +1,54 @@
+== tarifario_vigente_incompleto.sql sobre la siembra completa
+BEGIN
+SET
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ SEGUIR    |                    1
+(1 row)
+
+ROLLBACK
+== porcentajes_fuera_de_rango.sql sobre la siembra completa
+BEGIN
+SET
+ tabla | id | codigo | valor 
+-------+----+--------+-------
+(0 rows)
+
+ resultado 
+-----------
+ SEGUIR
+(1 row)
+
+ROLLBACK
+== tarifario_vigente_incompleto.sql con una fila preparada para la prueba
+BEGIN
+SET
+ version | estado  |      falta      
+---------+---------+-----------------
+       1 | VIGENTE | COMPRA_A_ALIADO
+(1 row)
+
+ resultado | tarifarios_que_rigen 
+-----------+----------------------
+ PARAR     |                    1
+(1 row)
+
+ROLLBACK
+== porcentajes_fuera_de_rango.sql con una fila preparada para la prueba
+BEGIN
+SET
+      tabla      |                  id                  |   codigo    |  valor  
+-----------------+--------------------------------------+-------------+---------
+ concepto_tarifa | 96b1cca7-a4a8-454f-9263-7977c22b3190 | COM_ENTREGA | 30.0000
+(1 row)
+
+ resultado 
+-----------
+ PARAR
+(1 row)
+
+ROLLBACK

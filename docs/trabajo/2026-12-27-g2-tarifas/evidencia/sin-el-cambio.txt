@@ -1,0 +1,25 @@
+Qué pruebas fallan al sacar cada cambio. Se sacó del código, se corrió y se devolvió.
+
+
+=== M1 tarifas: sin AP-CU30-01, sin control de operaciones, sin control de suba en el servicio, sin CHECK, sin fechas de impuestos
+FALLA CU30CompraAAliadoRolRealTest | Dada una operación sin su concepto en el tarifario · Cuando se cotiza · Entonces se rechaza con AP-CU30-01 y no se dice que sea gratuita · Y no queda  | org.opentest4j.AssertionFailedError: expected: "AP-CU30-01" but was: "AP-CU30-02"
+FALLA CU30RechazosTest | rechaza por R-TAR-29 | java.lang.AssertionError: [30] Expecting actual: "" to contain: "ck_concepto_porcentual_fraccion"
+FALLA CU30SimulacionPublicaTest | rechaza · una operacion sin tarifa es un error, nunca cero; sin tarifario publicado, tambien | org.opentest4j.AssertionFailedError: expected: "AP-CU30-01" but was: "AP-CU30-02"
+FALLA CU34PreavisoContraLaQueRigeTest | Dado un incremento con el preaviso sin cumplir y encima una rebaja que sigue mas cara que la que rige · Cuando se pone en vigencia la rebaja · Entonce
+FALLA CU34PreavisoContraLaQueRigeTest | rechaza sin aviso un impuesto que hoy no se paga, aunque empiece despues
+FALLA CU34PreavisoContraLaQueRigeTest | rechaza un preaviso de cero dias, y uno ya guardado no habilita una suba
+FALLA CU34PreavisoContraLaQueRigeTest | Dado un incremento con su preaviso cumplido y una rebaja publicada encima · Cuando entran una despues de la otra · Entonces rige la rebaja | org.opentest4j.AssertionFailedError: expected: "entra" but was: "AP-CU34-01"
+FALLA CU34PreavisoContraLaQueRigeTest | rechaza si algun importe paga mas: cuentan el piso, el techo y cada tramo
+FALLA CU34PreavisoContraLaQueRigeTest | rechaza una suba o un concepto nuevo publicados como rebaja; lo mismo que rige entra
+FALLA CU34RechazosTest | rechaza saltear el control publicando otra encima: se compara con la que rige, y no se vuelve a una vieja | java.lang.NullPointerException: Cannot invoke "bo.aportaya.plataforma.dominio.ErrorDeNegocio.codigo()" because "error" is null
+FALLA CU34RechazosTest | Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra · Cuando se la quiere poner en vigencia · Entonces AP-CU34-08, sigue rigi | java.lang.AssertionError: Expecting code to raise a throwable.
+80 pruebas corridas
+
+=== M2 nucleo: hechos sin el nombre del catalogo, QR por tarifario, sin disponibleDesde
+FALLA CU11RetiroRechazadoTest | rechaza · en espera de seguridad dice desde cuándo se puede retirar (AP-CU11-03) | java.time.format.DateTimeParseException: Text '' could not be parsed at index 0
+FALLA CU12ContraTarifasRealTest | rechaza · R-TAR-23: otra cuenta cotizo antes por Bs 1; retirar 100 cuesta 3 y deja 97, no 99,97 | java.lang.AssertionError: Expecting KeySetView: ["<id>"] to contain: ["<id>"] but could not find the following element(s): ["<id>"]
+FALLA CU12ContraTarifasRealTest | concurrencia · tarifas real: el retiro cobra el precio que se mostro, y cuatro envios juntos son una sola orden | org.opentest4j.AssertionFailedError: [{"codigo":"AP-CU11-01","mensaje":"No se pudo confirmar el costo de la operacion: intentalo de nuevo.","detalle":
+FALLA CU12PactoTarifasTest | reintento · pacto del retiro con costo: el precio que se mostro es el que se cobra, y las dos veces se cotiza con la misma clave | neda":"BOB"}} but was: {"codigoTarifario":"GENERAL","hechoGenerador":"RETIRO_ACREDITADO","referenciaTipo":"TRANSACCION_BILLETERA","referenciaId":"<id>
+FALLA CU12PactoTarifasTest | cuadre · pacto de la recarga: cotiza ORDEN_RECARGA y muestra el costo que tarifas contesto | 00.00","moneda":"BOB"}} but was: {"codigoTarifario":"GENERAL","hechoGenerador":"RECARGA","referenciaTipo":"TRANSACCION_BILLETERA","referenciaId":"<id>
+FALLA CU12PagoANegocioPorQrTest | Dado un pago a un negocio por QR y una tarifa cargada para la compra en la tienda · Cuando se paga · Entonces el negocio recibe el importe entero, por
+50 pruebas corridas
