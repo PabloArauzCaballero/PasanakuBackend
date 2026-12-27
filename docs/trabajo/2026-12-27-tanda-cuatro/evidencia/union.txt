@@ -6,11 +6,13 @@ c210b37d7 esta
 0e85b93a3 esta
 fe169277e esta
 53eba838e esta
+ea806732c esta
 f4ba6eaa7 no esta
 1e8b4b37d no esta
 3e5991fe2 no esta
 0c9c8e696 no esta
 
+76fcb790d merge: mora, tope del recargo y grupo perfecto [skip ci]
 b66ccf23a merge: plataforma [skip ci]
 26db2c363 merge: retoque final del pago automatico [skip ci]
 ac27efe83 merge: documentos grandes, memoria y accesos de negocio [skip ci]

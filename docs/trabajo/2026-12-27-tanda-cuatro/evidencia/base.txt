@@ -1,12 +1,14 @@
 # sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba),
 # mas dos preferencias de pago automatico y una decision de cuenta guardadas antes
 dev: 577 tablas, 2647 filas
-vuelta 1: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
-vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
+vuelta 1: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
+vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 
 ## esquema, de dev a la primera vuelta
 > CREATE INDEX ix_aportes_evtdom_agregado ON aportes.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_auditoria_evtdom_agregado ON auditoria.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_aviso_de_mora_por_retomar ON garantia.aviso_de_mora USING btree (proximo_intento_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'POR_CONFIRMAR'::character varying])::text[]))
+> CREATE INDEX ix_aviso_de_mora_registro_id ON garantia.aviso_de_mora USING btree (registro_id)
 > CREATE INDEX ix_conversaciones_evtdom_agregado ON conversaciones.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_corrida_pago_automatico_dia ON aportes.corrida_pago_automatico USING btree (dia)
 > CREATE INDEX ix_corrida_pago_automatico_inicio_id ON aportes.corrida_pago_automatico USING btree (inicio_id)
@@ -23,10 +25,12 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > CREATE INDEX ix_nucleo_financiero_evtdom_agregado ON nucleo_financiero.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_organizador_evtdom_agregado ON organizador.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_publicidad_evtdom_agregado ON publicidad.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_registro_incumplimiento_obligacion_id ON garantia.registro_incumplimiento USING btree (obligacion_id)
 > CREATE INDEX ix_tarifas_evtdom_agregado ON tarifas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_transparencia_evtdom_agregado ON transparencia.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE UNIQUE INDEX pk_aportes_evtapart ON aportes.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_auditoria_evtapart ON auditoria.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_aviso_de_mora ON garantia.aviso_de_mora USING btree (id)
 > CREATE UNIQUE INDEX pk_conversaciones_evtapart ON conversaciones.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_corrida_pago_automatico ON aportes.corrida_pago_automatico USING btree (id)
 > CREATE UNIQUE INDEX pk_cumplimiento_evtapart ON cumplimiento.evento_apartado USING btree (id)
@@ -37,6 +41,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > CREATE UNIQUE INDEX pk_identidad_evtapart ON identidad.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_inversiones_evtapart ON inversiones.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_kyc_evtapart ON kyc.evento_apartado USING btree (id)
+> CREATE UNIQUE INDEX pk_logro_pendiente ON transparencia.logro_pendiente USING btree (id)
 > CREATE UNIQUE INDEX pk_notificaciones_evtapart ON notificaciones.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_nucleo_financiero_evtapart ON nucleo_financiero.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_organizador_evtapart ON organizador.evento_apartado USING btree (id)
@@ -45,6 +50,8 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > CREATE UNIQUE INDEX pk_transparencia_evtapart ON transparencia.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX uq_aportes_evtapart_abierto ON aportes.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_auditoria_evtapart_abierto ON auditoria.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_aviso_de_mora_obligacion ON garantia.aviso_de_mora USING btree (obligacion_id)
+> CREATE UNIQUE INDEX uq_aviso_de_mora_obligacion_id ON garantia.aviso_de_mora USING btree (obligacion_id)
 > CREATE UNIQUE INDEX uq_conversaciones_evtapart_abierto ON conversaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_cumplimiento_evtapart_abierto ON cumplimiento.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_entregas_evtapart_abierto ON entregas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
@@ -54,10 +61,15 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > CREATE UNIQUE INDEX uq_identidad_evtapart_abierto ON identidad.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_inversiones_evtapart_abierto ON inversiones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_kyc_evtapart_abierto ON kyc.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_logro_pendiente_ciclo_codigo_grupo_id ON transparencia.logro_pendiente USING btree (ciclo, codigo, grupo_id)
 > CREATE UNIQUE INDEX uq_notificaciones_evtapart_abierto ON notificaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_nucleo_financiero_evtapart_abierto ON nucleo_financiero.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_organizador_evtapart_abierto ON organizador.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_politica_mora_grupo ON aportes.politica_mora USING btree (grupo_id) WHERE (grupo_id IS NOT NULL)
 > CREATE UNIQUE INDEX uq_publicidad_evtapart_abierto ON publicidad.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+< CREATE UNIQUE INDEX uq_registro_incumplimiento_obligacion_id ON garantia.registro_incumplimiento USING btree (obligacion_id)
+> CREATE UNIQUE INDEX uq_registro_incumplimiento_primero ON garantia.registro_incumplimiento USING btree (obligacion_id) WHERE (reemplaza_a_id IS NULL)
+> CREATE UNIQUE INDEX uq_registro_incumplimiento_reemplaza_a_id ON garantia.registro_incumplimiento USING btree (reemplaza_a_id)
 > CREATE UNIQUE INDEX uq_tarifas_evtapart_abierto ON tarifas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_transparencia_evtapart_abierto ON transparencia.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > col|aportes|corrida_pago_automatico|corrida_en|timestamp with time zone|NO|
@@ -134,6 +146,22 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > col|erp|evento_apartado|propuesto_por|character varying|NO|
 > col|erp|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|erp|evento_apartado|vuelto_por|character varying|YES|
+> col|garantia|aviso_de_mora|actualizado_en|timestamp with time zone|NO|
+> col|garantia|aviso_de_mora|correlation_id|uuid|NO|
+> col|garantia|aviso_de_mora|cupo_id|uuid|NO|
+> col|garantia|aviso_de_mora|esperando_desde|timestamp with time zone|YES|
+> col|garantia|aviso_de_mora|espera|character varying|YES|
+> col|garantia|aviso_de_mora|estado|character varying|NO|
+> col|garantia|aviso_de_mora|evento_id|uuid|NO|
+> col|garantia|aviso_de_mora|grupo_id|uuid|NO|
+> col|garantia|aviso_de_mora|id|uuid|NO|gen_random_uuid()
+> col|garantia|aviso_de_mora|intentos|integer|NO|0
+> col|garantia|aviso_de_mora|obligacion_id|uuid|NO|
+> col|garantia|aviso_de_mora|participante_id|uuid|NO|
+> col|garantia|aviso_de_mora|periodo_id|uuid|NO|
+> col|garantia|aviso_de_mora|proximo_intento_en|timestamp with time zone|NO|
+> col|garantia|aviso_de_mora|recibido_en|timestamp with time zone|NO|now()
+> col|garantia|aviso_de_mora|registro_id|uuid|YES|
 > col|garantia|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|garantia|evento_apartado|confirmado_por|character varying|YES|
 > col|garantia|evento_apartado|evento_id|uuid|NO|
@@ -144,6 +172,9 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > col|garantia|evento_apartado|propuesto_por|character varying|NO|
 > col|garantia|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|garantia|evento_apartado|vuelto_por|character varying|YES|
+> col|garantia|historial_estado_incumplimiento|motivo_anulacion|character varying|YES|
+> col|garantia|registro_incumplimiento|moneda|character|YES|
+> col|garantia|registro_incumplimiento|reemplaza_a_id|uuid|YES|
 > col|grupos|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|grupos|evento_apartado|confirmado_por|character varying|YES|
 > col|grupos|evento_apartado|evento_id|uuid|NO|
@@ -154,6 +185,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > col|grupos|evento_apartado|propuesto_por|character varying|NO|
 > col|grupos|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|grupos|evento_apartado|vuelto_por|character varying|YES|
+> col|grupos|grupo|tope_recargo_mora|numeric|YES|
 > col|identidad|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|identidad|evento_apartado|confirmado_por|character varying|YES|
 > col|identidad|evento_apartado|evento_id|uuid|NO|
@@ -244,10 +276,28 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > col|transparencia|evento_apartado|propuesto_por|character varying|NO|
 > col|transparencia|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|transparencia|evento_apartado|vuelto_por|character varying|YES|
+> col|transparencia|logro_pendiente|ciclo|smallint|NO|
+> col|transparencia|logro_pendiente|codigo|character varying|NO|
+> col|transparencia|logro_pendiente|correlation_id|uuid|NO|
+> col|transparencia|logro_pendiente|estado|character varying|NO|
+> col|transparencia|logro_pendiente|grupo_id|uuid|NO|
+> col|transparencia|logro_pendiente|id|uuid|NO|gen_random_uuid()
+> col|transparencia|logro_pendiente|pendiente_desde|timestamp with time zone|NO|
+> col|transparencia|logro_pendiente|resuelto_en|timestamp with time zone|YES|
+> col|transparencia|logro_pendiente|revisado_en|timestamp with time zone|YES|
 > disparador|aportes.corrida_pago_automatico|tg_corrida_pago_automatico_append_only
+> disparador|aportes.politica_mora|tg_politica_mora_tope_no_cambia
+> disparador|garantia.registro_incumplimiento|tg_registro_reemplaza_a_un_anulado
+> disparador|grupos.grupo|tg_grupo_tope_recargo_no_cambia
+> funcion|aportes.fn_gar_reemplaza_a_un_anulado()|598a2df9f56e258d4f0891d3ee6d86f5|
+> funcion|aportes.fn_grp_tope_de_politica_no_cambia()|3db3ba01a742b18dae6f148a4c6679c3|
+> funcion|aportes.fn_grp_tope_recargo_no_cambia()|5e601711ec2e7018d7fe5a03fdc98a86|
 > funcion|aportes.fn_ops_accesos_sin_verificar()|ff3baaa01cbfd3d7b909e1dba9f20d8d|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|aportes.fn_ops_avisos_de_mora_demorados()|7ed127d785dd5b263fe98076006c0174|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|aportes.fn_ops_logros_pendientes(integer)|06e5e451b6455946f93a6337c0ada995|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_pago_automatico(timestamp with time zone)|8076b3e8d7b3c5fdf6da6ef317987596|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+> funcion|garantia.fn_gar_sin_confirmar(uuid)|27a9eb952b205f7b5fd2f77360c03510|
 > permiso|aportes|corrida_pago_automatico|pasanaku|DELETE
 > permiso|aportes|corrida_pago_automatico|pasanaku|INSERT
 > permiso|aportes|corrida_pago_automatico|pasanaku|REFERENCES
@@ -318,6 +368,17 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > permiso|erp|evento_apartado|rol_auditor|SELECT
 > permiso|erp|evento_apartado|svc_erp|INSERT
 > permiso|erp|evento_apartado|svc_erp|SELECT
+> permiso|garantia|aviso_de_mora|pasanaku|DELETE
+> permiso|garantia|aviso_de_mora|pasanaku|INSERT
+> permiso|garantia|aviso_de_mora|pasanaku|REFERENCES
+> permiso|garantia|aviso_de_mora|pasanaku|SELECT
+> permiso|garantia|aviso_de_mora|pasanaku|TRIGGER
+> permiso|garantia|aviso_de_mora|pasanaku|TRUNCATE
+> permiso|garantia|aviso_de_mora|pasanaku|UPDATE
+> permiso|garantia|aviso_de_mora|rol_auditor|SELECT
+> permiso|garantia|aviso_de_mora|svc_garantia|INSERT
+> permiso|garantia|aviso_de_mora|svc_garantia|SELECT
+> permiso|garantia|aviso_de_mora|svc_garantia|UPDATE
 > permiso|garantia|evento_apartado|pasanaku|DELETE
 > permiso|garantia|evento_apartado|pasanaku|INSERT
 > permiso|garantia|evento_apartado|pasanaku|REFERENCES
@@ -428,6 +489,17 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > permiso|transparencia|evento_apartado|rol_auditor|SELECT
 > permiso|transparencia|evento_apartado|svc_transparencia|INSERT
 > permiso|transparencia|evento_apartado|svc_transparencia|SELECT
+> permiso|transparencia|logro_pendiente|pasanaku|DELETE
+> permiso|transparencia|logro_pendiente|pasanaku|INSERT
+> permiso|transparencia|logro_pendiente|pasanaku|REFERENCES
+> permiso|transparencia|logro_pendiente|pasanaku|SELECT
+> permiso|transparencia|logro_pendiente|pasanaku|TRIGGER
+> permiso|transparencia|logro_pendiente|pasanaku|TRUNCATE
+> permiso|transparencia|logro_pendiente|pasanaku|UPDATE
+> permiso|transparencia|logro_pendiente|rol_auditor|SELECT
+> permiso|transparencia|logro_pendiente|svc_transparencia|INSERT
+> permiso|transparencia|logro_pendiente|svc_transparencia|SELECT
+> permiso|transparencia|logro_pendiente|svc_transparencia|UPDATE
 > restriccion|aportes.corrida_pago_automatico|fk_corrida_pago_automatico_inicio_id|FOREIGN KEY (inicio_id) REFERENCES aportes.corrida_pago_automatico(id) ON UPDATE CASCADE ON DELETE SET NULL
 > restriccion|aportes.corrida_pago_automatico|pk_corrida_pago_automatico|PRIMARY KEY (id)
 > restriccion|aportes.evento_apartado|ck_aportes_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
@@ -439,6 +511,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > restriccion|aportes.evento_apartado|pk_aportes_evtapart|PRIMARY KEY (id)
 < restriccion|aportes.evento_dominio|ck_aportes_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|aportes.evento_dominio|ck_aportes_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|aportes.politica_mora|ck_politica_mora_tope_maximo|CHECK (((tope_recargo > (0)::numeric) AND (tope_recargo <= (100)::numeric)))
 > restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|auditoria.evento_apartado|ck_auditoria_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -484,6 +557,12 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > restriccion|erp.evento_apartado|pk_erp_evtapart|PRIMARY KEY (id)
 < restriccion|erp.evento_dominio|ck_erp_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|erp.evento_dominio|ck_erp_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|garantia.aviso_de_mora|ck_aviso_de_mora_espera_con_fecha|CHECK ((((espera IS NULL) OR ((espera)::text = 'GRACIA'::text)) = (esperando_desde IS NULL)))
+> restriccion|garantia.aviso_de_mora|ck_aviso_de_mora_espera|CHECK (((espera)::text = ANY ((ARRAY['FALLO'::character varying, 'GRACIA'::character varying, 'PAGO_EN_CURSO'::character varying, 'SIN_RESPUESTA'::character varying, 'SIN_TITULAR'::character varying])::text[])))
+> restriccion|garantia.aviso_de_mora|ck_aviso_de_mora_estado|CHECK (((estado)::text = ANY ((ARRAY['AVISADO'::character varying, 'PENDIENTE'::character varying, 'POR_CONFIRMAR'::character varying, 'YA_NO_SE_DEBE'::character varying, 'YA_TENIA_EXPEDIENTE'::character varying])::text[])))
+> restriccion|garantia.aviso_de_mora|ck_aviso_de_mora_por_confirmar|CHECK ((((estado)::text <> 'POR_CONFIRMAR'::text) OR (registro_id IS NOT NULL)))
+> restriccion|garantia.aviso_de_mora|fk_aviso_de_mora_registro_id|FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento(id) ON UPDATE CASCADE ON DELETE SET NULL
+> restriccion|garantia.aviso_de_mora|pk_aviso_de_mora|PRIMARY KEY (id)
 > restriccion|garantia.evento_apartado|ck_garantia_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|garantia.evento_apartado|ck_garantia_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|garantia.evento_apartado|ck_garantia_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -493,6 +572,10 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > restriccion|garantia.evento_apartado|pk_garantia_evtapart|PRIMARY KEY (id)
 < restriccion|garantia.evento_dominio|ck_garantia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|garantia.evento_dominio|ck_garantia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|garantia.historial_estado_incumplimiento|ck_historial_estado_incumplimiento_motivo_anulacion|CHECK (((motivo_anulacion)::text = ANY ((ARRAY['REPROGRAMADA'::character varying, 'YA_NO_SE_DEBIA'::character varying])::text[])))
+> restriccion|garantia.historial_estado_incumplimiento|ck_historial_incumplimiento_motivo_anulacion|CHECK (((motivo_anulacion IS NULL) OR ((estado_nuevo)::text = 'ANULADO_POR_ERROR'::text)))
+> restriccion|garantia.registro_incumplimiento|ck_registro_incumplimiento_moneda|CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+> restriccion|garantia.registro_incumplimiento|fk_registro_incumplimiento_reemplaza_a_id|FOREIGN KEY (reemplaza_a_id) REFERENCES garantia.registro_incumplimiento(id) ON UPDATE CASCADE ON DELETE SET NULL
 > restriccion|grupos.evento_apartado|ck_grupos_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|grupos.evento_apartado|ck_grupos_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|grupos.evento_apartado|ck_grupos_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -502,6 +585,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > restriccion|grupos.evento_apartado|pk_grupos_evtapart|PRIMARY KEY (id)
 < restriccion|grupos.evento_dominio|ck_grupos_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|grupos.evento_dominio|ck_grupos_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|grupos.grupo|ck_grupo_tope_recargo_mora|CHECK (((tope_recargo_mora IS NULL) OR ((tope_recargo_mora > (0)::numeric) AND (tope_recargo_mora <= (100)::numeric))))
 > restriccion|identidad.evento_apartado|ck_identidad_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|identidad.evento_apartado|ck_identidad_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|identidad.evento_apartado|ck_identidad_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -583,38 +667,50 @@ vuelta 2: esquema salida 0, semillas salida 0, 595 tablas, 2668 filas
 > restriccion|transparencia.evento_apartado|pk_transparencia_evtapart|PRIMARY KEY (id)
 < restriccion|transparencia.evento_dominio|ck_transparencia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|transparencia.evento_dominio|ck_transparencia_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|transparencia.logro_pendiente|ck_logro_pendiente_ciclo|CHECK ((ciclo >= 1))
+> restriccion|transparencia.logro_pendiente|ck_logro_pendiente_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'OTORGADO'::character varying, 'NO_CORRESPONDE'::character varying])::text[])))
+> restriccion|transparencia.logro_pendiente|fk_logro_pendiente_grupo_id|FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id) ON UPDATE CASCADE ON DELETE RESTRICT
+> restriccion|transparencia.logro_pendiente|pk_logro_pendiente|PRIMARY KEY (id)
 ## esquema, entre la primera y la segunda: 0 lineas
 ## esquema, entre la base actualizada y una nueva: 0 lineas
 
 ## datos, de dev a la primera vuelta (tabla|filas|huella)
 > aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
 > aportes.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< aportes.preferencia_pago_automatico|2|1a28e13d949c9a9885de36cab799dcfb
-> aportes.preferencia_pago_automatico|2|1399627ddba78552da458ef176413b02
+< aportes.preferencia_pago_automatico|2|8d4baf8f4abcd2db2bfd28bf052a323f
+> aportes.preferencia_pago_automatico|2|2f4c23971de1c7c9781228b6195dcbd5
 > auditoria.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > conversaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > cumplimiento.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > entregas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< entregas.verificacion_cuenta_destino|1|05db414a9e9a06f808ef859c27d0c486
-> entregas.verificacion_cuenta_destino|1|aca05a3e9b68ec5c67c75590e652a671
+< entregas.verificacion_cuenta_destino|1|edda97d08dd9a12caa65e7db7537ac24
+> entregas.verificacion_cuenta_destino|1|1ae99a99e4f755eb78ed69815a9bbbeb
 > erp.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> garantia.aviso_de_mora|0|d41d8cd98f00b204e9800998ecf8427e
 > garantia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< garantia.historial_estado_incumplimiento|3|273b13c8957f557b2b6c2ca5539262fb
+> garantia.historial_estado_incumplimiento|3|e989fc36b584baaa0d075468a848a0ac
+< garantia.registro_incumplimiento|1|914b38efa15a01173e1b9c4a337d7ba3
+> garantia.registro_incumplimiento|1|2750e2b227dafb5fe2bd4e52be5bae2f
 > grupos.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< grupos.grupo|3|987fad0ba5deb44ea4aa26a7d1844204
+> grupos.grupo|3|b103362b4819ce38c4c117e7dafb6c52
 > identidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > inversiones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > kyc.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > notificaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< notificaciones.evento_notificable|84|84a0f24890e9dcee073bd04754a2ade0
-> notificaciones.evento_notificable|87|d7c2c110d26840aae59ab56c19a9ce2a
-< notificaciones.plantilla_mensaje|257|36f4371fb99c51a6882a283a28065d7a
-> notificaciones.plantilla_mensaje|266|169608366e444672f78d23a6ccd35c4c
-< notificaciones.version_plantilla|289|8bf13791d8f45968c82f54d8240b5a8a
-> notificaciones.version_plantilla|298|06185783816803aa5d872e6b7d97ad50
+< notificaciones.evento_notificable|84|36f6d0d30080b869bbc5d254d231a857
+> notificaciones.evento_notificable|87|2be03ba3e27ee02e2d1180a1583bf6fb
+< notificaciones.plantilla_mensaje|257|94c32ed18e812dd41675ffc4d6772d05
+> notificaciones.plantilla_mensaje|266|b0a5bdfa590103388f6e9324a46116e2
+< notificaciones.version_plantilla|289|7bdc73eacab50adb16d5bc86a11462c0
+> notificaciones.version_plantilla|298|c461b93f8d4fdb1c38de56e6ba586a43
 > nucleo_financiero.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > organizador.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > publicidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > tarifas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > transparencia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+> transparencia.logro_pendiente|0|d41d8cd98f00b204e9800998ecf8427e
 ## datos, entre la primera y la segunda: 0 lineas
 
 ## lo guardado antes sigue
@@ -623,5 +719,5 @@ decisiones 1, con datos decididos 0
 miembros de negocio en el chat 0
 
 ## base nueva
-prueba_humo.sql: 193 OK, 0 FALLA
-alarmas leidas con su rol (probar_con_el_rol.py): 58 consultas con rol_alarmas: 0 fallas
+prueba_humo.sql: 197 OK, 0 FALLA
+alarmas leidas con su rol (probar_con_el_rol.py): 62 consultas con rol_alarmas: 0 fallas

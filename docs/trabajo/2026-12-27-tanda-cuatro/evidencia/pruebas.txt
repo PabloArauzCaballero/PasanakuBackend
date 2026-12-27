@@ -48,3 +48,18 @@ scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
 spotlessApply testClasses testBarrido (todos los modulos), SufijoUnicoTest y nucleo-financiero (CU12ClaveCompartidaTest 22 de 22, CU24 y otras: 120 pruebas): BUILD SUCCESSFUL, 0 fallas
 una o mas clases por fixtura cambiada, ultima corrida de cada servicio (pruebas/fallas): comun-mensajeria 55/0 · auditoria 8/0 · conversaciones 7/0 · cumplimiento 20/0 · entregas 125/0 · erp 8/0 · garantia 19/0 · grupos 34/0 · identidad 31/0 · inversiones 8/0 · notificaciones 23/0 · nucleo-financiero 38/0 · organizador 56/0 · publicidad 10/0 · tarifas 19/0 · transparencia 146/0
 CU152MemoriaMinioRealTest (heap de 180 MB): un rojo con la maquina cargada, 112 MB y tolera 104; repetida sola: 90 MB, en verde
+aportes, CU21 y purga de webhooks: 0 fallas (tambien cambio su fixtura)
+
+# Cuarta vuelta: con ea806732c (mora) y el maximo del tope en configuracion
+./gradlew spotlessApply testClasses testBarrido (todos los modulos): primero, sin mover el maximo, 2 fallas de sin-umbral-literal (aportes y grupos); despues, BUILD SUCCESSFUL
+testBarrido, 20 modulos: 56 pruebas, 0 fallas · comun-pruebas contractTest: 78, 0 fallas
+aportes: test 146, webTest 178, integrationTest 98 (tope del grupo, primera cuota, CU-25, CU-67 y pago automatico), 0 fallas
+garantia: test 185, webTest 110, integrationTest de CU-25 163, 0 fallas
+grupos: test 160, webTest 274, integrationTest 57 (CU-20, inicio y tope), 0 fallas
+transparencia: test 67, integrationTest de grupo perfecto 11, 0 fallas
+ensayo_alarmas.sh: 0 fallas (alarmas.txt) · probar_con_el_rol.py: 62 consultas, 0 fallas · ensayo_metricas.py, test_avisos.py y test_generar_compose.py: salida 0
+diagnosticos sobre la base de dev actualizada: topes_de_recargo_fuera_del_maximo 0 filas, grupos_con_tope_sin_politica_propia 0 filas
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+yarn lint (dart format incluido) y yarn typecheck (dart analyze --fatal-infos): salida 0
+app, test_front.sh: 2688 pruebas, 0 fallas
+las dos pruebas nuevas de la app: en verde; sin `if (!mounted) return;` falla la de salir durante el pedido; si soltar una clave las borra todas, falla la del pago

@@ -1,11 +1,11 @@
 # Plan — Cuarta tanda hacia `dev`
 
 - Fecha: 2026-12-27 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-12-26-tanda-tres` · Rama: `claude/f1-tanda-cuatro-20261227`, desde `dev` `4d162bbba`
-- Resultado observable: una rama con las cinco piezas aprobadas unidas, generados al día y un solo orden de despliegue.
+- Resultado observable: una rama con las seis piezas aprobadas unidas, generados al día y un solo orden de despliegue.
 - Kill-test: una pieza que no sea antecesora de la rama, o una corrida de los generadores que cambie algo.
 
 ## Alcance
-- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`), plataforma (`53eba838e`) y cuatro ajustes de la revisión.
+- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`), plataforma (`53eba838e`), mora (`ea806732c`) y cuatro ajustes de la revisión.
 - OUT: abrir el PR, encender el pago automático y las suites completas, que corre la CI. Las demás piezas de la tanda se suman después.
 
 ## H1 — Las cinco piezas en una rama
@@ -37,6 +37,8 @@
 | H1.S2.M5 | Sumar `0e85b93a3`, el retoque final del pago automático, y repetir lo mismo | Las mismas condiciones | los mismos comandos | HECHO |
 | H1.S2.M6 | Sumar `53eba838e` y repetir lo mismo | Las mismas condiciones, y 0 fallas en el ensayo de alarmas | los mismos comandos y `ensayo_alarmas.sh` | HECHO |
 | H1.S2.M7 | Códigos de prueba que no se repitan en columnas únicas | Salen de un contador | `SufijoUnicoTest`, `CU12ClaveCompartidaTest`, `testBarrido` | HECHO |
+| H1.S2.M8 | Sumar `ea806732c` (mora, servidor y app) y repetir lo mismo | Las mismas condiciones; `aportes` y `grupos` con números nuevos | los mismos comandos y `test_front.sh` | HECHO |
+| H1.S2.M9 | Dos pruebas de la app sobre «Crear grupo» | Fallan sin el cambio | `idempotencia_por_intento_test.dart`, `crear_grupo_tras_corte_test.dart` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
