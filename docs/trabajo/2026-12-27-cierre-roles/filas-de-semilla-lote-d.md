@@ -2,17 +2,22 @@
 
 Para quien escribe `10-roles-y-permisos.json`. El lote D no la toca.
 
-Confirmar la resolución de un reclamo de entrega exige `REVERSO_AUTORIZAR`, que hoy tienen `RESPONSABLE_RIESGOS` y
-`RISK_MANAGER`. La decisión del dueño es que confirme la jefatura de soporte o un cargo que ya autorice devoluciones.
+## Permiso nuevo
 
-| Rol | Permiso | Para qué |
-|---|---|---|
-| `SUPPORT_MANAGER` | `REVERSO_AUTORIZAR` | que la jefatura de soporte confirme desde la ficha del ticket |
+| codigo | descripcion | recurso | accion | requiere_mfa | nivel_riesgo | exige_motivo |
+|---|---|---|---|---|---|---|
+| `RECLAMO_DE_ENTREGA_CONFIRMAR` | Confirmar la resolución de un reclamo de entrega | `reclamo_entrega` | `CONFIRMAR` | true | ALTO | false |
 
-**A decidir antes de cargarla:** ese permiso habilita también las demás autorizaciones de reverso, y la descripción de
-`SUPPORT_MANAGER` dice que no mueve dinero. Si no se quiere eso, la alternativa es un permiso propio
-(`RECLAMO_ENTREGA_AUTORIZAR` para `SUPPORT_MANAGER`, `RESPONSABLE_RIESGOS` y `RISK_MANAGER`) y cambiar la anotación de
-`confirmarResolucionDeEntrega` y la comprobación de la ficha.
+## Asignaciones
 
-Sin esta fila, quienes hoy pueden confirmar no tienen `TICKET_ATENDER` y por lo tanto no abren la ficha: confirman solo por
-la API.
+| Rol | Permiso |
+|---|---|
+| `SUPPORT_MANAGER` | `RECLAMO_DE_ENTREGA_CONFIRMAR` |
+| `RESPONSABLE_RIESGOS` | `RECLAMO_DE_ENTREGA_CONFIRMAR` |
+| `RISK_MANAGER` | `RECLAMO_DE_ENTREGA_CONFIRMAR` |
+
+`SUPPORT_MANAGER` **no** recibe `REVERSO_AUTORIZAR`. El permiso nuevo abre confirmar o rechazar la propuesta y leer la
+ficha de un ticket con reclamo; nada más. Hasta que la fila esté, `verificar_pruebas_web` falla y nadie puede confirmar.
+
+Quien tiene `REVERSO_AUTORIZAR` no puede ejecutar entregas (incompatibilidad sembrada): revisar si este permiso lleva la
+misma fila frente a `ENTREGA_EJECUTAR`.

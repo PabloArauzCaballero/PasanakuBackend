@@ -87,7 +87,7 @@ describe('Reclamo de entrega en la ficha (CU-162)', () => {
   })
 
   it('correcto · otra persona con permiso ve la propuesta y la confirma', async () => {
-    const { http, f } = await abrir(['TICKET_ATENDER', 'REVERSO_AUTORIZAR'])
+    const { http, f } = await abrir(['TICKET_ATENDER', 'RECLAMO_DE_ENTREGA_CONFIRMAR'])
     contestarFicha(http, ticket({ reclamoDeEntrega: reclamo(), propuestaDeResolucion: propuesta() }))
     await esperar(f)
     expect(tarjeta().textContent).toContain('Las fotos muestran la entrega.')
@@ -118,7 +118,7 @@ describe('Reclamo de entrega en la ficha (CU-162)', () => {
   })
 
   it('inválido · quien propuso no confirma, y sin permiso de autorizar tampoco', async () => {
-    const uno = await abrir(['TICKET_ATENDER', 'REVERSO_AUTORIZAR'])
+    const uno = await abrir(['TICKET_ATENDER', 'RECLAMO_DE_ENTREGA_CONFIRMAR'])
     contestarFicha(uno.http, mio({ reclamoDeEntrega: reclamo(), propuestaDeResolucion: propuesta({ esMia: true }) }))
     await esperar(uno.f)
     expect(boton(tarjeta(), 'Confirmar')).toBeFalsy()
@@ -130,5 +130,24 @@ describe('Reclamo de entrega en la ficha (CU-162)', () => {
     await esperar(f)
     expect(boton(tarjeta(), 'Confirmar')).toBeFalsy()
     expect(boton(tarjeta(), 'Rechazar')).toBeFalsy()
+  })
+
+  it('límite · quien solo confirma lee la ficha y decide: no responde, no toma ni marca leído', async () => {
+    const { http, f } = await abrir(['RECLAMO_DE_ENTREGA_CONFIRMAR'])
+    contestarFicha(http, ticket({ reclamoDeEntrega: reclamo(), propuestaDeResolucion: propuesta() }))
+    await esperar(f)
+    expect(boton(tarjeta(), 'Confirmar')).toBeTruthy()
+    expect(boton(f.nativeElement, 'Tomar ticket')).toBeFalsy()
+    expect(boton(f.nativeElement, 'Reasignar')).toBeFalsy()
+    expect(texto(f)).toContain('responder es de quien lo atiende')
+    expect(f.nativeElement.querySelector('ap-redactor-de-soporte')).toBeNull()
+    http.expectNone((r) => r.url.endsWith('/lectura'))
+  })
+
+  it('inválido · autorizar reversos no alcanza para confirmar', async () => {
+    const { http, f } = await abrir(['TICKET_ATENDER', 'REVERSO_AUTORIZAR'])
+    contestarFicha(http, mio({ reclamoDeEntrega: reclamo(), propuestaDeResolucion: propuesta() }))
+    await esperar(f)
+    expect(boton(tarjeta(), 'Confirmar')).toBeFalsy()
   })
 })

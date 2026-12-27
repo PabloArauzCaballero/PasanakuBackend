@@ -1,3 +1,4 @@
+import { Sesion } from '../../../nucleo/sesion'
 import { HttpClient } from '@angular/common/http'
 import { computed, inject, signal } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
@@ -21,6 +22,7 @@ export type DestinoDeEstado = 'EN_ATENCION' | 'ESPERANDO_PERSONA' | 'RESUELTO' |
 export function fichaDeTicket(id: () => string) {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
+  const sesion = inject(Sesion)
   const api = new DefaultService(http, gateway)
   const ticket = signal<Ticket | null>(null)
   const mensajes = signal<readonly Mensaje[]>([])
@@ -42,7 +44,7 @@ export function fichaDeTicket(id: () => string) {
   async function leido(): Promise<void> {
     const hasta = ultima()
     // Marcar leído es accesorio: si falla, el contador se corrige en la próxima lectura.
-    if (hasta > 0) await firstValueFrom(api.marcarLeidoEnAtencion(id(), { hastaSecuencia: hasta })).catch(() => undefined)
+    if (hasta > 0 && sesion.puede('TICKET_ATENDER')) await firstValueFrom(api.marcarLeidoEnAtencion(id(), { hastaSecuencia: hasta })).catch(() => undefined)
   }
 
   function cargar(): Promise<void> {

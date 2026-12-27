@@ -10,12 +10,13 @@ import bo.aportaya.conversaciones.dominio.soporte.SegundoFactorDeReclamo;
 import bo.aportaya.conversaciones.infraestructura.soporte.ReclamoDeEntregaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.TicketRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-162 · otra persona, con un permiso que ya autoriza devoluciones, confirma o rechaza la resolucion propuesta. Recien
+ * CU-162 · otra persona, con RECLAMO_DE_ENTREGA_CONFIRMAR, confirma o rechaza la resolucion propuesta. Recien
  * al confirmar se publica la decision; este servicio no mueve dinero. Rechazar no mueve nada y alcanza una persona.
  */
 @Service
@@ -102,6 +103,16 @@ public class CU162ConfirmarReclamoDeEntrega {
                     ahora,
                     correlacion);
             return vistas.enAtencion(dsl, t, yo, ahora);
+        });
+    }
+
+    /** La lectura de quien no atiende: solo un ticket con reclamo de entrega; si no, no existe para esa persona. */
+    public void exigirReclamo(UUID ticketId, ContextoSesion ctx) {
+        tx.ejecutar(ctx, dsl -> {
+            if (!reclamos.deLosTickets(dsl, List.of(ticketId)).containsKey(ticketId)) {
+                throw ErroresDeSoporte.noEncontrado();
+            }
+            return ticketId;
         });
     }
 

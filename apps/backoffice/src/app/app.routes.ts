@@ -126,7 +126,8 @@ export const routes: Routes = [
       {
         // CU-161 (ADR-075): los tickets que las personas abren desde la app.
         path: 'soporte',
-        canMatch: [requierePermiso('ver:soporte')],
+        // CU-162: quien confirma un reclamo entra por el enlace a la ficha, sin atender tickets.
+        canMatch: [requiereAlguno('ver:soporte', 'RECLAMO_DE_ENTREGA_CONFIRMAR')],
         loadChildren: () => import('./rutas/soporte/soporte.routes').then((m) => m.rutasSoporte),
       },
       {
