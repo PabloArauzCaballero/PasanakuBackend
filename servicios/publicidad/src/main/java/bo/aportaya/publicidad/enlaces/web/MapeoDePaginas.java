@@ -3,8 +3,8 @@ package bo.aportaya.publicidad.enlaces.web;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDePaginas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarEnlaces.Pagina;
 import bo.aportaya.publicidad.enlaces.dominio.Bloque;
+import bo.aportaya.publicidad.enlaces.dominio.FilaDePagina;
 import bo.aportaya.publicidad.enlaces.dominio.PaginaDeEnlaces;
-import bo.aportaya.publicidad.enlaces.infraestructura.PaginaRepositorio.Fila;
 import bo.aportaya.publicidad.web.generado.modelo.BloqueDePagina;
 import bo.aportaya.publicidad.web.generado.modelo.BloqueVisible;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaginas;
@@ -44,7 +44,7 @@ final class MapeoDePaginas {
         return salida;
     }
 
-    static ListaDePaginas lista(Pagina<Fila> pagina, ConfiguracionDePaginas configuracion) {
+    static ListaDePaginas lista(Pagina<FilaDePagina> pagina, ConfiguracionDePaginas configuracion) {
         var salida = new ListaDePaginas(pagina.items().stream()
                 .map(f -> resumen(f, configuracion))
                 .toList());
@@ -76,7 +76,7 @@ final class MapeoDePaginas {
         return new PaginaVisible(salida);
     }
 
-    private static ResumenDePagina resumen(Fila fila, ConfiguracionDePaginas configuracion) {
+    private static ResumenDePagina resumen(FilaDePagina fila, ConfiguracionDePaginas configuracion) {
         var p = fila.pagina();
         var salida = new ResumenDePagina(
                 p.id(),

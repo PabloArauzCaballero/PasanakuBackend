@@ -6,7 +6,9 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.publicidad.enlaces.dominio.Bloque;
 import bo.aportaya.publicidad.enlaces.dominio.CodigoDeEnlace;
+import bo.aportaya.publicidad.enlaces.dominio.FilaDePagina;
 import bo.aportaya.publicidad.enlaces.dominio.PaginaDeEnlaces;
+import bo.aportaya.publicidad.enlaces.dominio.PaginaPublicada;
 import bo.aportaya.publicidad.enlaces.dominio.VersionDePagina;
 import bo.aportaya.publicidad.enlaces.infraestructura.PaginaRepositorio;
 import bo.aportaya.publicidad.enlaces.infraestructura.VersionDePaginaRepositorio;
@@ -36,7 +38,7 @@ public class ConsultarPaginas {
         this.versiones = versiones;
     }
 
-    public ConsultarEnlaces.Pagina<PaginaRepositorio.Fila> listar(
+    public ConsultarEnlaces.Pagina<FilaDePagina> listar(
             boolean porAprobar,
             Integer limite,
             OffsetDateTime despuesDeFecha,
@@ -68,18 +70,23 @@ public class ConsultarPaginas {
     }
 
     public Optional<List<Bloque>> publicados(String codigo, Traza traza) {
+        return publicada(codigo, traza).map(PaginaPublicada::bloques);
+    }
+
+    public Optional<PaginaPublicada> publicada(String codigo, Traza traza) {
         if (!CodigoDeEnlace.tieneForma(codigo)) {
             return Optional.empty();
         }
-        return transaccion.en(ContextoSesion.deSistema(PROCESO, traza), dsl -> paginas.publicados(dsl, codigo));
+        return transaccion.en(ContextoSesion.deSistema(PROCESO, traza), dsl -> paginas.publicada(dsl, codigo));
     }
 
     /** A donde lleva el bloque publicado en esa posicion, si es un enlace. */
-    public Optional<String> destinoDeBloque(String codigo, int posicion, Traza traza) {
-        return publicados(codigo, traza)
-                .filter(b -> posicion >= 0 && posicion < b.size())
-                .map(b -> b.get(posicion))
-                .filter(Bloque::esEnlace)
-                .map(Bloque::destino);
+    public Optional<BloqueAbierto> destinoDeBloque(String codigo, int posicion, Traza traza) {
+        return publicada(codigo, traza)
+                .filter(p -> posicion >= 0 && posicion < p.bloques().size())
+                .filter(p -> p.bloques().get(posicion).esEnlace())
+                .map(p -> new BloqueAbierto(p.paginaId(), p.bloques().get(posicion).destino()));
     }
+
+    public record BloqueAbierto(UUID paginaId, String destino) {}
 }

@@ -109945,6 +109945,13 @@
           "requerido": false,
           "validacion": "Máx: 300",
           "descripcion": "Para quien tenga que aprobar el destino"
+        },
+        {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: WEB, TIENDA",
+          "descripcion": "A donde va quien tiene un telefono sin la app"
         }
       ]
     },
@@ -109995,6 +110002,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
         },
         {
           "nombre": "urlCorta",
@@ -110057,7 +110071,8 @@
       "nombre": "Ejemplo de texto",
       "destino": "Ejemplo de texto",
       "venceEn": "2026-10-20T14:30:00Z",
-      "motivo": "Ejemplo de texto"
+      "motivo": "Ejemplo de texto",
+      "sinApp": "WEB"
     },
     "payloadRespuesta": {
       "enlaceId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -110066,6 +110081,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -110152,12 +110168,20 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Sin limite de forma a proposito: uno mal escrito recibe la misma pagina 404"
+        },
+        {
+          "nombre": "via",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "qr = llego por el QR; solo sirve para contar"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
-      "codigo": "1"
+      "codigo": "1",
+      "via": "1"
     },
     "payloadRespuesta": null,
     "decisiones": [
@@ -110278,6 +110302,13 @@
           "descripcion": "Campo venceEn de la operación"
         },
         {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
+        },
+        {
           "nombre": "urlCorta",
           "tipo": [
             "string",
@@ -110344,6 +110375,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -110452,6 +110484,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 1",
           "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: WEB, TIENDA",
+          "descripcion": "Ausente = no cambia"
         }
       ]
     },
@@ -110502,6 +110541,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
         },
         {
           "nombre": "urlCorta",
@@ -110563,7 +110609,8 @@
     "payloadEjemplo": {
       "nombre": "Ejemplo de texto",
       "venceEn": "2026-10-20T14:30:00Z",
-      "version": 1
+      "version": 1,
+      "sinApp": "WEB"
     },
     "payloadRespuesta": {
       "enlaceId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -110572,6 +110619,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -110744,6 +110792,13 @@
           "descripcion": "Campo venceEn de la operación"
         },
         {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
+        },
+        {
           "nombre": "urlCorta",
           "tipo": [
             "string",
@@ -110812,6 +110867,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -110977,6 +111033,13 @@
           "descripcion": "Campo venceEn de la operación"
         },
         {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
+        },
+        {
           "nombre": "urlCorta",
           "tipo": [
             "string",
@@ -111044,6 +111107,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -111216,6 +111280,13 @@
           "descripcion": "Campo venceEn de la operación"
         },
         {
+          "nombre": "sinApp",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: WEB, TIENDA",
+          "descripcion": "Campo sinApp de la operación"
+        },
+        {
           "nombre": "urlCorta",
           "tipo": [
             "string",
@@ -111284,6 +111355,7 @@
       "situacion": "ACTIVO",
       "destinoVigente": "valor",
       "venceEn": "2026-10-20T14:30:00Z",
+      "sinApp": "WEB",
       "urlCorta": "valor",
       "urlDelQr": "valor",
       "propuestaPendiente": "Ejemplo de texto",
@@ -113271,6 +113343,292 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "Pagina «no disponible» (text/html)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verEstadisticasDeEnlace",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/enlaces/{enlaceId}/estadisticas",
+    "operationId": "verEstadisticasDeEnlace",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Aperturas por dia",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cuenta aperturas, no personas: no se guarda quien abrio ni desde donde. Dias en hora de Bolivia; sin fechas, los ultimos 30.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verEstadisticasDeEnlace`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verEstadisticasDeEnlace",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Aperturas",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "dias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo dias de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "dias": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Un elemento por dia del rango",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verEstadisticasDePagina",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/paginas-de-enlaces/{paginaId}/estadisticas",
+    "operationId": "verEstadisticasDePagina",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Aperturas por dia",
+    "explicacionNegocio": "Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cuenta aperturas, no personas: no se guarda quien abrio ni desde donde. Dias en hora de Bolivia; sin fechas, los ultimos 30.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verEstadisticasDePagina`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "version_pagina_enlaces",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verEstadisticasDePagina",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hasta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Aperturas",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "dias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo dias de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "desde": "1",
+      "hasta": "1"
+    },
+    "payloadRespuesta": {
+      "desde": "2026-10-20",
+      "hasta": "2026-10-20",
+      "dias": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Un elemento por dia del rango",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

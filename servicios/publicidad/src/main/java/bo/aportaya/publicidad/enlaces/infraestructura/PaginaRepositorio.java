@@ -4,7 +4,9 @@ import static bo.aportaya.publicidad.generado.Tables.PAGINA_ENLACES;
 import static bo.aportaya.publicidad.generado.Tables.VERSION_PAGINA_ENLACES;
 
 import bo.aportaya.publicidad.enlaces.dominio.Bloque;
+import bo.aportaya.publicidad.enlaces.dominio.FilaDePagina;
 import bo.aportaya.publicidad.enlaces.dominio.PaginaDeEnlaces;
+import bo.aportaya.publicidad.enlaces.dominio.PaginaPublicada;
 import bo.aportaya.publicidad.enlaces.dominio.VersionDePagina;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -88,17 +90,16 @@ public class PaginaRepositorio {
     }
 
     /** Los bloques publicados de un codigo, o vacio: inexistente y sin publicar son lo mismo para el publico. */
-    public Optional<List<Bloque>> publicados(DSLContext dsl, String codigo) {
-        return dsl.select(VERSION_PAGINA_ENLACES.CONTENIDO)
+    public Optional<PaginaPublicada> publicada(DSLContext dsl, String codigo) {
+        return dsl.select(PAGINA_ENLACES.ID, VERSION_PAGINA_ENLACES.CONTENIDO)
                 .from(PAGINA_ENLACES)
                 .join(VERSION_PAGINA_ENLACES)
                 .on(VERSION_PAGINA_ENLACES.ID.eq(PAGINA_ENLACES.VERSION_PUBLICADA_ID))
                 .where(PAGINA_ENLACES.CODIGO.eq(codigo))
-                .fetchOptional(VERSION_PAGINA_ENLACES.CONTENIDO)
-                .map(BloquesEnJson::leer);
+                .fetchOptional(f -> new PaginaPublicada(f.value1(), BloquesEnJson.leer(f.value2())));
     }
 
-    public List<Fila> lista(
+    public List<FilaDePagina> lista(
             DSLContext dsl, boolean porAprobar, OffsetDateTime despuesDeFecha, UUID despuesDeId, int limite) {
         var pendiente = DSL.exists(DSL.selectOne()
                 .from(VERSION_PAGINA_ENLACES)
@@ -116,11 +117,8 @@ public class PaginaRepositorio {
                 .where(donde)
                 .orderBy(PAGINA_ENLACES.CREADO_EN.desc(), PAGINA_ENLACES.ID.desc())
                 .limit(limite)
-                .fetch(f -> new Fila(pagina(f, Optional.empty(), Optional.empty()), f.get(porDecidir)));
+                .fetch(f -> new FilaDePagina(pagina(f, Optional.empty(), Optional.empty()), f.get(porDecidir)));
     }
-
-    /** Una fila del listado: sin traer las versiones, solo si hay una esperando. */
-    public record Fila(PaginaDeEnlaces pagina, boolean porAprobar) {}
 
     private static PaginaDeEnlaces pagina(
             Record f, Optional<VersionDePagina> publicada, Optional<VersionDePagina> pendiente) {

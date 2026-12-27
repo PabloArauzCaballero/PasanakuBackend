@@ -4,6 +4,7 @@ import static bo.aportaya.publicidad.generado.Tables.ENLACE_CORTO;
 import static bo.aportaya.publicidad.generado.Tables.PROPUESTA_DESTINO_ENLACE;
 
 import bo.aportaya.publicidad.enlaces.dominio.Enlace;
+import bo.aportaya.publicidad.enlaces.dominio.EnlaceAbierto;
 import bo.aportaya.publicidad.enlaces.dominio.Enlace.Propuesta;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -61,6 +62,13 @@ public class EnlaceRepositorio {
         return uno(dsl, id);
     }
 
+    public void sinApp(DSLContext dsl, UUID id, String sinApp) {
+        dsl.update(ENLACE_CORTO)
+                .set(ENLACE_CORTO.SIN_APP, sinApp)
+                .where(ENLACE_CORTO.ID.eq(id))
+                .execute();
+    }
+
     public void editar(DSLContext dsl, UUID id, String nombre, OffsetDateTime venceEn, OffsetDateTime ahora) {
         dsl.update(ENLACE_CORTO)
                 .set(ENLACE_CORTO.NOMBRE, nombre)
@@ -104,13 +112,14 @@ public class EnlaceRepositorio {
     }
 
     /** El destino al que hay que redirigir AHORA, o vacio por cualquier motivo: quien pregunta no se entera de cual. */
-    public Optional<String> destinoAbierto(DSLContext dsl, String codigo, OffsetDateTime ahora) {
-        return dsl.select(ENLACE_CORTO.DESTINO_VIGENTE)
+    public Optional<EnlaceAbierto> abierto(DSLContext dsl, String codigo, OffsetDateTime ahora) {
+        return dsl.select(ENLACE_CORTO.ID, ENLACE_CORTO.DESTINO_VIGENTE, ENLACE_CORTO.SIN_APP)
                 .from(ENLACE_CORTO)
                 .where(ENLACE_CORTO.CODIGO.eq(codigo))
                 .and(ENLACE_CORTO.ESTADO.eq(Enlace.ACTIVO))
                 .and(ENLACE_CORTO.VENCE_EN.isNull().or(ENLACE_CORTO.VENCE_EN.gt(ahora)))
-                .fetchOptional(ENLACE_CORTO.DESTINO_VIGENTE);
+                .fetchOptional(f -> new EnlaceAbierto(
+                        f.value1(), f.value2(), f.value3() == null ? Enlace.WEB : f.value3()));
     }
 
     public List<Enlace> pagina(DSLContext dsl, Filtro filtro, OffsetDateTime ahora, int limite) {
@@ -172,6 +181,7 @@ public class EnlaceRepositorio {
                 f.get(ENLACE_CORTO.CREADO_POR),
                 f.get(ENLACE_CORTO.CREADO_EN),
                 f.get(ENLACE_CORTO.ACTUALIZADO_EN),
+                Optional.ofNullable(f.get(ENLACE_CORTO.SIN_APP)).orElse(Enlace.WEB),
                 pendiente);
     }
 }

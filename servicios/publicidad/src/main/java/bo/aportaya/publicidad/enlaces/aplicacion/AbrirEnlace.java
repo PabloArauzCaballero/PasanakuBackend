@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.publicidad.enlaces.dominio.CodigoDeEnlace;
+import bo.aportaya.publicidad.enlaces.dominio.EnlaceAbierto;
 import bo.aportaya.publicidad.enlaces.infraestructura.EnlaceRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import java.time.OffsetDateTime;
@@ -35,11 +36,15 @@ public class AbrirEnlace {
     }
 
     public Optional<String> destinoDe(String codigo, Traza traza) {
+        return abrir(codigo, traza).map(EnlaceAbierto::destino);
+    }
+
+    public Optional<EnlaceAbierto> abrir(String codigo, Traza traza) {
         if (!CodigoDeEnlace.tieneForma(codigo)) {
             return Optional.empty();
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return transaccion.en(
-                ContextoSesion.deSistema(PROCESO, traza), dsl -> enlaces.destinoAbierto(dsl, codigo, ahora));
+                ContextoSesion.deSistema(PROCESO, traza), dsl -> enlaces.abierto(dsl, codigo, ahora));
     }
 }

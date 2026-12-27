@@ -55,12 +55,23 @@ public class CU185AdministrarEnlaces {
     }
 
     public Enlace crear(String nombre, String destino, OffsetDateTime venceEn, String motivo, ContextoSesion ctx) {
+        return crear(nombre, destino, venceEn, motivo, Enlace.WEB, ctx);
+    }
+
+    public Enlace crear(
+            String nombre,
+            String destino,
+            OffsetDateTime venceEn,
+            String motivo,
+            String sinApp,
+            ContextoSesion ctx) {
         DestinoDeEnlace valido = destinoValido(destino);
         OffsetDateTime ahora = ahora();
         exigirFuturo(venceEn, ahora);
         UUID id = UUID.randomUUID();
         return transaccion.en(ctx, dsl -> {
             enlaces.crear(dsl, id, CodigoDeEnlace.nuevo(), nombre.strip(), venceEn, ctx.usuarioId(), ahora);
+            enlaces.sinApp(dsl, id, sinApp);
             cambios.anotar(
                     dsl, id, "CREADO", Optional.empty(), Optional.of(nombre.strip()), null, ctx.usuarioId(), ahora);
             // Un microsegundo despues, para que el historial se lea siempre en el orden en que paso.
@@ -70,6 +81,12 @@ public class CU185AdministrarEnlaces {
     }
 
     public Enlace editar(UUID id, String nombre, OffsetDateTime venceEn, int version, ContextoSesion ctx) {
+        return editar(id, nombre, venceEn, null, version, ctx);
+    }
+
+    /** {@code sinApp} nulo = no cambia. */
+    public Enlace editar(
+            UUID id, String nombre, OffsetDateTime venceEn, String sinApp, int version, ContextoSesion ctx) {
         OffsetDateTime ahora = ahora();
         return transaccion.en(ctx, dsl -> {
             Enlace enlace = bloqueado(dsl, id, version);
@@ -78,12 +95,15 @@ public class CU185AdministrarEnlaces {
                 exigirFuturo(venceEn, ahora);
             }
             enlaces.editar(dsl, id, nombre.strip(), venceEn, ahora);
+            if (sinApp != null) {
+                enlaces.sinApp(dsl, id, sinApp);
+            }
             cambios.anotar(
                     dsl,
                     id,
                     "DATOS_EDITADOS",
-                    Optional.of(describir(enlace.nombre(), enlace.venceEn())),
-                    Optional.of(describir(nombre.strip(), venceEn)),
+                    Optional.of(describir(enlace.nombre(), enlace.venceEn(), enlace.sinApp())),
+                    Optional.of(describir(nombre.strip(), venceEn, sinApp == null ? enlace.sinApp() : sinApp)),
                     null,
                     ctx.usuarioId(),
                     ahora);
@@ -244,8 +264,9 @@ public class CU185AdministrarEnlaces {
         return a == null || b == null ? a == b : a.isEqual(b);
     }
 
-    private static String describir(String nombre, OffsetDateTime venceEn) {
-        return nombre + (venceEn == null ? " · sin vencimiento" : " · vence " + venceEn.toInstant());
+    private static String describir(String nombre, OffsetDateTime venceEn, String sinApp) {
+        return nombre + (venceEn == null ? " · sin vencimiento" : " · vence " + venceEn.toInstant())
+                + (Enlace.TIENDA.equals(sinApp) ? " · sin la app, a la tienda" : "");
     }
 
     private static String limpio(String texto) {

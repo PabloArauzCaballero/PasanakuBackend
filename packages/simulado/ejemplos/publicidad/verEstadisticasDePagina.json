@@ -1,0 +1,57 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verEstadisticasDePagina",
+  "metodo": "get",
+  "ruta": "/paginas-de-enlaces/{paginaId}/estadisticas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "dias": [
+          {
+            "dia": "2026-01-15",
+            "vistas": 1,
+            "clics": 1,
+            "escaneos": 1,
+            "robots": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "dias": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15",
+        "hasta": "2026-01-15",
+        "dias": [
+          {
+            "dia": "2026-01-15",
+            "vistas": 1,
+            "clics": 1,
+            "escaneos": 1,
+            "robots": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU187-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU187-01.",
+        "detalle": {},
+        "trazaId": "traza-verEstadisticasDePagina-rechazo"
+      }
+    }
+  }
+}

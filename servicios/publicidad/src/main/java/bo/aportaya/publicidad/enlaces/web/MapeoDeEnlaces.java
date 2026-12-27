@@ -27,6 +27,7 @@ final class MapeoDeEnlaces {
                 e.codigo(),
                 e.nombre(),
                 SituacionDeEnlace.fromValue(e.situacion(ahora)),
+                Enlace.SinAppEnum.fromValue(e.sinApp()),
                 e.version(),
                 e.creadoPor(),
                 e.creadoEn(),

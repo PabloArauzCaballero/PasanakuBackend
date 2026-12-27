@@ -8,6 +8,10 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.enlaces.aplicacion.CU186AdministrarPaginas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDePaginas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarPaginas;
+import bo.aportaya.publicidad.web.generado.modelo.Aperturas;
+import bo.aportaya.publicidad.enlaces.dominio.Apertura;
+import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarAperturas;
 import bo.aportaya.publicidad.enlaces.dominio.PaginaDeEnlaces;
 import bo.aportaya.publicidad.web.generado.PaginasDeEnlacesApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBorrador;
@@ -19,7 +23,9 @@ import bo.aportaya.publicidad.web.generado.modelo.ListaDePaginas;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeVersiones;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaPublicable;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaVisible;
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -36,16 +42,25 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     private final ConsultarPaginas consultas;
     private final ConfiguracionDePaginas configuracion;
     private final SesionDeLaPeticion sesion;
+    private final ContadorDeAperturas contador;
+    private final ConsultarAperturas aperturas;
+    private final HttpServletRequest peticion;
 
     public PaginasDeEnlacesController(
             CU186AdministrarPaginas cu186,
             ConsultarPaginas consultas,
             ConfiguracionDePaginas configuracion,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            ContadorDeAperturas contador,
+            ConsultarAperturas aperturas,
+            HttpServletRequest peticion) {
         this.cu186 = cu186;
         this.consultas = consultas;
         this.configuracion = configuracion;
         this.sesion = sesion;
+        this.contador = contador;
+        this.aperturas = aperturas;
+        this.peticion = peticion;
     }
 
     @Override
@@ -126,20 +141,21 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     @Override
     @Publico("CU-186: la pagina publicada la ve cualquiera; no viajan los destinos ni quien la armo")
     public ResponseEntity<PaginaVisible> verPaginaPublica(String codigo) {
-        var bloques = consultas.publicados(codigo, traza()).orElseThrow(EnlaceNoDisponible::new);
+        var vista = consultas.publicada(codigo, traza()).orElseThrow(EnlaceNoDisponible::new);
+        contar(vista.paginaId(), Apertura.VISTA);
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header("X-Robots-Tag", "noindex")
-                .body(MapeoDePaginas.visible(bloques));
+                .body(MapeoDePaginas.visible(vista.bloques()));
     }
 
     /** Igual que un enlace corto: 302 sin cache y sin contar de donde venia. */
     @Override
     @Publico("CU-186: quien toca un boton de la pagina no tiene sesion; solo redirige a un destino publicado")
     public ResponseEntity<Void> abrirBloqueDePagina(String codigo, Integer posicion) {
-        String destino = consultas
-                .destinoDeBloque(codigo, posicion, traza())
-                .orElseThrow(EnlaceNoDisponible::new);
+        var abierto = consultas.destinoDeBloque(codigo, posicion, traza()).orElseThrow(EnlaceNoDisponible::new);
+        contar(abierto.paginaId(), Apertura.CLIC);
+        String destino = abierto.destino();
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(destino))
                 .cacheControl(CacheControl.noStore())
@@ -147,6 +163,19 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
                 .header("X-Robots-Tag", "noindex")
                 .header(HttpHeaders.CONTENT_LENGTH, "0")
                 .build();
+    }
+
+    @Override
+    @Permiso("ENLACES_GESTIONAR")
+    @PermisoAlternativo("ENLACES_APROBAR")
+    public ResponseEntity<Aperturas> verEstadisticasDePagina(UUID paginaId, LocalDate desde, LocalDate hasta) {
+        return ResponseEntity.ok(
+                MapeoDeAperturas.contrato(aperturas.dePagina(paginaId, desde, hasta, sesion.actual())));
+    }
+
+    private void contar(UUID paginaId, String tipo) {
+        boolean robot = Apertura.pareceRobot(peticion.getMethod(), peticion.getHeader(HttpHeaders.USER_AGENT));
+        contador.contar(new Apertura(Apertura.PAGINA, paginaId, tipo, robot), traza());
     }
 
     private static bo.aportaya.plataforma.dominio.Traza traza() {

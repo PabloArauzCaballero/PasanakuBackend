@@ -24,6 +24,11 @@ import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeEnlaces;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarEnlaces;
 import bo.aportaya.publicidad.enlaces.aplicacion.EnlaceNoEncontrado;
 import bo.aportaya.publicidad.enlaces.dominio.Enlace;
+import bo.aportaya.publicidad.enlaces.dominio.EnlaceAbierto;
+import bo.aportaya.publicidad.enlaces.dominio.Apertura;
+import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarAperturas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeTiendas;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -65,9 +70,19 @@ class EnlacesWebTest {
     @MockitoBean
     private ConfiguracionDeEnlaces configuracion;
 
+    @MockitoBean
+    private ContadorDeAperturas contador;
+
+    @MockitoBean
+    private ConsultarAperturas aperturas;
+
+    @MockitoBean
+    private ConfiguracionDeTiendas tiendas;
+
     @BeforeEach
     void dobles() {
         when(consultas.ahora()).thenReturn(AHORA);
+        when(tiendas.destino(any(), any(), any())).thenAnswer(i -> i.getArgument(0));
         when(configuracion.urlCorta(any())).thenReturn(Optional.of("https://ir.example/e/abc"));
         when(configuracion.urlDelQr(any())).thenReturn(Optional.of("https://ir.example/q/abc"));
     }
@@ -84,6 +99,7 @@ class EnlacesWebTest {
                 UUID.randomUUID(),
                 AHORA.minusDays(9),
                 AHORA.minusDays(1),
+                "WEB",
                 Optional.of(new Enlace.Propuesta(
                         PROPUESTA, "https://otro.example/x", "otro.example", null, propuestaPor, AHORA)));
     }
@@ -105,7 +121,7 @@ class EnlacesWebTest {
     @Test
     @DisplayName("publica: sin sesion redirige con 302, sin cache y sin decirle al destino de donde viene")
     void redirige() throws Exception {
-        when(abrir.destinoDe(eq("abc"), any())).thenReturn(Optional.of("https://aportaya.example/x?a=1#y"));
+        when(abrir.abrir(eq("abc"), any())).thenReturn(Optional.of(abierto("https://aportaya.example/x?a=1#y")));
         mvc.perform(get("/enlaces/ir/abc"))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://aportaya.example/x?a=1#y"))
@@ -114,11 +130,44 @@ class EnlacesWebTest {
                 .andExpect(content().string(""));
     }
 
+    private static EnlaceAbierto abierto(String destino) {
+        return new EnlaceAbierto(ID, destino, "WEB");
+    }
+
+    @Test
+    @DisplayName("publica: cuenta clic o escaneo, y marca aparte la vista previa; si no hay destino no cuenta")
+    void cuenta() throws Exception {
+        when(abrir.abrir(eq("abc"), any())).thenReturn(Optional.of(abierto("https://aportaya.example/x")));
+        mvc.perform(get("/enlaces/ir/abc").header("User-Agent", "Mozilla/5.0"));
+        mvc.perform(get("/enlaces/ir/abc?via=qr").header("User-Agent", "Mozilla/5.0"));
+        mvc.perform(get("/enlaces/ir/abc").header("User-Agent", "Mozilla/5.0").header("X-Metodo-Original", "HEAD"));
+        var contadas = org.mockito.ArgumentCaptor.forClass(Apertura.class);
+        org.mockito.Mockito.verify(contador, org.mockito.Mockito.times(3)).contar(contadas.capture(), any());
+        org.assertj.core.api.Assertions.assertThat(contadas.getAllValues())
+                .containsExactly(
+                        new Apertura(Apertura.ENLACE, ID, Apertura.CLIC, false),
+                        new Apertura(Apertura.ENLACE, ID, Apertura.ESCANEO, false),
+                        new Apertura(Apertura.ENLACE, ID, Apertura.CLIC, true));
+
+        org.mockito.Mockito.clearInvocations(contador);
+        when(abrir.abrir(any(), any())).thenReturn(Optional.empty());
+        mvc.perform(get("/enlaces/ir/nada"));
+        verifyNoInteractions(contador);
+    }
+
+    @Test
+    @DisplayName("matriz negativa: las estadisticas piden uno de los dos permisos")
+    void estadisticas() throws Exception {
+        nadieEntra(get("/enlaces/{e}/estadisticas", ID), "PUBLICIDAD_ANUNCIANTES");
+        mvc.perform(get("/enlaces/{e}/estadisticas", ID)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(aperturas);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"*/*", "text/html", "application/json", "image/webp"})
     @DisplayName("publica: sin destino, una pagina que se entiende, pida lo que pida el navegador")
     void noDisponible(String acepta) throws Exception {
-        when(abrir.destinoDe(any(), any())).thenReturn(Optional.empty());
+        when(abrir.abrir(any(), any())).thenReturn(Optional.empty());
         mvc.perform(get("/enlaces/ir/{c}", "<script>").header("Accept", acepta))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
@@ -131,7 +180,7 @@ class EnlacesWebTest {
     @Test
     @DisplayName("publica: un codigo larguisimo recibe la misma pagina, no un error de la API")
     void codigoLarguisimo() throws Exception {
-        when(abrir.destinoDe(any(), any())).thenReturn(Optional.empty());
+        when(abrir.abrir(any(), any())).thenReturn(Optional.empty());
         mvc.perform(get("/enlaces/ir/{c}", "a".repeat(500)))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
@@ -167,10 +216,10 @@ class EnlacesWebTest {
     @Test
     @DisplayName("crear: 201; un destino rechazado sale 422 con el campo y la razon")
     void creacion() throws Exception {
-        when(cu185.crear(any(), any(), any(), any(), any())).thenReturn(enlace(UUID.randomUUID()));
+        when(cu185.crear(any(), any(), any(), any(), any(), any())).thenReturn(enlace(UUID.randomUUID()));
         mvc.perform(crear().with(Sesiones.como("BACKOFFICE", GESTIONAR))).andExpect(status().isCreated());
 
-        when(cu185.crear(any(), any(), any(), any(), any()))
+        when(cu185.crear(any(), any(), any(), any(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(
                         CodigoError.de(185, 1), "no", Map.of("campo", "destino", "razon", "NO_ES_HTTPS")));
         mvc.perform(crear().with(Sesiones.como("BACKOFFICE", GESTIONAR)))
@@ -197,7 +246,7 @@ class EnlacesWebTest {
     @Test
     @DisplayName("un enlace que no existe es 404 con su codigo")
     void inexistente() throws Exception {
-        when(cu185.editar(any(), any(), any(), anyInt(), any())).thenThrow(new EnlaceNoEncontrado());
+        when(cu185.editar(any(), any(), any(), any(), anyInt(), any())).thenThrow(new EnlaceNoEncontrado());
         mvc.perform(escribir(put("/enlaces/{e}", ID), "{\"nombre\":\"Cartel\",\"version\":1}")
                         .with(Sesiones.como("BACKOFFICE", GESTIONAR)))
                 .andExpect(status().isNotFound())

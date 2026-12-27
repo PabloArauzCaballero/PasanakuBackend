@@ -24,7 +24,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 const s = http.createServer((q, r) => {
   r.setHeader('content-type', 'application/json');
-  r.end(JSON.stringify({ ruta: q.url, upgrade: q.headers.upgrade ?? null, connection: q.headers.connection ?? null }));
+  r.end(JSON.stringify({ metodo: q.headers['x-metodo-original'], ruta: q.url, upgrade: q.headers.upgrade ?? null, connection: q.headers.connection ?? null }));
 });
 s.on('upgrade', (q, socket) => {
   const clave = crypto.createHash('sha1')
@@ -93,6 +93,12 @@ ver 'WebSocket: 101' 'HTTP/1.1 101 Switching Protocols' "$(head -1 <<<"$respuest
 ver 'WebSocket: subprotocolo' 'aportaya.chat.v1' "$(awk 'tolower($1)=="sec-websocket-protocol:"{print $2}' <<<"$respuesta")"
 ver 'WebSocket: llega una trama' 1 "$(grep -ac 'hola' <<<"$respuesta")"
 ver 'otra ruta de la API no hace upgrade' '200' "$(estado --http1.1 --max-time 2 -H 'Connection: Upgrade' -H 'Upgrade: websocket' "$base/api/v1/otra")"
-ver 'enlace del grupo: sigue igual' 302 "$(estado "$base/g")"
+cod=Ab3dEf7hJk
+ver 'enlace corto /e/: llega sin marca' '"ruta":"/api/v1/enlaces/ir/'$cod'"' \
+  "$(curl -s "$base/e/$cod" | grep -o '"ruta":"[^"]*"')"
+ver 'enlace corto /q/: llega marcado como QR' '"ruta":"/api/v1/enlaces/ir/'$cod'?via=qr"' \
+  "$(curl -s "$base/q/$cod?via=otra" | grep -o '"ruta":"[^"]*"')"
+ver 'enlace corto: un HEAD se sabe' '"metodo":"GET"' "$(curl -s "$base/e/$cod" | grep -o '"metodo":"[^"]*"')"
+ver 'enlace grupo: sigue igual' 302 "$(estado "$base/g")"
 
 [ "$fallas" -eq 0 ] && echo "TODO PASS" || { echo "$fallas FALLAS"; exit 1; }

@@ -74,7 +74,7 @@ class CU186Test extends BaseDeEnlaces {
         PaginaDeEnlaces publicada = cu186.publicar(p.id(), p.version(), operador);
         assertThat(publicada.publicada().orElseThrow().via()).isEqualTo(VersionDePagina.LISTA_PERMITIDA);
         assertThat(visible(p)).extracting(Bloque::texto).containsExactly("Hola", "Entrá acá");
-        assertThat(paginas.destinoDeBloque(p.codigo(), 1, traza())).contains(PERMITIDO);
+        assertThat(paginas.destinoDeBloque(p.codigo(), 1, traza()).map(ConsultarPaginas.BloqueAbierto::destino)).contains(PERMITIDO);
         assertThat(paginas.destinoDeBloque(p.codigo(), 0, traza())).isEmpty();
         assertThat(paginas.destinoDeBloque(p.codigo(), 7, traza())).isEmpty();
 
@@ -96,7 +96,7 @@ class CU186Test extends BaseDeEnlaces {
 
         PaginaDeEnlaces aprobada = cu186.decidir(pedida.id(), version, true, null, aprobador);
         assertThat(aprobada.pendiente()).isEmpty();
-        assertThat(paginas.destinoDeBloque(aprobada.codigo(), 0, traza())).contains(AJENO);
+        assertThat(paginas.destinoDeBloque(aprobada.codigo(), 0, traza()).map(ConsultarPaginas.BloqueAbierto::destino)).contains(AJENO);
         rechaza("AP-CU186-04", () -> cu186.decidir(pedida.id(), version, false, "tarde", aprobador));
     }
 
