@@ -37,7 +37,7 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | ADR-095 y casos de uso | La decisión y sus alternativas están escritas | `scripts` de control de la bóveda en verde | HECHO |
-| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS |
+| H1.S1.M2 | Permisos nuevos, pares y concesiones corregidas | Ningún rol interno junta un par | prueba de semilla en verde; segunda corrida inserta 0 | A MEDIAS (2026-12-27: sembradas las filas 7 y 8, 17 pares; `CU08ParesIncompatiblesTest` y `SegregacionDeFuncionesTest` PASS y siembra dos veces con salida 0. Faltan las filas 1 a 5: BLOQUEADO por D-1 y D-2, lo destraba el dueño) |
 | H1.S1.M3 | Duplicados fuera de las asignaciones nuevas | No se ofrecen, y las asignaciones vigentes siguen valiendo | `integrationTest` de roles asignables | TODO |
 | H1.S1.M4 | Permisos de tablero por área, para E16 | Cada área lee el suyo; `AUDITORIA_LEER` sigue igual hasta que E16 cambie sus rutas | prueba de semilla | HECHO |
 | H1.S1.M5 | `MARKETING` crea campañas y `MARKETING_MANAGER` las aprueba | Ninguno tiene los dos permisos | `SegregacionDeFuncionesTest` | HECHO |

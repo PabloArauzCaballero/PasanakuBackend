@@ -420,7 +420,7 @@ Entonces espera hasta que la primera termina
 
 Dado el catalogo sembrado de pares incompatibles
 Cuando se lo consulta
-Entonces trae los catorce pares de P-3, D-2, avisos comerciales y ADR-095, y cada uno produce rechazo
+Entonces trae los diecisiete pares de P-3, D-2, avisos comerciales y ADR-095, y cada uno produce rechazo
 
 Dado un codigo de permiso inexistente
 Cuando se lo declara en un par incompatible
