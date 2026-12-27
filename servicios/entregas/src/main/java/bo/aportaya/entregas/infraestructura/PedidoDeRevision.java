@@ -9,6 +9,8 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
+import org.jooq.Record1;
+import org.jooq.SelectConditionStep;
 import org.jooq.impl.DSL;
 
 /** P-25b · el titular vuelve a registrar una cuenta RECHAZADA, igual o con los datos corregidos, y otro operador la revisa. */
@@ -20,15 +22,15 @@ public final class PedidoDeRevision {
      * RECHAZADA → EN_REVISION, con los datos de {@code pedida}. Si no hay decision de un operador que revisar (la rechazo el
      * verificador de prueba, o es anterior a guardarla), vuelve a PENDIENTE sin referencia y se verifica como la primera vez.
      *
+     * <p>Si tiene decisiones pero la referencia no es ninguna RECHAZADA suya, no cambia: nadie podria decidirla, ni como primera vez
+     * ni como revision. La cuenta {@code despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql} ({@code decidible = f}).
+     *
      * <p>La precondicion va en la escritura: una PENDIENTE, EN_REVISION o VERIFICADA no cambia, y devuelve vacio. El numero, el
      * titular, si es la principal y el enfriamiento no se tocan; la decision RECHAZADA queda en {@code verificacion_ref} y en su fila
      * append-only.
      */
     public static Optional<String> aplicar(DSLContext dsl, UUID cuentaId, Datos pedida) {
-        var revisable = DSL.exists(DSL.selectOne()
-                .from(DSL.table(DSL.name("entregas", "verificacion_cuenta_destino"))
-                        .as("d"))
-                .where(DSL.field("d.cuenta_destino_id", UUID.class).eq(cuentaId))
+        var revisable = DSL.exists(decisionesDe(cuentaId)
                 .and(DSL.field("d.decision", String.class).eq("RECHAZADA"))
                 .and(DSL.field("d.id").cast(String.class).eq(DSL.field("c.verificacion_ref", String.class))));
         return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario"))
@@ -47,8 +49,16 @@ public final class PedidoDeRevision {
                 .set(DSL.field("moneda", String.class), pedida.moneda())
                 .where(DSL.field("c.id", UUID.class).eq(cuentaId))
                 .and(DSL.field("c.estado_verificacion", String.class).eq("RECHAZADA"))
+                .and(revisable.or(DSL.notExists(decisionesDe(cuentaId))))
                 .returningResult(DSL.field("c.estado_verificacion", String.class))
                 .fetchOptional(r -> r.value1());
+    }
+
+    private static SelectConditionStep<Record1<Integer>> decisionesDe(UUID cuentaId) {
+        return DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "verificacion_cuenta_destino"))
+                        .as("d"))
+                .where(DSL.field("d.cuenta_destino_id", UUID.class).eq(cuentaId));
     }
 
     private static Field<String> siRevisable(Condition revisable, Field<String> si, String no) {

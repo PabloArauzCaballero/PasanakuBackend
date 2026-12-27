@@ -65,7 +65,9 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     firmarCuenta(http)
     http.expectOne(URL).flush({ codigo: 'AP-CU18-20', mensaje: 'crudo', trazaId: 't' }, { status: 409, statusText: 'x' })
     await f.whenStable()
-    expect(document.activeElement?.textContent).toContain(T.errores.cambio)
+    const aviso = el.querySelector('[data-foco=aviso]')
+    expect(aviso?.textContent).toContain(T.errores.cambio)
+    expect(document.activeElement).toBe(aviso)
     expect(await axe(el)).toHaveNoViolations()
   })
 
@@ -75,7 +77,9 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     boton(el, T.mirar)!.click()
     http.expectOne(URL).flush({ codigo: 'AP-CU18-04', mensaje: 'crudo', trazaId: 't' }, { status: 404, statusText: 'x' })
     await f.whenStable()
-    expect(document.activeElement?.textContent).toContain(T.errores.noExiste)
+    const error = el.querySelector('[data-foco=mirada]')
+    expect(error?.textContent).toContain(T.errores.noExiste)
+    expect(document.activeElement).toBe(error)
     llenar(f, { cuenta: OTRA })
     expect(el.textContent).not.toContain(T.errores.noExiste)
   })
@@ -99,6 +103,20 @@ describe('PantallaDeCuentaDestino · foco, error por cuenta y rechazo que se rev
     await mirar(f, http, CUENTA, { ...EN_REVISION, rechazoPrevio })
     expect(el.querySelector('[data-testid=rechazo-previo]')?.textContent).toContain(texto)
     expect(el.querySelectorAll('[data-testid=rechazo-previo] li')).toHaveLength(0)
+  })
+
+  it.each([
+    ['los dos lados', 'Banco •••', 'Banco •••', 'USD', 0],
+    ['los dos lados y otro cambio', 'Banco •••', 'Banco •••', 'BOB', 1],
+    ['solo el de antes', 'Banco •••', 'Otro banco', 'USD', 1],
+    ['solo el de ahora', 'Otro banco', 'Banco •••', 'USD', 1],
+  ])('límite: con el banco tapado en %s, avisa que no se sabe y nunca dice que son los mismos', async (_, antes, ahora, moneda, cambios) => {
+    const { f, el } = await abrir()
+    await mirar(f, http, CUENTA, { ...EN_REVISION, entidadFinanciera: ahora, rechazoPrevio: { motivo: 'No coincide el banco', entidadFinanciera: antes, tipoCuenta: 'AHORRO', moneda } })
+    const previo = el.querySelector('[data-testid=rechazo-previo]') as HTMLElement
+    expect(previo.textContent).toContain(T.rechazoPrevio.tapado)
+    expect(previo.textContent).not.toContain('son los mismos')
+    expect(previo.querySelectorAll('li')).toHaveLength(cambios)
   })
 
   it('correcto: una cuenta elegida en otra vista se mira sola, y elegir otra deja lo anterior', async () => {

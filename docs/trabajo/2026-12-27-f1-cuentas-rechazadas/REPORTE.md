@@ -22,12 +22,12 @@
 ### H2
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H2.S1.M1–M2 | Una rechazada sin decisión de operador vuelve a PENDIENTE; mirar rechaza lo mismo que decidir | `integrationTest --tests '*CU18RechazadaSinDecision*'` | PASS, 6 |
+| H2.S1.M1–M2 | Una rechazada sin decisión de operador vuelve a PENDIENTE; mirar rechaza lo mismo que decidir | `integrationTest --tests '*CU18RechazadaSinDecision*'` | PASS, 9 |
 | H2.S1.M3 | El operador ve el motivo y qué cambió; la escritura solo toca una RECHAZADA | `integrationTest --tests '*CU18QueCambio*'` | PASS, 2 |
 | H2.S1.M4 | Aviso `CUENTA_DE_COBRO_EN_REVISION` a su titular | `:servicios:notificaciones:integrationTest --tests '*AvisosDeMovimientosRepositorio*'` | PASS, 27 |
-| H2.S1.M5 | Foco, error por cuenta, qué cambió y cuenta elegida | `ng test` de cuentas-destino; `playwright test verificacion-cuenta-destino` | PASS, 43 y 5 |
-| H2 (rojo) | Sin cada control, las pruebas fallan | [salida](./evidencia/rojo-h2.txt) | 2 de 8, 3 de 8 y 1 de 27 en rojo |
-| H2 (servicio) | `entregas` completo, por tandas | [conteos](./evidencia/conteos-entregas.txt) | PASS: 111, 132, 9 y 356 (82, 86, 174 y 14) |
+| H2.S1.M5 | Foco, error por cuenta, qué cambió y cuenta elegida | `ng test` de cuentas-destino; `playwright test verificacion-cuenta-destino` | PASS, 47 y 5 |
+| H2 (rojo) | Sin cada control, las pruebas fallan | [salida](./evidencia/rojo-h2.txt) | 2 de 8, 3 de 8, 1 de 27, 3 de 9 y 3 de 47 en rojo |
+| H2 (servicio) | `entregas` completo, por tandas | [conteos](./evidencia/conteos-entregas.txt) | PASS: 111, 132, 9 y 356 (82, 86, 174 y 14); después de los últimos ajustes, CU-18 de nuevo: 85 |
 | H2 (resto) | Backoffice completo y simulado | `test:front` de cada uno | PASS, 2452 y 819 |
 | H2 (notificaciones) | Unitarias, web, contrato y las de base real de avisos | `test`, `webTest`, `contractTest`, `integrationTest` por clases | PASS: 218, 109, 1 y 49 |
 
@@ -46,6 +46,17 @@ resto de anchos se generó y no se miró. No se suben: el repo las ignora.
 ## Para desplegar
 - Primero la base (tres columnas que admiten NULL y las semillas del aviso) y el tema `aportaya.entregas.cuenta_destino_revision_pedida`;
   después `notificaciones`; al final `entregas` con el backoffice.
+- **Pedidos viejos.** El tema ya existía y nadie lo leía. Al arrancar, `notificaciones` lee desde el principio lo que Kafka conserve y
+  avisa cada pedido, con la fecha del hecho: el corte de 24 horas no los frena, porque los avisos de seguridad salen igual. Para que
+  no salgan, con `notificaciones` detenido y antes de levantar la versión nueva, dejar su grupo al final de ese tema:
+
+  ```bash
+  docker exec aportaya-kafka kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos \
+    --topic aportaya.entregas.cuenta_destino_revision_pedida --reset-offsets --to-latest --dry-run   # y después --execute
+  ```
+
+  Solo mueve ese tema; los demás del grupo siguen donde estaban, y lo que se pida desde ese momento sí se avisa. No se ejecutó: es
+  una decisión de quien despliega. Si se omite, los pedidos conservados avisan una vez.
 - `despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql`, antes y después: dice cuántas no tienen decisión y si se pueden decidir.
 - `entregas` 7.0.0 pide `huellaRevisada`: el servicio y el backoffice van juntos.
 

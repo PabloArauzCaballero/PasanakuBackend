@@ -125,6 +125,27 @@ class CU18RechazadaSinDecisionTest extends BaseDeCorreccion {
         assertThat(estado(id)).isEqualTo("VERIFICADA");
     }
 
+    @ParameterizedTest(name = "referencia {0}")
+    @ValueSource(strings = {"PRUEBA:c1800000-0000-4000-8000-000000000009", "c1800000-0000-4000-8000-000000000009", ""})
+    @DisplayName(
+            "rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba")
+    void conDecisionesQueNoCoinciden(String referencia) {
+        Cuenta c = pendiente();
+        UUID id = c.cuentaId();
+        var op = operador();
+        decidir(id, "RECHAZADA", evidencia(op, id), "r-" + id, op);
+        dejar(id, "RECHAZADA", referencia.isEmpty() ? null : referencia);
+        String antes = datos(id);
+
+        var salida = registrar(c, CORREGIDA, confirmar(c, CORREGIDA));
+
+        assertThat(salida.estado()).isEqualTo("RECHAZADA");
+        assertThat(salida.entidad()).isEqualTo("Banco");
+        assertThat(datos(id)).isEqualTo(antes);
+        assertThat(eventos(id, "entregas.cuenta_destino_revision_pedida")).isZero();
+        assertThat(decisiones(id)).isEqualTo(1);
+    }
+
     @Test
     @DisplayName(
             "rechaza · lo que la decisión no admite tampoco se muestra por decidir: quien la rechazó, y la que ya tiene decisión")

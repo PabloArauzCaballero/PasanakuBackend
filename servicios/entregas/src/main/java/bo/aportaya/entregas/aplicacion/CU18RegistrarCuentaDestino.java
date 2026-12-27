@@ -203,12 +203,14 @@ public class CU18RegistrarCuentaDestino {
                             // Solo identificadores: ni numero ni titular (regla 90.2.1).
                             Map.of("titularId", ctx.usuarioId().toString()),
                             correlacion));
-        } else {
-            CuentaYaRegistrada.exigirMismosDatos(previa, entrada); // ya no estaba rechazada: nada se corrigio
+            return new SalidaRegistro(previa.id(), previa.enmascarado(), quedo.get(), false, pedida.entidad());
         }
-        String estado = quedo.or(() -> cuentas.ver(dsl, previa.id()).map(Cuenta::estadoVerificacion))
-                .orElseThrow();
-        return new SalidaRegistro(previa.id(), previa.enmascarado(), estado, false, pedida.entidad());
+        Cuenta actual = cuentas.ver(dsl, previa.id()).orElseThrow();
+        if (!CuentaYaRegistrada.rechazada(actual)) {
+            CuentaYaRegistrada.exigirMismosDatos(actual, entrada); // ya no estaba rechazada: nada se corrigio
+        }
+        return new SalidaRegistro(
+                actual.id(), actual.enmascarado(), actual.estadoVerificacion(), false, actual.entidad());
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */

@@ -13,13 +13,14 @@ import { textosCuentaDestino } from './textos'
         <p><span>{{ t.motivo }}</span> {{ r.motivo }}</p>
         @if (!r.entidadFinanciera) {
           <p>{{ t.sinRegistro }}</p>
-        } @else if (cambios().length) {
-          <p>{{ t.cambio }}</p>
-          <ul>
-            @for (c of cambios(); track c.campo) { <li><span>{{ c.campo }}:</span> {{ t.antes(c.antes) }} {{ t.ahora(c.ahora) }}</li> }
-          </ul>
         } @else {
-          <p>{{ t.igual }}</p>
+          @if (cambios().length) {
+            <p>{{ t.cambio }}</p>
+            <ul>
+              @for (c of cambios(); track c.campo) { <li><span>{{ c.campo }}:</span> {{ t.antes(c.antes) }} {{ t.ahora(c.ahora) }}</li> }
+            </ul>
+          }
+          @if (tapado()) { <p>{{ t.tapado }}</p> } @else if (!cambios().length) { <p>{{ t.igual }}</p> }
         }
       </div>
     }
@@ -29,6 +30,8 @@ import { textosCuentaDestino } from './textos'
 export class RechazoQueSeRevisa {
   readonly cuenta = input.required<CuentaPorVerificar>()
   protected readonly t = textosCuentaDestino.rechazoPrevio
+  /** The server covers what looks like a number: two covered names can look equal and not be. */
+  protected readonly tapado = computed(() => `${this.cuenta().entidadFinanciera} ${this.cuenta().rechazoPrevio?.entidadFinanciera}`.includes('•••'))
   protected readonly cambios = computed(() => {
     const ahora = this.cuenta()
     const antes = ahora.rechazoPrevio

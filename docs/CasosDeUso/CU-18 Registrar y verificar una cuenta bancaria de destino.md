@@ -219,7 +219,8 @@ export const ErroresCU18 = {
   En una revisión ve además el motivo del rechazo y sobre qué banco, tipo y moneda fue, sin números completos. Lo que no puede
   decidir tampoco se le muestra por decidir: recibe el mismo error que recibiría al decidir.
 - **Rechazada sin la decisión de un operador.** La que rechazó el verificador de prueba, o una anterior a guardar la decisión, no
-  tiene qué revisar: al volver a registrarla queda `PENDIENTE` y se verifica como la primera vez.
+  tiene qué revisar: al volver a registrarla queda `PENDIENTE` y se verifica como la primera vez. Si tiene decisiones y su
+  referencia no es ninguna de ellas, queda `RECHAZADA` y la mira soporte: no se podría decidir de ninguna de las dos formas.
 - **Aviso al titular (paso 7).** Cada vez que una cuenta rechazada se vuelve a pedir, su titular recibe el aviso
   `CUENTA_DE_COBRO_EN_REVISION`, sin datos de la cuenta y con la salida «¿No fuiste vos?».
 
