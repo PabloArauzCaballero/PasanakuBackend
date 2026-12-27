@@ -77,10 +77,28 @@ test('un reporte no sensible se puede pedir con archivo y bajarlo', async ({ pag
   await iniciarSesionDePrueba(page, ['ver:configuracion', 'AUDITORIA_LEER'])
   await navegarSinRecargar(page, '/configuracion/reportes')
   await page.getByRole('button', { name: /Ejecutar/ }).first().click()
-  await page.getByText('Planilla (CSV)').click()
+  await page.getByText('CSV', { exact: true }).click()
   await page.getByRole('button', { name: 'Ejecutar reporte', exact: true }).click()
   const descarga = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Bajar el archivo' }).click()
   expect(path.extname((await descarga).suggestedFilename())).toBe('.csv')
   await todas(page, 'e16', 'reporte-con-archivo')
+})
+
+test('metas y avisos: se ven las metas, quien tiene el permiso aprueba y cada uno pone su umbral', async ({ page }) => {
+  await doblar(page)
+  const meta = { id: 'm-1', codigo: 'TASA_MORA', unidad: 'PORCENTAJE', periodo: '2027-01', valor: '5.0000', aprobada: false, propia: false, version: 0, propuestaEn: '2026-12-01T10:00:00Z' }
+  await page.route(
+    (u) => u.pathname.endsWith('/api/v1/indicadores/metas'),
+    (r) => r.fulfill(json({ items: [meta], pagina: 1, limite: 20, total: 1 })),
+  )
+  await page.route(
+    (u) => u.pathname.endsWith('/api/v1/indicadores/avisos'),
+    (r) => r.fulfill(json({ items: [{ codigo: 'TASA_MORA', unidad: 'PORCENTAJE', sentido: 'SOBRE', umbral: '8.0000', activo: true }], pagina: 1, limite: 20, total: 1 })),
+  )
+  await iniciarSesionDePrueba(page, ['TABLERO_RIESGOS_VER', 'TABLERO_COMPARTIR', 'TABLERO_META_APROBAR'])
+  await navegarSinRecargar(page, '/tablero/metas')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Aprobar/ }).first()).toBeVisible()
+  await todas(page, 'e16', 'metas-y-avisos')
 })

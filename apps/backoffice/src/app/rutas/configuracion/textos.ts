@@ -155,7 +155,7 @@ export const textosConfiguracion = {
     formato: 'Archivo',
     formatos: [
       { valor: '', texto: 'Sin archivo' },
-      { valor: 'CSV', texto: 'Planilla (CSV)' },
+      { valor: 'CSV', texto: 'CSV' },
       { valor: 'PDF', texto: 'PDF' },
     ],
     bajar: 'Bajar el archivo',
