@@ -42,6 +42,11 @@ final class SalidasDeDineroDeclaradas {
                     "nucleo-financiero/cerrarRetencion",
                     "Ejecuta plata ya apartada; lo que se confirma se confirma al apartar."),
             Map.entry("nucleo-financiero/pagarAlAliado", "Paga una compra ya apartada: el codigo se pidio al comprar."),
+            // Sin codigo aqui: la llama un servicio, no una persona. Autoriza el rol SERVICIO_PUBLICIDAD; la frenan el
+            // reclamo abierto (R-BIL-40), que se resuelve una sola vez, y que la plata ya estaba apartada.
+            Map.entry(
+                    "nucleo-financiero/resolverReclamoDeCompra",
+                    "Paga o devuelve una compra apartada con codigo; solo publicidad, con el reclamo abierto."),
             Map.entry(
                     "publicidad/confirmarEntregaDeCompra",
                     "Cierra una compra ya confirmada con codigo y le paga al aliado."),
@@ -96,7 +101,7 @@ final class SalidasDeDineroDeclaradas {
                     cobroDeCuotaRetirado solicitarReembolso rechazarReembolso registrarDisputa darDeAltaProveedor
                     pedirDevolucionDeRecargo proponerResolucionDePago rechazarResolucionDePago enrutarCobro
                     recibirWebhookPasarela generarObligacionesDelPeriodo emitirAvisoDePagoSimulado simularAvisoDeMiPago
-                    emitirAvisosSimuladosDelGrupo
+                    emitirAvisosSimuladosDelGrupo cerrarClaveDePagoDeCuota
                     """),
             Map.entry(
                     "entregas",
@@ -131,6 +136,9 @@ final class SalidasDeDineroDeclaradas {
                     solicitarRescateDeInversion sincronizarRescateDeInversion correrDevengoDeDpf simularCajaDeInversion
                     reintentarInstruccionesAlLibro
                     """),
+            // Cerrar una clave: la pide el titular (el retiro de negocio, solo su ADMIN) despues de 60 s; no mueve plata y
+            // solo impide que el pedido viejo se haga. Congelar: solo SERVICIO_PUBLICIDAD; deja la plata donde esta. Sin
+            // segundo factor porque ninguna saca nada.
             Map.entry(
                     "nucleo-financiero",
                     """
@@ -143,7 +151,8 @@ final class SalidasDeDineroDeclaradas {
                     levantarBloqueoPorAutoridad emitirQr leerQr conciliarCustodia ejecutarCierreDiario
                     verificarCuentaBancariaDeSocio emitirQrDeSocio
                     recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
-                    proponerLiberacionDeRetiros
+                    proponerLiberacionDeRetiros cerrarClaveDeBilletera cerrarClaveDeRetiroDeSocio
+                    congelarRetencionDeCompra
                     """),
             Map.entry(
                     "publicidad",
