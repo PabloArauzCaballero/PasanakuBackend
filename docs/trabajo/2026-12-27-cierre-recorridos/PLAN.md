@@ -54,11 +54,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | t2-integracion H1.S2.M4 a M7 | reemplazada por `dev` con las mismas pruebas en verde, o no | trabajos de la corrida de `dev` | TODO |
-| H2.S1.M2 | tanda-tres H1.S1.M4 y M5 | CI y ascendencia comprobadas | `gh api` y `merge-base` | TODO |
-| H2.S1.M3 | e11-bandeja-de-retiros H1.S2.M3, H1.S3.M1 y M2 | la bandeja de #1129 cumple cada criterio, o no | archivos y pruebas de `dev` | TODO |
-| H2.S1.M4 | e1-union-pagar-por-un-banco H1.S1.M3 y M4 | regresión y vistos comprobados | corrida y revisiones de los PR | TODO |
-| H2.S1.M5 | e5-corrida-chica H1.S1.M9 y M11 | comprobadas | plan y corridas de E2E | TODO |
+| H2.S1.M1 | t2-integracion H1.S2.M4 a M7 | reemplazada por `dev` con las mismas pruebas en verde, o no | trabajos de la corrida de `dev` | HECHO |
+| H2.S1.M2 | tanda-tres H1.S1.M4 y M5 | CI y ascendencia comprobadas | `gh api` y `merge-base` | HECHO |
+| H2.S1.M3 | e11-bandeja-de-retiros H1.S2.M3, H1.S3.M1 y M2 | la bandeja de #1129 cumple cada criterio, o no | archivos y pruebas de `dev` | HECHO |
+| H2.S1.M4 | e1-union-pagar-por-un-banco H1.S1.M3 y M4 | regresión y vistos comprobados | corrida y revisiones de los PR | HECHO |
+| H2.S1.M5 | e5-corrida-chica H1.S1.M9 y M11 | comprobadas | plan y corridas de E2E | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
