@@ -69,6 +69,9 @@ ContextoErrorApi _contextoError(RequestOptions request) {
   if (request.method.toUpperCase() == 'POST' && path.endsWith('/usuarios')) {
     return ContextoErrorApi.registro;
   }
+  if (path.startsWith('/billetera/transferencias')) {
+    return ContextoErrorApi.transferencia;
+  }
   if (request.method.toUpperCase() == 'POST' && path.endsWith('/grupos')) {
     return ContextoErrorApi.crearGrupo;
   }

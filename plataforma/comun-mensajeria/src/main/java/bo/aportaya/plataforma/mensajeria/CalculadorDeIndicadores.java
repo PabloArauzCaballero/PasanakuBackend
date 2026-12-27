@@ -44,6 +44,14 @@ public interface CalculadorDeIndicadores {
         }
     }
 
+    /**
+     * Dias que tienen que pasar desde el cierre de un periodo para poder medirlo (0: al dia siguiente). El trabajo diario
+     * vuelve a mirar, con ese atraso, la misma ventana de recuperacion.
+     */
+    default int diasDeMaduracion() {
+        return 0;
+    }
+
     /** Corre dentro de una transaccion con contexto de sistema. No publica: devuelve lo calculado. */
     List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo);
 }

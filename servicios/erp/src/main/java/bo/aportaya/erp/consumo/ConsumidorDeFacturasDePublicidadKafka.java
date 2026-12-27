@@ -30,7 +30,7 @@ public class ConsumidorDeFacturasDePublicidadKafka {
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeFacturasDePublicidadKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
     /** El proceso del sistema que abre estas cuentas. */
-    private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a1b");
+    static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a1b");
 
     private final CuentaPorFacturaDePublicidad cuentas;
 
@@ -50,26 +50,35 @@ public class ConsumidorDeFacturasDePublicidadKafka {
     }
 
     static FacturaGenerada leer(ConsumerRecord<String, String> registro) {
+        JsonNode cuerpo = cuerpo(registro);
+        return new FacturaGenerada(
+                UUID.fromString(cabecera(registro, "event_id")),
+                UUID.fromString(texto(cuerpo, "facturaPublicidadId")),
+                importe(cuerpo, "montoTotal"),
+                Moneda.valueOf(texto(cuerpo, "moneda")));
+    }
+
+    static JsonNode cuerpo(ConsumerRecord<String, String> registro) {
         try {
             JsonNode cuerpo = registro.value() == null ? null : JSON.readTree(registro.value());
             if (cuerpo == null) {
                 throw new IllegalArgumentException("El evento llego vacio");
             }
-            BigDecimal monto = new BigDecimal(texto(cuerpo, "montoTotal"));
-            if (monto.signum() <= 0 || monto.scale() > 2) {
-                throw new IllegalArgumentException("El importe del evento no es un monto valido");
-            }
-            return new FacturaGenerada(
-                    UUID.fromString(cabecera(registro, "event_id")),
-                    UUID.fromString(texto(cuerpo, "facturaPublicidadId")),
-                    monto,
-                    Moneda.valueOf(texto(cuerpo, "moneda")));
+            return cuerpo;
         } catch (JsonProcessingException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer", ilegible);
         }
     }
 
-    private static String texto(JsonNode cuerpo, String campo) {
+    static BigDecimal importe(JsonNode cuerpo, String campo) {
+        BigDecimal monto = new BigDecimal(texto(cuerpo, campo));
+        if (monto.signum() <= 0 || monto.scale() > 2) {
+            throw new IllegalArgumentException("El importe del evento no es un monto valido");
+        }
+        return monto;
+    }
+
+    static String texto(JsonNode cuerpo, String campo) {
         JsonNode v = cuerpo.path(campo);
         if (!v.isTextual() || v.asText().isBlank()) {
             throw new IllegalArgumentException("Falta el campo " + campo);
@@ -77,7 +86,7 @@ public class ConsumidorDeFacturasDePublicidadKafka {
         return v.asText();
     }
 
-    private static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
+    static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
         Header h = registro.headers().lastHeader(nombre);
         if (h == null || h.value() == null) {
             throw new IllegalArgumentException("Falta la cabecera " + nombre);

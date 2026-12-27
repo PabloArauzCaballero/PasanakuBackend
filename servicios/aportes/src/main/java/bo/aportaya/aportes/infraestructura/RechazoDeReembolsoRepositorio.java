@@ -1,6 +1,8 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.aplicacion.CasoDeOrigen;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -26,6 +28,18 @@ public class RechazoDeReembolsoRepositorio {
                         reembolsoId)
                 == 1;
     }
+
+    /** El caso desde el que se pidio (R-BIL-58) y el motivo codificado; vacio si no vino de ningun caso. */
+    public Optional<ConCaso> casoDe(DSLContext dsl, UUID reembolsoId) {
+        return dsl.fetchOptional(
+                        "SELECT origen_clase, origen_id, motivo FROM aportes.reembolso WHERE id = ? AND origen_id IS NOT NULL",
+                        reembolsoId)
+                .map(f -> new ConCaso(
+                        new CasoDeOrigen.Origen(f.get("origen_clase", String.class), f.get("origen_id", UUID.class)),
+                        f.get("motivo", String.class)));
+    }
+
+    public record ConCaso(CasoDeOrigen.Origen origen, String motivo) {}
 
     /** Si ya lo rechazo esa misma persona: es el mismo pedido otra vez. */
     public boolean loRechazo(DSLContext dsl, UUID reembolsoId, UUID quien) {

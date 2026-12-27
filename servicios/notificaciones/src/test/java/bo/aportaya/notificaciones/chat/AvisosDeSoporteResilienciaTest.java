@@ -116,6 +116,21 @@ class AvisosDeSoporteResilienciaTest extends BaseDePushDelChat {
         assertThat(enBandeja(sinTelefono)).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("correcto: un reclamo de entrega avisa que hay que contestar, sin decir de que negocio ni cuanto")
+    void reclamoDeEntrega() {
+        UUID persona = usuario();
+        soporte.alResponder(sobre(
+                UUID.randomUUID(),
+                "conversaciones.ticket_respondido",
+                "{\"ticketId\":\"%s\",\"personaId\":\"%s\",\"codigo\":\"SOP-ABCD2345\",\"secuencia\":\"0\",\"novedad\":\"RECLAMO_DE_ENTREGA\"}"
+                        .formatted(UUID.randomUUID(), persona)));
+        assertThat(dslFixtura
+                        .fetchOne("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                        .get(0, String.class))
+                .contains("esperar tu respuesta", "Abrí la app para contestar");
+    }
+
     private int enBandeja(UUID persona) {
         return dslFixtura
                 .fetchOne("SELECT count(*) FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)

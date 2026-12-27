@@ -32,8 +32,8 @@
 | H1.S1.M5 | Pestaña abierta durante un despliegue: recarga una sola vez en la sección pedida | Navegar tras el despliegue abre la versión nueva | `probar-despliegue.mjs` → `evidencia/h1-despliegue.txt` | HECHO |
 | H1.S1.M6 | Medir el después del backoffice | Tabla antes/después | `medir-carga.mjs` | HECHO |
 | H1.S1.M7 | Observación P2 de R3 en #984: sin conexión, abrir una sección avisa y ofrece reintentar | No se cae en la página de error del navegador | Chromium sin conexión → `evidencia/h2-clientes-web.txt` | HECHO |
-| H1.S2.M1 | App web: sacar las fuentes que nadie usa (2,3 MB comprimidos) | El primer cuadro es idéntico y no se bajan | build real + comparación de capturas | TODO |
-| H1.S2.M2 | App web: brotli precompilado y huella para assets y arranque | Segunda visita con un solo pedido propio | build real + medición | TODO |
+| H1.S2.M1 | App web: sacar las fuentes que nadie usa (2,3 MB comprimidos) | El primer cuadro es idéntico y no se bajan | build real + comparación de capturas | HECHO: `d9cd01a8b0`, `2026-12-27-cierre-links/evidencia/e10-h1-s2-app-web.txt` |
+| H1.S2.M2 | App web: brotli precompilado y huella para assets y arranque | Segunda visita con un solo pedido propio | build real + medición | HECHO: `d9cd01a8b0`, misma evidencia (segunda visita: 3 pedidos, los 3 en 304) |
 
 > H1.S2 va en otro PR, sobre el #980 de E2, que ya puso la huella de `main.dart.js` y el WebSocket en ese nginx. Hay un
 > prototipo medido en local (ver REPORTE); no se sube acá para no pisarla. Cambio del plan original: antes H1.S1 incluía la app.
@@ -78,9 +78,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | TODO |
-| H4.S1.M2 | Reproceso con permiso, motivo y rastro | Dos pedidos iguales = un efecto | prueba con Kafka | TODO |
-| H4.S1.M3 | Pantalla | Cuatro estados y confirmación | Vitest + axe + capturas | TODO |
+| H4.S1.M1 | Lista de colas muertas y fallidos con motivo en palabras, sin cuerpo del mensaje | Aparece cada pendiente con su motivo | prueba con Kafka | A MEDIAS: la cola muerta se lista con su motivo (`a27ae66ba5`, `CU191Test`); los envíos fallidos del outbox solo se cuentan por servicio, no se listan uno por uno |
+| H4.S1.M2 | Reproceso con permiso, motivo y rastro | Dos pedidos iguales = un efecto | prueba con Kafka | HECHO: `a27ae66ba5`, `CU191Test` |
+| H4.S1.M3 | Pantalla | Cuatro estados y confirmación | Vitest + axe + capturas | HECHO: `08e8c2e1d1`, `pantalla-colas-muertas.spec.ts` (con axe) y capturas |
 
 ## H5 — Servidor (PR 5)
 **CA:** Dado un servicio en reposo, cuando llega el primer pedido, entonces no paga abrir la conexión a la base; y ninguna respuesta privada ni saldo se guarda en caché.
@@ -89,9 +89,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Medir el primer pedido con `minimum-idle` 0 y con 1 | Tabla con p50/p95 y conexiones totales | script de medición | TODO |
-| H5.S1.M2 | Aplicar lo medido (el compose lo cambia E6) | El total no supera lo que admite la base | cuenta contra `max_connections` | TODO |
-| H5.S1.M3 | Buscar qué lectura pública justifica caché | Cada candidata medida, o «ninguna» con el número | informe | TODO |
+| H5.S1.M1 | Medir el primer pedido con `minimum-idle` 0 y con 1 | Tabla con p50/p95 y conexiones totales | script de medición | HECHO: `392c8c5108`, `evidencia/e10-h5.txt` |
+| H5.S1.M2 | Aplicar lo medido (el compose lo cambia E6) | El total no supera lo que admite la base | cuenta contra `max_connections` | HECHO: `392c8c5108`, `evidencia/e10-h5.txt` |
+| H5.S1.M3 | Buscar qué lectura pública justifica caché | Cada candidata medida, o «ninguna» con el número | informe | HECHO: «ninguna», con el número en `evidencia/e10-h5.txt` |
 
 ## H6 — Una prueba de recargas que falla a veces (pedido de la orquestadora)
 **CA:** Dada una falla intermitente en carga de saldo, cuando se investiga, entonces se sabe si es la prueba o el producto.

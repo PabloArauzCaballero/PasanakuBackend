@@ -50,8 +50,10 @@ public class RolesController implements RolesApi {
         List<RolCatalogo> roles = casoDeUso.listarRoles(ctx);
         if (Boolean.TRUE.equals(asignablesAPersonalInterno)) {
             // GU-13: el selector de roles de un operador no ofrece los de participante, grupo, anunciante ni servicio.
+            var duplicados = casoDeUso.rolesDuplicados(ctx);
             roles = roles.stream()
                     .filter(rol -> RolesParaPersonalInterno.admite(rol.getCodigo(), rol.getAmbito()))
+                    .filter(rol -> !duplicados.contains(rol.getCodigo()))
                     .toList();
         }
         return ResponseEntity.ok(roles);

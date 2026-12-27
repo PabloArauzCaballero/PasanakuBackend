@@ -41,7 +41,9 @@ public record Indicador(
         DIAS,
         RAZON,
         /** Latencias del tablero de sistemas (p50, p95, p99). */
-        MILISEGUNDOS
+        MILISEGUNDOS,
+        /** Tiempos de atencion que se siguen en horas (revision de identidad). */
+        HORAS
     }
 
     /** Por que un indicador no tiene valor. Nunca se reemplaza por un cero. */

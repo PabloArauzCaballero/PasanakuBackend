@@ -101,7 +101,8 @@ class CatalogoDeDatosWebTest {
     @Test
     @DisplayName("tableros · catálogo: lo que la ficha no dice se omite, no viaja como null")
     void sinNulos() throws Exception {
-        mvc.perform(get("/indicadores/catalogo-de-datos").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/indicadores/catalogo-de-datos")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tablas[0].columnas[1].negocio").doesNotExist())
                 .andExpect(jsonPath("$.tablas[0].negocio.porQue").doesNotExist());

@@ -84,6 +84,9 @@ class CostosDeProveedorWebTest {
     @DisplayName("autorizacion · 403 con el permiso de publicar tarifario")
     void sinPermiso() throws Exception {
         mvc.perform(get("/tarifas/costos-de-proveedor?periodo=2026-09")
+                        .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/tarifas/costos-de-proveedor?periodo=2026-09")
                         .with(Sesiones.como("COMERCIAL", "TARIFARIO_PUBLICAR")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(costos);

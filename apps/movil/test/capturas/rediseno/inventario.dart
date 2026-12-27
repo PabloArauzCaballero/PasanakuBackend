@@ -84,6 +84,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/ingreso/clave-olvidada',
     sesion: _anonima,
   ),
+  PantallaDeCaptura(
+    'entrada',
+    'recuperar-con-ayuda',
+    '/ingreso/recuperar-con-ayuda',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -260,6 +266,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/obligaciones/$_obligacion/aportar',
     patron: '/pasanaku/obligaciones/:obligacionId/aportar',
   ),
+  PantallaDeCaptura('grupos', 'mis-reclamos', '/pasanaku/reclamos'),
   PantallaDeCaptura('grupos', 'reclamo-nuevo', '/pasanaku/reclamos/nuevo'),
   PantallaDeCaptura('grupos', 'escanear', '/pasanaku/escanear'),
   PantallaDeCaptura(
@@ -287,6 +294,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
   PantallaDeCaptura('perfil', 'avisos', '/identidad/avisos'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
+  PantallaDeCaptura('perfil', 'recuperacion', '/identidad/recuperacion'),
   PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
@@ -377,5 +385,7 @@ const rutasExcluidas = <String, String>{
   // ADR-075: soporte tiene su propia matriz (anchos × temas × estados) en test/capturas/soporte_capturas_test.dart.
   '/soporte/tickets': 'Capturada en soporte_capturas_test (mis tickets)',
   '/soporte/tickets/nuevo': 'Capturada en soporte_capturas_test (pedir ayuda)',
+  '/soporte/tickets/nuevo/seguridad':
+      'El mismo formulario de /soporte/tickets/nuevo con el tema elegido',
   '/soporte/tickets/:ticketId': 'Capturada en soporte_capturas_test (el hilo)',
 };

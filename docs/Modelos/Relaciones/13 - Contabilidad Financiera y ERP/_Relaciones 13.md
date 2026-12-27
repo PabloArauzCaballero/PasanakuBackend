@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 55
+relaciones_fk: 67
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **55 claves foráneas** que salen de las tablas de este módulo.
+Las **67 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -20,6 +20,8 @@ Las **55 claves foráneas** que salen de las tablas de este módulo.
 | [[anulacion_de_documento.solicitada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[aprobacion_factura_proveedor.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[aprobacion_factura_proveedor.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
+| [[archivo_de_factura.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
+| [[archivo_de_factura.subido_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[asiento_plantilla.creada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[categoria_activo_fijo.cuenta_activo_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[categoria_activo_fijo.cuenta_depreciacion_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
@@ -29,6 +31,8 @@ Las **55 claves foráneas** que salen de las tablas de este módulo.
 | [[cobro_cuenta_por_cobrar.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
 | [[cobro_cuenta_por_cobrar.cuenta_por_cobrar_id → cuenta_por_cobrar]] | [[cuenta_por_cobrar]] | — | no |
 | [[cobro_cuenta_por_cobrar.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[cuenta_de_proveedor.propuesta_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[cuenta_de_proveedor.tercero_comercial_id → tercero_comercial]] | [[tercero_comercial]] | — | no |
 | [[cuenta_por_cobrar.tercero_comercial_id → tercero_comercial]] | [[tercero_comercial]] | — | sí |
 | [[depreciacion_activo.activo_fijo_id → activo_fijo]] | [[activo_fijo]] | — | no |
 | [[depreciacion_activo.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
@@ -48,6 +52,7 @@ Las **55 claves foráneas** que salen de las tablas de este módulo.
 | [[factura_proveedor.tercero_comercial_id → tercero_comercial]] | [[tercero_comercial]] | — | no |
 | [[linea_plantilla_asiento.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[linea_plantilla_asiento.plantilla_id → asiento_plantilla]] | [[asiento_plantilla]] | — | no |
+| [[nota_de_credito.cuenta_por_cobrar_id → cuenta_por_cobrar]] | [[cuenta_por_cobrar]] | — | no |
 | [[orden_compra.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[orden_compra.centro_costo_id → centro_costo]] | [[centro_costo]] | — | sí |
 | [[orden_compra.creada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -67,5 +72,12 @@ Las **55 claves foráneas** que salen de las tablas de este módulo.
 | [[reconfirmacion_de_autor.reconfirmada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[resolucion_de_anulacion.anulacion_de_documento_id → anulacion_de_documento]] | [[anulacion_de_documento]] | — | no |
 | [[resolucion_de_anulacion.resuelta_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[resolucion_de_cuenta_de_proveedor.cuenta_de_proveedor_id → cuenta_de_proveedor]] | [[cuenta_de_proveedor]] | — | no |
+| [[resolucion_de_cuenta_de_proveedor.resuelta_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[resolucion_de_tope.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[resolucion_de_tope.tope_de_compra_id → tope_de_compra]] | [[tope_de_compra]] | — | no |
+| [[segunda_aprobacion_factura.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[segunda_aprobacion_factura.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
 | [[tercero_comercial.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[tercero_comercial.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | sí |
+| [[tope_de_compra.propuesto_por → usuario]] | [[usuario]] | ↗ 01 | sí |

@@ -1817,7 +1817,7 @@
         "operacionId": "auditoria-obtenerResumenDelCatalogo",
         "disparador": null,
         "componente": null,
-        "precondicion": "Sesión con TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+        "precondicion": "Sesión con TABLERO_SISTEMAS_VER.",
         "hallazgo": null
       },
       {

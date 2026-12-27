@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS erp.pago_a_proveedor (
   autorizado_por                     UUID NOT NULL,
   clave_idempotencia                 UUID,
   asiento_contable_id                UUID,
+  reemplaza_a                        UUID,
   CONSTRAINT pk_pago_a_proveedor PRIMARY KEY (id),
   CONSTRAINT ck_pago_a_proveedor_monto CHECK (monto > 0),
   CONSTRAINT ck_pago_a_proveedor_forma_pago CHECK (forma_pago IN ('CHEQUE', 'EFECTIVO', 'TRANSFERENCIA'))

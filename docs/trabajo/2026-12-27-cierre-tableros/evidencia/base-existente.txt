@@ -1,0 +1,7 @@
+PostgreSQL 16 desechable. 1) sql/aplicar.sql de origin/dev (01862b914)  2) sql/aplicar.sql de la rama  3) otra vez.
+dev exit 0
+rama exit 0
+rama exit 0
+Tablas presentes: auditoria.meta_de_indicador, aviso_de_umbral, aviso_emitido, indicador_en_curso
+ck_area_de_tablero_area admite las 9 areas
+sql/60_semillas/sembrar.sql de la rama: pasada 1 exit 0, pasada 2 exit 0; auditoria.definicion_indicador = 94 filas

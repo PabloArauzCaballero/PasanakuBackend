@@ -17,6 +17,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -75,7 +76,10 @@ public class SembrarOperadores {
                 SiembraDeOperadoresRepositorio.OTORGANTE,
                 new Traza(UUID.randomUUID().toString()));
         var roles = rolesInternos(ctx);
-        var lista = ListaDeSiembra.leer(texto, roles.stream().map(Rol::codigo).toList());
+        var lista = ListaDeSiembra.leer(
+                texto,
+                roles.stream().map(Rol::codigo).toList(),
+                roles.stream().filter(Rol::raiz).map(Rol::codigo).collect(Collectors.toSet()));
         Map<Resultado, Integer> cuentas = new EnumMap<>(Resultado.class);
         for (Rol rol : roles) {
             String correo = lista.get(rol.codigo());

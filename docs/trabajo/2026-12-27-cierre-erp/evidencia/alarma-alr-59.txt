@@ -1,0 +1,17 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*AlarmaHechosSinAsentar*"
+# sin el cambio en sql/
+AlarmaHechosSinAsentarRepositorioTest > rechaza: sin el parametro de minutos falla; un cero ahi haria callar la alarma FAILED
+    java.lang.AssertionError: 
+    Expecting code to raise a throwable.
+# con el cambio
+pruebas 3 fallos 0 omitidas 0
+
+$ despliegue/ensayos/alarmas/ensayo_alarmas.sh
+== F8 ALR-59: un pago de la empresa que el libro no recibio y otro que espera asiento suenan, y callan al asentarse
+   [ALR-59] hechos_de_la_empresa_sin_asentar: DISPARADA (2) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-59-hechos-de-la-empresa-sin-asentar.md
+   OK resuelta
+fallas: 0
+ENSAYO DE ALARMAS: PASS
+# con la alarma ciega a lo que no llego
+== F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla
+FALLA: F8: ALR-59 debia contar DOS: uno que no llego y uno que espera

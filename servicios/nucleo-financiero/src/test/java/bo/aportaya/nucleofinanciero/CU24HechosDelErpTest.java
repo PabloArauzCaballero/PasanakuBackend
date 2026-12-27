@@ -55,6 +55,30 @@ class CU24HechosDelErpTest extends BaseDeHechosDelErp {
 
     @Test
     @DisplayName(
+            "cuadre: la nota de credito es el inverso de la cuenta por su importe: baja el ingreso y lo que falta cobrar, una vez")
+    void notaDeCredito() {
+        mes(1, "ABIERTO");
+        UUID abierta = UUID.randomUUID();
+        UUID nota = UUID.randomUUID();
+        recibir(hecho(Tipo.CUENTA_ABIERTA, abierta, enero(10), "700.00", null));
+        asentar(Tipo.CUENTA_ABIERTA, abierta);
+        var aviso = hecho(Tipo.NOTA_DE_CREDITO_EMITIDA, nota, enero(12), "700.00", null);
+        assertThat(recibir(aviso)).isTrue();
+        asentar(Tipo.NOTA_DE_CREDITO_EMITIDA, nota);
+        assertThat(recibir(aviso)).isFalse();
+        asentar(Tipo.NOTA_DE_CREDITO_EMITIDA, nota);
+
+        assertThat(fixtura.saldoDe(porCobrar)).isEqualByComparingTo("0.00");
+        assertThat(fixtura.saldoDe(ingreso)).isEqualByComparingTo("0.00");
+        assertThat(asientosDe(nota)).containsExactly("CONFIRMADO " + enero(12));
+        assertThat(rechazaLaBase(
+                        "INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado) VALUES (now(), 'otro', 'NOTA_DE_CREDITO', ?, 'CONFIRMADO')",
+                        nota))
+                .contains("uq_asiento_contable_documento_erp");
+    }
+
+    @Test
+    @DisplayName(
             "rechaza R-CTB-23: el mismo hecho otra vez, con otro evento, no asienta de nuevo; con otro importe, se rechaza")
     void repetido() {
         mes(1, "ABIERTO");

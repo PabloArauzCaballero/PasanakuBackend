@@ -15,23 +15,25 @@ public class SiembraDeOperadoresRepositorio {
     /** Id estable: la segunda corrida y la segunda replica encuentran la misma fila. */
     public static final UUID OTORGANTE = UUID.fromString("00000000-0000-4000-8000-0000000000d7");
 
-    public record Rol(UUID id, String codigo, String nombre, String departamento) {}
+    public record Rol(UUID id, String codigo, String nombre, String departamento, boolean raiz) {}
 
     /** Los roles de fabrica que se le pueden dar a una persona del personal, sin los retirados. */
     public List<Rol> rolesInternos(DSLContext dsl) {
         return dsl
                 .fetch(
                         """
-                        SELECT id, codigo, nombre, ambito, departamento FROM identidad.rol
+                        SELECT id, codigo, nombre, ambito, departamento, clase_catalogo FROM identidad.rol
                          WHERE es_sistema AND retirado_en IS NULL AND ambito = 'GLOBAL' ORDER BY codigo
                         """)
                 .stream()
-                .filter(f -> RolesParaPersonalInterno.admite(f.get("codigo", String.class), "GLOBAL"))
+                .filter(f -> RolesParaPersonalInterno.admiteAsignacionNueva(
+                        f.get("codigo", String.class), "GLOBAL", f.get("clase_catalogo", String.class)))
                 .map(f -> new Rol(
                         f.get("id", UUID.class),
                         f.get("codigo", String.class),
                         f.get("nombre", String.class),
-                        f.get("departamento", String.class)))
+                        f.get("departamento", String.class),
+                        RolesParaPersonalInterno.esRaiz(f.get("clase_catalogo", String.class))))
                 .toList();
     }
 

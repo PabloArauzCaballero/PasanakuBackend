@@ -1,0 +1,66 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarVersionesDeRespuesta",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "version": 1,
+            "titulo": "titulo",
+            "texto": "texto",
+            "categoria": "ACCESO",
+            "activa": true,
+            "autor": {
+              "operadorId": "7c688053-4d40-4ad1-8128-9a82c9a89b24",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "hayMas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "version": 1,
+            "titulo": "titulo",
+            "texto": "texto",
+            "categoria": "ACCESO",
+            "activa": true,
+            "autor": {
+              "operadorId": "7c688053-4d40-4ad1-8128-9a82c9a89b24",
+              "alias": "alias",
+              "soyYo": true
+            },
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-listarVersionesDeRespuesta-rechazo"
+      }
+    }
+  }
+}

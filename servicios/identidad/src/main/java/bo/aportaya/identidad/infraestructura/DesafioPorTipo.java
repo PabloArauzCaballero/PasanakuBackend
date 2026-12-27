@@ -40,8 +40,8 @@ public class DesafioPorTipo implements DesafioDeFactor {
     }
 
     @Override
-    public Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
-        return porCanal.emitirPorCorreo(usuarioId, destino, deDinero);
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, String proposito, boolean deDinero) {
+        return porCanal.emitirPorCorreo(usuarioId, destino, proposito, deDinero);
     }
 
     @Override

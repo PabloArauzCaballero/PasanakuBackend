@@ -147,17 +147,6 @@ abstract final class TextosBilletera {
   static const enviarConMfa = 'Confirmar con tu segundo factor';
   static const factorMfa = 'Código de tu segundo factor';
   static const motivoRecarga = 'Escribí cuánto querés cargar.';
-  static String? motivoTransferencia({
-    required bool hayMonto,
-    required bool hayDestino,
-    required bool hayConcepto,
-  }) => !hayMonto
-      ? 'Escribí cuánto querés transferir.'
-      : !hayDestino
-      ? 'Indicá a quién le transferís.'
-      : !hayConcepto
-      ? 'Escribí un concepto.'
-      : null;
   static const ayudaCuentaDestino = 'La cuenta donde vas a recibir la plata.';
   static String? motivoRetiro({
     required bool hayMonto,

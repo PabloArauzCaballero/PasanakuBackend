@@ -74,7 +74,14 @@ class _Cuota extends StatelessWidget {
               : TextosDelAporte.vence(Fecha.formatearDia(o.vence)),
           style: Tipo.cuerpo.copyWith(color: Tokens.of(context).text),
         ),
-        if (!o.pagada && o.admitePago) ...[
+        if (o.pagoEnProceso) ...[
+          const SizedBox(height: Espacio.s3),
+          const Alerta(
+            titulo: TextosDelAporte.enProceso,
+            detalle: TextosDelAporte.enProcesoDetalle,
+            tono: Tono.info,
+          ),
+        ] else if (!o.pagada && o.admitePago) ...[
           const SizedBox(height: Espacio.s3),
           SaldoDeLaCuota(estado: saldo),
         ],

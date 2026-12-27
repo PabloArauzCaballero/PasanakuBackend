@@ -507,6 +507,28 @@ void main() {
     );
 
     testWidgets(
+      'cuenta en espera (AP-CU09-14): dice desde cuándo se puede y no ofrece otro código',
+      (tester) async {
+        await montar(
+          tester,
+          desafioRechazado: (422, 'AP-CU09-14'),
+          detalleDelRechazo: {'habilitadoDesde': '2026-12-11T13:05:00Z'},
+        );
+        await pedirElCodigo(tester);
+        expect(find.text('Por ahora está en pausa'), findsOneWidget);
+        expect(
+          find.textContaining('desde el 11 dic 2026, 09:05 (La Paz)'),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(FilledButton, 'Pedir otro código'),
+          findsNothing,
+        );
+        expect(find.byType(CampoOTP), findsNothing);
+      },
+    );
+
+    testWidgets(
       'sin código por ahora (AP-CU04-17): dice que no se hizo nada, desde cuándo pedir otro y ofrece el autenticador',
       (tester) async {
         await montar(

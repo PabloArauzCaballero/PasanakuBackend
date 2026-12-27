@@ -42,6 +42,8 @@ COMUNES = {
     "INDICADORES_RELLENO_MESES": "13",
     "INDICADORES_RELLENO_DIAS": "35",
     # auditoria (ADR-098): los cargos que ven los importes de cada periodo porque ya ven el libro contable.
+    # auditoria: Direccion y Auditoria ven los tableros de todas las areas.
+    "TABLEROS_CARGOS_QUE_VEN_TODO": "EXECUTIVE_READONLY,AUDITOR_INTERNO,AUDITOR_READONLY,SUPER_ADMIN,DIRECCION",
     "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY",
     # auditoria (ADR-098): el p de la regla del p %. En produccion se carga otro valor en Coolify y no se escribe en el repo.
     "TABLEROS_MARGEN_MINIMO": "25",
@@ -168,6 +170,9 @@ DE_DESARROLLO = {
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
+    # erp · CU-102: la llave que cifra la cuenta de un proveedor y la espera antes de pagarle a una nueva. Valores de desarrollo.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-de-proveedor-no-es-la-de-produccion",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "PT24H",
     "ERP_SERVICIO_TELEFONO": "",
     "ERP_SERVICIO_CLAVE": "",
     "ERP_SERVICIO_TOTP_SEMILLA": "",
@@ -251,6 +256,8 @@ DE_DESARROLLO = {
     "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "false",
     "CRIBADO_LISTAS_SIMULADAS": "true",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
+    # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
+    "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CRIBADO_DOBLE_SIN_RESPUESTA": "Empresa Sintetica Sin Fuente SRL",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
@@ -259,6 +266,14 @@ DE_DESARROLLO = {
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
+    "SOCIOS_URL_IMAGENES": "",
+    # CU-185 (ADR-088): el dominio de los enlaces esta sin decidir. Vacias = sin QR, y todo destino lo aprueba otra persona.
+    "ENLACES_URL_BASE": "",
+    "ENLACES_URL_PAGINAS": "",
+    "ENLACES_URL_TIENDA_ANDROID": "",
+    "ENLACES_URL_TIENDA_IOS": "",
+    "ENLACES_DOMINIOS_PERMITIDOS": "",
+    "PUBLICIDAD_APROBAR_CORRECCIONES": "false",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -492,6 +507,7 @@ VARIABLES_SIN_PLACEHOLDER = {
 COMUNES_DESPLEGADO = {
     "INDICADORES_RELLENO_MESES": "${INDICADORES_RELLENO_MESES:-13}",
     "INDICADORES_RELLENO_DIAS": "${INDICADORES_RELLENO_DIAS:-35}",
+    "TABLEROS_CARGOS_QUE_VEN_TODO": "${TABLEROS_CARGOS_QUE_VEN_TODO:-EXECUTIVE_READONLY,AUDITOR_INTERNO,AUDITOR_READONLY,SUPER_ADMIN,DIRECCION}",
     "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:-TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}",
     "TABLEROS_MARGEN_MINIMO": "${TABLEROS_MARGEN_MINIMO:-25}",
     "SALUD_OBJETIVO_SLO": "${SALUD_OBJETIVO_SLO:-99.5}",
@@ -657,6 +673,9 @@ DE_ENTORNO = {
     # CU-114: apagado hasta que Contabilidad diga el plazo de vencimiento. Encendido sin plazo, erp no arranca.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}",
+    # CU-102: vacias, cargar o confirmar la cuenta de un proveedor responde 503 y no escribe; el resto de erp anda.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "${ERP_LLAVE_CIFRADO_CUENTAS:-}",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "${ERP_ESPERA_CUENTA_PROVEEDOR:-}",
     "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
     "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
     "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",
@@ -761,6 +780,8 @@ DE_ENTORNO = {
     "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-true}",
     "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}",
     "CRIBADO_DOBLE_SIN_RESPUESTA": "${CRIBADO_DOBLE_SIN_RESPUESTA:-Empresa Sintetica Sin Fuente SRL}",
+    # Vacia no traba el arranque: los documentos nuevos quedan sin comparar y se avisa en la bitacora.
+    "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
@@ -769,6 +790,14 @@ DE_ENTORNO = {
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
+    "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    "ENLACES_URL_BASE": "${ENLACES_URL_BASE:-}",
+    "ENLACES_URL_PAGINAS": "${ENLACES_URL_PAGINAS:-}",
+    "ENLACES_URL_TIENDA_ANDROID": "${ENLACES_URL_TIENDA_ANDROID:-}",
+    "ENLACES_URL_TIENDA_IOS": "${ENLACES_URL_TIENDA_IOS:-}",
+    "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
+    # CU-114: APAGADO hasta que erp cierre la cuenta por cobrar de la factura corregida.
+    "PUBLICIDAD_APROBAR_CORRECCIONES": "${PUBLICIDAD_APROBAR_CORRECCIONES:-false}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
@@ -1376,6 +1405,10 @@ TEXTO_DE_LOS_FRONTS = """
       interval: 15s
       timeout: 3s
       retries: 5
+    # CU-188: con qué firmas puede abrir la app los enlaces de este dominio. Vacías, queda lo de TEST y Apple no responde.
+    environment:
+      ANDROID_HUELLAS_SHA256: ${ANDROID_HUELLAS_SHA256:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
     networks: [interna, publica]
 
 """

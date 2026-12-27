@@ -5,6 +5,7 @@ import bo.aportaya.aportes.aplicacion.CU19AprobarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.CasoDeOrigen;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
 import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
@@ -72,13 +73,23 @@ public class PagosController extends RutasDeRecargosPorDevolver {
             return ResponseEntity.notFound().build();
         }
 
+        var origen = cuerpo.getOrigen() == null
+                ? null
+                : new CasoDeOrigen.Origen(
+                        cuerpo.getOrigen().getClase().getValue(),
+                        cuerpo.getOrigen().getId());
+        if (origen != null) {
+            cu19.exigirCasoPropio(origen, sesion.actual());
+        }
+
         var salida = cu19.solicitar(
                 new CU19ReembolsarPago.EntradaReembolso(
                         pagoId,
                         MapeoDeAportes.dinero(cuerpo.getMonto()),
                         cuerpo.getMotivo().getValue(),
                         // F1.L1.M09: antes la clave llegaba y se descartaba.
-                        idempotencyKey.toString()),
+                        idempotencyKey.toString(),
+                        origen),
                 sesion.actual());
 
         var respuesta = new SalidaReembolso();
@@ -205,7 +216,6 @@ public class PagosController extends RutasDeRecargosPorDevolver {
     /** Sistemas › Proveedores: los proveedores de pago, sin credenciales. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<ProveedorDePagoResumen>> listarProveedoresDePago() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "pagos/proveedores");
         return ResponseEntity.ok(plataforma.proveedores(sesion.actual()).stream()
@@ -223,7 +233,6 @@ public class PagosController extends RutasDeRecargosPorDevolver {
     /** Sistemas › Webhooks: los ultimos recibidos, sin payload ni firma. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<WebhookRecibido>> listarWebhooksRecibidos(Integer limite) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "pagos/webhooks-recibidos");
         return ResponseEntity.ok(plataforma.webhooks(limite == null ? 50 : limite, sesion.actual()).stream()

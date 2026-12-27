@@ -1,0 +1,13 @@
+Rama claude/e14-erp-comercial-20261225-h7, commit 63ccc4657, sobre dd83d2f8d.
+
+El hallazgo es de R6 y estaba en dev: la misma persona creaba y aprobaba un presupuesto.
+$ ./gradlew :servicios:erp:{testBarrido,test,webTest,integrationTest} :plataforma:comun-pruebas:{test,testBarrido}
+BUILD SUCCESSFUL
+CU101SegregacionTest, con el rol svc_erp:
+- quien lo creó y quien le agregó una partida no lo aprueban, ni por el servicio ni por la base; una tercera persona sí
+- uno de antes, sin autor: primero lo reconfirma una persona, después lo aprueba otra
+- no se cambia el autor, ni el importe de una partida, ni se cierra sin aprobar, ni vuelve a borrador
+- agregar una partida y aprobar a la vez, diez veces: nunca queda aprobado lo que agregó quien aprueba
+
+Esquema: dev → -h5 → este, dos veces: rc=0 y sin diferencias con una base nueva en columnas, restricciones y disparadores del ERP.
+Humo: 167 OK, 0 fallas.

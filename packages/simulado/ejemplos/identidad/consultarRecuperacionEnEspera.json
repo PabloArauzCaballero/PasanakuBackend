@@ -1,0 +1,35 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarRecuperacionEnEspera",
+  "metodo": "get",
+  "ruta": "/cuenta/recuperacion-asistida/en-espera",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU09-14",
+        "mensaje": "Cuenta en espera",
+        "detalle": {},
+        "trazaId": "traza-consultarRecuperacionEnEspera-rechazo"
+      }
+    }
+  }
+}

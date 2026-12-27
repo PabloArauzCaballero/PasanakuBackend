@@ -1,0 +1,15 @@
+Rama claude/e14-erp-comercial-20261225-h6, commit 2c71d058d.
+
+ERP real, tres personas con los permisos exactos de su rol sembrado (Contabilidad, Contabilidad y Tesorería):
+$ npx playwright test -c playwright.erp-real.config.ts --trace off
+  ✓ del proveedor nuevo al pago, sin salir de la pantalla
+  … y los 10 recorridos de anulaciones y roles
+  11 passed
+Lo que comprueba: el mismo documento con otro nombre no crea otro proveedor y dice de quién es; quien crea la orden no la ve para
+aprobar; la factura repetida se rechaza junto a su número y no se pierde lo escrito; un centavo más de lo que queda no se envía;
+con la orden completa no se ofrece otra factura; Tesorería paga.
+
+$ ng test (contabilidad) → 281 passed, 10 de las altas
+$ npx playwright test visual-altas visual-compras visual-anulaciones h17 → 33 passed
+Tres anchos por dos temas, y vacío, error y cargando. Mirando las capturas: en tablet la columna de acciones tapaba el monto y el
+estado de las órdenes. Corregido, con su comprobación.

@@ -14,4 +14,5 @@ public record PendienteDeDevolucion(
         Dinero monto,
         UUID solicitadaPor,
         OffsetDateTime solicitadaEn,
-        UUID quienPago) {}
+        UUID quienPago,
+        UUID reclamoId) {}

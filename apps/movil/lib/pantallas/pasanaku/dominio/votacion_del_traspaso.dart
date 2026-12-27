@@ -20,8 +20,20 @@ final class SinVotacion extends VotacionDelCupo {
 
 /// Abierta: el grupo está votando.
 final class VotacionAbierta extends VotacionDelCupo {
-  const VotacionAbierta(this.cierraEn);
+  const VotacionAbierta(
+    this.cierraEn, {
+    required this.acuerdoId,
+    this.yaVote,
+    this.votarImpideCancelar = false,
+  });
   final DateTime cierraEn;
+  final String acuerdoId;
+
+  /// Nulo si el servidor no lo dice: entonces no se ofrece votar.
+  final bool? yaVote;
+
+  /// La pidió quien mira y nadie votó: con su voto pierde la posibilidad de cancelarla.
+  final bool votarImpideCancelar;
 }
 
 /// Aprobada y sin usar: autoriza el traspaso.
@@ -61,7 +73,15 @@ final votacionDelCupoProvider = FutureProvider.autoDispose
         final abierta = acuerdos
             .where((a) => a.estado == AcuerdoDelGrupoEstadoEnum.ABIERTO)
             .firstOrNull;
-        if (abierta != null) return VotacionAbierta(abierta.cierraEn);
+        if (abierta != null) {
+          return VotacionAbierta(
+            abierta.cierraEn,
+            acuerdoId: abierta.acuerdoId,
+            yaVote: abierta.yaVote,
+            votarImpideCancelar:
+                abierta.loPropuse == true && abierta.conVotos != true,
+          );
+        }
         return const SinVotacion();
       } catch (e) {
         throw errorDeDominio(e);

@@ -9,9 +9,14 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -34,6 +39,7 @@ public class CU19RechazarReembolso {
     private final Reloj reloj;
     private final InteresEnElReembolso interes;
     private final TransactionTemplate transaccion;
+    private final Outbox outbox = new Outbox("aportes");
 
     public CU19RechazarReembolso(
             Datos datos,
@@ -85,6 +91,7 @@ public class CU19RechazarReembolso {
                 }
                 throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
             }
+            avisarAlCaso(dsl, reembolsoId, suyo, ahora, ctx);
             auditoria.registrar(
                     dsl,
                     "reembolso",
@@ -99,5 +106,26 @@ public class CU19RechazarReembolso {
                     ahora);
             return null;
         });
+    }
+
+    /** A quien atiende el caso del que vino. Identificadores y motivo codificado: ni importe ni el texto del rechazo. */
+    private void avisarAlCaso(
+            DSLContext dsl, UUID reembolsoId, boolean retirado, OffsetDateTime ahora, ContextoSesion ctx) {
+        rechazos.casoDe(dsl, reembolsoId)
+                .ifPresent(caso -> outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "aportes.reembolso_rechazado",
+                                "reembolso",
+                                reembolsoId,
+                                Map.of(
+                                        "reembolsoId", reembolsoId.toString(),
+                                        "origenClase", caso.origen().clase(),
+                                        "origenId", caso.origen().id().toString(),
+                                        "motivo", caso.motivo(),
+                                        "retirada", Boolean.toString(retirado),
+                                        "rechazadaPor", ctx.usuarioId().toString(),
+                                        "rechazadaEn", ahora.toString()),
+                                UUID.fromString(ctx.traza().id()))));
     }
 }

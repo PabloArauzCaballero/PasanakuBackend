@@ -58,9 +58,10 @@ describe('paso de seguridad v2 · actos de gobierno (identidad 1.1.0)', () => {
   })
 
   describe('límite', () => {
-    it('los 19 actos de gobierno del contrato están, y solo las 3 altas van sin recurso', () => {
+    it('los 21 actos de gobierno del contrato están, y solo las 3 altas van sin recurso', () => {
       const actos = Object.keys(AUDIENCIA_SIN_MONTO) as AtaduraSinMonto['acto'][]
-      expect(actos).toHaveLength(19)
+      expect(actos).toHaveLength(21)
+      expect(actos).toEqual(expect.arrayContaining(['VERIFICAR_RECUPERACION_DE_PERSONA', 'APROBAR_RECUPERACION_DE_PERSONA']))
       expect(actos.filter(esAlta).sort()).toEqual(['CREAR_ROL', 'CREAR_USUARIO_INTERNO', 'REGISTRAR_CUENTA_DE_SERVICIO'])
       for (const acto of actos) expect(problemaDeAtadura(esAlta(acto) ? { acto } : { acto, recurso: ROL })).toBeNull()
     })

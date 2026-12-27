@@ -124,7 +124,7 @@ class FichaDeServicioWebTest {
                         KYC, Optional.empty(), Optional.empty(), new BigDecimal("99.5"), List.of())));
 
         mvc.perform(get("/indicadores/operacion/servicios/kyc")
-                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.salud").doesNotExist())
                 .andExpect(jsonPath("$.sloIncumplido").doesNotExist())

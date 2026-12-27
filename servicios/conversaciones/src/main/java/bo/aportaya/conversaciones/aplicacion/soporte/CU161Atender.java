@@ -38,6 +38,7 @@ public class CU161Atender {
     private final AvanceDelTicket avance;
     private final ArmadoDeTickets vistas;
     private final ParametrosDeSoporte parametros;
+    private final ReclamoDelTicket reclamo;
 
     public CU161Atender(
             TransaccionDelChat tx,
@@ -48,7 +49,8 @@ public class CU161Atender {
             PlazosDelTicket plazos,
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
-            ParametrosDeSoporte parametros) {
+            ParametrosDeSoporte parametros,
+            ReclamoDelTicket reclamo) {
         this.tx = tx;
         this.tickets = tickets;
         this.historial = historial;
@@ -58,6 +60,7 @@ public class CU161Atender {
         this.avance = avance;
         this.vistas = vistas;
         this.parametros = parametros;
+        this.reclamo = reclamo;
     }
 
     public VistaEnAtencion tomar(UUID ticketId, ContextoSesion ctx) {
@@ -131,6 +134,9 @@ public class CU161Atender {
             }
             if (!ctx.usuarioId().equals(t.getAsignadoA())) {
                 throw ErroresDeSoporte.deOtroOperador();
+            }
+            if (destino != EstadoDeTicket.EN_ATENCION) {
+                reclamo.exigirTerminado(dsl, ticketId);
             }
             if (destino == EstadoDeTicket.RESUELTO && texto == null) {
                 throw ErroresDeSoporte.mensajeVacio("Contale a la persona como se resolvio.");

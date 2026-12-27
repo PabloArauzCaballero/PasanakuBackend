@@ -109,11 +109,10 @@ class CUIndicadoresComercialesTest extends BaseDeCU60 {
                         "GRUPOS_NUEVOS",
                         "GRUPOS_COMPLETOS",
                         "DIAS_LLENADO_GRUPO",
-                        "RETENCION_60D",
                         "VOLUMEN_COMPROMETIDO");
         assertThat(c).allSatisfy(k -> assertThat(k.indicador().valor()).isNull());
         assertThat(c.get(0).indicador().motivo()).isEqualTo(Motivo.SIN_HISTORIA);
-        assertThat(c.get(6).indicador().motivo()).isEqualTo(Motivo.SIN_HISTORIA);
+        assertThat(c.get(5).indicador().motivo()).isEqualTo(Motivo.SIN_HISTORIA);
     }
 
     @Test

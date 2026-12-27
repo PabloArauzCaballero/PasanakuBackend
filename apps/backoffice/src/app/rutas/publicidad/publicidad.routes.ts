@@ -144,4 +144,10 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./liquidacion/pantalla-de-liquidacion').then((m) => m.PantallaDeLiquidacion),
     title: 'Liquidación y facturación · AportaYa',
   },
+  {
+    path: 'facturas',
+    canMatch: [requierePermiso('PUBLICIDAD_LIQUIDAR')],
+    loadComponent: () => import('./facturas/pantalla-de-facturas').then((m) => m.PantallaDeFacturas),
+    title: 'Facturas de publicidad · AportaYa',
+  },
 ]

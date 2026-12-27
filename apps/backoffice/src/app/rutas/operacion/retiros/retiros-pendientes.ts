@@ -17,7 +17,7 @@ import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
 import { DialogoDeLiberacion } from './dialogo-de-liberacion'
 import { esperaEnPalabras, estaDemorado, estaEnfriando, pedidorDeRetirosPendientes, type RetiroPendiente } from './dominio/cu11-retiros-pendientes'
-import { crearLiberacion, rechazoDeLaFirma, type Firma } from './dominio/cu149-liberar-retiros'
+import { crearConsultaDelTitular, crearLiberacion, rechazoDeLaFirma, type Firma } from './dominio/cu149-liberar-retiros'
 import { textosRetiros } from './textos'
 
 const T = textosRetiros
@@ -70,7 +70,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
           } @else { <span class="sin-accion">{{ liberacionDe(r) }}</span> }
         </ng-template>
       </ap-listado-por-cursor>
-      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
+      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [titular]="titular()" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
     </section>
   `,
   styles: `
@@ -89,6 +89,7 @@ export class RetirosPendientes {
     inject(ExplicadorDeVista).fijar(this.t.proposito)
   }
   private readonly liberacion = crearLiberacion()
+  private readonly pedirTitular = crearConsultaDelTitular()
   private readonly sesion = inject(Sesion)
   private readonly inyector = inject(Injector)
   private readonly resultado = viewChild.required<ElementRef<HTMLElement>>('resultado')
@@ -117,26 +118,37 @@ export class RetirosPendientes {
   protected readonly recibo = signal('')
   protected readonly aviso = signal('')
   protected readonly error = signal('')
+  /** `null` mientras se pide, `''` si no se pudo: sin verlo no se firma. */
+  protected readonly titular = signal<string | null>(null)
   protected readonly fecha = (iso: string | undefined) => fechaComoSeVe(iso)
   protected readonly netoElegido = computed(() => (this.elegido() ? montoComoSeVe(this.elegido()!.neto) : ''))
   protected readonly firma = computed<Firma>(() => (this.elegido() && firmaQueFalta(this.elegido()!)) || 'proponer')
-  protected readonly liberacionDe = (r: RetiroPendiente) => T.liberacion.estados[r.liberacion] ?? r.liberacion
+  protected readonly liberacionDe = (r: RetiroPendiente) =>
+    r.liberacion === 'PROPUESTA' && r.propuestaPropia ? T.liberacion.propuestaPropia : (T.liberacion.estados[r.liberacion] ?? r.liberacion)
   protected readonly salida = (r: RetiroPendiente) => (r.estado === 'EN_PROCESO' ? T.yaSeEnvio : firmaQueFalta(r) ? T.esperaFirmas : T.yaPuedeSalir)
 
   /** El botón de la fila, o `''` si a esta persona no le toca. */
   protected accionDe(r: RetiroPendiente): string {
     const firma = firmaQueFalta(r)
-    return firma && this.sesion.puede('TESORERIA_OPERAR') ? T.liberacion.acciones[firma] : ''
+    const esSuya = firma === 'autorizar' && r.propuestaPropia === true
+    return firma && !esSuya && this.sesion.puede('TESORERIA_OPERAR') ? T.liberacion.acciones[firma] : ''
   }
 
   protected abrir(r: RetiroPendiente): void {
     for (const s of [this.recibo, this.aviso, this.error]) s.set('')
     this.elegido.set(r)
     this.abierto.set(true)
+    this.titular.set(null)
+    const esElMismo = () => this.elegido()?.ordenId === r.ordenId
+    this.pedirTitular(r.ordenId).subscribe({
+      next: (t) => esElMismo() && this.titular.set(t.titular),
+      error: () => esElMismo() && this.titular.set(''),
+    })
   }
 
+  /** El navegador puede cerrar un diálogo aunque se lo frene (dos `Escape` seguidos): se toma siempre, o no se podría reabrir. */
   protected cerrar(): void {
-    if (!this.enviando()) this.abierto.set(false)
+    this.abierto.set(false)
   }
 
   protected firmar(): void {
@@ -151,7 +163,7 @@ export class RetirosPendientes {
         const x = rechazoDeLaFirma(e as ErrorTraducido)
         if (x.cambioLaLista) return this.terminar(this.aviso, x.mensaje)
         this.enviando.set(false)
-        this.error.set(x.mensaje)
+        ;(this.abierto() ? this.error : this.aviso).set(x.mensaje)
       },
     })
   }

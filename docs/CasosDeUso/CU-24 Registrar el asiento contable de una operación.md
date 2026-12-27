@@ -131,6 +131,7 @@ vuelve a avisarle con el mismo asiento, por si el primer aviso se perdió.
 | `PAGO_REGISTRADO` | 2.3.01 Proveedores | Banco propio |
 | `CUENTA_ABIERTA` de publicidad | 1.2.03 Por cobrar, publicidad | 4.2.01 Ingresos por publicidad |
 | `COBRO_REGISTRADO` de publicidad | Banco propio | 1.2.03 Por cobrar, publicidad |
+| `NOTA_DE_CREDITO_EMITIDA` de publicidad | 4.2.01 Ingresos por publicidad | 1.2.03 Por cobrar, publicidad |
 
 Las cuentas son **provisorias, a confirmar por Contabilidad**. El banco propio (1.1.04) no se usa hasta que alguien lo ponga en
 `CUENTA_LOGICA_BANCO_PROPIO_BOB`: mientras tanto los pagos y los cobros esperan, se reintentan solos cada diez minutos, y a los treinta avisa la alarma `ALR-59`. Lo mismo
@@ -227,6 +228,14 @@ Entonces no vuelve otra vez, y el pago nuevo sale
 Dado un reverso pedido y todavía sin autorizar
 Cuando el banco devuelve la entrega
 Entonces la plata vuelve por el banco y autorizarlo después se rechaza
+
+Dado asientos de publicidad, de comisiones y el reverso de uno de publicidad
+Cuando se calculan los ingresos por publicidad del mes
+Entonces es el haber menos el debe de las cuentas 4.2 y solo lo ve el libro
+
+Dado un mes sin asientos de publicidad
+Cuando se calculan los ingresos por publicidad del mes
+Entonces no hay valor
 ```
 
 ## Ver también

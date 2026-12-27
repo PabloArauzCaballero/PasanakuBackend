@@ -1,9 +1,11 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.dominio.HechoDelErp.Tipo;
 import java.util.UUID;
+import org.jooq.exception.DataAccessException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +59,14 @@ class AlarmaHechosSinAsentarRepositorioTest extends BaseDeHechosDelErp {
         } finally {
             dsl.execute("DELETE FROM erp.evento_dominio WHERE id = ?", evento);
         }
+    }
+
+    @Test
+    @DisplayName("rechaza: sin el parametro de minutos falla; un cero ahi haria callar la alarma")
+    void sinMinutosFalla() {
+        assertThatThrownBy(() -> dsl.fetch("SELECT * FROM aportes.fn_ops_hechos_sin_asentar(NULL)"))
+                .isInstanceOf(DataAccessException.class)
+                .hasMessageContaining("falta el parámetro de minutos");
     }
 
     private static UUID avisar(String tipo, String hecho, String origenTipo, UUID origen) {

@@ -7,12 +7,16 @@
     "cuentasConsideradas": {},
     "hashContenido": {},
     "mes": {},
+    "situacion": {
+      "type": "string"
+    },
     "tipo": {}
   },
   "required": [
     "cuentasConsideradas",
     "hashContenido",
     "mes",
+    "situacion",
     "tipo"
   ],
   "additionalProperties": false

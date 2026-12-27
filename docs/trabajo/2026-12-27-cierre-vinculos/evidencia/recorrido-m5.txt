@@ -1,0 +1,25 @@
+PASS  el alta real deja el documento comparable sin huella: 0
+### el negocio, con un dueño y un representante ya reemplazados
+PASS  alta del negocio -> 201 
+PASS  se declara al dueño, con el documento escrito con guiones y otro nombre -> 200 
+PASS  se lo reemplaza -> 200 
+PASS  se designa al representante -> 200 
+PASS  se lo reemplaza -> 200 
+### la primera firma
+PASS  quien fue dueño no propone, aunque declare que no tiene parte -> 422 AP-CU11-24
+PASS  quien fue representante tampoco -> 422 AP-CU11-24
+PASS  ni quien se llama igual que un dueño anterior -> 422 AP-CU11-24
+PASS  con kyc caído no se firma -> 503 AP-CU11-26
+PASS  con identidad caído no se firma -> 503 AP-CU11-26
+PASS  con publicidad caído no se firma -> 503 AP-CU11-26
+PASS  nadie firmó hasta acá 0
+PASS  quien no tuvo relación propone -> 200 
+### la segunda firma
+PASS  quien fue dueño no autoriza -> 422 AP-CU11-24
+PASS  quien fue representante no autoriza -> 422 AP-CU11-24
+PASS  otra persona sin relación autoriza -> 200 
+PASS  quedaron las dos firmas 2
+PASS  cada consulta por quien fue dueño dejó rastro 2
+PASS  los retiros de negocio siguen apagados 
+
+20 de 20 PASS · fallas: ninguna

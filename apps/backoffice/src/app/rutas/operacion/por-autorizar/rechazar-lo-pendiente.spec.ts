@@ -24,7 +24,7 @@ describe('Rechazar o retirar lo que espera la segunda firma · CU-14, CU-19 y CU
 
   it.each([
     ['reversos', { reversos: [reverso()] }, `/billetera/reversos/${ID(1)}/rechazo`, 'se puede volver a pedir'],
-    ['comisiones', { comisiones: [comision()] }, `/comisiones/devoluciones/${ID(4)}/rechazo`, 'avisá a quien lo atiende'],
+    ['comisiones', { comisiones: [comision()] }, `/comisiones/devoluciones/${ID(4)}/rechazo`, 'a quien lo atiende le queda una tarea'],
     ['reembolsos', { reembolsos: [reembolso()] }, `/pagos/reembolsos/${ID(6)}/rechazo`, 'la cuota sigue como está'],
   ] as const)('rechazar %s · exige un motivo de 20 letras, dice qué pasa y manda un solo pedido', async (_, cuerpos, ruta, explica) => {
     const f = await abrir(cuerpos as never)

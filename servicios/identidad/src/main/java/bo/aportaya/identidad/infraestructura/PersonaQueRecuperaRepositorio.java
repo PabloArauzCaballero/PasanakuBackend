@@ -19,7 +19,10 @@ public class PersonaQueRecuperaRepositorio {
                         """
                         SELECT d.id FROM identidad.dispositivo d
                         WHERE d.usuario_id = ? AND d.huella = ? AND d.revocado_en IS NULL
-                          AND EXISTS (SELECT 1 FROM identidad.sesion s WHERE s.dispositivo_id = d.id)
+                          AND EXISTS (SELECT 1 FROM identidad.sesion s WHERE s.dispositivo_id = d.id
+                                      AND s.iniciada_en > COALESCE((SELECT max(r.completada_en)
+                                          FROM identidad.recuperacion_asistida r WHERE r.usuario_id = d.usuario_id),
+                                          '-infinity'::timestamptz))
                         """,
                         usuarioId,
                         huella)

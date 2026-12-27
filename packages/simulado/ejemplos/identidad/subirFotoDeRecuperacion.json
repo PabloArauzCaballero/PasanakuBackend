@@ -1,0 +1,64 @@
+{
+  "servicio": "identidad",
+  "operacion": "subirFotoDeRecuperacion",
+  "metodo": "post",
+  "ruta": "/cuenta/recuperacion-asistida/{id}/fotos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "FOTOS_PENDIENTES",
+        "fotos": [
+          "ANVERSO"
+        ],
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "FOTOS_PENDIENTES",
+        "fotos": [],
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "FOTOS_PENDIENTES",
+        "fotos": [
+          "ANVERSO"
+        ],
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "estado": "FOTOS_PENDIENTES",
+        "fotos": [
+          "ANVERSO"
+        ],
+        "habilitadaDesde": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU09-15",
+        "mensaje": "Pedido invalido",
+        "detalle": {},
+        "trazaId": "traza-subirFotoDeRecuperacion-rechazo"
+      }
+    }
+  }
+}
