@@ -4,9 +4,9 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarControlContable;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarControlContable.CasoConPasos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarControlContable.UltimoControl;
 import bo.aportaya.nucleofinanciero.aplicacion.ResolverCasoContable;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Desde;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Paso;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlContableRepositorio.Comparado;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Comparado;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Desde;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Paso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CasoContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ComparacionContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlDelLibro;
@@ -39,7 +39,7 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
     private ObjectProvider<ResolverCasoContable> resolver;
 
     @Autowired
-    void conControlContable(
+    void conDiferenciasContables(
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarControlContable> consultas,
             ObjectProvider<ResolverCasoContable> resolver) {
@@ -120,8 +120,9 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
         salida.setComparaciones(u.control().comparaciones());
         salida.setDistintas(u.control().distintas());
         salida.setSinDato(u.control().sinDato());
-        salida.setResultados(
-                u.resultados().stream().map(RutasDeDiferenciasContables::resultado).toList());
+        salida.setResultados(u.resultados().stream()
+                .map(RutasDeDiferenciasContables::resultado)
+                .toList());
         return salida;
     }
 
@@ -149,7 +150,8 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
         salida.setEstado(CasoContable.EstadoEnum.fromValue(c.estado()));
         salida.setAbiertoEn(c.abiertoEn());
         c.explicadoPor().ifPresent(salida::setExplicadoPor);
-        salida.setPasos(x.pasos().stream().map(RutasDeDiferenciasContables::paso).toList());
+        salida.setPasos(
+                x.pasos().stream().map(RutasDeDiferenciasContables::paso).toList());
         return salida;
     }
 

@@ -19,7 +19,8 @@ class CU230ControlTest extends BaseDelControlContable {
             correr(d, PRIMERA);
             var segunda = correr(d, SEGUNDA);
 
-            for (String masa : new String[] {"PERSONAS", "GRUPOS", "FONDO_DE_GARANTIA", "SIN_IDENTIFICAR", "NEGOCIOS"}) {
+            for (String masa :
+                    new String[] {"PERSONAS", "GRUPOS", "FONDO_DE_GARANTIA", "SIN_IDENTIFICAR", "NEGOCIOS"}) {
                 assertThat(resultado(d, "MASA", masa)).as(masa).containsExactly("IGUAL", false);
                 assertThat(casosDe(d, "MASA", masa)).as(masa).isEmpty();
             }
@@ -40,14 +41,18 @@ class CU230ControlTest extends BaseDelControlContable {
 
             correr(d, PRIMERA);
             assertThat(resultado(d, "MASA", "PERSONAS")).containsExactly("DISTINTO", false);
-            assertThat(casosDe(d, "MASA", "PERSONAS")).as("una sola corrida no alcanza").isEmpty();
+            assertThat(casosDe(d, "MASA", "PERSONAS"))
+                    .as("una sola corrida no alcanza")
+                    .isEmpty();
 
             correr(d, SEGUNDA);
             assertThat(resultado(d, "MASA", "PERSONAS")).containsExactly("DISTINTO", true);
             assertThat(casosDe(d, "MASA", "PERSONAS")).containsExactly("ABIERTO 0.01");
 
             correr(d, SEGUNDA.plus(Duration.ofHours(23)));
-            assertThat(casosDe(d, "MASA", "PERSONAS")).as("reintento: el mismo caso").containsExactly("ABIERTO 0.01");
+            assertThat(casosDe(d, "MASA", "PERSONAS"))
+                    .as("reintento: el mismo caso")
+                    .containsExactly("ABIERTO 0.01");
         });
     }
 
@@ -90,14 +95,16 @@ class CU230ControlTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("cuadre: una billetera con un saldo que no es la suma de sus movimientos aparece ella, no solo su masa")
+    @DisplayName(
+            "cuadre: una billetera con un saldo que no es la suma de sus movimientos aparece ella, no solo su masa")
     void billeteraApartada() {
         var billeteras = new FixturaDeBilletera(dsl);
         UUID sana = billeteras.billetera(billeteras.usuario(), "SIMPLIFICADA", new BigDecimal("50.00"));
         UUID rota = billeteras.billetera(billeteras.usuario(), "SIMPLIFICADA", new BigDecimal("50.00"));
         coincidiendo(d -> {
             d.execute(
-                    "UPDATE nucleo_financiero.cuenta_billetera SET saldo_disponible = saldo_disponible + 0.01 WHERE id = ?", rota);
+                    "UPDATE nucleo_financiero.cuenta_billetera SET saldo_disponible = saldo_disponible + 0.01 WHERE id = ?",
+                    rota);
             correr(d, PRIMERA);
             correr(d, SEGUNDA);
             assertThat(resultado(d, "BILLETERA", rota.toString())).containsExactly("DISTINTO", true);
@@ -122,7 +129,8 @@ class CU230ControlTest extends BaseDelControlContable {
     }
 
     @Test
-    @DisplayName("rechaza dar por igual lo que no se comparo: sin la conciliacion de todas las cuentas, sin dato y sin caso")
+    @DisplayName(
+            "rechaza dar por igual lo que no se comparo: sin la conciliacion de todas las cuentas, sin dato y sin caso")
     void sinDato() {
         coincidiendo(d -> {
             conciliar(d, custodia(d), DIA, libroDeCustodia(d), "0");
@@ -146,7 +154,9 @@ class CU230ControlTest extends BaseDelControlContable {
                     + " VALUES (gen_random_uuid(), gen_random_uuid(), 'CERRADO', now())",
             "DELETE FROM nucleo_financiero.caso_contable"
         }) {
-            assertThat(rechazaLaBase("SET LOCAL ROLE svc_nucleo_financiero; " + sql)).as(sql).contains("permission denied");
+            assertThat(rechazaLaBase("SET LOCAL ROLE svc_nucleo_financiero; " + sql))
+                    .as(sql)
+                    .contains("permission denied");
         }
     }
 }

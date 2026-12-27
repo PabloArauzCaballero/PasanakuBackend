@@ -20,11 +20,11 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarControlContable.Pagina;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarControlContable.UltimoControl;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarTesoreria;
 import bo.aportaya.nucleofinanciero.aplicacion.ResolverCasoContable;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Caso;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Desde;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Paso;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlContableRepositorio.Comparado;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlContableRepositorio.Control;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Caso;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Comparado;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Control;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Desde;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Paso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.math.BigDecimal;
@@ -64,7 +64,9 @@ class DiferenciasContablesWebTest {
 
     private static MockHttpServletRequestBuilder accion(String paso, String cuerpo) {
         var pedido = post("/contabilidad/casos/{id}/" + paso, CASO);
-        return cuerpo == null ? pedido : pedido.contentType(MediaType.APPLICATION_JSON).content(cuerpo);
+        return cuerpo == null
+                ? pedido
+                : pedido.contentType(MediaType.APPLICATION_JSON).content(cuerpo);
     }
 
     @Test
@@ -79,7 +81,8 @@ class DiferenciasContablesWebTest {
         };
         for (var pedido : todas) {
             mvc.perform(pedido).andExpect(status().isUnauthorized());
-            mvc.perform(pedido.with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))).andExpect(status().isForbidden());
+            mvc.perform(pedido.with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                    .andExpect(status().isForbidden());
         }
         for (String paso : new String[] {"devolucion", "cierre"}) {
             mvc.perform(accion(paso, paso.equals("cierre") ? null : MOTIVO).with(Sesiones.como("TESORERIA")))
@@ -136,8 +139,7 @@ class DiferenciasContablesWebTest {
     @Test
     @DisplayName("los casos traen su recorrido y desde donde seguir; medio cursor se rechaza")
     void casos() throws Exception {
-        var caso = new Caso(
-                CASO, "MASA", "PERSONAS", "BOB", new BigDecimal("0.01"), "ABIERTO", HORA, Optional.empty());
+        var caso = new Caso(CASO, "MASA", "PERSONAS", "BOB", new BigDecimal("0.01"), "ABIERTO", HORA, Optional.empty());
         when(consultas.casos(eq(true), any(), eq(1), any(), any()))
                 .thenReturn(new Pagina(
                         List.of(new CasoConPasos(

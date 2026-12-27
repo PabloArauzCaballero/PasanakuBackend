@@ -1,12 +1,12 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Caso;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Comparado;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Control;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Desde;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Paso;
 import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Caso;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Desde;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Paso;
 import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio.Comparado;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio.Control;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -98,7 +98,7 @@ public class ConsultarControlContable {
                 dsl,
                 ctx.usuarioId(),
                 personas.isEmpty() ? List.of(ctx.usuarioId()) : personas,
-                motivo,
+                new LibroDeAsientosRepositorio.Rastro(motivo, false),
                 cantidad,
                 ip,
                 reloj.ahora().atOffset(ZoneOffset.UTC));

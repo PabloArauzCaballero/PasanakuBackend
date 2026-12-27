@@ -4,7 +4,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU230ControlarElLibro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU230ControlarElLibro.Corrida;
 import bo.aportaya.nucleofinanciero.aplicacion.ResolverCasoContable;
 import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlContableRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -92,7 +92,7 @@ abstract class BaseDelControlContable extends BaseDeCustodia {
     Corrida correr(DSLContext d, Instant cuando) {
         return comoServicio(d, () -> new CU230ControlarElLibro(
                         new Datos(d),
-                        new ControlContableRepositorio(),
+                        new ControlDeMasasRepositorio(),
                         Reloj.fijo(cuando),
                         Duration.ofMinutes(10),
                         Duration.ofHours(26))
@@ -104,7 +104,7 @@ abstract class BaseDelControlContable extends BaseDeCustodia {
     }
 
     static ContextoSesion persona(UUID id) {
-        return new ContextoSesion(id, "CONTABILIDAD", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(id, "CONTABILIDAD", new Traza(UUID.randomUUID().toString()));
     }
 
     static <T> T comoServicio(DSLContext d, Supplier<T> que) {
@@ -132,7 +132,7 @@ abstract class BaseDelControlContable extends BaseDeCustodia {
         return d.fetch(
                         """
                         SELECT estado || ' ' || diferencia_al_abrir::text AS caso FROM nucleo_financiero.caso_contable
-                         WHERE comparacion = ? AND clave = ? ORDER BY abierto_en, id
+                         WHERE comparacion = ? AND clave = ? AND moneda = 'BOB' ORDER BY abierto_en, id
                         """,
                         comparacion,
                         clave)
@@ -141,7 +141,8 @@ abstract class BaseDelControlContable extends BaseDeCustodia {
 
     static List<Object> alarmaDelControl(DSLContext d) {
         d.execute("SET LOCAL ROLE rol_alarmas");
-        var fila = d.fetchSingle("SELECT casos_sin_cerrar, sin_explicar, sin_dato FROM aportes.fn_ops_control_contable()")
+        var fila = d.fetchSingle(
+                        "SELECT casos_sin_cerrar, sin_explicar, sin_dato FROM aportes.fn_ops_control_contable()")
                 .intoList();
         d.execute("RESET ROLE");
         return fila;

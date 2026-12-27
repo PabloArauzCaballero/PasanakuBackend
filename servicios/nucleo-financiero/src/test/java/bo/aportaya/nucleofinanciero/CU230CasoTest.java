@@ -34,7 +34,7 @@ class CU230CasoTest extends BaseDelControlContable {
             correr(d, PRIMERA);
             correr(d, SEGUNDA);
             UUID caso = d.fetchSingle(
-                            "SELECT id FROM nucleo_financiero.caso_contable WHERE clave = 'PERSONAS' AND estado = 'ABIERTO'")
+                            "SELECT id FROM nucleo_financiero.caso_contable WHERE clave = 'PERSONAS' AND moneda = 'BOB' AND estado = 'ABIERTO'")
                     .get(0, UUID.class);
             prueba.accept(d, caso);
         });
@@ -67,9 +67,9 @@ class CU230CasoTest extends BaseDelControlContable {
     }
 
     private static void rechazaCon(String codigo, ThrowingCallable que) {
-        assertThatThrownBy(que)
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().toString()).contains(codigo));
+        assertThatThrownBy(que).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().toString())
+                .contains(codigo));
     }
 
     private static String pasos(DSLContext d, UUID caso) {
@@ -125,8 +125,8 @@ class CU230CasoTest extends BaseDelControlContable {
 
             assertThat(pasos(d, caso)).isEqualTo("ABIERTO EXPLICADO DEVUELTO EXPLICADO");
             assertThat(d.fetch(
-                                    "SELECT nota FROM nucleo_financiero.paso_caso_contable WHERE caso_contable_id = ? AND nota IS NOT NULL",
-                                    caso))
+                            "SELECT nota FROM nucleo_financiero.paso_caso_contable WHERE caso_contable_id = ? AND nota IS NOT NULL",
+                            caso))
                     .hasSize(3);
         });
     }
@@ -162,10 +162,12 @@ class CU230CasoTest extends BaseDelControlContable {
 
     /** Sin pasar por la aplicacion: la base sola. */
     @Test
-    @DisplayName("rechaza en la base: la misma persona, un cierre sin control en igual, un caso sin diferencia y editar su origen")
+    @DisplayName(
+            "rechaza en la base: la misma persona, un cierre sin control en igual, un caso sin diferencia y editar su origen")
     void laBaseSola() {
-        String cierre = "UPDATE nucleo_financiero.caso_contable SET estado = 'CERRADO', cerrado_en = now(), cerrado_por = '%s'"
-                + " WHERE id = '%s'";
+        String cierre =
+                "UPDATE nucleo_financiero.caso_contable SET estado = 'CERRADO', cerrado_en = now(), cerrado_por = '%s'"
+                        + " WHERE id = '%s'";
         conUnCaso((d, caso) -> {
             explicar(d, caso);
             rechaza(d, cierre.formatted(otraPersona, caso), "todavía no da igual");
@@ -186,7 +188,8 @@ class CU230CasoTest extends BaseDelControlContable {
 
     private void rechaza(DSLContext d, String sql, String motivo) {
         d.execute("SAVEPOINT antes");
-        assertThatThrownBy(() -> d.execute(sql)).satisfies(e -> assertThat(raizDe(e)).contains(motivo));
+        assertThatThrownBy(() -> d.execute(sql))
+                .satisfies(e -> assertThat(raizDe(e)).contains(motivo));
         d.execute("ROLLBACK TO SAVEPOINT antes");
     }
 }

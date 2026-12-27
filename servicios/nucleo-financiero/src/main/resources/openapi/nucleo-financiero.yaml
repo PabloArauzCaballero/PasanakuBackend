@@ -67,11 +67,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.50.0
+  version: 3.51.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.51.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
+    diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Compatible: solo agrega.
     3.50.0 (2026-12-27) · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
     `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior.
 
@@ -2098,6 +2100,64 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO · AP-CU193-01 EXPORTACION_DEMASIADO_GRANDE
+        '403':
+          description: Sin CONTABILIDAD_ERP_REPORTES
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/reportes/sumas-y-saldos:
+    get:
+      operationId: exportarSumasYSaldos # CU-193 (3.51.0)
+      summary: Sumas y saldos del periodo, en CSV
+      description: >-
+        Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por
+        moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: El archivo
+          headers:
+            X-Hash-Contenido:
+              description: SHA-256 del archivo entregado
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
+        '403':
+          description: Sin CONTABILIDAD_ERP_REPORTES
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/reportes/mayor:
+    get:
+      operationId: exportarMayor # CU-193 (3.51.0)
+      summary: El mayor de una cuenta en el periodo, en CSV
+      description: >-
+        Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas,
+        AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige
+        CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - { name: cuentaCodigo, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 20 } }
+        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: El archivo
+          headers:
+            X-Hash-Contenido:
+              description: SHA-256 del archivo entregado
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO · AP-CU193-01 EXPORTACION_DEMASIADO_GRANDE · AP-CU193-02 CUENTA_CONTABLE_INEXISTENTE
         '403':
           description: Sin CONTABILIDAD_ERP_REPORTES
         '401':
@@ -4316,13 +4376,13 @@ components:
       additionalProperties: false
       required: [explicacion]
       properties:
-        explicacion: { type: string, minLength: 10, maxLength: 500, pattern: '\S' }
+        explicacion: { type: string, minLength: 10, maxLength: 500, pattern: '^[\s\S]*\S[\s\S]*$' }
     EntradaDevolucionDeCaso:
       type: object
       additionalProperties: false
       required: [motivo]
       properties:
-        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '\S' }
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^[\s\S]*\S[\s\S]*$' }
     EntradaQr:
       type: object
       additionalProperties: false

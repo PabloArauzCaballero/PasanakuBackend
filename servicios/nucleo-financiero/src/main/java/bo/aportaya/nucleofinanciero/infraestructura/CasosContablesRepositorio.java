@@ -1,5 +1,8 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Caso;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Desde;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Paso;
 import bo.aportaya.plataforma.datos.Datos;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -116,15 +119,13 @@ public class CasosContablesRepositorio {
         if (billeteras.isEmpty()) {
             return List.of();
         }
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.fetch(
-                                """
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
                                 SELECT DISTINCT usuario_id FROM nucleo_financiero.cuenta_billetera
                                  WHERE id = ANY(CAST(? AS uuid[])) AND usuario_id IS NOT NULL
                                 """,
-                                (Object) billeteras.toArray(UUID[]::new))
-                        .getValues("usuario_id", UUID.class));
+                        (Object) billeteras.toArray(UUID[]::new))
+                .getValues("usuario_id", UUID.class));
     }
 
     private static Caso caso(Record f) {
@@ -138,20 +139,4 @@ public class CasosContablesRepositorio {
                 f.get("abierto_en", OffsetDateTime.class),
                 Optional.ofNullable(f.get("explicado_por", UUID.class)));
     }
-
-    public record Caso(
-            UUID id,
-            String comparacion,
-            String clave,
-            String moneda,
-            BigDecimal diferenciaAlAbrir,
-            String estado,
-            OffsetDateTime abiertoEn,
-            Optional<UUID> explicadoPor) {}
-
-    public record Paso(
-            UUID casoId, String paso, Optional<UUID> hechoPor, Optional<String> nota, OffsetDateTime ocurridoEn) {}
-
-    /** Desde donde seguir la lista. */
-    public record Desde(OffsetDateTime abiertoEn, UUID id) {}
 }

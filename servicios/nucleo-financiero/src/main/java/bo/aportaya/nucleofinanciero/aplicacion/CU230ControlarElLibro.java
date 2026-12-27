@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Control;
 import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ControlDeMasasRepositorio.Control;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;

@@ -1,7 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Caso;
 import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Caso;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;

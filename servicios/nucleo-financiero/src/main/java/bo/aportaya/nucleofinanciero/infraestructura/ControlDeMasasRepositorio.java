@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Comparado;
+import bo.aportaya.nucleofinanciero.dominio.DiferenciasContables.Control;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -117,16 +119,4 @@ public class ControlDeMasasRepositorio {
                 f.get("distintas", Integer.class),
                 f.get("sin_dato", Integer.class));
     }
-
-    public record Control(UUID id, OffsetDateTime corridoEn, int comparaciones, int distintas, int sinDato) {}
-
-    public record Comparado(
-            String comparacion,
-            String clave,
-            String moneda,
-            BigDecimal segunLibro,
-            Optional<BigDecimal> segunOrigen,
-            Optional<LocalDate> fechaDelOrigen,
-            String resultado,
-            boolean confirmada) {}
 }
