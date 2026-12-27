@@ -15,6 +15,7 @@ export 'package:aportaya_cliente_aportes/src/model/aportado_de_un_participante.d
 export 'package:aportaya_cliente_aportes/src/model/aportado_del_grupo.dart';
 export 'package:aportaya_cliente_aportes/src/model/aportado_en_una_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/calendario_de_obligaciones.dart';
+export 'package:aportaya_cliente_aportes/src/model/cierre_de_clave_de_pago.dart';
 export 'package:aportaya_cliente_aportes/src/model/compromiso_por_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/cuota_puntual.dart';
 export 'package:aportaya_cliente_aportes/src/model/cuotas_del_periodo.dart';

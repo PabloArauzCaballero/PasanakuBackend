@@ -65,6 +65,10 @@ class TextosInvitacion {
       'No pudimos anular la invitación. Si ya la usaron o venció, no hace falta; si no, probá de nuevo.';
   static const soloQuienAdministraAnula =
       'Solo quien administra el grupo puede anular sus invitaciones.';
+  static const pendientesTitulo = 'Invitaciones sin usar';
+  static const pendientesVacio =
+      'No tenés invitaciones sin usar. Las que mandes por número aparecen acá para anularlas.';
+  static const pendientesCargando = 'Cargando tus invitaciones';
   // Unirse por enlace (CU-69, lado de quien recibe)
   static const tituloUnirse = 'Invitación al grupo';
   static const verificandoInvitacion = 'Verificando tu invitación…';
