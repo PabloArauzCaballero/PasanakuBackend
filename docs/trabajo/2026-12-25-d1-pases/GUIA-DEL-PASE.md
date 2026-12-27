@@ -1975,7 +1975,8 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 
 3. **El correo**, recién con la campana comprobada (`POST /identidad/avisos/superusuarios` ya está en `dev`): `ALARMAS_CORREO_HABILITADO=true`, redesplegar `alarmas`, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
-5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
+5. **ALR-60, accesos de negocio sin avisar** (nueva): al arrancar, `publicidad` tiene que avisar a los chats quién atiende cada negocio, y hasta entonces cuenta filas viejas. Avisa hasta 200 por segundo, así que baja sola en segundos, y la alarma necesita 5 minutos seguidos para sonar. `confirmar` no la mira: busca solo la alarma de prueba, por su título. Si suena, es una falla: seguir `docs/operacion/alarmas/ALR-60-accesos-de-negocio-sin-avisar.md`.
+6. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
 ### Entre comprobar y confirmar
 
@@ -2107,8 +2108,8 @@ nombra: sin espacios, mayúsculas ni comillas.
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
-- [ ] Registrar o cambiar la cuenta para retirar: la app pide el código y la guarda. Con un código equivocado, **no guarda nada**. Para retirar a esa cuenta hay que esperar un día (7-B).
-- [ ] **Dos transferencias iguales** (286), a la misma persona y en menos de 5 minutos: la segunda avisa y no mueve plata hasta confirmar que es otra.
+- [ ] Registrar o cambiar la cuenta para retirar: la app pide el código y la guarda. Con un código equivocado, **no guarda nada**. El mismo número con otro banco, tipo o moneda se rechaza (`AP-CU18-19`). Para retirar a esa cuenta hay que esperar un día (7-B).
+- [ ] **Dos transferencias iguales** (286), a la misma persona y en menos de 5 minutos: la segunda avisa (`AP-CU12-25`) y no mueve plata hasta confirmar que es otra. Con la app sin actualizar, la segunda no se puede mandar.
 - [ ] **Dos retiros iguales** (condición 205): pedir uno, y enseguida otro con el mismo importe a la misma cuenta. El segundo se rechaza, el saldo no baja de nuevo, y la app dice por qué. Si muestra «Algo salió mal de nuestro lado», avisar a la orquestadora. Si en TEST no hay quien conteste por el proveedor de prueba, el primero queda en camino y sigue frenando otro igual.
 - [ ] **Reintentos** (condiciones 284 y 181; su app entra en este pase). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
 - [ ] **Tres intentos que tienen que ser rechazados** (condición 185), con la sesión de quien administra un grupo de prueba. Los tres dan `422` y «Todavía no está disponible», y el grupo queda igual. Un `404` no sirve de prueba: es que el grupo no es de esa persona.

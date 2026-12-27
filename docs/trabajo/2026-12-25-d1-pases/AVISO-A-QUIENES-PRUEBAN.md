@@ -26,8 +26,9 @@ Se manda recién con todas las comprobaciones bien.
 >
 > **Qué hay de nuevo:**
 > - **Tus avisos** quedan guardados en la app: tocá la campana para verlos, aunque el teléfono no haya sonado. La publicidad va en su propia pestaña.
-> - Podés **registrar o cambiar la cuenta donde cobrás**: la app pide un código. Para retirar a una cuenta nueva hay que esperar un día.
+> - Podés **registrar o cambiar la cuenta donde cobrás**: la app pide un código. Si ese número ya estaba con otro banco, lo rechaza. Para retirar a una cuenta nueva hay que esperar un día.
 > - Si mandás dos veces lo mismo a la misma persona en menos de 5 minutos, la app te avisa y te pregunta si es otra.
+> - Al invitar por número, la app contesta lo mismo con cualquier número, tenga cuenta o no.
 > - Podés **anular una invitación** que hiciste por número, e invitar a otra persona sin cerrar la app.
 > - Si abrís una invitación que no es para vos, la app te lo explica.
 > - Podés ver **anuncios** de negocios dentro de la app. Siempre dicen «Publicidad».
@@ -45,6 +46,7 @@ Se manda recién con todas las comprobaciones bien.
 >
 > - **Tesorería** ya no concilia la custodia: ahora lo hace **Contabilidad**.
 > - **Soporte:** si un ticket se vence, ahora le llega un aviso a quien lo atiende.
+> - **Negocios:** el poder y los documentos sueltos de un negocio los abre solo **Cumplimiento**, escribiendo el motivo.
 > - **Publicidad:** quien crea una campaña no la puede aprobar, y quien sube una imagen no la puede revisar. Lo hace otra persona. Un borrador viejo que no dice quién lo creó no se puede activar: duplicalo.
 > - No cierres días ni suspendas cuentas hasta que te avisemos.
 
