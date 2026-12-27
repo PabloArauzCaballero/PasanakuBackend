@@ -20,3 +20,14 @@ ensayo_metricas.py: 45 casos, salida 0 · test_avisos.py: 53, 0 fallas
 Vitest, sistemas y cuentas de destino:
       Tests  418 passed (418)
 typecheck del backoffice: 0
+
+# Segunda vuelta: con c210b37d7, fe169277e y 0e85b93a3
+./gradlew spotlessApply testClasses testBarrido (todos los modulos) y pruebas por clase: BUILD SUCCESSFUL in 2m 18s
+testBarrido, 20 modulos: 56 pruebas, 0 fallas
+comun-pruebas contractTest: 78 pruebas, 0 fallas
+aportes integrationTest, PagoAutomatico: 63 pruebas, 0 fallas
+conversaciones integrationTest, CU155: 29 pruebas, 0 fallas
+comun-dominio test, LecturaPorTramos: 2 pruebas, 0 fallas
+ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py: salida 0
+yarn lint: 11 paquetes, salida 0 · yarn typecheck, con dart analyze --fatal-infos: salida 0 (sobre c210b37d7; las uniones de despues no tocan ninguna app)
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo

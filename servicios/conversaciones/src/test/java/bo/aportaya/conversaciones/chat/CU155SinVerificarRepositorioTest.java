@@ -141,10 +141,14 @@ class CU155SinVerificarRepositorioTest extends BaseDelChat {
     }
 
     private Long columna(String nombre) {
-        var fila = new JdbcTemplate(ComoElServicio.dueno()).queryForMap("""
+        var fila = new JdbcTemplate(ComoElServicio.dueno())
+                .queryForMap(
+                        """
                         SELECT version_origen, version_sin_aplicar FROM conversaciones.miembro_socio_chat
                          WHERE socio_comercial_id = ? AND usuario_id = ?
-                        """, socio, persona);
+                        """,
+                        socio,
+                        persona);
         assertThat(fila).containsKey(nombre);
         return (Long) fila.get(nombre);
     }

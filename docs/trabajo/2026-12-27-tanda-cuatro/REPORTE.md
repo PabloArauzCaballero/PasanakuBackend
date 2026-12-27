@@ -97,6 +97,7 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 
 ## Desvíos del plan
 - Los cuatro ajustes van en un solo commit, aparte de las fusiones.
+- `verificar_seguridad.py` marcó tres líneas de dos pruebas que llegaron con `fe169277e`. Se reescribieron con las mismas comprobaciones.
 - `metadata_enriquecida.json` no lo escribe `regenerar.sh`: se comprobó con `scripts/inyectar_metadata.py`, que da el mismo archivo.
 
 ## Riesgos residuales
