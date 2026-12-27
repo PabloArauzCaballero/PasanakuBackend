@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 18 / 18 — 100 %.**
 
 # Reporte — Plataforma: avisos en orden, identidad con su rol real y cuentas del almacén
 
@@ -13,6 +13,9 @@
 | H3.S1.M1–M5 | Cada servicio entra al almacén con su cuenta y solo alcanza sus carpetas (#1100), en `1e91b9cfa` | `probar_cuentas_del_almacen.sh`, `probar_reconstruir.sh`, suites de kyc, publicidad y conversaciones | PASS, 29 comprobaciones y 1.695 pruebas · [evidencia](./evidencia/1100-cuentas-del-almacen.txt) |
 | H4.S1.M1 | Los 17 `scripts/verificar_*.py` y lo generado al día | `verificar_*.py`, `regenerar.sh --rapido` | PASS |
 | H4.S1.M2 | Este reporte | — | — |
+| H5.S1.M1 | `dev` `4d162bbba` unida; no cambió ningún archivo | `git merge-base --is-ancestor` | PASS, en `55e6ee826` |
+| H5.S1.M2 | El ensayo de alarmas pasa entero; ninguna alarma se tocó | `ensayo_alarmas.sh` | PASS, en `83d8ce653` · [evidencia](./evidencia/h5-ensayo-de-alarmas.txt) |
+| H5.S1.M3 | Vuelta atrás con avisos apartados, ensayada y escrita en `despliegue/TEST.md` | `probar_vuelta_atras_con_apartados.sh` | PASS, 22 comprobaciones · [evidencia](./evidencia/h5-vuelta-atras.txt) |
 
 ## A medias
 Ninguna.
@@ -33,12 +36,13 @@ Ninguna.
 5. **Servicios.** El orden por caso queda garantizado cuando ya no corre ninguna réplica anterior.
 
 Para volver atrás: el código anterior lee y guarda con la cuenta principal, sin tocar nada. En la cola, si alguien apartó un aviso,
-primero se lo devuelve con `VOLVER`, porque el esquema anterior no conoce ese estado.
+primero se lo devuelve con `VOLVER`, que solo existe en la imagen nueva: el paso está en `despliegue/TEST.md`.
 
 ## No cubierto
 - La versión de MinIO del servidor (2025-09-07): su imagen no se pudo descargar. Se usó la del 2025-07-23.
 - La clave principal del almacén, si tiene `:`, no la admite `mc`: el guion para sin cambiar nada.
-- La vuelta atrás del esquema con avisos apartados: se dedujo del código, no se ensayó.
+- En la vuelta atrás, que el código anterior publique el aviso devuelto: se comprobó que queda en espera y primero, no su salida.
+- El comando de ALR-54 dentro del servidor: se corrió el mismo proceso con el jar del servicio, no con su contenedor.
 - El orden entre avisos de distinto tipo del lado de quien recibe: hay un tópico por tipo.
 - `regenerar.sh` completo: no cambió ningún OpenAPI, así que se corrió el modo rápido.
 - Con perfil `local` o `test` el servicio no comprueba su cuenta al arrancar; ahí el control es `comprobar`.
@@ -55,8 +59,8 @@ primero se lo devuelve con `VOLVER`, porque el esquema anterior no conoce ese es
 ## Riesgos residuales
 - Mientras convivan réplicas viejas y nuevas, una vieja puede adelantar un aviso.
 - Un aviso que tomó un proceso que murió retiene a los de su caso hasta 5 minutos.
-- El ensayo `ensayo_alarmas.sh` da FAIL, igual que en la base: ALR-06, ALR-25 y ALR-28 suenan sobre una base recién creada. ALR-54
-  suena y se resuelve en ese mismo ensayo.
+- En un entorno recién creado suenan ALR-06, ALR-25 y ALR-28 hasta que el personal confirma su correo, se carga la cotización y corre
+  el control de saldos. Es lo que dicen sus reglas; el ensayo ahora lo comprueba.
 - `claude/s6-archivos-20261226` (`c7240c12b`) se unió en un ensayo sin choques. Las dos ramas tocan `TEST.md`, el compose,
   `generar_compose.py` y el `application.yml` de identidad, kyc y publicidad. No se corrieron las pruebas de Java de la unión.
   Después de unirlas, rehacer lo generado.
@@ -67,4 +71,3 @@ primero se lo devuelve con `VOLVER`, porque el esquema anterior no conoce ese es
 | ¿`publicidad` conserva `paginas-de-enlaces/`, que la base todavía no usa? | Sí, como estaba en el PR | Quien coordina |
 | ¿Quiénes son las dos personas que pueden apartar un aviso? | El código pide dos distintas; no se nombró a nadie | Pablo |
 | ¿Quién borra archivos cuando vence la retención? | Ninguna cuenta de servicio puede; hoy nadie lo hace | Pablo |
-| ¿Se corrige `ensayo_alarmas.sh`? | No: ya fallaba en la base | Quien coordina |

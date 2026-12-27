@@ -67,14 +67,14 @@ Se traen con `cherry-pick`, sin merge. Lo demás que muestran los PR (#1130 y #1
 ## H5 — Después de la entrega: unión con `dev`, ensayo de alarmas y vuelta atrás
 **CA:** Dado un aviso apartado, cuando hay que volver al código anterior, entonces quien opera tiene un paso ensayado para hacerlo.
 **DoD:** los comandos de cada fila.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H5.S1 — Tres pedidos de quien coordina
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | Unir `dev` `4d162bbba` | La rama lo contiene | `git merge-base --is-ancestor 4d162bbba HEAD` | HECHO |
 | H5.S1.M2 | Ensayo de alarmas | Pasa entero, sin tocar ninguna alarma | `ensayo_alarmas.sh` → PASS | HECHO |
-| H5.S1.M3 | Vuelta atrás con avisos apartados | Ensayada y escrita en la guía | `probar_vuelta_atras_con_apartados.sh` → fallas: 0 | TODO |
+| H5.S1.M3 | Vuelta atrás con avisos apartados | Ensayada y escrita en la guía | `probar_vuelta_atras_con_apartados.sh` → fallas: 0 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

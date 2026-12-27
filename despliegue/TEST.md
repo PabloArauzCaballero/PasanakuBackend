@@ -856,6 +856,27 @@ respaldo de la etapa 2 solo se restaura si hubo corrupcion, no para volver atras
 Dos cosas que un revert **no** deshace, a saber: (1) las columnas y tablas agregadas siguen ahi
 —inofensivas para el codigo viejo—, y (2) las restricciones `CHECK` ya ensanchadas.
 
+**Antes de volver a un código que no conoce los avisos apartados** (anterior a `7aa0e5b16`, #1154). Ese esquema no admite el estado
+`APARTADO`: si queda uno, el trabajo de esquema **frena sin cambiar nada** y nombra la cola
+(`NO ENTRA: hay filas que no cumplen <esquema>.evento_dominio.ck_<esquema>_evtdom_estado`). Con `volver-a.sh`, que no toca el esquema,
+no frena, pero el código anterior no los ve y no salen nunca. En los dos casos, primero:
+
+1. Con el código nuevo todavía andando, listar los apartados. No debe decir nada; si lista alguno, cada fila es servicio y aviso:
+
+<!-- avisos-apartados -->
+```sql
+SELECT format('SELECT %L, id FROM %I.evento_dominio WHERE estado = ''APARTADO'' ORDER BY ocurrido_en, id', n.nspname, n.nspname)
+  FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relname = 'evento_dominio' AND c.relkind = 'r' ORDER BY 1 \gexec
+```
+
+2. Devolver cada uno con `VOLVER`, con motivo, como dice `docs/operacion/alarmas/ALR-54-caso-retenido.md`. **Solo existe en la imagen
+   nueva**: hacerlo antes de cambiarla. El aviso vuelve a la espera con su fecha y se reintenta; si su causa sigue, vuelve a
+   fallar. No cambiar el estado a mano en la base: se pierde quién lo devolvió.
+3. Repetir la consulta hasta que no liste nada, y recién ahí volver atrás.
+
+La tabla `evento_apartado` y los índices nuevos quedan y no molestan. Al volver a avanzar no hay que hacer nada. El paso entero se
+ensaya con `despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh`.
+
 ## Lo que este entorno NO es
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
