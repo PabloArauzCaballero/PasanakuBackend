@@ -29,9 +29,11 @@ const E = textosRetiros.liberacion.errores
 /** El rechazo en palabras de la pantalla, nunca el texto crudo del servidor. */
 export function rechazoDeLaFirma(e: ErrorTraducido): { mensaje: string; cambioLaLista: boolean } {
   const dice = (mensaje: string, cambioLaLista = false) => ({ mensaje, cambioLaLista })
+  if (e.codigo === 'AP-CU00-02') return dice(E.enProceso)
   if (e.codigo === 'AP-CU11-23' || e.estado === 404 || e.estado === 409) return dice(E.cambio, true)
   if (e.codigo === 'AP-CU11-24') return dice(E.otraPersona)
   if (e.codigo === 'AP-CU11-26') return dice(E.sinComprobar)
   if (e.estado === 403) return dice(E.sinPermiso)
-  return dice(e.sinConexion || e.tiempoAgotado ? E.sinConfirmar : E.generico)
+  const sinRespuesta = e.sinConexion || e.tiempoAgotado || e.estado === 502 || e.estado === 504
+  return dice(sinRespuesta ? E.sinConfirmar : E.generico)
 }

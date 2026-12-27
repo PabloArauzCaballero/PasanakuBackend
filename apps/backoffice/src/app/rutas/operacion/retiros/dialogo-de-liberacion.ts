@@ -11,9 +11,10 @@ import { textosRetiros } from './textos'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, Casilla, Dialogo],
   template: `
-    <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? t.firmando : t.firmar" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [confirmarDeshabilitado]="cargando() || !declara()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
+    <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? t.firmando : t.firmar" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [puedeDescartar]="sePuedeCerrar" [confirmarDeshabilitado]="cargando() || !declara()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
       <div class="cuerpo">
         <dl>
+          <dt>{{ columnas.negocio }}</dt><dd>{{ negocio() || t.sinNombre }}</dd>
           <dt>{{ columnas.ordenId }}</dt><dd class="id">{{ ordenId() }}</dd>
           <dt>{{ columnas.neto }}</dt><dd>{{ neto() }}</dd>
           <dt>{{ columnas.solicitadoEn }}</dt><dd>{{ pedidoEl() }}</dd>
@@ -39,6 +40,7 @@ export class DialogoDeLiberacion {
   readonly firma = input<Firma>('proponer')
   /** Cuál es: con varias filas parecidas es fácil firmar otra. */
   readonly ordenId = input('')
+  readonly negocio = input('')
   readonly neto = input('')
   readonly pedidoEl = input('')
   readonly cargando = input(false)
@@ -47,6 +49,8 @@ export class DialogoDeLiberacion {
   readonly confirmar = output<void>()
   readonly cancelar = output<void>()
   protected readonly declara = linkedSignal({ source: this.abierto, computation: () => false })
+  /** Mientras envía, ni `Escape`, ni el fondo, ni «Cancelar»: el rechazo se tiene que ver. */
+  protected readonly sePuedeCerrar = () => !this.cargando()
   protected readonly textos = computed(() => this.t[this.firma()])
 
   protected enviar(): void {

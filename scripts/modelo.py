@@ -496,7 +496,8 @@ LIMITES_POR_IP = {
 # Los avisos firmados de la pasarela: sin sesion, los autentica la firma. El tope por IP y el tamano cortan antes de que el
 # servicio calcule nada. Son propios y no los de RUTAS_SENSIBLES por dos motivos: la pasarela llama siempre desde pocas IP y
 # en rafaga (10 por segundo la frenaria), y el conteo es del propio Kong, no de Redis: sin Redis los pagos tienen que seguir
-# entrando. El que recibe 429 no se pierde: la pasarela reintenta. Tamano: los dos contratos admiten 16384 letras, que en
+# entrando. Que la pasarela reintente tras un 429 NO esta confirmado: es condicion antes de contratarla; si no reintenta,
+# ese aviso se pierde y el pago se ve recien al consultar al banco. Tamano: los dos contratos admiten 16384 letras, que en
 # UTF-8 son 64 KB como mucho; el tope general del borde es 12 MB.
 AVISOS_DE_PASARELA = {"recibirWebhookPasarela", "recibirAvisoDeRecarga"}
 LIMITE_DE_AVISOS = {"second": 30, "minute": 900}

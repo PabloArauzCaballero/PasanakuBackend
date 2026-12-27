@@ -75,6 +75,8 @@ info:
     3.51.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
     diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Las lineas de una transferencia dicen su `billeteraId` y la
     planilla suma la columna «Billetera» al final. Compatible: solo agrega.
+    3.51.0, ademas · `RetiroPendiente.nombreDelNegocio`, para saber sobre que negocio se declara, y
+    `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
     3.51.0, ademas · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
     `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior.
 
@@ -3918,6 +3920,8 @@ components:
         horasEsperando: { type: integer, format: int64, minimum: 0, description: Horas completas desde que se pidio }
         liberacion: { type: string, enum: [NO_HACE_FALTA, FALTA_PROPONER, PROPUESTA, LIBERADA] }
         noAntesDe: { type: [string, 'null'], format: date-time }
+        propuestaPropia: { type: boolean, description: La primera firma la puso quien esta mirando; no puede poner la segunda (3.51.0) }
+        nombreDelNegocio: { type: string, description: Solo si es de un negocio. El titular de su cuenta de cobro, verificado contra su razon social (3.51.0) }
     PaginaDeReversos:
       type: object
       additionalProperties: false

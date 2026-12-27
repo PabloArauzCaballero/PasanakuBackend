@@ -13,7 +13,7 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
-/** Los retiros sin terminar, de personas y de negocios, para Tesoreria. Sin nombres, cuentas ni destino. */
+/** Los retiros sin terminar, de personas y de negocios, para Tesoreria. Sin cuentas ni destino; el unico nombre es el de un negocio. */
 @Component
 public class RetirosPendientesRepositorio {
 
@@ -24,9 +24,11 @@ public class RetirosPendientesRepositorio {
                         """
                         SELECT o.id, c.tipo = 'SOCIO_COMERCIAL' AS de_negocio, o.estado, o.monto_neto, o.moneda,
                                o.solicitada_en, o.ventana_enfriamiento_hasta,
-                               o.liberacion_propuesta_por, o.liberada_por
+                               o.liberacion_propuesta_por, o.liberada_por,
+                               CASE WHEN c.tipo = 'SOCIO_COMERCIAL' THEN i.titular_nombre END AS negocio
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                          LEFT JOIN nucleo_financiero.instrumento_fondeo i ON i.id = o.instrumento_destino_id
                          WHERE o.estado IN ('AUTORIZADA', 'EN_PROCESO')
                            AND (?::timestamptz IS NULL OR (o.solicitada_en, o.id) > (?::timestamptz, ?::uuid))
                          ORDER BY o.solicitada_en, o.id
@@ -45,9 +47,11 @@ public class RetirosPendientesRepositorio {
                         """
                         SELECT o.id, c.tipo = 'SOCIO_COMERCIAL' AS de_negocio, o.estado, o.monto_neto, o.moneda,
                                o.solicitada_en, o.ventana_enfriamiento_hasta,
-                               o.liberacion_propuesta_por, o.liberada_por, o.solicitada_por, c.socio_comercial_id
+                               o.liberacion_propuesta_por, o.liberada_por, o.solicitada_por, c.socio_comercial_id,
+                               CASE WHEN c.tipo = 'SOCIO_COMERCIAL' THEN i.titular_nombre END AS negocio
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                          LEFT JOIN nucleo_financiero.instrumento_fondeo i ON i.id = o.instrumento_destino_id
                          WHERE o.id = ANY (?)
                          ORDER BY o.id
                            FOR UPDATE OF o
@@ -111,7 +115,8 @@ public class RetirosPendientesRepositorio {
                         Moneda.valueOf(f.get("moneda", String.class).strip())),
                 f.get("solicitada_en", OffsetDateTime.class),
                 Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class)),
-                f.get("liberacion_propuesta_por", UUID.class) != null,
-                f.get("liberada_por", UUID.class) != null);
+                Optional.ofNullable(f.get("liberacion_propuesta_por", UUID.class)),
+                f.get("liberada_por", UUID.class) != null,
+                Optional.ofNullable(f.get("negocio", String.class)));
     }
 }

@@ -106,6 +106,8 @@ abstract class RutasDeRetirosPendientes extends RutasDelLibroDeAsientos {
         salida.setLiberacion(
                 RetiroPendiente.LiberacionEnum.fromValue(e.liberacion().name()));
         r.noAntesDe().ifPresent(salida::setNoAntesDe);
+        salida.setPropuestaPropia(e.propuestaPropia());
+        r.nombreDelNegocio().ifPresent(salida::setNombreDelNegocio);
         return salida;
     }
 }

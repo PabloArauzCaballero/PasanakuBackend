@@ -5,7 +5,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Un retiro sin terminar, como lo ve Tesoreria: sin nombre, cuenta ni destino. */
+/** Un retiro sin terminar, como lo ve Tesoreria: sin cuenta ni destino, y sin nombres de personas. */
 public record RetiroPendiente(
         UUID ordenId,
         boolean deNegocio,
@@ -13,8 +13,9 @@ public record RetiroPendiente(
         Dinero neto,
         OffsetDateTime solicitadoEn,
         Optional<OffsetDateTime> noAntesDe,
-        boolean liberacionPropuesta,
-        boolean liberado) {
+        Optional<UUID> propuestaPor,
+        boolean liberado,
+        Optional<String> nombreDelNegocio) {
 
     /** Que le falta para salir solo: el de un negocio pedido antes de encender el despacho necesita dos firmas. */
     public enum Liberacion {
@@ -22,6 +23,10 @@ public record RetiroPendiente(
         FALTA_PROPONER,
         PROPUESTA,
         LIBERADA
+    }
+
+    public boolean liberacionPropuesta() {
+        return propuestaPor.isPresent();
     }
 
     /** @param salenDesde desde cuando los de negocio salen solos; vacio: ninguno sale sin liberarlo. */
@@ -35,7 +40,7 @@ public record RetiroPendiente(
         if (saleSolo) {
             return Liberacion.NO_HACE_FALTA;
         }
-        return liberacionPropuesta ? Liberacion.PROPUESTA : Liberacion.FALTA_PROPONER;
+        return liberacionPropuesta() ? Liberacion.PROPUESTA : Liberacion.FALTA_PROPONER;
     }
 
     /** Desde donde seguir la lista. */

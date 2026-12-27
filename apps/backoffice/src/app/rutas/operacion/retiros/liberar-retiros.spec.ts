@@ -14,7 +14,7 @@ const PROPONER = `${URL}/liberaciones`
 const AUTORIZAR = `${URL}/liberaciones/autorizacion`
 const TESORERIA = ['AUDITORIA_LEER', 'TESORERIA_OPERAR']
 const BASE = (ejemploDe('nucleo-financiero', 'listarRetirosPendientes', 'ok').cuerpo as { items: RetiroPendiente[] }).items[0]!
-const con = (liberacion: string, cambios: object = {}) => ({ ...BASE, de: 'NEGOCIO', estado: 'AUTORIZADA', noAntesDe: null, liberacion, ...cambios }) as RetiroPendiente
+const con = (liberacion: string, cambios: object = {}) => ({ ...BASE, de: 'NEGOCIO', estado: 'AUTORIZADA', noAntesDe: undefined, liberacion, ...cambios }) as RetiroPendiente
 
 /** CU-149 · las dos firmas que liberan un retiro de negocio. **[UI contra HTTP simulado, con el contrato generado]**. */
 describe('RetirosPendientes · liberar con dos firmas', () => {
@@ -95,6 +95,9 @@ describe('RetirosPendientes · liberar con dos firmas', () => {
     ['publicidad no contesta', 503, 'AP-CU11-26', L.errores.sinComprobar],
     ['sin permiso', 403, 'AP-GW-403', L.errores.sinPermiso],
     ['falla del servidor', 500, 'AP-GW-500', L.errores.generico],
+    ['la puerta no llegó', 502, 'AP-GW-502', L.errores.sinConfirmar],
+    ['la puerta tardó', 504, 'AP-GW-504', L.errores.sinConfirmar],
+    ['la firma anterior sigue en proceso', 409, 'AP-CU00-02', L.errores.enProceso],
   ])('inválido: %s se dice en el diálogo, sin el texto del servidor y sin perder la declaración', async (_n, estado, codigo, dice) => {
     const f = await abrirPagina(TESORERIA, con('PROPUESTA'))
     abrir(f, L.acciones.autorizar)
@@ -105,6 +108,37 @@ describe('RetirosPendientes · liberar con dos firmas', () => {
     expect(texto(f)).not.toContain('crudo')
     expect(casilla(f).checked).toBe(true)
     http.expectNone((r) => r.url === URL)
+  })
+
+  it('correcto: antes de declarar se ve sobre qué negocio es, en la lista y en el diálogo', async () => {
+    const f = await abrirPagina(TESORERIA, con('FALTA_PROPONER', { nombreDelNegocio: 'Negocio de Prueba SRL' }))
+    expect(texto(f)).toContain('Negocio de Prueba SRL')
+    abrir(f, L.acciones.proponer)
+    expect(raiz(f).querySelector('ap-dialogo dl')?.textContent).toContain('Negocio de Prueba SRL')
+  })
+
+  it('límite: la propuesta propia no ofrece «Liberar» y dice que falta otra persona', async () => {
+    const f = await abrirPagina(TESORERIA, con('PROPUESTA', { propuestaPropia: true }))
+    expect(enFila(f, L.acciones.autorizar)).toBeNull()
+    expect(texto(f)).toContain(L.propuestaPropia)
+  })
+
+  it('inválido: mientras envía no se cierra; si el navegador lo cierra igual, el rechazo se ve y se puede volver a abrir', async () => {
+    const f = await abrirPagina(TESORERIA, con('PROPUESTA'))
+    abrir(f, L.acciones.autorizar)
+    declarar(f)
+    firmar(f).click()
+    f.detectChanges()
+    const caja = raiz(f).querySelector<HTMLDialogElement>('ap-dialogo dialog')!
+    caja.dispatchEvent(new Event('cancel', { cancelable: true }))
+    f.detectChanges()
+    expect(caja.hasAttribute('open')).toBe(true)
+    caja.dispatchEvent(new Event('close'))
+    f.detectChanges()
+    await responder(f, http.expectOne(AUTORIZAR), { codigo: 'AP-CU11-24', mensaje: 'crudo', trazaId: 't' }, 422)
+    expect(raiz(f).querySelector('.resultado [role=alert]')?.textContent).toContain(L.errores.otraPersona)
+    abrir(f, L.acciones.autorizar)
+    expect(raiz(f).querySelector('ap-dialogo dialog')!.hasAttribute('open')).toBe(true)
   })
 
   it('inválido: si la propuesta cambió, cierra, avisa y relee la lista', async () => {

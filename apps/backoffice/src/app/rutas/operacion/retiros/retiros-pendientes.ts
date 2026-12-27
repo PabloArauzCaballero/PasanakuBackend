@@ -26,7 +26,7 @@ const COLUMNAS: Columna<RetiroPendiente>[] = CLAVES.map((clave) => ({ clave, tit
 const estadoDe = (r: RetiroPendiente) => T.estados[r.estado] ?? r.estado
 /** Qué firma le falta, si le falta alguna. */
 const firmaQueFalta = (r: RetiroPendiente): Firma | null => (r.liberacion === 'FALTA_PROPONER' ? 'proponer' : r.liberacion === 'PROPUESTA' ? 'autorizar' : null)
-const deQuien = (r: RetiroPendiente) => T.de[r.de] ?? r.de
+const deQuien = (r: RetiroPendiente) => [T.de[r.de] ?? r.de, r.nombreDelNegocio].filter(Boolean).join(' · ')
 /** Sin descarga: son importes de personas (`exportable` queda apagado, su valor por omisión). */
 const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
 
@@ -70,7 +70,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
           } @else { <span class="sin-accion">{{ liberacionDe(r) }}</span> }
         </ng-template>
       </ap-listado-por-cursor>
-      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
+      <ap-dialogo-de-liberacion [firma]="firma()" [ordenId]="elegido()?.ordenId ?? ''" [negocio]="elegido()?.nombreDelNegocio ?? ''" [neto]="netoElegido()" [pedidoEl]="fecha(elegido()?.solicitadoEn)" [cargando]="enviando()" [error]="error()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="firmar()" />
     </section>
   `,
   styles: `
@@ -103,7 +103,7 @@ export class RetirosPendientes {
   protected readonly identidad = (r: RetiroPendiente) => r.ordenId
   protected readonly l = crearListadoPorCursor({
     pedir: pedidorDeRetirosPendientes(),
-    camposDeBusqueda: ['ordenId', (r) => montoComoSeVe(r.neto), (r) => fechaComoSeVe(r.solicitadoEn)],
+    camposDeBusqueda: ['ordenId', (r) => r.nombreDelNegocio ?? '', (r) => montoComoSeVe(r.neto), (r) => fechaComoSeVe(r.solicitadoEn)],
     filtrosLocales: [
       { nombre: 'espera', etiqueta: T.filtroEspera, valor: (r) => (estaDemorado(r) ? T.demorado : T.aTiempo) },
       { nombre: 'estado', etiqueta: T.columnas.estado, valor: (r) => r.estado, texto: (v) => T.estados[v as keyof typeof T.estados] ?? v },
@@ -120,13 +120,15 @@ export class RetirosPendientes {
   protected readonly fecha = (iso: string | undefined) => fechaComoSeVe(iso)
   protected readonly netoElegido = computed(() => (this.elegido() ? montoComoSeVe(this.elegido()!.neto) : ''))
   protected readonly firma = computed<Firma>(() => (this.elegido() && firmaQueFalta(this.elegido()!)) || 'proponer')
-  protected readonly liberacionDe = (r: RetiroPendiente) => T.liberacion.estados[r.liberacion] ?? r.liberacion
+  protected readonly liberacionDe = (r: RetiroPendiente) =>
+    r.liberacion === 'PROPUESTA' && r.propuestaPropia ? T.liberacion.propuestaPropia : (T.liberacion.estados[r.liberacion] ?? r.liberacion)
   protected readonly salida = (r: RetiroPendiente) => (r.estado === 'EN_PROCESO' ? T.yaSeEnvio : firmaQueFalta(r) ? T.esperaFirmas : T.yaPuedeSalir)
 
   /** El botón de la fila, o `''` si a esta persona no le toca. */
   protected accionDe(r: RetiroPendiente): string {
     const firma = firmaQueFalta(r)
-    return firma && this.sesion.puede('TESORERIA_OPERAR') ? T.liberacion.acciones[firma] : ''
+    const esSuya = firma === 'autorizar' && r.propuestaPropia === true
+    return firma && !esSuya && this.sesion.puede('TESORERIA_OPERAR') ? T.liberacion.acciones[firma] : ''
   }
 
   protected abrir(r: RetiroPendiente): void {
@@ -135,8 +137,9 @@ export class RetirosPendientes {
     this.abierto.set(true)
   }
 
+  /** El navegador puede cerrar un diálogo aunque se lo frene (dos `Escape` seguidos): se toma siempre, o no se podría reabrir. */
   protected cerrar(): void {
-    if (!this.enviando()) this.abierto.set(false)
+    this.abierto.set(false)
   }
 
   protected firmar(): void {
@@ -151,7 +154,7 @@ export class RetirosPendientes {
         const x = rechazoDeLaFirma(e as ErrorTraducido)
         if (x.cambioLaLista) return this.terminar(this.aviso, x.mensaje)
         this.enviando.set(false)
-        this.error.set(x.mensaje)
+        ;(this.abierto() ? this.error : this.aviso).set(x.mensaje)
       },
     })
   }
