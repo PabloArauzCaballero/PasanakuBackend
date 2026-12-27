@@ -897,6 +897,7 @@ legend top right
   <<CK>> CHECK    <<NULL>> admite nulos
   registro_incumplimiento, movimiento_fondo, abono_recuperacion,
   reverso_sin_recargo, constancia_aviso_expediente, devolucion_sin_saldo
+  propuesta_de_anulacion, decision_de_anulacion
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
@@ -1030,6 +1031,26 @@ entity "historial_estado_incumplimiento" as histinc {
   # ejecutado_por : UUID <<FK, NULL>>
   es_automatico : BOOLEAN
   fecha_hora : TIMESTAMPTZ <<IDX>>
+}
+
+entity "propuesta_de_anulacion" as propanul {
+  * id : UUID <<PK>>
+  --
+  # registro_id : UUID <<FK, IDX>>
+  numero : SMALLINT
+  motivo : VARCHAR(300)
+  # propuesta_por : UUID <<FK>>
+  propuesta_en : TIMESTAMPTZ
+}
+
+entity "decision_de_anulacion" as decanul {
+  * id : UUID <<PK>>
+  --
+  # propuesta_de_anulacion_id : UUID <<FK, UQ>>
+  decision : VARCHAR(12) <<CK>>
+  # propuesta_por : UUID <<FK>>
+  # decidida_por : UUID <<FK>>
+  decidida_en : TIMESTAMPTZ
 }
 
 entity "constancia_aviso_expediente" as constaviso {
@@ -1429,6 +1450,8 @@ reginc ||--o{ evid : "acredita con"
 reginc ||--|{ histinc : "transiciona"
 reginc ||--o{ descargo : "recibe"
 reginc ||--o{ constaviso : "se aviso"
+reginc ||--o{ propanul : "se pide anular"
+propanul ||--o| decanul : "se decide"
 reginc |o--o{ avisomora : "por confirmar"
 reginc ||--o| gestion : "gestiona en"
 reginc ||--o| cobertura : "activa"

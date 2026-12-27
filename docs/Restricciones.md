@@ -4947,6 +4947,7 @@ CREATE TRIGGER tg_politica_marketing_aprobada
 | R-GAR-20 | Una devolución que el fondo no puede descontar queda registrada una sola vez, con su importe, y solo la escribe el sistema | Exactitud del dinero (regla 91.1.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-30 | Una cuota tiene un solo expediente vivo: el primero es único por obligación, y otro solo entra si reemplaza a uno de la misma cuota y persona que quedó anulado por error nuestro, con motivo de lista cerrada, y que nadie reemplazó | Debido proceso (regla 91.4): nadie responde dos veces por lo mismo | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-31 | Una cuota tiene un solo aviso de mora, y un expediente que nació de él no se muestra ni se comunica hasta que `aportes` confirme otra vez que se debe | Debido proceso (regla 91.4): a nadie se le dice que debe sin haberlo confirmado | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-32 | Un expediente se anula a mano con dos personas: una propone con motivo y **otra** confirma; rechazar la propuesta lo hace una sola. Ninguna es la persona del expediente, hay a lo sumo una propuesta sin decidir por expediente, no se anula si ya se movió dinero por él (cobertura o deuda), y sin confirmación no existe un «anulado por error» hecho por una persona. Propuestas y decisiones no se editan ni se borran | Debido proceso (regla 91.4) · cuatro ojos | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -5523,6 +5524,101 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_restriccion_exige_firmeza
   AFTER INSERT ON lista_restriccion_interna
   FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
+
+-- R-GAR-32 · anular a mano un expediente pide dos personas. Las dos tablas son append-only (scripts/modelo.py): el pedido y
+-- la decisión quedan como prueba. Todas las reglas toman el candado del expediente, el mismo de ExpedienteRepositorio.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_de_anulacion_numero
+  ON propuesta_de_anulacion (registro_id, numero);
+ALTER TABLE propuesta_de_anulacion DROP CONSTRAINT IF EXISTS ck_propuesta_de_anulacion_motivo;
+ALTER TABLE propuesta_de_anulacion
+  ADD CONSTRAINT ck_propuesta_de_anulacion_motivo CHECK (btrim(motivo) <> '');
+ALTER TABLE decision_de_anulacion DROP CONSTRAINT IF EXISTS ck_decision_de_anulacion_dos_personas;
+ALTER TABLE decision_de_anulacion
+  ADD CONSTRAINT ck_decision_de_anulacion_dos_personas CHECK (decision <> 'CONFIRMADA' OR decidida_por <> propuesta_por);
+ALTER TABLE propuesta_de_anulacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE propuesta_de_anulacion FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_lectura ON propuesta_de_anulacion;
+CREATE POLICY pol_propuesta_de_anulacion_lectura ON propuesta_de_anulacion
+  FOR SELECT TO rol_aplicacion USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_alta ON propuesta_de_anulacion;
+CREATE POLICY pol_propuesta_de_anulacion_alta ON propuesta_de_anulacion
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+ALTER TABLE decision_de_anulacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE decision_de_anulacion FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_decision_de_anulacion_lectura ON decision_de_anulacion;
+CREATE POLICY pol_decision_de_anulacion_lectura ON decision_de_anulacion
+  FOR SELECT TO rol_aplicacion USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_decision_de_anulacion_alta ON decision_de_anulacion;
+CREATE POLICY pol_decision_de_anulacion_alta ON decision_de_anulacion
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION fn_gar_propuesta_de_anulacion_posible() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_id, 0::bigint));
+  IF EXISTS (SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = NEW.registro_id AND r.usuario_id = NEW.propuesta_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: la persona del expediente % no puede pedir que se anule', NEW.registro_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM garantia.propuesta_de_anulacion p
+              WHERE p.registro_id = NEW.registro_id
+                AND NOT EXISTS (SELECT 1 FROM garantia.decision_de_anulacion d WHERE d.propuesta_de_anulacion_id = p.id)) THEN
+    RAISE EXCEPTION 'R-GAR-32: el expediente % ya tiene una propuesta sin decidir', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_de_anulacion_posible ON propuesta_de_anulacion;
+CREATE TRIGGER tg_propuesta_de_anulacion_posible
+  BEFORE INSERT ON propuesta_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_propuesta_de_anulacion_posible();
+
+CREATE OR REPLACE FUNCTION fn_gar_decision_de_anulacion_posible() RETURNS trigger AS $$
+DECLARE
+  expediente UUID;
+  quien UUID;
+BEGIN
+  SELECT p.registro_id, p.propuesta_por INTO expediente, quien
+    FROM garantia.propuesta_de_anulacion p WHERE p.id = NEW.propuesta_de_anulacion_id;
+  IF quien IS DISTINCT FROM NEW.propuesta_por THEN
+    RAISE EXCEPTION 'R-GAR-32: la decisión no dice quién propuso (%)', NEW.propuesta_de_anulacion_id;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || expediente, 0::bigint));
+  IF EXISTS (SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = expediente AND r.usuario_id = NEW.decidida_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: la persona del expediente % no decide sobre su anulación', expediente;
+  END IF;
+  IF NEW.decision = 'CONFIRMADA' AND (
+       EXISTS (SELECT 1 FROM garantia.cobertura_incumplimiento c WHERE c.registro_id = expediente AND c.estado <> 'RECHAZADA')
+       OR EXISTS (SELECT 1 FROM garantia.deuda_participante d WHERE d.registro_id = expediente)) THEN
+    RAISE EXCEPTION 'R-GAR-32: ya se movió dinero por el expediente %', expediente;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_decision_de_anulacion_posible ON decision_de_anulacion;
+CREATE TRIGGER tg_decision_de_anulacion_posible
+  BEFORE INSERT ON decision_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_decision_de_anulacion_posible();
+
+-- Un «anulado por error» hecho por una persona (no por el sistema) exige su confirmación.
+CREATE OR REPLACE FUNCTION fn_gar_anulacion_a_mano_confirmada() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM garantia.propuesta_de_anulacion p
+                   JOIN garantia.decision_de_anulacion d ON d.propuesta_de_anulacion_id = p.id
+                  WHERE p.registro_id = NEW.registro_id AND d.decision = 'CONFIRMADA'
+                    AND d.decidida_por = NEW.ejecutado_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: anular el expediente % pide dos personas', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_anulacion_a_mano_confirmada ON historial_estado_incumplimiento;
+CREATE TRIGGER tg_anulacion_a_mano_confirmada
+  BEFORE INSERT ON historial_estado_incumplimiento
+  FOR EACH ROW WHEN (NEW.estado_nuevo = 'ANULADO_POR_ERROR' AND NOT NEW.es_automatico)
+  EXECUTE FUNCTION fn_gar_anulacion_a_mano_confirmada();
 
 -- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
 -- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.

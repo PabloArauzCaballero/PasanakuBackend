@@ -107,6 +107,16 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 
 > **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
 
+> **Anular con dos personas** (2026-12-27, garantia 5.9.0, `R-GAR-32`): si el expediente está mal, una persona con
+> `INCUMPLIMIENTO_RESOLVER` propone anularlo con su motivo ([[propuesta_de_anulacion]]) y **otra** confirma o rechaza
+> ([[decision_de_anulacion]]); ninguna es la persona del expediente, y rechazar lo hace una sola. Proponer no publica nada
+> ni cambia el estado. Confirmar manda el `propuestaId` que se vio y, en una sola transacción, deja `ANULADO_POR_ERROR`,
+> revoca su sanción, levanta la restricción y publica `garantia.atraso_desestimado` (`origen: ANULACION`), como un
+> descargo aceptado. No se anula lo que ya terminó ni (*supuesto conservador, a confirmar con Pablo*) aquello por lo que
+> ya hubo cobertura o deuda. Anulado así **no se reemplaza** (*a confirmar con Pablo*): no lleva motivo de lista cerrada.
+> Rutas: `GET /incumplimientos/anulaciones`, `GET /incumplimientos/{id}/anulacion` y
+> `POST .../anulacion/{propuesta,confirmacion,rechazo}`.
+
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
@@ -153,6 +163,17 @@ export const ErroresCU25 = {
 | `SIN_POLITICA_SANCION` | No hay política vigente y sin ella no hay plazos que aplicar |
 | `REGISTRO_YA_CERRADO` | Está regularizado, desestimado o prescrito |
 
+Anular (`R-GAR-32`):
+
+| Código | Cuándo se devuelve |
+| --- | --- |
+| `AP-CU25-22` | El expediente ya terminó (409) |
+| `AP-CU25-23` | Ya hubo cobertura o deuda por ese expediente |
+| `AP-CU25-24` | Quien opera es la persona del expediente |
+| `AP-CU25-25` | Confirma quien propuso |
+| `AP-CU25-26` | La propuesta no existe o ya se decidió (409) |
+| `AP-CU25-27` | Ya hay otra propuesta sin decidir (409) |
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -172,6 +193,7 @@ export const ErroresCU25 = {
 | `incumplimiento.confirmado` | Cobertura del fondo, sanción, reputación y cobranza | `INCUMPLIMIENTO_RESOLVER` |
 | `incumplimiento.regularizado` | Cancela sanción y compensa la reputación | — |
 | `garantia.atraso_desestimado` | Al aceptarse el descargo o la apelación de un atraso: `aportes` anula el recargo impago o lo deja en la lista de Tesorería para devolverlo ([[CU-19 Reembolsar un pago y atender una disputa]]) | `INCUMPLIMIENTO_RESOLVER` |
+| `garantia.atraso_desestimado` · `garantia.restriccion_levantada` | Al confirmarse la anulación de un expediente | `INCUMPLIMIENTO_RESOLVER`, dos personas |
 | — | Trabajo diario que cierra descargos vencidos y prescribe registros | — |
 
 ## Interfaz
@@ -184,12 +206,13 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-GAR-30` · `R-GAR-31` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-GAR-30` · `R-GAR-31` · `R-GAR-32` · `R-CON-01`
 
 ## Evidencia que deja
 
 [[registro_incumplimiento]] · [[evidencia_incumplimiento]] ·
 [[historial_estado_incumplimiento]] · [[descargo_participante]] ·
+[[propuesta_de_anulacion]] · [[decision_de_anulacion]] ·
 [[politica_sancion]] · [[evento_reputacion]] · `evento_dominio`
 
 ## Criterios de aceptación
@@ -428,6 +451,34 @@ Entonces se recuerda otra vez con la fecha nueva, y durante el freno no se avisa
 Dada una cuenta que vuelve con un plazo pendiente
 Cuando se publica el aviso nuevo
 Entonces lleva los campos del pacto con notificaciones y los dos que solo van en ese caso
+
+Dado un expediente vivo con su persona restringida
+Cuando una persona propone anularlo y otra lo confirma
+Entonces queda anulado por error, se levanta la restriccion y sale el aviso de atraso desestimado
+
+Dado un expediente con una anulacion propuesta
+Cuando la confirma quien la propuso, o la persona del expediente intenta proponer o decidir
+Entonces se rechaza y el expediente no cambia, tampoco escribiendo directo en la base
+
+Dado un expediente terminado o por el que ya se movio dinero
+Cuando se pide anularlo
+Entonces se rechaza y no queda ninguna propuesta
+
+Dadas dos confirmaciones de la misma anulacion a la vez
+Cuando corren en paralelo
+Entonces queda una sola anulacion con un solo aviso
+
+Dado un expediente que no existe
+Cuando se propone anularlo
+Entonces responde como inexistente
+
+Dada una apelacion abierta
+Cuando dos personas anulan el expediente
+Entonces la sancion queda revocada y la apelacion no se puede resolver
+
+Dado un descargo presentado sobre un expediente con anulacion propuesta
+Cuando otra persona confirma la anulacion
+Entonces sale de las colas y el descargo ya no se puede resolver
 ```
 
 ## Ver también

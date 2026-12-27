@@ -1,9 +1,10 @@
-> **AVANCE: 35 / 36 — 97,2 %.**
+> **AVANCE: 36 / 36 — 100 %.** En rojo: 3 pruebas de `test:front` (Compras y Soporte), que fallan igual sin estos cambios; el CI no quedará verde hasta corregirlas.
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h4`
-- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta el CI (con iOS). R5, R3 y R4 confirmaron `7a59f0c80a`; R5 y R4 miran además lo que sumó la punta final.
+- Anulación (H2.S2.M4, 2026-12-27, rama `claude/f1-cierre-tableros-20261227`, sin commit): peldaño `TESTED`, sin recorrido con servicios levantados. El del trabajo es el más bajo.
+- Peldaño anterior: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta el CI (con iOS). R5, R3 y R4 confirmaron `7a59f0c80a`; R5 y R4 miran además lo que sumó la punta final.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -22,17 +23,31 @@
 | H2.S4.M11 | Las pruebas con Kafka de `notificaciones` apagan los oyentes antes de limpiar; antes podían poner el CI en rojo de a ratos | carrera forzada, las dos clases juntas y la suite entera | PASS, 5 vueltas y 539 pruebas; `evidencia/limpieza-de-avisos.txt` |
 | H2.S3.M1 | Tocar el aviso abre «Tus casos», probado contra un doble de la unión con #978 | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test` | PASS, 43 y suite completa; `evidencia/destino-del-aviso.txt` |
 
+| H2.S2.M4 | «Anular» un expediente con motivo y segunda persona; cierra a favor de la persona | `:servicios:garantia:test webTest integrationTest contractTest jacocoTestCoverageVerification spotlessCheck`; backoffice `typecheck lint test:front test:a11y`; `scripts/verificar_*.py` | PASS: 185, 113 y 369; 2653 de 2656 (los 3 rojos son previos); a11y 128; los 18 verificadores en 0 |
+
 ## A medias
 Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S2.M4 | TODO | «Anular», con motivo y segunda persona; la orquestadora dijo que puede ir después |
+| ninguno | — | — |
 
 ## Evidencia
 - `evidencia/recorrido-real.txt`, `evidencia/suites.txt`, `evidencia/freno-del-plazo.txt` y `evidencia/destino-del-aviso.txt`.
 - Capturas: en el contenedor, sin versionar. Se publican como adjunto privado.
+- Anulación: cola y detalle mirados en 390, 768 y 1440 px, claro y oscuro (muestra), y el diálogo; UI contra doble, sin errores de consola. No se publicaron.
+
+### Anulación (R-GAR-32)
+| Amenaza | Control | Prueba |
+|---|---|---|
+| Una sola persona anula | `AnulacionDeExpedientes` y `ck_decision_de_anulacion_dos_personas`, con triggers | `CU25AnulacionTest` |
+| La persona del expediente decide sobre el suyo | Rechazo `AP-CU25-24` y trigger | ídem y prueba web |
+| Dos confirmaciones a la vez | Candado por expediente y unicidad de la decisión | dos hilos: una anulación y un aviso |
+| Anular después de mover dinero | `AP-CU25-23` y trigger | `CU25AnulacionTest` |
+
+Dinero: no genera asientos ni cambia importes; el recargo impago deja de cobrarse por el aviso `atraso_desestimado`.
+Cambios: tablas nuevas solo de inserción `propuesta_de_anulacion` y `decision_de_anulacion`; `garantia.yaml` 5.9.0, aditivo (`AP-CU25-22` a `27`). Orden de despliegue: esquema, `garantia`, backoffice.
 
 ### Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
@@ -54,6 +69,9 @@ No se genera ningún asiento ni cambia ningún importe: el monto del expediente 
 Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suites pasan. El aviso ya abre «Tus casos».
 
 ## No cubierto
+- Anulación: sin recorrido con servicios reales, sin Kafka ni el consumo en `aportes` corriendo (solo su prueba de pacto), sin `test:e2e` ni E2E propio versionado, sin verificación de deriva contra un entorno desplegado.
+- Anulación: un expediente que no está en ninguna cola ni en «sin aviso» (avisado y esperando) no tiene camino en la pantalla salvo por su dirección.
+- Anulación: la persona no recibe un aviso propio; una cobertura posterior no queda impedida (hoy no está conectada); un reemplazo pendiente de CU-66 no se cancela.
 - El recorrido real del freno no cubrió dos cortes seguidos ni un caso que quede firme antes de que `garantia` sepa de la suspensión.
 - Si identidad tarda en avisar un bloqueo, en ese lapso una restricción puede entrar; al llegar el mensaje se levanta sola.
 - Mientras la cuenta está suspendida, notificaciones todavía muestra una fecha límite que no corre: siempre a favor de la persona.
@@ -84,6 +102,9 @@ Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suit
 ## Decisiones y ambigüedades
 | Decisión | Quién la confirma |
 |---|---|
+| No se anula si ya se movió dinero (cobertura no rechazada o deuda) | Dueño |
+| La anulación a mano no es reemplazable: el expediente no se vuelve a abrir solo | Dueño |
+| Los expedientes anulados por el sistema tampoco admiten ya resolver descargo ni apelación (`AP-CU25-06`) | Dueño |
 | Cinco días hábiles para responder y cinco para apelar | Provisoria, de la orquestadora. Confirma el usuario |
 | El plazo corre desde la más tardía entre el aviso guardado y el registro de su constancia | Orquestadora, 2026-12-25 |
 | Evidencia: solo el número de comprobante; las fotos, después | Orquestadora |
