@@ -100,6 +100,7 @@ export 'package:aportaya_cliente_identidad/src/model/hito_de_medida.dart';
 export 'package:aportaya_cliente_identidad/src/model/ligadura_de_retiro.dart';
 export 'package:aportaya_cliente_identidad/src/model/limite_aplicable.dart';
 export 'package:aportaya_cliente_identidad/src/model/medida_vigente.dart';
+export 'package:aportaya_cliente_identidad/src/model/mi_medida_de_cuenta.dart';
 export 'package:aportaya_cliente_identidad/src/model/mi_perfil.dart';
 export 'package:aportaya_cliente_identidad/src/model/nivel_kyc.dart';
 export 'package:aportaya_cliente_identidad/src/model/nombre_de_usuario_interno.dart';

@@ -2,6 +2,7 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.MiMedida;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
@@ -10,6 +11,9 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -32,7 +36,10 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
                 new ParticipantesRepositorio(),
                 new MedidasDeCuentaRepositorio(),
                 (actor, evidencia, acto, recurso) -> false,
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new AvisoDeAcceso(new Outbox("identidad"), new SimpleMeterRegistry()),
+                120,
+                30);
         var ctx = ContextoSesion.de(
                 persona, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         return new TransactionTemplate(new DataSourceTransactionManager(fuente)).execute(t -> consulta.laMia(ctx));
