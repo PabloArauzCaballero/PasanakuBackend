@@ -81,11 +81,35 @@ INSERT INTO nucleo_financiero.transaccion_billetera (tipo, estado, moneda, monto
        clave_idempotencia, hash_registro, registrada_en)
 SELECT 'RECARGA', 'APLICADA', 'BOB', 1, 'AJUSTE', gen_random_uuid(), 'APP', 'prueba-alr07', repeat('0', 64),
        now() - make_interval(mins => :uif_sin_recibir_minutos + ({minutos}));"""
+AVISO_DE_MORA = """
+INSERT INTO garantia.aviso_de_mora (obligacion_id, evento_id, correlation_id, grupo_id, periodo_id, cupo_id, participante_id, registro_id,
+       estado, espera, proximo_intento_en, esperando_desde, actualizado_en)
+VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+       gen_random_uuid(), {expediente}, '{estado}', {espera}, now() + interval '{proximo}', {desde}, now());"""
+LOGRO = """
+INSERT INTO transparencia.logro_pendiente (grupo_id, ciclo, codigo, estado, correlation_id, pendiente_desde)
+VALUES (gen_random_uuid(), 1, 'GRUPO_PERFECTO', '{estado}', gen_random_uuid(),
+       now() - make_interval(days => :logro_dias) + interval '{minutos} minutes');"""
 CASOS = [
     ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
     ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
     ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),
     ("ALR-07", "una que todavia esta a tiempo", OPERACION.format(minutos=-1), 0),
+    ("ALR-70", "un aviso que espera a aportes hace 25 horas",
+     AVISO_DE_MORA.format(expediente="gen_random_uuid()", estado="POR_CONFIRMAR", espera="'SIN_RESPUESTA'", proximo="1 hour",
+                          desde="now() - interval '25 hours'"), 1),
+    ("ALR-70", "uno que nadie retoma hace 25 horas",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="NULL", proximo="-25 hours", desde="NULL"), 1),
+    ("ALR-70", "uno que espera hace 23 horas",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="'SIN_RESPUESTA'", proximo="1 hour",
+                          desde="now() - interval '23 hours'"), 0),
+    ("ALR-70", "uno que espera el fin de la gracia",
+     AVISO_DE_MORA.format(expediente="NULL", estado="PENDIENTE", espera="'GRACIA'", proximo="3 days", desde="NULL"), 0),
+    ("ALR-70", "uno viejo que ya se aviso",
+     AVISO_DE_MORA.format(expediente="gen_random_uuid()", estado="AVISADO", espera="NULL", proximo="-25 hours", desde="NULL"), 0),
+    ("ALR-71", "un grupo que espera de mas", LOGRO.format(estado="PENDIENTE", minutos=-1), 1),
+    ("ALR-71", "uno que todavia esta a tiempo", LOGRO.format(estado="PENDIENTE", minutos=1), 0),
+    ("ALR-71", "uno viejo que ya se resolvio", LOGRO.format(estado="NO_CORRESPONDE", minutos=-1), 0),
 ]
 
 

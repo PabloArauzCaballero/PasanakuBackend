@@ -174,4 +174,36 @@ class GrupoPerfectoPendienteResilienciaTest extends BaseDeTransparencia {
         assertThat(avisosAGarantia(grupo)).isEqualTo(1);
         assertThat(estado(grupo)).isEqualTo("OTORGADO true");
     }
+
+    /** Lo que lee ALR-71: cuantos esperan hace mas de 30 dias, y a cuantos no los mira nadie hace mas de tres horas. */
+    private String demorados() {
+        return (String)
+                dslFixtura.fetchValue("SELECT cuantos || ' ' || sin_revisar FROM aportes.fn_ops_logros_pendientes(30)");
+    }
+
+    private void llevaEsperando(UUID grupo, int dias) {
+        dslFixtura.execute(
+                "UPDATE transparencia.logro_pendiente SET pendiente_desde = now() - make_interval(days => ?) WHERE grupo_id = ?",
+                dias,
+                grupo);
+    }
+
+    @Test
+    @DisplayName(
+            "limite: a los 29 dias no avisa y a los 31 si; dice si la revision lo mira, y al resolverse deja de avisar")
+    void avisaSiEsperaDeMas() {
+        UUID grupo = cierraConDescargoAbierto();
+        llevaEsperando(grupo, 29);
+        assertThat(demorados()).isEqualTo("0 0");
+
+        llevaEsperando(grupo, 31);
+        assertThat(demorados()).as("nadie lo miro").isEqualTo("1 1");
+
+        revisar();
+        assertThat(demorados()).as("lo miro y sigue abierto").isEqualTo("1 0");
+
+        atrasoDe.put(grupo, Periodo.PUNTUAL);
+        revisar();
+        assertThat(demorados()).isEqualTo("0 0");
+    }
 }

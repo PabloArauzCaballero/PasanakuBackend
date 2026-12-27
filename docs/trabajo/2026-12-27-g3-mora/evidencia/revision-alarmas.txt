@@ -1,0 +1,7 @@
+54 consultas con rol_alarmas: 0 fallas
+
+Con el detector de cada una devolviendo siempre cero, el ensayo falla:
+FALLA · ALR-70 con un aviso que espera a aportes hace 25 horas: conto 0 y se esperaba 1
+FALLA · ALR-70 con uno que nadie retoma hace 25 horas: conto 0 y se esperaba 1
+FALLA · ALR-71 con un grupo que espera de mas: conto 0 y se esperaba 1
+54 consultas con rol_alarmas: 3 fallas

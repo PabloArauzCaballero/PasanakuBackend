@@ -4850,7 +4850,7 @@ CREATE OR REPLACE FUNCTION garantia.fn_gar_sin_confirmar(expediente UUID) RETURN
   SELECT EXISTS (SELECT 1 FROM garantia.aviso_de_mora a WHERE a.registro_id = expediente AND a.estado = 'POR_CONFIRMAR')
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- Para una alarma: cuántos avisos llevan más de un día sin poder resolverse, o sin que nadie los retome. Tiene que dar cero. Los
+-- ALR-70: cuántos avisos llevan más de un día sin poder resolverse, o sin que nadie los retome. Tiene que dar cero. Los
 -- que esperan el fin de una gracia no cuentan. No dice de quién ni cuánto.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_mora_demorados() RETURNS INTEGER AS $$
   SELECT count(*)::integer FROM garantia.aviso_de_mora
@@ -6990,6 +6990,16 @@ RETURNS TABLE (cuantos BIGINT) AS $$
    WHERE r.rol IS NOT NULL AND (r.version_difundida IS NULL OR r.version_difundida < coalesce(r.version, 0))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-71 · grupos que cerraron su ciclo hace mas de p_dias y siguen sin saber si fueron «Grupo perfecto». `sin_revisar`: los que hace mas
+-- de tres horas que nadie mira (la revision corre cada hora). No dice de que grupo.
+CREATE OR REPLACE FUNCTION fn_ops_logros_pendientes(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ, sin_revisar BIGINT) AS $$
+  SELECT count(*), min(l.pendiente_desde),
+         count(*) FILTER (WHERE coalesce(l.revisado_en, l.pendiente_desde) < now() - interval '3 hours')
+    FROM transparencia.logro_pendiente l
+   WHERE l.estado = 'PENDIENTE' AND l.pendiente_desde < now() - make_interval(days => p_dias)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -7051,6 +7061,8 @@ REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_logros_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_logros_pendientes(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;

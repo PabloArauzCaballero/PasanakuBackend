@@ -70,16 +70,16 @@ la moneda del grupo. (3) El tope es mayor que cero: un grupo no se queda sin rec
 ### H1.S4 — Ajustes de la revisión de `d53d79f7e`
 **CA:** Dada la revisión, cuando se aplica cada ajuste, entonces queda probado o escrito dónde se mira y qué se hace.
 **DoD:** cada prueba nueva falla sin lo que cuida · las dos alarmas se leen con `rol_alarmas` y suenan con sus datos.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Un aviso repetido no reinicia uno abierto ni confirmado | la fila queda igual en los tres estados | `CU25AvisoRepetidoYSinConfirmarTest` | EN CURSO |
-| H1.S4.M2 | Sin confirmar no se avisa, tampoco al recuperar la cuenta | cero avisos antes, uno después | `CU25AvisoRepetidoYSinConfirmarTest` | EN CURSO |
-| H1.S4.M3 | Alarma ALR-70: avisos de mora que esperan hace más de un día | suena a las 25 horas, no a las 23 | `probar_con_el_rol.py`, `AlarmasContratoTest` | EN CURSO |
-| H1.S4.M4 | Alarma ALR-71: grupo perfecto pendiente hace más de 30 días | suena pasado el plazo, no antes ni ya resuelto | `probar_con_el_rol.py`, `AlarmasContratoTest` | EN CURSO |
-| H1.S4.M5 | Encontrar un grupo que arrancó con `grupos` antes que `aportes` | solo aparece el grupo sin su política | `grupos_con_tope_sin_politica_propia.sql` en una base real | EN CURSO |
-| H1.S4.M6 | R-GRP-24 dice qué condiciones conserva un grupo con tope propio | escrito en la regla y en el reporte | lectura | EN CURSO |
+| H1.S4.M1 | Un aviso repetido no reinicia uno abierto ni confirmado | la fila queda igual en los tres estados | `CU25AvisoRepetidoYSinConfirmarTest` | HECHO |
+| H1.S4.M2 | Sin confirmar no se avisa, tampoco al recuperar la cuenta | cero avisos antes, uno después | `CU25AvisoRepetidoYSinConfirmarTest` | HECHO |
+| H1.S4.M3 | Alarma ALR-70: avisos de mora que esperan hace más de un día | suena a las 25 horas, no a las 23 | `probar_con_el_rol.py`, `AlarmasContratoTest` | HECHO |
+| H1.S4.M4 | Alarma ALR-71: grupo perfecto pendiente hace más de 30 días | suena pasado el plazo, no antes ni ya resuelto | `probar_con_el_rol.py`, `AlarmasContratoTest` | HECHO |
+| H1.S4.M5 | Encontrar un grupo que arrancó con `grupos` antes que `aportes` | solo aparece el grupo sin su política | `grupos_con_tope_sin_politica_propia.sql` en una base real | HECHO |
+| H1.S4.M6 | R-GRP-24 dice qué condiciones conserva un grupo con tope propio | escrito en la regla y en el reporte | lectura | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

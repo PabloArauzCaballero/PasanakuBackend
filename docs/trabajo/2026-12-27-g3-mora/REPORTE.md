@@ -1,4 +1,4 @@
-> **AVANCE: 13 / 13 — 100 %.**
+> **AVANCE: 19 / 19 — 100 %.**
 
 # Reporte — Mora, tope del recargo por grupo y grupo perfecto
 
@@ -29,6 +29,12 @@
 | H1.S2.M3 | `aportes` crea la política del grupo y calcula con ella | `CU21TopeDelGrupoTest` |
 | H1.S2.M4 | La app pide el tope al crear el grupo (opcional), lo muestra al revisar y en el reglamento antes de unirse, y explica AP-CU20-11 en su campo | `crear_grupo_tope_test.dart`, `crear_grupo_tope_rechazo_test.dart`, `reglamento_con_tope_test.dart` |
 | H1.S3.M1 | El logro queda pendiente y se retoma | `GrupoPerfectoPendienteResilienciaTest` |
+| H1.S4.M1 | Un aviso repetido no reinicia uno pendiente, por confirmar ni avisado | `CU25AvisoRepetidoYSinConfirmarTest`; [falla sin el control](./evidencia/revision-mutaciones.txt) |
+| H1.S4.M2 | Sin confirmar no se avisa, tampoco al recuperar la cuenta | la misma prueba |
+| H1.S4.M3 | ALR-70: avisos de mora que esperan hace más de un día, con procedimiento | [ensayo con `rol_alarmas`](./evidencia/revision-alarmas.txt), `AlarmasContratoTest` |
+| H1.S4.M4 | ALR-71: grupo perfecto pendiente hace más de 30 días, con procedimiento | el mismo ensayo, `GrupoPerfectoPendienteResilienciaTest` |
+| H1.S4.M5 | Diagnóstico de grupos con tope propio sin su política | [revision-diagnostico.txt](./evidencia/revision-diagnostico.txt) |
+| H1.S4.M6 | R-GRP-24 dice qué condiciones conserva un grupo con tope propio | lectura |
 
 ## A medias
 ninguna
@@ -47,6 +53,8 @@ grupos                160  265          506      0
 transparencia          67   82          238      0
 ```
 - Sin el cambio, las pruebas nuevas fallan: [sin-el-cambio.txt](./evidencia/sin-el-cambio.txt).
+- La tabla es de las suites completas de `d53d79f7e`. En los ajustes de la revisión no cambió código de los servicios: se corrieron las pruebas
+  de los avisos de CU-25, las de grupo perfecto y todos los contratos de `comun-pruebas`, sin rojos.
 - `prueba_humo.sql` en una base nueva: 198 OK, 0 fallas. `regenerar.sh` completo, con clientes y ejemplos: nada por cambiar.
 - `verificar_*.py`: 17 de 17 en verde.
 - App: `test_front.sh` 2674 y accesibilidad 36, 0 rojos; `dart format` y `dart analyze --fatal-infos` sin observaciones. El backend de esas pruebas es
@@ -60,6 +68,8 @@ distintos, dólares y cuota menor que el tope. **Redondeo:** el de siempre. **Re
 - Tablas: `garantia.aviso_de_mora`, `transparencia.logro_pendiente`.
 - Columnas, todas opcionales: `registro_incumplimiento.reemplaza_a_id` y `.moneda`, `historial_estado_incumplimiento.motivo_anulacion`,
   `grupo.tope_recargo_mora`.
+- Funciones de solo lectura para las alarmas: `fn_ops_avisos_de_mora_demorados`, `fn_ops_logros_pendientes`.
+- Alarmas: ALR-70 (responde `SYSTEMS_ADMIN`) y ALR-71 (responde `OFICIAL_CUMPLIMIENTO`, reservada: la resuelve quien decide los descargos).
 - Reglas: R-GAR-30, R-GAR-31, R-GRP-24. R-GRP-23 no se usa: la tienen otras ramas.
 - Contratos: `aportes` 4.12.0, `garantia` 5.8.0, `grupos` 3.12.0 (campo opcional `topeRecargoMora`, error AP-CU20-11). El evento
   `grupo_iniciado` suma `topeRecargoMora`, opcional.
@@ -85,6 +95,7 @@ diagnóstico del paso 4 dice si pasó. `aportes` no lo repara solo: no lee la ba
 Probado con cinco grupos: [revision-diagnostico.txt](./evidencia/revision-diagnostico.txt).
 
 ## Decisiones y ambigüedades
+- Umbrales provisorios de las alarmas: un día para ALR-70 y 30 días para ALR-71 (`logro_dias`).
 - Supuestos a confirmar: el tope se fija al crear el grupo; en marcha no cambia; tiene que ser mayor que cero.
 - El reglamento nombra el tope solo si el grupo lo fijó. El resumen al crear lo dice siempre.
 - El portal no muestra el reglamento en ninguna pantalla, así que no cambia.
