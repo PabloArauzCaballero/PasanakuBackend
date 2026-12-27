@@ -1,8 +1,8 @@
-# Condicion 127 con la imagen de publicidad y los limites de docker-compose.coolify.yml
-# Como: python3 medir_subidas.py <imagen> <memoria> <opciones de Java>. Datos sinteticos. 2026-12-26.
+# Condicion 127 con la imagen real y los limites de docker-compose.coolify.yml. Datos sinteticos. 2026-12-27.
+# Como: python3 medir_subidas.py <imagen> <memoria> <opciones de Java> [servicio=kyc|conversaciones]. Perfil staging.
 # La imagen es la del Dockerfile sin su paso de apt (sin salida a los repositorios desde aca): mismo Java, usuario, opciones y arranque.
 
-######## ANTES (2cefc9f2c, 512 MB y las opciones de la imagen)
+######## ANTES (publicidad en 2cefc9f2c, 512 MB y las opciones de la imagen)
 imagen s6/publicidad:antes · 512m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=65
    recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 308 MB, ahora 313 MB, de 512m
 
@@ -16,131 +16,354 @@ imagen s6/publicidad:antes · 512m, 1 cpu, /tmp en memoria, solo lectura · Java
    pedidos comunes mientras tanto: 2, estados ['200', 'ConnectionError'], el mas lento 1.09 s
    vivo=False OOMKilled=True salida=137 · contenedor: -
 
-######## AHORA (los valores que quedan en el compose)
-imagen s6/publicidad:medir · 640m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=30 -XX:-UseG1GC -XX:+UseSerialGC
-   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 320 MB, ahora 320 MB, de 640m
+######## AHORA: publicidad
+imagen s6/publicidad:127 · 640m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=30 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 324 MB, ahora 324 MB (0 de cache de disco, recuperable), de 640m
 
-== una sola, para saber que entra · 1 pedidos en 2.4 s
-   201: 1  (el mas lento 2.4 s)  {"documentoId":"89b0283b-9156-3af7-9e82-bcc8d8c55f11","tipo":"NIT","tipoCon
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.90 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 361 MB, ahora 354 MB, de 640m
+== una sola, para saber que entra · 1 pedidos en 1.5 s
+   201: 1  (el mas lento 1.5 s)  {"documentoId":"d8c09455-2607-35d3-9d7d-6afa9bfd06ab","tipo":"NIT","tipoCon
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.60 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 369 MB, ahora 360 MB (0 de cache de disco, recuperable), de 640m
 
-== 40 documentos de 10 MB a la vez · 40 pedidos en 2.5 s
-   201: 3  (el mas lento 2.5 s)  {"documentoId":"c4ca0f88-ef0e-3893-bce6-87da79281651","tipo":"NIT","tipoCon
-   503: 37  (el mas lento 1.1 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 14, estados ['200'], el mas lento 1.12 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 396 MB, ahora 370 MB, de 640m
+== 40 archivos de 10.0 MB a la vez · 40 pedidos en 2.1 s
+   201: 3  (el mas lento 2.0 s)  {"documentoId":"3a7312e1-ee81-3a69-8185-60ccf6efd5d8","tipo":"NIT","tipoCon
+   503: 37  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.96 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 402 MB, ahora 378 MB (0 de cache de disco, recuperable), de 640m
 
-== los mismos 40, otra vez · 40 pedidos en 2.0 s
-   201: 3  (el mas lento 2.0 s)  {"documentoId":"b20c7ccc-2e4a-3812-b3cb-9328143bf15b","tipo":"NIT","tipoCon
-   503: 37  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.37 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 426 MB, ahora 397 MB, de 640m
+== los mismos 40, otra vez · 40 pedidos en 1.7 s
+   201: 3  (el mas lento 1.7 s)  {"documentoId":"cc133d07-6f7c-36ef-846b-15ee69a7827e","tipo":"NIT","tipoCon
+   503: 37  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.22 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 422 MB, ahora 403 MB (0 de cache de disco, recuperable), de 640m
 
-== 40 sin declarar el peso · 40 pedidos en 1.1 s
-   201: 1  (el mas lento 1.1 s)  {"documentoId":"64996616-31f3-3678-8e22-c377905d5540","tipo":"NIT","tipoCon
-   503: 39  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.65 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 426 MB, ahora 401 MB, de 640m
+== 40 sin declarar el peso · 40 pedidos en 0.8 s
+   201: 1  (el mas lento 0.8 s)  {"documentoId":"fdd1c81c-51f7-3475-b795-878d203ea1d2","tipo":"NIT","tipoCon
+   503: 39  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 422 MB, ahora 402 MB (0 de cache de disco, recuperable), de 640m
 
 == 40 de quien no tiene permiso · 40 pedidos en 0.5 s
-   403: 15  (el mas lento 0.4 s)  {"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId"
-   503: 25  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 2, estados ['200'], el mas lento 0.59 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 426 MB, ahora 403 MB, de 640m
+   403: 21  (el mas lento 0.4 s)  {"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId"
+   503: 19  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.29 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 422 MB, ahora 404 MB (0 de cache de disco, recuperable), de 640m
 
 catalogos: uno de 44 MB que casi no crece y uno de 60 KB que crece a 58 MB
 
-== un catalogo de 44 MB solo · 1 pedidos en 1.4 s
-   201: 1  (el mas lento 1.4 s)  {"importacionId":"d3525661-a471-35f8-b165-5a3e66c6627c","socioId":"6bef21e8
-   pedidos comunes mientras tanto: 14, estados ['200'], el mas lento 0.18 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 484 MB, ahora 441 MB, de 640m
+== un catalogo de 44 MB solo · 1 pedidos en 1.0 s
+   201: 1  (el mas lento 1.0 s)  {"importacionId":"9cc4ce7b-f1b0-3d3c-a84d-5a1f1b011e37","socioId":"13d5e88e
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.09 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 476 MB, ahora 433 MB (0 de cache de disco, recuperable), de 640m
 
-== 6 pesados y 6 chicos a la vez · 12 pedidos en 1.3 s
-   201: 1  (el mas lento 1.3 s)  {"importacionId":"81421dff-f9d7-33f6-a1c7-22d80dbd45c3","socioId":"6bef21e8
-   503: 11  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.19 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 493 MB, ahora 448 MB, de 640m
+== 6 pesados y 6 chicos a la vez · 12 pedidos en 0.8 s
+   201: 1  (el mas lento 0.7 s)  {"importacionId":"b50cdb8e-8a18-343c-b3cd-e92c93bcc41a","socioId":"9e27b870
+   503: 11  (el mas lento 0.2 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.15 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 434 MB (0 de cache de disco, recuperable), de 640m
 
-== 40 documentos y 4 catalogos a la vez · 44 pedidos en 1.4 s
-   201: 3  (el mas lento 1.4 s)  {"documentoId":"717740dd-2db3-3e19-af99-6c9499f93bb9","tipo":"NIT","tipoCon
-   503: 41  (el mas lento 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.34 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 493 MB, ahora 449 MB, de 640m
+== 40 documentos y 4 catalogos a la vez · 44 pedidos en 1.3 s
+   201: 3  (el mas lento 1.3 s)  {"documentoId":"0368579d-aba6-3a5e-b1f8-24610f622e0b","tipo":"NIT","tipoCon
+   503: 41  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.30 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 442 MB (0 de cache de disco, recuperable), de 640m
 
-== insistiendo, vuelta 1 de 12 · 48 pedidos en 2.1 s
-   201: 6  (el mas lento 2.1 s)  {"importacionId":"eb8e040e-493d-3371-b24c-c96170aa789b","socioId":"ff1f88ba
-   503: 42  (el mas lento 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 18, estados ['200'], el mas lento 0.51 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 493 MB, ahora 451 MB, de 640m
+== insistiendo, vuelta 1 de 12 · 48 pedidos en 1.2 s
+   201: 3  (el mas lento 1.2 s)  {"documentoId":"9e92ac64-e89a-344c-81b5-b292125479f1","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.38 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 443 MB (0 de cache de disco, recuperable), de 640m
 
-== insistiendo, vuelta 2 de 12 · 48 pedidos en 1.3 s
-   201: 3  (el mas lento 1.3 s)  {"documentoId":"ce3c205c-c764-3ce9-9f1a-0e67e441254f","tipo":"NIT","tipoCon
-   503: 45  (el mas lento 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.42 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 493 MB, ahora 452 MB, de 640m
-
-== insistiendo, vuelta 3 de 12 · 48 pedidos en 1.4 s
-   201: 1  (el mas lento 1.4 s)  {"importacionId":"ece5a081-b696-3f00-80e2-5b63cebb4f60","socioId":"514633cf
-   503: 47  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.20 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 453 MB, de 640m
-
-== insistiendo, vuelta 4 de 12 · 48 pedidos en 1.9 s
-   201: 6  (el mas lento 1.8 s)  {"importacionId":"85f3a9ed-c600-3bcf-9abb-7d142503281c","socioId":"514633cf
-   503: 42  (el mas lento 0.9 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 18, estados ['200'], el mas lento 0.30 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 462 MB, de 640m
-
-== insistiendo, vuelta 5 de 12 · 48 pedidos en 1.4 s
-   201: 3  (el mas lento 1.4 s)  {"documentoId":"74833a95-b685-3133-a8f5-ea7f4d993f5a","tipo":"NIT","tipoCon
-   503: 45  (el mas lento 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.39 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 463 MB, de 640m
-
-== insistiendo, vuelta 6 de 12 · 48 pedidos en 1.2 s
-   201: 3  (el mas lento 1.2 s)  {"documentoId":"b4fcdad6-f910-3705-9dd3-265b28fe062e","tipo":"NIT","tipoCon
+== insistiendo, vuelta 2 de 12 · 48 pedidos en 1.2 s
+   201: 3  (el mas lento 1.2 s)  {"documentoId":"b0e757a2-0877-3316-98b4-a9dc5abc4730","tipo":"NIT","tipoCon
    503: 45  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.32 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 444 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 3 de 12 · 48 pedidos en 1.2 s
+   201: 3  (el mas lento 1.2 s)  {"documentoId":"d1b5926b-47f6-3e0a-b786-99d571009d5c","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
    pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.27 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 464 MB, de 640m
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 445 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 4 de 12 · 48 pedidos en 1.2 s
+   201: 3  (el mas lento 1.2 s)  {"documentoId":"e44da641-902f-3953-87ed-fa542174b726","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.22 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 447 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 5 de 12 · 48 pedidos en 1.3 s
+   201: 3  (el mas lento 1.3 s)  {"documentoId":"cc163504-a977-3d43-8b6d-8bb13e8a9117","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.8 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.40 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 447 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 6 de 12 · 48 pedidos en 1.5 s
+   201: 6  (el mas lento 1.5 s)  {"importacionId":"3684bf9e-80ae-37f6-bf13-15c8cc4179a5","socioId":"9e27b870
+   503: 42  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.39 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 478 MB, ahora 449 MB (0 de cache de disco, recuperable), de 640m
 
 == insistiendo, vuelta 7 de 12 · 48 pedidos en 1.4 s
-   201: 3  (el mas lento 1.4 s)  {"documentoId":"19fa3acb-5532-32fd-8ab2-b65edc545c08","tipo":"NIT","tipoCon
-   503: 45  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.39 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 497 MB, ahora 464 MB, de 640m
+   201: 3  (el mas lento 1.4 s)  {"documentoId":"ef655b73-8a58-3a2e-9b76-18dd02da1fac","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 14, estados ['200'], el mas lento 0.19 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 479 MB, ahora 458 MB (0 de cache de disco, recuperable), de 640m
 
 == insistiendo, vuelta 8 de 12 · 48 pedidos en 1.1 s
-   201: 1  (el mas lento 1.1 s)  {"importacionId":"f98a1d75-8c98-3ba0-9163-ff73aecee2c7","socioId":"514633cf
-   503: 47  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.20 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 508 MB, ahora 464 MB, de 640m
-
-== insistiendo, vuelta 9 de 12 · 48 pedidos en 1.2 s
-   201: 1  (el mas lento 1.2 s)  {"importacionId":"5b090e83-b2cb-379e-985b-3034c5b624db","socioId":"ff1f88ba
-   503: 47  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.25 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 509 MB, ahora 465 MB, de 640m
-
-== insistiendo, vuelta 10 de 12 · 48 pedidos en 1.4 s
-   201: 3  (el mas lento 1.4 s)  {"documentoId":"2052df32-e6c5-3b74-81c1-ce88dc87c735","tipo":"NIT","tipoCon
-   503: 45  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   201: 3  (el mas lento 1.1 s)  {"documentoId":"2edb827b-10dd-353a-ba58-ee996e84037c","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
    pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.20 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 509 MB, ahora 468 MB, de 640m
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 488 MB, ahora 459 MB (0 de cache de disco, recuperable), de 640m
 
-== insistiendo, vuelta 11 de 12 · 48 pedidos en 1.2 s
-   201: 3  (el mas lento 1.2 s)  {"documentoId":"9006a7b4-cd48-3f75-8004-c7811805c342","tipo":"NIT","tipoCon
+== insistiendo, vuelta 9 de 12 · 48 pedidos en 1.1 s
+   201: 3  (el mas lento 1.1 s)  {"documentoId":"1fa29916-d064-3bc6-92ea-2ad9e89e4dcf","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.48 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 491 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 10 de 12 · 48 pedidos en 1.1 s
+   201: 3  (el mas lento 1.1 s)  {"documentoId":"c67cda04-3689-31d5-a144-a19a8ebcc222","tipo":"NIT","tipoCon
+   503: 45  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.31 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 491 MB, ahora 456 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 11 de 12 · 48 pedidos en 1.4 s
+   201: 6  (el mas lento 1.4 s)  {"importacionId":"58653837-d680-39bd-8abd-c3f549e53642","socioId":"13d5e88e
+   503: 42  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 16, estados ['200'], el mas lento 0.28 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 491 MB, ahora 457 MB (0 de cache de disco, recuperable), de 640m
+
+== insistiendo, vuelta 12 de 12 · 48 pedidos en 1.2 s
+   201: 3  (el mas lento 1.2 s)  {"documentoId":"73f66826-d522-36ed-a6f3-a8e550d747f5","tipo":"NIT","tipoCon
    503: 45  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.27 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 509 MB, ahora 468 MB, de 640m
+   pedidos comunes mientras tanto: 14, estados ['200'], el mas lento 0.36 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 491 MB, ahora 458 MB (0 de cache de disco, recuperable), de 640m
 
-== insistiendo, vuelta 12 de 12 · 48 pedidos en 1.4 s
-   201: 1  (el mas lento 1.4 s)  {"importacionId":"3b589fbb-4e1c-3ae4-be47-6f5c1eb600d8","socioId":"ff1f88ba
-   503: 47  (el mas lento 0.6 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
-   pedidos comunes mientras tanto: 12, estados ['200'], el mas lento 0.27 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 513 MB, ahora 469 MB, de 640m
+== al final, una sola · 1 pedidos en 0.4 s
+   201: 1  (el mas lento 0.4 s)  {"documentoId":"b3fef8b8-5266-3c79-a934-daf0992b25f6","tipo":"NIT","tipoCon
+   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.07 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 491 MB, ahora 459 MB (0 de cache de disco, recuperable), de 640m
 
-== al final, una sola · 1 pedidos en 0.3 s
-   201: 1  (el mas lento 0.3 s)  {"documentoId":"3f068eb5-0178-3de4-8323-e001a2e87826","tipo":"NIT","tipoCon
-   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.05 s
-   vivo=True OOMKilled=False salida=0 · contenedor: pico 513 MB, ahora 470 MB, de 640m
+######## AHORA: conversaciones
+imagen s6/conversaciones:127 · 512m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=35 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 318 MB, ahora 317 MB (0 de cache de disco, recuperable), de 512m
+   foto sintetica de 5.6 MB
+
+== una sola, para saber que entra · 1 pedidos en 1.3 s
+   201: 1  (el mas lento 1.3 s)  {"adjuntoId":"96803015-3695-4dbb-bd5e-70249cd0b30d","tipoDetectado":"image/
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.58 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 370 MB, ahora 365 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 archivos de 5.6 MB a la vez · 40 pedidos en 2.0 s
+   201: 5  (el mas lento 2.0 s)  {"adjuntoId":"df1ec96e-fbd2-4e20-a525-38ede5a85090","tipoDetectado":"image/
+   503: 35  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.74 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 455 MB, ahora 434 MB (0 de cache de disco, recuperable), de 512m
+
+== los mismos 40, otra vez · 40 pedidos en 2.0 s
+   201: 4  (el mas lento 1.6 s)  {"adjuntoId":"b2b46625-44f2-4ce7-89ff-6adaff56bd93","tipoDetectado":"image/
+   429: 1  (el mas lento 2.0 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 35  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.61 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 438 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 sin declarar el peso · 40 pedidos en 0.5 s
+   429: 2  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 38  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.19 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 440 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 de quien no tiene permiso · 40 pedidos en 0.7 s
+   404: 6  (el mas lento 0.7 s)  {"codigo":"AP-VAL-05","mensaje":"No encontramos lo que buscas.","trazaId":"
+   503: 34  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.40 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 468 MB, ahora 442 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 1 de 12 · 40 pedidos en 0.7 s
+   429: 8  (el mas lento 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 32  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.39 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 468 MB, ahora 443 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 2 de 12 · 40 pedidos en 0.6 s
+   429: 7  (el mas lento 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 33  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.28 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 469 MB, ahora 444 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 3 de 12 · 40 pedidos en 0.5 s
+   429: 9  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 31  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.22 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 469 MB, ahora 445 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 4 de 12 · 40 pedidos en 0.5 s
+   429: 6  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 34  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.26 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 469 MB, ahora 446 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 5 de 12 · 40 pedidos en 0.5 s
+   429: 7  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 33  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 470 MB, ahora 447 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 6 de 12 · 40 pedidos en 0.5 s
+   429: 6  (el mas lento 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 34  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 447 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 7 de 12 · 40 pedidos en 0.5 s
+   429: 10  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 30  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.19 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 448 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 8 de 12 · 40 pedidos en 0.5 s
+   429: 10  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 30  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.22 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 450 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 9 de 12 · 40 pedidos en 0.5 s
+   429: 7  (el mas lento 0.5 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 33  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 450 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 10 de 12 · 40 pedidos en 0.4 s
+   429: 6  (el mas lento 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 34  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.14 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 450 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 11 de 12 · 40 pedidos en 0.6 s
+   429: 11  (el mas lento 0.6 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 29  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.18 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 451 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 12 de 12 · 40 pedidos en 0.5 s
+   429: 8  (el mas lento 0.4 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   503: 32  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.24 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 452 MB (0 de cache de disco, recuperable), de 512m
+
+== al final, una sola · 1 pedidos en 0.0 s
+   429: 1  (el mas lento 0.0 s)  {"codigo":"AP-CU152-05","mensaje":"Enviaste demasiados mensajes seguidos. E
+   pedidos comunes mientras tanto: 2, estados ['200'], el mas lento 0.01 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 475 MB, ahora 452 MB (0 de cache de disco, recuperable), de 512m
+
+######## AHORA: kyc
+imagen s6/kyc:127 · 512m, 1 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=35 -XX:-UseG1GC -XX:+UseSerialGC
+   recien arrancado: vivo=True OOMKilled=False salida=0 · contenedor: pico 291 MB, ahora 296 MB (0 de cache de disco, recuperable), de 512m
+   foto sintetica de 5.6 MB
+
+== una sola, para saber que entra · 1 pedidos en 1.5 s
+   201: 1  (el mas lento 1.5 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.59 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 328 MB, ahora 323 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 archivos de 5.6 MB a la vez · 40 pedidos en 1.7 s
+   201: 5  (el mas lento 1.6 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.88 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 410 MB, ahora 397 MB (0 de cache de disco, recuperable), de 512m
+
+== los mismos 40, otra vez · 40 pedidos en 1.4 s
+   201: 5  (el mas lento 1.4 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.7 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.57 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 450 MB, ahora 423 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 sin declarar el peso · 40 pedidos en 0.8 s
+   201: 2  (el mas lento 0.8 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 38  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.19 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 450 MB, ahora 424 MB (0 de cache de disco, recuperable), de 512m
+
+== 40 de quien no tiene permiso · 40 pedidos en 0.4 s
+   403: 35  (el mas lento 0.3 s)  {"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId"
+   503: 5  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 2, estados ['200'], el mas lento 0.32 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 450 MB, ahora 425 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 1 de 12 · 40 pedidos en 1.1 s
+   201: 5  (el mas lento 1.1 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.23 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 454 MB, ahora 427 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 2 de 12 · 40 pedidos en 1.4 s
+   201: 5  (el mas lento 1.4 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.31 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 456 MB, ahora 428 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 3 de 12 · 40 pedidos en 1.1 s
+   201: 5  (el mas lento 1.0 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.18 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 458 MB, ahora 431 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 4 de 12 · 40 pedidos en 1.0 s
+   201: 5  (el mas lento 1.0 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 460 MB, ahora 433 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 5 de 12 · 40 pedidos en 1.2 s
+   201: 5  (el mas lento 1.2 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.38 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 461 MB, ahora 434 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 6 de 12 · 40 pedidos en 1.0 s
+   201: 5  (el mas lento 1.0 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.14 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 435 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 7 de 12 · 40 pedidos en 1.1 s
+   201: 5  (el mas lento 1.1 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.30 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 463 MB, ahora 436 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 8 de 12 · 40 pedidos en 1.0 s
+   201: 5  (el mas lento 1.0 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.5 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.23 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 437 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 9 de 12 · 40 pedidos en 0.8 s
+   201: 5  (el mas lento 0.8 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.21 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 465 MB, ahora 437 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 10 de 12 · 40 pedidos en 0.8 s
+   201: 5  (el mas lento 0.7 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 6, estados ['200'], el mas lento 0.29 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 466 MB, ahora 438 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 11 de 12 · 40 pedidos en 1.0 s
+   201: 5  (el mas lento 1.0 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.4 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 8, estados ['200'], el mas lento 0.18 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 467 MB, ahora 440 MB (0 de cache de disco, recuperable), de 512m
+
+== insistiendo, vuelta 12 de 12 · 40 pedidos en 0.9 s
+   201: 5  (el mas lento 0.9 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   503: 35  (el mas lento 0.3 s)  {"codigo":"AP-CU00-05","mensaje":"Hay muchos archivos subiendo a la vez. Pr
+   pedidos comunes mientras tanto: 10, estados ['200'], el mas lento 0.18 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 468 MB, ahora 440 MB (0 de cache de disco, recuperable), de 512m
+
+== al final, una sola · 1 pedidos en 0.1 s
+   201: 1  (el mas lento 0.1 s)  {"cara":"ANVERSO","claveObjeto":"s3://identidad/d28fd1c4-5afc-4377-b30d-403
+   pedidos comunes mientras tanto: 4, estados ['200'], el mas lento 0.01 s
+   vivo=True OOMKilled=False salida=0 · contenedor: pico 468 MB, ahora 440 MB (0 de cache de disco, recuperable), de 512m

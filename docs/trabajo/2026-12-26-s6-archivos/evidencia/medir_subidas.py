@@ -1,6 +1,6 @@
-"""Condicion 127: 40 subidas de 10 MB contra la imagen real de publicidad, con los limites de docker-compose.coolify.yml.
+"""Condicion 127: 40 subidas de 10 MB contra la imagen real de un servicio, con los limites de docker-compose.coolify.yml.
 
-Uso: medir_subidas.py <imagen> <memoria> <opciones de Java> [sin-catalogo]. Espera la red `s6net` con `postgres` (esquema aplicado), `kafka` y
+Uso: medir_subidas.py <imagen> <memoria> <opciones de Java> [sin-catalogo] [servicio=kyc|conversaciones]. Sin servicio, publicidad. Espera la red `s6net` con `postgres` (esquema aplicado), `kafka` y
 `minio` de ensayo. Todos los datos son sinteticos. No es una prueba del CI: es como se hizo la medicion.
 """
 import io, json, random, subprocess, sys, threading, time, uuid, zipfile
@@ -12,7 +12,10 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 IMAGEN, LIMITE, JAVA = sys.argv[1], sys.argv[2], sys.argv[3]
 MB = 1024 * 1024
 YO = str(uuid.uuid4())
-NOMBRE = "s6-publicidad"
+SERVICIO = next((x[9:] for x in sys.argv[4:] if x.startswith("servicio=")), "publicidad")
+PERMISO = "PUBLICIDAD_ANUNCIANTES" if SERVICIO == "publicidad" else "PARTICIPANTE"
+CON_CATALOGO = SERVICIO == "publicidad" and "sin-catalogo" not in sys.argv
+NOMBRE = "s6-medida"
 BASE = "http://127.0.0.1:18080"
 clave = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(clave.public_key())) | {"kid": "ensayo", "alg": "RS256", "use": "sig"}
@@ -39,9 +42,9 @@ def sql(texto):
     return corre("docker", "exec", "-i", "s6-jooq", "psql", "-qAt", "-v", "ON_ERROR_STOP=1", "-U", "pasanaku", "pasanaku", entrada=texto)
 
 
-def token(permiso="PUBLICIDAD_ANUNCIANTES"):
+def token(permiso=PERMISO, quien=None):
     ahora = int(time.time())
-    return jwt.encode({"iss": "aportaya-identidad", "aud": "aportaya-publicidad", "sub": YO, "rol": "BACKOFFICE",
+    return jwt.encode({"iss": "aportaya-identidad", "aud": "aportaya-" + SERVICIO, "sub": quien or YO, "rol": "BACKOFFICE" if SERVICIO == "publicidad" else "PARTICIPANTE",
                        "permisos": [permiso], "dispositivo": "ensayo", "iat": ahora, "exp": ahora + 900}, clave, "RS256", {"kid": "ensayo"})
 
 
@@ -50,12 +53,12 @@ def multiparte(campos, archivos):
     return r.body, r.headers["Content-Type"]
 
 
-def subir(ruta, cuerpo, tipo, salida, declarado=True, permiso="PUBLICIDAD_ANUNCIANTES"):
+def subir(ruta, cuerpo, tipo, salida, declarado=True, permiso=PERMISO, quien=None):
     desde = time.time()
     datos = cuerpo if declarado else (cuerpo[i:i + 65536] for i in range(0, len(cuerpo), 65536))
     try:
         r = requests.post(BASE + ruta, data=datos, timeout=60, headers={
-            "Authorization": "Bearer " + token(permiso), "Content-Type": tipo, "Idempotency-Key": str(uuid.uuid4())})
+            "Authorization": "Bearer " + token(permiso, quien), "Content-Type": tipo, "Idempotency-Key": str(uuid.uuid4())})
         salida.append((r.status_code, time.time() - desde, r.text[:75]))
     except requests.RequestException as corte:
         salida.append((type(corte).__name__, time.time() - desde, ""))
@@ -63,7 +66,7 @@ def subir(ruta, cuerpo, tipo, salida, declarado=True, permiso="PUBLICIDAD_ANUNCI
 
 def comun(fin, salida):
     while not fin.is_set():
-        for ruta in ("/actuator/health/liveness", f"/socios/expedientes/{SOCIOS[0]}"):
+        for ruta in ("/actuator/health/liveness", COMUN):
             desde = time.time()
             try:
                 e = requests.get(BASE + ruta, timeout=10, headers={"Authorization": "Bearer " + token()}).status_code
@@ -80,7 +83,11 @@ def estado():
         pico, ahora = (int(corre("docker", "exec", NOMBRE, "sh", "-c",
                            f"cat /sys/fs/cgroup/memory.{nuevo} 2>/dev/null || cat /sys/fs/cgroup/memory/memory.{viejo}")) // MB
                        for nuevo, viejo in (("peak", "max_usage_in_bytes"), ("current", "usage_in_bytes")))
-        memoria = f"pico {pico} MB, ahora {ahora} MB, de {LIMITE}"
+        # La cache de disco cuenta en el contenedor pero el sistema la recupera sola: se informa aparte.
+        cache = corre("docker", "exec", NOMBRE, "sh", "-c", "cat /sys/fs/cgroup/memory.stat 2>/dev/null || cat /sys/fs/cgroup/memory/memory.stat")
+        filas = dict(x.split() for x in cache.splitlines())
+        disco = (int(filas.get("inactive_file", 0)) + int(filas.get("active_file", 0))) // MB
+        memoria = f"pico {pico} MB, ahora {ahora} MB ({disco} de cache de disco, recuperable), de {LIMITE}"
     return f"vivo={d['Running']} OOMKilled={d['OOMKilled']} salida={d['ExitCode']} · contenedor: {memoria}"
 
 
@@ -111,16 +118,25 @@ for s in SOCIOS:
     sql(f"INSERT INTO publicidad.socio_comercial (id,razon_social,numero_documento,email_contacto,estado) VALUES ('{s}','Negocio sintetico','{s[:28]}','ensayo@example.com','POSTULADO');"
         f"INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id,estado,abierto_por,clave_idempotencia,actualizado_en) VALUES ('{s}','BORRADOR','{YO}','{s}',now());")
 
+COMUN = {"publicidad": f"/socios/expedientes/{SOCIOS[0]}", "kyc": f"/usuarios/{YO}/verificacion", "conversaciones": f"/conversaciones/{SOCIOS[0]}/mensajes"}[SERVICIO]
+if SERVICIO == "kyc":
+    sql(f"INSERT INTO kyc.documento_identidad (usuario_id,tipo,numero_cifrado,version_llave,hash_numero,pais_emision,estado) VALUES ('{YO}','CI','sintetico',1,'{uuid.uuid4().hex * 2}','BO','PENDIENTE');"
+        f"INSERT INTO kyc.verificacion_kyc (usuario_id,nivel_solicitado,estado,iniciada_en) VALUES ('{YO}','BASICO','PENDIENTE',now());")
+if SERVICIO == "conversaciones":
+    for s in SOCIOS:
+        sql(f"INSERT INTO conversaciones.conversacion (id,cliente_id,socio_comercial_id,nombre_socio,estado,ultima_secuencia,ultima_version) VALUES ('{s}','{YO}','{s}','Negocio sintetico','ACTIVA',0,0);"
+            f"INSERT INTO conversaciones.participante_conversacion (conversacion_id,usuario_id,lado,ultima_secuencia_entregada,ultima_secuencia_leida,actualizado_en) VALUES ('{s}','{YO}','CLIENTE',0,0,now());")
+
 subprocess.run(["docker", "rm", "-f", NOMBRE], capture_output=True)
 ambiente = {"ARCHIVOS_BUCKET": "aportaya-archivos", "ARCHIVOS_CLAVE": "clave-de-ensayo-1234", "ARCHIVOS_URL": "http://minio:9000",
             "ARCHIVOS_USUARIO": "usuario-de-ensayo", "BD_CLAVE": "ensayo", "BD_URL": "jdbc:postgresql://postgres:5432/pasanaku",
             "JWKS_URI": "http://172.18.0.1:18099/jwks.json", "KAFKA_URL": "kafka:9092", "PUBLICIDAD_ENTREGA_PEPPER": "",
-            "PUBLICIDAD_SERVICIO_TELEFONO": "+59170000001", "PUBLICIDAD_SERVICIO_CLAVE": "clave-de-ensayo",
-            "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "JBSWY3DPEHPK3PXP", "METRICAS_OTLP_HABILITADAS": "false",
-            "SEGURIDAD_PIMIENTA": "pimienta-de-ensayo"}
+            f"{SERVICIO.upper()}_SERVICIO_TELEFONO": "+59170000001", f"{SERVICIO.upper()}_SERVICIO_CLAVE": "clave-de-ensayo",
+            f"{SERVICIO.upper()}_SERVICIO_TOTP_SEMILLA": "JBSWY3DPEHPK3PXP", "METRICAS_OTLP_HABILITADAS": "false",
+            "SEGURIDAD_PIMIENTA": "pimienta-de-ensayo", "SPRING_PROFILES_ACTIVE": "staging"}
 if JAVA:
     ambiente["JDK_JAVA_OPTIONS"] = JAVA
-ambiente |= dict(x.split("=", 1) for x in sys.argv[4:] if "=" in x)
+ambiente |= dict(x.split("=", 1) for x in sys.argv[4:] if "=" in x and not x.startswith("servicio="))
 corre("docker", "run", "-d", "--name", NOMBRE, "--network", "s6net", "-p", "127.0.0.1:18080:8080", "--cpus", "1", "--memory", LIMITE,
       "--read-only", "--tmpfs", "/tmp", *[x for k, v in ambiente.items() for x in ("-e", f"{k}={v}")], IMAGEN)
 for _ in range(120):
@@ -138,11 +154,20 @@ print("   recien arrancado: " + estado())
 pdf = b"%PDF-1.4\n" + random.randbytes(10 * MB - 9 - 6) + b"%%EOF\n"
 doc, tipo = multiparte({"tipo": "NIT"}, {"archivo": ("nit.pdf", pdf, "application/pdf")})
 documentos = [((f"/socios/expedientes/{s}/documentos", doc, tipo), {}) for s in SOCIOS]
+if SERVICIO != "publicidad":
+    from PIL import Image
+    foto = io.BytesIO()
+    Image.frombytes("RGB", (LADO := 2400, LADO), random.randbytes(LADO * LADO * 3)).save(foto, "JPEG", quality=93)
+    foto = foto.getvalue()
+    print(f"   foto sintetica de {len(foto) / MB:.1f} MB")
+    doc, tipo = multiparte({"cara": "ANVERSO"} if SERVICIO == "kyc" else {}, {"archivo": ("f.jpg", foto, "image/jpeg")})
+    ruta = "/usuarios/" + YO + "/documentos" if SERVICIO == "kyc" else "/conversaciones/{}/adjuntos"
+    documentos = [((ruta.format(s), doc, tipo), {}) for s in SOCIOS]
 tanda("una sola, para saber que entra", documentos[:1])
-tanda("40 documentos de 10 MB a la vez", documentos)
+tanda(f"40 archivos de {len(doc) / MB:.1f} MB a la vez", documentos)
 tanda("los mismos 40, otra vez", documentos)
 tanda("40 sin declarar el peso", [(a, {"declarado": False}) for a, _ in documentos])
-tanda("40 de quien no tiene permiso", [(a, {"permiso": "OTRO"}) for a, _ in documentos])
+tanda("40 de quien no tiene permiso", [(a, {"permiso": "OTRO", "quien": str(uuid.uuid4())}) for a, _ in documentos])
 
 
 def catalogo(entradas):
@@ -154,7 +179,7 @@ def catalogo(entradas):
     return multiparte({}, {"planilla": ("c.csv", csv, "text/csv"), "imagenes": ("i.zip", datos.getvalue(), "application/zip")})
 
 
-if "sin-catalogo" not in sys.argv:
+if CON_CATALOGO:
     import base64
     # PNG de ensayo con sus medidas y relleno que no comprime: 9 de 4,9 MB
     import struct, zlib
@@ -166,7 +191,7 @@ if "sin-catalogo" not in sys.argv:
     tanda("un catalogo de 44 MB solo", [((f"/socios/{SOCIOS[0]}/importaciones", pesado, t1), {})])
     tanda("6 pesados y 6 chicos a la vez", [((f"/socios/{s}/importaciones", c, t), {}) for s in SOCIOS[:6] for c, t in ((pesado, t1), (chico, t2))])
     tanda("40 documentos y 4 catalogos a la vez", documentos + [((f"/socios/{s}/importaciones", pesado, t1), {}) for s in SOCIOS[:4]])
-mezcla = documentos + ([] if "sin-catalogo" in sys.argv else [
+mezcla = documentos + ([] if not CON_CATALOGO else [
     ((f"/socios/{s}/importaciones", c, t), {}) for s in SOCIOS[:4] for c, t in ((pesado, t1), (chico, t2))])
 for vuelta in range(12):
     random.shuffle(mezcla)

@@ -195,7 +195,12 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
     void elZipSeGuardaSinRastro() throws Exception {
         UUID socio = socioNuevo();
         byte[] conRastro = FotoConMetadatos.jpeg(true);
-        byte[] zip = zip(Map.of("a.jpg", conRastro, "b.jpg", conRastro, "c.png", png(), "nota.jpg", new byte[] {1}));
+        var fotos = new java.util.LinkedHashMap<String, byte[]>();
+        fotos.put("c.png", png());
+        fotos.put("nota.jpg", new byte[] {1});
+        fotos.put("a.jpg", conRastro);
+        fotos.put("b.jpg", conRastro);
+        byte[] zip = zip(fotos);
         cu144.cargar(
                 socio,
                 de(tresFilas()),
@@ -215,7 +220,7 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
                         .doesNotContain("GPS-16.4955");
             }
         }
-        assertThat(nombres).containsExactly("a.jpg", "b.jpg", "c.png");
+        assertThat(nombres).containsExactly("c.png", "a.jpg", "b.jpg");
     }
 
     @Test

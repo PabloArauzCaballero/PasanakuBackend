@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import java.lang.management.ManagementFactory;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,7 +29,8 @@ class CU152MemoriaMinioRealTest extends BaseDelChat {
     private static final int FOTOS = 40;
 
     @Test
-    @DisplayName("concurrencia: 40 fotos de 10 MB a la vez se guardan todas y lo ocupado no pasa del cupo del proceso")
+    @DisplayName(
+            "concurrencia: 40 fotos de 10 MB a la vez se guardan todas, reintentando la que no entra, y lo ocupado no pasa del cupo del proceso")
     void memoriaMedida() throws Exception {
         var chat = new CU152Adjuntos(
                 tx,
@@ -88,8 +90,14 @@ class CU152MemoriaMinioRealTest extends BaseDelChat {
                     subidas.add(hilos.submit(() -> {
                         largada.await();
                         var foto = new ArchivoSubido(10 * MB, () -> FotoDeEnsayo.jpegDe(10 * MB));
-                        return chat.subir(conversacion, foto, null, como(persona))
-                                .bytes();
+                        while (true) { // como la app: quien recibe el 503 vuelve a mandar
+                            try {
+                                return chat.subir(conversacion, foto, null, como(persona))
+                                        .bytes();
+                            } catch (ServicioNoDisponible lleno) {
+                                LockSupport.parkNanos(Duration.ofMillis(200).toNanos());
+                            }
+                        }
                     }));
                 }
             }

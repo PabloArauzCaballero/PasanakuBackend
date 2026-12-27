@@ -123,7 +123,7 @@ public class AlmacenDelSocioPorMinio implements AlmacenDelSocio {
             // Si quien escribe falla, no cierra la punta: la lectura se corta con error y no queda un objeto a medias.
             var salida = new PipedOutputStream();
             try (var flujo = new PipedInputStream(salida, 64 * 1024)) {
-                Thread.ofVirtual().start(() -> {
+                Thread.ofPlatform().daemon().name("objeto-del-socio").start(() -> {
                     try {
                         contenido.en(salida);
                         salida.close();
