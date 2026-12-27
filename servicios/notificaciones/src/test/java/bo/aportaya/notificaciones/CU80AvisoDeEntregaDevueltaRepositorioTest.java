@@ -86,7 +86,7 @@ class CU80AvisoDeEntregaDevueltaRepositorioTest extends BaseDeMovimientos {
     }
 
     @Test
-    @DisplayName("la devolucion del segundo pago, que es otra orden, tambien se avisa")
+    @DisplayName("evento duplicado: la devolucion del segundo pago es otra orden y tambien se avisa")
     void otraOrden() {
         UUID persona = fixtura.usuario();
         String cuerpo = delPacto(persona).toString();
