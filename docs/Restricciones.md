@@ -1745,13 +1745,13 @@ ALTER TABLE limite_operativo_billetera
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
 | R-TAR-01 | Un solo tarifario vigente por código y rango de fechas | Transparencia ASFI | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
-| R-TAR-02 | Un tarifario vigente es inmutable | Reproducibilidad | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
-| R-TAR-03 | Coherencia entre método de cálculo y valores | Correctitud | [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-02 | Un tarifario vigente, sustituido o ya avisado es inmutable: conceptos, tramos, moneda y redondeo | Reproducibilidad | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-03 | Coherencia entre método de cálculo y valores, y un solo concepto activo por hecho y orden | Correctitud | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-04 | Un devengo por hecho y concepto | Evitar doble cobro | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-05 | Idempotencia del devengo | Evitar doble cobro | [[CU-31 Devengar y cobrar la comisión]] |
 | R-TAR-06 | Una deducción de entrega respalda un solo cargo | Trazabilidad | [[CU-22 Liquidar y entregar el fondo]] |
 | R-TAR-07 | Un grupo tiene una sola tarifa congelada | Precio pactado | [[CU-20 Crear grupo y congelar tarifario]] |
-| R-TAR-08 | Un incremento no entra en vigencia sin preaviso cumplido. Es incremento si cobra más, o algo nuevo, respecto de la versión que rige, sea cual sea la anterior de la cadena. Un preaviso de cero días no cuenta | ASFI Consumidor Financiero | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-08 | Un incremento no entra en vigencia sin preaviso cumplido. Es incremento si cobra más, o algo nuevo, respecto de la versión que rige, sea cual sea la anterior de la cadena, o si cobra más de lo que se avisó. Un preaviso de cero días no cuenta | ASFI Consumidor Financiero | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-09 | CUF y numeración de factura únicos | SIN | [[CU-32 Emitir factura electrónica]] |
 | R-TAR-10 | Una factura validada no se modifica | SIN | [[CU-32 Emitir factura electrónica]] |
 | R-TAR-11 | No se devuelve más de lo cobrado | Contabilidad | [[CU-33 Devolver comisión y emitir nota de crédito]] |
@@ -1808,14 +1808,36 @@ CREATE UNIQUE INDEX uq_tarifario_clave
   ON tarifario (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
--- R-TAR-02 · inmutabilidad del tarifario vigente y sus conceptos
+-- R-TAR-02 · inmutabilidad del tarifario vigente, del sustituido y del que ya se avisó: conceptos, tramos, moneda y redondeo
+-- La siembra de catálogos completa la versión 1 con lo que le falta. Se declara sola (sql/60_semillas/sembrar.sql) y solo le vale al
+-- dueño de las tablas: un servicio no puede usarla.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_es_semilla() RETURNS BOOLEAN AS $$
+  SELECT COALESCE(current_setting('aportaya.semilla', true), '') = 'si'
+     AND pg_has_role(current_user, (SELECT c.relowner FROM pg_class c WHERE c.oid = 'tarifas.concepto_tarifa'::regclass), 'MEMBER');
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- El estado que congela los precios de una versión, o NULL si todavía se pueden editar.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_congelado(p_tarifario UUID) RETURNS TEXT AS $$
+  SELECT t.estado FROM catalogo.tarifario t
+   WHERE t.id = p_tarifario
+     AND (t.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO')
+       OR (t.estado = 'EN_PREAVISO' AND EXISTS (SELECT 1 FROM tarifas.cambio_tarifario c
+                                                 WHERE c.tarifario_nuevo_id = t.id AND c.fecha_aviso IS NOT NULL)));
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
-DECLARE v_estado TEXT;
+DECLARE v_viejo UUID; v_nuevo UUID; v_estado TEXT;
 BEGIN
-  SELECT estado INTO v_estado FROM tarifario
-   WHERE id = COALESCE(NEW.tarifario_id, OLD.tarifario_id);
-  IF v_estado IN ('VIGENTE','SUSTITUIDO') THEN
-    RAISE EXCEPTION 'R-TAR-02: el tarifario % es inmutable; cree una versión nueva', v_estado;
+  IF TG_TABLE_NAME = 'concepto_tarifa' THEN
+    IF TG_OP <> 'INSERT' THEN v_viejo := OLD.tarifario_id; END IF;
+    IF TG_OP <> 'DELETE' THEN v_nuevo := NEW.tarifario_id; END IF;
+  ELSE
+    IF TG_OP <> 'INSERT' THEN SELECT c.tarifario_id INTO v_viejo FROM tarifas.concepto_tarifa c WHERE c.id = OLD.concepto_tarifa_id; END IF;
+    IF TG_OP <> 'DELETE' THEN SELECT c.tarifario_id INTO v_nuevo FROM tarifas.concepto_tarifa c WHERE c.id = NEW.concepto_tarifa_id; END IF;
+  END IF;
+  v_estado := COALESCE(tarifas.fn_tar_congelado(v_viejo), tarifas.fn_tar_congelado(v_nuevo));
+  IF v_estado IS NOT NULL AND NOT (TG_OP = 'INSERT' AND tarifas.fn_tar_es_semilla()) THEN
+    RAISE EXCEPTION 'R-TAR-02: el tarifario % es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso', v_estado;
   END IF;
   RETURN COALESCE(NEW, OLD);
 END $$ LANGUAGE plpgsql;
@@ -1823,6 +1845,61 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_concepto_tarifa_inmutable
   BEFORE UPDATE OR DELETE ON concepto_tarifa
   FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+-- El alta se mira AFTER: con ON CONFLICT DO NOTHING, la fila que ya está no cuenta.
+CREATE TRIGGER tg_concepto_tarifa_alta
+  AFTER INSERT ON concepto_tarifa
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+CREATE TRIGGER tg_regla_tarifa_inmutable
+  BEFORE UPDATE OR DELETE ON regla_tarifa
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+CREATE TRIGGER tg_regla_tarifa_alta
+  AFTER INSERT ON regla_tarifa
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+
+-- Lo que rigió no vuelve a editarse, y la moneda es parte del precio. Una versión en preaviso puede volver a BORRADOR para
+-- corregirse: pierde su aviso y hay que darlo de nuevo.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_estados() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('BORRADOR', 'EN_PREAVISO') THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % no vuelve a %; cree una versión nueva', OLD.estado, NEW.estado;
+  END IF;
+  IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO') AND NEW.estado = 'ARCHIVADO' AND NEW.vigente_hasta IS NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % se archiva con la fecha hasta la que rigió', OLD.estado;
+  END IF;
+  IF NEW.moneda_base <> OLD.moneda_base AND tarifas.fn_tar_congelado(OLD.id) IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: la moneda de un tarifario % es inmutable; cree una versión nueva', OLD.estado;
+  END IF;
+  IF OLD.estado = 'EN_PREAVISO' AND NEW.estado = 'BORRADOR' THEN
+    UPDATE tarifas.cambio_tarifario SET fecha_aviso = NULL WHERE tarifario_nuevo_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_tarifario_estados
+  BEFORE UPDATE OF estado, moneda_base ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_estados();
+
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_redondeo_en_uso() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.unidad_minima, NEW.modo, NEW.moneda) IS NOT DISTINCT FROM (OLD.unidad_minima, OLD.modo, OLD.moneda) THEN
+    RETURN NEW;
+  END IF;
+  IF EXISTS (SELECT 1 FROM tarifas.concepto_tarifa c
+              WHERE c.politica_redondeo_id = OLD.id AND tarifas.fn_tar_congelado(c.tarifario_id) IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-TAR-02: la política de redondeo % la usa un tarifario publicado; cree otra política', OLD.codigo;
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_politica_redondeo_en_uso
+  BEFORE UPDATE OR DELETE ON politica_redondeo
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_redondeo_en_uso();
+
+-- Una versión sustituida dice hasta cuándo rigió: es contra la última que rigió que se compara la que entra. Consulta previa:
+-- despliegue/diagnosticos/tarifario_antes_del_esquema.sql.
+ALTER TABLE tarifario DROP CONSTRAINT IF EXISTS ck_tarifario_sustituido_cerrado;
+ALTER TABLE tarifario
+  ADD CONSTRAINT ck_tarifario_sustituido_cerrado CHECK (estado <> 'SUSTITUIDO' OR vigente_hasta IS NOT NULL);
 
 -- R-TAR-03 · coherencia del método de cálculo
 ALTER TABLE concepto_tarifa
@@ -1837,6 +1914,11 @@ ALTER TABLE concepto_tarifa
   ADD CONSTRAINT ck_concepto_piso_techo CHECK (
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
+
+-- R-TAR-03 · un solo concepto activo por hecho y orden: con dos, cuál cotiza depende del azar. Misma consulta previa que R-TAR-02.
+CREATE UNIQUE INDEX uq_concepto_tarifa_hecho_orden
+  ON concepto_tarifa (tarifario_id, hecho_generador_id, orden_aplicacion)
+  WHERE activo;
 
 -- R-TAR-29 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
 -- concepto lo cuida scripts/verificar_porcentajes.py sobre lo sembrado
@@ -1861,131 +1943,248 @@ CREATE UNIQUE INDEX uq_cargo_deduccion
 ALTER TABLE tarifa_congelada_grupo
   ADD CONSTRAINT uq_tarifa_congelada_grupo UNIQUE (grupo_id);
 
--- R-TAR-08 · preaviso cumplido antes de entrar en vigencia
--- Cuánto se cobra por un hecho y un importe con un tarifario: la misma cuenta de PrecioDeUnaOperacion, sin redondear. NULL si
--- ese importe no tiene precio.
-CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(p_tarifario UUID, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ)
+-- R-TAR-08 · preaviso cumplido antes de entrar en vigencia, y lo que entra es lo que se avisó
+-- Los precios de una versión como dato: el concepto que cotiza cada hecho, sus tramos, su redondeo, los impuestos y la moneda. Es lo
+-- que se guarda al avisar y lo que se compara al entrar.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_foto(p_tarifario UUID)
+RETURNS JSONB AS $$
+  SELECT jsonb_build_object(
+    'moneda', t.moneda_base,
+    'conceptos', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+               'hecho', c.hecho_generador_id, 'sujeto', c.sujeto_obligado, 'base', c.base_calculo, 'metodo', c.metodo_calculo,
+               'fijo', c.valor_fijo, 'porcentual', c.valor_porcentual, 'piso', c.monto_minimo, 'techo', c.monto_maximo,
+               'incluye', c.precio_incluye_impuesto, 'gravado_iva', c.gravado_iva, 'gravado_it', c.gravado_it,
+               'unidad', COALESCE(p.unidad_minima, 0.01), 'modo', COALESCE(p.modo, 'BANCARIO'),
+               'tramos', COALESCE((
+                 SELECT jsonb_agg(jsonb_build_object(
+                          'orden', r.orden, 'desde', r.monto_base_desde, 'hasta', r.monto_base_hasta, 'fijo', r.valor_fijo,
+                          'porcentual', r.valor_porcentual, 'piso', r.monto_minimo, 'techo', r.monto_maximo,
+                          'rige_desde', r.vigente_desde, 'rige_hasta', r.vigente_hasta) ORDER BY r.orden, r.id)
+                   FROM tarifas.regla_tarifa r WHERE r.concepto_tarifa_id = c.id), '[]'::jsonb))
+             ORDER BY c.hecho_generador_id)
+        FROM (SELECT DISTINCT ON (x.hecho_generador_id) x.* FROM tarifas.concepto_tarifa x
+               WHERE x.tarifario_id = t.id AND x.activo ORDER BY x.hecho_generador_id, x.orden_aplicacion) c
+        LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id), '[]'::jsonb),
+    'impuestos', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('codigo', i.codigo, 'alicuota', i.alicuota, 'desde', i.vigente_desde, 'hasta', i.vigente_hasta)
+                       ORDER BY i.codigo, i.vigente_desde)
+        FROM catalogo.impuesto i WHERE i.codigo IN ('IVA', 'IT')), '[]'::jsonb))
+    FROM catalogo.tarifario t WHERE t.id = p_tarifario;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- El mismo redondeo de PoliticaDeRedondeo.java, sin división inexacta: cuántas unidades enteras entran y qué resto queda.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_redondear(p_importe NUMERIC, p_unidad NUMERIC, p_modo TEXT)
 RETURNS NUMERIC AS $$
-  SELECT CASE WHEN t.bruto IS NULL THEN NULL ELSE LEAST(GREATEST(t.bruto, t.piso), t.techo) * t.factor END
-    FROM (
-      SELECT CASE c.metodo_calculo
+  SELECT (e.enteras + CASE p_modo
+            WHEN 'ARRIBA' THEN (e.resto > 0)::int
+            WHEN 'ABAJO' THEN 0
+            WHEN 'MAS_CERCANO' THEN (2 * e.resto >= p_unidad)::int
+            ELSE (2 * e.resto > p_unidad OR (2 * e.resto = p_unidad AND mod(e.enteras, 2) = 1))::int
+          END) * p_unidad
+    FROM (SELECT div(p_importe, p_unidad) AS enteras, mod(p_importe, p_unidad) AS resto) e;
+$$ LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, pg_temp;
+
+-- Cuánto se cobra por un hecho y un importe con esos precios: la misma cuenta de PrecioDeUnaOperacion. `neto` es la comisión sin
+-- redondear, `iva` e `it` las alícuotas que se suman al precio (0 si ya lo incluye) y `cobrado` el total redondeado que paga la
+-- persona. `neto` es NULL si ese importe no tiene precio.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(
+  p_foto JSONB, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ,
+  OUT neto NUMERIC, OUT iva NUMERIC, OUT it NUMERIC, OUT cobrado NUMERIC)
+AS $$
+  SELECT n.neto, i.iva, i.it, r.comision + tarifas.fn_tar_redondear(r.comision * i.iva, 0.01, 'BANCARIO')
+                                         + tarifas.fn_tar_redondear(r.comision * i.it, 0.01, 'BANCARIO')
+    FROM (SELECT 1) uno
+    LEFT JOIN jsonb_to_recordset(p_foto -> 'conceptos') AS c(
+           hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, incluye BOOLEAN,
+           gravado_iva BOOLEAN, gravado_it BOOLEAN, unidad NUMERIC, modo TEXT, tramos JSONB) ON c.hecho = p_hecho
+    LEFT JOIN LATERAL (
+      SELECT t.* FROM jsonb_to_recordset(c.tramos) AS t(
+               orden INTEGER, desde NUMERIC, hasta NUMERIC, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC,
+               rige_desde TIMESTAMPTZ, rige_hasta TIMESTAMPTZ)
+       WHERE t.rige_desde <= p_momento AND (t.rige_hasta IS NULL OR t.rige_hasta > p_momento)
+         AND (t.desde IS NULL OR t.desde <= p_monto) AND (t.hasta IS NULL OR t.hasta > p_monto)
+       ORDER BY t.orden LIMIT 1) t ON true
+    CROSS JOIN LATERAL (SELECT COALESCE(t.fijo, c.fijo) AS fijo, COALESCE(t.porcentual, c.porcentual) AS porcentual,
+                               COALESCE(t.piso, c.piso) AS piso, COALESCE(t.techo, c.techo) AS techo) v
+    CROSS JOIN LATERAL (
+      SELECT CASE c.metodo
                WHEN 'GRATUITO' THEN 0
                WHEN 'FIJO' THEN v.fijo
                WHEN 'PORCENTUAL' THEN p_monto * v.porcentual
                WHEN 'MIXTO' THEN v.fijo + p_monto * v.porcentual
                ELSE CASE WHEN v.fijo IS NULL THEN p_monto * v.porcentual
                          ELSE v.fijo + p_monto * COALESCE(v.porcentual, 0) END
-             END AS bruto,
-             v.piso, v.techo,
-             CASE WHEN c.precio_incluye_impuesto THEN 1 ELSE 1 + COALESCE((
-               SELECT sum(i.alicuota) FROM catalogo.impuesto i
-                WHERE ((i.codigo = 'IVA' AND c.gravado_iva) OR (i.codigo = 'IT' AND c.gravado_it))
-                  AND i.vigente_desde <= (p_momento AT TIME ZONE 'UTC')::date
-                  AND (i.vigente_hasta IS NULL OR i.vigente_hasta >= (p_momento AT TIME ZONE 'UTC')::date)), 0) END AS factor
-        FROM tarifas.concepto_tarifa c
-        LEFT JOIN LATERAL (
-          SELECT r.* FROM tarifas.regla_tarifa r
-           WHERE r.concepto_tarifa_id = c.id
-             AND r.vigente_desde <= p_momento AND (r.vigente_hasta IS NULL OR r.vigente_hasta > p_momento)
-             AND (r.monto_base_desde IS NULL OR r.monto_base_desde <= p_monto)
-             AND (r.monto_base_hasta IS NULL OR r.monto_base_hasta > p_monto)
-           ORDER BY r.orden LIMIT 1) r ON true
-        CROSS JOIN LATERAL (SELECT COALESCE(r.valor_porcentual, c.valor_porcentual) AS porcentual,
-                                   COALESCE(r.valor_fijo, c.valor_fijo) AS fijo,
-                                   COALESCE(r.monto_minimo, c.monto_minimo) AS piso,
-                                   COALESCE(r.monto_maximo, c.monto_maximo) AS techo) v
-       WHERE c.tarifario_id = p_tarifario AND c.hecho_generador_id = p_hecho AND c.activo
-       ORDER BY c.orden_aplicacion LIMIT 1) t;
+             END AS bruto) b
+    CROSS JOIN LATERAL (SELECT CASE WHEN b.bruto IS NOT NULL THEN LEAST(GREATEST(b.bruto, v.piso), v.techo) END AS neto) n
+    CROSS JOIN LATERAL (
+      SELECT COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IVA' AND c.gravado_iva), 0) AS iva,
+             COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IT' AND c.gravado_it), 0) AS it
+        FROM jsonb_to_recordset(p_foto -> 'impuestos') AS x(codigo TEXT, alicuota NUMERIC, desde DATE, hasta DATE)
+       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'UTC')::date
+         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'UTC')::date)) i
+    CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
--- ¿La versión nueva cobra más que la que rige, en algún importe, o cobra algo que hoy no existe? El precio es lineal por
--- tramos: alcanza con mirar los bordes de cada tramo, donde empiezan el piso y el techo, y los dos extremos, hoy y en
--- cada fecha en que cambia un tramo o un impuesto. Si cambia quién
--- paga, sobre qué se calcula o cómo se redondea, los importes no se comparan y se toma como suba.
-CREATE OR REPLACE FUNCTION tarifas.fn_tar_sube_precio(p_rige UUID, p_nuevo UUID, p_desde TIMESTAMPTZ)
-RETURNS BOOLEAN AS $$
-  WITH concepto AS (
-    SELECT DISTINCT ON (c.tarifario_id, c.hecho_generador_id) c.*,
-           COALESCE(p.unidad_minima, 0.01) AS unidad, COALESCE(p.modo, 'BANCARIO') AS modo
-      FROM tarifas.concepto_tarifa c
-      LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id
-     WHERE c.tarifario_id IN (p_rige, p_nuevo) AND c.activo
-     ORDER BY c.tarifario_id, c.hecho_generador_id, c.orden_aplicacion
-  ), valor AS (
-    SELECT c.hecho_generador_id AS hecho, r.monto_base_desde AS desde, r.monto_base_hasta AS hasta,
-           r.vigente_desde, r.vigente_hasta,
-           COALESCE(r.valor_porcentual, c.valor_porcentual) AS porcentual,
-           CASE WHEN c.metodo_calculo = 'PORCENTUAL' THEN 0
-                ELSE COALESCE(r.valor_fijo, c.valor_fijo, 0) END AS fijo,
-           COALESCE(r.monto_minimo, c.monto_minimo) AS piso, COALESCE(r.monto_maximo, c.monto_maximo) AS techo
-      FROM concepto c
-      LEFT JOIN tarifas.regla_tarifa r ON r.concepto_tarifa_id = c.id
-    UNION ALL
-    SELECT hecho_generador_id, NULL, NULL, NULL, NULL, valor_porcentual,
-           CASE WHEN metodo_calculo = 'PORCENTUAL' THEN 0 ELSE COALESCE(valor_fijo, 0) END, monto_minimo, monto_maximo
-      FROM concepto
-  ), monto AS (
+-- Los importes y los momentos que alcanza con mirar para comparar dos versiones. El precio es lineal por tramos: los bordes de cada
+-- uno, donde empiezan el piso y el techo, y los dos extremos; desde ese momento y en cada fecha en que cambia un tramo o un impuesto.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_puntos(p_una JSONB, p_otra JSONB, p_desde TIMESTAMPTZ)
+RETURNS TABLE (hecho UUID, monto NUMERIC, cuando TIMESTAMPTZ) AS $$
+  WITH valor AS (
+    SELECT c.hecho, t.desde, t.hasta, t.rige_desde, t.rige_hasta,
+           CASE WHEN c.metodo = 'PORCENTUAL' THEN 0 ELSE COALESCE(t.fijo, c.fijo, 0) END AS fijo,
+           NULLIF(COALESCE(t.porcentual, c.porcentual), 0) AS porcentual,
+           COALESCE(t.piso, c.piso) AS piso, COALESCE(t.techo, c.techo) AS techo
+      FROM (VALUES (p_una), (p_otra)) AS f(foto)
+     CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'conceptos') AS c(
+             hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, tramos JSONB)
+     -- El tramo vacio es el concepto sin ninguno que le toque.
+     CROSS JOIN LATERAL jsonb_to_recordset(c.tramos || '[{}]'::jsonb) AS t(
+             desde NUMERIC, hasta NUMERIC, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC,
+             rige_desde TIMESTAMPTZ, rige_hasta TIMESTAMPTZ)
+  ), importe AS (
     SELECT DISTINCT v.hecho, x.monto
       FROM valor v
-      CROSS JOIN LATERAL (VALUES
-        (0.01), (999999999999.99), (v.desde - 0.01), (v.desde), (v.hasta - 0.01), (v.hasta),
-        (trunc((v.piso - v.fijo) / NULLIF(v.porcentual, 0), 2)), (trunc((v.piso - v.fijo) / NULLIF(v.porcentual, 0), 2) + 0.01),
-        (trunc((v.techo - v.fijo) / NULLIF(v.porcentual, 0), 2)), (trunc((v.techo - v.fijo) / NULLIF(v.porcentual, 0), 2) + 0.01)
-      ) AS x(monto)
+     CROSS JOIN LATERAL (VALUES
+             (0.01), (999999999999.99), (v.desde - 0.01), (v.desde), (v.hasta - 0.01), (v.hasta),
+             (trunc((v.piso - v.fijo) / v.porcentual, 2)), (trunc((v.piso - v.fijo) / v.porcentual, 2) + 0.01),
+             (trunc((v.techo - v.fijo) / v.porcentual, 2)), (trunc((v.techo - v.fijo) / v.porcentual, 2) + 0.01)
+           ) AS x(monto)
      WHERE x.monto > 0
   ), momento AS (
     SELECT p_desde AS cuando
-    UNION SELECT vigente_desde FROM valor WHERE vigente_desde > p_desde
-    UNION SELECT vigente_hasta FROM valor WHERE vigente_hasta > p_desde
+    UNION SELECT v.rige_desde FROM valor v WHERE v.rige_desde > p_desde
+    UNION SELECT v.rige_hasta FROM valor v WHERE v.rige_hasta > p_desde
     -- Un impuesto rige por dia, en UTC como en el servicio: el dia en que empieza y el siguiente al ultimo.
-    UNION SELECT dia AT TIME ZONE 'UTC'
-            FROM catalogo.impuesto i
-           CROSS JOIN LATERAL (VALUES (i.vigente_desde::timestamp), ((i.vigente_hasta + 1)::timestamp)) AS b(dia)
-           WHERE i.codigo IN ('IVA', 'IT') AND dia AT TIME ZONE 'UTC' > p_desde
+    UNION SELECT b.dia AT TIME ZONE 'UTC'
+            FROM (VALUES (p_una), (p_otra)) AS f(foto)
+           CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'impuestos') AS i(desde DATE, hasta DATE)
+           CROSS JOIN LATERAL (VALUES (i.desde::timestamp), ((i.hasta + 1)::timestamp)) AS b(dia)
+           WHERE b.dia AT TIME ZONE 'UTC' > p_desde
   )
-  SELECT EXISTS (
-    SELECT 1 FROM concepto n
-      LEFT JOIN concepto a ON a.tarifario_id = p_rige AND a.hecho_generador_id = n.hecho_generador_id
-     WHERE n.tarifario_id = p_nuevo
-       AND (a.id IS NULL
-         OR EXISTS (
-              SELECT 1 FROM monto m CROSS JOIN momento t
-               CROSS JOIN LATERAL (
-                 SELECT COALESCE(tarifas.fn_tar_precio(p_nuevo, n.hecho_generador_id, m.monto, t.cuando), 0) AS nuevo,
-                        COALESCE(tarifas.fn_tar_precio(p_rige, n.hecho_generador_id, m.monto, t.cuando), 0) AS hoy) p
-               WHERE m.hecho = n.hecho_generador_id
-                 AND (p.nuevo > p.hoy
-                   OR (p.nuevo > 0 AND (n.sujeto_obligado, n.base_calculo, n.unidad, n.modo)
-                                       IS DISTINCT FROM (a.sujeto_obligado, a.base_calculo, a.unidad, a.modo))))));
+  SELECT i.hecho, i.monto, m.cuando FROM importe i CROSS JOIN momento m;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
-CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
-DECLARE v_cambio RECORD; v_rige UUID;
+-- ¿Los precios nuevos cobran más que los de antes, en algún importe? Lo que antes no existía vale cero: un concepto nuevo gratuito no
+-- es una suba. Se compara lo que paga la persona, ya redondeado. Donde el precio varía con el importe no se miran todos los centavos:
+-- ahí tampoco puede ser mayor la comisión sin redondear, ni un impuesto que se suma, ni un redondeo que pueda dar más que el de antes.
+-- Si cambia la moneda, quién paga o sobre qué se calcula, los importes no se comparan y se toma como suba.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_sube_precio(p_antes JSONB, p_nuevo JSONB, p_desde TIMESTAMPTZ)
+RETURNS BOOLEAN AS $$
+  WITH punto AS (
+    SELECT p.hecho, p.monto, p.cuando, n.neto, n.iva, n.it, n.cobrado, COALESCE(a.neto, 0) AS neto_antes,
+           COALESCE(a.iva, 0) AS iva_antes, COALESCE(a.it, 0) AS it_antes, COALESCE(a.cobrado, 0) AS cobrado_antes
+      FROM tarifas.fn_tar_puntos(p_antes, p_nuevo, p_desde) p
+     CROSS JOIN LATERAL tarifas.fn_tar_precio(p_nuevo, p.hecho, p.monto, p.cuando) n
+     CROSS JOIN LATERAL tarifas.fn_tar_precio(p_antes, p.hecho, p.monto, p.cuando) a
+  ), entre AS (
+    SELECT p.*,
+           COALESCE(lead(p.monto) OVER w - p.monto > 0.01
+             AND (lead(p.neto) OVER w, lead(p.neto_antes) OVER w) IS DISTINCT FROM (p.neto, p.neto_antes), false)
+        OR COALESCE(p.monto - lag(p.monto) OVER w > 0.01
+             AND (lag(p.neto) OVER w, lag(p.neto_antes) OVER w) IS DISTINCT FROM (p.neto, p.neto_antes), false) AS varia
+      FROM punto p WINDOW w AS (PARTITION BY p.hecho, p.cuando ORDER BY p.monto)
+  ), forma AS (
+    SELECT n.hecho, (n.sujeto, n.base) IS DISTINCT FROM (a.sujeto, a.base) AS otra_base,
+           COALESCE((n.unidad = a.unidad AND array_position(m.orden, n.modo) <= array_position(m.orden, a.modo))
+             OR (n.modo = 'ABAJO' AND mod(n.unidad, a.unidad) = 0)
+             OR (a.modo = 'ARRIBA' AND mod(a.unidad, n.unidad) = 0), false) AS redondea_igual_o_menos
+      FROM (SELECT ARRAY['ABAJO', 'BANCARIO', 'MAS_CERCANO', 'ARRIBA'] AS orden) m
+     CROSS JOIN jsonb_to_recordset(p_nuevo -> 'conceptos') AS n(hecho UUID, sujeto TEXT, base TEXT, unidad NUMERIC, modo TEXT)
+      LEFT JOIN jsonb_to_recordset(p_antes -> 'conceptos') AS a(hecho UUID, sujeto TEXT, base TEXT, unidad NUMERIC, modo TEXT)
+             ON a.hecho = n.hecho
+  )
+  SELECT p_antes ->> 'moneda' IS DISTINCT FROM p_nuevo ->> 'moneda' OR EXISTS (
+    SELECT 1 FROM entre e JOIN forma f ON f.hecho = e.hecho
+     WHERE e.cobrado > e.cobrado_antes
+        OR (e.cobrado > 0 AND f.otra_base)
+        OR (e.varia AND e.neto > 0 AND (e.neto > e.neto_antes OR e.iva > e.iva_antes OR e.it > e.it_antes
+                                        OR NOT f.redondea_igual_o_menos)));
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Los hechos que con los precios de antes se cotizan, en algún importe, y con los nuevos se rechazarían (AP-CU34-08).
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_sin_precio(p_antes JSONB, p_nuevo JSONB, p_desde TIMESTAMPTZ)
+RETURNS SETOF UUID AS $$
+  SELECT DISTINCT p.hecho
+    FROM tarifas.fn_tar_puntos(p_antes, p_nuevo, p_desde) p
+   CROSS JOIN LATERAL tarifas.fn_tar_precio(p_antes, p.hecho, p.monto, p.cuando) a
+   CROSS JOIN LATERAL tarifas.fn_tar_precio(p_nuevo, p.hecho, p.monto, p.cuando) n
+   WHERE a.neto IS NOT NULL AND n.neto IS NULL;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Por qué una versión no puede entrar todavía, o NULL si puede. La usan el servicio (AP-CU34-01) y el trigger: una sola decisión.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_falta_aviso(p_nuevo UUID, p_momento TIMESTAMPTZ)
+RETURNS TEXT AS $$
+DECLARE v_cambio RECORD; v_nueva JSONB; v_rige UUID;
 BEGIN
-  IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
-  SELECT * INTO v_cambio FROM cambio_tarifario WHERE tarifario_nuevo_id = NEW.id;
-  -- Un preaviso de cero días no es un preaviso.
-  IF v_cambio.requiere_preaviso AND v_cambio.dias_preaviso > 0 THEN
-    IF v_cambio.fecha_aviso IS NULL
-       OR now() < v_cambio.fecha_aviso + (v_cambio.dias_preaviso || ' days')::interval THEN
-      RAISE EXCEPTION 'R-TAR-08: preaviso de % días no cumplido', v_cambio.dias_preaviso;
-    END IF;
-  ELSE
-    -- Se mira contra la que se reemplaza, no contra la anterior de la cadena. Al llegar acá ya puede estar cerrada: es la
-    -- última que rigió.
-    SELECT t.id INTO v_rige FROM catalogo.tarifario t
-     WHERE t.codigo = NEW.codigo AND t.id <> NEW.id AND t.estado IN ('VIGENTE', 'SUSTITUIDO')
-     ORDER BY (t.estado = 'VIGENTE') DESC, t.vigente_hasta DESC NULLS FIRST, t.version DESC LIMIT 1;
-    IF v_rige IS NOT NULL AND tarifas.fn_tar_sube_precio(v_rige, NEW.id, now()) THEN
-      RAISE EXCEPTION 'R-TAR-08: cobra más que la versión que rige y se publicó sin preaviso';
+  SELECT * INTO v_cambio FROM tarifas.cambio_tarifario WHERE tarifario_nuevo_id = p_nuevo;
+  IF v_cambio.requiere_preaviso AND (v_cambio.fecha_aviso IS NULL
+     OR p_momento < v_cambio.fecha_aviso + make_interval(days => v_cambio.dias_preaviso)) THEN
+    RETURN format('el preaviso de %s días todavía no se cumple', v_cambio.dias_preaviso);
+  END IF;
+  v_nueva := tarifas.fn_tar_foto(p_nuevo);
+  IF v_cambio.precios_avisados IS NOT NULL AND tarifas.fn_tar_sube_precio(v_cambio.precios_avisados, v_nueva, p_momento) THEN
+    RETURN 'cobra más de lo que se avisó: hace falta un aviso nuevo';
+  END IF;
+  -- Contra la que se reemplaza, no contra la anterior de la cadena. Si ya se cerró, es la última que rigió.
+  SELECT t.id INTO v_rige FROM catalogo.tarifario t
+    JOIN catalogo.tarifario n ON n.id = p_nuevo AND n.codigo = t.codigo AND n.id <> t.id
+   WHERE t.estado IN ('VIGENTE', 'SUSTITUIDO') OR (t.estado = 'ARCHIVADO' AND t.vigente_hasta IS NOT NULL)
+   ORDER BY (t.estado = 'VIGENTE') DESC, t.vigente_hasta DESC NULLS LAST, t.version DESC LIMIT 1;
+  IF v_rige IS NOT NULL AND tarifas.fn_tar_sube_precio(tarifas.fn_tar_foto(v_rige), v_nueva, p_momento) THEN
+    -- Un preaviso de cero días no es un preaviso.
+    IF v_cambio.requiere_preaviso IS NOT TRUE OR v_cambio.dias_preaviso <= 0 THEN
+      RETURN 'cobra más que la versión que rige y se publicó sin preaviso';
+    ELSIF v_cambio.precios_avisados IS NULL THEN
+      RETURN 'cobra más que la versión que rige y no quedó guardado qué precios se avisaron: hace falta un aviso nuevo';
     END IF;
   END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
+DECLARE v_falta TEXT;
+BEGIN
+  IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
+  v_falta := tarifas.fn_tar_falta_aviso(NEW.id, now());
+  IF v_falta IS NOT NULL THEN RAISE EXCEPTION 'R-TAR-08: %', v_falta; END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
+
+-- Al avisar se guardan los precios avisados. Nadie los escribe a mano: solo un aviso nuevo los cambia.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_guardar_lo_avisado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.fecha_aviso IS NULL THEN
+    NEW.precios_avisados := NULL;
+  ELSIF TG_OP = 'INSERT' OR OLD.fecha_aviso IS NULL THEN
+    NEW.precios_avisados := tarifas.fn_tar_foto(NEW.tarifario_nuevo_id);
+  ELSE
+    NEW.precios_avisados := OLD.precios_avisados;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_cambio_tarifario_avisado
+  BEFORE INSERT OR UPDATE ON cambio_tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_guardar_lo_avisado();
+
+-- Una versión nace en BORRADOR o EN_PREAVISO y entra por el cambio de estado, que es donde se controla. AFTER: con ON CONFLICT DO
+-- NOTHING la fila que ya está no cuenta.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_nace() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NOT tarifas.fn_tar_es_semilla() THEN
+    RAISE EXCEPTION 'R-TAR-08: una versión no nace en %; se crea en BORRADOR y entra con su control', NEW.estado;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_tarifario_nace
+  AFTER INSERT ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_nace();
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica

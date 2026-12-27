@@ -43,7 +43,7 @@ class FixturaDeTarifas {
     /**
      * Un tarifario vigente. El codigo se hace unico para que el EXCLUDE no choque.
      *
-     * <p><b>Nace en BORRADOR.</b> {@code tg_concepto_tarifa_inmutable} rechaza insertar
+     * <p><b>Nace en BORRADOR.</b> {@code tg_concepto_tarifa_alta} rechaza insertar
      * conceptos en un tarifario ya VIGENTE, que es exactamente R-TAR-02: se publica una
      * version nueva, no se edita la que rige. Quien arma el escenario carga los
      * conceptos y despues llama a {@link #activar}.
@@ -70,6 +70,15 @@ class FixturaDeTarifas {
                  WHERE id = ?
                 """,
                 tarifarioId);
+    }
+
+    /** Una version avisada no se edita: vuelve a BORRADOR, se corrige y se avisa otra vez, con lo que ahora cobra (R-TAR-08). */
+    void corregir(UUID tarifarioId, Runnable cambio) {
+        dsl.execute("UPDATE catalogo.tarifario SET estado = 'BORRADOR' WHERE id = ?", tarifarioId);
+        cambio.run();
+        dsl.execute(
+                "UPDATE tarifas.cambio_tarifario SET fecha_aviso = now() WHERE tarifario_nuevo_id = ?", tarifarioId);
+        dsl.execute("UPDATE catalogo.tarifario SET estado = 'EN_PREAVISO' WHERE id = ?", tarifarioId);
     }
 
     /** Un tarifario en borrador: el que se puede editar. */

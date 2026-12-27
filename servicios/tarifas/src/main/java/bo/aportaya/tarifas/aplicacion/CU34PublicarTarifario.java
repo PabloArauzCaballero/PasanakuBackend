@@ -172,9 +172,9 @@ public class CU34PublicarTarifario {
     /**
      * Cumplido el preaviso, el nuevo entra y el anterior queda SUSTITUIDO.
      *
-     * <p>El plazo lo verifica **la base** ({@code tg_tarifario_preaviso}). Se comprueba
-     * tambien aca para que sea una regla de negocio con su mensaje, no un error 500 con
-     * el nombre de un trigger.
+     * <p>Si puede entrar lo decide **la base** ({@code tg_tarifario_preaviso}). Se pregunta
+     * tambien aca, a la misma funcion, para que sea una regla de negocio con su mensaje y
+     * no un error 500 con el nombre de un trigger.
      */
     @Transactional
     public SalidaVigencia ponerVigente(UUID tarifarioNuevoId, ContextoSesion ctx) {
@@ -191,28 +191,11 @@ public class CU34PublicarTarifario {
                         "Un tarifario " + nuevo.estado() + " es inmutable: hay que crear una version nueva.");
             }
 
-            var cambio = tarifarios
-                    .cambioDe(dsl, tarifarioNuevoId)
-                    .orElseThrow(() ->
-                            new ErrorDeNegocio(CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio."));
-
-            var vigencia = new EntradaEnVigencia(cambio.fechaAviso(), cambio.diasPreaviso(), cambio.requierePreaviso());
-            // AP-CU34-01 · R-TAR-08.
-            if (cambio.requierePreaviso() && (cambio.fechaAviso() == null || !vigencia.cumplidoEn(ahora))) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 1),
-                        "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
+            if (tarifarios.cambioDe(dsl, tarifarioNuevoId).isEmpty()) {
+                throw new ErrorDeNegocio(CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio.");
             }
-
-            // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
-            tarifarios
-                    .vigenteDe(dsl, nuevo.codigo())
-                    .ifPresent(rige -> relevo.hacer(dsl, rige, nuevo, vigencia.avisado(), ahora));
-            if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
-            }
+            relevo.hacer(dsl, nuevo, ahora);
 
             outbox.emitir(
                     dsl,

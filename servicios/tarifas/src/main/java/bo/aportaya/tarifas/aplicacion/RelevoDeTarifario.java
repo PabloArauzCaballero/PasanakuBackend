@@ -16,26 +16,41 @@ final class RelevoDeTarifario {
         this.tarifarios = tarifarios;
     }
 
-    /** Cierra la que rige. Antes de abrir la nueva: si no, el EXCLUDE de R-TAR-01 la rechaza por solapamiento. */
-    void hacer(DSLContext dsl, Tarifario rige, Tarifario nuevo, boolean avisado, OffsetDateTime ahora) {
+    /** Pone en vigencia la nueva y cierra la que rige, si hay. */
+    void hacer(DSLContext dsl, Tarifario nuevo, OffsetDateTime ahora) {
+        // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
+        var rige = tarifarios.vigenteDe(dsl, nuevo.codigo());
+        rige.ifPresent(r -> exigirQueSeaMasNueva(r, nuevo));
+        // AP-CU34-01 · R-TAR-08: el plazo, lo que se aviso y lo que se paga hoy. Lo decide la base, igual que al
+        // entrar.
+        tarifarios.faltaAviso(dsl, nuevo.id()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(34, 1), "Esta version no puede entrar: " + motivo + ".");
+        });
+        // Se cierra antes de abrir la nueva: si no, el EXCLUDE de R-TAR-01 la rechaza por solapamiento.
+        rige.ifPresent(r -> {
+            exigirQueNoPierda(dsl, r, nuevo);
+            tarifarios.sustituir(dsl, r.id(), ahora);
+        });
+        if (!tarifarios.cambiarEstado(dsl, nuevo.id(), nuevo.estado(), "VIGENTE")) {
+            throw new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
+        }
+    }
+
+    private void exigirQueSeaMasNueva(Tarifario rige, Tarifario nuevo) {
         if (rige.version() > nuevo.version()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(34, 7), "Ya rige la version " + rige.version() + ": no se vuelve a una anterior.");
         }
+    }
+
+    private void exigirQueNoPierda(DSLContext dsl, Tarifario rige, Tarifario nuevo) {
         var pierde = tarifarios.operacionesQuePierde(dsl, rige.id(), nuevo.id());
         if (!pierde.isEmpty()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(34, 8),
-                    "A esta version le falta la tarifa de " + String.join(", ", pierde)
-                            + ", que hoy se cobra: esas operaciones se rechazarian. Carga la que falta en esta misma version y"
-                            + " volve a intentar; si va a ser gratuita, tambien se carga.");
+                    "A esta version le falta la tarifa, para algun importe, de " + String.join(", ", pierde)
+                            + ", que hoy se cobra: esas operaciones se rechazarian. Carga lo que falta en esta misma version"
+                            + " y volve a intentar; si va a ser gratuito, tambien se carga.");
         }
-        // R-TAR-08: se compara con lo que se paga hoy, no con una version que nunca rigio.
-        if (!avisado && tarifarios.subeElPrecio(dsl, rige.id(), nuevo.id(), ahora)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(34, 1),
-                    "Esta version cobra mas que la que rige y se publico sin preaviso: publicala como incremento.");
-        }
-        tarifarios.sustituir(dsl, rige.id(), ahora);
     }
 }

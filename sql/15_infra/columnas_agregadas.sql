@@ -291,6 +291,8 @@ ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS matricula_seprec
 COMMENT ON COLUMN publicidad.socio_comercial.matricula_seprec IS 'UQ, NULL';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS representante_legal_id UUID;
 COMMENT ON COLUMN publicidad.socio_comercial.representante_legal_id IS 'FK, NULL, M1';
+ALTER TABLE tarifas.cambio_tarifario ADD COLUMN IF NOT EXISTS precios_avisados JSONB;
+COMMENT ON COLUMN tarifas.cambio_tarifario.precios_avisados IS 'NULL';
 ALTER TABLE tarifas.cotizacion_comision ADD COLUMN IF NOT EXISTS cotizada_por UUID;
 COMMENT ON COLUMN tarifas.cotizacion_comision.cotizada_por IS 'NULL';
 ALTER TABLE tarifas.cotizacion_comision ADD COLUMN IF NOT EXISTS huella_pedido CHAR(64);

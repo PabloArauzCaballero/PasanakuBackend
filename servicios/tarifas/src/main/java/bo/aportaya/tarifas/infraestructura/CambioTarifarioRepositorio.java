@@ -1,5 +1,7 @@
 package bo.aportaya.tarifas.infraestructura;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -105,14 +107,22 @@ public class CambioTarifarioRepositorio {
                 .execute();
     }
 
+    /** Si el control de la base (R-TAR-08) lo rechaza, sale con el mismo AP-CU34-01 que da el servicio. */
     public boolean cambiarEstado(DSLContext dsl, UUID id, String desde, String hacia) {
-        return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
-                        .set(DSL.field("estado", String.class), hacia)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(id)
-                                .and(DSL.field("estado", String.class).eq(desde)))
-                        .execute()
-                == 1;
+        try {
+            return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
+                            .set(DSL.field("estado", String.class), hacia)
+                            .where(DSL.field("id", UUID.class)
+                                    .eq(id)
+                                    .and(DSL.field("estado", String.class).eq(desde)))
+                            .execute()
+                    == 1;
+        } catch (RuntimeException e) {
+            if (String.valueOf(e.getMessage()).contains("R-TAR-08")) {
+                throw new ErrorDeNegocio(CodigoError.de(34, 1), "Esta version todavia no puede entrar en vigencia.");
+            }
+            throw e;
+        }
     }
 
     /** La version de ese codigo que hoy rige; no siempre es la anterior de la que va a entrar. */
@@ -127,17 +137,16 @@ public class CambioTarifarioRepositorio {
                 .flatMap(id -> ver(dsl, id));
     }
 
-    /** Lo que la version que rige tiene con tarifa y la nueva no: desde la condicion 98 esas operaciones se rechazarian. */
+    /**
+     * Lo que la version que rige cotiza y la nueva no, en algun importe: desde la condicion 98 esas operaciones se
+     * rechazarian. Cuenta tambien el escalonado al que le falta un tramo.
+     */
     public List<String> operacionesQuePierde(DSLContext dsl, UUID vigenteId, UUID nuevoId) {
         return dsl.fetch(
                         """
-                        SELECT DISTINCT h.codigo
-                          FROM tarifas.concepto_tarifa c
-                          JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id AND h.activo
-                         WHERE c.tarifario_id = ? AND c.activo
-                           AND NOT EXISTS (SELECT 1 FROM tarifas.concepto_tarifa n
-                                            WHERE n.tarifario_id = ? AND n.activo
-                                              AND n.hecho_generador_id = c.hecho_generador_id)
+                        SELECT h.codigo
+                          FROM tarifas.fn_tar_sin_precio(tarifas.fn_tar_foto(?), tarifas.fn_tar_foto(?), now()) AS p (hecho)
+                          JOIN tarifas.catalogo_hecho_generador h ON h.id = p.hecho AND h.activo
                          ORDER BY h.codigo
                         """,
                         vigenteId,
@@ -145,11 +154,10 @@ public class CambioTarifarioRepositorio {
                 .getValues(0, String.class);
     }
 
-    /** R-TAR-08: si la nueva cobra mas, o algo que hoy no existe. La cuenta es la misma funcion que usa el trigger de la base. */
-    public boolean subeElPrecio(DSLContext dsl, UUID vigenteId, UUID nuevoId, OffsetDateTime ahora) {
-        return dsl.fetchOne(
-                        "SELECT tarifas.fn_tar_sube_precio(?, ?, CAST(? AS timestamptz))", vigenteId, nuevoId, ahora)
-                .get(0, Boolean.class);
+    /** R-TAR-08: por que la version no puede entrar, si no puede. Es la misma funcion y la misma hora con que decide el trigger. */
+    public Optional<String> faltaAviso(DSLContext dsl, UUID nuevoId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT tarifas.fn_tar_falta_aviso(?, now())", nuevoId)
+                .get(0, String.class));
     }
 
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */

@@ -144,11 +144,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         assertThat(rechazaLaBase("DELETE FROM tarifas.concepto_tarifa WHERE id = '%s'".formatted(b.conceptoId())))
                 .contains("R-TAR-02");
 
-        // HUECO DECLARADO: `tg_concepto_tarifa_inmutable` es BEFORE DELETE OR UPDATE.
-        // **No cubre INSERT**, asi que agregar un concepto NUEVO a un tarifario ya
-        // vigente si entra. La prueba lo deja escrito en vez de afirmar lo contrario:
-        // un concepto colado despues de publicar cobra algo que el tarifario publicado
-        // no anunciaba. Esta en docs/planes/informes/carril-2B.md como H-8.
+        // Tampoco se agrega un concepto despues de publicar: cobraria algo que el tarifario
+        // publicado no anunciaba (H-8 de docs/planes/informes/carril-2B.md, cerrado).
         UUID otroHecho = fixtura.hechoGenerador("OTRO-" + corto());
         assertThat(rechazaLaBase(
                         """
@@ -158,13 +155,12 @@ class CU34RechazosTest extends BaseDeTarifas {
                              sujeto_obligado, forma_cobro, momento_cobro, gravado_iva, gravado_it,
                              precio_incluye_impuesto, orden_aplicacion, activo)
                         VALUES (gen_random_uuid(), '%s', '%s', 'COLADO', 'Agregado despues',
-                                'La DDL todavia lo admite', 'FIJO', 'SIN_BASE', 5.00,
+                                'No estaba al publicar', 'FIJO', 'SIN_BASE', 5.00,
                                 'PLATAFORMA_ASUME', 'COMPENSACION', 'AL_DEVENGAR', false, false,
                                 false, 9, true)
                         """
                                 .formatted(b.tarifarioId(), otroHecho)))
-                .as("la DDL todavia admite el INSERT: es el hueco H-8, no una regla que funcione")
-                .isEmpty();
+                .contains("R-TAR-02");
     }
 
     @Test
@@ -218,7 +214,8 @@ class CU34RechazosTest extends BaseDeTarifas {
         Base b = base();
         var salida = transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0, "ACTA-1"), b.ctx()));
         String deLaNueva = "UPDATE tarifas.concepto_tarifa SET activo = ? WHERE tarifario_id = ?";
-        dslFixtura.execute(deLaNueva, false, salida.tarifarioNuevoId());
+        UUID nueva = salida.tarifarioNuevoId();
+        fixtura.corregir(nueva, () -> dslFixtura.execute(deLaNueva, false, nueva));
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
                 .satisfies(
@@ -228,7 +225,7 @@ class CU34RechazosTest extends BaseDeTarifas {
         assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);
         assertThat(contar(rige, salida.tarifarioNuevoId())).isZero();
 
-        dslFixtura.execute(deLaNueva, true, salida.tarifarioNuevoId());
+        fixtura.corregir(nueva, () -> dslFixtura.execute(deLaNueva, true, nueva));
         transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
         assertThat(contar(rige, salida.tarifarioNuevoId())).isEqualTo(1);
     }
@@ -241,13 +238,13 @@ class CU34RechazosTest extends BaseDeTarifas {
         String deLaNueva = "UPDATE tarifas.concepto_tarifa SET activo = ? WHERE tarifario_id = ?";
         String rige = "SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'";
         UUID dos = publicada(b);
-        dslFixtura.execute(deLaNueva, false, dos);
+        fixtura.corregir(dos, () -> dslFixtura.execute(deLaNueva, false, dos));
         UUID tres = publicada(new Base(b.codigo(), dos, b.conceptoId(), b.ctx()));
 
         assertThat(alEntrar(tres, b)).isEqualTo("AP-CU34-08");
         assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);
 
-        dslFixtura.execute(deLaNueva, true, tres);
+        fixtura.corregir(tres, () -> dslFixtura.execute(deLaNueva, true, tres));
         transaccion.execute(t -> tarifarioCU.ponerVigente(tres, b.ctx()));
         assertThat(contar(rige, tres)).isEqualTo(1);
         assertThat(contar(rige, b.tarifarioId())).isZero();

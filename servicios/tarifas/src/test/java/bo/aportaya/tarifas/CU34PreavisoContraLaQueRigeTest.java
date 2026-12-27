@@ -94,11 +94,11 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
         assertThat(alEntrar(dos)).isEqualTo("AP-CU34-01");
 
         precio(dos, "0.0030");
-        UUID otro = concepto(dos, "COM-NUEVA", "0.0010");
+        fixtura.corregir(dos, () -> concepto(dos, "COM-NUEVA", "0.0010"));
         assertThat(alEntrar(dos)).isEqualTo("AP-CU34-01");
         assertThat(rechazaLaBase(cerrarYAbrir(dos))).contains("R-TAR-08");
 
-        dslFixtura.execute("DELETE FROM tarifas.concepto_tarifa WHERE id = ?", otro);
+        editar(dos, "DELETE FROM tarifas.concepto_tarifa WHERE codigo = 'COM-NUEVA' AND tarifario_id = ?", dos);
         assertThat(alEntrar(dos)).isEqualTo("entra");
     }
 
@@ -106,14 +106,16 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
     @DisplayName("rechaza si algun importe paga mas: cuentan el piso, el techo y cada tramo")
     void elPisoElTechoYLosTramos() {
         UUID dos = publicada(uno, "REDUCCION", 0, "0.0020");
-        dslFixtura.execute("UPDATE tarifas.concepto_tarifa SET monto_minimo = 1.00 WHERE tarifario_id = ?", dos);
+        editar(dos, "UPDATE tarifas.concepto_tarifa SET monto_minimo = 1.00 WHERE tarifario_id = ?", dos);
         assertThat(alEntrar(dos)).as("un importe chico paga el piso").isEqualTo("AP-CU34-01");
 
-        dslFixtura.execute(
+        editar(
+                dos,
                 "UPDATE tarifas.concepto_tarifa SET monto_minimo = NULL, monto_maximo = 5.00 WHERE tarifario_id = ?",
                 dos);
         UUID tramo = UUID.randomUUID();
-        dslFixtura.execute(
+        editar(
+                dos,
                 """
                 INSERT INTO tarifas.regla_tarifa
                     (id, concepto_tarifa_id, orden, condicion, monto_base_desde, monto_base_hasta, valor_porcentual,
@@ -125,7 +127,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
                 dos);
         assertThat(alEntrar(dos)).as("un tramo del medio paga mas").isEqualTo("AP-CU34-01");
 
-        dslFixtura.execute("UPDATE tarifas.regla_tarifa SET valor_porcentual = 0.0030 WHERE id = ?", tramo);
+        editar(dos, "UPDATE tarifas.regla_tarifa SET valor_porcentual = 0.0030 WHERE id = ?", tramo);
         assertThat(alEntrar(dos)).isEqualTo("entra");
     }
 
@@ -145,7 +147,8 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
     @DisplayName("rechaza sin aviso un impuesto que hoy no se paga, aunque empiece despues")
     void elImpuestoQueEmpiezaDespues() {
         UUID dos = publicada(uno, "REDUCCION", 0, "0.0030");
-        dslFixtura.execute(
+        editar(
+                dos,
                 """
                 UPDATE tarifas.concepto_tarifa SET sujeto_obligado = 'ORGANIZADOR' WHERE tarifario_id = ?
                 """,
@@ -172,7 +175,10 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
                     VALUES ('IVA', 'IVA', 0.13, 'SOBRE_PRECIO', 'Prueba', current_date + 10)
                     """);
             boolean sube = dslFixtura
-                    .fetchOne("SELECT tarifas.fn_tar_sube_precio(?, ?, now())", deHoy, nueva)
+                    .fetchOne(
+                            "SELECT tarifas.fn_tar_sube_precio(tarifas.fn_tar_foto(?), tarifas.fn_tar_foto(?), now())",
+                            deHoy,
+                            nueva)
                     .get(0, Boolean.class);
             estado.setRollbackOnly();
             return sube;
@@ -235,10 +241,15 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
     }
 
     private void precio(UUID tarifario, String porcentaje) {
-        dslFixtura.execute(
+        editar(
+                tarifario,
                 "UPDATE tarifas.concepto_tarifa SET valor_porcentual = ? WHERE tarifario_id = ?",
                 new BigDecimal(porcentaje),
                 tarifario);
+    }
+
+    private void editar(UUID tarifario, String sql, Object... valores) {
+        fixtura.corregir(tarifario, () -> dslFixtura.execute(sql, valores));
     }
 
     private String alEntrar(UUID version) {

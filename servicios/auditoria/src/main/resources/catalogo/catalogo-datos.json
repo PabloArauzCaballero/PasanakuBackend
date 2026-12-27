@@ -211,7 +211,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 32,
    "tablasDeNegocio": 27,
-   "columnas": 359,
+   "columnas": 360,
    "relaciones": 62,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -11643,6 +11643,7 @@
     "ck_tarifario_moneda_base",
     "ex_tarifario_vigente",
     "uq_tarifario_clave",
+    "ck_tarifario_sustituido_cerrado",
     "ck_tarifario_publicado"
    ],
    "columnas": [
@@ -11927,7 +11928,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_sustituido_cerrado, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -98285,6 +98286,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "precios_avisados",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa precios avisados en el modelo de cambio_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -98932,6 +98943,7 @@
    "reglas": [
     "ck_concepto_metodo",
     "ck_concepto_piso_techo",
+    "uq_concepto_tarifa_hecho_orden",
     "ck_concepto_porcentual_fraccion",
     "ck_concepto_precio_final"
    ],
@@ -99241,7 +99253,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_porcentual_fraccion, ck_concepto_precio_final.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, uq_concepto_tarifa_hecho_orden, ck_concepto_porcentual_fraccion, ck_concepto_precio_final.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
