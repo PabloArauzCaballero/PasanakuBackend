@@ -25,6 +25,8 @@ Pedido durante la sesión (no son filas de la lista):
 
 Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimiento, Contabilidad, Finanzas, Riesgos, Fraude, Tesorería, administración de identidad y cualquier cargo personalizado que solo tenga `AUDITORIA_LEER`. Ninguna pantalla de esos cargos las llama (`tareas-por-rol.spec.ts`). `RESPONSABLE_SEGURIDAD` las conserva (`RutasDeSistemasPorCargoWebTest`, por HTTP con la semilla real). A un cargo personalizado que las necesite hay que sumarle `TABLERO_SISTEMAS_VER`.
 
+**Cambio visible:** Tesorería, Contabilidad y los demás cargos que entraban con `AUDITORIA_LEER` ya no ven «Arquitectura y estado» (`/operacion/estado`): no hay tarjeta en el Tablero y la dirección directa vuelve al Tablero. La ven quienes operan y tienen `TABLERO_SISTEMAS_VER` (administrador de plataforma, auditoría). Las pruebas de navegador de esa pantalla entran como `ADMIN_PLATAFORMA` y suman el caso negativo de Tesorería; los 4 archivos tocados pasan (26 + 10 casos, contando la repetición), backoffice 2517 de 2517, typecheck y lint en verde. `RESPONSABLE_SEGURIDAD` y `SYSTEMS_ADMIN` no tienen Operación, así que tampoco la veían antes.
+
 ## A medias
 ### e13 H1.S1.M2 — Pares incompatibles
 - Qué anda: filas 7 y 8 sembradas (17 pares), con prueba.

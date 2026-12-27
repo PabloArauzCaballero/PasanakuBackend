@@ -28,7 +28,7 @@ for (const viewport of VIEWPORTS) {
     test(`operacion/estado — ${viewport.nombre} × ${tema}`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height })
       await page.emulateMedia({ colorScheme: tema })
-      await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
+      await iniciarSesionDePrueba(page, permisosDeCargo('ADMIN_PLATAFORMA'))
       await navegarSinRecargar(page, '/operacion/estado')
       await expect(page.locator('table[role="table"]')).toBeVisible()
       await page.screenshot({ path: `../../.playwright/backoffice/visual/operacion-estado.${viewport.nombre}.${tema}.png`, fullPage: true })
