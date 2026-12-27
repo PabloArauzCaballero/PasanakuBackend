@@ -5,7 +5,7 @@
 - Kill-test: una pieza que no sea antecesora de la rama, o una corrida de los generadores que cambie algo.
 
 ## Alcance
-- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`), plataforma (`53eba838e`), mora (`ea806732c`), tarifas (`5fad29d3d`), banco (`aaa78f059`) y cuatro ajustes de la revisión.
+- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, después `c210b37d7` y al final `0e85b93a3`), archivos y accesos de negocio (`fe169277e`), plataforma (`53eba838e`), mora (`ea806732c`), tarifas (`5fad29d3d`), banco (`792a09220`) y cuatro ajustes de la revisión.
 - OUT: abrir el PR, encender el pago automático y las suites completas, que corre la CI. Las demás piezas de la tanda se suman después.
 
 ## H1 — Las cinco piezas en una rama
@@ -22,7 +22,7 @@
 | H1.S1.M3 | Base de `dev` con datos | Dos vueltas; la segunda no cambia nada | `sql/aplicar.sql` y `sembrar.sql` | HECHO |
 | H1.S1.M4 | Cuatro ajustes de la revisión | Los dos de código fallan sin el cambio | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | HECHO |
 | H1.S1.M5 | Compilar todo y probar donde hubo choque | 0 fallas | `./gradlew testClasses` y las pruebas de esos archivos | HECHO |
-| H1.S1.M6 | Los 17 verificadores | Todos en verde | `scripts/verificar_*.py` | HECHO |
+| H1.S1.M6 | Los 18 verificadores | Todos en verde | `scripts/verificar_*.py` | HECHO |
 | H1.S1.M7 | Un único orden de despliegue | Cada dependencia entre piezas está en un paso | REPORTE | HECHO |
 
 ### H1.S2 — Lo que mostró la CI y el pago automático final
@@ -46,7 +46,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Sumar `d43ba4ef5` y después `5fad29d3d` (tarifas) y repetir lo mismo | Las mismas condiciones; las tres consultas previas en SEGUIR después de sembrar | los mismos comandos y `despliegue/diagnosticos/` | HECHO |
-| H1.S3.M2 | Sumar `aaa78f059` (banco) y repetir lo mismo | Las mismas condiciones; `entregas` por encima de 7.0.0 con los campos de las dos | los mismos comandos y `ng test` | HECHO |
+| H1.S3.M2 | Sumar `aaa78f059` y después `792a09220` (banco) y repetir lo mismo | Las mismas condiciones; `entregas` por encima de 7.0.0 con los campos de las dos | los mismos comandos y `ng test` | HECHO |
 | H1.S3.M3 | La prueba de memoria de las fotos no depende de la carga de la máquina | Verde con carga; roja con una fuga de 0,5 MB por foto y con un cupo de dos copias | `CU152MemoriaMinioRealTest` | HECHO |
 | H1.S3.M4 | «Crear grupo» cierra su intento aunque la persona haya salido | Falla sin el cambio | `crear_grupo_tras_corte_test.dart` | HECHO |
 | H1.S3.M5 | Un control del máximo del tope del recargo | Falla si uno de los seis lugares difiere | `TopeDelRecargoContratoTest` | HECHO |

@@ -15,3 +15,4 @@ OK scripts/verificar_pruebas_web.py
 OK scripts/verificar_rol_real.py
 OK scripts/verificar_rutas_frontend.py
 OK scripts/verificar_seguridad.py
+OK scripts/verificar_tarifas.py
