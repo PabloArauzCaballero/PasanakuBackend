@@ -37,10 +37,12 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("Dada una factura sin cobros con una corrección pedida · Cuando la aprueba otra persona · Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente")
+    @DisplayName(
+            "Dada una factura sin cobros con una corrección pedida · Cuando la aprueba otra persona · Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente")
     void aprobada() {
         consumir(ENERO, "100", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
         var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
         assertThat(nota.estado()).isEqualTo("PENDIENTE");
         assertThat(nota.monto()).isEqualByComparingTo("100.00");
@@ -64,10 +66,12 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("Dada una factura con una corrección pendiente · Cuando se pide otra o se resuelve dos veces · Entonces se rechaza, y solo tras un rechazo se puede pedir de nuevo")
+    @DisplayName(
+            "Dada una factura con una corrección pendiente · Cuando se pide otra o se resuelve dos veces · Entonces se rechaza, y solo tras un rechazo se puede pedir de nuevo")
     void sinDuplicar() {
         consumir(ENERO, "10", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
         var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
 
         assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienAprueba)))
@@ -81,10 +85,12 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("Dada una corrección pedida · Cuando quien la pidió intenta aprobarla · Entonces la aplicación y la base la rechazan")
+    @DisplayName(
+            "Dada una corrección pedida · Cuando quien la pidió intenta aprobarla · Entonces la aplicación y la base la rechazan")
     void mismaPersona() {
         consumir(ENERO, "10", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
         var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
 
         assertThatThrownBy(() -> comoServicio(() -> correccion.resolver(nota.id(), true, quienPide)))
@@ -99,16 +105,22 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName("Dada una factura con un cobro registrado · Cuando se pide o se aprueba su corrección · Entonces se rechaza porque ya tiene cobros")
+    @DisplayName(
+            "Dada una factura con un cobro registrado · Cuando se pide o se aprueba su corrección · Entonces se rechaza porque ya tiene cobros")
     void cobrada() {
         consumir(ENERO, "10", "BOB");
         consumir(FEBRERO, "20", "BOB");
         UUID enero = liquidar(ENERO).facturaPublicidadId();
         UUID febrero = liquidar(FEBRERO).facturaPublicidadId();
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(febrero, MOTIVO, quienPide)))
+                .as("sin el aviso de erp no se sabe si se cobro")
+                .hasMessageContaining("Todavia no se sabe");
+        UUID cuentaDeFebrero = UUID.randomUUID();
+        cuentaAbierta(febrero, cuentaDeFebrero);
         var pedidaAntesDelCobro = comoServicio(() -> correccion.solicitar(febrero, MOTIVO, quienPide));
 
         aviso(enero, UUID.randomUUID(), false);
-        aviso(febrero, UUID.randomUUID(), true);
+        aviso(febrero, cuentaDeFebrero, true);
 
         assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(enero, MOTIVO, quienPide)))
                 .hasMessageContaining("ya tiene cobros");
@@ -125,12 +137,24 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
         UUID factura = liquidar(ENERO).facturaPublicidadId();
         aviso(factura, UUID.randomUUID(), true);
 
-        var pagina = comoServicio(() -> correccion.facturas(null, 100));
-        var fila = pagina.stream().filter(f -> f.id().equals(factura)).findFirst().orElseThrow();
-        assertThat(fila.tieneCobros()).isTrue();
+        var pagina = comoServicio(() -> correccion.facturas(null, 100, quienPide));
+        var fila =
+                pagina.stream().filter(f -> f.id().equals(factura)).findFirst().orElseThrow();
+        assertThat(fila.conCobros()).isTrue();
         assertThat(fila.monto()).isEqualByComparingTo("10.00");
-        assertThat(comoServicio(() -> correccion.facturas(factura, 100)))
+        assertThat(comoServicio(() -> correccion.facturas(factura, 100, quienPide)))
                 .noneMatch(f -> f.id().equals(factura));
+    }
+
+    private void cuentaAbierta(UUID factura, UUID cuentaPorCobrar) {
+        comoServicio(() -> {
+            cobros.procesar(
+                    "aportaya.erp.cuenta_de_publicidad_abierta",
+                    UUID.randomUUID().toString(),
+                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}"
+                            .formatted(cuentaPorCobrar, factura));
+            return null;
+        });
     }
 
     /** Los dos avisos de erp, dos veces cada uno: la entrega es al menos una vez y sin orden entre topicos. */

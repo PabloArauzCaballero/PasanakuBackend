@@ -37,6 +37,17 @@ public class NotaDeCreditoRepositorio {
                 .isEmpty();
     }
 
+    /** Si erp ya aviso que cuenta por cobrar abrio para la factura: sin eso no se sabe si se cobro. */
+    public boolean cuentaConocida(DSLContext dsl, UUID facturaId) {
+        return !dsl.resultQuery(
+                        """
+                        SELECT 1 FROM publicidad.cobro_de_factura_publicidad WHERE factura_publicidad_id = ?::uuid LIMIT 1
+                        """,
+                        facturaId)
+                .fetch()
+                .isEmpty();
+    }
+
     /** De la mas nueva a la mas vieja; {@code despuesDe} es la ultima factura de la pagina anterior, o nada. */
     public List<FacturaCorregible> facturas(DSLContext dsl, UUID despuesDe, int limite) {
         return dsl.resultQuery(

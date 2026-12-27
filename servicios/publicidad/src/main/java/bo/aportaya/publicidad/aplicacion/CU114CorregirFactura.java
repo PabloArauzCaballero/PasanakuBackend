@@ -130,6 +130,11 @@ public class CU114CorregirFactura {
                     CodigoError.de(114, 13),
                     "Esa factura ya tiene cobros: no se corrige con esta nota, lo resuelve Contabilidad.");
         }
+        if (!notas.cuentaConocida(dsl, facturaId)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(114, 17),
+                    "Todavia no se sabe si esa factura se cobro: falta el aviso de Contabilidad. No se corrige.");
+        }
     }
 
     private static ErrorDeNegocio sinPendiente() {

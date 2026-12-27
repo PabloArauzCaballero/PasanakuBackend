@@ -84,6 +84,9 @@ de liquidar:
 Publicidad sabe de los cobros por `erp.cuenta_de_publicidad_abierta` y `erp.cobro_registrado`. Un cobro que todavía no
 llegó no frena la nota: en ese caso el saldo a favor lo resuelve `erp` con Contabilidad.
 
+Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y la corrección se rechaza
+(AP-CU114-17). Las facturas cuya cuenta se abrió antes de este cambio quedan así y las resuelve Contabilidad.
+
 ## Control diario
 
 Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el

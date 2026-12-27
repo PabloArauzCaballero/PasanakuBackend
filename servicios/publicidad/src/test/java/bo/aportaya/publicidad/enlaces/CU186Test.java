@@ -171,8 +171,7 @@ class CU186Test extends BaseDeEnlaces {
     }
 
     @Test
-    @DisplayName(
-            "Dado un título con marcas de HTML · Cuando se ve la página · Entonces se lee como texto")
+    @DisplayName("Dado un título con marcas de HTML · Cuando se ve la página · Entonces se lee como texto")
     void cu186_los_bloques_se_validan_y_un_script_en_un_titulo_queda_como_texto() {
         PaginaDeEnlaces p = cu186.crear("Bloques", operador);
         for (Bloque malo : List.of(
@@ -233,8 +232,8 @@ class CU186Test extends BaseDeEnlaces {
         PaginaDeEnlaces p = conBorrador(enlace(AJENO));
         cu186.publicar(p.id(), p.version(), operador);
 
-        assertThatThrownBy(() -> dsl.execute(
-                        "update publicidad.pagina_enlaces set codigo = 'OtroCodigo1' where id = ?", p.id()))
+        assertThatThrownBy(() ->
+                        dsl.execute("update publicidad.pagina_enlaces set codigo = 'OtroCodigo1' where id = ?", p.id()))
                 .hasMessageContaining("R-ENL-06");
         assertThatThrownBy(() -> dsl.execute(
                         """
