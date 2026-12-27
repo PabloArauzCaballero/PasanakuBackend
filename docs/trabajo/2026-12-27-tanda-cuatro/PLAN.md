@@ -5,7 +5,7 @@
 - Kill-test: una pieza que no sea antecesora de la rama, o una corrida de los generadores que cambie algo.
 
 ## Alcance
-- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5` y después `c210b37d7`, que lo reemplaza) y cuatro ajustes de la revisión.
+- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5` y después `c210b37d7`, que lo reemplaza), archivos y accesos de negocio (`fe169277e`) y cuatro ajustes de la revisión.
 - OUT: abrir el PR, encender el pago automático y las suites completas, que corre la CI. Las demás piezas de la tanda se suman después.
 
 ## H1 — Las tres piezas en una rama
@@ -33,6 +33,7 @@
 | H1.S2.M1 | Partir `AlarmasContratoTest`, que llegó a 300 líneas | Las mismas 8 pruebas, en archivos de menos de 200 | `./gradlew testBarrido` y `contractTest` de comun-pruebas | HECHO |
 | H1.S2.M2 | Formato y análisis de la app y los demás paquetes | 0 errores en los 11 | `yarn lint`, `yarn typecheck` | HECHO |
 | H1.S2.M3 | Sumar `c210b37d7` y repetir M2, M3, M5 y M6 | Las mismas condiciones | los mismos comandos | HECHO |
+| H1.S2.M4 | Sumar `fe169277e` y repetir lo mismo | Las mismas condiciones; ALR-68 y ALR-69 en la lista | los mismos comandos | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -16,10 +16,12 @@ vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
 > col|aportes|corrida_pago_automatico|sin_datos|integer|NO|
 > col|aportes|corrida_pago_automatico|terminada|boolean|NO|false
 > col|aportes|preferencia_pago_automatico|encendido_por|uuid|YES|
+> col|conversaciones|miembro_socio_chat|version_sin_aplicar|bigint|YES|
 > col|entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
 > col|entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
 > col|entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
 > disparador|aportes.corrida_pago_automatico|tg_corrida_pago_automatico_append_only
+> funcion|aportes.fn_ops_accesos_sin_verificar()|ff3baaa01cbfd3d7b909e1dba9f20d8d|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_pago_automatico(timestamp with time zone)|a28c7fbff98d6526edf2bafe08c9002a|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > permiso|aportes|corrida_pago_automatico|pasanaku|DELETE
@@ -38,20 +40,23 @@ vuelta 2: esquema salida 0, semillas salida 0, 578 tablas, 2668 filas
 
 ## datos, de dev a la primera vuelta (tabla|filas|huella)
 > aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
-< aportes.preferencia_pago_automatico|2|bf743b79e13852c3c60c124e6da439cc
-> aportes.preferencia_pago_automatico|2|ffc38b7bdf4c27d2c3ed682a04cb4b2e
-< entregas.verificacion_cuenta_destino|1|31c20106eac3871ff809fd7149a917c8
-> entregas.verificacion_cuenta_destino|1|139a5a3b4059735c3028a3ec02c9d8ce
-< notificaciones.evento_notificable|84|895c2a017bb95b20f16f2f6499bb7e3c
-> notificaciones.evento_notificable|87|893ffddc346fc4c7446bf70ff380b0a3
-< notificaciones.plantilla_mensaje|257|7c190e0d06e9ef9b409fb11112fa5f5b
-> notificaciones.plantilla_mensaje|266|f0d4a840a29b0c59b978a5a213685ed3
-< notificaciones.version_plantilla|289|ef21d4a100baa0fbbfe4fd54d219f4db
-> notificaciones.version_plantilla|298|7b0b9995184a5a0cafef58247c98df80
+< aportes.preferencia_pago_automatico|2|41073cd11acca6f9cf557f034ab0813e
+> aportes.preferencia_pago_automatico|2|3dd56b33f31fe47654c21824504f83f0
+< entregas.verificacion_cuenta_destino|1|3bafa744c3c229a0a60da0847475c761
+> entregas.verificacion_cuenta_destino|1|df4338b49d0f53ebe0fce9ea1535cf1d
+< notificaciones.evento_notificable|84|df214d2109b2cde2cd554fe51d3a8214
+> notificaciones.evento_notificable|87|305cd8a458da9a93ae12998a1464bdbc
+< notificaciones.plantilla_mensaje|257|cd5ba8065f7a2cf8fb5959dbe20d39d1
+> notificaciones.plantilla_mensaje|266|81dbf86aa63ed62ef77f9109690df266
+< notificaciones.version_plantilla|289|c62e7fa945fd11213739bed86192e453
+> notificaciones.version_plantilla|298|c54ac1baf44728055d2c2a92cd4dd06d
 ## datos, entre la primera y la segunda: 0 lineas
 
 ## lo guardado antes sigue
 preferencias 2, con persona 0
 decisiones 1, con datos decididos 0
+miembros de negocio en el chat 0
 
-## prueba_humo.sql sobre una base nueva: 193 OK, 0 FALLA
+## base nueva
+prueba_humo.sql: 193 OK, 0 FALLA
+alarmas leidas con su rol (probar_con_el_rol.py): 56 consultas con rol_alarmas: 0 fallas
