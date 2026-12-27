@@ -35,39 +35,39 @@ Todo lo demás es de otras ramas: #1060 (`163c42d37` y sus uniones), #1149, #977
 - Ambigüedades: si encender debe pedir confirmación antes de habilitarlo (coordinadora). Un intento por día hasta la mora, con dos avisos: decisión provisional ya registrada en #1061.
 
 ## H1 — La cuota se cobra sola, una vez y a nombre de la persona
-**CA:** Dada una cuota con el pago automático encendido, cuando vence y hay saldo, entonces queda pagada con un solo débito a nombre de quien lo encendió. **DoD:** pruebas con PostgreSQL y el rol real, regresión de `aportes`, verificadores en verde. **Estado:** TODO
+**CA:** Dada una cuota con el pago automático encendido, cuando vence y hay saldo, entonces queda pagada con un solo débito a nombre de quien lo encendió. **DoD:** pruebas con PostgreSQL y el rol real, regresión de `aportes`, verificadores en verde. **Estado:** HECHO
 
 ### H1.S1 — Traer lo propio de #1061
-**CA:** `aportes` hace lo de #1061 sin nada de #1060. **DoD:** compila y sus pruebas pasan. **Estado:** TODO
+**CA:** `aportes` hace lo de #1061 sin nada de #1060. **DoD:** compila y sus pruebas pasan. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Aplicar los cambios propios | Compila; no aparece `ConfirmacionDePago` | `./gradlew :servicios:aportes:testClasses` → rc 0 | TODO |
-| H1.S1.M2 | Columna `encendido_por` desde el modelo | Se aplica dos veces sobre una base anterior | `psql -f sql/aplicar.sql` dos veces → rc 0 | TODO |
-| H1.S1.M3 | Interruptor apagado por omisión | Apagado, encender da AP-CU21-16; encendido sin cuenta de servicio, no arranca | `integrationTest --tests '*ArranquePagoAutomatico*' --tests '*CU21PagoAutomaticoDeLaPersona*'` | TODO |
+| H1.S1.M1 | Aplicar los cambios propios | Compila; no aparece `ConfirmacionDePago` | `./gradlew :servicios:aportes:testClasses` → rc 0 | HECHO |
+| H1.S1.M2 | Columna `encendido_por` desde el modelo | Se aplica dos veces sobre una base anterior | `psql -f sql/aplicar.sql` dos veces → rc 0 | HECHO |
+| H1.S1.M3 | Interruptor apagado por omisión | Apagado, encender da AP-CU21-16; encendido sin cuenta de servicio, no arranca | `integrationTest --tests '*ArranquePagoAutomatico*' --tests '*CU21PagoAutomaticoDeLaPersona*'` | HECHO |
 
 ### H1.S2 — Los casos pedidos, con base y rol reales
-**CA:** cada caso tiene su prueba y falla si se quita el cuidado. **DoD:** `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'`. **Estado:** TODO
+**CA:** cada caso tiene su prueba y falla si se quita el cuidado. **DoD:** `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | El mismo cobro dos veces | Un pago y un pedido de débito, seguidos o a la vez | el de la subtarea | TODO |
-| H1.S2.M2 | A mano y automático a la vez | Un solo pago, gane quien gane | idem | TODO |
-| H1.S2.M3 | Saldo insuficiente | Nada debitado y la cuota igual que antes | idem, y en `nucleo-financiero` | TODO |
-| H1.S2.M4 | La participación cambió de manos | Ni a la persona de antes ni a la nueva | idem | TODO |
-| H1.S2.M5 | Apagado en medio | Después de apagarlo no aparece ningún pago | idem | TODO |
-| H1.S2.M6 | Cuota en mora | No se intenta | idem | TODO |
-| H1.S2.M7 | Avisos | Solo el primer fallo y el del último día | idem | TODO |
-| H1.S2.M8 | Caída entre el débito y la cuota pagada | Al volver queda pagada una vez; en el medio no se pide otro débito ni pasa a mora | idem | TODO |
+| H1.S2.M1 | El mismo cobro dos veces | Un pago y un pedido de débito, seguidos o a la vez | el de la subtarea | HECHO |
+| H1.S2.M2 | A mano y automático a la vez | Un solo pago, gane quien gane | idem | HECHO |
+| H1.S2.M3 | Saldo insuficiente | Nada debitado y la cuota igual que antes | idem, y en `nucleo-financiero` | HECHO |
+| H1.S2.M4 | La participación cambió de manos | Ni a la persona de antes ni a la nueva | idem | HECHO |
+| H1.S2.M5 | Apagado en medio | Después de apagarlo no aparece ningún pago | idem | HECHO |
+| H1.S2.M6 | Cuota en mora | No se intenta | idem | HECHO |
+| H1.S2.M7 | Avisos | Solo el primer fallo y el del último día | idem | HECHO |
+| H1.S2.M8 | Caída entre el débito y la cuota pagada | Al volver queda pagada una vez; en el medio no se pide otro débito ni pasa a mora | idem | HECHO |
 
 ### H1.S3 — Regresión y derivados
-**CA:** nada de lo anterior se rompe. **DoD:** los comandos. **Estado:** TODO
+**CA:** nada de lo anterior se rompe. **DoD:** los comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Derivados | La segunda corrida no cambia nada | `bash scripts/regenerar.sh` | TODO |
-| H1.S3.M2 | Regresión de `aportes` y `notificaciones` | 0 fallas | `./gradlew :servicios:aportes:check :servicios:notificaciones:check` | TODO |
-| H1.S3.M3 | Verificadores | Todos en verde | `for v in scripts/verificar_*.py` | TODO |
+| H1.S3.M1 | Derivados | La segunda corrida no cambia nada | `bash scripts/regenerar.sh` | HECHO |
+| H1.S3.M2 | Regresión de `aportes` y `notificaciones` | 0 fallas | `./gradlew :servicios:aportes:check :servicios:notificaciones:check` | HECHO |
+| H1.S3.M3 | Verificadores | Todos en verde | `for v in scripts/verificar_*.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
