@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 # Reporte — Cuarta tanda hacia `dev`
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | `83e58ebff` | Avisos, límite restante, segundo factor de proveedores, tiempos de CI y ALR-67 | [avisos](../2026-12-27-g4-avisos/REPORTE.md) |
 | 2 | `a62b58e00` | La cuenta de cobro rechazada se corrige, y se decide lo que se miró | [cuentas](../2026-12-27-f1-cuentas-rechazadas/REPORTE.md) |
-| 3 | `c210b37d7` (antes, `47b0cdfa5`) | Pago automático de la cuota, **apagado** | [pago automático](../2026-12-27-pago-automatico/REPORTE.md) |
+| 3 | `0e85b93a3` (antes, `47b0cdfa5` y `c210b37d7`) | Pago automático de la cuota, **apagado** | [pago automático](../2026-12-27-pago-automatico/REPORTE.md) |
 | 4 | `fe169277e` | Documentos grandes, memoria y accesos de negocio (ALR-68 y ALR-69) | [archivos](../2026-12-26-s6-archivos/REPORTE.md), [accesos](../2026-12-27-f1-miembros/REPORTE.md) |
 
 ## Completado
@@ -18,19 +18,20 @@
 |---|---|---|---|
 | H1.S1.M1 | Las cuatro piezas y `dev` están en la rama; `f4ba6eaa7`, `1e8b4b37d`, `3e5991fe2` y `0c9c8e696` no | `git merge-base --is-ancestor` | PASS · [unión](./evidencia/union.txt) |
 | H1.S1.M2 | Generados al día, con clientes y ejemplos | `bash scripts/regenerar.sh`, dos veces | PASS: ninguna de las dos cambió un archivo |
-| H1.S1.M3 | La base de `dev` con datos se actualiza dos veces | `sql/aplicar.sql` y `60_semillas/sembrar.sql` | PASS: una tabla, cinco columnas, tres funciones y 21 filas nuevas; lo guardado sigue y la segunda no cambia nada. `prueba_humo.sql`: 193 OK, 0 FALLA · [base](./evidencia/base.txt) |
+| H1.S1.M3 | La base de `dev` con datos se actualiza dos veces | `sql/aplicar.sql` y `60_semillas/sembrar.sql` | PASS: una tabla, cinco columnas en las tablas que ya estaban, tres funciones, un índice en los hechos de `nucleo-financiero` y 21 filas nuevas; lo guardado sigue y la segunda no cambia nada. `prueba_humo.sql`: 193 OK, 0 FALLA · [base](./evidencia/base.txt) |
 | H1.S1.M4 | Los cuatro ajustes de la revisión | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | PASS; sin el WARN fallan 3, sin la guarda del diálogo falla 1 · [pruebas](./evidencia/pruebas.txt) |
 | H1.S1.M5 | Compila todo, con sus pruebas, y pasa lo que toca cada choque | `./gradlew testClasses` y pruebas por clase | PASS, 0 fallas · [pruebas](./evidencia/pruebas.txt) |
 | H1.S1.M6 | Los 17 verificadores | `scripts/verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 | H1.S2.M1 | `AlarmasContratoTest` queda en tres clases por tema, más el lector común | `testBarrido` y `contractTest` | PASS: las mismas 8 pruebas · [pruebas](./evidencia/pruebas.txt) |
 | H1.S2.M2 | Formato, lint y tipos de los 11 paquetes | `yarn lint`, `yarn typecheck` | PASS · [pruebas](./evidencia/pruebas.txt) |
-| H1.S2.M3 | Pago automático final unido, con todo repetido | los comandos de arriba | PASS |
+| H1.S2.M3 | `c210b37d7` unido, con todo repetido | los comandos de arriba | PASS |
 | H1.S2.M4 | Archivos grandes y accesos de negocio unidos, con todo repetido | los comandos de arriba | PASS |
+| H1.S2.M5 | Pago automático final (`0e85b93a3`) unido, con todo repetido | los comandos de arriba | PASS |
 | H1.S1.M7 | Un único orden de despliegue | abajo | HECHO |
 
 ## Choques y cómo se resolvieron
 Las dos primeras piezas unieron sin choques. Los seis salieron al unir el pago automático (`47b0cdfa5`), y tres de ellos volvieron con
-`c210b37d7`, que pasó ALR-61 y ALR-62 de métricas a consultas sobre la base. Archivos (`fe169277e`) chocó en siete. La tabla dice cómo quedó al final.
+`c210b37d7`, que pasó ALR-61 y ALR-62 de métricas a consultas sobre la base. Archivos (`fe169277e`) chocó en siete, y el retoque final del pago automático (`0e85b93a3`) en uno, la cantidad de columnas. La tabla dice cómo quedó al final.
 
 | Archivo | Qué chocó | Cómo quedó |
 |---|---|---|
@@ -38,7 +39,7 @@ Las dos primeras piezas unieron sin choques. Los seis salieron al unir el pago a
 | `despliegue/ensayos/alarmas/ensayo_metricas.py` | Lista de alarmas y nombres de medidas | ALR-67 con sus 10 casos y ALR-69 con los 3 suyos; los de ALR-61 y ALR-62 salen, porque ahora se prueban contra la base. 42 casos, todos en verde |
 | `…/seguridad/AlarmasContratoTest.java` | Nombres de las reglas esperadas | Los cinco nombres, ahora en `AlarmasEsperadasContratoTest` |
 | `…/seguridad/AlarmasPorMetricasContratoTest.java` | Medidas declaradas y cuántas reglas por métricas (14 y 15) | Las dos medidas de `erp`, la de los chats y **15** reglas: ALR-61 y ALR-62 ya no son por métricas |
-| `scripts/metadata_enriquecida.json` | Cantidad de columnas explicadas (4700 y 4698) | **4710**: las 4697 de `dev`, tres de cuentas, nueve del pago automático y una de los chats |
+| `scripts/metadata_enriquecida.json` | Cantidad de columnas explicadas (4700 y 4698) | **4711**: las 4697 de `dev`, tres de cuentas, diez del pago automático y una de los chats |
 | `docs/Restricciones.md` y `sql/40_reglas/restricciones.sql` | Las funciones de ALR-61, 62 y 68, con sus permisos | Las tres; los dos archivos dicen lo mismo |
 | `…/consumo/LecturaDeMovimientos.java` | Qué identifica a cada aviso | La cuenta en revisión y el cambio del pago automático se avisan cada vez |
 
@@ -60,6 +61,7 @@ Reemplaza a los de cada pieza. Si un paso falla, no se sigue. Base del procedimi
    Comprobar que `PAGO_AUTOMATICO_HABILITADO` no está cargada o vale `false`.
 2. **Base.** Esquema y semillas. Solo agrega: las versiones que están corriendo siguen andando. Sin la columna
    `conversaciones.miembro_socio_chat.version_sin_aplicar`, la versión nueva de `conversaciones` no funciona.
+   El índice nuevo de `nucleo_financiero.evento_dominio` se crea sin `CONCURRENTLY`: mientras se crea, frena las escrituras de esa tabla. Hacerlo en un momento de poco uso.
 3. **Temas de Kafka.** `bash despliegue/host/crear-topicos.sh`, desde el checkout de esta versión. Hay uno nuevo: `aportaya.aportes.pago_automatico_cambiado`.
 4. **Kafka, UNA sola vez, en el primer despliegue.** Detener `notificaciones` y dejar su grupo al final de
    `aportaya.entregas.cuenta_destino_revision_pedida`, con el comando del [reporte de cuentas](../2026-12-27-f1-cuentas-rechazadas/REPORTE.md#para-desplegar): primero
@@ -75,6 +77,8 @@ Reemplaza a los de cada pieza. Si un paso falla, no se sigue. Base del procedimi
 En TEST un solo push despliega todos los servicios: los pasos 1 a 4 se hacen antes del push, y `notificaciones` queda detenido hasta que suba la versión nueva.
 **Volver atrás:** se revierte el código; la base queda como está. `entregas` y el backoffice vuelven juntos.
 **Encender el pago automático** es otro paso, con decisión del dueño: `docs/operacion/pago-automatico-habilitar.md`.
+Un proceso de `aportes` con `PAGO_AUTOMATICO_HABILITADO=false` apaga **todas** las preferencias al arrancar. Antes de encender, confirmar que la variable vale
+`true` en **todas** las réplicas: una sola que arranque en `false` las apaga, y cada persona tendría que encenderla otra vez.
 
 ## A medias
 ninguna
@@ -90,7 +94,6 @@ Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 - El orden de despliegue no se ensayó con los servicios levantados, ni el paso de Kafka.
 - `ensayo_alarmas.sh` no se corrió sobre la unión. Sus cinco fallas F1 a F5, sobre una base recién creada, las corrige la rama de
   plataforma, que llega después; acá no se tocaron.
-- El retoque final del pago automático (`0e85b93a3`) no está: se suma con las piezas que faltan.
 
 ## Desvíos del plan
 - Los cuatro ajustes van en un solo commit, aparte de las fusiones.
