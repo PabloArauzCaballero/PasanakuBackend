@@ -4571,6 +4571,16 @@
         {
           "rol_id": {
             "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
             "codigo": "CONTABILIDAD"
           },
           "permiso_id": {
