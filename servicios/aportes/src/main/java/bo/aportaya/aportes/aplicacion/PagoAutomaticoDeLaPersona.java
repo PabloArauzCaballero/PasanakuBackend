@@ -51,8 +51,8 @@ public class PagoAutomaticoDeLaPersona {
         if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
         }
-        return Optional.of(pertenencia.enLectura(() -> datos.conContexto(
-                ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
+        return Optional.of(pertenencia.enLectura(
+                () -> datos.conContexto(ctx, dsl -> repositorio.encendidoPor(dsl, participanteId, ctx.usuarioId()))));
     }
 
     /** Guarda la preferencia (idempotente) y devuelve lo guardado; vacio, sin escribir, si la participacion es ajena. */
@@ -67,7 +67,7 @@ public class PagoAutomaticoDeLaPersona {
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            repositorio.fijar(dsl, participanteId, activo);
+            repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId());
             return null;
         }));
         return Optional.of(activo);

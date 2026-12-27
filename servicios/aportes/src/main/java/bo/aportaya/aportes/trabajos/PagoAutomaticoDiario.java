@@ -5,7 +5,10 @@ import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,8 +19,7 @@ import org.springframework.stereotype.Component;
 /**
  * H3.S1.M4 · el disparador diario del pago automatico de la cuota. <b>No decide nada</b>: arma el contexto de sistema y
  * llama a {@link PagoAutomaticoAlVencer#correr}. Corre a las 00:30 La Paz, antes de la mora (01:15): una cuota que se
- * cobra aca ya no llega impaga al vencimiento de la gracia. El lock ahorra trabajo; lo que impide dos cobros es la clave
- * {@code auto:<obligacionId>} del cobro.
+ * pide aca no pasa a mora mientras espera el debito. El lock ahorra trabajo; lo que impide dos cobros es la clave del dia.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.aportes.trabajos.habilitados", havingValue = "true", matchIfMissing = true)
@@ -28,12 +30,22 @@ public class PagoAutomaticoDiario {
     /** Identifica al proceso en la bitacora. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000031");
 
+    /** Deberia ser cero: esas personas creen que su cuota se paga sola. */
+    public static final String METRICA = "aportes.pago_automatico_sin_datos";
+
+    private final AtomicInteger sinDatos = new AtomicInteger();
     private final PagoAutomaticoAlVencer pagoAutomatico;
     private final ApagarPagosAutomaticos apagar;
     private final DatosAjenosDelPagoAutomatico ajenos;
 
     public PagoAutomaticoDiario(
-            PagoAutomaticoAlVencer pagoAutomatico, ApagarPagosAutomaticos apagar, DatosAjenosDelPagoAutomatico ajenos) {
+            PagoAutomaticoAlVencer pagoAutomatico,
+            ApagarPagosAutomaticos apagar,
+            DatosAjenosDelPagoAutomatico ajenos,
+            MeterRegistry metricas) {
+        Gauge.builder(METRICA, sinDatos, AtomicInteger::get)
+                .description("Cuotas con el pago automatico encendido que la ultima corrida no pudo pedir")
+                .register(metricas);
         this.pagoAutomatico = pagoAutomatico;
         this.apagar = apagar;
         this.ajenos = ajenos;
@@ -55,11 +67,12 @@ public class PagoAutomaticoDiario {
             var r = pagoAutomatico.correr(ctx);
             // Solo conteos: nunca montos ni personas (regla 90.2.1).
             LOG.info(
-                    "pago automatico · cobradas={} insuficientes={} sinDatos={} fallidas={}",
-                    r.cobradas(),
-                    r.saldoInsuficiente(),
+                    "pago automatico · pedidas={} noCorresponde={} sinDatos={} fallidas={}",
+                    r.pedidas(),
+                    r.noCorresponde(),
                     r.sinDatos(),
                     r.fallidas());
+            sinDatos.set(r.sinDatos() + r.fallidas());
         } catch (RuntimeException fallo) {
             LOG.warn("pago automatico · la corrida fallo: {}", fallo.getClass().getSimpleName());
         }

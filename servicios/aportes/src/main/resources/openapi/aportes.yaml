@@ -81,10 +81,14 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.10.0
+  version: 4.11.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.11.0 (2026-12-27) · EL PAGO AUTOMATICO COBRA DE VERDAD, donde esta habilitado (`disponible: true`). El dia que vence la cuota, y
+    cada dia mientras dure la gracia, se pide el debito a nombre de la persona que lo encendio. Hasta que ocurre la cuota sigue
+    pendiente, con `pagoEnProceso`; si no alcanza, no se cobra nada y se le avisa. No cambia ninguna ruta ni ningun campo.
 
     4.10.0 (2026-12-25) · RECARGO DE UN DESCARGO ACEPTADO (CU-25, CU-19), aditivo: `listarRecargosPorDevolver` y
     `pedirDevolucionDeRecargo`; `listarReembolsosPendientes` suma el motivo DESCARGO_ACEPTADO. Consumidor: backoffice.
