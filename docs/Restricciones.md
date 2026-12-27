@@ -514,6 +514,9 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
 | R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-57 | Quien pagó una cuota no aprueba su reembolso ni rechaza el que pidió otra persona. De quién es la cuota, cuando el pago fue automático, lo sabe `grupos` y lo comprueba el servicio | Segregación de funciones · la plata la autoriza quien no la recibe | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-40 | Una retención de compra con un reclamo de entrega abierto solo se cierra resolviendo ese reclamo, en la misma escritura; el reclamo no se cambia ni se quita | El dinero en disputa no vence solo ni vuelve por otra vía | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-60 | Una clave de idempotencia cerrada no admite ninguna operación después, y no se cierra la de una operación que ya existe | «No se hizo» tiene que seguir siendo cierto cuando llega el pedido demorado: si no, la persona pide otro y salen dos | [[CU-11 Retirar saldo]] |
+| R-BIL-61 | Una clave cerrada no admite después ningún pago de esa cuota, y no se cierra la de un pago que ya existe | Lo mismo que R-BIL-60, para la cuota: si no, la persona paga dos veces | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1028,6 +1031,29 @@ END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 CREATE TRIGGER tg_reverso_dentro_del_capital
   AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
+
+-- R-BIL-40 · la plata de una compra en reclamo no se mueve hasta que se resuelve
+--
+-- Abierto = `reclamo_id` con `reclamo_resuelto_en` nulo, y la retencion sigue VIGENTE. Cerrarla exige resolver en el mismo
+-- UPDATE: un vencimiento, una cancelacion o un script que no sepan del reclamo chocan aca en vez de llevarse la plata.
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_reclamo CHECK (
+      (reclamo_id IS NULL AND reclamo_resuelto_en IS NULL)
+      OR (reclamo_id IS NOT NULL AND motivo = 'COMPRA_A_ALIADO'
+          AND (estado = 'VIGENTE') = (reclamo_resuelto_en IS NULL))
+  );
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-BIL-40: el reclamo de la retencion % no se cambia ni se quita', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_retencion_reclamo_inmutable
+  BEFORE UPDATE OF reclamo_id, reclamo_resuelto_en ON retencion_saldo
+  FOR EACH ROW WHEN (
+      (OLD.reclamo_id IS NOT NULL AND NEW.reclamo_id IS DISTINCT FROM OLD.reclamo_id)
+      OR (OLD.reclamo_resuelto_en IS NOT NULL AND NEW.reclamo_resuelto_en IS DISTINCT FROM OLD.reclamo_resuelto_en))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable();
 
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo
@@ -4986,6 +5012,104 @@ CREATE POLICY pol_reparto_del_cierre_alta ON reparto_del_cierre
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
   FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
+-- R-BIL-60 · una clave cerrada no se usa: «no se hizo y ya no se va a hacer» es definitivo
+--
+-- Quien no recibio respuesta pregunta por su clave. Si la operacion no esta, se cierra, y el pedido demorado que llegue despues no
+-- entra. Al reves tambien: no se cierra la clave de algo que ya existe.
+--
+-- La carrera la decide la base: los dos disparadores toman el mismo candado antes de mirar, asi el segundo espera al primero y ve lo
+-- que dejo. Sin eso, dos transacciones a la vez no se ven y quedaria cerrada y hecha. No depende de que el servicio tome el suyo.
+--
+-- Las funciones corren con los permisos de quien escribe, a proposito: la marca la ve cualquiera, y se cierra como sistema, que ve
+-- las operaciones. Con los del dueno de la tabla, uno que no fuera superusuario no veria nada y dejaria pasar.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_cerrada ON clave_cerrada (recurso, alcance, clave_idempotencia);
+ALTER TABLE clave_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_cerrada FORCE ROW LEVEL SECURITY;
+-- Se ve siempre: una marca que la sesion no viera seria una clave que se puede usar. No dice nada de nadie: dos identificadores.
+CREATE POLICY pol_clave_cerrada_lectura ON clave_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+CREATE POLICY pol_clave_cerrada_alta ON clave_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_abierta() RETURNS trigger AS $$
+DECLARE v_alcance TEXT;
+BEGIN
+  IF TG_TABLE_NAME = 'orden_retiro' THEN
+    v_alcance := NEW.cuenta_billetera_id::text;
+  ELSE
+    v_alcance := COALESCE(NEW.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)::text || '|' || NEW.origen_tipo;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-60', TG_TABLE_NAME, v_alcance, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.clave_cerrada c
+              WHERE c.recurso = TG_TABLE_NAME AND c.alcance = v_alcance AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-60: esa clave se cerro, la operacion ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_orden_retiro_clave_abierta
+  BEFORE INSERT ON orden_retiro
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+CREATE TRIGGER tg_transaccion_clave_abierta
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar() RETURNS trigger AS $$
+DECLARE v_hecha BOOLEAN;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-60', NEW.recurso, NEW.alcance, NEW.clave_idempotencia), 0));
+  IF NEW.recurso = 'orden_retiro' THEN
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.orden_retiro o
+                        WHERE o.cuenta_billetera_id = NEW.alcance::uuid AND o.clave_idempotencia = NEW.clave_idempotencia);
+  ELSE
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                        WHERE COALESCE(t.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)
+                                = split_part(NEW.alcance, '|', 1)::uuid
+                          AND t.origen_tipo = split_part(NEW.alcance, '|', 2) AND t.clave_idempotencia = NEW.clave_idempotencia);
+  END IF;
+  IF v_hecha THEN
+    RAISE EXCEPTION 'R-BIL-60: esa operacion ya se hizo, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_clave_cerrada_sin_usar
+  BEFORE INSERT ON clave_cerrada
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
+
+-- R-BIL-61 · lo mismo que R-BIL-60, para el pago de una cuota, con el mismo candado en los dos disparadores.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_de_pago_cerrada ON clave_de_pago_cerrada (obligacion_id, clave_idempotencia);
+ALTER TABLE clave_de_pago_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_de_pago_cerrada FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+CREATE POLICY pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_abierta() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-61', NEW.obligacion_id, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM aportes.clave_de_pago_cerrada c
+              WHERE c.obligacion_id = NEW.obligacion_id AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-61: esa clave se cerro, el pago ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_pago_clave_abierta
+  BEFORE INSERT ON pago
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_abierta();
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_sin_usar() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-61', NEW.obligacion_id, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM aportes.pago p
+              WHERE p.obligacion_id = NEW.obligacion_id AND p.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-61: ese pago ya existe, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_clave_de_pago_cerrada_sin_usar
+  BEFORE INSERT ON clave_de_pago_cerrada
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_sin_usar();
 
 -- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --

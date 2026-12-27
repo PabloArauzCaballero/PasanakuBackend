@@ -936,6 +936,8 @@ ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revi
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN reclamo_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN reclamo_resuelto_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN referencia_tipo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN socio_comercial_id DROP NOT NULL;
