@@ -3,8 +3,10 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.EnCaminoAlBanco;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio.Aviso;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio.Resultado;
+import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
@@ -13,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,6 +60,8 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
     /** Recuerda lo que se le mando; paga siempre que le llega algo. */
     private static final class Proveedor implements ProveedorDeRetiros {
         final List<UUID> enviados = new ArrayList<>();
+        /** Lo que pasa en otra replica mientras se espera la respuesta a una consulta. */
+        Runnable mientrasConsulta = () -> {};
 
         @Override
         public boolean habilitado() {
@@ -70,6 +75,7 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
 
         @Override
         public Optional<Respuesta> consultar(UUID ordenId) {
+            mientrasConsulta.run();
             return Optional.empty();
         }
     }
@@ -181,6 +187,73 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
         liberar(2);
         despacho.despachar(orden, sistema);
         assertThat(banco.enviados).containsExactly(orden);
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia · una réplica la ve AUTORIZADA, otra la pone en camino y se cae, y llega el freno: la primera no la manda")
+    void frenoEntreDosReplicas() {
+        cuentaLista();
+        UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
+        var banco = new Proveedor();
+        var primera = new AtomicBoolean(true);
+        var frenos = frenosSegun(() -> {
+            // La respuesta «libre» salio antes del freno; mientras viajaba, la otra replica la puso en camino y llego
+            // el aviso.
+            if (primera.getAndSet(false)) {
+                EnCaminoAlBanco.dejar(dslFixtura, orden);
+                avisan(true, 5);
+            }
+            return Optional.of(new Freno(false, 4));
+        });
+
+        assertThatThrownBy(
+                        () -> DespachoDeSocios.despacho(retiroCU, banco, frenos).despachar(orden, sistema))
+                .hasMessageContaining("en revision");
+
+        assertThat(banco.enviados).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · lo último anotado es «libre» pero publicidad no contesta: no sale ni el pedido ni lo ya pedido")
+    void libreAnotadoYSinRespuesta() {
+        cuentaLista();
+        UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
+        var banco = new Proveedor();
+        var despacho = DespachoDeSocios.despacho(retiroCU, banco, frenos());
+        liberar(1);
+        enPublicidad.set(Optional.empty());
+
+        noSale("100.00", 503, "AP-CU149-07");
+        for (String estado : List.of("AUTORIZADA", "EN_PROCESO")) {
+            dslFixtura.execute("UPDATE nucleo_financiero.orden_retiro SET estado = ? WHERE id = ?", estado, orden);
+            assertThatThrownBy(() -> despacho.despachar(orden, sistema))
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU149-07"));
+            assertThat(estadoDe(orden)).isEqualTo(estado);
+        }
+        assertThat(banco.enviados).isEmpty();
+    }
+
+    @Test
+    @DisplayName("concurrencia · otra réplica cierra la orden justo antes del envío: no se vuelve a pedir")
+    void otraReplicaLaCierra() {
+        cuentaLista();
+        UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
+        var banco = new Proveedor();
+        banco.mientrasConsulta = () -> {
+            if (!"PAGADA".equals(estadoDe(orden))) {
+                transaccion.executeWithoutResult(t -> retiroCU.confirmarPago(orden, sistema));
+            }
+        };
+
+        var resultado = DespachoDeSocios.despacho(retiroCU, banco, frenos()).despachar(orden, sistema);
+
+        assertThat(resultado.desenlace()).isEqualTo(RetirosConProveedor.Desenlace.PAGADO);
+        assertThat(banco.enviados).isEmpty();
+        assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("700.00");
     }
 
     @Test

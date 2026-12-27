@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 14 — 21,4 %.**
+> **AVANCE: 6 / 17 — 35,3 %.**
 
 # Reporte — Quinta tanda hacia `dev`
 
@@ -32,10 +32,14 @@
 | `PoliticaDeAcceso` | Las entradas de los dos lados |
 | Esquemas de `publicidad.socio_frenado` y `socio_liberado` | Los saca el generador: nadie los publica todavía. Quedan sus pactos, y constan en `eventos-sin-oyente.json` |
 | `generar_compose.py` | `RECARGA_AVISOS_SECRETO` entre los secretos declarados |
-
 | `ConsultarCatalogoDeDatosTest` | Suma `corrida_de_atrasados` a la lista exacta de `aportes` |
 | `BaseDeReenvio` | Pide la imagen de Kafka como las demás pruebas; así la CI la baja del espejo |
 | `AlarmasDeDineroContratoTest` | Declara que `ConsumidorDeFrenosDeSociosKafka` no mueve plata: frena o libera a un negocio |
+| `RetirosConProveedor` | El freno se mira antes de **cada** envío. Antes, con dos réplicas, podía salir un retiro con el freno ya anotado |
+| `DespacharRetiros`, `ColaDeRetirosRepositorio` | Con los retiros de negocio apagados, al que quedó en camino solo se le pregunta al banco: no se lo vuelve a mandar |
+| `BaseDeSocios` (pruebas) | La cuenta sintética de ingresos es `INGRESO`, no `PASIVO`: `costoEnElAsiento` dependía del orden de las clases |
+| Kong, las dos rutas de avisos | Tope de 64 KB y de 30 por segundo, 900 por minuto |
+| Backoffice, Retiros pendientes | Se agrega la pantalla para firmar la liberación: las dos operaciones no tenían dónde usarse |
 
 ## Orden de despliegue
 Va después de la cuarta tanda, y no cambia el orden de ella.
@@ -68,6 +72,9 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 |---|---|---|---|
 | H1.S1.M1 | Los PR abiertos clasificados por contenido, y la lista de los que se pueden cerrar, enviada a la coordinadora | tablas de arriba | HECHO |
 | H1.S1.M10 | Una entrega o cobertura guardada con la clave vieja no mueve la plata otra vez, y el diagnóstico ve lo mismo que el trabajo | las tres clases `CU24…Billetera…` | PASS; con el sabotaje fallan 3 de 4 · [pruebas](./evidencia/pruebas.txt) |
+| H1.S1.M11 | Los seis arreglos de la primera revisión | `test_generar_gateway.py`; Kong 3.9.1 con perfil `production` | PASS: 65536 bytes → 204, 65537 → 413; 80 a la vez → 30 pasan y 50 dan 429 · [segunda revisión](./evidencia/segunda-revision.txt) |
+| H1.S1.M12 | Los arreglos de la segunda revisión | `*CU149NegocioFrenado*`, `*CU149DespachoDeNegocio*`, `*CU11DespachoDeRetiros*` | PASS; sin los arreglos fallan las cuatro pruebas nuevas · la misma evidencia |
+| H1.S1.M13 | La pantalla para firmar la liberación | `test:front`, a11y y E2E visual | PASS: 2484, 121 y 36; capturas miradas en 3 tamaños y 2 temas · la misma evidencia |
 | H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `@aportaya/simulado build`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 
 ## A medias
@@ -94,7 +101,8 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 ## Evidencia
 - [Pruebas](./evidencia/pruebas.txt) y [verificadores](./evidencia/verificadores.txt).
 - [Base](./evidencia/base.txt): actualizar dos veces una base con datos no pierde filas y deja el mismo esquema que una nueva; humo 197 de 197.
-- Artifact de capturas: ninguno, sin cambio visual.
+- [Segunda revisión](./evidencia/segunda-revision.txt): pruebas nuevas, con y sin su arreglo; topes de Kong; pantalla de liberación.
+- Artifact de capturas: las de Retiros pendientes las publica el E2E visual de la CI sobre el SHA final.
 
 ## No cubierto
 - El freno contra `publicidad` de verdad: se probó con dobles (deja pasar, frena y no contesta).
@@ -106,6 +114,9 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 - #1172 se amplió a tres hechos más, porque la cuarta suma asientos que su prueba de contrato obliga a cubrir.
 
 ## Riesgos residuales
+- **Para Tesorería:** un retiro de un negocio frenado no se cancela. Queda en la lista, con el importe retenido, hasta que se libere al negocio; entonces sale solo.
+- **Antes de contratar un banco real:** un rechazo que el banco no explica hoy se aplica solo, como cualquier otro: se libera lo retenido y se puede
+  volver a pedir. Lo tiene que decidir una persona. Queda escrito en `BancoPagador`. Con los proveedores de prueba no mueve plata real.
 - Encender los retiros de negocio antes de que exista la consulta de `publicidad` rechaza todos los retiros de negocio.
 
 ## Decisiones y ambigüedades

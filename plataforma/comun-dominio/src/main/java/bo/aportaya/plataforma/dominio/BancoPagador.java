@@ -72,7 +72,10 @@ public interface BancoPagador {
         DESTINO_NO_RECIBE,
         /** El banco no pudo ahora: se puede volver a intentar, con clave nueva. */
         TRANSITORIO,
-        /** El banco no lo explico: la decide una persona. */
+        /**
+         * El banco no lo explico. Hoy los retiros la aplican solos, como a cualquier rechazo: se libera lo retenido y se puede pedir de
+         * nuevo. Con un banco real la tiene que decidir una persona: falta hacerlo antes de contratarlo.
+         */
         SIN_EXPLICAR
     }
 }

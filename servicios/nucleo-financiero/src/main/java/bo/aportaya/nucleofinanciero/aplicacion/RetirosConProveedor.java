@@ -69,8 +69,7 @@ public class RetirosConProveedor {
     /** Pone la orden en camino: consulta, envia solo si el proveedor no la conoce, y consulta de nuevo. */
     public ResultadoDeRetiro despachar(UUID ordenId, ContextoSesion ctx) {
         exigirSinTransaccion();
-        boolean reciente = "AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado());
-        if (reciente) {
+        if ("AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado())) {
             frenos.exigirQuePuedaSalir(ordenId, ctx);
         }
         var envio = instrucciones.preparar(ordenId, ctx);
@@ -82,9 +81,9 @@ public class RetirosConProveedor {
             return enProceso();
         }
         if (conocida.isEmpty()) {
-            if (!reciente) {
-                frenos.exigirQueSigaPudiendo(ordenId, ctx);
-            }
+            // Siempre, tambien si recien se la vio AUTORIZADA: otra replica pudo ponerla en camino y el freno llegar en
+            // el medio.
+            frenos.exigirQueSigaPudiendo(ordenId, ctx);
             if (!instrucciones.anotarEnvio(ordenId, ctx)) {
                 return resolver(ordenId, ctx);
             }

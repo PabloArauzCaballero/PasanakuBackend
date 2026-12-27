@@ -29,6 +29,9 @@
 | H1.S1.M8 | #985 o `cierre-links` | Entra una sola versión | `:servicios:publicidad`, backoffice → verde | DESCARTADO (va en la sexta tanda, con `cierre-links`; lo pidió la coordinadora) |
 | H1.S1.M9 | Ramas `f1-cierre-*` | Entran con SHA aprobado | `git merge-base --is-ancestor` → 0 | DESCARTADO (van en la sexta tanda; lo pidió la coordinadora) |
 | H1.S1.M10 | Tres menores de la revisión de la cuarta (A1, A2 y A3) | La clave vieja no repite la plata; el diagnóstico ve lo mismo que el trabajo; el procedimiento pide listar repetidos | `*CU24EntregaEnBilletera*`, `*CU24CoberturaEnBilletera*`, `*CU24DiagnosticoDeBilleteras*` → verde | HECHO |
+| H1.S1.M11 | Seis arreglos de la primera revisión | Los avisos tienen tope en Kong; los procedimientos dicen qué se duplica, quién aprueba, en qué orden y cómo se vuelve | `test_generar_gateway.py`, Kong 3.9.1 → 413 y 429 | HECHO |
+| H1.S1.M12 | Arreglos de la segunda revisión | El freno se mira en cada envío; con los retiros de negocio apagados no se reenvía ninguno; la fixtura no depende del orden | `*CU149NegocioFrenado*`, `*CU149DespachoDeNegocio*`, `*CU11DespachoDeRetiros*` → verde, y rojo sin el arreglo | HECHO |
+| H1.S1.M13 | Pantalla para firmar la liberación de retiros | Las dos operaciones de liberar tienen pantalla | `liberar-retiros.spec.ts`, `tareas-por-rol.spec.ts`, E2E visual → verde | HECHO |
 
 ### H1.S2 — Comprobar y entregar
 **CA:** la unión la revisa otra persona y la CI completa da verde. **DoD:** los comandos de abajo. **Estado:** TODO

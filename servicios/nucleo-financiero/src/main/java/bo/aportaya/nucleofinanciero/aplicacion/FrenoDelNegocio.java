@@ -118,7 +118,7 @@ public class FrenoDelNegocio {
         });
     }
 
-    /** Justo antes de un reenvio: el freno se mira en cada envio, no solo en el primero. La orden sigue en camino. */
+    /** Justo antes de cada envio, el primero incluido: el freno pudo llegar despues de poner la orden en camino. La orden sigue en camino. */
     public void exigirQueSigaPudiendo(UUID ordenId, ContextoSesion ctx) {
         exigirQuePuedaSalir(ordenId, ctx);
         transaccion.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {

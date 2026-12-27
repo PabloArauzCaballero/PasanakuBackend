@@ -99,6 +99,20 @@ class CU149DespachoDeNegocioTest extends BaseDeRetiroDeSocio {
 
     @Test
     @DisplayName(
+            "rechaza · apagado, al que quedó en camino sin que el banco lo conozca se le pregunta y no se lo manda")
+    void apagadoNoReenvia() {
+        dslFixtura.execute("UPDATE nucleo_financiero.orden_retiro SET estado = 'EN_PROCESO' WHERE id = ?", orden);
+
+        despachar(false);
+        assertThat(banco.consultar(orden)).as("no se le pidio nada al banco").isEmpty();
+        assertThat(estadoDe(orden)).isEqualTo("EN_PROCESO");
+
+        despachar(true);
+        assertThat(banco.consultar(orden)).as("encendido, si").isPresent();
+    }
+
+    @Test
+    @DisplayName(
             "rechaza · frenado o con la cuenta en enfriamiento no sale; cuando se puede, sale en la corrida siguiente")
     void mismasReglas() {
         enPublicidad.set(Optional.of(new Freno(true, 1)));

@@ -10,7 +10,7 @@
         "items": [
           {
             "ordenId": "b8733321-3eac-416d-86df-124cf71f548e",
-            "estado": "EN_PROCESO",
+            "estado": "PAGADA",
             "neto": {
               "monto": "4.44",
               "moneda": "BOB"
@@ -36,7 +36,7 @@
         "items": [
           {
             "ordenId": "b8733321-3eac-416d-86df-124cf71f548e",
-            "estado": "EN_PROCESO",
+            "estado": "PAGADA",
             "neto": {
               "monto": "4.44",
               "moneda": "BOB"

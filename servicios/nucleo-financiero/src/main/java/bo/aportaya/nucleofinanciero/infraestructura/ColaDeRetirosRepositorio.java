@@ -19,7 +19,7 @@ public class ColaDeRetirosRepositorio {
      * para siempre a las que llegaron despues.
      *
      * @param conNegocios los de los negocios tienen su propia bandera (CU-149): apagada no se manda ninguno, pero al que ya esta en el banco
-     *     se le sigue leyendo la respuesta.
+     *     se le sigue leyendo la respuesta, sin volver a mandarlo.
      * @param negociosDesde el de un negocio pedido antes, o todos si no hay fecha, sale solo cuando Tesoreria lo libero.
      */
     public List<Pendiente> pendientes(
@@ -30,6 +30,7 @@ public class ColaDeRetirosRepositorio {
             Optional<OffsetDateTime> negociosDesde) {
         var solicitada = DSL.field("o.solicitada_en", OffsetDateTime.class);
         var id = DSL.field("o.id", UUID.class);
+        var deNegocio = DSL.field(DSL.field("c.tipo", String.class).eq("SOCIO_COMERCIAL"));
         var condicion = DSL.field("o.estado", String.class)
                 .in("AUTORIZADA", "EN_PROCESO")
                 .and(DSL.field("c.tipo", String.class)
@@ -46,7 +47,7 @@ public class ColaDeRetirosRepositorio {
                             DSL.val(despuesDe.get().solicitadaEn()),
                             DSL.val(despuesDe.get().ordenId()))));
         }
-        return dsl.select(id, solicitada)
+        return dsl.select(id, solicitada, deNegocio)
                 .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")).as("o"))
                 .join(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera"))
                         .as("c"))
@@ -54,7 +55,7 @@ public class ColaDeRetirosRepositorio {
                 .where(condicion)
                 .orderBy(solicitada, id)
                 .limit(limite)
-                .fetch(f -> new Pendiente(f.value1(), f.value2()));
+                .fetch(f -> new Pendiente(f.value1(), f.value2(), f.value3()));
     }
 
     private static Condition liberadoODespuesDe(Optional<OffsetDateTime> desde) {
@@ -94,5 +95,5 @@ public class ColaDeRetirosRepositorio {
 
     public record Acumulados(int esperanFirmas, int salenSolos) {}
 
-    public record Pendiente(UUID ordenId, OffsetDateTime solicitadaEn) {}
+    public record Pendiente(UUID ordenId, OffsetDateTime solicitadaEn, boolean deNegocio) {}
 }

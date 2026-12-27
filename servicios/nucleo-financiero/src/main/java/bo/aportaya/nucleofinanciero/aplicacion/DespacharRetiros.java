@@ -68,7 +68,7 @@ public class DespacharRetiros {
                     sistema, dsl -> cola.pendientes(dsl, desde, TANDA, negocios.habilitados(), negocios.salenDesde())));
             for (Pendiente p : tanda) {
                 try {
-                    var desenlace = retiros.despachar(p.ordenId(), sistema).desenlace();
+                    var desenlace = mover(p, sistema).desenlace();
                     if (desenlace == RetirosConProveedor.Desenlace.EN_PROCESO) {
                         enProceso++;
                     } else {
@@ -88,6 +88,13 @@ public class DespacharRetiros {
             }
         } while (tanda.size() == TANDA);
         return new Corrida(resueltas, enProceso, fallidas);
+    }
+
+    /** Con los retiros de negocio apagados, al que ya estaba en camino solo se le pregunta: aunque el banco no lo conozca, no se manda. */
+    private RetirosConProveedor.ResultadoDeRetiro mover(Pendiente p, ContextoSesion sistema) {
+        return p.deNegocio() && !negocios.habilitados()
+                ? retiros.resolver(p.ordenId(), sistema)
+                : retiros.despachar(p.ordenId(), sistema);
     }
 
     /** Lo que habia sin mandar al arrancar; vacio con los retiros de negocio apagados. */

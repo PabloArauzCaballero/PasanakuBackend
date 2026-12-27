@@ -1,0 +1,17 @@
+Segunda revisión: pruebas nuevas de nucleo-financiero, con y sin su arreglo.
+
+Sin los arreglos (freno solo en el reenvío, sin mirar anotarEnvio, reenvío con la bandera apagada, sin exigir la respuesta de publicidad):
+20 tests completed, 5 failed
+- CU149DespachoDeNegocioTest: apagado, al que quedó en camino sin que el banco lo conozca se le pregunta y no se lo manda (H2)
+- CU149NegocioFrenadoTest: una réplica la ve AUTORIZADA, otra la pone en camino y se cae, y llega el freno (H1)
+- CU149NegocioFrenadoTest: lo último anotado es «libre» pero publicidad no contesta (H4)
+- CU149NegocioFrenadoTest: otra réplica cierra la orden justo antes del envío (M5)
+- CU149NegocioFrenadoTest: el freno se mira antes de cada envío, también al reintentar (ya existía)
+
+costoEnElAsiento (H5), clases en orden al azar, semilla 1, CU11DespachoDeRetirosTest con las de aliado y socio:
+fixtura anterior → FAILED · fixtura corregida → BUILD SUCCESSFUL
+
+Kong 3.9.1, perfil production, en las dos rutas de avisos: 65536 bytes → 204; 65537 → 413, también por trozos; 80 a la vez → 30 con 204 y 50 con 429.
+test_generar_gateway.py: 42 OK. scripts/pruebas/probar_guardia.sh no se corrió en local: lo corre la CI.
+
+Backoffice: test:front 2484 de 2484 · a11y 121 de 121 · E2E visual de Retiros pendientes 36 de 36 (3 tamaños, 2 temas), capturas miradas.

@@ -85,7 +85,7 @@ abstract class BaseDeSocios {
                 new RegistroDeIdempotencia());
     }
 
-    /** El asiento de una venta sin socio, con cuentas SINTETICAS. Con socio no se usa: lo escribe su consumidor. */
+    /** El asiento de una venta sin socio, con cuentas SINTETICAS; la de ingresos es INGRESO, como en la semilla (4.1.01). Con socio no se usa: lo escribe su consumidor. */
     static AsientoEspejoDeSalida asientoDeSalida() {
         PlanDePrueba.deAliados(dslFixtura);
         dslFixtura.execute(
@@ -93,7 +93,7 @@ abstract class BaseDeSocios {
                 INSERT INTO nucleo_financiero.cuenta_contable
                     (id, codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
                 VALUES (gen_random_uuid(), 'T270-USR', 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 1, true, 0),
-                       (gen_random_uuid(), 'T270-SIS', 'Cuenta sintetica de prueba', 'PASIVO', 'ACREEDORA', 'BOB', 1, true, 0)
+                       (gen_random_uuid(), 'T270-SIS', 'Cuenta sintetica de prueba', 'INGRESO', 'ACREEDORA', 'BOB', 1, true, 0)
                 ON CONFLICT (codigo) DO NOTHING
                 """);
         dslFixtura.execute(
