@@ -88,7 +88,8 @@ class CU33PendientesTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("lo pendiente dice de que reclamo nacio, y nada si no nacio de uno")
+    @DisplayName(
+            "Dada una devolución pedida por un reclamo y otra sin reclamo · Cuando otra persona mira lo pendiente · Entonces solo la primera dice de qué reclamo nació")
     void deQueReclamo() {
         UUID devengo = devengoFacturado();
         UUID pide = fixtura.usuario();

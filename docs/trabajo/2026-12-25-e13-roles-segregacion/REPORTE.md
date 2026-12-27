@@ -50,6 +50,12 @@ Las decisiones D-1 a D-8 se usaron como provisorias. A los dos superadministrado
 - **Completado:** H2.S1.M3, H2.S1.M5 y H2.S2.M1 (ver la columna Estado del plan).
 - **A medias:** H1.S1.M2 (faltan las filas 1 a 5, D-1 y D-2: lo destraba el dueño); H1.S1.M3 (`ADMIN_PLATAFORMA` sigue ofrecido, D-1); H4.S1.M3 (sin corrida con correo local; D-7).
 - **Pendiente:** H1.S2.M4, H1.S2.M5, H4.S1.M1 y H4.S1.M11.
+
+Qué rol es raíz y cuál es un duplicado es dato del catálogo (`identidad.rol.clase_catalogo`, NULL | RAIZ | DUPLICADO): el
+código no nombra roles. **Despliegue:** primero `sql/aplicar.sql` (agrega la columna) y `sql/60_semillas/sembrar.sql`
+(marca las filas ya sembradas), después identidad. Sin la semilla, los duplicados se ofrecen como antes y el comodín de la
+siembra no invita alias. Probado sobre una base con el esquema y las semillas de `dev` y sobre una limpia: 14 raíz, 5
+duplicados, segunda corrida sin error y `svc_identidad` puede leer la columna.
 - **No cubierto:** la descarga y la revelación desde la pantalla contra el servidor real; captura del aviso de vencimiento.
 - **Visto y ajeno al lote:** `tareas-por-rol.spec.ts` marca sin pantalla la toma y la resolución de tareas de reclamos, y `matriz-de-roles.spec.ts` pasa las 200 líneas.
 - **Ambigüedad:** la descarga del padrón usa `PARTICIPANTES_LEER` y cuenta para el tope de búsquedas; no se creó un permiso de exportar. A confirmar con el dueño.

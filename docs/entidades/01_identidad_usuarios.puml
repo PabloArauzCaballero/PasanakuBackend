@@ -1074,6 +1074,7 @@ entity "rol" as rol {
   departamento : VARCHAR(60) <<NULL>>
   descripcion : VARCHAR(255) <<NULL>>
   es_sistema : BOOLEAN
+  clase_catalogo : VARCHAR(12) <<NULL, CK: RAIZ|DUPLICADO, raiz de la matriz o duplicado que ya no se da (E13)>>
   # creado_por : UUID <<NULL, FK, rol personalizado: quien lo creo (GU-16)>>
   creado_en : TIMESTAMPTZ <<NULL>>
   retirado_en : TIMESTAMPTZ <<NULL, un rol retirado no se asigna mas; no se borra (GU-16)>>

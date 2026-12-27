@@ -64,6 +64,9 @@ const _deOtroLote = {
   'resolverDenunciaDeMensaje',
 };
 
+/// Lecturas entre servicios: las abre solo una identidad de servicio, ninguna app.
+const _entreServicios = {'consultarTitularDelTicket'};
+
 final _dir = Directory('../../packages/simulado/ejemplos/conversaciones');
 
 /// Soporte (CU-160/161) tiene su propio adaptador y su propio inventario en
@@ -117,7 +120,11 @@ void main() {
   test(
     'el contrato y la app se reparten las 28 operaciones, sin huérfanas',
     () {
-      expect(todos.keys.toSet(), {..._usadas.keys, ..._deOtroLote});
+      expect(todos.keys.toSet(), {
+        ..._usadas.keys,
+        ..._deOtroLote,
+        ..._entreServicios,
+      });
     },
   );
 

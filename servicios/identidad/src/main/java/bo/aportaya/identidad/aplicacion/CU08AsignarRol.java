@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.ClaseDeRol;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -115,7 +116,7 @@ public class CU08AsignarRol {
     void exigirRolQueSeSigueDando(DSLContext dsl, UUID rolId, String ambito) {
         String codigo = gobierno.codigoDelRol(dsl, rolId).orElse("");
         if (RolesParaPersonalInterno.admite(codigo, ambito)
-                && !RolesParaPersonalInterno.admiteAsignacionNueva(codigo, ambito)) {
+                && RolesParaPersonalInterno.esDuplicado(ClaseDeRol.de(dsl, rolId))) {
             throw new org.springframework.security.access.AccessDeniedException(
                     "El rol " + codigo + " es un duplicado y ya no se asigna; usa el rol de tu area");
         }

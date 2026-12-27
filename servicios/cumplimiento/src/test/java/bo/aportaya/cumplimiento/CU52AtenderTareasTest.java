@@ -267,7 +267,7 @@ class CU52AtenderTareasTest extends BaseDeCumplimiento {
 
     @Test
     @DisplayName(
-            "un reclamo sin contestar al que le queda menos de un dia esta por vencer, y la alarma ALR-77 lo cuenta")
+            "Dado un reclamo sin contestar al que le queda menos de un día · Cuando se consulta su límite · Entonces figura por vencer y la alarma lo cuenta")
     void porVencer() {
         var id = reclamo();
         int antes = porVencerSegunLaAlarma();

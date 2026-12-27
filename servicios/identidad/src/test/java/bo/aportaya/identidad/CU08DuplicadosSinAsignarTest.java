@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,6 +18,26 @@ import org.springframework.security.access.AccessDeniedException;
 /** E13 H1.S1.M3 · un rol duplicado no se vuelve a dar, y a quien ya lo tiene no se le quita nada. */
 class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
 
+    /** La base de prueba no trae las semillas: se marca el rol como lo marca el catalogo. */
+    private static UUID rolDuplicado(String codigo) {
+        UUID rol = rolLlamado(codigo);
+        semilla.execute("UPDATE identidad.rol SET clase_catalogo = 'DUPLICADO' WHERE id = ?", rol);
+        return rol;
+    }
+
+    private static List<String> enElCatalogo(String clase) throws IOException {
+        String semillaDeRoles = Files.readString(Path.of("../../infra/seeders/minimos/10-roles-y-permisos.json"));
+        return semilla.fetch(
+                        """
+                        SELECT f ->> 'codigo' FROM jsonb_array_elements(?::jsonb -> 'bloques') b
+                        CROSS JOIN LATERAL jsonb_array_elements(b -> 'filas') f
+                        WHERE b ->> 'tabla' = 'rol' AND f ->> 'clase_catalogo' = ?
+                        """,
+                        semillaDeRoles,
+                        clase)
+                .getValues(0, String.class);
+    }
+
     @ParameterizedTest
     @ValueSource(
             strings = {"RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT"})
@@ -21,7 +45,7 @@ class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
     void unDuplicadoNoSeAsigna(String codigo) {
         enTransaccionQueSeDeshace(() -> {
             UUID destinatario = operador();
-            UUID rol = rolLlamado(codigo);
+            UUID rol = rolDuplicado(codigo);
 
             assertThatThrownBy(() -> asignar(operador(), destinatario, rol)).isInstanceOf(AccessDeniedException.class);
             assertThat(columna("SELECT count(*) FROM identidad.asignacion_rol WHERE usuario_id = ?", destinatario))
@@ -36,7 +60,7 @@ class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
     void laAsignacionVigenteSigueValiendo() {
         enTransaccionQueSeDeshace(() -> {
             UUID destinatario = operador();
-            UUID rol = rolLlamado("SUPPORT_AGENT");
+            UUID rol = rolDuplicado("SUPPORT_AGENT");
             semilla.execute(
                     """
                     INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
@@ -59,12 +83,23 @@ class CU08DuplicadosSinAsignarTest extends BaseDeGobiernoCU08 {
     @Test
     @DisplayName(
             "Dado el catálogo de roles · Cuando se listan los que se pueden dar · Entonces los originales y la jefatura financiera se ofrecen y los duplicados no")
-    void queSeOfrece() {
-        for (String codigo : new String[] {"SOPORTE", "OFICIAL_CUMPLIMIENTO", "FINANCE_MANAGER", "SUPER_ADMIN"}) {
-            assertThat(RolesParaPersonalInterno.admiteAsignacionNueva(codigo, "GLOBAL"))
-                    .isTrue();
-        }
-        assertThat(RolesParaPersonalInterno.admiteAsignacionNueva("SUPPORT_AGENT", "GLOBAL"))
+    void queSeOfrece() throws IOException {
+        var duplicados = enElCatalogo("DUPLICADO");
+
+        assertThat(duplicados)
+                .containsExactlyInAnyOrder(
+                        "RISK_MANAGER",
+                        "COMPLIANCE_MANAGER",
+                        "COMPLIANCE_ANALYST",
+                        "AUDITOR_READONLY",
+                        "SUPPORT_AGENT");
+        assertThat(enElCatalogo("RAIZ"))
+                .hasSize(14)
+                .contains("SOPORTE", "OFICIAL_CUMPLIMIENTO", "SUPER_ADMIN")
+                .doesNotContain("FINANCE_MANAGER");
+        assertThat(RolesParaPersonalInterno.admiteAsignacionNueva("FINANCE_MANAGER", "GLOBAL", null))
+                .isTrue();
+        assertThat(RolesParaPersonalInterno.admiteAsignacionNueva("SUPPORT_AGENT", "GLOBAL", "DUPLICADO"))
                 .isFalse();
         // El que ya lo tiene sigue siendo personal: no pierde los codigos de respaldo ni nada de lo suyo.
         assertThat(RolesParaPersonalInterno.admite("SUPPORT_AGENT", "GLOBAL")).isTrue();
