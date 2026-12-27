@@ -216,7 +216,6 @@ public class PagosController extends RutasDeRecargosPorDevolver {
     /** Sistemas › Proveedores: los proveedores de pago, sin credenciales. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<ProveedorDePagoResumen>> listarProveedoresDePago() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "pagos/proveedores");
         return ResponseEntity.ok(plataforma.proveedores(sesion.actual()).stream()
@@ -234,7 +233,6 @@ public class PagosController extends RutasDeRecargosPorDevolver {
     /** Sistemas › Webhooks: los ultimos recibidos, sin payload ni firma. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<WebhookRecibido>> listarWebhooksRecibidos(Integer limite) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "pagos/webhooks-recibidos");
         return ResponseEntity.ok(plataforma.webhooks(limite == null ? 50 : limite, sesion.actual()).stream()

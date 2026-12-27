@@ -136,8 +136,7 @@ paths:
       summary: Los proveedores de mensajeria dados de alta, por prioridad
       description: >-
         Solo lectura de notificaciones.proveedor_mensajeria. Nunca devuelve referencia_credenciales ni url_base, y
-        tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER o
-        AUDITORIA_LEER.
+        tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: Los proveedores
@@ -148,7 +147,7 @@ paths:
                 maxItems: 200
                 items: { $ref: '#/components/schemas/ProveedorDeMensajeriaResumen' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -195,7 +194,7 @@ paths:
       description: >-
         El adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de
         Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero.
-        `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: La operacion de los proveedores
@@ -203,7 +202,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/OperacionDeProveedores' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -211,7 +210,7 @@ paths:
     get:
       operationId: listarCambiosDeProveedor
       summary: Los cambios de proveedor pedidos, los pendientes primero
-      description: Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      description: Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
       responses:
@@ -226,7 +225,7 @@ paths:
         '400':
           description: limite fuera de su dominio
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -361,7 +360,7 @@ paths:
       description: >-
         Solo lectura de notificaciones.evento_entrega_mensaje con el proveedor y el canal de su envio, del mas
         reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload ni la clave de idempotencia, ni nada
-        que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
       responses:
@@ -376,7 +375,7 @@ paths:
         '400':
           description: limite fuera de su dominio
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

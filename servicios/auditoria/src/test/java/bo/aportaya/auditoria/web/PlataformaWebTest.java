@@ -139,7 +139,7 @@ class PlataformaWebTest {
         when(consultar.respaldos(anyInt(), any()))
                 .thenReturn(List.of(new RespaldoHecho(
                         ID, "despliegue", "r.dump", 10L, "f".repeat(64), "EXITOSO", t, Optional.empty())));
-        mvc.perform(get("/plataforma/respaldos").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/plataforma/respaldos").with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].tamanoBytes").value(10))
                 .andExpect(jsonPath("$.items[0].ultimaRestauracionProbadaEn").doesNotExist());

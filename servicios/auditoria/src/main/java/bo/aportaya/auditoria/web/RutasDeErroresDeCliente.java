@@ -12,7 +12,6 @@ import bo.aportaya.auditoria.web.generado.modelo.PaginaDeErroresDeCliente;
 import bo.aportaya.auditoria.web.generado.modelo.SuperficieDeCliente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -46,7 +45,6 @@ abstract class RutasDeErroresDeCliente extends RutasDeColasMuertas {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeErroresDeCliente> listarErroresDeCliente(
             EstadoDeErrorDeCliente estado, SuperficieDeCliente superficie, Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-190", "listar");
@@ -62,7 +60,6 @@ abstract class RutasDeErroresDeCliente extends RutasDeColasMuertas {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<FichaDeErrorDeCliente> consultarErrorDeCliente(UUID errorId) {
         Traza.marcarCasoDeUso("CU-190", errorId.toString());
         return ResponseEntity.ok(MapeoDeErroresDeCliente.aContrato(cu190.ficha(errorId, sesion.actual())));

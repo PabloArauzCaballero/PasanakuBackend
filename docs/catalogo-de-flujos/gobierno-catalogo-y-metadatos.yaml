@@ -29,10 +29,10 @@ huecos:
 
 pasos:
   - id: ver-resumen
-    actor: ADMIN_PLATAFORMA   # o AUDITOR_INTERNO: exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER
+    actor: ADMIN_PLATAFORMA   # o AUDITOR_INTERNO: exige TABLERO_SISTEMAS_VER
     servicio: auditoria
     operacion: obtenerResumenDelCatalogo
-    precondicion: Sesión con TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+    precondicion: Sesión con TABLERO_SISTEMAS_VER.
     exito: buscar-tabla   # cifras por esquema, tablas por estado y por revisión de su ficha, políticas asignables
 
   - id: buscar-tabla

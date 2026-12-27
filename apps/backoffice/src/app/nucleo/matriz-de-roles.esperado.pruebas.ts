@@ -45,6 +45,8 @@ export const ESPERADO: Record<string, string[]> = {
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // La jefatura de soporte solo abre Soporte, que esta lista de secciones no mira: se comprueba aparte, abajo.
   SUPPORT_MANAGER: [],
+  // Dirección (2026-12-27): solo tableros y la aprobación de sus metas; no abre ninguna de estas secciones.
+  DIRECCION: [],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],
