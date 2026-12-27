@@ -24,6 +24,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -31,6 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU01 {
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static CU01RegistrarUsuario registrarUsuario;
     protected static DoblesDeLaCoreografia dobles;
@@ -41,9 +43,10 @@ abstract class BaseDeCU01 {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         registrarUsuario = new CU01RegistrarUsuario(
                 new Datos(dsl),
                 new RegistroRepositorio(),
@@ -60,7 +63,7 @@ abstract class BaseDeCU01 {
                 // D31: sin tope en las pruebas del alta; el tope se prueba en CU01LimiteDelPilotoTest.
                 Integer.MAX_VALUE,
                 kyc = new KycEnMemoria());
-        dobles = new DoblesDeLaCoreografia(DSL.using(fuente, SQLDialect.POSTGRES));
+        dobles = new DoblesDeLaCoreografia(DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES));
         consumidos = new Consumidos("identidad");
         eventosAlEmpezar = contarEventos("identidad.usuario_registrado");
     }
@@ -139,14 +142,14 @@ abstract class BaseDeCU01 {
 
     /** El hash guardado, o vacio si el alta no dejo credencial. */
     protected java.util.Optional<String> hashDeLaCredencial(UUID usuarioId) {
-        return java.util.Optional.ofNullable(dsl.fetchOne(
+        return java.util.Optional.ofNullable(siembra.fetchOne(
                         "SELECT hash_contrasena FROM identidad.credencial_acceso WHERE usuario_id = ?", usuarioId))
                 .map(f -> (String) f.get(0));
     }
 
     protected String algoritmoDeLaCredencial(UUID usuarioId) {
         return (String)
-                dsl.fetchOne("SELECT algoritmo FROM identidad.credencial_acceso WHERE usuario_id = ?", usuarioId)
+                siembra.fetchOne("SELECT algoritmo FROM identidad.credencial_acceso WHERE usuario_id = ?", usuarioId)
                         .get(0);
     }
 
@@ -188,14 +191,15 @@ abstract class BaseDeCU01 {
     }
 
     protected int eventosDe(UUID usuarioId, String tipo) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.evento_dominio"),
                 DSL.field("agregado_id").eq(usuarioId).and(DSL.field("tipo").eq(tipo)));
     }
 
     protected UUID idDelEvento(UUID usuarioId) {
-        return (UUID) dsl.fetchOne("SELECT id FROM identidad.evento_dominio WHERE agregado_id = ? LIMIT 1", usuarioId)
-                .get(0);
+        return (UUID)
+                siembra.fetchOne("SELECT id FROM identidad.evento_dominio WHERE agregado_id = ? LIMIT 1", usuarioId)
+                        .get(0);
     }
 
     protected long eventosDeTipo(String tipo) {
@@ -203,47 +207,47 @@ abstract class BaseDeCU01 {
     }
 
     private static long contarEventos(String tipo) {
-        return ((Number) dsl.fetchOne("SELECT count(*)::int FROM identidad.evento_dominio WHERE tipo = ?", tipo)
+        return ((Number) siembra.fetchOne("SELECT count(*)::int FROM identidad.evento_dominio WHERE tipo = ?", tipo)
                         .get(0))
                 .longValue();
     }
 
     protected long usuariosTotales() {
-        return dsl.fetchCount(DSL.table("identidad.usuario"));
+        return siembra.fetchCount(DSL.table("identidad.usuario"));
     }
 
     protected int cuentasDe(UUID usuarioId) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("nucleo_financiero.cuenta_billetera"),
                 DSL.field("usuario_id").eq(usuarioId));
     }
 
     protected int calificacionesDe(UUID usuarioId) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("cumplimiento.calificacion_riesgo_cliente"),
                 DSL.field("usuario_id").eq(usuarioId));
     }
 
     protected String estadoDeLaCuenta(UUID cuentaId) {
         return String.valueOf(
-                dsl.fetchOne("SELECT estado FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+                siembra.fetchOne("SELECT estado FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
                         .get(0));
     }
 
     protected String nivelDeLaCuenta(UUID cuentaId) {
-        return String.valueOf(dsl.fetchOne(
+        return String.valueOf(siembra.fetchOne(
                         "SELECT nivel_debida_diligencia FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
                 .get(0));
     }
 
     protected BigDecimal saldoDe(UUID cuentaId) {
-        return (BigDecimal)
-                dsl.fetchOne("SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
-                        .get(0);
+        return (BigDecimal) siembra.fetchOne(
+                        "SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+                .get(0);
     }
 
     protected int movimientosDe(UUID cuentaId) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("nucleo_financiero.movimiento_billetera"),
                 DSL.field("cuenta_billetera_id").eq(cuentaId));
     }
@@ -265,7 +269,7 @@ abstract class BaseDeCU01 {
      * justamente ese razonamiento el que despues se copia a un sitio donde si.
      */
     protected boolean constraintExiste(String nombre) {
-        Number cuantos = (Number) dsl.fetchOne(
+        Number cuantos = (Number) siembra.fetchOne(
                         """
                         SELECT (SELECT count(*) FROM pg_constraint WHERE conname = ?)
                              + (SELECT count(*) FROM pg_trigger    WHERE tgname  = ?)
@@ -279,7 +283,7 @@ abstract class BaseDeCU01 {
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                TransaccionesDePrueba.comoDueno(dsl).execute(sql);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

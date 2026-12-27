@@ -23,6 +23,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,16 +37,18 @@ class UsuariosInternosLecturaRepositorioTest {
     private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-11-24T12:00:00Z");
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static FixturaDeIdentidad fixtura;
     private static UsuariosInternosRepositorio repositorio;
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         var accesos = new AccesosRepositorio();
         repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
     }
@@ -141,7 +144,7 @@ class UsuariosInternosLecturaRepositorioTest {
     }
 
     private static void bloquear(UUID usuarioId, String motivo, OffsetDateTime hasta, OffsetDateTime liberadaEn) {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.bloqueo_cuenta (id, usuario_id, motivo, bloqueada_en, desbloquea_en, liberada_en)
                 VALUES (gen_random_uuid(), ?, ?, ?::timestamptz, ?::timestamptz, ?::timestamptz)

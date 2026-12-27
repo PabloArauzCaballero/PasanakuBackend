@@ -52,7 +52,7 @@ class CU09CierreDeSesionesEnSerieTest extends BaseDeCuentaDeOperador {
     }
 
     private static boolean alguienEsperaUnCandado() {
-        return dsl.fetchExists(dsl.selectOne().from("pg_locks").where("locktype = 'advisory' AND NOT granted"));
+        return siembra.fetchExists(siembra.selectOne().from("pg_locks").where("locktype = 'advisory' AND NOT granted"));
     }
 
     private static void esperar(CountDownLatch senal) {

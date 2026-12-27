@@ -44,7 +44,8 @@ class CU08CodigosDeRolVigentesTest extends BaseDeCU08 {
     void sinRolesNoHayCodigos() {
         UUID nadie = fixtura.usuario("+59172100003");
 
-        var codigos = transaccion.execute(e -> accesos.codigosDeRolesVigentes(dsl, nadie, OffsetDateTime.now()));
+        var codigos = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, nadie, d -> accesos.codigosDeRolesVigentes(d, nadie, OffsetDateTime.now())));
 
         assertThat(codigos).isEmpty();
     }

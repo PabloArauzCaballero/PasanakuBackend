@@ -239,7 +239,7 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
         ingresar(encendido, op, Optional.of(enviadosA(op.correo()).get(0).codigo()));
         assertThat(sesionesDe(op.id())).isEqualTo(1);
 
-        assertThatThrownBy(() -> transaccion.execute(estado -> TransaccionesDePrueba.comoDueno(dsl)
+        assertThatThrownBy(() -> transaccion.execute(estado -> TransaccionesDePrueba.comoDueno(siembra)
                         .execute(
                                 """
                         INSERT INTO identidad.sesion (usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en,

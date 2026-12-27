@@ -46,7 +46,8 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo(codigo));
-        assertThat(dsl.fetchCount(USUARIO, USUARIO.TELEFONO_E164.eq(telefono))).isZero();
+        assertThat(siembra.fetchCount(USUARIO, USUARIO.TELEFONO_E164.eq(telefono)))
+                .isZero();
     }
 
     @Test
@@ -65,7 +66,7 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
         String telefono = TelefonosDePrueba.unico();
         transaccion.execute(e -> registrarUsuario.ejecutar(
                 alta(telefono, "  Ana\u00a0 Maria ", " Quispe ", HOY.minusYears(18)), contexto()));
-        var fila = dsl.selectFrom(USUARIO)
+        var fila = siembra.selectFrom(USUARIO)
                 .where(USUARIO.TELEFONO_E164.eq(telefono))
                 .fetchOne();
         assertThat(fila.getNombres() + "|" + fila.getApellidos()).isEqualTo("Ana Maria|Quispe");
@@ -73,7 +74,7 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
     }
 
     private void insertar(UUID id, String nombres, String apellidos, LocalDate fecha) {
-        insertar(dsl, id, nombres, apellidos, fecha);
+        insertar(siembra, id, nombres, apellidos, fecha);
     }
 
     private static void insertar(DSLContext base, UUID id, String nombres, String apellidos, LocalDate fecha) {
@@ -116,7 +117,7 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
         transaccion.executeWithoutResult(e -> {
             // Lo que se prueba es la regla de la base: preparar la cuenta vieja apaga un trigger, cosa del dueno de la
             // tabla.
-            var dueno = TransaccionesDePrueba.comoDueno(dsl);
+            var dueno = TransaccionesDePrueba.comoDueno(siembra);
             UUID vieja = UUID.randomUUID();
             // Como quedo antes de R-SEG-31: el trigger no estaba. DDL dentro de la transaccion que se deshace.
             dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
@@ -150,7 +151,7 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             "rechaza · nada: una cuenta vieja menor, con fecha futura, sin fecha o sin nombre admite cualquier otro cambio")
     void laCuentaViejaNoSeTraba() {
         transaccion.executeWithoutResult(e -> {
-            var dueno = TransaccionesDePrueba.comoDueno(dsl);
+            var dueno = TransaccionesDePrueba.comoDueno(siembra);
             // Datos que ya estaban antes de las dos reglas (R-SEG-18 y R-SEG-31).
             dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
             dueno.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_fecha_nacimiento_obligatoria");
@@ -215,7 +216,7 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
         }
         // Las clases POSIX dependen del idioma de la base: aca darian verde y en la desplegada (--locale=C) no.
         assertThat(
-                        dsl.fetchValue(
+                        siembra.fetchValue(
                                 "SELECT count(*)::int FROM pg_proc WHERE proname = 'fn_seg_datos_de_la_persona' AND prosrc ~ '!~ *''\\[\\[:'"))
                 .isEqualTo(0);
     }

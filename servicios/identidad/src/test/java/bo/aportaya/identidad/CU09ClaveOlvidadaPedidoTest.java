@@ -28,7 +28,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
         assertThat(correo.ultimo().codigo()).matches("\\d{8}");
         assertThat(correo.ultimo().vigencia()).isEqualTo(Duration.ofMinutes(15));
         assertThat(estadoDelPedido(pedido)).isEqualTo("ENVIADO");
-        var fila = dsl.fetchSingle("SELECT * FROM identidad.token_verificacion WHERE id = ?", pedido);
+        var fila = siembra.fetchSingle("SELECT * FROM identidad.token_verificacion WHERE id = ?", pedido);
         assertThat(fila.toString()).doesNotContain(correo.ultimo().codigo()).doesNotContain(ana.correo());
     }
 
@@ -46,22 +46,22 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
             "Dado un celular o un correo sin cuenta, sin correo confirmado, de personal interno, dado de baja o con otro freno · Cuando alguien pide el código · Entonces la respuesta es la misma que para una cuenta que sí puede · Y no sale ningún correo")
     void laRespuestaNoDiceNada() {
         Persona sinConfirmar = persona();
-        dsl.execute("DELETE FROM identidad.token_verificacion WHERE usuario_id = ?", sinConfirmar.id());
+        siembra.execute("DELETE FROM identidad.token_verificacion WHERE usuario_id = ?", sinConfirmar.id());
         Persona interna = persona();
         fixtura.asignarRol(
                 interna.id(),
                 fixtura.rolGlobal("CO" + UUID.randomUUID().toString().substring(0, 8)));
         Persona exInterna = persona();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo, debe_cambiar_contrasena)
                 VALUES (gen_random_uuid(), ?, 'Sistemas', 'Analista', false)
                 """,
                 exInterna.id());
         Persona deBaja = persona();
-        dsl.execute("UPDATE identidad.usuario SET estado = 'BAJA_VOLUNTARIA' WHERE id = ?", deBaja.id());
+        siembra.execute("UPDATE identidad.usuario SET estado = 'BAJA_VOLUNTARIA' WHERE id = ?", deBaja.id());
         Persona conFraude = persona();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.bloqueo_cuenta (id, usuario_id, motivo, bloqueada_en)
                 VALUES (gen_random_uuid(), ?, 'FRAUDE', now())
@@ -165,7 +165,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
         Persona beto = persona();
         yaIngresoDesde(beto.id(), "telefono-de-beto");
         pedirCodigo(ana.telefono(), "telefono-de-beto");
-        dsl.execute("UPDATE identidad.dispositivo SET revocado_en = now() WHERE usuario_id = ?", ana.id());
+        siembra.execute("UPDATE identidad.dispositivo SET revocado_en = now() WHERE usuario_id = ?", ana.id());
         pedirCodigo(ana.telefono(), CONOCIDO);
         assertThat(correo.enviados).isEmpty();
     }
@@ -228,7 +228,7 @@ class CU09ClaveOlvidadaPedidoTest extends BaseDeClaveOlvidada {
     @DisplayName(
             "rechaza · sin lugar en el cupo de correos responde igual, no manda y el codigo anterior sigue sirviendo")
     void sinLugarEnElCupo() {
-        dsl.execute("DELETE FROM identidad.envio_de_correo");
+        siembra.execute("DELETE FROM identidad.envio_de_correo");
         reparto = PiezasDeOperador.reparto(1, 1, 1, 1, 1, 9, 9);
         armar(Runnable::run);
         Persona ana = persona();

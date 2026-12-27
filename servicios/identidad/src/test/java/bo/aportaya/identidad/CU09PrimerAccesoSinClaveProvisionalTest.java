@@ -19,13 +19,13 @@ class CU09PrimerAccesoSinClaveProvisionalTest extends BaseDeCuentaDeOperador {
     /** Un operador exactamente como lo deja el alta: usuario, personal interno y rol, sin credencial. */
     private UUID operadorRecienDadoDeAlta(String telefono) {
         UUID operador = operadorConClaveInutilizable(telefono);
-        dsl.execute("DELETE FROM identidad.credencial_acceso WHERE usuario_id = ?", operador);
+        siembra.execute("DELETE FROM identidad.credencial_acceso WHERE usuario_id = ?", operador);
         return operador;
     }
 
     private boolean tieneCredencial(UUID usuario) {
         return transaccion.execute(e -> new UsuarioRepositorio()
-                .hashDeCredencial(TransaccionesDePrueba.comoDueno(dsl), usuario)
+                .hashDeCredencial(TransaccionesDePrueba.comoDueno(siembra), usuario)
                 .isPresent());
     }
 
@@ -46,10 +46,10 @@ class CU09PrimerAccesoSinClaveProvisionalTest extends BaseDeCuentaDeOperador {
         assertThat(tieneCredencial(operador)).isTrue();
         assertThat(hasheador.coincide("una-clave-larga-del-operador-7".toCharArray(), hashDe(operador)))
                 .isTrue();
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT requiere_cambio FROM identidad.credencial_acceso WHERE usuario_id = ?", operador))
                 .isEqualTo(false);
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT debe_cambiar_contrasena FROM identidad.usuario_interno WHERE usuario_id = ?", operador))
                 .isEqualTo(false);
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
@@ -86,7 +86,7 @@ class CU09PrimerAccesoSinClaveProvisionalTest extends BaseDeCuentaDeOperador {
         UUID operador = operadorRecienDadoDeAlta("+59176200103");
         emitir(operador, AlcanceDeCuenta.ALTA);
         String vencido = correo.ultimoToken();
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE usuario_id = ?",
                 operador);
         UUID otroOperador = operadorRecienDadoDeAlta("+59176200104");

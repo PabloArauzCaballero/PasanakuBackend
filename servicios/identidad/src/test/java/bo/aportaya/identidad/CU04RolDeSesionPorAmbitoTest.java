@@ -20,6 +20,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -30,16 +31,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CU04RolDeSesionPorAmbitoTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
     private static EmitirAcceso emitir;
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
         emitir = new EmitirAcceso(
                 new Datos(dsl),
                 new AccesosRepositorio(),
@@ -60,16 +63,16 @@ class CU04RolDeSesionPorAmbitoTest {
     @org.junit.jupiter.api.AfterAll
     static void liberarElCupo() {
         for (String t : TELEFONOS) {
-            dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 = ?", t);
+            siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 = ?", t);
         }
-        dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", fixtura.otorgante());
+        siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", fixtura.otorgante());
     }
 
     private static UUID operadorConRol(String departamento, String vigenteHasta) {
         UUID operador = fixtura.usuario(telefono());
         String codigo = "RS" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
         UUID rol = UUID.randomUUID();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema, departamento)
                 VALUES (?, ?, ?, 'GLOBAL', false, ?)
@@ -78,7 +81,7 @@ class CU04RolDeSesionPorAmbitoTest {
                 codigo,
                 codigo,
                 departamento);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.asignacion_rol (id, usuario_id, rol_id, ambito, otorgada_por, otorgada_en,
                 vigente_hasta) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', ?, now(), ?::timestamptz)
@@ -118,12 +121,13 @@ class CU04RolDeSesionPorAmbitoTest {
     /** Filas de OTRO usuario que ve una sesion con ese rol de aplicacion, con el rol de base del servicio. */
     private static int filasAjenasQueVe(String rolDeSesion, UUID quienMira, UUID ajeno) {
         return transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            dsl.fetch(
+            siembra.execute("SET LOCAL ROLE svc_identidad");
+            siembra.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', ?, true)",
                     quienMira.toString(),
                     rolDeSesion);
-            return dsl.fetchValue("SELECT count(*)::int FROM identidad.usuario WHERE id = ?", ajeno) instanceof Number n
+            return siembra.fetchValue("SELECT count(*)::int FROM identidad.usuario WHERE id = ?", ajeno)
+                            instanceof Number n
                     ? n.intValue()
                     : -1;
         });
@@ -192,9 +196,14 @@ class CU04RolDeSesionPorAmbitoTest {
     void elRolVencidoNoLlegaAlToken() {
         UUID exoperador = operadorConRol("CUMPLIMIENTO", "2020-01-01T00:00:00Z");
 
-        boolean esOperador = transaccion.execute(
-                e -> new UsuarioRepositorio().perfilDe(dsl, exoperador).esOperador());
+        assertThat(esOperador(exoperador)).isFalse();
+        assertThat(esOperador(operadorConRol("CUMPLIMIENTO", null)))
+                .as("con el rol vigente, la misma consulta si lo dice")
+                .isTrue();
+    }
 
-        assertThat(esOperador).isFalse();
+    private static boolean esOperador(UUID usuario) {
+        return transaccion.<Boolean>execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, usuario, d -> new UsuarioRepositorio().perfilDe(d, usuario).esOperador()));
     }
 }

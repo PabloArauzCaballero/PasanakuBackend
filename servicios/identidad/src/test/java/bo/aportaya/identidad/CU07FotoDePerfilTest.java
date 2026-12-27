@@ -32,6 +32,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -48,6 +49,7 @@ class CU07FotoDePerfilTest {
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 9};
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static FixturaDeIdentidad fixtura;
     private static AlmacenEnMemoria almacen;
@@ -56,10 +58,11 @@ class CU07FotoDePerfilTest {
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         almacen = new AlmacenEnMemoria();
         foto = new CU07FotoDePerfil(almacen, new FotoDePerfilEnLaCuenta(new Datos(dsl)));
         perfil = new ConsultarMiPerfil(new Datos(dsl));
@@ -79,7 +82,7 @@ class CU07FotoDePerfilTest {
     }
 
     private static String urlAvatar(UUID usuario) {
-        return dsl.fetchOne("SELECT url_avatar FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchOne("SELECT url_avatar FROM identidad.usuario WHERE id = ?", usuario)
                 .get(0, String.class);
     }
 
@@ -112,7 +115,7 @@ class CU07FotoDePerfilTest {
     @Test
     void unRellenoQueNoEsClaveDePerfilCuentaComoSinFoto() {
         UUID usuario = fixtura.usuario(telefono());
-        dsl.execute("UPDATE identidad.usuario SET url_avatar = 'https://ejemplo.test/a.png' WHERE id = ?", usuario);
+        siembra.execute("UPDATE identidad.usuario SET url_avatar = 'https://ejemplo.test/a.png' WHERE id = ?", usuario);
 
         java.util.Optional<ContenidoAlmacenado> vista = tx.execute(s -> foto.ver(ctx(usuario)));
         assertThat(vista).isEmpty();

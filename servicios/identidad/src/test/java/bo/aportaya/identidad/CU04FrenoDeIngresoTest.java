@@ -191,7 +191,7 @@ class CU04FrenoDeIngresoTest extends BaseDelFrenoDeIngreso {
         assertThat(entrar(ana.telefono(), CLAVE_NUEVA, "tel-nuevo", "203.0.113.5", null)
                         .exitoso())
                 .isTrue();
-        dsl.execute("UPDATE identidad.dispositivo SET revocado_en = now() WHERE usuario_id = ?", ana.id());
+        siembra.execute("UPDATE identidad.dispositivo SET revocado_en = now() WHERE usuario_id = ?", ana.id());
         avanzar(Duration.ofSeconds(1));
         for (int i = 0; i < 20; i++) {
             entrar(ana.telefono(), MALA, "otra-vez-" + i, red(i), null);
@@ -205,7 +205,7 @@ class CU04FrenoDeIngresoTest extends BaseDelFrenoDeIngreso {
             "rechaza · una cuenta frenada por otro motivo no entra, y pasado el techo no se dice que la clave estaba bien")
     void otroFreno() {
         Persona ana = persona();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.bloqueo_cuenta (id, usuario_id, motivo, bloqueada_en)
                 VALUES (gen_random_uuid(), ?, 'FRAUDE', now())

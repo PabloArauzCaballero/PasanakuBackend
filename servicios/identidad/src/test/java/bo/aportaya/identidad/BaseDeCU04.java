@@ -16,6 +16,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -27,6 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU04 {
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static CU04Autenticar cu04;
     protected static FixturaDeIdentidad fixtura;
@@ -40,9 +42,10 @@ abstract class BaseDeCU04 {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
 
         Argon2Hasheador hasheador = new Argon2Hasheador("pimienta-de-prueba");
         hashDeLaClave = hasheador.hashear("clave-correcta".toCharArray());
@@ -65,8 +68,8 @@ abstract class BaseDeCU04 {
                 Reloj.delSistema(),
                 bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO,
                 PiezasDeOperador.acceso());
-        fixtura = new FixturaDeIdentidad(dsl);
-        PoliticaDeSegundoFactor.sembrar(dsl);
+        fixtura = new FixturaDeIdentidad(siembra);
+        PoliticaDeSegundoFactor.sembrar(siembra);
         consumidos = new Consumidos("identidad");
     }
 
@@ -80,7 +83,7 @@ abstract class BaseDeCU04 {
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                TransaccionesDePrueba.comoDueno(dsl).execute(sql);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });
@@ -95,41 +98,41 @@ abstract class BaseDeCU04 {
     }
 
     protected boolean dispositivoConfiable(UUID usuario, String huella) {
-        return Boolean.TRUE.equals(dsl.fetchValue(
+        return Boolean.TRUE.equals(siembra.fetchValue(
                 "SELECT es_confiable FROM identidad.dispositivo WHERE usuario_id = ? AND huella = ?", usuario, huella));
     }
 
     protected int dispositivosDe(UUID usuario, String huella) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.dispositivo"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("huella").eq(huella)));
     }
 
     protected boolean tieneBloqueoVigente(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                         DSL.table("identidad.bloqueo_cuenta"),
                         DSL.field("usuario_id").eq(usuario))
                 > 0;
     }
 
     protected int sesionesDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.sesion"), DSL.field("usuario_id").eq(usuario));
     }
 
     protected int intentosDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.intento_autenticacion"),
                 DSL.field("usuario_id").eq(usuario));
     }
 
     protected int factoresDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.factor_mfa"), DSL.field("usuario_id").eq(usuario));
     }
 
     protected long movimientosDeBilletera() {
-        return dsl.fetchCount(DSL.table("nucleo_financiero.movimiento_billetera"));
+        return siembra.fetchCount(DSL.table("nucleo_financiero.movimiento_billetera"));
     }
 
     protected boolean consumir(UUID idEvento, String consumidor) {

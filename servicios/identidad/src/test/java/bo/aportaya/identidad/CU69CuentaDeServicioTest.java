@@ -55,7 +55,7 @@ class CU69CuentaDeServicioTest extends BaseDeCU04 {
     @BeforeEach
     void rolDelServicio() {
         // La base efimera no trae las semillas operativas.
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
                 VALUES (gen_random_uuid(), 'SERVICIO_GRUPOS', 'Identidad de servicio: grupos', 'GLOBAL', true)
@@ -86,7 +86,7 @@ class CU69CuentaDeServicioTest extends BaseDeCU04 {
         fixtura.factor(cuenta, "TOTP", true, true);
         fixtura.asignarRol(
                 cuenta,
-                dsl.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SERVICIO_GRUPOS'")
+                siembra.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SERVICIO_GRUPOS'")
                         .get(0, UUID.class));
         ingresar(cuenta, "BACKOFFICE");
         assertThat(sesion.actual().rol())

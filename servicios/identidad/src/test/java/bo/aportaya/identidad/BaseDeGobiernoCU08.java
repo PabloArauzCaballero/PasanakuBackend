@@ -31,6 +31,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -52,6 +53,7 @@ abstract class BaseDeGobiernoCU08 {
             (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     /** B-04: semillas y lecturas de verificacion como el dueno aun dentro de la transaccion (modo barrido). */
     protected static DSLContext semilla;
@@ -66,11 +68,12 @@ abstract class BaseDeGobiernoCU08 {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
-        semilla = TransaccionesDePrueba.comoDueno(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
+        semilla = TransaccionesDePrueba.comoDueno(siembra);
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();

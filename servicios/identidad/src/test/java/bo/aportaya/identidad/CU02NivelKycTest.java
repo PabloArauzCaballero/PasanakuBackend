@@ -19,6 +19,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,6 +34,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 class CU02NivelKycTest {
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static FixturaDeIdentidad fixtura;
     private static ConsultarNivelKyc consulta;
@@ -40,10 +42,11 @@ class CU02NivelKycTest {
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         consulta = new ConsultarNivelKyc(new Datos(dsl));
         activacion = new ActivacionPorVerificacionKyc(new Datos(dsl));
     }
@@ -65,7 +68,7 @@ class CU02NivelKycTest {
         // La fuente del nivel es la proyeccion de kyc.verificacion_resuelta: lo que fija el consumidor es lo que se
         // lee.
         UUID pendiente = fixtura.usuario(telefono());
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
                 pendiente);
         var resuelta = new VerificacionResuelta(

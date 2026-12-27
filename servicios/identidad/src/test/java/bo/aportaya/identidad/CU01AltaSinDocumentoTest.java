@@ -62,7 +62,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     }
 
     private String estadoDe(UUID usuario) {
-        return dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                 .get(0, String.class);
     }
 
@@ -107,7 +107,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     void cuentaQueNoEstaIncompleta() {
         var salida = registrar("+59177090004", "9090904");
         assertThat(estadoDe(salida.usuarioId())).isEqualTo("PENDIENTE_VERIFICACION");
-        dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", salida.usuarioId());
+        siembra.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", salida.usuarioId());
 
         assertThat(avisoDeKyc(UUID.randomUUID(), salida.usuarioId())).isEqualTo(Resultado.SIN_CAMBIO);
         assertThat(estadoDe(salida.usuarioId())).isEqualTo("SUSPENDIDO");

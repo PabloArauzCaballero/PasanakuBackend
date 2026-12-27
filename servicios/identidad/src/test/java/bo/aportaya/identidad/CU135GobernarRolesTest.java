@@ -52,7 +52,7 @@ class CU135GobernarRolesTest extends BaseDeGobiernoCU08 {
 
     private static UUID rolDeSistema() {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
                 VALUES (?, ?, 'sistema', 'GLOBAL', true)

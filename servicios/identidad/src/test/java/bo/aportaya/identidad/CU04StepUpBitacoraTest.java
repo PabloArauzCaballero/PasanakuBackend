@@ -99,7 +99,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
 
     private static Record rastro(UUID operador) {
         assertThat(cuantos(operador)).isEqualTo(1);
-        return dsl.fetchOne(
+        return siembra.fetchOne(
                 """
                 SELECT agregado_id, payload::text AS payload FROM identidad.evento_dominio
                  WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?
@@ -108,7 +108,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
     }
 
     private static int cuantos(UUID usuario) {
-        return (Integer) dsl.fetchValue(
+        return (Integer) siembra.fetchValue(
                 """
                 SELECT count(*)::int FROM identidad.evento_dominio
                  WHERE tipo = 'identidad.usuario_interno_step_up_emitido' AND agregado_id = ?
@@ -118,7 +118,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }

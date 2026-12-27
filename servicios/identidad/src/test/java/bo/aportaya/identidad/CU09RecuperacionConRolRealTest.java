@@ -115,12 +115,12 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
         UUID lector = operadorConClaveInutilizable("+59176199912");
 
         var salida = transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(lector), "10.0.0.8");
         });
 
         assertThat(salida.getItems()).extracting(s -> s.getUsuarioId()).contains(titular);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 lector,
                                 titular))
@@ -129,11 +129,11 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
 
         UUID otro = operadorConClaveInutilizable("+59176199913");
         assertThatThrownBy(() -> transaccion.execute(estado -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    siembra.execute("SET LOCAL ROLE svc_identidad");
                     return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(otro), null);
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 otro))
                         .longValue())
@@ -142,14 +142,14 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
 
     private void aprobarComoServicio(UUID solicitud, UUID jti, ContextoSesion ctx) {
         transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return conConsumoReal.aprobar(solicitud, "Verificado en persona con documento", jti.toString(), ctx);
         });
     }
 
     private int consumidas(UUID jti) {
-        return (Integer)
-                dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
+        return (Integer) siembra.fetchValue(
+                "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
     }
 
     @Test

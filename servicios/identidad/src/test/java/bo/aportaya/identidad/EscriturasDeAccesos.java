@@ -97,7 +97,7 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
     }
 
     protected int vivas() {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.asignacion_rol"),
                 org.jooq
                         .impl

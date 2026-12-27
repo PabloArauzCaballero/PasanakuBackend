@@ -23,6 +23,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,21 +38,23 @@ import org.springframework.transaction.support.TransactionTemplate;
 class BorradorOnboardingRepositorioTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static final BorradorOnboardingRepositorio repositorio = new BorradorOnboardingRepositorio();
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
     }
 
     /** Una cuenta INCOMPLETO_KYC sintetica (datos inventados para la prueba). */
     private static String cuentaIncompleta() {
         UUID id = UUID.randomUUID();
         String correo = "incompleto-" + id + "@example.com";
-        tx.execute(s -> TransaccionesDePrueba.comoDueno(dsl)
+        tx.execute(s -> TransaccionesDePrueba.comoDueno(siembra)
                 .execute(
                         "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Incompleto', 'KYC', ?, ?, DATE '1995-01-01', 'INCOMPLETO_KYC', 'BASICO', 'es', 'America/La_Paz', now())",
                         id,

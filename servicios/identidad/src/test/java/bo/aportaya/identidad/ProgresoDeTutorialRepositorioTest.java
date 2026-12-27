@@ -26,6 +26,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -42,16 +43,18 @@ class ProgresoDeTutorialRepositorioTest {
     private static final OffsetDateTime T1 = OffsetDateTime.parse("2026-12-10T10:05:00Z");
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate tx;
     private static FixturaDeIdentidad fixtura;
     private static ProgresoDeTutoriales progreso;
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         Reloj fijo = () -> AHORA;
         progreso = new ProgresoDeTutoriales(new Datos(dsl), new ProgresoDeTutorialRepositorio(), fijo);
     }
@@ -68,7 +71,7 @@ class ProgresoDeTutorialRepositorioTest {
     /** Con el rol del servicio: lo que corre en produccion, con su RLS y sin DELETE. */
     private static <T> T comoServicio(Supplier<T> acto) {
         return tx.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
@@ -78,7 +81,7 @@ class ProgresoDeTutorialRepositorioTest {
     }
 
     private static int filasEnTabla(UUID usuario, String tutorial) {
-        return dsl.fetchOne(
+        return siembra.fetchOne(
                         "SELECT count(*) FROM identidad.progreso_tutorial WHERE usuario_id = ? AND tutorial_id = ?",
                         usuario,
                         tutorial)
@@ -202,21 +205,21 @@ class ProgresoDeTutorialRepositorioTest {
         comoServicio(() -> progreso.guardar(avance("rls", "en-progreso", 3, 0), ctx(a)));
 
         int vistas = tx.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            dsl.execute(
+            siembra.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                     b.toString());
-            return dsl.fetchOne("SELECT count(*) FROM identidad.progreso_tutorial WHERE usuario_id = ?", a)
+            return siembra.fetchOne("SELECT count(*) FROM identidad.progreso_tutorial WHERE usuario_id = ?", a)
                     .get(0, Integer.class);
         });
         assertThat(vistas).as("filas de A que ve la sesion de B").isZero();
 
         assertThatThrownBy(() -> tx.execute(estado -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
-                    dsl.execute(
+                    siembra.execute("SET LOCAL ROLE svc_identidad");
+                    siembra.execute(
                             "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                             b.toString());
-                    return dsl.execute(
+                    return siembra.execute(
                             """
 INSERT INTO identidad.progreso_tutorial (usuario_id, tutorial_id, version, estado, indice,
 iniciado_en, ultima_interaccion, repeticiones)
@@ -235,7 +238,7 @@ VALUES (?, 'rls-ajeno', '1', 'en-progreso', 0, now(), now(), 0)
         comoServicio(() -> progreso.guardar(avance("sin-delete", "en-progreso", 1, 0), ctx(u)));
 
         assertThatThrownBy(() -> comoServicio(
-                        () -> dsl.execute("DELETE FROM identidad.progreso_tutorial WHERE usuario_id = ?", u)))
+                        () -> siembra.execute("DELETE FROM identidad.progreso_tutorial WHERE usuario_id = ?", u)))
                 .hasMessageContaining("permission denied");
     }
 }

@@ -194,13 +194,13 @@ class CU08Test extends BaseDeCU08 {
 
     private OffsetDateTime revocadaEn(UUID asignacionId) {
         return (OffsetDateTime)
-                dsl.fetchOne("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
+                siembra.fetchOne("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
                         .get(0);
     }
 
     private String motivoDe(UUID asignacionId) {
         return (String)
-                dsl.fetchOne("SELECT motivo_revocacion FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
+                siembra.fetchOne("SELECT motivo_revocacion FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
                         .get(0);
     }
 }

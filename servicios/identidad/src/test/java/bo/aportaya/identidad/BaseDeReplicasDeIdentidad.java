@@ -28,6 +28,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -43,6 +44,7 @@ abstract class BaseDeReplicasDeIdentidad {
     protected static final String PACTO = "contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json";
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static FixturaDeIdentidad fixtura;
     protected static AccesoRepositorio accesos;
@@ -50,11 +52,12 @@ abstract class BaseDeReplicasDeIdentidad {
 
     @BeforeAll
     static void armarReplicas() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
-        PoliticaDeSegundoFactor.sembrar(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
+        PoliticaDeSegundoFactor.sembrar(siembra);
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("CORREO"));
         when(accesos.factorReinscritoDesde(any(), any(), any())).thenReturn(false);

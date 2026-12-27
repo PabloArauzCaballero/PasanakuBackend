@@ -17,6 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -28,15 +29,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CU08RlsPorOperacionTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
     }
 
     private static final java.util.List<String> TELEFONOS = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -54,9 +57,9 @@ class CU08RlsPorOperacionTest {
     @org.junit.jupiter.api.AfterAll
     static void liberarElCupo() {
         for (String t : TELEFONOS) {
-            dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 = ?", t);
+            siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 = ?", t);
         }
-        dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", fixtura.otorgante());
+        siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", fixtura.otorgante());
     }
 
     /** Lo que el servicio ejecuta como sesion de PARTICIPANTE: devuelve filas leidas y filas tocadas por la escritura. */
@@ -65,14 +68,14 @@ class CU08RlsPorOperacionTest {
     private Resultado comoParticipante(
             String rolDeBase, UUID titular, String lectura, String escritura, Object... demas) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE " + rolDeBase);
-            dsl.fetch(
+            siembra.execute("SET LOCAL ROLE " + rolDeBase);
+            siembra.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                     titular.toString());
-            int leidas = dsl.fetchValue(lectura, titular) instanceof Number n ? n.intValue() : -1;
+            int leidas = siembra.fetchValue(lectura, titular) instanceof Number n ? n.intValue() : -1;
             Object[] valores =
                     Stream.concat(Stream.of(titular), Stream.of(demas)).toArray();
-            int escritas = dsl.execute(escritura, valores);
+            int escritas = siembra.execute(escritura, valores);
             return new Resultado(leidas, escritas);
         });
     }
@@ -171,11 +174,11 @@ class CU08RlsPorOperacionTest {
         UUID titular = fixtura.usuario(telefono());
 
         int tocadas = transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            dsl.fetch(
+            siembra.execute("SET LOCAL ROLE svc_identidad");
+            siembra.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'sistema', true)",
                     titular.toString());
-            return dsl.execute("UPDATE identidad.usuario SET nivel_kyc = 'INTERMEDIO' WHERE id = ?", titular);
+            return siembra.execute("UPDATE identidad.usuario SET nivel_kyc = 'INTERMEDIO' WHERE id = ?", titular);
         });
 
         assertThat(tocadas).isEqualTo(1);
@@ -195,7 +198,7 @@ class CU08RlsPorOperacionTest {
                 "aceptacion_contrato",
                 "usuario");
         for (String tabla : tablas) {
-            List<String> politicas = dsl.fetch(
+            List<String> politicas = siembra.fetch(
                             """
                             SELECT polname || ':' || polcmd::text FROM pg_policy WHERE polrelid IN
                             (SELECT oid FROM pg_class WHERE relname = ?) AND polname LIKE 'pol_%_titular%'
@@ -206,7 +209,7 @@ class CU08RlsPorOperacionTest {
                     .as("politicas del titular en %s", tabla)
                     .contains("pol_" + tabla + "_titular_sel:r", "pol_" + tabla + "_titular_upd:w")
                     .doesNotContain("pol_" + tabla + "_titular:*");
-            String condicionDeEscritura = dsl.fetchValue(
+            String condicionDeEscritura = siembra.fetchValue(
                             """
                             SELECT pg_get_expr(polqual, polrelid) FROM pg_policy WHERE polname = ? AND polrelid IN
                             (SELECT oid FROM pg_class WHERE relname = ?)
@@ -228,7 +231,7 @@ class CU08RlsPorOperacionTest {
                         fixtura.rolGlobal("RLS" + ThreadLocalRandom.current().nextInt(100000, 999999)),
                         fixtura.otorgante());
             case "reputacion_usuario" ->
-                dsl.execute(
+                siembra.execute(
                         """
                         INSERT INTO identidad.reputacion_usuario (usuario_id, puntaje, indice_puntualidad, obligaciones_cumplidas,
                         obligaciones_en_mora, incumplimientos_graves, grupos_completados, version_modelo, calculado_en)
@@ -236,7 +239,7 @@ class CU08RlsPorOperacionTest {
                         """,
                         titular);
             case "perfil_financiero" ->
-                dsl.execute(
+                siembra.execute(
                         """
                         INSERT INTO identidad.perfil_financiero (usuario_id, ocupacion, ingreso_mensual_declarado,
                         capacidad_aporte_declarada, fuente_ingresos, actualizado_en)
@@ -247,7 +250,7 @@ class CU08RlsPorOperacionTest {
             case "token_verificacion" ->
                 fixtura.correoConfirmadoEnAlta(titular, "rls" + titular + "@example.com", "h".repeat(8));
             case "verificacion_kyc" ->
-                dsl.execute(
+                siembra.execute(
                         """
                         INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)
                         VALUES (?, 'BASICO', 'PENDIENTE', now())

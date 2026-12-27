@@ -54,11 +54,11 @@ class CU08AvisoASuperusuariosTest extends BaseDeGobiernoCU08 {
     private static int conElRolDelServicio(int tope, ToIntFunction<AvisarASuperusuarios> acto) {
         var caso = new AvisarASuperusuarios(
                 new Datos(dsl), new GobiernoDeAccesosRepositorio(), new Outbox("identidad"), Reloj.delSistema(), tope);
-        dsl.execute("SET LOCAL ROLE svc_identidad");
+        siembra.execute("SET LOCAL ROLE svc_identidad");
         try {
             return acto.applyAsInt(caso);
         } finally {
-            dsl.execute("SET LOCAL ROLE NONE");
+            siembra.execute("SET LOCAL ROLE NONE");
         }
     }
 

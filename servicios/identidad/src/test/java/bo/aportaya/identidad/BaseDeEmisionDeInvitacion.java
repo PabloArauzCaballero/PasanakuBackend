@@ -23,12 +23,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Armado compartido de las pruebas de emisión, reemisión y auditoría del token de invitación. */
 abstract class BaseDeEmisionDeInvitacion {
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate tx;
     protected static FixturaDeIdentidad fixtura;
     protected static EmitirTokenDeInvitacion emitir;
@@ -46,10 +48,11 @@ abstract class BaseDeEmisionDeInvitacion {
 
     @BeforeAll
     static void preparar() {
-        DataSource ds = ComoElServicio.dueno();
+        DataSource ds = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", ds));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(ds);
+        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        fixtura = new FixturaDeIdentidad(siembra);
         var secretos = new SecretoDeInvitacion("secreto-sintetico-exclusivo-pruebas-cu69-emision-0");
         emitir = new EmitirTokenDeInvitacion(new Datos(dsl), AHORA::get, Ids.seguros(), secretos);
         consumir = new ConsumirInvitacion(new Datos(dsl), AHORA::get, secretos);
@@ -60,7 +63,7 @@ abstract class BaseDeEmisionDeInvitacion {
     }
 
     private static void politica(Instant desde, int tope, boolean invalida) {
-        dsl.execute(
+        siembra.execute(
                 """
             INSERT INTO identidad.politica_token
             (proposito,ttl_segundos,longitud_codigo,max_intentos_validacion,max_reenvios_por_hora,
@@ -97,25 +100,26 @@ abstract class BaseDeEmisionDeInvitacion {
     }
 
     protected UUID grupoDe(EmitirTokenDeInvitacion.Emitido token) {
-        return dsl.fetchOne(
+        return siembra.fetchOne(
                         "SELECT grupo_destino_id FROM identidad.alcance_invitacion WHERE token_id=?", token.tokenId())
                 .get(0, UUID.class);
     }
 
     protected List<String> resultados(EmitirTokenDeInvitacion.Emitido token) {
-        return dsl.fetch(
+        return siembra.fetch(
                         "SELECT resultado FROM identidad.intento_validacion_token WHERE token_id=? ORDER BY fecha_hora",
                         token.tokenId())
                 .getValues(0, String.class);
     }
 
     protected String estado(EmitirTokenDeInvitacion.Emitido token) {
-        return dsl.fetchOne("SELECT estado FROM identidad.token_verificacion WHERE id=?", token.tokenId())
+        return siembra.fetchOne("SELECT estado FROM identidad.token_verificacion WHERE id=?", token.tokenId())
                 .get(0, String.class);
     }
 
     protected String motivo(EmitirTokenDeInvitacion.Emitido token) {
-        return dsl.fetchOne("SELECT motivo_invalidacion FROM identidad.token_verificacion WHERE id=?", token.tokenId())
+        return siembra.fetchOne(
+                        "SELECT motivo_invalidacion FROM identidad.token_verificacion WHERE id=?", token.tokenId())
                 .get(0, String.class);
     }
 

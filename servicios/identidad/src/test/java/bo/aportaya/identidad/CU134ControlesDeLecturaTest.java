@@ -51,7 +51,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
                 .isEmpty();
 
         assertThat(rastros(operador, "TELEFONO")).isEqualTo(1);
-        assertThat(String.valueOf(dsl.fetchValue(
+        assertThat(String.valueOf(siembra.fetchValue(
                         "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r WHERE usuario_consultor_id = ?",
                         operador)))
                 .doesNotContain(inexistente.substring(4));
@@ -147,7 +147,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         comoServicio(() ->
                 consultaCon(120, 30).revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador)));
 
-        String avisos = String.valueOf(dsl.fetchValue(
+        String avisos = String.valueOf(siembra.fetchValue(
                 """
                 SELECT string_agg(payload::text, ' ') FROM identidad.evento_dominio
                  WHERE tipo = 'identidad.aviso_de_acceso_solicitado' AND agregado_id = ?
@@ -165,12 +165,12 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
     void elPersonalSaleEnmascarado() {
         String marca = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         UUID persona = persona();
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET correo = ?, nombres = ? WHERE id = ?",
                 marca + "@correo.example",
                 "Nombre" + marca.substring(0, 6),
                 persona);
-        dsl.execute(
+        siembra.execute(
                 "INSERT INTO identidad.usuario_interno (usuario_id, departamento, cargo) VALUES (?, 'SISTEMAS', 'Analista de prueba')",
                 persona);
         var accesos = new AccesosRepositorio();
@@ -200,10 +200,10 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         UUID participante = persona();
         return transaccion.execute(estado -> {
             estado.setRollbackOnly();
-            TransaccionesDePrueba.comoDueno(dsl)
+            TransaccionesDePrueba.comoDueno(siembra)
                     .execute(
                             "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return consultaCon(120, 30, metricas)
                     .revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador));
         });
@@ -242,13 +242,13 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
     }
 
     private static UUID rolDelCatalogo(String codigo) {
-        return Optional.ofNullable(dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo))
+        return Optional.ofNullable(siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo))
                 .map(UUID.class::cast)
                 .orElseGet(() -> fixtura.rolGlobal(codigo));
     }
 
     private static int rastros(UUID operador, String tipo) {
-        return dsl.fetchSingle(
+        return siembra.fetchSingle(
                         """
                         SELECT count(*)::int FROM comun.registro_acceso_datos
                          WHERE usuario_consultor_id = ? AND tipo_dato = ? AND operacion = 'BUSQUEDA' AND cantidad_registros = 0
@@ -260,7 +260,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }

@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -13,18 +14,19 @@ import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.ExecuteContext;
 import org.jooq.ExecuteListener;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Las transacciones de las pruebas de identidad, con el <b>rol real</b> del servicio (ADR-093).
+ * Las conexiones de las pruebas de identidad, con el <b>rol real</b> del servicio (ADR-093).
  *
- * <p>El usuario del contenedor es superusuario y no ve las politicas de fila ni los GRANT: un camino que en TEST responde
- * 42501 pasaba en verde. Cada transaccion que abre {@link #conRol} empieza con {@code SET LOCAL ROLE svc_identidad}: el
- * caso de uso corre como en produccion ({@code Datos} no acepta trabajar fuera de una transaccion, asi que no hay camino que
- * lo esquive) y las fixturas, que van fuera de transaccion, siguen como el dueno. {@code SET LOCAL} muere en el COMMIT o el
- * ROLLBACK. Es la misma conexion para los dos, y no dos conexiones, porque varias pruebas siembran dentro de la transaccion
- * que despues se deshace.
+ * <p>El codigo bajo prueba usa siempre {@code ComoElServicio.conRol("svc_identidad")}: la conexion nace con ese rol, dentro y
+ * fuera de una transaccion, y ningun camino corre como el dueno de la base, que no ve las politicas de fila ni los GRANT. Lo que
+ * escribe la prueba va por {@link #siembra}. Dentro de una transaccion las dos usan la misma conexion, porque varias pruebas
+ * siembran en la que despues se deshace.
  */
 public final class TransaccionesDePrueba {
 
@@ -32,11 +34,12 @@ public final class TransaccionesDePrueba {
 
     private TransaccionesDePrueba() {}
 
-    public static DataSourceTransactionManager conRol(String rol, DataSource fuente) {
-        if (!ROL_DE_SERVICIO.matcher(rol).matches()) {
-            throw new IllegalArgumentException("Se esperaba el rol de un servicio (svc_*), no «" + rol + "»");
-        }
-        return new ComoRolDeServicio(fuente, rol);
+    /**
+     * Las sentencias de la PRUEBA (sembrar, mirar el resultado): fuera de una transaccion van por la conexion del dueno, y
+     * dentro, por la de la transaccion y con su rol. Nunca se le da al codigo bajo prueba.
+     */
+    public static DSLContext siembra(DataSource delServicio) {
+        return DSL.using(new DuenoFueraDeTransaccion(delServicio), SQLDialect.POSTGRES);
     }
 
     /**
@@ -62,7 +65,7 @@ public final class TransaccionesDePrueba {
         public void executeStart(ExecuteContext ctx) {
             try {
                 if (ctx.connection().getAutoCommit()) {
-                    return; // fuera de transaccion la semilla ya corre como el dueno
+                    return; // fuera de transaccion no hay rol que cambiar: siembra() ya va por la conexion del dueno
                 }
                 try (Statement st = ctx.connection().createStatement();
                         var r = st.executeQuery("SELECT current_user, session_user")) {
@@ -98,24 +101,23 @@ public final class TransaccionesDePrueba {
         }
     }
 
-    /** Fija el rol del servicio al abrir la transaccion, despues de {@code setAutoCommit(false)}. */
-    private static final class ComoRolDeServicio extends DataSourceTransactionManager {
+    /** Elige la conexion en cada sentencia: la de la transaccion abierta, si hay una; si no, la del dueno. */
+    private static final class DuenoFueraDeTransaccion extends DelegatingDataSource {
 
-        private final String rol;
+        private final DataSource delServicio;
+        private final DataSource enTransaccion;
 
-        ComoRolDeServicio(DataSource fuente, String rol) {
-            super(fuente);
-            this.rol = rol;
+        DuenoFueraDeTransaccion(DataSource delServicio) {
+            super(ComoElServicio.dueno());
+            this.delServicio = delServicio;
+            this.enTransaccion = new TransactionAwareDataSourceProxy(delServicio);
         }
 
         @Override
-        protected void prepareTransactionalConnection(Connection conexion, TransactionDefinition definicion)
-                throws SQLException {
-            super.prepareTransactionalConnection(conexion, definicion);
-            try (Statement sentencia = conexion.createStatement()) {
-                // El rol ya paso por la lista blanca de arriba: no es entrada de usuario.
-                sentencia.execute("SET LOCAL ROLE " + rol);
-            }
+        public Connection getConnection() throws SQLException {
+            return TransactionSynchronizationManager.hasResource(delServicio)
+                    ? enTransaccion.getConnection()
+                    : super.getConnection();
         }
     }
 }

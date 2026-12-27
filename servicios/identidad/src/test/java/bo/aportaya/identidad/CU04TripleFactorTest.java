@@ -45,20 +45,20 @@ class CU04TripleFactorTest extends BaseDeCU04 {
         destino = UUID.randomUUID() + "@example.test";
         fixtura.correoConfirmadoEnAlta(usuario, destino, proteccion.huellaDestino(destino));
         fixtura.factor(usuario, "TOTP", true, true);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.factor_mfa SET secreto_cifrado = ? WHERE usuario_id = ?",
                 CifradorSimetrico.cifrar(SEMILLA, LLAVE),
                 usuario);
         // La base efimera de CI carga el esquema, sin las semillas operativas.
         // Crear el rol requerido hace explicita la fixtura y conserva la comprobacion real.
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
                 VALUES (?, 'SUPER_ADMIN', 'Super administrador de prueba', 'GLOBAL', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 UUID.randomUUID());
-        UUID rol = dsl.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
+        UUID rol = siembra.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
                 .get(0, UUID.class);
         fixtura.asignarRol(usuario, rol);
         var datos = new Datos(dsl);

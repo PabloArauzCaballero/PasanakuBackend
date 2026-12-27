@@ -173,6 +173,6 @@ class CU08RechazosTest extends BaseDeCU08 {
     }
 
     private int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) siembra.fetchOne(consulta, parametros).get(0)).intValue();
     }
 }

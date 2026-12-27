@@ -17,6 +17,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -24,6 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU08 {
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static CU08AsignarRol asignar;
     protected static CU08RevocarRol revocar;
@@ -33,16 +35,17 @@ abstract class BaseDeCU08 {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();
         AvisoDeAcceso aviso = Avisos.deIdentidad();
         asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), aviso, Reloj.delSistema());
         revocar = new CU08RevocarRol(datos, accesos, aviso, Reloj.delSistema());
-        fixtura = new FixturaDeIdentidad(dsl);
+        fixtura = new FixturaDeIdentidad(siembra);
         consumidos = new Consumidos("identidad");
     }
 
@@ -54,7 +57,7 @@ abstract class BaseDeCU08 {
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                TransaccionesDePrueba.comoDueno(dsl).execute(sql);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });
@@ -69,13 +72,13 @@ abstract class BaseDeCU08 {
     }
 
     protected int sesionesVivasDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.sesion"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }
 
     protected int asignacionesDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.asignacion_rol"), DSL.field("usuario_id").eq(usuario));
     }
 
@@ -86,7 +89,7 @@ abstract class BaseDeCU08 {
      */
     protected void dejarUnaFilaEnLaBitacora() {
         transaccion.execute(estado -> {
-            dsl.execute(
+            siembra.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,

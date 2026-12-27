@@ -14,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,24 +26,26 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUSelladoAppendOnlyRolRealTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
     }
 
     private static <T> T comoServicio(Supplier<T> sentencia) {
         return transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             // El contexto de sistema que fija Datos.comoSistema: sin el, la politica de fila no deja ver la fila.
-            dsl.execute("SELECT set_config('app.rol', 'sistema', true)");
+            siembra.execute("SELECT set_config('app.rol', 'sistema', true)");
             return sentencia.get();
         });
     }
@@ -89,11 +92,11 @@ class CUSelladoAppendOnlyRolRealTest {
     void intentoAppendOnly() {
         UUID id = sembrarIntento();
 
-        assertThatThrownBy(() -> comoServicio(() -> dsl.execute(
+        assertThatThrownBy(() -> comoServicio(() -> siembra.execute(
                         "UPDATE identidad.intento_validacion_token SET resultado = 'VALIDO' WHERE id = ?", id)))
                 .hasMessageContaining("permission denied");
         assertThatThrownBy(() -> comoServicio(
-                        () -> dsl.execute("DELETE FROM identidad.intento_validacion_token WHERE id = ?", id)))
+                        () -> siembra.execute("DELETE FROM identidad.intento_validacion_token WHERE id = ?", id)))
                 .hasMessageContaining("permission denied");
         assertThat(dslFixtura.fetchValue(
                         "SELECT count(*)::int FROM identidad.intento_validacion_token WHERE id = ? AND resultado = 'CODIGO_INCORRECTO'",
@@ -108,15 +111,15 @@ class CUSelladoAppendOnlyRolRealTest {
         UUID id = sembrarConsentimiento();
 
         assertThatThrownBy(() -> comoServicio(
-                        () -> dsl.execute("UPDATE identidad.consentimiento SET otorgado = false WHERE id = ?", id)))
+                        () -> siembra.execute("UPDATE identidad.consentimiento SET otorgado = false WHERE id = ?", id)))
                 .hasMessageContaining("R-AUD-16");
-        assertThatThrownBy(
-                        () -> comoServicio(() -> dsl.execute("DELETE FROM identidad.consentimiento WHERE id = ?", id)))
+        assertThatThrownBy(() ->
+                        comoServicio(() -> siembra.execute("DELETE FROM identidad.consentimiento WHERE id = ?", id)))
                 .hasMessageContaining("permission denied");
 
-        comoServicio(() -> dsl.execute("UPDATE identidad.consentimiento SET revocado_en = now() WHERE id = ?", id));
+        comoServicio(() -> siembra.execute("UPDATE identidad.consentimiento SET revocado_en = now() WHERE id = ?", id));
 
-        assertThatThrownBy(() -> comoServicio(() -> dsl.execute(
+        assertThatThrownBy(() -> comoServicio(() -> siembra.execute(
                         "UPDATE identidad.consentimiento SET revocado_en = now() + interval '1 day' WHERE id = ?", id)))
                 .hasMessageContaining("R-AUD-16");
         assertThat(dslFixtura.fetchValue(

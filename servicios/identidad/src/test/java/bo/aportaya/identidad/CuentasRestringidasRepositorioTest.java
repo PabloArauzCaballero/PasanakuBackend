@@ -28,7 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
 
     private static List<String> emitidos(UUID persona) {
-        return dsl.fetch(
+        return siembra.fetch(
                         "SELECT payload->>'acceso' FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? ORDER BY (payload->>'desde')",
                         persona)
                 .getValues(0, String.class);
@@ -54,7 +54,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
                 .toAbsolutePath()
                 .resolve("../../contratos/pactos/identidad-notificaciones-cuenta-restringida.json")
                 .normalize()));
-        JsonNode carga = json.readTree(dsl.fetchValue(
+        JsonNode carga = json.readTree(siembra.fetchValue(
                         "SELECT payload::text FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? LIMIT 1",
                         participante)
                 .toString());
@@ -85,7 +85,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         UUID restringida = persona();
         UUID libre = persona();
         proponer(persona(), restringida, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
-        dsl.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", restringida);
+        siembra.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", restringida);
 
         repetir();
 
@@ -102,9 +102,9 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         UUID otraVez = volvioHace(2);
         proponer(persona(), otraVez, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
         UUID deBaja = volvioHace(1);
-        dsl.execute("UPDATE identidad.usuario SET estado = 'BAJA_VOLUNTARIA' WHERE id = ?", deBaja);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'BAJA_VOLUNTARIA' WHERE id = ?", deBaja);
         for (UUID u : List.of(hace6, hace8, otraVez, deBaja)) {
-            dsl.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", u);
+            siembra.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", u);
         }
 
         repetir();
@@ -126,7 +126,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.expediente_medida_cuenta SET cerrada_en = now() - make_interval(days => ?) WHERE id = ?",
                 dias,
                 expediente);

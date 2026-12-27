@@ -58,7 +58,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
         var factores = new FactorTotpRepositorio();
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador = new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), gestor);
-        PoliticaDeSegundoFactor.sembrar(dsl);
+        PoliticaDeSegundoFactor.sembrar(siembra);
         codigos = new CorreoEnMemoria();
         desafio = new DesafioPorTipo(
                 new DesafioLocal(
@@ -111,7 +111,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
 
     protected <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
@@ -119,7 +119,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
     /** Un operador con clave y sin autenticador: el que hoy no puede entrar. */
     protected UUID operadorSinAutenticador(String telefono) {
         UUID usuario = operadorConClaveInutilizable(telefono);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.credencial_acceso SET hash_contrasena = ? WHERE usuario_id = ?",
                 hasheador.hashear(CLAVE.toCharArray()),
                 usuario);
@@ -172,7 +172,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
 
     /** Olvida el ultimo paso aceptado: las pruebas usan dos codigos seguidos sin esperar treinta segundos. */
     protected void pasaElTiempo(UUID usuario) {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.factor_mfa SET ultimo_uso_en = now() - interval '5 minutes' WHERE usuario_id = ? AND tipo = 'TOTP'",
                 usuario);
     }
@@ -187,7 +187,7 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
     }
 
     protected int contar(String sql, Object... valores) {
-        return ((Number) dsl.fetchValue(sql, valores)).intValue();
+        return ((Number) siembra.fetchValue(sql, valores)).intValue();
     }
 
     protected int avisosDe(UUID usuario, String accion) {

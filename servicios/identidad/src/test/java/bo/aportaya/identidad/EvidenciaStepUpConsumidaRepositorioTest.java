@@ -13,6 +13,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -23,15 +24,17 @@ import org.springframework.transaction.support.TransactionTemplate;
 class EvidenciaStepUpConsumidaRepositorioTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.dueno();
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.conRol("svc_identidad", fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
     }
 
     @Test
@@ -50,7 +53,8 @@ class EvidenciaStepUpConsumidaRepositorioTest {
 
         assertThat(primera).isTrue();
         assertThat(segunda).isFalse();
-        assertThat(dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
+        assertThat(siembra.fetchValue(
+                        "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
                 .isEqualTo(1);
     }
 
@@ -67,7 +71,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         String error = "";
         try {
             transaccion.execute(
-                    e -> dsl.execute("DELETE FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti));
+                    e -> siembra.execute("DELETE FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti));
         } catch (RuntimeException rechazo) {
             Throwable raiz = rechazo;
             while (raiz.getCause() != null && raiz.getCause() != raiz) {
@@ -77,7 +81,8 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         }
 
         assertThat(error).isNotEmpty();
-        assertThat(dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
+        assertThat(siembra.fetchValue(
+                        "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
                 .isEqualTo(1);
     }
 
@@ -91,7 +96,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         String sqlState = "";
         try {
             transaccion.execute(e -> {
-                dsl.execute("SET LOCAL ROLE svc_identidad");
+                siembra.execute("SET LOCAL ROLE svc_identidad");
                 return new EvidenciaStepUpConsumidaRepositorio(dsl)
                         .consumir(UUID.randomUUID(), actor, "ADMIN", ahora, ahora.plusMinutes(5));
             });
@@ -114,8 +119,8 @@ class EvidenciaStepUpConsumidaRepositorioTest {
         OffsetDateTime ahora = OffsetDateTime.now();
 
         Boolean consumida = transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            dsl.execute("SELECT set_config('app.rol', 'BACKOFFICE', true)");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SELECT set_config('app.rol', 'BACKOFFICE', true)");
             return new EvidenciaStepUpConsumidaRepositorio(dsl)
                     .consumir(jti, actor, "ADMIN", ahora, ahora.plusMinutes(5));
         });
