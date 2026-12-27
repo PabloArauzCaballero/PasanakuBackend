@@ -16,28 +16,28 @@
 | M6 | Avisos de umbral: uno por día, correo sin cifras | `CUAvisosDeUmbralTest`, `CU80AvisoDeUmbralTest` | PASS |
 | M7 | Valor del mes en curso, solo cantidades | `CUIndicadoresEnCursoTest` | PASS |
 | M8 | Retención v2 y comisiones | `grupos`, `EsperaPorMaduracionTest` | PASS |
-| M10 | Contabilidad | `nucleo-financiero`, `erp` | PASS |
 | M11 | Riesgos y mora | `aportes`, `garantia`, `entregas` | PASS |
 | M13 | Operaciones | `kyc`, `notificaciones` | PASS |
+| M15 | Comercial | `grupos` | PASS |
 | M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts` | PASS |
 
 ## A medias
+### M10 — Contabilidad
+- Qué anda: los indicadores calculados en `nucleo-financiero` y `erp`.
+- Qué no anda: falta `INGRESOS_PUBLICIDAD`.
+- Qué falta exactamente: calcularlo desde el mayor (en curso).
+- Dónde quedó: subido y compila.
+
 ### M12 — Cumplimiento y Soporte
-- Qué anda: indicadores de cumplimiento y reclamos.
-- Qué no anda: faltan `REQUERIMIENTOS_VENCIDOS`, `TICKETS_ABIERTOS`, `PRIMERA_RESPUESTA_TICKET`.
-- Qué falta exactamente: `REQUERIMIENTOS_VENCIDOS` lo destraba el dueño: decidir si el cálculo automático puede contar requerimientos. Los dos de tickets se calculan en `conversaciones`.
+- Qué anda: cumplimiento, reclamos y los dos de tickets (`994d50afe`; `conversaciones` 64 / 140 / 249 en verde).
+- Qué no anda: falta `REQUERIMIENTOS_VENCIDOS`.
+- Qué falta exactamente: lo destraba el dueño: decidir si el cálculo automático puede contar requerimientos.
 - Dónde quedó: subido y compila.
 
 ### M14 — Marketing
 - Qué anda: anuncios mostrados, toques, tasa, conversiones y presupuesto consumido.
-- Qué no anda: falta `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
-- Qué falta exactamente: `CLICS_EN_ENLACES` espera los enlaces cortos (E9).
-- Dónde quedó: subido y compila.
-
-### M15 — Comercial
-- Qué anda: indicadores de `grupos` y de ventas.
-- Qué no anda: falta `AVISOS_COMERCIALES_ABIERTOS`.
-- Qué falta exactamente: su cálculo en `notificaciones`.
+- Qué no anda: faltan `AVISOS_COMERCIALES_ABIERTOS` y `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
+- Qué falta exactamente: el primero está en curso en `notificaciones`; `CLICS_EN_ENLACES` espera los enlaces cortos (E9).
 - Dónde quedó: subido y compila.
 
 ## Pendiente

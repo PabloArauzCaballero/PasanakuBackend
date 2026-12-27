@@ -25,12 +25,12 @@
 | H1.S1.M7 | Valor en curso (H1.S2.M6) | Un importe en curso no se publica | integración | HECHO |
 | H1.S1.M8 | Retención y comisiones (H1.S2.M9) | Versión nueva, lo publicado no cambia | pruebas de `grupos` | HECHO |
 | H1.S1.M9 | Desgloses (H1.S3.M15) | — | se escribe con el primer desglose | DESCARTADO |
-| H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | HECHO |
+| H1.S1.M10 | Contabilidad (H3.S1.M1) | Coincide con el mayor | `nucleo-financiero`, `erp` | A MEDIAS |
 | H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | HECHO |
 | H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | A MEDIAS |
 | H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | HECHO |
 | H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | A MEDIAS |
-| H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | A MEDIAS |
+| H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | HECHO |
 | H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | HECHO |
 
 `H1.S1.M9` (desgloses) queda descartado en este cierre: no hay ningún desglose sobre el que probarlo; la regla se aplica con el primero. Decisión de la ejecutora, a confirmar.

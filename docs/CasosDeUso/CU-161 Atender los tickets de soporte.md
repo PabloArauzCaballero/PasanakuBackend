@@ -171,6 +171,14 @@ Entonces el primero recibe 409 AP-CU161-06 y queda el cambio del segundo
 Dada una respuesta guardada que se cambió y se archivó
 Cuando la jefatura pide sus versiones
 Entonces ve cada texto con quien lo escribió, y ningún reintento agrega otra
+
+Dado tickets resueltos, reabiertos, cerrados y sin responder en un mes
+Cuando se calculan los tickets abiertos de ese mes
+Entonces cuenta los que al cierre seguían sin resolver según su historial
+
+Dado tickets con y sin respuesta de un operador
+Cuando se calcula el tiempo de primera respuesta del mes
+Entonces promedia solo los respondidos en el mes y dice cuántas personas hay detrás
 ```
 
 ## Ver también
