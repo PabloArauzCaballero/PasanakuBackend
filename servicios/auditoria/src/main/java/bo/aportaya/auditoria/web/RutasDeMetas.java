@@ -2,7 +2,6 @@ package bo.aportaya.auditoria.web;
 
 import bo.aportaya.auditoria.aplicacion.CU98AvisosDeUmbral;
 import bo.aportaya.auditoria.aplicacion.CU98FijarMetas;
-import bo.aportaya.auditoria.dominio.AreaDeTablero;
 import bo.aportaya.auditoria.dominio.Meta;
 import bo.aportaya.auditoria.dominio.Umbral;
 import bo.aportaya.auditoria.web.generado.modelo.AvisoDeUmbral;
@@ -16,12 +15,10 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 
 /** CU-98 · las rutas de las metas y de los umbrales propios. Traduce y delega. */
 abstract class RutasDeMetas extends RutasDeTableros {
@@ -97,10 +94,7 @@ abstract class RutasDeMetas extends RutasDeTableros {
         "TABLERO_SOPORTE_VER",
         "TABLERO_MARKETING_VER",
         "TABLERO_COMERCIAL_VER",
-        "TABLERO_SISTEMAS_VER",
-        // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
-        "BACKOFFICE",
-        "OPERADOR"
+        "TABLERO_SISTEMAS_VER"
     })
     public ResponseEntity<PaginaDeAvisosDeUmbral> listarAvisosDeUmbral(Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-98", "avisos");
@@ -121,17 +115,11 @@ abstract class RutasDeMetas extends RutasDeTableros {
         "TABLERO_SOPORTE_VER",
         "TABLERO_MARKETING_VER",
         "TABLERO_COMERCIAL_VER",
-        "TABLERO_SISTEMAS_VER",
-        // Quien perdio su area sigue siendo operador: puede ver su aviso y apagarlo.
-        "BACKOFFICE",
-        "OPERADOR"
+        "TABLERO_SISTEMAS_VER"
     })
     public ResponseEntity<AvisoDeUmbral> configurarAvisoDeUmbral(String codigo, EntradaAvisoDeUmbral e) {
         Traza.marcarCasoDeUso("CU-98", "aviso " + codigo);
         var quien = lector();
-        if (e.getActivo()) {
-            exigirAccesoATableros();
-        }
         var pedido = new CU98AvisosDeUmbral.Pedido(
                 codigo,
                 e.getUnidad(),
@@ -139,16 +127,6 @@ abstract class RutasDeMetas extends RutasDeTableros {
                 new BigDecimal(e.getUmbral()),
                 e.getActivo());
         return ResponseEntity.ok(aContrato(umbrales.getObject().configurar(pedido, quien.ctx(), quien.duenos())));
-    }
-
-    /** Encender un aviso pide lo mismo que ver tableros; la ruta queda abierta a todo operador solo para apagarlo. */
-    private void exigirAccesoATableros() {
-        var permisos = permisosDeLaSesion();
-        boolean alguno = permisos.contains("AUDITORIA_LEER")
-                || Arrays.stream(AreaDeTablero.values()).anyMatch(a -> permisos.contains(a.permiso()));
-        if (!alguno) {
-            throw new AccessDeniedException("falta un permiso de tablero");
-        }
     }
 
     private static bo.aportaya.auditoria.web.generado.modelo.Meta aContrato(Meta m, UUID quien) {

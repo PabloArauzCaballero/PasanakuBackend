@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @PruebaWeb(IdentidadController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class,
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
