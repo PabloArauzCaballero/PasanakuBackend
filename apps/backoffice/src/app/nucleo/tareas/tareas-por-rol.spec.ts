@@ -43,6 +43,8 @@ const CONDICIONALES: Record<string, string> = {
   '/ GET /qr/simulador/grupos/{grupoId}/pagos': 'el sondeo pide PAGO_SIMULAR (`simulador-de-pagos.ts`)',
   '/soporte/respuestas GET /conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones': '«Ver cambios» aparece solo con RESPUESTA_SOPORTE_EDITAR (`pantalla-de-respuestas.ts`)',
   '/soporte/tickets/:ticketId GET /conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones': 'la ficha solo lista las respuestas para elegir una; no pide sus cambios (`elegir-respuesta.ts`)',
+  '/soporte/tickets/:ticketId GET /conversaciones/soporte/atencion/operadores': 'se pide al reasignar, que solo ve quien atiende (`pantalla-de-ticket.html`)',
+  '/soporte/tickets/:ticketId GET /conversaciones/soporte/atencion/respuestas': 'se piden desde el redactor, que solo ve quien atiende (`impedimento`)',
   '/operacion/pagos-simulados': 'cuotas, recargas y retiros aparecen cada uno con su permiso (`Sesion.simulables`)',
   '/operacion/reclamos GET /reclamos/{reclamoId}': 'la ficha se pide al responder, con RECLAMO_ATENDER',
   '/cumplimiento/uif/requerimientos GET /uif/requerimientos/{requerimientoId}/respuesta': 'el botón exige el permiso de aprobar',

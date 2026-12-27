@@ -145,6 +145,15 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
     }
 
     @Test
+    @DisplayName("Dado quien solo confirma · Cuando pide la ficha · Entonces solo la de un ticket con reclamo")
+    void soloTicketsConReclamo() {
+        UUID t = tomado();
+        confirmar.exigirReclamo(t, como(jefatura));
+        assertThatThrownBy(() -> confirmar.exigirReclamo(UUID.randomUUID(), como(jefatura)))
+                .isInstanceOf(bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.NoEncontrado.class);
+    }
+
+    @Test
     @DisplayName("Dado una propuesta · Cuando otra persona la rechaza · Entonces no se mueve ni se publica nada y se"
             + " puede proponer de nuevo")
     void rechazar() {

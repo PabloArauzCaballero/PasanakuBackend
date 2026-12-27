@@ -3086,6 +3086,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
+| R-SEG-32 | Una tarea quitada a los administradores por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-33 | Aplicada D-1, quien restablece accesos no baja de dos personas activas sin nombrar antes a otra; contener una cuenta comprometida no se bloquea | Nadie queda sin salida · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -3660,6 +3662,81 @@ DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregac
 CREATE TRIGGER tg_excepcion_segregacion_resolucion
   BEFORE INSERT OR UPDATE ON excepcion_segregacion
   FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve();
+
+-- R-SEG-32 · una tarea quitada a los administradores por decision del duenio no vuelve sola
+-- La siembra repone sus concesiones en cada corrida: se ignoran. Cualquier otro que lo intente recibe el rechazo.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_tarea_decidida() RETURNS trigger AS $$
+DECLARE
+  v_rol TEXT;
+  v_permiso TEXT;
+BEGIN
+  SELECT codigo INTO v_rol FROM identidad.rol WHERE id = NEW.rol_id;
+  SELECT codigo INTO v_permiso FROM identidad.permiso WHERE id = NEW.permiso_id;
+  IF v_rol IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA')
+     AND v_permiso IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR',
+                       'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')
+     AND EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    IF current_setting('aportaya.semilla', true) = 'si' THEN
+      RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'R-SEG-32: el administrador general no vuelve a recibir esa tarea' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_rol_permiso_decidido ON rol_permiso;
+CREATE TRIGGER tg_rol_permiso_decidido
+  BEFORE INSERT OR UPDATE ON rol_permiso
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_tarea_decidida();
+
+-- R-SEG-33 · con D-1 aplicada, Seguridad no baja de dos personas activas sin nombrar antes a otra
+CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_de_seguridad(p_sin_asignacion UUID, p_sin_usuario UUID)
+RETURNS INTEGER AS $$
+  SELECT count(DISTINCT a.usuario_id)::int
+    FROM identidad.asignacion_rol a
+    JOIN identidad.rol r ON r.id = a.rol_id
+    JOIN identidad.usuario u ON u.id = a.usuario_id
+   WHERE r.codigo = 'RESPONSABLE_SEGURIDAD' AND a.revocada_en IS NULL AND a.vigente_hasta IS NULL
+     AND u.estado = 'ACTIVO'
+     AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_seguridad_con_relevo() RETURNS trigger AS $$
+DECLARE
+  v_antes INTEGER;
+  v_despues INTEGER;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('seguridad-con-relevo', 0));
+  v_antes := identidad.fn_seg_personas_de_seguridad(NULL, NULL);
+  IF TG_TABLE_NAME = 'usuario' THEN
+    -- Contener una cuenta comprometida no espera un relevo: ese estado pasa y lo avisa la alarma.
+    IF NEW.estado IN ('ACTIVO', 'BLOQUEADO_SEGURIDAD') OR OLD.estado <> 'ACTIVO' THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(NULL, OLD.id);
+  ELSE
+    IF TG_OP = 'UPDATE' AND NEW.revocada_en IS NULL AND NEW.vigente_hasta IS NULL
+       AND (NEW.usuario_id, NEW.rol_id) IS NOT DISTINCT FROM (OLD.usuario_id, OLD.rol_id) THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(OLD.id, NULL);
+  END IF;
+  IF v_despues < v_antes AND v_despues < 2 THEN
+    RAISE EXCEPTION 'R-SEG-33: Seguridad quedaria con menos de dos personas: antes nombra a otra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_seguridad_con_relevo ON asignacion_rol;
+CREATE TRIGGER tg_asignacion_rol_seguridad_con_relevo
+  BEFORE UPDATE OR DELETE ON asignacion_rol
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+DROP TRIGGER IF EXISTS tg_usuario_seguridad_con_relevo ON usuario;
+CREATE TRIGGER tg_usuario_seguridad_con_relevo
+  BEFORE UPDATE OF estado ON usuario
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -7490,6 +7567,23 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
    WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- Cargos bajo su minimo despues de aplicada D-1 (alarma ALR-78).
+CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(d.aplicada_en)
+    FROM identidad.decision_de_acceso d
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+   WHERE d.codigo = 'D-1'
+     AND (SELECT count(DISTINCT a.usuario_id)
+            FROM identidad.asignacion_rol a
+            JOIN identidad.rol r ON r.id = a.rol_id
+            JOIN identidad.usuario u ON u.id = a.usuario_id
+           WHERE r.codigo = ANY (m.cargos) AND a.revocada_en IS NULL
+             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < m.minimo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_cargos_bajo_minimo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cargos_bajo_minimo() TO rol_alarmas;
 
 -- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
 CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()

@@ -106,6 +106,7 @@ export const textosDeSoporte = {
     hiloVacio: 'Todavía nadie escribió. El ticket se abrió por un reclamo de un negocio.',
     sinTomar: 'Tomá el ticket para poder responder.',
     deOtro: (alias: string) => `Lo atiende ${alias}. Podés dejar una nota o reasignarlo.`,
+    soloLectura: 'Podés leer el ticket y decidir sobre el reclamo; responder es de quien lo atiende.',
     cerrado: 'El ticket está cerrado. Si la persona necesita algo más, tiene que abrir otro.',
     responder: 'Tu respuesta a la persona',
     ayudaResponder: 'La persona la recibe en la app. No escribas claves ni datos de otra persona.',

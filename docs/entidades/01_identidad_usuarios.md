@@ -319,6 +319,18 @@ vale para siempre.
 
 *Fuente: ADR-095, E13 H1.S2.M4.*
 
+### `DecisionDeAcceso` / `decision_de_acceso`
+
+**Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.
+
+**Para qué sirve (negocio).** Que una tarea quitada a un cargo no vuelva sola con la siguiente siembra, aunque después falte gente en el cargo que la recibió.
+
+**Por qué debe existir.** La siembra vuelve a declarar las concesiones en cada corrida; sin recordar que la decisión se aplicó, las devolvería.
+
+**A nivel de sistema.** La escribe solo la siembra, una fila por decisión. Con la fila puesta, la base ignora la concesión que la siembra intente reponer y rechaza cualquier otra. No se borra: deshacer una decisión es un procedimiento manual de `docs/operacion`.
+
+*Fuente: decisión del dueño, 2026-12-27.*
+
 ### `CuentaServicio` / `cuenta_servicio`
 
 **Qué es.** El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.

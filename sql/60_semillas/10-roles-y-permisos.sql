@@ -655,3 +655,46 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo, v.excepcion
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b
 ON CONFLICT (permiso_a_id, permiso_b_id) DO UPDATE SET admite_excepcion = excluded.admite_excepcion;
+
+-- D-1 (decisión del dueño, 2026-12-27): el administrador general ve todo y da accesos, pero no mueve plata ni restablece claves; procesar inversiones, generar obligaciones, dar de alta al proveedor de pago y el pago simulado (cerrado en producción por perfil) pasan a Tesorería y, salvo el simulado, a la jefatura de Finanzas. La primera vez solo se aplica si cada tarea que pierde tiene a otra persona activa; si falta, avisa el cargo y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.
+-- GUARDA D-1
+DO $$
+DECLARE
+  v_falta TEXT[] := '{}';
+BEGIN
+  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-1') THEN
+    IF (SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()) > 0 THEN
+      RAISE WARNING 'D-1 sigue aplicada y algún cargo quedó bajo su mínimo (ALR-78): hay que nombrar gente. No se devuelve ninguna tarea.';
+    END IF;
+    RETURN;
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo IN ('RESPONSABLE_SEGURIDAD') AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN
+    v_falta := array_append(v_falta, 'Responsable de seguridad de la información (RESPONSABLE_SEGURIDAD), que restablece accesos y nadie decide el suyo: 2 o más');
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo IN ('TESORERIA') AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN
+    v_falta := array_append(v_falta, 'Tesorería (TESORERIA): 1 o más');
+  END IF;
+  IF cardinality(v_falta) > 0 THEN
+    RAISE WARNING 'D-1 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');
+    RETURN;
+  END IF;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'TESORERIA' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR')
+  ON CONFLICT DO NOTHING;
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR', 'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR'));
+  INSERT INTO decision_de_acceso (codigo) VALUES ('D-1');
+END
+$$;
