@@ -1,0 +1,35 @@
+# Plan — Quien atiende un negocio: el aviso que no se pudo aplicar
+
+- Fecha: 2026-12-27 · Repo: PasanakuBackend (`servicios/conversaciones`) · Base: `dev` (`4d162bbba`)
+- Resultado observable: tras un aviso de miembro que no se pudo aplicar, esa persona no entra a ese negocio hasta que se
+  aplique, y los avisos de las demás personas siguen su curso.
+- Kill-test: dar de baja con la escritura fallando y comprobar que la bandeja sigue respondiendo.
+
+## Alcance
+- IN: consumidor de `miembro_de_socio_actualizado`, su réplica y su política de reintento; pruebas.
+- OUT: esquema, otros temas, `comun-mensajeria`, publicidad.
+- Ambigüedades: un alta o cambio de rol que falla sobre una fila existente también deja el acceso sin verificar (supuesto:
+  ante la duda se niega). A confirmar con la coordinación.
+
+## H1 — El acceso no queda abierto
+**CA:** Dado un miembro activo, cuando su baja no se puede aplicar, entonces deja de entrar, el aviso queda para reprocesar y
+los siguientes se aplican.
+**DoD:** pruebas con PostgreSQL y Kafka reales en verde, rojas sin el cambio; `integrationTest`, `cobertura`, `spotlessCheck`,
+`testBarrido`.
+**Estado:** HECHO
+
+### H1.S1 — Marcar y, si no se puede, insistir
+**CA:** el del hito. **DoD:** el del hito.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Prueba en rojo | La baja fallida deja el acceso abierto con el código actual | `integrationTest --tests '*CU155*'` falla | HECHO |
+| H1.S1.M2 | Marcar sin verificar (fila inactiva, sin avanzar la versión) | Niega; el reproceso la corrige; un aviso viejo no toca uno nuevo | la misma, en verde | HECHO |
+| H1.S1.M3 | Si tampoco se puede marcar, una baja se reintenta sin tope | No va a la cola de fallidos; se aplica al arreglarse | `test --tests '*ReintentoDeMiembros*'` e integración | HECHO |
+| H1.S1.M4 | Regresión y reporte | Todo en verde | comandos del hito | HECHO |
+
+## Riesgos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Insistir sin tope demora a los siguientes | Solo cuando ni siquiera se puede escribir la fila | Error en la bitácora en cada intento |

@@ -232,4 +232,52 @@ class CU155AccesoQueSeQuitaKafkaTest extends BaseDelChat {
         });
         assertThat(enLaColaMuerta()).isEqualTo(antes + 1);
     }
+
+    @Test
+    @DisplayName("rechaza dejar el acceso si la baja no se pudo aplicar, sin demorar el aviso de otra persona")
+    void bajaQueNoSeAplica() throws Exception {
+        UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        UUID seVa = usuario();
+        UUID entra = usuario();
+        long antes = enLaColaMuerta();
+        conElServicio(kafka -> {
+            avisar(kafka, socio, seVa, true, 1);
+            hasta("que lea", Duration.ofSeconds(60), () -> lee(socio, seVa));
+            var falla = FallaDeEscritura.de("INSERT", seVa);
+            try {
+                avisar(kafka, socio, seVa, false, 2);
+                avisar(kafka, socio, entra, true, 1);
+                hasta("que el siguiente se aplique", Duration.ofSeconds(30), () -> lee(socio, entra));
+                assertThat(lee(socio, seVa)).isFalse();
+            } finally {
+                falla.close();
+            }
+            avisar(kafka, socio, seVa, false, 2); // el reproceso
+            avisar(kafka, socio, seVa, true, 3);
+            hasta("que un alta posterior vuelva a abrir", EN_SEGUNDOS, () -> lee(socio, seVa));
+        });
+        assertThat(enLaColaMuerta()).isEqualTo(antes + 1);
+    }
+
+    @Test
+    @DisplayName("reintento sin tope de la baja que ni siquiera se puede marcar: se aplica sola al arreglarse")
+    void bajaQueNoSePuedeMarcar() throws Exception {
+        UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        UUID seVa = usuario();
+        long antes = enLaColaMuerta();
+        conElServicio(kafka -> {
+            avisar(kafka, socio, seVa, true, 1);
+            hasta("que lea", Duration.ofSeconds(60), () -> lee(socio, seVa));
+            var falla = FallaDeEscritura.de("INSERT OR UPDATE", seVa);
+            try {
+                avisar(kafka, socio, seVa, false, 2);
+                java.util.concurrent.locks.LockSupport.parkNanos(
+                        Duration.ofSeconds(3).toNanos());
+            } finally {
+                falla.close();
+            }
+            hasta("que la baja se aplique", Duration.ofSeconds(30), () -> !lee(socio, seVa));
+        });
+        assertThat(enLaColaMuerta()).isEqualTo(antes);
+    }
 }

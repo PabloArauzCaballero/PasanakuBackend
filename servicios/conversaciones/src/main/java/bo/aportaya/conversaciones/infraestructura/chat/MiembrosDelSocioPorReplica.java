@@ -93,6 +93,19 @@ public class MiembrosDelSocioPorReplica implements MiembrosDelSocio {
                 == 1);
     }
 
+    /**
+     * Niega el acceso sin avanzar la version: el aviso que no se pudo aplicar, al reprocesarse, lo pisa. No toca la fila si ya
+     * tiene esa version o una posterior.
+     */
+    public void sinVerificar(UUID socioId, UUID usuarioId, long versionOrigen) {
+        leer(() -> dsl.update(MIEMBRO_SOCIO_CHAT)
+                .set(MIEMBRO_SOCIO_CHAT.ACTIVO, false)
+                .where(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID.eq(socioId))
+                .and(MIEMBRO_SOCIO_CHAT.USUARIO_ID.eq(usuarioId))
+                .and(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN.lt(versionOrigen))
+                .execute());
+    }
+
     private <T> T leer(java.util.function.Supplier<T> consulta) {
         return transaccion.execute(t -> Datos.comoSistema(dsl, consulta));
     }
