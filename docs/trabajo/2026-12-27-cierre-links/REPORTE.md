@@ -101,9 +101,33 @@ dos, caída de `erp`, ni traza de punta a punta. `publicidad` decide con los avi
 - Anular el comprobante fiscal no es parte de esta nota: es de `tarifas`. Confirmar con quien lleve facturación.
 - Sin aviso de `erp` sobre la factura, se rechaza la corrección en vez de suponer que no se cobró.
 
-## Orden de despliegue
+## Variables, SQL y orden de despliegue
 
-1. Base: `sql/aplicar.sql` y semillas (tablas y reglas nuevas de enlaces, páginas, aperturas y nota de crédito).
-2. `erp` (evento `erp.cuenta_de_publicidad_abierta`), después `publicidad` y `auditoria`.
-3. Gateway (`/e/`, `/q/`), compose y nginx.
+Ninguna variable es un secreto. Todas pueden quedar vacías: la función se apaga o degrada como dice la tabla.
+
+| Variable | Dónde | Vacía |
+|---|---|---|
+| `ENLACES_URL_BASE` | `publicidad` | sin dominio decidido; el valor lo pone el dueño |
+| `ENLACES_URL_PAGINAS` | `publicidad` | igual, para compartir `/p/<codigo>` |
+| `ENLACES_URL_TIENDA_ANDROID`, `ENLACES_URL_TIENDA_IOS` | `publicidad` | un enlace «a la tienda» va a la web |
+| `ENLACES_DOMINIOS_PERMITIDOS` | `publicidad` | todo destino lo aprueba otra persona |
+| `ANDROID_HUELLAS_SHA256` | contenedor `movil` | queda la huella de TEST de la imagen |
+| `APPLE_TEAM_ID` | contenedor `movil` | el archivo de Apple responde 404 |
+
+SQL: no hay guion aparte. `sql/aplicar.sql` (o el guion del despliegue) agrega las tablas de enlaces, páginas, aperturas y
+nota de crédito, con sus reglas R-ENL y R-PUB-53; después `sql/60_semillas/sembrar.sql` (permisos `ENLACES_*`). Se probó dos
+veces sobre una base de `test` con datos, sin perder filas.
+
+Orden:
+1. Base: esquema y semillas.
+2. `erp` (evento nuevo `erp.cuenta_de_publicidad_abierta`), después `publicidad` y `auditoria`.
+3. Gateway (`/e/`, `/q/`), compose (una conexión ociosa por servicio) y nginx.
 4. Backoffice, sitio y app.
+
+## Unión con `dev`
+
+Unida `dev` en `01862b914`, sin conflictos; trajo documentos y una prueba de `nucleo-financiero`. Después de unir:
+`regenerar.sh` sin diferencias y todos los `verificar_*.py` en 0. Los módulos de este trabajo no cambiaron, así que sus
+pruebas no se repitieron, salvo `tareas-por-rol.spec.ts` (6 de 6).
+
+Nada quedó a medio hacer en el código: los fallidos del outbox (A medias) no tienen nada a medias en la rama ni bandera.
