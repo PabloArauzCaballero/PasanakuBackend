@@ -36,7 +36,7 @@
 | H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | HECHO |
 | H1.S2.M6 | Comisión devuelta (a1 H4.S4.M7) | un asiento por devolución, a cuenta de movimiento | guion de comisión → 0 MAL | HECHO |
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | HECHO |
-| H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | TODO |
+| H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | HECHO |
 | H1.S2.M9 | Fotos y audios del chat (t2 H3.S5.M5) | las dos partes sí, nadie más | recorrido `adj` → todo OK | HECHO |
 | H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | TODO |
 | H1.S2.M11 | La respuesta llega a soporte (e4-app-marketplace H7.S1.M2) | 0 diferencias de contrato y llega | guion de reclamo → 0 MAL | TODO |

@@ -95,7 +95,7 @@
 | H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | HECHO |
 | H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado, con el importe, y uno solo aunque el evento se repita | ciclo hasta la entrega con #1114 | HECHO |
 | H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | HECHO (2026-12-27, dev `84c61c883`): con asientos de 400 días atrás se sella un bloque con los 3 eventos y las colas muertas quedan en 0 ([salida](../2026-12-27-cierre-recorridos/evidencia/sello-mas-de-un-anio.txt)) |
-| H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | A MEDIAS: la compilación web se cortó al reiniciarse el contenedor |
+| H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | HECHO (2026-12-27): compilada en profile e ingresó y pagó su cuota contra el gateway; saldo 150 → 50 y asiento 148 cuadrado ([salida](../2026-12-27-cierre-recorridos/evidencia/app-contra-stack.txt)) |
 
 ### H3.S4 — Vuelta 7: lo que pidieron F1 y la orquestadora
 **CA:** cada pedido tiene su recorrido con servicios reales, sobre un commit nombrado, y sus fallas avisadas. **DoD:** `evidencia/recorridos-vuelta-7.txt` y `evidencia/cadena-de-la-cuota.txt`.
