@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS grupos.grupo (
   reputacion_minima                  NUMERIC(6,2) NOT NULL,
   dias_gracia                        SMALLINT NOT NULL,
   aplica_recargo_mora                BOOLEAN DEFAULT FALSE NOT NULL,
+  tope_recargo_mora                  NUMERIC(14,2),
   usa_fondo_garantia                 BOOLEAN DEFAULT FALSE NOT NULL,
   porcentaje_fondo_garantia          NUMERIC(5,2) NOT NULL,
   quorum_decisiones                  NUMERIC(4,3) NOT NULL,

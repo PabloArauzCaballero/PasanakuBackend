@@ -139,6 +139,8 @@ ALTER TABLE garantia.registro_incumplimiento ADD COLUMN IF NOT EXISTS reemplaza_
 COMMENT ON COLUMN garantia.registro_incumplimiento.reemplaza_a_id IS 'FK, NULL, UQ';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
+ALTER TABLE grupos.grupo ADD COLUMN IF NOT EXISTS tope_recargo_mora NUMERIC(14,2);
+COMMENT ON COLUMN grupos.grupo.tope_recargo_mora IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;
 COMMENT ON COLUMN grupos.periodo.cuotas_confirmadas IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas_en TIMESTAMPTZ;

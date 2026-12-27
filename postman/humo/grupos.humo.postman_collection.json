@@ -10308,7 +10308,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\"\n}",
+              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"topeRecargoMora\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10404,7 +10404,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"montoAporte\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"periodicidad\": \"BIMENSUAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\"\n}",
+              "raw": "{\n  \"nombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"montoAporte\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  },\n  \"periodicidad\": \"BIMENSUAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"topeRecargoMora\": {\n    \"monto\": \"5000.00\",\n    \"moneda\": \"USD\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10466,7 +10466,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\"\n}",
+              "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"topeRecargoMora\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10532,7 +10532,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\",\n  \"topeRecargoMora\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

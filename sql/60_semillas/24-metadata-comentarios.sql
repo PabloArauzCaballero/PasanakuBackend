@@ -530,6 +530,7 @@ COMMENT ON COLUMN grupos.grupo.requiere_kyc_minimo IS '[NEGOCIO] Atributo que re
 COMMENT ON COLUMN grupos.grupo.reputacion_minima IS '[NEGOCIO] Atributo que representa reputacion minima en el modelo de `grupo`. [SISTEMA] decimal(6,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.grupo.dias_gracia IS '[NEGOCIO] Atributo que representa dias gracia en el modelo de `grupo`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.grupo.aplica_recargo_mora IS '[NEGOCIO] Atributo que representa aplica recargo mora en el modelo de `grupo`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN grupos.grupo.tope_recargo_mora IS '[NEGOCIO] Atributo que representa tope recargo mora en el modelo de `grupo`. [SISTEMA] decimal(14,2), opcional.';
 COMMENT ON COLUMN grupos.grupo.usa_fondo_garantia IS '[NEGOCIO] Atributo que representa usa fondo garantia en el modelo de `grupo`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.grupo.porcentaje_fondo_garantia IS '[NEGOCIO] Tasa porcentual o alícuota aplicable a fondo garantia. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.grupo.quorum_decisiones IS '[NEGOCIO] Atributo que representa quorum decisiones en el modelo de `grupo`. [SISTEMA] decimal(4,3), obligatoria (NOT NULL).';

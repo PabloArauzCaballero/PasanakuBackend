@@ -550,6 +550,7 @@ ALTER TABLE grupos.enlace_grupo ALTER COLUMN fecha_anulacion DROP NOT NULL;
 ALTER TABLE grupos.grupo ALTER COLUMN cancelado_en DROP NOT NULL;
 ALTER TABLE grupos.grupo ALTER COLUMN descripcion DROP NOT NULL;
 ALTER TABLE grupos.grupo ALTER COLUMN organizador_id DROP NOT NULL;
+ALTER TABLE grupos.grupo ALTER COLUMN tope_recargo_mora DROP NOT NULL;
 ALTER TABLE grupos.invitacion ALTER COLUMN clave_consumo DROP NOT NULL;
 ALTER TABLE grupos.invitacion ALTER COLUMN consumidor_id DROP NOT NULL;
 ALTER TABLE grupos.invitacion ALTER COLUMN fecha_respuesta DROP NOT NULL;

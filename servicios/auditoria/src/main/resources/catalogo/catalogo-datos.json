@@ -123,7 +123,7 @@
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
    "tablas": 29,
    "tablasDeNegocio": 26,
-   "columnas": 317,
+   "columnas": 318,
    "relaciones": 49,
    "appendOnly": 5,
    "conDatosPersonales": 2,
@@ -4493,7 +4493,9 @@
    },
    "notaDeSistema": "grupo_id nullable: NULL significa política global por defecto. vigente_desde versiona: un cambio de política no puede reescribir retroactivamente los recargos ya aplicados.",
    "reglas": [
-    "ck_politica_mora_tasa_legal"
+    "ck_politica_mora_tasa_legal",
+    "ck_politica_mora_tope_maximo",
+    "uq_politica_mora_grupo"
    ],
    "columnas": [
     {
@@ -4635,7 +4637,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal, ck_politica_mora_tope_maximo, uq_politica_mora_grupo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -49807,7 +49809,9 @@
     "porQue": "Es la unidad de negocio. Sin ella no hay contexto para ninguna obligación, ningún turno ni ninguna entrega."
    },
    "notaDeSistema": "codigo_publico es UNIQUE y es lo que se comparte por WhatsApp para invitar. num_periodos >= 3 por CHECK: un \"pasanaku\" de dos períodos no es un pasanaku. estado indexado porque las tareas programadas del organizador digital (M7) barren por estado todos los días.",
-   "reglas": [],
+   "reglas": [
+    "ck_grupo_tope_recargo_mora"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -50040,6 +50044,16 @@
      "negocio": "Atributo que representa aplica recargo mora en el modelo de grupo.",
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tope_recargo_mora",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa tope recargo mora en el modelo de grupo.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -50539,7 +50553,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno. Reglas nombradas: ck_grupo_tope_recargo_mora.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
