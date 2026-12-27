@@ -17,31 +17,31 @@
 
 ## H1 — Los siete puntos
 **CA:** Dado cada plan de origen, cuando se corre su prueba en esta rama, entonces da verde y su fila dice HECHO.
-**DoD:** los comandos de la tabla y la regresión de los módulos tocados. **Estado:** EN CURSO
+**DoD:** los comandos de la tabla y la regresión de los módulos tocados. **Estado:** HECHO
 
 ### H1.S1 — Uno por uno
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Movimientos legibles | El texto de un movimiento no trae identificadores | `*TextoDelMovimiento*`, web de movimientos → verde | TODO |
-| H1.S1.M2 | La bitácora, sin importes | Un rechazo deja su código y nada más; el disponible, solo a su dueño | `*BitacoraDeErroresSinContenido*`, `*CU40*` → verde | TODO |
-| H1.S1.M3 | Cerrar una clave, en el núcleo | Nunca cerrada y hecha; un pedido tardío no mueve plata | `*CU11CerrarClave*`, `*CU149CerrarClave*` → verde | TODO |
-| H1.S1.M4 | Cerrar una clave, en la cuota | Ídem | `*CU21CerrarClave*` → verde | TODO |
-| H1.S1.M5 | Retención en reclamo | Con un reclamo abierto la plata no vence sola | `*CU13Reclamo*` → verde | TODO |
-| H1.S1.M6 | Simulador de costos en la web | Un visitante ve un costo que contestó el tarifario | `playwright test tarifas`, `vitest` → verde | TODO |
-| H1.S1.M7 | Destinos vivos en la app | Ningún destino lleva a una ruta que no existe | `flutter test test/unidad/destinos_vivos_test.dart` → 3 de 3 | TODO |
-| H1.S1.M8 | Lista de invitaciones, en el servidor | Quien administra ve las que siguen vivas; otro, 403 | pruebas de `grupos` → verde | TODO |
-| H1.S1.M9 | Anular desde otra sesión, en la app | La lista del servidor permite anular | prueba de pantalla → verde | TODO |
+| H1.S1.M1 | Movimientos legibles | El texto de un movimiento no trae identificadores | `*TextoDelMovimiento*`, web de movimientos → verde | HECHO |
+| H1.S1.M2 | La bitácora, sin importes | Un rechazo deja su código y nada más; el disponible, solo a su dueño | `*BitacoraDeErroresSinContenido*`, `*CU40*` → verde | HECHO |
+| H1.S1.M3 | Cerrar una clave, en el núcleo | Nunca cerrada y hecha; un pedido tardío no mueve plata | `*CU11CerrarClave*`, `*CU149CerrarClave*` → verde | HECHO |
+| H1.S1.M4 | Cerrar una clave, en la cuota | Ídem | `*CU21CerrarClave*` → verde | HECHO |
+| H1.S1.M5 | Retención en reclamo | Con un reclamo abierto la plata no vence sola | `*CU13Reclamo*` → verde | HECHO |
+| H1.S1.M6 | Simulador de costos en la web | Un visitante ve un costo que contestó el tarifario | `playwright test tarifas`, `vitest` → verde | HECHO |
+| H1.S1.M7 | Destinos vivos en la app | Ningún destino lleva a una ruta que no existe | `flutter test test/unidad/destinos_vivos_test.dart` → 3 de 3 | HECHO |
+| H1.S1.M8 | Lista de invitaciones, en el servidor | Quien administra ve las que siguen vivas; otro, 403 | pruebas de `grupos` → verde | HECHO |
+| H1.S1.M9 | Anular desde otra sesión, en la app | La lista del servidor permite anular | prueba de pantalla → verde | HECHO |
 
 ### H1.S2 — Comprobar y entregar
-**CA:** nada se rompe. **DoD:** ídem. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Generados | Sin divergencia | `bash scripts/regenerar.sh` → 0 | TODO |
-| H1.S2.M2 | Regresión de los módulos tocados | 0 fallas | Gradle, yarn y Flutter → verde | TODO |
-| H1.S2.M3 | Verificadores | 0 hallazgos nuevos | `verificar_*.py` → 0 | TODO |
+| H1.S2.M1 | Generados | Sin divergencia | `bash scripts/regenerar.sh` → 0 | HECHO |
+| H1.S2.M2 | Regresión de los módulos tocados | 0 fallas | Gradle, yarn y Flutter → verde | HECHO |
+| H1.S2.M3 | Verificadores | 0 hallazgos nuevos | `verificar_*.py` → 0 | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
