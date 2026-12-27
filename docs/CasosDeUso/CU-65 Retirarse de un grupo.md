@@ -241,6 +241,18 @@ Entonces al cerrar el ciclo se le anuncia lo que aportó, una sola vez
 Dado quien cobró, pagó todo y se fue
 Cuando el banco devuelve su pago
 Entonces el turno sigue siendo suyo y el grupo espera a que se le pague de nuevo
+
+Dado quien se fue sin cobrar y a quien igual se le pagó
+Cuando el banco devuelve ese pago y el grupo termina
+Entonces el aviso dice que no se hace de nuevo y nombra a quien se fue, como en el pacto
+
+Dado un grupo que ya avisó su cierre
+Cuando el banco devuelve el pago de quien se había ido
+Entonces sale otro aviso con esa entrega, una sola vez
+
+Dado un pago devuelto de quien todavía lo tiene que cobrar, siga en el grupo o se haya ido después de cobrar
+Cuando el grupo avisa su cierre
+Entonces sigue en la lista de turnos y no se le devuelve además lo que aportó
 ```
 
 ## Ver también

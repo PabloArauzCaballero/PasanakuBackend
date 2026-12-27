@@ -105,6 +105,10 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   (1 el primero, 2 el que sale después de una devolución), para que un pago nuevo no se tome por uno repetido.
   Si llega antes que la confirmación, nunca se dio por entregada: sale solo el aviso de la persona. Una devolución repetida no hace nada. Una parcial, con otra referencia o sobre una orden
   anulada o rechazada no mueve nada: abre una incidencia CRITICA.
+  Tampoco una con la referencia que ya usó otra orden o de más de 80 caracteres: se mira antes de marcar.
+- **El proveedor aclara un pago del que no se sabía.** «No ejecutada» (los códigos de `ReintentoDeDesembolso.NO_EJECUTADA`) cierra el último intento
+  sin desenlace, uno por aviso, también con la orden `ACREDITADA` o `RETENIDA`; el aviso repetido no cierra otro. Después se recalcula `R-DES-10`: si
+  una devolución por conciliar ya cubre todo, se aplica. Que siga sin saberse no suma otro pago posible a una orden detenida.
 
 ## Postcondiciones
 
@@ -540,6 +544,38 @@ Entonces cuenta una sola vez, o ninguna, y no se libera
 Dada una devolución ya usada por una orden
 Cuando el banco la informa para otra
 Entonces no cuenta: la otra no se libera y queda para conciliar
+
+Dada una devolución por otro importe
+Cuando llega un pago por otro importe con la misma referencia y después una devolución entera
+Entonces el pago queda anotado y la entrega no se paga otra vez
+
+Dado un pago ya anotado por su importe
+Cuando llega con la misma referencia y otro importe
+Entonces es otro hecho: queda para conciliar y ninguna devolución lo compensa
+
+Dada una entrega confirmada con otro intento sin desenlace y una devolución por conciliar
+Cuando el proveedor aclara que ese intento no se ejecutó
+Entonces la devolución se aplica una sola vez y la entrega se puede pagar de nuevo
+
+Dada una orden retenida sin saber si se pagó y una devolución por conciliar
+Cuando el proveedor aclara el otro intento
+Entonces la devolución se aplica y nada se da por entregado
+
+Dada una orden en vuelo con un intento sin desenlace
+Cuando el proveedor aclara que no se ejecutó
+Entonces se cierra ese intento, sin inventar otro, y la orden queda rechazada
+
+Dada una orden retenida sin saber si se pagó
+Cuando el proveedor vuelve a decir que no sabe
+Entonces no suma otro pago posible, y una devolución entera alcanza
+
+Dada una referencia de devolución que otra orden ya usó
+Cuando el banco la informa para una orden sin pagos
+Entonces queda un solo caso para conciliar y ninguna de las dos cambia
+
+Dada una referencia de más de 80 caracteres
+Cuando el banco devuelve un pago
+Entonces no se mueve nada, no cuenta como devolución y queda un caso por referencia
 ```
 
 ## Ver también

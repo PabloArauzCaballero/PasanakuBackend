@@ -191,8 +191,7 @@ public class PagarReparto {
     }
 
     /** Lo que hay en la billetera del grupo sin lo que ya es de alguien por otra via: tampoco lo que se va a pagar de nuevo. */
-    private Dinero repartible(
-            DSLContext dsl, UUID grupoId, UUID delGrupo, List<UUID> sinNuevaEntrega, Moneda moneda) {
+    private Dinero repartible(DSLContext dsl, UUID grupoId, UUID delGrupo, List<UUID> sinNuevaEntrega, Moneda moneda) {
         return cuentas.ver(dsl, delGrupo)
                 .orElseThrow()
                 .disponible()

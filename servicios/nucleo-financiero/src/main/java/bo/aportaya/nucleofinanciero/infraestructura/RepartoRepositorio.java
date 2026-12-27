@@ -147,8 +147,7 @@ public class RepartoRepositorio {
      * Las entregas que el banco devolvio y todavia no se pagaron de nuevo: esa plata esta en la billetera del grupo y es de quien
      * la tenia que cobrar. Con el pago nuevo hecho, vuelve a cero. No cuentan las que {@code grupos} dijo que no se hacen de nuevo.
      */
-    public BigDecimal devueltoSinPagar(
-            DSLContext dsl, UUID grupoId, UUID cuentaDelGrupo, List<UUID> sinNuevaEntrega) {
+    public BigDecimal devueltoSinPagar(DSLContext dsl, UUID grupoId, UUID cuentaDelGrupo, List<UUID> sinNuevaEntrega) {
         return dsl.fetchOne(
                         """
                         SELECT coalesce(sum(m.monto), 0) FROM nucleo_financiero.transaccion_billetera t
@@ -168,9 +167,8 @@ public class RepartoRepositorio {
 
     /** Si el libro ya muestra de vuelta la plata de todas esas entregas. Antes de eso el saldo del grupo miente. */
     public boolean volvieron(DSLContext dsl, List<UUID> entregas) {
-        return entregas.stream()
-                .allMatch(entrega -> dsl.fetchOne(
-                                """
+        return entregas.stream().allMatch(entrega -> dsl.fetchOne(
+                        """
                                 SELECT EXISTS (
                                     SELECT 1 FROM nucleo_financiero.transaccion_billetera t
                                       JOIN nucleo_financiero.transaccion_billetera r ON r.origen_id = t.id AND r.tipo = 'REVERSO'
@@ -179,8 +177,8 @@ public class RepartoRepositorio {
                                                         WHERE n.origen_id = t.origen_id AND n.origen_tipo = t.origen_tipo
                                                           AND n.tipo = t.tipo AND n.secuencia > t.secuencia))
                                 """,
-                                entrega)
-                        .get(0, Boolean.class));
+                        entrega)
+                .get(0, Boolean.class));
     }
 
     /** Completar la bolsa de una entrega que no se hace de nuevo ya no corresponde: lo que no se pago, no se paga. */

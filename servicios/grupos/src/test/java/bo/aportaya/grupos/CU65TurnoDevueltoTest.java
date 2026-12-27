@@ -202,16 +202,8 @@ class CU65TurnoDevueltoTest extends BaseDeCicloCompleto {
 
     private DevolverTurnoCobrado.Resultado devolver(UUID grupo, Turno t, UUID evento, OffsetDateTime cuando) {
         var caso = new DevolverTurnoCobrado(new Datos(dsl), new TurnoRepositorio());
-        return comoServicio(() -> caso.procesar(
-                new TurnoDevuelto(
-                evento,
-                UUID.randomUUID(),
-                grupo,
-                t.periodoId(),
-                t.id(),
-                UUID.randomUUID(),
-                entregaDe(t),
-                cuando)));
+        return comoServicio(() -> caso.procesar(new TurnoDevuelto(
+                evento, UUID.randomUUID(), grupo, t.periodoId(), t.id(), UUID.randomUUID(), entregaDe(t), cuando)));
     }
 
     private static java.util.Optional<UUID> titular(Turno t) {

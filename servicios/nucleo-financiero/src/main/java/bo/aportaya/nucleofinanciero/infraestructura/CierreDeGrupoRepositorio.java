@@ -24,15 +24,15 @@ public class CierreDeGrupoRepositorio {
     /** Guarda el aviso. Falso si ya habia uno de ese grupo: no lo cambia. */
     public boolean recibir(DSLContext dsl, UUID grupoId, Moneda moneda, String aviso) {
         return dsl.execute(
-                """
+                        """
                 INSERT INTO nucleo_financiero.cierre_de_grupo
                     (grupo_id, estado, aviso, queda_sin_dueno, moneda, recibido_en, revisado_en)
                 VALUES (?, 'ESPERA_ENTREGAS', ?::jsonb, 0, ?, clock_timestamp(), clock_timestamp())
                 ON CONFLICT (grupo_id) DO NOTHING
                 """,
-                grupoId,
-                aviso,
-                moneda.name())
+                        grupoId,
+                        aviso,
+                        moneda.name())
                 == 1;
     }
 

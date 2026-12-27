@@ -33,8 +33,7 @@ class CU215SinNuevaEntregaTest extends BaseDeReparto {
         var c = cicloConRetiro();
         var entregaC = UUID.randomUUID();
         entregar(entrega(entregaC, c.a().grupo(), "200.00", "0.00"));
-        return new Caso(
-                c, entregaC, saldoDelLibro(c.b().billetera()), saldoDelLibro(c.c().billetera()));
+        return new Caso(c, entregaC, saldoDelLibro(c.b().billetera()), saldoDelLibro(c.c().billetera()));
     }
 
     private void vuelve(Caso k) {
@@ -56,13 +55,7 @@ class CU215SinNuevaEntregaTest extends BaseDeReparto {
 
     private static GrupoTerminado con(GrupoTerminado g, List<TurnoCobrado> turnos, List<UUID> sinNuevaEntrega) {
         return new GrupoTerminado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                g.grupoId(),
-                g.bolsa(),
-                turnos,
-                g.retirados(),
-                sinNuevaEntrega);
+                UUID.randomUUID(), UUID.randomUUID(), g.grupoId(), g.bolsa(), turnos, g.retirados(), sinNuevaEntrega);
     }
 
     /** El ejemplo del pacto, el mismo que produce {@code grupos}, con los identificadores de este caso. */
@@ -80,12 +73,9 @@ class CU215SinNuevaEntregaTest extends BaseDeReparto {
                 .replace("e2150000-0000-4000-8000-000000000021", c.entregaA().toString())
                 .replace("e2150000-0000-4000-8000-000000000022", c.entregaB().toString())
                 .replace("e2150000-0000-4000-8000-000000000023", k.entregaC().toString())
-                .replace(
-                        "e2150000-0000-4000-8000-000000000041", c.a().usuario().toString())
-                .replace(
-                        "e2150000-0000-4000-8000-000000000042", c.b().usuario().toString())
-                .replace(
-                        "e2150000-0000-4000-8000-000000000043", c.c().usuario().toString())
+                .replace("e2150000-0000-4000-8000-000000000041", c.a().usuario().toString())
+                .replace("e2150000-0000-4000-8000-000000000042", c.b().usuario().toString())
+                .replace("e2150000-0000-4000-8000-000000000043", c.c().usuario().toString())
                 .replace("e2150000-0000-4000-8000-000000000051", c.solicitud().toString())
                 .replace(
                         "e2150000-0000-4000-8000-000000000033",
@@ -151,7 +141,9 @@ class CU215SinNuevaEntregaTest extends BaseDeReparto {
                 UUID.randomUUID(), UUID.randomUUID(), grupo, aviso.bolsa(), conC, List.of(), List.of()));
         assertThat(estadoDe(k.entregaC())).isEqualTo("PENDIENTE:SIN_PLATA_EN_EL_GRUPO");
         vuelve(k);
-        assertThat(reintentar(grupo)).as("todavia se guarda para pagarla de nuevo").isZero();
+        assertThat(reintentar(grupo))
+                .as("todavia se guarda para pagarla de nuevo")
+                .isZero();
 
         repartir(con(aviso, aviso.turnos(), List.of(k.entregaC())));
         repartir(con(aviso, aviso.turnos(), List.of(k.entregaC())));

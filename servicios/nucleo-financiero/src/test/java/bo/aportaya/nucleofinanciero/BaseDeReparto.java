@@ -101,7 +101,8 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                         new TurnoCobrado(1, c.entregaA(), c.a().participante(), c.a().usuario()),
                         new TurnoCobrado(2, c.entregaB(), c.b().participante(), c.b().usuario())),
                 List.of(new Retirado(
-                        c.solicitud(), c.c().participante(), c.c().usuario(), bs(maximo), Optional.empty())), List.of());
+                        c.solicitud(), c.c().participante(), c.c().usuario(), bs(maximo), Optional.empty())),
+                List.of());
     }
 
     protected static Dinero bs(String monto) {

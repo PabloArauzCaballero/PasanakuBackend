@@ -42,6 +42,9 @@ normas: [ASFI Consumidor Financiero, contabilidad, transparencia]
 | — | Una cuota de quien se fue se debita con el grupo ya repartido | Se le devuelve entera, una sola vez |
 | — | Quien se fue había vuelto a entrar al mismo grupo | Cada participación va por separado: lo que puso con la que cobró no se devuelve |
 | — | Queda en el grupo plata que no es de nadie | No se reparte: Tesorería la ve con su importe (`R-BIL-52`) |
+| — | El banco devolvió una entrega y se paga de nuevo | Su plata queda apartada para esa entrega: no completa la bolsa de otros ni figura sin dueño |
+| — | El banco devolvió una entrega y ya no se hace, porque quien la cobró se había retirado antes | Lo dice `grupos` (`sinNuevaEntrega`): su plata entra al reparto cuando el libro la muestra de vuelta, y esa persona recupera lo que aportó, menos lo que haya recibido para completar esa bolsa |
+| — | Eso pasa con el grupo ya repartido | `grupos` avisa otra vez y se suma solo lo nuevo |
 | — | El aviso llega dos veces | No se anota ni se paga nada nuevo |
 | — | Hay recargos por mora de quien esperó | No entran en este reparto: se apartan |
 
@@ -158,6 +161,18 @@ Entonces esa plata no paga lo de otros, y alcanza para pagarla de nuevo
 Dado un grupo repartido
 Cuando el banco devuelve una entrega y se vuelve a pagar
 Entonces nunca figura como plata sin dueño
+
+Dado quien se fue sin cobrar y a quien igual se le pagó
+Cuando el banco devuelve ese pago y el grupo termina
+Entonces esa plata se reparte, y quien se fue recibe lo que aportó una sola vez
+
+Dado un grupo que ya terminó con ese turno cobrado
+Cuando el banco devuelve el pago y grupos avisa que no se hace de nuevo
+Entonces su bolsa ya no se completa, y cada uno recibe lo suyo una sola vez
+
+Dado quien ya recibió lo que faltaba de esa bolsa
+Cuando el banco devuelve el pago y no se hace de nuevo
+Entonces eso se descuenta de lo que aportó, y lo que sobra queda a la vista de Tesorería
 ```
 
 ## Ver también

@@ -28,8 +28,7 @@ final class AvisoDeCierre {
         if (nuevas.isEmpty()) {
             return guardado;
         }
-        var conocidos =
-                guardado.retirados().stream().map(Retirado::solicitudId).toList();
+        var conocidos = guardado.retirados().stream().map(Retirado::solicitudId).toList();
         return new GrupoTerminado(
                 guardado.eventoId(),
                 guardado.correlationId(),
