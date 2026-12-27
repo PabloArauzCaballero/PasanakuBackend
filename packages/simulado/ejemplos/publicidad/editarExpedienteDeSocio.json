@@ -22,7 +22,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": false
           }
         ],
         "representanteLegal": {
@@ -132,7 +133,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": false
           }
         ],
         "representanteLegal": {
@@ -198,7 +200,8 @@
             "tamanoBytes": 1,
             "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "reservado": false
           }
         ],
         "representanteLegal": {
