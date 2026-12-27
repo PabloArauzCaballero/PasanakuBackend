@@ -1,11 +1,16 @@
 import 'package:aportaya_movil/pantallas/pasanaku/tope_del_recargo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../goldens/cargar_fuentes_de_aplicacion.dart';
 import 'ayudas_tope_del_recargo.dart';
 
 /// H1.S2.M4 · el rechazo AP-CU20-11 explicado en su campo, y el campo con lector de pantalla y letra grande.
 void main() {
+  // La fuente de prueba es mucho más ancha que la real: los renglones se miden con la que se publica.
+  setUpAll(cargarFuentesDeAplicacion);
+
   testWidgets(
     'rechazo AP-CU20-11: vuelve al campo con el máximo del servidor',
     (tester) async {
@@ -85,7 +90,7 @@ void main() {
       await tester.ensureVisible(campoDelTope);
       await tester.enterText(campoDelTope, escrito);
       await tester.pumpAndSettle();
-      final parrafo = tester.renderObject<dynamic>(
+      final parrafo = tester.renderObject<RenderParagraph>(
         find.descendant(of: find.text(texto), matching: find.byType(RichText)),
       );
       expect(parrafo.didExceedMaxLines, isFalse, reason: '«$texto» entero');

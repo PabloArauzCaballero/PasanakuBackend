@@ -2,6 +2,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_unirse.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
@@ -57,7 +58,7 @@ void main() {
 
       final texto = find.text(_reglamento);
       await tester.ensureVisible(texto);
-      final parrafo = tester.renderObject<dynamic>(
+      final parrafo = tester.renderObject<RenderParagraph>(
         find.descendant(of: texto, matching: find.byType(RichText)),
       );
       expect(parrafo.didExceedMaxLines, isFalse);
