@@ -82,7 +82,7 @@ class OrganizadorFueraDelContratoWebTest {
     @MethodSource("retiradas")
     void retirada(String operacion, HttpMethod metodo, String ruta) throws Exception {
         mvc.perform(request(metodo, ruta)
-                        .with(Sesiones.como("ADMIN", "ADMIN_PLATAFORMA", "PARTICIPANTE", "GRUPO_CREAR", "ORGANIZADOR"))
+                        .with(Sesiones.como("BACKOFFICE", "PARTICIPANTE", "GRUPO_CREAR", "ORGANIZADOR"))
                         .header("Idempotency-Key", "b8000000-0000-4000-8000-0000000000ff")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
