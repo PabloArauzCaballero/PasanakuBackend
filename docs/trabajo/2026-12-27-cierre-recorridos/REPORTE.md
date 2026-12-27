@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 21 — 76,2 %.**
+> **AVANCE: 19 / 21 — 90,5 %.** De las 19, tres están hechas solo contra un doble: la integración real sigue pendiente.
 
 # Reporte — Cierre de recorridos con todos los servicios juntos
 
@@ -36,6 +36,10 @@ no se podía facturar (`AP-CU32-04`) ni devolver (`AP-CU33-03`). Arreglo en `Dev
 | H1.S2.M13 | Reclamo con la cuenta real | `recorridos.py reclamos` | 10 PASS — [salida](evidencia/reclamo-que-frena.txt) |
 | H2.S1.M1–M5 | Filas viejas revisadas | `gh api`, `merge-base` | [salida](evidencia/filas-viejas.txt) |
 
+| H1.S2.M11 (**contra un doble**) | Reclamo de entrega en la app | `flutter test test/alianzas/reclamo_test.dart` | 14 PASS — [salida](evidencia/dobles.txt) |
+| H1.S2.M12 (**contra un doble**) | Cuenta suspendida en la app | `flutter test test/cuenta_suspendida/…` | 16 PASS — [salida](evidencia/dobles.txt) |
+| H1.S2.M14 (**contra un doble**) | Reclamo en soporte, con eventos simulados | `integrationTest --tests '*CU162*'` | 11 PASS — [salida](evidencia/dobles.txt) |
+
 ## A medias
 ### H1.S2.M4 — Ciclo de grupo con QR externo (a1 H4.S3.M11)
 - Qué anda: el umbral registra al sumar (aporte + transferencia) y la primera entrega paga el pozo entero, sin deducciones; el mayor cuadra ([salida](evidencia/grupo-umbral.txt)).
@@ -54,11 +58,12 @@ no se podía facturar (`AP-CU32-04`) ni devolver (`AP-CU33-03`). Arreglo en `Dev
 - e5-corrida-chica H1.S1.M11: andan las corridas E2E; ninguna afirma que la fuente sea DejaVu Sans; falta esa aserción en CI; no se tocó código.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S2.M11 | BLOQUEADO | contrato de CU-162 en `dev` |
-| H1.S2.M12 | BLOQUEADO | E17 y E1 en `dev` (pantalla y `medidas-cuenta/mia`); el plan de origen está en otra rama y no se editó |
-| H1.S2.M14 | BLOQUEADO | eventos de E3 y congelación de E11 |
+Ninguna microtarea de este plan. Siguen abiertas **en su plan de origen**, por faltar en `dev` la pieza real:
+| Fila de origen | Qué la destraba |
+|---|---|
+| e4-app-marketplace H7.S1.M2 | contrato de CU-162 en `dev` y recorrido con el servidor |
+| e4-cuenta-suspendida H1.S3.M3 | E17 y E1 en `dev`; el plan está en otra rama y no se editó |
+| e5-soporte H7.S2.M5 | eventos de E3 y congelación de E11, con el dinero |
 
 ## Evidencia
 Índice en `evidencia/`, enlazado arriba. Las comisiones cumplen 91.6 en `comision-devuelta.txt` (asientos, repetición sin duplicar, saldo por cuenta, reversa); redondeo: sin división en estos importes.
