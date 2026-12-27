@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.pruebas.KafkaDePrueba;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.AdminClient;
@@ -21,6 +22,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringSerializer;
+import net.javacrumbs.shedlock.core.LockProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -86,6 +88,7 @@ class CU25AvisosDeMoraKafkaTest extends BaseDeAvisoDeMora {
                 .withInitializer(
                         x -> x.getBeanFactory().setConversionService(ApplicationConversionService.getSharedInstance()))
                 .withConfiguration(AutoConfigurations.of(KafkaAutoConfiguration.class, ConfiguracionMensajeria.class))
+                .withBean(LockProvider.class, () -> configuracion -> Optional.empty())
                 .withBean(ExpedientePorCuotaEnMora.class, () -> proceso)
                 .withUserConfiguration(ConsumidorDeCuotasEnMoraKafka.class)
                 .withPropertyValues(
