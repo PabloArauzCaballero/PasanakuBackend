@@ -1,0 +1,27 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-18, paso 7: el titular volvio a registrar una cuenta rechazada, igual o corregida. notificaciones avisa CUENTA_DE_COBRO_EN_REVISION. Productor: CU18RegistrarCuentaDestino.",
+ "topico": "aportaya.entregas.cuenta_destino_revision_pedida",
+ "tipo": "entregas.cuenta_destino_revision_pedida",
+ "agregado": "cuenta_bancaria_beneficiario",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "titularId": "uuid del titular; ni el numero, ni enmascarado, ni el banco"
+ },
+ "consumidorExige": [
+  "titularId"
+ ],
+ "ejemplo": {
+  "titularId": "ea000000-0000-4000-8000-000000000053"
+ },
+ "garantias": [
+  "el mismo evento dos veces no avisa dos veces",
+  "otro pedido sobre la misma cuenta, despues de otro rechazo, se avisa de nuevo"
+ ]
+}

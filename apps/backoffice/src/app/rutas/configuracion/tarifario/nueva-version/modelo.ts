@@ -120,8 +120,9 @@ export function armarEntrada(base: TarifarioEnLista, b: BorradorNuevaVersion): E
   }
 }
 
-/** Server codes that belong to one field (rule 95.3.2): `AP-VAL-01` is the `moneda` of the delta, `AP-CU34-03` the act. */
+/** Server codes that belong to one field (rule 95.3.2): `AP-VAL-01` is the `moneda` of the delta, `AP-CU34-03` the act, `AP-CU34-01` the notice period. */
 export const CAMPO_DEL_CODIGO: Readonly<Record<string, CampoNuevaVersion>> = {
   'AP-VAL-01': 'deltaIngresoEstimado',
   'AP-CU34-03': 'actaComite',
+  'AP-CU34-01': 'diasPreaviso',
 }

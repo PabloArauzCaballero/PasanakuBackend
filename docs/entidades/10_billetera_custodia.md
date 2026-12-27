@@ -312,7 +312,7 @@ en el grupo. Esta tabla dice a quién le toca cada peso y si ya lo recibió.
 no está escrito en ningún lado.
 
 **A nivel de sistema.** Una fila por turno y otra por retiro (`R-BIL-50`). `PAGADO` exige su transacción. El importe sale del libro propio,
-no del aviso. No se borra.
+no del aviso. No se borra: si el banco devolvió esa entrega y ya no se hace de nuevo, completar su bolsa queda `ANULADO`.
 
 ---
 

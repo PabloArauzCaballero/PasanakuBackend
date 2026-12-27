@@ -199,9 +199,10 @@ $q$);
 -- nucleo_financiero.control_saldo_contable (R-CTB-22) y mensaje_ticket, nota_ticket y evento_ticket de conversaciones
 -- (ADR-075) (2026-12-25).
 -- 90 → 91 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
-SELECT CASE WHEN count(*) = 91
-            THEN 'OK    · R-AUD-01 las 91 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 91 tablas selladas' END
+-- 91 → 92 al sellar aportes.corrida_pago_automatico (ALR-62, 2026-12-27).
+SELECT CASE WHEN count(*) = 92
+            THEN 'OK    · R-AUD-01 las 92 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 92 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -1035,8 +1036,12 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
       ('R-GAR-21 tg_restriccion_exige_firmeza',  'tg_restriccion_exige_firmeza'),
       ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
+      ('R-GAR-30 uq_registro_incumplimiento_primero','uq_registro_incumplimiento_primero'),
+      ('R-GAR-30 tg_registro_reemplaza_a_un_anulado','tg_registro_reemplaza_a_un_anulado'),
+      ('R-GAR-31 uq_aviso_de_mora_obligacion',   'uq_aviso_de_mora_obligacion'),
+      ('R-GAR-31 ck_aviso_de_mora_por_confirmar','ck_aviso_de_mora_por_confirmar'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
-      ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
+      ('R-DES-01 uq_orden_desembolso_viva_de_entrega','uq_orden_desembolso_viva_de_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
       ('R-ORG-04 uq_evaluacion_org_periodo',     'uq_evaluacion_org_periodo'),
       ('R-ORG-05 uq_apelacion_por_sancion',      'uq_apelacion_por_sancion'),

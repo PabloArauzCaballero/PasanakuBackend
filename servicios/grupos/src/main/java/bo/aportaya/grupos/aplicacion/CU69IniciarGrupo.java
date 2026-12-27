@@ -139,7 +139,7 @@ public class CU69IniciarGrupo {
             Record g = dsl.fetchOne(
                     """
                     SELECT estado, cupos_totales, num_periodos, fecha_inicio, nombre, monto_aporte, moneda,
-                           periodicidad, dia_cobro
+                           periodicidad, dia_cobro, tope_recargo_mora
                       FROM grupos.grupo WHERE id = ? FOR UPDATE
                     """,
                     grupoId);

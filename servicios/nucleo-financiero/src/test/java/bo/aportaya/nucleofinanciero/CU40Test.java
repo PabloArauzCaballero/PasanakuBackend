@@ -54,9 +54,12 @@ class CU40Test extends BaseDeBilletera {
 
         assertThatThrownBy(() -> transaccion.execute(
                         e -> limitesCU.exigirDentroDe(dsl, new EntradaLimites(cuenta, RETIRO, bob("200.00")), ctx)))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("queda")
-                .hasMessageContaining("100.00");
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU40-02");
+                    // Como dato y exacto; en el texto no, que va a la bitacora.
+                    assertThat(e.detalle()).isEqualTo(java.util.Map.of("disponible", "100.00", "moneda", "BOB"));
+                    assertThat(e.getMessage()).doesNotContain("100.00");
+                });
         assertThat(limite).isNotNull();
     }
 

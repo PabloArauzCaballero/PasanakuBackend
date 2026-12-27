@@ -52,6 +52,7 @@ class AvisoEntraEnLaBandejaTest {
         MAS_LARGO.put("asunto", "un hecho en tu pasanaku que tenemos que revisar, por " + IMPORTE);
         MAS_LARGO.put("respuesta", "r".repeat(150)); // LecturaDeCompras: una frase fija por resultado
         MAS_LARGO.put("cuenta", "****" + "9".repeat(8));
+        MAS_LARGO.put("que_corregir", "q".repeat(80)); // LecturaDeRechazos.queCorregir, una frase fija por motivo
         for (String texto : new String[] {
             "ciudad",
             "concepto",

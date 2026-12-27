@@ -1,0 +1,16 @@
+ImagenSinMetadatosOrientacionTest > PNG de costado: queda su orientacion, sola, antes de la imagen, y se abre con los mismos pixeles FAILED
+ImagenSinMetadatosOrientacionTest > WebP de costado: queda su orientacion, sola, al final, con su bandera y sin la de XMP FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > JPEG vacio FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > JPEG sin medidas FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > PNG sin imagen FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > WebP solo con EXIF FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > WebP con cabecera y EXIF FAILED
+ImagenSinMetadatosOrientacionTest > invalido: un archivo bien armado pero sin imagen adentro no es una foto > WebP con la imagen vacia FAILED
+ImagenSinMetadatosOrientacionTest > JPEG con dos EXIF: si el primero dice que esta derecha, el segundo no la gira FAILED
+> Task :plataforma:comun-dominio:test FAILED
+ImagenSinMetadatosOrientacionTest > JPEG con dos EXIF: vale la orientacion del primero que la trae > gira el primero y el segundo no dice FAILED
+ImagenSinMetadatosOrientacionTest > JPEG con dos EXIF: vale la orientacion del primero que la trae > dicen distinto: vale el primero FAILED
+13 tests completed, 11 failed
+CU152FotosSinRastroAlSubirMinioRealTest > cuadre · la foto de perfil no guarda el nombre que tenia el archivo en el telefono; la cedula, si FAILED
+7 tests completed, 1 failed
+> Task :servicios:conversaciones:integrationTest FAILED

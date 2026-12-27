@@ -217,14 +217,17 @@ class CU135QuitarPermisoEnSerieTest extends BaseDeGobiernoCU08 {
     }
 
     private void recibeElRol(UUID persona) {
-        dsl.execute(
-                """
+        TransaccionesDePrueba.comoOperador(
+                dsl,
+                actor,
+                c -> c.execute(
+                        """
                 INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
                 VALUES (?, ?, 'GLOBAL', ?, now())
                 """,
-                persona,
-                rol,
-                actor);
+                        persona,
+                        rol,
+                        actor));
     }
 
     private static UUID personaConFactor() {

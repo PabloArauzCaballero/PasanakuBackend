@@ -118,6 +118,11 @@ CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_corrida_pago_automatico_append_only ON aportes.corrida_pago_automatico;
+CREATE TRIGGER tg_corrida_pago_automatico_append_only
+  BEFORE UPDATE OR DELETE ON aportes.corrida_pago_automatico
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_append_only ON erp.cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cuenta_por_cobrar

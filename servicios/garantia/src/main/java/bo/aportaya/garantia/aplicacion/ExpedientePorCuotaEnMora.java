@@ -2,24 +2,31 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
+import bo.aportaya.garantia.dominio.EsperaDelAviso;
+import bo.aportaya.garantia.dominio.MotivoDeAnulacion;
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
+import bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio;
+import bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio.AvisoDeMora;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 /**
- * R19-02 · el debido proceso de P-16 arranca solo. Pregunta el titular del participante ANTES de abrir la transaccion de
- * la escritura (una llamada remota no va dentro de una transaccion) y despues delega en
- * {@link AperturaAutomaticaDelExpediente}.
+ * R19-02 · el debido proceso de P-16 arranca solo. Pregunta a aportes cuanto se debe y a grupos de quien es, siempre FUERA de
+ * una transaccion, y despues delega cada paso en {@link AperturaAutomaticaDelExpediente}.
  *
- * <p>Sin titular no se escribe ni se marca nada: se lanza {@link TitularNoResuelto} y el broker reintenta. Habilitado
- * solo con {@code aportaya.garantia.expediente-automatico.habilitado=true}: el adaptador real de
- * {@link TitularDelParticipante} depende de una operacion que {@code grupos} todavia no expone.
+ * <p>Nada se pierde por no poder resolverse ahora: el aviso ya esta guardado y {@link #retomar} lo vuelve a intentar.
+ * Habilitado solo con {@code aportaya.garantia.expediente-automatico.habilitado=true}.
  */
 @Service
 @ConditionalOnProperty(name = "aportaya.garantia.expediente-automatico.habilitado", havingValue = "true")
 public class ExpedientePorCuotaEnMora {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ExpedientePorCuotaEnMora.class);
 
     private final TitularDelParticipante titulares;
     private final ObligacionesEnMora obligaciones;
@@ -37,39 +44,103 @@ public class ExpedientePorCuotaEnMora {
         this.reloj = reloj;
     }
 
-    /**
-     * El aviso puede tener dias: garantia estuvo apagada, o escucha por primera vez y lee la historia. Por eso se pregunta
-     * cuanto se debe HOY: a quien ya pago no se le abre un expediente, y el importe y los dias de mora son los de hoy.
-     */
+    /** Llego el aviso: se guarda y se intenta en el momento. Releer uno ya resuelto no vuelve a preguntar. */
     public Resultado procesar(CuotaEnMora e) {
-        var hoy = obligaciones.de(e.obligacionId());
+        var recibido = apertura.recibir(e);
+        var abierto = recibido.aviso().filter(AvisoDeMora::abierto);
+        if (abierto.isPresent()) {
+            return intentar(abierto.get());
+        }
+        return recibido.nuevo() ? Resultado.YA_EXISTIA : Resultado.DUPLICADO;
+    }
+
+    /** Los que toca retomar, de a tandas. Uno que falla no frena a los demas. Devuelve cuantos se intentaron. */
+    public int retomar(int tanda) {
+        int intentados = 0;
+        List<AvisoDeMora> tomados;
+        do {
+            tomados = apertura.tomar(tanda);
+            tomados.forEach(this::intentar);
+            intentados += tomados.size();
+        } while (tomados.size() == tanda);
+        return intentados;
+    }
+
+    private Resultado intentar(AvisoDeMora a) {
+        try {
+            return AvisosDeMoraRepositorio.PENDIENTE.equals(a.estado()) ? abrirYConfirmar(a) : confirmar(a);
+        } catch (RuntimeException fallo) {
+            LOG.warn(
+                    "aviso de mora {}: no se pudo resolver ({}), se retoma",
+                    a.id(),
+                    fallo.getClass().getSimpleName());
+            return esperar(a, EsperaDelAviso.FALLO);
+        }
+    }
+
+    /**
+     * El aviso puede tener dias: se pregunta cuanto se debe HOY. A quien ya pago no se le abre un expediente, y el importe y los
+     * dias son los de hoy. Despues de abrir se pregunta otra vez, por si en el medio se pago, se anulo o se le corrio la fecha.
+     */
+    private Resultado abrirYConfirmar(AvisoDeMora a) {
+        var hoy = obligaciones.de(a.obligacionId());
         if (hoy.inexistente()) {
-            return Resultado.YA_NO_SE_DEBE;
+            return apertura.cerrar(a);
         }
-        var deuda = hoy.lectura()
-                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString()));
+        if (hoy.lectura().isEmpty()) {
+            return esperar(a, EsperaDelAviso.SIN_RESPUESTA);
+        }
+        var deuda = hoy.lectura().get();
         if (deuda.saldoPendiente().esCero()) {
-            return Resultado.YA_NO_SE_DEBE;
+            return apertura.cerrar(a);
         }
-        var usuario = titulares
-                .usuarioDe(e.participanteId())
-                .orElseThrow(() -> new TitularNoResuelto(e.participanteId().toString()));
-        return apertura.abrir(e.alDia(deuda.saldoPendiente(), reloj.hoy()), usuario);
+        if (!deuda.terminoLaGracia(reloj.hoy())) {
+            return esperarLaGracia(a, deuda);
+        }
+        if (deuda.pagoEnProceso()) {
+            return esperar(a, EsperaDelAviso.PAGO_EN_CURSO);
+        }
+        var usuario = titulares.usuarioDe(a.participanteId());
+        if (usuario.isEmpty()) {
+            return esperar(a, EsperaDelAviso.SIN_TITULAR);
+        }
+        var resultado = apertura.abrir(a, deuda, usuario.get());
+        return resultado == Resultado.ABIERTO ? confirmar(a) : resultado;
     }
 
-    /** Aportes no contesto: se reintenta. Que no conteste nunca se lee como «no debe» ni como «debe». */
-    public static final class DeudaSinConfirmar extends IllegalStateException {
-        public DeudaSinConfirmar(String obligacionId) {
-            super("Aportes no confirmo la deuda de la obligacion " + obligacionId
-                    + ": el expediente queda para el reintento.");
+    /** Mientras no se confirme, el expediente no se muestra ni se avisa (R-GAR-31). */
+    private Resultado confirmar(AvisoDeMora a) {
+        var hoy = obligaciones.de(a.obligacionId());
+        if (hoy.inexistente()) {
+            return apertura.anular(a.id(), a.correlationId(), MotivoDeAnulacion.YA_NO_SE_DEBIA);
         }
+        if (hoy.lectura().isEmpty()) {
+            return esperar(a, EsperaDelAviso.SIN_RESPUESTA);
+        }
+        var deuda = hoy.lectura().get();
+        if (deuda.saldoPendiente().esCero()) {
+            return apertura.anular(a.id(), a.correlationId(), MotivoDeAnulacion.YA_NO_SE_DEBIA);
+        }
+        if (!deuda.terminoLaGracia(reloj.hoy())) {
+            var anulado = apertura.anular(a.id(), a.correlationId(), MotivoDeAnulacion.REPROGRAMADA);
+            esperarLaGracia(a, deuda);
+            return anulado;
+        }
+        if (deuda.pagoEnProceso()) {
+            return esperar(a, EsperaDelAviso.PAGO_EN_CURSO);
+        }
+        return apertura.confirmar(a.id(), a.correlationId());
     }
 
-    /** No se sabe de quien es el participante: se reintenta, no se adivina. Lleva el id, nunca datos de la persona. */
-    public static final class TitularNoResuelto extends IllegalStateException {
-        public TitularNoResuelto(String participanteId) {
-            super("No se pudo resolver el titular del participante " + participanteId
-                    + ": el expediente queda para el reintento.");
-        }
+    private Resultado esperar(AvisoDeMora a, EsperaDelAviso espera) {
+        return apertura.esperar(a.obligacionId(), a.correlationId(), espera, null);
+    }
+
+    private Resultado esperarLaGracia(AvisoDeMora a, ObligacionesEnMora.Lectura deuda) {
+        return apertura.esperar(
+                a.obligacionId(),
+                a.correlationId(),
+                EsperaDelAviso.GRACIA,
+                deuda.finDeGracia().plusDays(1));
     }
 }

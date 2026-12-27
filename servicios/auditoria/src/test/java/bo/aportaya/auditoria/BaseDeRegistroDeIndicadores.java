@@ -13,6 +13,7 @@ import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio.Hueco;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -38,7 +39,7 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
     protected static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-12-01T06:15:00Z");
 
     protected static String codigoNuevo() {
-        return "T_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+        return "T_" + SufijoUnico.nuevo().toUpperCase(java.util.Locale.ROOT);
     }
 
     protected static IndicadorCalculado calculado(String codigo, String valor, String periodo) {

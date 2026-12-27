@@ -55,6 +55,28 @@
 | `url_pdf` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a pdf. | VARCHAR(255), obligatoria. | NINGUNA |
 | `fecha_generacion` | TIMESTAMPTZ | Marca temporal o fecha de generacion en `constancia_pago`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `corrida_pago_automatico`
+
+**Qué es.** La constancia de cada corrida del pago automático: de qué día, a qué hora, si terminó y qué pasó con las cuotas que miró.
+
+**Para qué sirve.** Quien lo encendió cree que su cuota se paga sola. Si una corrida no se hizo o dejó cuotas sin pedir, Operación tiene que enterarse ese mismo día (ALR-62).
+
+**Por qué existe.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `corrida_pago_automatico`. La referencian `corrida_pago_automatico`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `inicio_id` | UUID | La constancia con la que empezó esa corrida. Vacía en la que abre: una sin cierre sigue trabajando o se murió. | UUID, opcional, referencia a `corrida_pago_automatico`, índice b-tree. | NINGUNA |
+| `dia` | DATE | Atributo que representa dia en el modelo de `corrida_pago_automatico`. | DATE, obligatoria, índice b-tree. | NINGUNA |
+| `corrida_en` | TIMESTAMPTZ | Marca temporal o fecha de corrida en `corrida_pago_automatico`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminada` | BOOLEAN | Atributo que representa terminada en el modelo de `corrida_pago_automatico`. | BOOLEAN, obligatoria. | NINGUNA |
+| `pedidas` | INTEGER | Atributo que representa pedidas en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `no_corresponde` | INTEGER | Atributo que representa no corresponde en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `sin_datos` | INTEGER | Atributo que representa sin datos en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+| `fallidas` | INTEGER | Atributo que representa fallidas en el modelo de `corrida_pago_automatico`. | INTEGER, obligatoria. | NINGUNA |
+
 ### `disputa_pago`
 
 **Qué es.** El reclamo formal sobre un pago: contracargo, desconocimiento del cargo, monto incorrecto.
@@ -124,6 +146,27 @@
 | `datos` | JSONB | — | JSONB, obligatoria. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `aportes`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -530,7 +573,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`, `ck_politica_mora_tope_maximo`, `uq_politica_mora_grupo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -538,7 +581,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, opcional, referencia a `grupo`. | NINGUNA |
 | `dias_gracia` | SMALLINT | Atributo que representa dias gracia en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `tipo_recargo` | VARCHAR(20) | Atributo que representa tipo recargo en el modelo de `politica_mora`. | VARCHAR(20), obligatoria. | NINGUNA |
-| `valor_recargo` | DECIMAL(10,2) | Atributo que representa valor recargo en el modelo de `politica_mora`. | DECIMAL(10,2), obligatoria. | NINGUNA |
+| `valor_recargo` | DECIMAL(10,2) | Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO. | DECIMAL(10,2), obligatoria. | NINGUNA |
 | `tope_recargo` | DECIMAL(14,2) | Atributo que representa tope recargo en el modelo de `politica_mora`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `dias_para_mora_grave` | SMALLINT | Atributo que representa dias para mora grave en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `dias_para_incumplimiento` | SMALLINT | Atributo que representa dias para incumplimiento en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
@@ -549,7 +592,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
-**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+**Para qué sirve.** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo). `encendido_por` es quien lo encendió: si la participación cambia de manos, a la persona nueva no se le cobra hasta que lo encienda ella. Vacío cuando la persona lo apaga y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué existe.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo no cobra dos veces.
 
@@ -561,6 +604,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria, referencia a `participante`, restricción única. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `encendido_por` | UUID | Quién encendió el pago automático: si la participación pasa a otra persona, no se le cobra. Vacía mientras está apagado y en las filas de antes: no se cobran hasta que alguien lo encienda de nuevo. | UUID, opcional. | NINGUNA |
 
 ### `proveedor_pago`
 
@@ -589,7 +633,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `url_base` | VARCHAR(200) | Localizador uniforme de recursos (URL/URI) correspondiente a base. | VARCHAR(200), obligatoria. | NINGUNA |
 | `referencia_credenciales` | VARCHAR(120) | Atributo que representa referencia credenciales en el modelo de `proveedor_pago`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `comision_fija` | DECIMAL(10,2) | Atributo que representa comision fija en el modelo de `proveedor_pago`. | DECIMAL(10,2), obligatoria. | NINGUNA |
-| `comision_porcentual` | DECIMAL(5,3) | Atributo que representa comision porcentual en el modelo de `proveedor_pago`. | DECIMAL(5,3), obligatoria. | NINGUNA |
+| `comision_porcentual` | DECIMAL(5,3) | Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %. | DECIMAL(5,3), obligatoria. | NINGUNA |
 | `soporta_webhook` | BOOLEAN | Atributo que representa soporta webhook en el modelo de `proveedor_pago`. | BOOLEAN, obligatoria. | NINGUNA |
 | `soporta_consulta_estado` | BOOLEAN | Atributo que representa soporta consulta estado en el modelo de `proveedor_pago`. | BOOLEAN, obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
@@ -949,6 +993,27 @@ Sin esta tabla la definición vive en el código, y entonces se pierde en cuanto
 | `actualizado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `dado_de_baja_en` | TIMESTAMPTZ | Marca temporal o fecha de dado de baja en `elemento_catalogo_operativo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `auditoria`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -1526,7 +1591,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`. Reglas nombradas: `ex_impuesto_vigencia`.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`. Reglas nombradas: `ex_impuesto_vigencia`, `ck_impuesto_alicuota_fraccion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1534,7 +1599,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 | `cuenta_contable_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 | `codigo` | VARCHAR(15) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(15), obligatoria, restricción única. | NINGUNA |
 | `nombre` | VARCHAR(80) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(80), obligatoria. | NINGUNA |
-| `alicuota` | DECIMAL(6,4) | Atributo que representa alicuota en el modelo de `impuesto`. | DECIMAL(6,4), obligatoria. | NINGUNA |
+| `alicuota` | DECIMAL(6,4) | Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %. | DECIMAL(6,4), obligatoria. | NINGUNA |
 | `tipo_calculo` | VARCHAR(20) | Atributo que representa tipo calculo en el modelo de `impuesto`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `base_legal` | VARCHAR(120) | Atributo que representa base legal en el modelo de `impuesto`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `vigente_desde` | DATE | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | DATE, obligatoria. | NINGUNA |
@@ -1607,7 +1672,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-05 Aceptar contrato de adhesión y tarifario · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `identidad.usuario`, `tarifario`. La referencian `tarifario`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.concepto_tarifa`, `tarifas.cotizacion_comision`, `tarifas.devengo_comision`, `tarifas.simulacion_tarifa`, `tarifas.tarifa_congelada_grupo`. Reglas nombradas: `ck_tarifario_moneda_base`, `ex_tarifario_vigente`, `uq_tarifario_clave`, `ck_tarifario_publicado`.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `identidad.usuario`, `tarifario`. La referencian `tarifario`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.concepto_tarifa`, `tarifas.cotizacion_comision`, `tarifas.devengo_comision`, `tarifas.simulacion_tarifa`, `tarifas.tarifa_congelada_grupo`. Reglas nombradas: `ck_tarifario_moneda_base`, `ex_tarifario_vigente`, `uq_tarifario_clave`, `ck_tarifario_sustituido_cerrado`, `ck_tarifario_publicado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1931,6 +1996,27 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `denuncia_mensaje`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `conversaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -2099,6 +2185,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
 | `version_origen` | BIGINT | Atributo que representa version origen en el modelo de `miembro_socio_chat`. | BIGINT, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `version_sin_aplicar` | BIGINT | Atributo que representa version sin aplicar en el modelo de `miembro_socio_chat`. | BIGINT, opcional. | NINGUNA |
 
 ### `nota_ticket`
 
@@ -2972,6 +3059,27 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `acciones_requeridas` | VARCHAR(400) | Atributo que representa acciones requeridas en el modelo de `evaluacion_tercero`. | VARCHAR(400), opcional. | NINGUNA |
 | `evaluada_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluada en `evaluacion_tercero`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `cumplimiento`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -3822,7 +3930,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Casos de uso que la nombran.** CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarMiCuentaDeCobro`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`, `verificarCuentaDePrueba`, `verificarCuentaPorOperador`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`, `verificacion_cuenta_destino`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `entrega_fondo`, `orden_desembolso`, `verificacion_cuenta_destino`. Reglas nombradas: `uq_cuenta_benef_hash`, `ck_cuenta_benef_hash_completo`, `ck_cuenta_benef_verificada`, `ck_cuenta_benef_verificada_ref`, `uq_cuenta_benef_principal`, `ck_cuenta_bancaria_sin_claro`, `ck_cuenta_bancaria_version_llave`, `ix_cuenta_benef_por_verificar`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3843,6 +3951,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `verificada_en` | TIMESTAMPTZ | Marca temporal o fecha de verificada en `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `verificacion_ref` | VARCHAR(120) | Atributo que representa verificacion ref en el modelo de `cuenta_bancaria_beneficiario`. | VARCHAR(120), opcional. | NINGUNA |
 | `bloqueada_hasta` | TIMESTAMPTZ | Atributo que representa bloqueada hasta en el modelo de `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `en_espera_desde` | TIMESTAMPTZ | Atributo que representa en espera desde en el modelo de `cuenta_bancaria_beneficiario`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `deduccion_entrega`
 
@@ -3955,6 +4064,27 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `datos` | JSONB | — | JSONB, obligatoria. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `entregas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -4142,7 +4272,7 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_por_entrega`, `ck_orden_desembolso_anulada`.
+**Sistema.** Vive en el esquema `entregas`; la escribe y la lee solo el servicio `entregas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `aportes.proveedor_pago`, `cuenta_bancaria_beneficiario`, `entrega_fondo`. La referencian `intento_desembolso`. Reglas nombradas: `uq_orden_desembolso_clave`, `ck_orden_desembolso_monto`, `ck_orden_desembolso_acreditada`, `uq_orden_desembolso_viva_de_entrega`, `ck_orden_desembolso_anulada`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4162,6 +4292,9 @@ Son dos conversaciones completamente distintas con dos personas distintas. Un so
 | `anulada_en` | TIMESTAMPTZ | Marca temporal o fecha de anulada en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_anulacion` | VARCHAR(300) | Atributo que representa motivo anulacion en el modelo de `orden_desembolso`. | VARCHAR(300), opcional. | NINGUNA |
 | `cancelacion_proveedor_ref` | VARCHAR(80) | Atributo que representa cancelacion proveedor ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional. | NINGUNA |
+| `devuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelta en `orden_desembolso`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `devolucion_ref` | VARCHAR(80) | Atributo que representa devolucion ref en el modelo de `orden_desembolso`. | VARCHAR(80), opcional, restricción única. | NINGUNA |
+| `motivo_devolucion` | VARCHAR(40) | Atributo que representa motivo devolucion en el modelo de `orden_desembolso`. | VARCHAR(40), opcional. | NINGUNA |
 
 ### `pedido_refondeo`
 
@@ -4319,6 +4452,9 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `clave_idempotencia` | VARCHAR(80) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(80), obligatoria, restricción única. | NINGUNA |
 | `decidida_en` | TIMESTAMPTZ | Marca temporal o fecha de decidida en `verificacion_cuenta_destino`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `bloqueada_hasta` | TIMESTAMPTZ | Atributo que representa bloqueada hasta en el modelo de `verificacion_cuenta_destino`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `entidad_decidida` | VARCHAR(60) | Atributo que representa entidad decidida en el modelo de `verificacion_cuenta_destino`. | VARCHAR(60), opcional. | NINGUNA |
+| `tipo_decidido` | VARCHAR(15) | Atributo que representa tipo decidido en el modelo de `verificacion_cuenta_destino`. | VARCHAR(15), opcional. | NINGUNA |
+| `moneda_decidida` | CHAR(3) | Atributo que representa moneda decidida en el modelo de `verificacion_cuenta_destino`. | CHAR(3), opcional. | NINGUNA |
 
 ## Esquema `erp`
 
@@ -4624,6 +4760,27 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `generado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `datos` | JSONB | Atributo que representa datos en el modelo de `estado_financiero_generado`. | JSONB, obligatoria. | NINGUNA |
 | `hash_contenido` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de contenido. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `erp`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -5097,6 +5254,37 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_limite_resolucion` | TIMESTAMPTZ | Marca temporal o fecha de limite resolucion en `apelacion_sancion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `apelacion_sancion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `aviso_de_mora`
+
+**Qué es.** Lo que `aportes` avisó sobre una cuota atrasada, una fila por cuota, y en qué quedó: si falta confirmar que se debe, qué se espera y cuándo se vuelve a preguntar.
+
+**Para qué sirve.** A nadie se le dice que debe hasta que `aportes` lo confirma. Si `aportes` no contesta, hay un pago en curso o la gracia corre otra vez, el aviso espera acá y se retoma solo.
+
+**Por qué existe.** `aportes` avisa cada cuota una sola vez. Sin este lugar propio, un aviso que no se pudo resolver en un minuto se perdía: o la persona recibía una acusación sin confirmar, o quien sí debía quedaba sin expediente.
+
+**Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
+
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `registro_incumplimiento`. Reglas nombradas: `uq_aviso_de_mora_obligacion`, `ix_aviso_de_mora_por_retomar`, `ck_aviso_de_mora_por_confirmar`, `ck_aviso_de_mora_espera_con_fecha`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `obligacion_id` | UUID | Identificador de referencia para el concepto de obligacion en `aviso_de_mora`. | UUID, obligatoria, restricción única. | NINGUNA |
+| `evento_id` | UUID | Identificador de referencia para el concepto de evento en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria. | NINGUNA |
+| `periodo_id` | UUID | Identificador de referencia para el concepto de periodo en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `cupo_id` | UUID | Identificador de referencia para el concepto de cupo en `aviso_de_mora`. | UUID, obligatoria. | NINGUNA |
+| `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, obligatoria. | NINGUNA |
+| `registro_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`, índice b-tree. | NINGUNA |
+| `estado` | VARCHAR(25) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `espera` | VARCHAR(15) | Atributo que representa espera en el modelo de `aviso_de_mora`. | VARCHAR(15), opcional. | NINGUNA |
+| `intentos` | INTEGER | Atributo que representa intentos en el modelo de `aviso_de_mora`. | INTEGER, obligatoria. | NINGUNA |
+| `proximo_intento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo intento en `aviso_de_mora`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `esperando_desde` | TIMESTAMPTZ | Atributo que representa esperando desde en el modelo de `aviso_de_mora`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `aviso_de_mora`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `candidato_reemplazo`
 
 **Qué es.** Cada persona evaluada para ocupar el cupo vacante.
@@ -5407,8 +5595,29 @@ Unos ya cobraron su turno y todavía deben aportes; otros aportaron siete veces 
 | `plantilla_notificacion_codigo` | VARCHAR(50) | Código normalizado o mnemotécnico de plantilla notificacion. | VARCHAR(50), opcional. | NINGUNA |
 | `requiere_gestor_humano` | BOOLEAN | Atributo que representa requiere gestor humano en el modelo de `estrategia_cobranza`. | BOOLEAN, obligatoria. | NINGUNA |
 | `permite_quita` | BOOLEAN | Atributo que representa permite quita en el modelo de `estrategia_cobranza`. | BOOLEAN, obligatoria. | NINGUNA |
-| `quita_maxima_porcentaje` | DECIMAL(5,2) | Tasa porcentual o alícuota aplicable a quita maxima. | DECIMAL(5,2), obligatoria. | NINGUNA |
+| `quita_maxima_porcentaje` | DECIMAL(5,2) | Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `siguiente_etapa` | VARCHAR(20) | Atributo que representa siguiente etapa en el modelo de `estrategia_cobranza`. | VARCHAR(20), opcional. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `garantia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -5558,13 +5767,15 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaron" o "me sancionaron sin darme oportunidad".
 
+`motivoAnulacion` acompaña solo a `ANULADO_POR_ERROR`, con una lista cerrada: es lo que permite abrir otro expediente por esa cuota. Los anulados de antes no lo tienen y no se reemplazan.
+
 `esAutomatico` distingue lo que hizo el sistema de lo que hizo una persona. Importa: una escalada automática por vencimiento de plazo es distinta de una escalada decidida por un gestor.
 
 **Por qué existe.** El campo `estado` dice dónde está; el historial dice cómo llegó y cuánto tardó cada paso. Es la base del debido proceso.
 
 **Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `registro_incumplimiento`. Reglas nombradas: `ck_historial_incumplimiento_motivo_anulacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5573,6 +5784,7 @@ Esa línea de tiempo es lo que se presenta cuando alguien dice "nunca me avisaro
 | `estado_anterior` | VARCHAR(30) | Atributo que representa estado anterior en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), opcional. | NINGUNA |
 | `estado_nuevo` | VARCHAR(30) | Atributo que representa estado nuevo en el modelo de `historial_estado_incumplimiento`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
+| `motivo_anulacion` | VARCHAR(25) | Atributo que representa motivo anulacion en el modelo de `historial_estado_incumplimiento`. | VARCHAR(25), opcional. | NINGUNA |
 | `monto_asociado` | DECIMAL(14,2) | Importe monetario correspondiente a asociado en `historial_estado_incumplimiento`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `ejecutado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `es_automatico` | BOOLEAN | Indicador booleano que señala si automatico en `historial_estado_incumplimiento`. | BOOLEAN, obligatoria. | NINGUNA |
@@ -5844,7 +6056,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-27 Restringir al deudor e incluirlo en la lista interna (`levantarRestriccion`, `apelarDescargo`, `restringirDeudor`) · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`. La referencian `acuerdo_quita`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aportes.obligacion_aporte`, `entregas.entrega_fondo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `identidad.usuario`, `registro_incumplimiento`. La referencian `acuerdo_quita`, `aviso_de_mora`, `cobertura_incumplimiento`, `constancia_aviso_expediente`, `descargo_participante`, `deuda_participante`, `evidencia_incumplimiento`, `gestion_cobranza`, `historial_estado_incumplimiento`, `lista_restriccion_interna`, `reemplazo_participante`, `registro_incumplimiento`, `sancion`. Reglas nombradas: `ck_incumplimiento_plazo_guardado`, `ck_incumplimiento_plazo_posterior`, `ck_incumplimiento_cierre_motivado`, `ck_registro_incumplimiento_moneda`, `uq_registro_incumplimiento_primero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5855,7 +6067,8 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, índice b-tree. | NINGUNA |
 | `periodo_id` | UUID | Referencia por clave foránea a la entidad `periodo`. | UUID, opcional, referencia a `periodo`. | NINGUNA |
 | `cupo_id` | UUID | Referencia por clave foránea a la entidad `cupo`. | UUID, opcional, referencia a `cupo`. | NINGUNA |
-| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, restricción única. | NINGUNA |
+| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, opcional, referencia a `obligacion_aporte`, índice b-tree. | NINGUNA |
+| `reemplaza_a_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`, restricción única. | NINGUNA |
 | `entrega_afectada_id` | UUID | Referencia por clave foránea a la entidad `entrega_fondo`. | UUID, opcional, referencia a `entrega_fondo`. | NINGUNA |
 | `responsable_gestion` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `tipo` | VARCHAR(40) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(40), obligatoria, índice b-tree. | NINGUNA |
@@ -5863,6 +6076,7 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `estado` | VARCHAR(30) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(30), obligatoria, índice b-tree. | NINGUNA |
 | `origen_deteccion` | VARCHAR(30) | Atributo que representa origen deteccion en el modelo de `registro_incumplimiento`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `monto_involucrado` | DECIMAL(14,2) | Importe monetario correspondiente a involucrado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `monto_recuperado` | DECIMAL(14,2) | Importe monetario correspondiente a recuperado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `monto_castigado` | DECIMAL(14,2) | Importe monetario correspondiente a castigado en `registro_incumplimiento`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `dias_mora_al_detectar` | SMALLINT | Atributo que representa dias mora al detectar en el modelo de `registro_incumplimiento`. | SMALLINT, obligatoria. | NINGUNA |
@@ -6261,6 +6475,27 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 | `fecha_expiracion` | TIMESTAMPTZ | Marca temporal o fecha de expiracion en `enlace_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_anulacion` | TIMESTAMPTZ | Marca temporal o fecha de anulacion en `enlace_grupo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `grupos`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -6320,7 +6555,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 
 **Casos de uso que la nombran.** CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-63 Proponer y votar un acuerdo (`proponerAcuerdo`, `votarAcuerdo`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-137 Asignar el orden de cobro por calificación (`iniciarGrupo`, `verificarSorteo`)
 
-**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`.
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `organizador.organizador`. La referencian `acuerdo`, `aportes.obligacion_aporte`, `aportes.politica_mora`, `auditoria.ejecucion_reporte`, `calificacion_turno`, `catalogo.dia_no_habil`, `comun.bitacora_evento`, `configuracion_grupo`, `cumplimiento.alerta_cumplimiento`, `cupo`, `enlace_grupo`, `entregas.entrega_fondo`, `garantia.alerta_temprana`, `garantia.deuda_participante`, `garantia.disolucion_anticipada`, `garantia.fondo_garantia`, `garantia.politica_sancion`, `garantia.reemplazo_participante`, `garantia.registro_incumplimiento`, `garantia.score_riesgo_incumplimiento`, `historial_estado_grupo`, `invitacion`, `notificaciones.programacion_recordatorio`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.cuenta_contable`, `nucleo_financiero.transaccion_billetera`, `nucleo_financiero.transferencia_p2p`, `organizador.tarea_automatizada`, `participante`, `periodo`, `propuesta_grupo`, `reglamento_grupo`, `solicitud_ingreso`, `sorteo_turnos`, `tarifas.asignacion_tarifario`, `tarifas.devengo_comision`, `tarifas.tarifa_congelada_grupo`, `transparencia.bloque_transparencia`, `transparencia.evento_reputacion`, `transparencia.logro_de_grupo`, `transparencia.logro_pendiente`, `transparencia.metrica_grupo`, `transparencia.resena_participante`, `turno`. Reglas nombradas: `ck_grupo_tope_recargo_mora`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -6347,6 +6582,7 @@ El caso que justifica toda la separación: **un participante abandona en el per�
 | `reputacion_minima` | DECIMAL(6,2) | Atributo que representa reputacion minima en el modelo de `grupo`. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `dias_gracia` | SMALLINT | Atributo que representa dias gracia en el modelo de `grupo`. | SMALLINT, obligatoria. | NINGUNA |
 | `aplica_recargo_mora` | BOOLEAN | Atributo que representa aplica recargo mora en el modelo de `grupo`. | BOOLEAN, obligatoria. | NINGUNA |
+| `tope_recargo_mora` | DECIMAL(14,2) | Atributo que representa tope recargo mora en el modelo de `grupo`. | DECIMAL(14,2), opcional. | NINGUNA |
 | `usa_fondo_garantia` | BOOLEAN | Atributo que representa usa fondo garantia en el modelo de `grupo`. | BOOLEAN, obligatoria. | NINGUNA |
 | `porcentaje_fondo_garantia` | DECIMAL(5,2) | Tasa porcentual o alícuota aplicable a fondo garantia. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `quorum_decisiones` | DECIMAL(4,3) | Atributo que representa quorum decisiones en el modelo de `grupo`. | DECIMAL(4,3), obligatoria. | NINGUNA |
@@ -6648,6 +6884,8 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 
 `requiereReemplazo` refleja la realidad: en la mayoría de los grupos no te podés ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de todos los períodos restantes.
 
+`yaHabiaCobrado` guarda si esa persona ya había cobrado su turno al irse. La posición no alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no se pueden reconstruir: lo resuelve una persona.
+
 **Por qué existe.** Sin ella, la salida es un cambio de estado sin cálculo, sin aprobación y sin constancia de lo acordado.
 
 **Casos de uso que la nombran.** CU-65 Retirarse de un grupo (`solicitarRetiro`)
@@ -6667,6 +6905,7 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `liquidacion_calculada` | DECIMAL(14,2) | Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `deuda_al_irse` | DECIMAL(14,2) | Atributo que representa deuda al irse en el modelo de `solicitud_retiro`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
+| `ya_habia_cobrado` | BOOLEAN | Atributo que representa ya habia cobrado en el modelo de `solicitud_retiro`. | BOOLEAN, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 
 ### `sorteo_turnos`
@@ -6790,6 +7029,7 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de confirmado en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `entrega_id` | UUID | Identificador de referencia para el concepto de entrega en `turno`. | UUID, opcional. | NINGUNA |
 | `cobrado_por` | UUID | Atributo que representa cobrado por en el modelo de `turno`. | UUID, opcional. | NINGUNA |
+| `devuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelto en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `voto_participante`
 
@@ -7091,6 +7331,27 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `negocio_id` | UUID | Identificador de referencia para el concepto de negocio en `envio_de_correo`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `reservado_en` | TIMESTAMPTZ | Marca temporal o fecha de reservado en `envio_de_correo`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `devuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelto en `envio_de_correo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `identidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -8073,6 +8334,27 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `motivo_discrepancia` | VARCHAR(40) | Atributo que representa motivo discrepancia en el modelo de `distribucion_interes`. | VARCHAR(40), opcional. | NINGUNA |
 | `distribuida_en` | TIMESTAMPTZ | Marca temporal o fecha de distribuida en `distribucion_interes`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `inversiones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -8384,6 +8666,27 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `url_reverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a reverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
 | `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
 | `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `kyc`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -8774,6 +9077,27 @@ Eso permite responder la pregunta que decide el presupuesto de la operación: **
 | `entregado_en` | TIMESTAMPTZ | Marca temporal o fecha de entregado en `envio_notificacion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `leido_en` | TIMESTAMPTZ | Marca temporal o fecha de leido en `envio_notificacion`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `proximo_reintento_en` | TIMESTAMPTZ | Marca temporal o fecha de proximo reintento en `envio_notificacion`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `notificaciones`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -9670,6 +9994,27 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `evaluada_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluada en `evaluacion_antifraude`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `evaluacion_antifraude`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `nucleo-financiero`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -10054,7 +10399,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Por qué existe.** Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar no está escrito en ningún lado.
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_pagado`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `transaccion_billetera`. Reglas nombradas: `uq_reparto_del_cierre_referencia`, `ck_reparto_del_cierre_estado`, `ck_reparto_del_cierre_pagado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10290,7 +10635,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio · CU-174 Resolver una recarga sin acreditar · CU-192 Controlar que toda operación con plata tenga su asiento · CU-215 Repartir lo que queda al terminar el grupo
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `uq_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ck_transferencia_con_asiento`, `ix_transaccion_ocurrida`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `grupos.grupo`, `identidad.dispositivo`, `identidad.sesion`, `identidad.usuario`. La referencian `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.registro_operacion_relevante`, `devolucion_de_movimiento`, `evaluacion_antifraude`, `movimiento_billetera`, `orden_recarga`, `orden_retiro`, `qr_transferencia`, `recarga_sin_acreditar`, `reparto_del_cierre`, `retencion_saldo`, `reverso_transaccion`, `solicitud_reverso`, `tarifas.cargo_comision`, `tarifas.costo_proveedor_operacion`, `tarifas.devolucion_comision`, `transferencia_p2p`. Reglas nombradas: `uq_tx_idem`, `uq_tx_inversion_origen`, `uq_tx_rescate_origen`, `uq_tx_compra_mercado_origen`, `uq_tx_compra_aliado_origen`, `ix_tx_entrega_origen`, `uq_tx_cobertura_origen`, `ck_transaccion_billetera_moneda`, `uq_transaccion_billetera_asiento`, `ck_transferencia_con_asiento`, `ix_transaccion_ocurrida`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10433,6 +10778,27 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `nivel_sugerido` | VARCHAR(15) | Atributo que representa nivel sugerido en el modelo de `evaluacion_desempeno`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `accion_recomendada` | VARCHAR(120) | Atributo que representa accion recomendada en el modelo de `evaluacion_desempeno`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `evaluado_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluado en `evaluacion_desempeno`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `organizador`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -11073,6 +11439,27 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
 | `capacidad_maxima_simultanea` | SMALLINT | Atributo que representa capacidad maxima simultanea en el modelo de `espacio_publicitario`. | SMALLINT, obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `publicidad`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -11928,7 +12315,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `devengo_id` | UUID | Referencia por clave foránea a la entidad `devengo_comision`. | UUID, obligatoria, referencia a `devengo_comision`, índice b-tree. | NINGUNA |
 | `impuesto_id` | UUID | Referencia por clave foránea a la entidad `impuesto`. | UUID, obligatoria, referencia a `impuesto`. | NINGUNA |
 | `base_imponible` | DECIMAL(14,2) | Atributo que representa base imponible en el modelo de `calculo_impuesto`. | DECIMAL(14,2), obligatoria. | NINGUNA |
-| `alicuota_aplicada` | DECIMAL(6,4) | Atributo que representa alicuota aplicada en el modelo de `calculo_impuesto`. | DECIMAL(6,4), obligatoria. | NINGUNA |
+| `alicuota_aplicada` | DECIMAL(6,4) | Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %. | DECIMAL(6,4), obligatoria. | NINGUNA |
 | `monto_impuesto` | DECIMAL(12,2) | Importe monetario correspondiente a impuesto en `calculo_impuesto`. | DECIMAL(12,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `incluido_en_precio` | BOOLEAN | Atributo que representa incluido en precio en el modelo de `calculo_impuesto`. | BOOLEAN, obligatoria. | NINGUNA |
 | `periodo_fiscal` | CHAR(7) | Atributo que representa periodo fiscal en el modelo de `calculo_impuesto`. | CHAR(7), obligatoria, índice b-tree. | NINGUNA |
@@ -11959,6 +12346,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `usuarios_notificados` | INTEGER | Atributo que representa usuarios notificados en el modelo de `cambio_tarifario`. | INTEGER, obligatoria. | NINGUNA |
 | `permite_rescision_sin_costo` | BOOLEAN | Atributo que representa permite rescision sin costo en el modelo de `cambio_tarifario`. | BOOLEAN, obligatoria. | NINGUNA |
 | `publicado_en` | TIMESTAMPTZ | Marca temporal o fecha de publicado en `cambio_tarifario`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `precios_avisados` | JSONB | Atributo que representa precios avisados en el modelo de `cambio_tarifario`. | JSONB, opcional. | NINGUNA |
 
 ### `campana_promocional`
 
@@ -12060,7 +12448,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `catalogo_hecho_generador`, `nucleo_financiero.cuenta_contable`, `politica_redondeo`. La referencian `cotizacion_comision`, `devengo_comision`, `regla_tarifa`. Reglas nombradas: `ck_concepto_metodo`, `ck_concepto_piso_techo`, `ck_concepto_precio_final`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `catalogo_hecho_generador`, `nucleo_financiero.cuenta_contable`, `politica_redondeo`. La referencian `cotizacion_comision`, `devengo_comision`, `regla_tarifa`. Reglas nombradas: `ck_concepto_metodo`, `ck_concepto_piso_techo`, `uq_concepto_tarifa_hecho_orden`, `ck_concepto_porcentual_fraccion`, `ck_concepto_precio_final`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -12074,7 +12462,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `descripcion_usuario` | VARCHAR(300) | Atributo que representa descripcion usuario en el modelo de `concepto_tarifa`. | VARCHAR(300), obligatoria. | NINGUNA |
 | `metodo_calculo` | VARCHAR(25) | Atributo que representa metodo calculo en el modelo de `concepto_tarifa`. | VARCHAR(25), obligatoria. | NINGUNA |
 | `base_calculo` | VARCHAR(35) | Atributo que representa base calculo en el modelo de `concepto_tarifa`. | VARCHAR(35), obligatoria. | NINGUNA |
-| `valor_porcentual` | DECIMAL(7,4) | Atributo que representa valor porcentual en el modelo de `concepto_tarifa`. | DECIMAL(7,4), opcional. | NINGUNA |
+| `valor_porcentual` | DECIMAL(7,4) | Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. | DECIMAL(7,4), opcional. | NINGUNA |
 | `valor_fijo` | DECIMAL(12,2) | Atributo que representa valor fijo en el modelo de `concepto_tarifa`. | DECIMAL(12,2), opcional. | NINGUNA |
 | `monto_minimo` | DECIMAL(12,2) | Importe monetario correspondiente a minimo en `concepto_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_maximo` | DECIMAL(12,2) | Importe monetario correspondiente a maximo en `concepto_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
@@ -12282,6 +12670,27 @@ La cuenta por cobrar conecta con la gestión de cobranza (M8), reutilizando toda
 | `datos` | JSONB | — | JSONB, obligatoria. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `tarifas`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -12528,7 +12937,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `concepto_tarifa`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `concepto_tarifa`. Reglas nombradas: `ck_politica_redondeo_centavo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -12549,7 +12958,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `concepto_tarifa`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `concepto_tarifa`. Reglas nombradas: `ck_regla_porcentual_fraccion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -12559,7 +12968,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `condicion` | JSONB | Atributo que representa condicion en el modelo de `regla_tarifa`. | JSONB, obligatoria. | NINGUNA |
 | `monto_base_desde` | DECIMAL(14,2) | Importe monetario correspondiente a base desde en `regla_tarifa`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_base_hasta` | DECIMAL(14,2) | Importe monetario correspondiente a base hasta en `regla_tarifa`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
-| `valor_porcentual` | DECIMAL(7,4) | Atributo que representa valor porcentual en el modelo de `regla_tarifa`. | DECIMAL(7,4), opcional. | NINGUNA |
+| `valor_porcentual` | DECIMAL(7,4) | Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. | DECIMAL(7,4), opcional. | NINGUNA |
 | `valor_fijo` | DECIMAL(12,2) | Atributo que representa valor fijo en el modelo de `regla_tarifa`. | DECIMAL(12,2), opcional. | NINGUNA |
 | `monto_minimo` | DECIMAL(12,2) | Importe monetario correspondiente a minimo en `regla_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_maximo` | DECIMAL(12,2) | Importe monetario correspondiente a maximo en `regla_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
@@ -12872,6 +13281,27 @@ La raíz Merkle permite algo más fino: `pruebaDeInclusion(eventoId)` le da a un
 | `desde` | DECIMAL(6,2) | Puntaje desde el que se está en esta etapa, incluido. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `hasta` | DECIMAL(6,2) | Puntaje donde empieza la siguiente, excluido; en la última etapa, el máximo del modelo, incluido. | DECIMAL(6,2), obligatoria. | NINGUNA |
 
+### `evento_apartado`
+
+**Qué es.** Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).
+
+**Para qué sirve.** Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía a los posteriores de su caso, por qué, y si después se deshizo.
+
+**Sistema.** Infraestructura del servicio `transparencia`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `evento_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(500) | — | VARCHAR(500), obligatoria. | NINGUNA |
+| `propuesto_por` | VARCHAR(100) | — | VARCHAR(100), obligatoria. | NINGUNA |
+| `propuesto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `confirmado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `confirmado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vuelto_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `vuelto_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_vuelta` | VARCHAR(500) | — | VARCHAR(500), opcional. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -13018,6 +13448,30 @@ La tabla es **append-only**: un logro no se edita ni se borra; si hubiera que co
 | `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `otorgado_en` | TIMESTAMPTZ | Marca temporal o fecha de otorgado en `logro_de_grupo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `logro_pendiente`
+
+**Qué es.** El recordatorio de que un grupo cerró su ciclo y todavía no se puede decir si fue «Grupo perfecto», porque algún atraso tiene su expediente en proceso. Una fila por grupo, ciclo y logro (`codigo`), con su `estado`: `PENDIENTE` hasta que se resuelve, y después `OTORGADO` o `NO_CORRESPONDE`.
+
+**Para qué sirve.** Un descargo o una apelación duran días. Mientras tanto no se puede premiar al grupo ni descartarlo: sería castigar o premiar antes del debido proceso. Un trabajo revisa las pendientes cada hora y pregunta de nuevo a `aportes` y a `garantia`; en cuanto el último expediente se cierra, por decisión o por vencimiento de plazo, el logro se otorga o se descarta solo.
+
+`pendiente_desde` dice hace cuánto espera, `revisado_en` cuándo se preguntó por última vez y `resuelto_en` cuándo se cerró. La `correlation_id` es la del cierre del ciclo, para poder seguir el caso de punta a punta.
+
+**Por qué existe.** Sin este registro, el aviso del cierre se reintentaba un minuto y terminaba en la cola de fallos: el grupo no recibía el logro ni la devolución anticipada del fondo, salvo que alguien lo reprocesara a mano días después.
+
+**Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, referencia a `grupo`, restricción única. | NINGUNA |
+| `ciclo` | SMALLINT | Atributo que representa ciclo en el modelo de `logro_pendiente`. | SMALLINT, obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(30) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(30), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `logro_pendiente`. | UUID, obligatoria. | NINGUNA |
+| `pendiente_desde` | TIMESTAMPTZ | Atributo que representa pendiente desde en el modelo de `logro_pendiente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `logro_pendiente`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `metrica_grupo`
 

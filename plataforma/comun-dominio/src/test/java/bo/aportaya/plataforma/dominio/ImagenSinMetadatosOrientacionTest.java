@@ -159,7 +159,9 @@ class ImagenSinMetadatosOrientacionTest {
             junta(cabeza, sinFin, trozoPng("eXIf", tiff(0x0112, 6)), fin)
         }) {
             String r = limpia(foto, "image/png");
-            assertThat(r.substring(66)).startsWith("0000001a65584966" + solo(6));
+            // El trozo entero, con su suma de control: con una equivocada, un lector estricto lo descarta.
+            byte[] esperado = trozoPng("eXIf", HexFormat.of().parseHex(solo(6)));
+            assertThat(r.substring(66)).startsWith(HexFormat.of().formatHex(esperado));
             var vista = ImageIO.read(new ByteArrayInputStream(HexFormat.of().parseHex(r)));
             assertThat(vista.getRGB(3, 3) & 0xFFFFFF).isEqualTo(0xCC3344);
         }

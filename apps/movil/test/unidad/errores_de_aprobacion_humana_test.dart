@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:aportaya_movil/dominio/errores.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// APROB-001 (garantia-entregas L2 / grupos L3 / frontends L6): `AP-CU20-02` y `AP-CU69-10` son
-/// textos de una aprobación humana. Decisión (2026-11-25): se conservan en el mapa del cliente
+/// APROB-001 (garantia-entregas L2 / grupos L3 / frontends L6): `AP-CU69-10` es un texto de una aprobación
+/// humana y `AP-CU20-02` lo fue: desde grupos 3.0.0 es la clave de un envío que ya creó otro grupo. Decisión (2026-11-25): se conservan en el mapa del cliente
 /// mientras el servidor los siga emitiendo; se retiran junto con F2.L3.M10 / F2.L2.M06 del servidor.
 /// Este test ata las dos cosas: si el contrato del servidor deja de documentarlos, falla y obliga a
 /// retirarlos del cliente; si alguien los quita del cliente con el servidor emitiéndolos, también.
@@ -17,7 +17,7 @@ void main() {
     expect(tieneMensajePropio('AP-CU69-10'), isTrue);
     expect(
       mensajeDe('AP-CU20-02'),
-      'Tu cuenta todavía no está habilitada para organizar grupos.',
+      'Puede que el grupo ya se haya creado. Miralo en Grupos antes de crear otro.',
     );
     expect(mensajeDe('AP-CU69-10'), contains('revisa cada ingreso'));
   });

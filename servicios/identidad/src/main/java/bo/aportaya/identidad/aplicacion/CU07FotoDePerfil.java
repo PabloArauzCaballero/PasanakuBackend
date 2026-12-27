@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.archivos.ContenidoAlmacenado;
 import bo.aportaya.plataforma.archivos.ContenidoEntrante;
 import bo.aportaya.plataforma.archivos.DestinoDeObjeto;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.CupoDeMemoria;
 import java.io.InputStream;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -32,10 +33,13 @@ public class CU07FotoDePerfil {
     }
 
     public void cambiar(ContextoSesion ctx, InputStream contenido, long bytes, String nombre) {
-        var guardado = almacen.guardar(
-                new ContenidoEntrante(contenido, bytes, nombre),
-                AmbitoArchivo.PERFIL,
-                DestinoDeObjeto.deFotoDePerfil(ctx.usuarioId()));
+        AmbitoArchivo.PERFIL.exigirQueQuepa(bytes);
+        var guardado = CupoDeMemoria.DE_SUBIDAS.con(
+                bytes,
+                () -> almacen.guardar(
+                        new ContenidoEntrante(contenido, bytes, nombre),
+                        AmbitoArchivo.PERFIL,
+                        DestinoDeObjeto.deFotoDePerfil(ctx.usuarioId())));
         cuenta.anotar(ctx, guardado.clave());
     }
 

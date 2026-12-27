@@ -162,6 +162,9 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
         verifyNoInteractions(afuera);
     }
 
+    /** La que la lista da para transferirle a Rosa (CU-12). */
+    private static final UUID PARTICIPACION = UUID.fromString("d1590000-0000-4000-8000-000000000001");
+
     /** Un grupo con dos ocupantes y un cupo libre, para la etapa por integrante (2026-10-30). */
     private static ConsultarDetalleDelGrupo.Detalle conOcupantes(UUID rosa, UUID juan, boolean pendiente) {
         var d = unDetalle();
@@ -182,11 +185,11 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
                 null,
                 List.of(
                         new ConsultarDetalleDelGrupo.Integrante(
-                                1, CUPO, rosa, "Rosa Quispe", "FIRMADO", true, false, 1),
+                                1, CUPO, rosa, "Rosa Quispe", "FIRMADO", true, false, 1, PARTICIPACION),
                         new ConsultarDetalleDelGrupo.Integrante(
-                                2, UUID.randomUUID(), juan, "Juan Mamani", "FIRMADO", false, true, 2),
+                                2, UUID.randomUUID(), juan, "Juan Mamani", "FIRMADO", false, true, 2, null),
                         new ConsultarDetalleDelGrupo.Integrante(
-                                3, UUID.randomUUID(), null, null, "LIBRE", false, false, null)),
+                                3, UUID.randomUUID(), null, null, "LIBRE", false, false, null, null)),
                 null,
                 2,
                 pendiente,
@@ -227,6 +230,9 @@ class GruposDetalleYFirmaWebTest extends BaseDeDetalleYFirmaWeb {
         mvc.perform(get("/grupos/{g}/detalle", GRUPO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.integrantes.length()").value(3))
+                .andExpect(jsonPath("$.integrantes[0].participanteId").value(PARTICIPACION.toString()))
+                .andExpect(jsonPath("$.integrantes[1].participanteId").doesNotExist())
+                .andExpect(jsonPath("$.integrantes[2].participanteId").doesNotExist())
                 .andExpect(jsonPath("$.integrantes[0].etapa").doesNotExist())
                 .andExpect(jsonPath("$.integrantes[1].etapa").doesNotExist())
                 // La version vigente y si me falta aceptarla.

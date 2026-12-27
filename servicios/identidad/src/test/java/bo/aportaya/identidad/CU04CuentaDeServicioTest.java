@@ -35,7 +35,7 @@ class CU04CuentaDeServicioTest extends BaseDeCU04 {
         assertThat(resultado.exitoso()).isFalse();
         assertThat(resultado.codigo()).contains(CodigoError.de(4, 2));
         assertThat(sesionesDe(cuenta)).isEqualTo(sesionesAntes);
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT motivo_fallo FROM identidad.intento_autenticacion WHERE usuario_id = ? ORDER BY fecha_hora DESC LIMIT 1",
                         cuenta))
                 .isEqualTo("CUENTA_DE_SERVICIO_NO_VIGENTE");
@@ -69,7 +69,7 @@ class CU04CuentaDeServicioTest extends BaseDeCU04 {
         UUID rol = fixtura.rolGlobal(
                 "SERVICIO_T" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         boolean revocada = "REVOCADA".equals(situacion);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.cuenta_servicio
                     (usuario_id, rol_id, nombre, estado, vence_en, creada_por, creada_en, credencial_rotada_en,

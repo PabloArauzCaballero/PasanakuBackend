@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -117,9 +118,9 @@ abstract class BaseDeAvisosPorKafka {
                                 'America/La_Paz', now())
                         """)) {
             s.setObject(1, id);
-            s.setString(2, "NK-" + id.toString().substring(0, 8));
-            // Telefono sintetico NO asignable (+5910...), derivado del id: unico por usuario y sin aleatoriedad.
-            s.setString(3, "+5910" + String.format("%08d", Math.floorMod(id.getLeastSignificantBits(), 100_000_000L)));
+            s.setString(2, "NK-" + SufijoUnico.nuevo());
+            // Telefono sintetico NO asignable (+5910...), del mismo contador: no se repite en la corrida.
+            s.setString(3, "+5910" + String.format("%08d", Integer.parseInt(SufijoUnico.nuevo(), 16)));
             s.executeUpdate();
         }
         return id;

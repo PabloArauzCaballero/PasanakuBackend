@@ -69,6 +69,53 @@ class CU215CierreQueSeRetomaTest extends BaseDeReparto {
         assertThat(cierresEn(c.a().grupo())).containsExactly("QUEDA_PLATA_SIN_DUENO/70.00");
     }
 
+    @Test
+    @DisplayName(
+            "Dado un grupo que terminó con el pago de un turno devuelto por el banco · Cuando Tesorería mira los cierres · Entonces ve que hay que pagarlo de nuevo o confirmar de quién es, y al pagarlo todos cobran")
+    void unaDevueltaConDuenoFrenaALosDemas() {
+        var c = cicloConRetiro();
+        UUID grupo = c.a().grupo();
+        devolver(devolucion(c.entregaA(), grupo, 1, "300.00", "0.00"));
+
+        assertThat(repartir(aviso(c, "100.00")).pagados()).isZero();
+        assertThat(cierresEn(grupo)).containsExactly("FALTA_PAGAR_UNA_ENTREGA_DEVUELTA/0.00");
+
+        entregar(pago(c.entregaA(), grupo, 2, "300.00", "0.00"));
+        assertThat(reintentar(grupo)).isEqualTo(2);
+        assertThat(cierresEn(grupo)).isEmpty();
+
+        // Tambien si el banco devuelve con el grupo ya repartido, aunque nadie mas espere.
+        devolver(devolucion(c.entregaA(), grupo, 2, "300.00", "0.00"));
+        reintentar(grupo);
+        assertThat(cierresEn(grupo)).containsExactly("FALTA_PAGAR_UNA_ENTREGA_DEVUELTA/0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un cierre que espera que se resuelva una entrega devuelta · Cuando grupos avisa que esa entrega no se hace de nuevo · Entonces Tesorería deja de verla como por pagar, y lo que sobre figura sin dueño")
+    void laQueNoSeHaceDeNuevoNoEstaPorPagar() {
+        var c = cicloConRetiro();
+        UUID grupo = c.a().grupo();
+        UUID entregaC = UUID.randomUUID();
+        entregar(entrega(entregaC, grupo, "200.00", "0.00"));
+        procesar(cobrado(c.a(), "50.00"));
+        devolver(devolucion(entregaC, grupo, 1, "200.00", "0.00"));
+        var aviso = aviso(c, "100.00");
+        repartir(aviso);
+        assertThat(cierresEn(grupo)).containsExactly("FALTA_PAGAR_UNA_ENTREGA_DEVUELTA/0.00");
+
+        repartir(new GrupoTerminado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                grupo,
+                aviso.bolsa(),
+                aviso.turnos(),
+                aviso.retirados(),
+                java.util.List.of(entregaC)));
+
+        assertThat(cierresEn(grupo)).containsExactly("QUEDA_PLATA_SIN_DUENO/50.00");
+    }
+
     private java.util.List<String> cierresEn(UUID grupo) {
         var ctx = operadorDe(fixtura.usuario());
         var vistos = new java.util.ArrayList<String>();
@@ -159,6 +206,6 @@ class CU215CierreQueSeRetomaTest extends BaseDeReparto {
                 new Retirado(
                         UUID.randomUUID(), quien.participante(), quien.usuario(), bs("0.00"), Optional.of(bs("0.00"))));
         return new GrupoTerminado(
-                g.eventoId(), g.correlationId(), g.grupoId(), g.bolsa(), g.turnos(), List.copyOf(retirados));
+                g.eventoId(), g.correlationId(), g.grupoId(), g.bolsa(), g.turnos(), List.copyOf(retirados), List.of());
     }
 }

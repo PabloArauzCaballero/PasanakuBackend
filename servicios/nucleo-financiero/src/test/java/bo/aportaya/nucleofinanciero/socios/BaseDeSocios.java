@@ -24,6 +24,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -152,7 +153,7 @@ abstract class BaseDeSocios {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "SOC-" + id.toString().substring(0, 8),
+                "SOC-" + SufijoUnico.nuevo(),
                 "+591" + SECUENCIA.incrementAndGet());
         return id;
     }
@@ -177,7 +178,7 @@ abstract class BaseDeSocios {
                 VALUES (?, ?, 'BOB', 365, true, 500.00, 24, 30, false, now() - interval '1 day')
                 """,
                 id,
-                "POL-" + id.toString().substring(0, 8));
+                "POL-" + SufijoUnico.nuevo());
         return id;
     }
 
@@ -193,7 +194,7 @@ abstract class BaseDeSocios {
                 VALUES (?, ?, 'USUARIO', ?, ?, 'BOB', 'ACTIVA', 'ESTANDAR', 0, 0, false, now(), 0)
                 """,
                 id,
-                "BOB-" + id.toString().substring(0, 12),
+                "BOB-" + SufijoUnico.nuevo(),
                 usuarioId,
                 politica());
         acreditar(id, new BigDecimal(saldo));
@@ -217,7 +218,7 @@ abstract class BaseDeSocios {
                 VALUES (?, ?, ?, ?, 'BOB', 'ACTIVA', 'SIMPLIFICADA', 0, 0, false, now(), 0)
                 """,
                 id,
-                "SYS-" + id.toString().substring(0, 12),
+                "SYS-" + SufijoUnico.nuevo(),
                 tipo,
                 politica());
         return id;

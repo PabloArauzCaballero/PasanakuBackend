@@ -1,7 +1,10 @@
 package bo.aportaya.tarifas.infraestructura;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -38,6 +41,15 @@ public class CambioTarifarioRepositorio {
                         f.get("moneda_base", String.class),
                         f.get("dias_preaviso", Short.class),
                         f.get("vigente_desde", OffsetDateTime.class)));
+    }
+
+    /**
+     * Toma la version hasta el fin de la transaccion: quien edite sus precios espera, y lo que se decide es lo que entra.
+     * Sin tomar la clave: publicar la que sigue la referencia ({@code tarifario_anterior_id}), y con {@code FOR UPDATE}
+     * las dos operaciones se esperarian una a la otra.
+     */
+    public void tomar(DSLContext dsl, UUID id) {
+        dsl.fetch("SELECT 1 FROM catalogo.tarifario WHERE id = ? FOR NO KEY UPDATE", id);
     }
 
     /** La version que ya publico esa clave (regla 91.1.4), si la hay. */
@@ -104,14 +116,57 @@ public class CambioTarifarioRepositorio {
                 .execute();
     }
 
+    /** Si el control de la base (R-TAR-08) lo rechaza, sale con el mismo AP-CU34-01 que da el servicio. */
     public boolean cambiarEstado(DSLContext dsl, UUID id, String desde, String hacia) {
-        return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
-                        .set(DSL.field("estado", String.class), hacia)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(id)
-                                .and(DSL.field("estado", String.class).eq(desde)))
-                        .execute()
-                == 1;
+        try {
+            return dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))
+                            .set(DSL.field("estado", String.class), hacia)
+                            .where(DSL.field("id", UUID.class)
+                                    .eq(id)
+                                    .and(DSL.field("estado", String.class).eq(desde)))
+                            .execute()
+                    == 1;
+        } catch (RuntimeException e) {
+            if (String.valueOf(e.getMessage()).contains("R-TAR-08")) {
+                throw new ErrorDeNegocio(CodigoError.de(34, 1), "Esta version todavia no puede entrar en vigencia.");
+            }
+            throw e;
+        }
+    }
+
+    /** La version de ese codigo que hoy rige; no siempre es la anterior de la que va a entrar. */
+    public Optional<Tarifario> vigenteDe(DSLContext dsl, String codigo) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("codigo", String.class).eq(codigo))
+                .and(DSL.field("estado", String.class).eq("VIGENTE"))
+                .orderBy(DSL.field("version").desc())
+                .limit(1)
+                .fetchOptional(f -> f.get("id", UUID.class))
+                .flatMap(id -> ver(dsl, id));
+    }
+
+    /**
+     * Lo que la version que rige cotiza y la nueva no, en algun importe: desde la condicion 98 esas operaciones se
+     * rechazarian. Cuenta tambien el escalonado al que le falta un tramo.
+     */
+    public List<String> operacionesQuePierde(DSLContext dsl, UUID vigenteId, UUID nuevoId) {
+        return dsl.fetch(
+                        """
+                        SELECT h.codigo
+                          FROM tarifas.fn_tar_sin_precio(tarifas.fn_tar_foto(?), tarifas.fn_tar_foto(?), now()) AS p (hecho)
+                          JOIN tarifas.catalogo_hecho_generador h ON h.id = p.hecho AND h.activo
+                         ORDER BY h.codigo
+                        """,
+                        vigenteId,
+                        nuevoId)
+                .getValues(0, String.class);
+    }
+
+    /** R-TAR-08: por que la version no puede entrar, si no puede. Es la misma funcion y la misma hora con que decide el trigger. */
+    public Optional<String> faltaAviso(DSLContext dsl, UUID nuevoId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT tarifas.fn_tar_falta_aviso(?, now())", nuevoId)
+                .get(0, String.class));
     }
 
     /** Cierra la vigencia del anterior: sin esto, el EXCLUDE de R-TAR-01 rechaza el nuevo. */

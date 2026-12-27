@@ -170,6 +170,25 @@ class CU152FotosSinRastroAlSubirMinioRealTest extends BaseDeSoporte {
                 "AP-CU160-05");
     }
 
+    @Test
+    @DisplayName("rechaza una foto de medidas enormes diciendo por que, en el chat y en soporte")
+    void elMotivoDelRechazo() {
+        byte[] enorme = FotoDeEnsayo.jpegDe(2_000);
+        for (int i : new int[] {7, 9}) { // alto y ancho: 9000 x 9000
+            enorme[i] = 0x23;
+            enorme[i + 1] = 0x28;
+        }
+        UUID persona = usuario();
+        UUID conversacion = conversacion(persona, usuario());
+        UUID ticket = ticketDe(persona);
+        var archivo = new ArchivoSubido(enorme.length, enorme);
+
+        assertThatThrownBy(() -> cuAdjuntos.subir(conversacion, archivo, null, como(persona)))
+                .hasMessageContaining("demasiado grande");
+        assertThatThrownBy(() -> fotos.subir(ticket, Lado.PERSONA, archivo, como(persona)))
+                .hasMessageContaining("demasiado grande");
+    }
+
     private ArchivoGuardado guardar(byte[] datos, AmbitoArchivo ambito) {
         return minio.guardar(entrante(datos), ambito, new DestinoDeObjeto("persona", "foto"));
     }

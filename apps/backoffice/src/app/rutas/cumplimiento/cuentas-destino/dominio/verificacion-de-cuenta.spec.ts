@@ -21,6 +21,7 @@ import { ataduraDeCuenta, crearVerificarCuenta, problemaDeEntrada, rechazoDeCuen
 const GW = 'http://gw/api/v1'
 const CUENTA = 'C0FFEE00-1111-4222-8333-444455556666'
 const URL = `${GW}/cuentas-bancarias/${CUENTA.toLowerCase()}/verificacion-operador`
+const HUELLA = 'a1'.repeat(32)
 const EVIDENCIA = 'v'.repeat(40)
 const MOTIVO = 'Extracto del banco a nombre del titular'
 const T = textosCuentaDestino.errores
@@ -42,7 +43,7 @@ describe('P-25 · verificación de cuenta destino por operador · [contra doble 
       const f = firma ?? new FirmaAtada()
       f.escribir('123456')
       const verificar = crearVerificarCuenta()
-      return { firma: f, p: firstValueFrom(f.firmar(ataduraDeCuenta(CUENTA), (evidenciaMfa) => verificar(CUENTA, { decision, motivo: MOTIVO, evidenciaMfa }))) }
+      return { firma: f, p: firstValueFrom(f.firmar(ataduraDeCuenta(CUENTA), (evidenciaMfa) => verificar(CUENTA, { decision, motivo: MOTIVO, evidenciaMfa, huellaRevisada: HUELLA }))) }
     })
   }
   function stepUp(): void {
@@ -58,7 +59,7 @@ describe('P-25 · verificación de cuenta destino por operador · [contra doble 
       stepUp()
       const req = http.expectOne(URL)
       expect(req.request.method).toBe('POST')
-      expect(req.request.body).toEqual({ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA })
+      expect(req.request.body).toEqual({ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA, huellaRevisada: HUELLA })
       expect(req.request.headers.get('Idempotency-Key')).toBeTruthy()
       req.flush(decidida(true), { status: 201, statusText: 'Created' })
       await expect(p).resolves.toMatchObject({ estado: 'VERIFICADA', esNueva: true })
@@ -110,6 +111,7 @@ describe('P-25 · verificación de cuenta destino por operador · [contra doble 
       [403, 'AP-CU18-15', { mensaje: T.quienRechazoNoRevisa }],
       [403, 'AP-CU18-11', { mensaje: T.sinSesionDeOperador }],
       [409, 'AP-CU18-16', { mensaje: T.claveUsada }],
+      [409, 'AP-CU18-20', { mensaje: T.cambio }],
       [409, 'AP-CU18-12', { mensaje: T.yaDecidida }],
     ] as const)('el servidor responde %i %s → rechazo traducido a su campo, evidencia descartada', async (estado, codigo, esperado) => {
       const { firma, p } = decidir('RECHAZADA')

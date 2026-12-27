@@ -20,6 +20,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -37,7 +38,7 @@ class CUConsultarNombreConRolRealTest {
         dsl = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         DataSource fuente = ComoElServicio.conRol("svc_identidad");
         var delServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         consulta = new ConsultarNombreDelTitular(
                 new Datos(delServicio), new TitularesRepositorio(), new ParticipantesRepositorio(), Reloj.delSistema());

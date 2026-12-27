@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -79,7 +80,7 @@ abstract class BaseDeCU24 {
 
     /** {@code cuenta_contable.codigo} es VARCHAR(20): un UUID entero no entra. */
     protected String codigoCorto() {
-        return "T." + UUID.randomUUID().toString().substring(0, 8);
+        return "T." + SufijoUnico.nuevo();
     }
 
     /** Un asiento cuadrado de dos patas, ya confirmado. Devuelve su id. */

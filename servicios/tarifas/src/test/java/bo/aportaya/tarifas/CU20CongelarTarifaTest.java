@@ -46,9 +46,9 @@ class CU20CongelarTarifaTest extends BaseDeTarifas {
         UUID uno = fixtura.hechoGenerador("H1-" + codigo());
         UUID dos = fixtura.hechoGenerador("H2-" + codigo());
         fixtura.conceptoPorcentual(
-                tarifario, uno, null, null, "C1-" + codigo(), "1.5000", "1.00", "50.00", false, false);
+                tarifario, uno, null, null, "C1-" + codigo(), "0.0150", "1.00", "50.00", false, false);
         fixtura.conceptoPorcentual(
-                tarifario, dos, null, null, "C2-" + codigo(), "2.0000", "2.00", "80.00", false, false);
+                tarifario, dos, null, null, "C2-" + codigo(), "0.0200", "2.00", "80.00", false, false);
         fixtura.activar(tarifario);
         return tarifario;
     }

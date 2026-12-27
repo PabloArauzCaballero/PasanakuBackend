@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.socios;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -28,7 +29,7 @@ final class FixturaDelLibro {
                 VALUES (?, ?, 'PUENTE_CUSTODIA', ?, 'BOB', 'ACTIVA', 'SIMPLIFICADA', 0, 0, true, now(), 0)
                 """,
                 puente,
-                "PUE-" + puente.toString().substring(0, 12),
+                "PUE-" + SufijoUnico.nuevo(),
                 politica);
         dslFixtura.transaction(config -> {
             var tx = DSL.using(config);

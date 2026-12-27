@@ -805,9 +805,33 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
--- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue; salvo que el banco haya devuelto
+-- la salida anterior, que se sabe porque su asiento tiene contra-asiento. Un indice no puede mirar otra fila: es un
+-- trigger, con el mismo candado por origen que toma quien asienta, para que dos salidas simultaneas no pasen juntas.
+DROP INDEX IF EXISTS uq_tx_entrega_origen;
+CREATE INDEX IF NOT EXISTS ix_tx_entrega_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+
+CREATE OR REPLACE FUNCTION fn_bil_una_salida_por_entrega() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('mayor:ENTREGA:' || NEW.origen_id::text, 0));
+  IF EXISTS (
+    SELECT 1 FROM transaccion_billetera t
+     WHERE t.tipo = 'ENTREGA_DE_FONDO' AND t.origen_id = NEW.origen_id
+       AND NOT EXISTS (SELECT 1 FROM asiento_contable r WHERE r.asiento_reversa_id = t.asiento_contable_id)
+  ) THEN
+    RAISE EXCEPTION 'R-BIL-24: la entrega % ya salio de la billetera del grupo y esa salida no fue devuelta', NEW.origen_id
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_tx_una_salida_por_entrega ON transaccion_billetera;
+CREATE TRIGGER tg_tx_una_salida_por_entrega
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo = 'ENTREGA_DE_FONDO')
+  EXECUTE FUNCTION fn_bil_una_salida_por_entrega();
+
 -- Y una cobertura sale del fondo hacia el grupo una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
@@ -1750,22 +1774,185 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifario_clave
   ON tarifario (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
--- R-TAR-02 · inmutabilidad del tarifario vigente y sus conceptos
-CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
-DECLARE v_estado TEXT;
+-- R-TAR-02 · inmutabilidad del tarifario vigente, del sustituido y del que ya se avisó: conceptos, tramos, moneda y redondeo
+-- La siembra de catálogos completa la versión 1 con lo que le falta. Se declara sola (sql/60_semillas/sembrar.sql) y solo le vale al
+-- dueño de las tablas: un servicio no puede usarla.
+-- Mira el rol con que se pidio (el de SET ROLE, o el de la sesion), que es el mismo aunque pregunte una funcion SECURITY DEFINER.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_es_semilla() RETURNS BOOLEAN AS $$
+  SELECT COALESCE(current_setting('aportaya.semilla', true), '') = 'si'
+     AND pg_has_role(current_user, d.dueno, 'MEMBER')
+     AND pg_has_role(COALESCE(NULLIF(current_setting('role', true), 'none'), session_user)::name, d.dueno, 'MEMBER')
+    FROM (SELECT c.relowner AS dueno FROM pg_class c WHERE c.oid = 'tarifas.concepto_tarifa'::regclass) d;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- El estado que congela los precios de una versión, o NULL si todavía se pueden editar.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_congelado(p_tarifario UUID) RETURNS TEXT AS $$
+  SELECT t.estado FROM catalogo.tarifario t
+   WHERE t.id = p_tarifario
+     AND (t.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO')
+       OR (t.estado = 'EN_PREAVISO' AND EXISTS (SELECT 1 FROM tarifas.cambio_tarifario c
+                                                 WHERE c.tarifario_nuevo_id = t.id AND c.fecha_aviso IS NOT NULL)));
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Vive en `tarifas` y corre con los permisos de quien la dispara: las de `aportes` pasan a los del dueno (00_base/03_permisos.sql).
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_inmutable() RETURNS trigger AS $$
+DECLARE v_viejo UUID; v_nuevo UUID; v_estado TEXT;
 BEGIN
-  SELECT estado INTO v_estado FROM tarifario
-   WHERE id = COALESCE(NEW.tarifario_id, OLD.tarifario_id);
-  IF v_estado IN ('VIGENTE','SUSTITUIDO') THEN
-    RAISE EXCEPTION 'R-TAR-02: el tarifario % es inmutable; cree una versión nueva', v_estado;
+  IF TG_TABLE_NAME = 'concepto_tarifa' THEN
+    IF TG_OP <> 'INSERT' THEN v_viejo := OLD.tarifario_id; END IF;
+    IF TG_OP <> 'DELETE' THEN v_nuevo := NEW.tarifario_id; END IF;
+  ELSE
+    IF TG_OP <> 'INSERT' THEN SELECT c.tarifario_id INTO v_viejo FROM tarifas.concepto_tarifa c WHERE c.id = OLD.concepto_tarifa_id; END IF;
+    IF TG_OP <> 'DELETE' THEN SELECT c.tarifario_id INTO v_nuevo FROM tarifas.concepto_tarifa c WHERE c.id = NEW.concepto_tarifa_id; END IF;
+  END IF;
+  -- Editar y publicar a la vez no se cruzan: el que llega segundo espera, y mira el estado que dejo el primero. Es el mismo candado
+  -- que toma el aviso: con uno compartido, dos que editan y despues avisan se esperarian uno al otro.
+  PERFORM 1 FROM catalogo.tarifario t WHERE t.id IN (v_viejo, v_nuevo) ORDER BY t.id FOR NO KEY UPDATE;
+  v_estado := COALESCE(tarifas.fn_tar_congelado(v_viejo), tarifas.fn_tar_congelado(v_nuevo));
+  IF v_estado IS NOT NULL AND NOT (TG_OP = 'INSERT' AND tarifas.fn_tar_es_semilla()) THEN
+    RAISE EXCEPTION 'R-TAR-02: el tarifario % es inmutable; cree una versión nueva, o vuelva a BORRADOR la que está en preaviso', v_estado;
   END IF;
   RETURN COALESCE(NEW, OLD);
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_concepto_tarifa_inmutable ON concepto_tarifa;
 CREATE TRIGGER tg_concepto_tarifa_inmutable
   BEFORE UPDATE OR DELETE ON concepto_tarifa
-  FOR EACH ROW EXECUTE FUNCTION fn_tar_tarifario_inmutable();
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
+-- El alta se mira AFTER: con ON CONFLICT DO NOTHING, la fila que ya está no cuenta.
+DROP TRIGGER IF EXISTS tg_concepto_tarifa_alta ON concepto_tarifa;
+CREATE TRIGGER tg_concepto_tarifa_alta
+  AFTER INSERT ON concepto_tarifa
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
+DROP TRIGGER IF EXISTS tg_regla_tarifa_inmutable ON regla_tarifa;
+CREATE TRIGGER tg_regla_tarifa_inmutable
+  BEFORE UPDATE OR DELETE ON regla_tarifa
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
+DROP TRIGGER IF EXISTS tg_regla_tarifa_alta ON regla_tarifa;
+CREATE TRIGGER tg_regla_tarifa_alta
+  AFTER INSERT ON regla_tarifa
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_inmutable();
+
+DROP FUNCTION IF EXISTS aportes.fn_tar_tarifario_inmutable();
+
+-- Lo que rigió no vuelve a editarse, y la moneda es parte del precio. El código y la versión dicen contra cuál se compara: se fijan
+-- en BORRADOR. Solo lo que rigió pasa a SUSTITUIDO, y la fecha hasta la que rigió no se mueve.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_estados() RETURNS trigger AS $$
+DECLARE v_ultima TIMESTAMPTZ; v_margen CONSTANT INTERVAL := interval '1 minute';
+BEGIN
+  IF OLD.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('BORRADOR', 'EN_PREAVISO') THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % no vuelve a %; cree una versión nueva', OLD.estado, NEW.estado;
+  END IF;
+  IF NEW.estado = 'SUSTITUIDO' AND OLD.estado NOT IN ('VIGENTE', 'SUSTITUIDO') THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % nunca rigió: no se sustituye', OLD.estado;
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado IN ('VIGENTE', 'SUSTITUIDO') AND NEW.vigente_hasta IS NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % se archiva con la fecha hasta la que rigió', OLD.estado;
+  END IF;
+  IF NEW.estado = 'ARCHIVADO' AND OLD.estado IN ('BORRADOR', 'EN_PREAVISO') AND NEW.vigente_hasta IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: un tarifario % nunca rigió: se archiva sin fecha de cierre', OLD.estado;
+  END IF;
+  IF OLD.estado IN ('SUSTITUIDO', 'ARCHIVADO') AND NEW.estado IN ('SUSTITUIDO', 'ARCHIVADO')
+     AND NEW.vigente_hasta IS DISTINCT FROM OLD.vigente_hasta THEN
+    RAISE EXCEPTION 'R-TAR-02: la fecha hasta la que rigió un tarifario % no se cambia', OLD.estado;
+  END IF;
+  -- La que entra se compara con la ultima que rigio: la que se cierra ahora es esa. El cierre no va al futuro ni antes que el ultimo
+  -- del mismo codigo; hasta un minuto es diferencia de reloj entre replicas, y entonces queda justo despues del ultimo.
+  IF OLD.estado = 'VIGENTE' AND NEW.estado IN ('SUSTITUIDO', 'ARCHIVADO') THEN
+    IF NEW.vigente_hasta > clock_timestamp() + v_margen THEN
+      RAISE EXCEPTION 'R-TAR-02: el tarifario que regía se cierra ahora, no en una fecha futura';
+    END IF;
+    SELECT max(t.vigente_hasta) INTO v_ultima FROM catalogo.tarifario t
+     WHERE t.codigo = OLD.codigo AND t.id <> OLD.id AND t.estado IN ('SUSTITUIDO', 'ARCHIVADO');
+    IF v_ultima > NEW.vigente_hasta + v_margen THEN
+      RAISE EXCEPTION 'R-TAR-02: el tarifario que regía no se cierra antes que otro del mismo código que ya se cerró';
+    ELSIF v_ultima >= NEW.vigente_hasta THEN
+      NEW.vigente_hasta := v_ultima + interval '1 microsecond';
+    END IF;
+  END IF;
+  IF OLD.estado <> 'BORRADOR' AND (NEW.codigo, NEW.version) IS DISTINCT FROM (OLD.codigo, OLD.version) THEN
+    RAISE EXCEPTION 'R-TAR-02: el código y la versión de un tarifario % son inmutables', OLD.estado;
+  END IF;
+  IF NEW.moneda_base <> OLD.moneda_base AND tarifas.fn_tar_congelado(OLD.id) IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-02: la moneda de un tarifario % es inmutable; cree una versión nueva', OLD.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_tarifario_estados ON tarifario;
+CREATE TRIGGER tg_tarifario_estados
+  BEFORE UPDATE OF estado, moneda_base, codigo, version, vigente_hasta ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_estados();
+
+-- Una versión en preaviso puede volver a BORRADOR para corregirse: pierde su aviso y hay que darlo de nuevo.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_perder_el_aviso() RETURNS trigger AS $$
+BEGIN
+  UPDATE tarifas.cambio_tarifario SET fecha_aviso = NULL WHERE tarifario_nuevo_id = NEW.id AND fecha_aviso IS NOT NULL;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_tarifario_pierde_aviso ON tarifario;
+CREATE TRIGGER tg_tarifario_pierde_aviso
+  AFTER UPDATE OF estado ON tarifario
+  FOR EACH ROW WHEN (OLD.estado = 'EN_PREAVISO' AND NEW.estado = 'BORRADOR')
+  EXECUTE FUNCTION tarifas.fn_tar_perder_el_aviso();
+
+-- Un redondeo por debajo del centavo, o que no caiga en centavos justos, no se puede cobrar.
+ALTER TABLE politica_redondeo DROP CONSTRAINT IF EXISTS ck_politica_redondeo_centavo;
+ALTER TABLE politica_redondeo DROP CONSTRAINT IF EXISTS ck_politica_redondeo_centavo;
+ALTER TABLE politica_redondeo
+  ADD CONSTRAINT ck_politica_redondeo_centavo CHECK (unidad_minima >= 0.01 AND mod(unidad_minima, 0.01) = 0);
+
+-- Avisar o poner en vigencia toma los redondeos y los hechos que la versión usa: nadie los cambia mientras se decide.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tomar_lo_que_usa(p_tarifario UUID) RETURNS void AS $$
+BEGIN
+  PERFORM 1 FROM tarifas.politica_redondeo p
+    WHERE p.id IN (SELECT c.politica_redondeo_id FROM tarifas.concepto_tarifa c WHERE c.tarifario_id = p_tarifario)
+    ORDER BY p.id FOR SHARE;
+  PERFORM 1 FROM tarifas.catalogo_hecho_generador h
+    WHERE h.id IN (SELECT c.hecho_generador_id FROM tarifas.concepto_tarifa c WHERE c.tarifario_id = p_tarifario)
+    ORDER BY h.id FOR SHARE;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_redondeo_en_uso() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.unidad_minima, NEW.modo, NEW.moneda) IS NOT DISTINCT FROM (OLD.unidad_minima, OLD.modo, OLD.moneda) THEN
+    RETURN NEW;
+  END IF;
+  IF EXISTS (SELECT 1 FROM tarifas.concepto_tarifa c
+              WHERE c.politica_redondeo_id = OLD.id AND tarifas.fn_tar_congelado(c.tarifario_id) IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-TAR-02: la política de redondeo % la usa un tarifario publicado; cree otra política', OLD.codigo;
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_politica_redondeo_en_uso ON politica_redondeo;
+CREATE TRIGGER tg_politica_redondeo_en_uso
+  BEFORE UPDATE OR DELETE ON politica_redondeo
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_redondeo_en_uso();
+
+-- El código del hecho dice qué operación se cobra: con un tarifario publicado que lo usa, no cambia.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_hecho_en_uso() RETURNS trigger AS $$
+BEGIN
+  IF NEW.codigo <> OLD.codigo
+     AND EXISTS (SELECT 1 FROM tarifas.concepto_tarifa c
+                  WHERE c.hecho_generador_id = OLD.id AND tarifas.fn_tar_congelado(c.tarifario_id) IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-TAR-02: el hecho % lo usa un tarifario publicado: su código no cambia', OLD.codigo;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_hecho_generador_en_uso ON catalogo_hecho_generador;
+CREATE TRIGGER tg_hecho_generador_en_uso
+  BEFORE UPDATE OF codigo ON catalogo_hecho_generador
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_hecho_en_uso();
+
+-- Una versión sustituida dice hasta cuándo rigió: es contra la última que rigió que se compara la que entra. Consulta previa:
+-- despliegue/diagnosticos/tarifario_antes_del_esquema.sql.
+ALTER TABLE tarifario DROP CONSTRAINT IF EXISTS ck_tarifario_sustituido_cerrado;
+ALTER TABLE tarifario DROP CONSTRAINT IF EXISTS ck_tarifario_sustituido_cerrado;
+ALTER TABLE tarifario
+  ADD CONSTRAINT ck_tarifario_sustituido_cerrado CHECK (estado <> 'SUSTITUIDO' OR vigente_hasta IS NOT NULL);
 
 -- R-TAR-03 · coherencia del método de cálculo
 ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_metodo;
@@ -1783,6 +1970,23 @@ ALTER TABLE concepto_tarifa
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
 
+-- R-TAR-03 · un solo concepto activo por hecho y orden: con dos, cuál cotiza depende del azar. Misma consulta previa que R-TAR-02.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_concepto_tarifa_hecho_orden
+  ON concepto_tarifa (tarifario_id, hecho_generador_id, orden_aplicacion)
+  WHERE activo;
+
+-- R-TAR-29 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
+-- concepto lo cuida scripts/verificar_porcentajes.py sobre lo sembrado
+ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_porcentual_fraccion;
+ALTER TABLE concepto_tarifa
+  ADD CONSTRAINT ck_concepto_porcentual_fraccion CHECK (valor_porcentual BETWEEN 0 AND 1);
+ALTER TABLE regla_tarifa DROP CONSTRAINT IF EXISTS ck_regla_porcentual_fraccion;
+ALTER TABLE regla_tarifa
+  ADD CONSTRAINT ck_regla_porcentual_fraccion CHECK (valor_porcentual BETWEEN 0 AND 1);
+ALTER TABLE impuesto DROP CONSTRAINT IF EXISTS ck_impuesto_alicuota_fraccion;
+ALTER TABLE impuesto
+  ADD CONSTRAINT ck_impuesto_alicuota_fraccion CHECK (alicuota BETWEEN 0 AND 1);
+
 -- R-TAR-04 y R-TAR-05 · un devengo por hecho
 ALTER TABLE devengo_comision DROP CONSTRAINT IF EXISTS uq_devengo_hecho;
 ALTER TABLE devengo_comision
@@ -1799,18 +2003,212 @@ ALTER TABLE tarifa_congelada_grupo DROP CONSTRAINT IF EXISTS uq_tarifa_congelada
 ALTER TABLE tarifa_congelada_grupo
   ADD CONSTRAINT uq_tarifa_congelada_grupo UNIQUE (grupo_id);
 
--- R-TAR-08 · preaviso cumplido antes de entrar en vigencia
-CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
-DECLARE v_cambio RECORD;
+-- R-TAR-08 · preaviso cumplido antes de entrar en vigencia, y lo que entra es lo que se avisó
+-- Los precios de una versión como dato: el concepto que cotiza cada hecho, sus tramos, su redondeo, los impuestos y la moneda. Es lo
+-- que se guarda al avisar y lo que se compara al entrar.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_foto(p_tarifario UUID)
+RETURNS JSONB AS $$
+  SELECT jsonb_build_object(
+    'moneda', t.moneda_base,
+    'conceptos', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+               'hecho', c.hecho_generador_id, 'sujeto', c.sujeto_obligado, 'base', c.base_calculo, 'metodo', c.metodo_calculo,
+               'fijo', c.valor_fijo, 'porcentual', c.valor_porcentual, 'piso', c.monto_minimo, 'techo', c.monto_maximo,
+               'incluye', c.precio_incluye_impuesto, 'gravado_iva', c.gravado_iva, 'gravado_it', c.gravado_it,
+               'unidad', COALESCE(p.unidad_minima, 0.01), 'modo', COALESCE(p.modo, 'BANCARIO'),
+               'tramos', COALESCE((
+                 SELECT jsonb_agg(jsonb_build_object(
+                          'orden', r.orden, 'desde', r.monto_base_desde, 'hasta', r.monto_base_hasta, 'fijo', r.valor_fijo,
+                          'porcentual', r.valor_porcentual, 'piso', r.monto_minimo, 'techo', r.monto_maximo,
+                          'rige_desde', r.vigente_desde, 'rige_hasta', r.vigente_hasta) ORDER BY r.orden, r.id)
+                   FROM tarifas.regla_tarifa r WHERE r.concepto_tarifa_id = c.id), '[]'::jsonb))
+             ORDER BY c.hecho_generador_id)
+        FROM (SELECT DISTINCT ON (x.hecho_generador_id) x.* FROM tarifas.concepto_tarifa x
+               WHERE x.tarifario_id = t.id AND x.activo ORDER BY x.hecho_generador_id, x.orden_aplicacion) c
+        LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id), '[]'::jsonb),
+    'impuestos', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('codigo', i.codigo, 'alicuota', i.alicuota, 'desde', i.vigente_desde, 'hasta', i.vigente_hasta)
+                       ORDER BY i.codigo, i.vigente_desde)
+        FROM catalogo.impuesto i WHERE i.codigo IN ('IVA', 'IT')), '[]'::jsonb))
+    FROM catalogo.tarifario t WHERE t.id = p_tarifario;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- El mismo redondeo de PoliticaDeRedondeo.java, sin división inexacta: cuántas unidades enteras entran y qué resto queda.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_redondear(p_importe NUMERIC, p_unidad NUMERIC, p_modo TEXT)
+RETURNS NUMERIC AS $$
+  SELECT (e.enteras + CASE p_modo
+            WHEN 'ARRIBA' THEN (e.resto > 0)::int
+            WHEN 'ABAJO' THEN 0
+            WHEN 'MAS_CERCANO' THEN (2 * e.resto >= p_unidad)::int
+            ELSE (2 * e.resto > p_unidad OR (2 * e.resto = p_unidad AND mod(e.enteras, 2) = 1))::int
+          END) * p_unidad
+    FROM (SELECT div(p_importe, p_unidad) AS enteras, mod(p_importe, p_unidad) AS resto) e;
+$$ LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, pg_temp;
+
+-- Cuánto se cobra por un hecho y un importe con esos precios: la misma cuenta de PrecioDeUnaOperacion. `neto` es la comisión sin
+-- redondear, `iva` e `it` las alícuotas que se suman al precio (0 si ya lo incluye) y `cobrado` el total redondeado que paga la
+-- persona. `neto` es NULL si ese importe no tiene precio.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(
+  p_foto JSONB, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ,
+  OUT neto NUMERIC, OUT iva NUMERIC, OUT it NUMERIC, OUT cobrado NUMERIC)
+AS $$
+  SELECT n.neto, i.iva, i.it, r.comision + tarifas.fn_tar_redondear(r.comision * i.iva, 0.01, 'BANCARIO')
+                                         + tarifas.fn_tar_redondear(r.comision * i.it, 0.01, 'BANCARIO')
+    FROM (SELECT 1) uno
+    LEFT JOIN jsonb_to_recordset(p_foto -> 'conceptos') AS c(
+           hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, incluye BOOLEAN,
+           gravado_iva BOOLEAN, gravado_it BOOLEAN, unidad NUMERIC, modo TEXT, tramos JSONB) ON c.hecho = p_hecho
+    LEFT JOIN LATERAL (
+      SELECT t.* FROM jsonb_to_recordset(c.tramos) AS t(
+               orden INTEGER, desde NUMERIC, hasta NUMERIC, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC,
+               rige_desde TIMESTAMPTZ, rige_hasta TIMESTAMPTZ)
+       WHERE t.rige_desde <= p_momento AND (t.rige_hasta IS NULL OR t.rige_hasta > p_momento)
+         AND (t.desde IS NULL OR t.desde <= p_monto) AND (t.hasta IS NULL OR t.hasta > p_monto)
+       ORDER BY t.orden LIMIT 1) t ON true
+    CROSS JOIN LATERAL (SELECT COALESCE(t.fijo, c.fijo) AS fijo, COALESCE(t.porcentual, c.porcentual) AS porcentual,
+                               COALESCE(t.piso, c.piso) AS piso, COALESCE(t.techo, c.techo) AS techo) v
+    CROSS JOIN LATERAL (
+      SELECT CASE c.metodo
+               WHEN 'GRATUITO' THEN 0
+               WHEN 'FIJO' THEN v.fijo
+               WHEN 'PORCENTUAL' THEN p_monto * v.porcentual
+               WHEN 'MIXTO' THEN v.fijo + p_monto * v.porcentual
+               ELSE CASE WHEN v.fijo IS NULL THEN p_monto * v.porcentual
+                         ELSE v.fijo + p_monto * COALESCE(v.porcentual, 0) END
+             END AS bruto) b
+    CROSS JOIN LATERAL (SELECT CASE WHEN b.bruto IS NOT NULL THEN LEAST(GREATEST(b.bruto, v.piso), v.techo) END AS neto) n
+    CROSS JOIN LATERAL (
+      SELECT COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IVA' AND c.gravado_iva), 0) AS iva,
+             COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IT' AND c.gravado_it), 0) AS it
+        FROM jsonb_to_recordset(p_foto -> 'impuestos') AS x(codigo TEXT, alicuota NUMERIC, desde DATE, hasta DATE)
+       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'UTC')::date
+         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'UTC')::date)) i
+    CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Los importes y los momentos que alcanza con mirar para comparar dos versiones. El precio es lineal por tramos: los bordes de cada
+-- uno, donde empiezan el piso y el techo, y los dos extremos; desde ese momento y en cada fecha en que cambia un tramo o un impuesto.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_puntos(p_una JSONB, p_otra JSONB, p_desde TIMESTAMPTZ)
+RETURNS TABLE (hecho UUID, monto NUMERIC, cuando TIMESTAMPTZ) AS $$
+  WITH valor AS (
+    SELECT c.hecho, t.desde, t.hasta, t.rige_desde, t.rige_hasta,
+           CASE WHEN c.metodo = 'PORCENTUAL' THEN 0 ELSE COALESCE(t.fijo, c.fijo, 0) END AS fijo,
+           NULLIF(COALESCE(t.porcentual, c.porcentual), 0) AS porcentual,
+           COALESCE(t.piso, c.piso) AS piso, COALESCE(t.techo, c.techo) AS techo
+      FROM (VALUES (p_una), (p_otra)) AS f(foto)
+     CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'conceptos') AS c(
+             hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, tramos JSONB)
+     -- El tramo vacio es el concepto sin ninguno que le toque.
+     CROSS JOIN LATERAL jsonb_to_recordset(c.tramos || '[{}]'::jsonb) AS t(
+             desde NUMERIC, hasta NUMERIC, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC,
+             rige_desde TIMESTAMPTZ, rige_hasta TIMESTAMPTZ)
+  ), importe AS (
+    SELECT DISTINCT v.hecho, x.monto
+      FROM valor v
+     CROSS JOIN LATERAL (VALUES
+             (0.01), (999999999999.99), (v.desde - 0.01), (v.desde), (v.hasta - 0.01), (v.hasta),
+             (trunc((v.piso - v.fijo) / v.porcentual, 2)), (trunc((v.piso - v.fijo) / v.porcentual, 2) + 0.01),
+             (trunc((v.techo - v.fijo) / v.porcentual, 2)), (trunc((v.techo - v.fijo) / v.porcentual, 2) + 0.01)
+           ) AS x(monto)
+     WHERE x.monto > 0
+  ), momento AS (
+    SELECT p_desde AS cuando
+    UNION SELECT v.rige_desde FROM valor v WHERE v.rige_desde > p_desde
+    UNION SELECT v.rige_hasta FROM valor v WHERE v.rige_hasta > p_desde
+    -- Un impuesto rige por dia, en UTC como en el servicio: el dia en que empieza y el siguiente al ultimo.
+    UNION SELECT b.dia AT TIME ZONE 'UTC'
+            FROM (VALUES (p_una), (p_otra)) AS f(foto)
+           CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'impuestos') AS i(desde DATE, hasta DATE)
+           CROSS JOIN LATERAL (VALUES (i.desde::timestamp), ((i.hasta + 1)::timestamp)) AS b(dia)
+           WHERE b.dia AT TIME ZONE 'UTC' > p_desde
+  )
+  SELECT i.hecho, i.monto, m.cuando FROM importe i CROSS JOIN momento m;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- ¿Los precios nuevos cobran más que los de antes, en algún importe? Lo que antes no existía vale cero: un concepto nuevo gratuito no
+-- es una suba. Se compara lo que paga la persona, ya redondeado. Donde el precio varía con el importe no se miran todos los centavos:
+-- ahí tampoco puede ser mayor la comisión sin redondear, ni un impuesto que se suma, ni un redondeo que pueda dar más que el de antes.
+-- Si cambia la moneda, quién paga o sobre qué se calcula, los importes no se comparan y se toma como suba.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_sube_precio(p_antes JSONB, p_nuevo JSONB, p_desde TIMESTAMPTZ)
+RETURNS BOOLEAN AS $$
+  WITH punto AS (
+    SELECT p.hecho, p.monto, p.cuando, n.neto, n.iva, n.it, n.cobrado, COALESCE(a.neto, 0) AS neto_antes,
+           COALESCE(a.iva, 0) AS iva_antes, COALESCE(a.it, 0) AS it_antes, COALESCE(a.cobrado, 0) AS cobrado_antes
+      FROM tarifas.fn_tar_puntos(p_antes, p_nuevo, p_desde) p
+     CROSS JOIN LATERAL tarifas.fn_tar_precio(p_nuevo, p.hecho, p.monto, p.cuando) n
+     CROSS JOIN LATERAL tarifas.fn_tar_precio(p_antes, p.hecho, p.monto, p.cuando) a
+  ), entre AS (
+    SELECT p.*,
+           COALESCE(lead(p.monto) OVER w - p.monto > 0.01
+             AND (lead(p.neto) OVER w, lead(p.neto_antes) OVER w) IS DISTINCT FROM (p.neto, p.neto_antes), false)
+        OR COALESCE(p.monto - lag(p.monto) OVER w > 0.01
+             AND (lag(p.neto) OVER w, lag(p.neto_antes) OVER w) IS DISTINCT FROM (p.neto, p.neto_antes), false) AS varia
+      FROM punto p WINDOW w AS (PARTITION BY p.hecho, p.cuando ORDER BY p.monto)
+  ), forma AS (
+    SELECT n.hecho, (n.sujeto, n.base) IS DISTINCT FROM (a.sujeto, a.base) AS otra_base,
+           COALESCE((n.unidad = a.unidad AND array_position(m.orden, n.modo) <= array_position(m.orden, a.modo))
+             OR (n.modo = 'ABAJO' AND mod(n.unidad, a.unidad) = 0)
+             OR (a.modo = 'ARRIBA' AND mod(a.unidad, n.unidad) = 0), false) AS redondea_igual_o_menos
+      FROM (SELECT ARRAY['ABAJO', 'BANCARIO', 'MAS_CERCANO', 'ARRIBA'] AS orden) m
+     CROSS JOIN jsonb_to_recordset(p_nuevo -> 'conceptos') AS n(hecho UUID, sujeto TEXT, base TEXT, unidad NUMERIC, modo TEXT)
+      LEFT JOIN jsonb_to_recordset(p_antes -> 'conceptos') AS a(hecho UUID, sujeto TEXT, base TEXT, unidad NUMERIC, modo TEXT)
+             ON a.hecho = n.hecho
+  )
+  SELECT p_antes ->> 'moneda' IS DISTINCT FROM p_nuevo ->> 'moneda' OR EXISTS (
+    SELECT 1 FROM entre e JOIN forma f ON f.hecho = e.hecho
+     WHERE e.cobrado > e.cobrado_antes
+        OR (e.cobrado > 0 AND f.otra_base)
+        OR (e.varia AND e.neto > 0 AND (e.neto > e.neto_antes OR e.iva > e.iva_antes OR e.it > e.it_antes
+                                        OR NOT f.redondea_igual_o_menos)));
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Los hechos que con los precios de antes se cotizan, en algún importe, y con los nuevos se rechazarían (AP-CU34-08).
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_sin_precio(p_antes JSONB, p_nuevo JSONB, p_desde TIMESTAMPTZ)
+RETURNS SETOF UUID AS $$
+  SELECT DISTINCT p.hecho
+    FROM tarifas.fn_tar_puntos(p_antes, p_nuevo, p_desde) p
+   CROSS JOIN LATERAL tarifas.fn_tar_precio(p_antes, p.hecho, p.monto, p.cuando) a
+   CROSS JOIN LATERAL tarifas.fn_tar_precio(p_nuevo, p.hecho, p.monto, p.cuando) n
+   WHERE a.neto IS NOT NULL AND n.neto IS NULL;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- Por qué una versión no puede entrar todavía, o NULL si puede. La usan el servicio (AP-CU34-01) y el trigger: una sola decisión.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_falta_aviso(p_nuevo UUID, p_momento TIMESTAMPTZ)
+RETURNS TEXT AS $$
+DECLARE v_cambio RECORD; v_nueva JSONB; v_rige UUID;
 BEGIN
-  IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
-  SELECT * INTO v_cambio FROM cambio_tarifario WHERE tarifario_nuevo_id = NEW.id;
-  IF v_cambio.requiere_preaviso THEN
-    IF v_cambio.fecha_aviso IS NULL
-       OR now() < v_cambio.fecha_aviso + (v_cambio.dias_preaviso || ' days')::interval THEN
-      RAISE EXCEPTION 'R-TAR-08: preaviso de % días no cumplido', v_cambio.dias_preaviso;
+  SELECT * INTO v_cambio FROM tarifas.cambio_tarifario WHERE tarifario_nuevo_id = p_nuevo;
+  IF v_cambio.requiere_preaviso AND (v_cambio.fecha_aviso IS NULL
+     OR p_momento < v_cambio.fecha_aviso + make_interval(days => v_cambio.dias_preaviso)) THEN
+    RETURN format('el preaviso de %s días todavía no se cumple', v_cambio.dias_preaviso);
+  END IF;
+  v_nueva := tarifas.fn_tar_foto(p_nuevo);
+  IF v_cambio.precios_avisados IS NOT NULL AND tarifas.fn_tar_sube_precio(v_cambio.precios_avisados, v_nueva, p_momento) THEN
+    RETURN 'cobra más de lo que se avisó: hace falta un aviso nuevo';
+  END IF;
+  -- Contra la que se reemplaza, no contra la anterior de la cadena. Si ya se cerró, es la última que rigió.
+  SELECT t.id INTO v_rige FROM catalogo.tarifario t
+    JOIN catalogo.tarifario n ON n.id = p_nuevo AND n.codigo = t.codigo AND n.id <> t.id
+   WHERE t.estado IN ('VIGENTE', 'SUSTITUIDO') OR (t.estado = 'ARCHIVADO' AND t.vigente_hasta IS NOT NULL)
+   ORDER BY (t.estado = 'VIGENTE') DESC, t.vigente_hasta DESC NULLS LAST, t.version DESC LIMIT 1;
+  IF v_rige IS NOT NULL AND tarifas.fn_tar_sube_precio(tarifas.fn_tar_foto(v_rige), v_nueva, p_momento) THEN
+    -- Un preaviso de cero días no es un preaviso.
+    IF v_cambio.requiere_preaviso IS NOT TRUE OR v_cambio.dias_preaviso <= 0 THEN
+      RETURN 'cobra más que la versión que rige y se publicó sin preaviso';
+    ELSIF v_cambio.precios_avisados IS NULL THEN
+      RETURN 'cobra más que la versión que rige y no quedó guardado qué precios se avisaron: hace falta un aviso nuevo';
     END IF;
   END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION fn_tar_validar_preaviso() RETURNS trigger AS $$
+DECLARE v_falta TEXT;
+BEGIN
+  IF NEW.estado <> 'VIGENTE' OR OLD.estado = 'VIGENTE' THEN RETURN NEW; END IF;
+  PERFORM tarifas.fn_tar_tomar_lo_que_usa(NEW.id);
+  v_falta := tarifas.fn_tar_falta_aviso(NEW.id, now());
+  IF v_falta IS NOT NULL THEN RAISE EXCEPTION 'R-TAR-08: %', v_falta; END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
@@ -1818,6 +2216,49 @@ DROP TRIGGER IF EXISTS tg_tarifario_preaviso ON tarifario;
 CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
+
+-- Al avisar se guardan la hora y los precios. Con el aviso dado no se mueven, ni el plazo: cambiarlos es un aviso nuevo, que pasa por
+-- BORRADOR y empieza ahora.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_guardar_lo_avisado() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.fecha_aviso IS NOT NULL THEN
+    IF (NEW.fecha_aviso, NEW.dias_preaviso, NEW.requiere_preaviso, NEW.tipo_cambio, NEW.tarifario_nuevo_id)
+         IS DISTINCT FROM (OLD.fecha_aviso, OLD.dias_preaviso, OLD.requiere_preaviso, OLD.tipo_cambio, OLD.tarifario_nuevo_id)
+       AND (NEW.fecha_aviso IS NOT NULL OR NEW.tarifario_nuevo_id <> OLD.tarifario_nuevo_id
+            OR (SELECT t.estado FROM catalogo.tarifario t WHERE t.id = OLD.tarifario_nuevo_id) IS DISTINCT FROM 'BORRADOR') THEN
+      RAISE EXCEPTION 'R-TAR-08: el aviso ya se dio: su fecha, su tipo y su plazo no se cambian; vuelva la versión a BORRADOR y avise otra vez';
+    END IF;
+    NEW.precios_avisados := CASE WHEN NEW.fecha_aviso IS NOT NULL THEN OLD.precios_avisados END;
+  ELSIF NEW.fecha_aviso IS NOT NULL THEN
+    PERFORM 1 FROM catalogo.tarifario t WHERE t.id = NEW.tarifario_nuevo_id FOR NO KEY UPDATE;
+    PERFORM tarifas.fn_tar_tomar_lo_que_usa(NEW.tarifario_nuevo_id);
+    NEW.fecha_aviso := now();
+    NEW.precios_avisados := tarifas.fn_tar_foto(NEW.tarifario_nuevo_id);
+  ELSE
+    NEW.precios_avisados := NULL;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_cambio_tarifario_avisado ON cambio_tarifario;
+CREATE TRIGGER tg_cambio_tarifario_avisado
+  BEFORE INSERT OR UPDATE ON cambio_tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_guardar_lo_avisado();
+
+-- Una versión nace en BORRADOR o EN_PREAVISO y entra por el cambio de estado, que es donde se controla. AFTER: con ON CONFLICT DO
+-- NOTHING la fila que ya está no cuenta.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_tarifario_nace() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('VIGENTE', 'SUSTITUIDO', 'ARCHIVADO') AND NOT tarifas.fn_tar_es_semilla() THEN
+    RAISE EXCEPTION 'R-TAR-08: una versión no nace en %; se crea en BORRADOR y entra con su control', NEW.estado;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_tarifario_nace ON tarifario;
+CREATE TRIGGER tg_tarifario_nace
+  AFTER INSERT ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_tarifario_nace();
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
@@ -3732,6 +4173,53 @@ CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
+-- R-GRP-24 · el tope del recargo por mora: lo fija cada grupo, en la moneda del grupo, y nunca pasa de 100. R-GRP-22 sigue
+-- mandando: ni la tasa ni la cuota cambian. Con el grupo en marcha el tope no cambia.
+ALTER TABLE grupo DROP CONSTRAINT IF EXISTS ck_grupo_tope_recargo_mora;
+ALTER TABLE grupo DROP CONSTRAINT IF EXISTS ck_grupo_tope_recargo_mora;
+ALTER TABLE grupo
+  ADD CONSTRAINT ck_grupo_tope_recargo_mora CHECK (
+      tope_recargo_mora IS NULL OR (tope_recargo_mora > 0 AND tope_recargo_mora <= 100)
+  );
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tope_maximo;
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tope_maximo;
+ALTER TABLE politica_mora
+  ADD CONSTRAINT ck_politica_mora_tope_maximo CHECK (tope_recargo > 0 AND tope_recargo <= 100);
+-- Un grupo tiene una sola política propia.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_mora_grupo
+  ON politica_mora (grupo_id) WHERE grupo_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_grp_tope_recargo_no_cambia() RETURNS trigger AS $$
+BEGIN
+  IF NEW.tope_recargo_mora IS DISTINCT FROM OLD.tope_recargo_mora
+     AND OLD.estado NOT IN ('BORRADOR', 'ABIERTO_A_INSCRIPCION') THEN
+    RAISE EXCEPTION 'R-GRP-24: el tope del recargo por mora no cambia con el grupo en marcha';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_grupo_tope_recargo_no_cambia ON grupo;
+DROP TRIGGER IF EXISTS tg_grupo_tope_recargo_no_cambia ON grupo;
+CREATE TRIGGER tg_grupo_tope_recargo_no_cambia
+  BEFORE UPDATE OF tope_recargo_mora ON grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_recargo_no_cambia();
+
+-- La política de un grupo nace cuando el grupo arranca: desde ahí su tope tampoco cambia.
+CREATE OR REPLACE FUNCTION fn_grp_tope_de_politica_no_cambia() RETURNS trigger AS $$
+BEGIN
+  IF OLD.grupo_id IS NOT NULL
+     AND (NEW.tope_recargo IS DISTINCT FROM OLD.tope_recargo OR NEW.grupo_id IS DISTINCT FROM OLD.grupo_id) THEN
+    RAISE EXCEPTION 'R-GRP-24: el tope del recargo por mora no cambia con el grupo en marcha';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_politica_mora_tope_no_cambia ON politica_mora;
+DROP TRIGGER IF EXISTS tg_politica_mora_tope_no_cambia ON politica_mora;
+CREATE TRIGGER tg_politica_mora_tope_no_cambia
+  BEFORE UPDATE OF tope_recargo, grupo_id ON politica_mora
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_tope_de_politica_no_cambia();
+
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS uq_sorteo_grupo;
 ALTER TABLE sorteo_turnos DROP CONSTRAINT IF EXISTS ck_sorteo_revelado;
@@ -4509,6 +4997,10 @@ CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
 -- R-BIL-50 · el reparto al terminar el grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
   ON reparto_del_cierre (tipo, referencia_id);
+-- La tabla existe desde antes de ANULADO: CREATE TABLE no la toca y la lista vieja no lo admite.
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_estado;
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_estado CHECK (estado IN ('PENDIENTE', 'PAGADO', 'ANULADO'));
 ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;
 ALTER TABLE reparto_del_cierre
   ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (
@@ -4775,6 +5267,48 @@ DROP POLICY IF EXISTS pol_acceso_de_persona_alta ON acceso_de_persona;
 CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-GAR-31 · lo que `aportes` avisó de una cuota y todavía no se resolvió. Lo escribe y lo lee solo el sistema.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_mora_obligacion
+  ON aviso_de_mora (obligacion_id);
+CREATE INDEX IF NOT EXISTS ix_aviso_de_mora_por_retomar
+  ON aviso_de_mora (proximo_intento_en, id) WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR');
+ALTER TABLE aviso_de_mora DROP CONSTRAINT IF EXISTS ck_aviso_de_mora_por_confirmar;
+ALTER TABLE aviso_de_mora DROP CONSTRAINT IF EXISTS ck_aviso_de_mora_espera_con_fecha;
+ALTER TABLE aviso_de_mora
+  ADD CONSTRAINT ck_aviso_de_mora_por_confirmar CHECK (estado <> 'POR_CONFIRMAR' OR registro_id IS NOT NULL),
+  ADD CONSTRAINT ck_aviso_de_mora_espera_con_fecha CHECK ((espera IS NULL OR espera = 'GRACIA') = (esperando_desde IS NULL));
+ALTER TABLE aviso_de_mora ENABLE ROW LEVEL SECURITY;
+ALTER TABLE aviso_de_mora FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_aviso_de_mora_lectura ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_lectura ON aviso_de_mora
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_aviso_de_mora_alta ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_alta ON aviso_de_mora
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_aviso_de_mora_cambio ON aviso_de_mora;
+CREATE POLICY pol_aviso_de_mora_cambio ON aviso_de_mora
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
+-- Ese expediente se abrió solo y falta confirmar que la cuota se debe. La usa quien lee con la sesión de la persona, que no ve
+-- la tabla: por eso SECURITY DEFINER, y contesta una sola pregunta.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_sin_confirmar(expediente UUID) RETURNS boolean AS $$
+  SELECT EXISTS (SELECT 1 FROM garantia.aviso_de_mora a WHERE a.registro_id = expediente AND a.estado = 'POR_CONFIRMAR')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-70: cuántos avisos llevan más de un día sin poder resolverse, o sin que nadie los retome. Tiene que dar cero. Los
+-- que esperan el fin de una gracia no cuentan. No dice de quién ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_mora_demorados() RETURNS INTEGER AS $$
+  SELECT count(*)::integer FROM garantia.aviso_de_mora
+   WHERE estado IN ('PENDIENTE', 'POR_CONFIRMAR')
+     AND (esperando_desde < now() - interval '1 day' OR proximo_intento_en < now() - interval '1 day')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_mora_demorados() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_mora_demorados() TO rol_alarmas;
+  END IF;
+END $$;
+
 -- Cuándo estuvo frenado el plazo de un expediente, y por qué. Es la única definición: la usan el servicio y los triggers.
 --   · SIN_ACCESO: la persona no podía entrar a su cuenta (bloqueo de seguridad).
 --   · VENCIO_SUSPENDIDA: la cuota venció con la cuenta suspendida, que no puede verla ni pagarla (403).
@@ -4860,6 +5394,46 @@ DROP TRIGGER IF EXISTS tg_constancia_con_fecha_posible ON constancia_aviso_exped
 CREATE TRIGGER tg_constancia_con_fecha_posible
   AFTER INSERT ON constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
+
+-- R-GAR-30 · un solo expediente vivo por cuota. El índice de antes no dejaba abrir otro ni con el primero anulado por error
+-- nuestro. Los reemplazos forman una cadena: cada uno apunta a uno distinto, y ese tiene que estar anulado.
+ALTER TABLE registro_incumplimiento DROP CONSTRAINT IF EXISTS ck_registro_incumplimiento_moneda;
+ALTER TABLE registro_incumplimiento DROP CONSTRAINT IF EXISTS ck_registro_incumplimiento_moneda;
+ALTER TABLE registro_incumplimiento
+  ADD CONSTRAINT ck_registro_incumplimiento_moneda CHECK (moneda IS NULL OR moneda IN ('BOB', 'USD'));
+DROP INDEX IF EXISTS garantia.uq_registro_incumplimiento_obligacion_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_primero
+  ON registro_incumplimiento (obligacion_id) WHERE reemplaza_a_id IS NULL;
+ALTER TABLE historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_incumplimiento_motivo_anulacion;
+ALTER TABLE historial_estado_incumplimiento DROP CONSTRAINT IF EXISTS ck_historial_incumplimiento_motivo_anulacion;
+ALTER TABLE historial_estado_incumplimiento
+  ADD CONSTRAINT ck_historial_incumplimiento_motivo_anulacion CHECK (
+        motivo_anulacion IS NULL OR estado_nuevo = 'ANULADO_POR_ERROR');
+
+CREATE OR REPLACE FUNCTION fn_gar_reemplaza_a_un_anulado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.reemplaza_a_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.reemplaza_a_id, 0::bigint));
+  -- Lo último del historial, y no cualquier fila: uno que se anuló y siguió no está anulado.
+  IF NOT EXISTS (
+    SELECT 1 FROM garantia.registro_incumplimiento r
+      JOIN LATERAL (SELECT h.estado_nuevo, h.motivo_anulacion FROM garantia.historial_estado_incumplimiento h
+                     WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1) h ON true
+     WHERE r.id = NEW.reemplaza_a_id AND r.obligacion_id = NEW.obligacion_id AND r.usuario_id = NEW.usuario_id
+       AND h.estado_nuevo = 'ANULADO_POR_ERROR' AND h.motivo_anulacion IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-GAR-30: el expediente % no se puede reemplazar', NEW.reemplaza_a_id USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_registro_reemplaza_a_un_anulado ON registro_incumplimiento;
+DROP TRIGGER IF EXISTS tg_registro_reemplaza_a_un_anulado ON registro_incumplimiento;
+CREATE TRIGGER tg_registro_reemplaza_a_un_anulado
+  BEFORE INSERT ON registro_incumplimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplaza_a_un_anulado();
 
 -- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
 -- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.
@@ -5080,10 +5654,27 @@ ALTER TABLE orden_desembolso
 -- la entrega. Cambia el predicado, asi que el indice va con nombre nuevo y el anterior se retira (un
 -- CREATE ... IF NOT EXISTS no le cambia el predicado a uno que ya existe). RETENIDA sigue viva: una orden con la
 -- cuenta en duda no deja emitir otra hasta que alguien la resuelva.
+-- Una orden DEVUELTA_POR_BANCO tampoco es viva: la plata volvio y la entrega se paga con otra. Mismo cuidado con el nombre.
 DROP INDEX IF EXISTS uq_orden_desembolso_entrega_viva;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_por_entrega
+DROP INDEX IF EXISTS uq_orden_desembolso_viva_por_entrega;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_viva_de_entrega
   ON orden_desembolso (entrega_id)
-  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'));
+  WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA', 'DEVUELTA_POR_BANCO'));
+
+-- R-DES-10 · los datos de la devolucion van con ella y solo con ella; y es final: una orden devuelta no vuelve a pagar.
+-- NOT VALID: el estado existia desde antes sin estos datos y hay bases con filas asi (las semillas de dev y volumen); obliga
+-- a toda fila nueva y no rompe la actualizacion. Se agrega solo si no existe, para no deshacer un VALIDATE posterior.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_orden_desembolso_devuelta') THEN
+    ALTER TABLE orden_desembolso
+      ADD CONSTRAINT ck_orden_desembolso_devuelta CHECK (
+            (estado = 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NOT NULL AND devolucion_ref IS NOT NULL AND motivo_devolucion IS NOT NULL)
+         OR (estado <> 'DEVUELTA_POR_BANCO'
+             AND devuelta_en IS NULL AND devolucion_ref IS NULL AND motivo_devolucion IS NULL)) NOT VALID;
+  END IF;
+END $$;
 
 -- R10-18 · quien anulo, cuando y por que van con la anulacion (pedida o hecha, R10-23), y solo con ella.
 ALTER TABLE orden_desembolso DROP CONSTRAINT IF EXISTS ck_orden_desembolso_anulada;
@@ -5151,11 +5742,69 @@ END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
+-- R-DES-10 · una orden devuelta se libera solo cuando cada pago hecho o posible tiene su devolucion. Es la unica definicion: la usan
+-- el servicio y el disparador. Pagos hechos: los intentos EXITOSO o las referencias de pago informadas (la de la orden y las que
+-- quedaron en incidencias), lo que sea mas. Pagos posibles: los intentos PENDIENTE y TIMEOUT. Devoluciones: referencias distintas,
+-- de esta orden y por su importe; la repetida no suma. Un pago informado por otro importe frena por su lado: ninguna devolucion, ni de
+-- mas, lo compensa, hasta que una persona cierre su incidencia. La cuenta es greatest(hechos + posibles - devoluciones, 0) + los de
+-- otro importe abiertos.
+CREATE OR REPLACE FUNCTION entregas.fn_des_pagos_sin_devolver(p_orden UUID, p_devolucion TEXT) RETURNS INTEGER AS $$
+  WITH orden AS (
+    SELECT o.id, o.entrega_id, o.referencia_proveedor, o.devolucion_ref FROM entregas.orden_desembolso o WHERE o.id = p_orden
+  ), avisos AS (
+    SELECT e.valor ->> 'referenciaProveedor' AS referencia, coalesce(e.valor ->> 'hecho', 'PAGO') AS hecho, i.tipo,
+           i.estado NOT IN ('RESUELTA', 'CERRADA') AS abierta
+      FROM orden o
+      JOIN entregas.incidencia_entrega i ON i.entrega_id = o.entrega_id
+      CROSS JOIN LATERAL jsonb_array_elements(
+             CASE WHEN jsonb_typeof(i.evidencias) = 'array' THEN i.evidencias ELSE '[]'::jsonb END) AS e(valor)
+     WHERE e.valor ->> 'ordenId' = p_orden::text AND e.valor ->> 'referenciaProveedor' IS NOT NULL
+  ), pagos AS (
+    SELECT o.referencia_proveedor AS referencia FROM orden o WHERE o.referencia_proveedor IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a
+     WHERE a.hecho = 'PAGO_DE_OTRO_IMPORTE'
+        OR (a.hecho = 'PAGO' AND a.tipo IN ('CUENTA_DESTINO_NO_VERIFICADA', 'MONTO_NO_COINCIDE', 'ENTREGA_DUPLICADA'))
+  ), informadas AS (
+    SELECT p_devolucion AS referencia WHERE p_devolucion IS NOT NULL
+    UNION
+    SELECT a.referencia FROM avisos a WHERE a.hecho = 'DEVOLUCION'
+  ), devoluciones AS (
+    SELECT o.devolucion_ref AS referencia FROM orden o WHERE o.devolucion_ref IS NOT NULL
+    UNION
+    -- Cuenta la de esta orden y por su importe: no la que tambien vino por otro importe, ni la que el banco ya uso en otra orden.
+    SELECT d.referencia FROM informadas d
+     WHERE NOT EXISTS (SELECT 1 FROM avisos a WHERE a.referencia = d.referencia AND a.hecho = 'DEVOLUCION_DE_OTRO_IMPORTE')
+       AND NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso x WHERE x.devolucion_ref = d.referencia AND x.id <> p_orden)
+       AND NOT EXISTS (SELECT 1 FROM entregas.incidencia_entrega x
+                         CROSS JOIN LATERAL jsonb_array_elements(
+                                CASE WHEN jsonb_typeof(x.evidencias) = 'array' THEN x.evidencias ELSE '[]'::jsonb END) AS e(valor)
+                        WHERE e.valor ->> 'referenciaProveedor' = d.referencia AND e.valor ->> 'ordenId' <> p_orden::text
+                          AND e.valor ->> 'hecho' LIKE 'DEVOLUCION%')
+  ), intentos AS (
+    SELECT count(*) FILTER (WHERE i.resultado = 'EXITOSO') AS hechos,
+           count(*) FILTER (WHERE i.resultado IN ('PENDIENTE', 'TIMEOUT')) AS posibles
+      FROM entregas.intento_desembolso i WHERE i.orden_desembolso_id = p_orden
+  )
+  SELECT (greatest(greatest(i.hechos, (SELECT count(*) FROM pagos)) + i.posibles - (SELECT count(*) FROM devoluciones), 0)
+          -- Un pago de otro importe frena por su lado: una devolucion de mas no lo compensa. Lo cierra una persona.
+          + (SELECT count(*) FROM avisos a
+              WHERE a.abierta AND (a.hecho = 'PAGO_DE_OTRO_IMPORTE' OR (a.hecho = 'PAGO' AND a.tipo = 'MONTO_NO_COINCIDE'))))::integer
+    FROM intentos i
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION fn_des_validar_cuenta_destino() RETURNS trigger AS $$
 DECLARE v_motivo TEXT; v_ejecutor UUID;
 BEGIN
   IF TG_OP = 'UPDATE' AND NEW.estado IS NOT DISTINCT FROM OLD.estado THEN
     RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.estado = 'DEVUELTA_POR_BANCO' THEN
+    RAISE EXCEPTION 'R-DES-10: el banco devolvio la orden %: se paga con otra orden', NEW.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.estado = 'DEVUELTA_POR_BANCO'
+     AND entregas.fn_des_pagos_sin_devolver(NEW.id, NEW.devolucion_ref) > 0 THEN
+    RAISE EXCEPTION 'R-DES-10: la orden % tiene pagos hechos o posibles sin su devolucion: no se libera sin conciliar', NEW.id;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.estado = 'RECHAZADA'
      AND EXISTS (SELECT 1 FROM intento_desembolso i
@@ -6729,6 +7378,10 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
       FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
+    -- El contra-asiento de una entrega que el banco devolvio.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.entrega_reversada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
       FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
     UNION ALL
@@ -6861,6 +7514,95 @@ RETURNS TABLE (cuantos BIGINT) AS $$
    WHERE r.rol IS NOT NULL AND (r.version_difundida IS NULL OR r.version_difundida < coalesce(r.version, 0))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-61 · cuotas que nucleo-financiero debito y aportes no puede dar por pagadas: el pago figura rechazado, o no existe. Sale de
+-- lo guardado y no de un contador, que se pierde si aportes se cae. Deja de contar cuando el debito se revierte y la plata vuelve.
+CREATE OR REPLACE FUNCTION fn_ops_debitos_sin_cuota()
+RETURNS TABLE (motivo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH debitos AS (
+    SELECT e.ocurrido_en, (e.payload ->> 'pagoId')::uuid AS pago_id, (e.payload ->> 'transaccionId')::uuid AS transaccion_id
+      FROM nucleo_financiero.evento_dominio e WHERE e.tipo = 'nucleo_financiero.aporte_aplicado'
+  ), sin_cuota AS (
+    SELECT d.*, CASE WHEN EXISTS (SELECT 1 FROM aportes.pago p WHERE p.id = d.pago_id) THEN 'RECHAZADO' ELSE 'SIN_PAGO' END AS motivo
+      FROM debitos d
+     WHERE NOT EXISTS (SELECT 1 FROM aportes.pago p WHERE p.id = d.pago_id)
+        OR EXISTS (SELECT 1 FROM aportes.historial_estado_pago h WHERE h.pago_id = d.pago_id AND h.estado_nuevo = 'RECHAZADO')
+  )
+  SELECT s.motivo, count(*), min(s.ocurrido_en)
+    FROM sin_cuota s
+   WHERE NOT EXISTS (SELECT 1 FROM nucleo_financiero.reverso_transaccion r
+                      WHERE r.transaccion_original_id = s.transaccion_id AND r.estado = 'EJECUTADO'
+                        AND r.transaccion_reverso_id IS NOT NULL)
+   GROUP BY s.motivo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-62 · el pago automatico, segun las constancias. Cada corrida deja una fila al empezar y otra al cerrar, que apunta a la primera;
+-- la del dia es a las 00:30 de La Paz y se le da hasta la 01:00. SIN_CORRIDA: hoy no empezo ninguna, y cuenta a quienes ya lo tenian
+-- encendido a esa hora. SIN_TERMINAR: la ultima se corto, o empezo hace mas de una hora y no cerro. SIN_PEDIR: cuotas que la ultima
+-- no pudo pedir. Una cortada no cuenta si otra termino despues de que esa empezo: miro las mismas cuotas. Sin nadie encendido no
+-- cuenta nada, y con la funcion apagada aportes no deja a nadie encendido.
+CREATE OR REPLACE FUNCTION fn_ops_pago_automatico(p_ahora TIMESTAMPTZ)
+RETURNS TABLE (motivo TEXT, cuantas BIGINT, ultima_corrida TIMESTAMPTZ) AS $$
+  WITH reloj AS (
+    SELECT (p_ahora AT TIME ZONE 'America/La_Paz')::date AS hoy,
+           (p_ahora AT TIME ZONE 'America/La_Paz')::time >= TIME '01:00' AS ya_debia_correr
+  ), encendidas AS (
+    SELECT p.actualizado_en FROM aportes.preferencia_pago_automatico p WHERE p.activo AND p.encendido_por IS NOT NULL
+  ), filas AS (
+    SELECT c.* FROM aportes.corrida_pago_automatico c, reloj r
+     WHERE c.corrida_en <= p_ahora AND c.dia >= CASE WHEN r.ya_debia_correr THEN r.hoy ELSE r.hoy - 1 END
+  ), corridas AS (
+    SELECT i.corrida_en AS empezo, coalesce(f.corrida_en, i.corrida_en) AS cerro, coalesce(f.terminada, false) AS terminada,
+           coalesce(f.sin_datos + f.fallidas, 0) AS sin_pedir
+      FROM filas i LEFT JOIN filas f ON f.inicio_id = i.id
+     WHERE i.inicio_id IS NULL AND (f.id IS NOT NULL OR i.corrida_en < p_ahora - interval '1 hour')
+  ), ultima AS (
+    SELECT c.* FROM corridas c
+     WHERE EXISTS (SELECT 1 FROM encendidas)
+       AND (c.terminada OR NOT EXISTS (SELECT 1 FROM corridas o WHERE o.terminada AND o.cerro > c.empezo))
+     ORDER BY c.cerro DESC, c.empezo DESC LIMIT 1
+  )
+  SELECT 'SIN_CORRIDA', count(*), (SELECT max(c.corrida_en) FROM aportes.corrida_pago_automatico c)
+    FROM encendidas e, reloj r
+   WHERE r.ya_debia_correr AND e.actualizado_en < (r.hoy + TIME '00:30') AT TIME ZONE 'America/La_Paz'
+     AND NOT EXISTS (SELECT 1 FROM filas)
+  HAVING count(*) > 0
+  UNION ALL
+  SELECT 'SIN_TERMINAR', 1, u.cerro FROM ultima u WHERE NOT u.terminada
+  UNION ALL
+  SELECT 'SIN_PEDIR', u.sin_pedir, u.cerro FROM ultima u WHERE u.sin_pedir > 0
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-68 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
+CREATE OR REPLACE FUNCTION fn_ops_accesos_sin_verificar()
+RETURNS TABLE (cuantos BIGINT) AS $$
+  -- Una marca ya superada (la aplico una replica que no la conoce) no cuenta.
+  SELECT count(*) FROM conversaciones.miembro_socio_chat WHERE version_sin_aplicar >= version_origen
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-71 · grupos que cerraron su ciclo hace mas de p_dias y siguen sin saber si fueron «Grupo perfecto». `sin_revisar`: los que hace mas
+-- de tres horas que nadie mira (la revision corre cada hora). No dice de que grupo.
+CREATE OR REPLACE FUNCTION fn_ops_logros_pendientes(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ, sin_revisar BIGINT) AS $$
+  SELECT count(*), min(l.pendiente_desde),
+         count(*) FILTER (WHERE coalesce(l.revisado_en, l.pendiente_desde) < now() - interval '3 hours')
+    FROM transparencia.logro_pendiente l
+   WHERE l.estado = 'PENDIENTE' AND l.pendiente_desde < now() - make_interval(days => p_dias)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-72 · grupos con un pago devuelto por el banco a alguien que se retiro y del que no se sabe si ya habia cobrado: nadie lo puede
+-- pagar ni repartir hasta que una persona lo diga. Cuantos y desde cuando se devolvio el mas viejo: ni que grupo ni quien. Es la misma
+-- regla que RepartoDelGrupoRepositorio.NO_SE_SABE_DE_QUIEN: las compara CU65AlarmaDeTurnoSinDuenoTest.
+CREATE OR REPLACE FUNCTION fn_ops_devueltas_sin_saber_de_quien()
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(DISTINCT t.grupo_id), min(t.devuelto_en)
+    FROM grupos.turno t
+   WHERE t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL
+     AND EXISTS (SELECT 1 FROM grupos.solicitud_retiro s WHERE s.participante_id = t.cobrado_por AND s.ya_habia_cobrado IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM grupos.solicitud_retiro s WHERE s.participante_id = t.cobrado_por AND s.ya_habia_cobrado)
+     AND NOT EXISTS (SELECT 1 FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
+                      WHERE c.id = t.cupo_id AND p.estado IN ('ACEPTADO_PENDIENTE_FIRMA', 'ACTIVO', 'EN_MORA', 'SUSPENDIDO'))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
 -- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
 CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
@@ -6922,6 +7664,16 @@ REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_accesos_de_negocio_sin_avisar() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_debitos_sin_cuota() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_debitos_sin_cuota() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_pago_automatico(TIMESTAMPTZ) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_accesos_sin_verificar() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_accesos_sin_verificar() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_logros_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_logros_pendientes(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_devueltas_sin_saber_de_quien() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
@@ -6964,8 +7716,13 @@ CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (o
   WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
 CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
   WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_reversada ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.entrega_reversada';
 CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
   WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
+-- ALR-61: los debitos de cuotas, que se miran todos.
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo = 'nucleo_financiero.aporte_aplicado';
 
 
 -- ---------------------------------------------------------------------
@@ -8639,6 +9396,9 @@ CREATE INDEX IF NOT EXISTS ix_revision_kyc_vencidas ON revision_periodica_kyc (f
   WHERE estado <> 'EJECUTADA';
 CREATE INDEX IF NOT EXISTS ix_ddd_por_vencer ON debida_diligencia (vence_en)
   WHERE estado = 'COMPLETA';
+-- CU-18 · la cola del operador: la cuenta destino que mas espera, primero (sin fecha = anterior a guardarla)
+CREATE INDEX IF NOT EXISTS ix_cuenta_benef_por_verificar ON cuenta_bancaria_beneficiario (en_espera_desde NULLS FIRST, id)
+  WHERE estado_verificacion IN ('PENDIENTE','EN_REVISION');
 
 -- Extracto y auditoría de dinero
 CREATE INDEX IF NOT EXISTS ix_movimiento_cuenta_fecha

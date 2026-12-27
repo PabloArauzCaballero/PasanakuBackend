@@ -8,10 +8,21 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.11.3
+  version: 3.17.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.17.0 (2026-12-27, compatible; condicion 159): elegir a quien transferir cuando dos se llaman igual.
+    `consultarDetalleDelGrupo` suma `participanteId` a cada integrante, salvo cupos libres, sin activar y uno mismo. Ruta entre
+    servicios nueva: `identificarCompanero` (POST /grupos/participantes/companero). De un grupo ajeno, retirado, inexistente o uno
+    mismo contesta lo mismo: nadie.
+
+    3.16.0 (2026-12-27, compatible): crearGrupo acepta `topeRecargoMora`, el tope del recargo por mora que fija el grupo: en la
+    moneda del grupo, mayor que cero y hasta 100.00 (R-GRP-24). Omitido rige el de la politica general. Suma AP-CU20-11.
+    3.15.1 (2026-12-27, compatible): consultarTitularParaCobro responde `periodoAbierto: false` tambien con el grupo CANCELADO.
+    3.15.0 (2026-12-27, compatible): se AGREGA consultarTitularParaCobro, solo servicio (SERVICIO_APORTES): de quien es hoy una
+    participacion y si el periodo admite el pago, para el pago automatico de la cuota (CU-21).
 
     3.11.3 (2026-12-26, sin cambio de forma): invitarAlGrupo contesta lo mismo para cualquier numero: `201` con `invitacionId` y
     `enlace`. Ya no devuelve AP-CU69-02 ni AP-CU69-03, y todos cuentan para el tope de quien invita (AP-CU69-08).
@@ -1275,6 +1286,7 @@ paths:
           # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
+          # AP-CU20-11 TOPE_DEL_RECARGO_INVALIDO (otra moneda, cero o mas de 100 · detalle.maximo, detalle.moneda)
 
   /grupos/participantes/resolver-alias:
     post:
@@ -1303,6 +1315,29 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-20 ALIAS_AMBIGUO (dos o mas personas visibles con ese alias)
+
+  /grupos/participantes/companero:
+    post:
+      operationId: identificarCompanero     # CU-12 (condicion 159)
+      summary: A que companero de grupo se le quiere transferir, y como figura en el grupo que comparten
+      description: >-
+        La pregunta `nucleo-financiero` con el token de quien envia, por el nombre visible (`alias`) o por la participacion elegida
+        en la lista del grupo (`participanteId`): exactamente uno de los dos. Solo companeros ACTIVOS de un grupo en comun, nunca uno
+        mismo. `VARIAS` es mas de una persona con ese nombre: no se elige ninguna. Lo que no existe, no esta activo o es de un grupo
+        ajeno contesta lo mismo, `NINGUNA`. El nombre y el grupo son los que quien pregunta ya ve en la app.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaIdentificarCompanero' }
+      responses:
+        '200':
+          description: El resultado, tambien cuando no hay nadie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CompaneroIdentificado' }
+        '400':
+          description: Ninguno de los dos datos, o los dos (AP-VAL-01)
 
   /grupos/participantes/alias/{alias}:
     get:
@@ -1383,6 +1418,27 @@ paths:
               schema: { $ref: '#/components/schemas/TitularDelParticipante' }
         '404':
           description: El participante no existe; sin cuerpo
+
+  /grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro:
+    get:
+      operationId: consultarTitularParaCobro
+      summary: De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la
+        participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403.
+        `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso
+        si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.
+      parameters:
+        - { name: participanteId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La persona de hoy y el estado del periodo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularParaCobro' }
+        '404':
+          description: No hay a quien cobrarle; sin cuerpo
 
   /grupos/{grupoId}/personas/{usuarioId}/pertenencia:
     get:
@@ -1534,6 +1590,9 @@ components:
             Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de
             `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa.
             Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08).
+        # El tope del recargo por mora del grupo: en la moneda de `montoAporte`, mayor que cero y hasta 100.00
+        # (AP-CU20-11). Omitido, rige el de la politica general. No cambia con el grupo en marcha.
+        topeRecargoMora: { $ref: '#/components/schemas/Dinero' }
     SalidaGrupo:
       type: object
       additionalProperties: false
@@ -2021,6 +2080,10 @@ components:
         numero:        { type: integer, minimum: 1 }
         cupoId:        { type: string, format: uuid }
         usuarioId:     { type: [string, 'null'], format: uuid }
+        participanteId:
+          type: [string, 'null']
+          format: uuid
+          description: Para transferirle sin escribir su nombre (CU-12). Ausente en un cupo LIBRE, si todavia no esta activo o si soy yo
         nombre:        { type: [string, 'null'], maxLength: 60 }
         estado:        { type: string, enum: [LIBRE, PENDIENTE_FIRMA, FIRMADO] }
         esOrganizador: { type: boolean }
@@ -2118,6 +2181,23 @@ components:
       required: [alias]
       properties:
         alias: { type: string, minLength: 1, maxLength: 40 }
+    EntradaIdentificarCompanero:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      properties:
+        alias:          { type: string, minLength: 1, maxLength: 60 }
+        participanteId: { type: string, format: uuid }
+    CompaneroIdentificado:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado:        { type: string, enum: [UNA, NINGUNA, VARIAS] }
+        usuarioId:        { type: [string, 'null'], format: uuid }
+        nombreEnElGrupo:  { type: [string, 'null'], maxLength: 60 }
+        grupoNombre:      { type: [string, 'null'], maxLength: 120 }
     AliasResuelto:
       type: object
       additionalProperties: false
@@ -2132,6 +2212,17 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    TitularParaCobro:
+      type: object
+      additionalProperties: false
+      required: [participanteId, periodoId, usuarioId, periodoAbierto, grupoNombre, periodoNumero]
+      properties:
+        participanteId: { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        usuarioId:      { type: string, format: uuid }
+        periodoAbierto: { type: boolean }
+        grupoNombre:    { type: string, maxLength: 120, description: Para el aviso del cobro }
+        periodoNumero:  { type: integer, minimum: 1, description: Para el aviso del cobro }
     PertenenciaAlGrupo:
       type: object
       additionalProperties: false

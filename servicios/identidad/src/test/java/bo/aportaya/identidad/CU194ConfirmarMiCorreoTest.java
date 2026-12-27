@@ -89,7 +89,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
 
         assertThat(despues.confirmado()).isTrue();
         // El indicador baja solo por el camino real: confirmar y que el trabajo lo registre.
-        UUID rol = (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'ADMIN_PLATAFORMA'");
+        UUID rol = (UUID) siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'ADMIN_PLATAFORMA'");
         fixtura.asignarRol(operador, rol != null ? rol : fixtura.rolGlobal("ADMIN_PLATAFORMA"));
         long faltaban = administradoresSinCorreo();
         publicarLosConfirmados();
@@ -143,7 +143,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
                 .isTrue();
 
         UUID sinCorreo = operadorSinAutenticador(TelefonosDePrueba.unico());
-        dsl.execute("UPDATE identidad.usuario SET correo = NULL WHERE id = ?", sinCorreo);
+        siembra.execute("UPDATE identidad.usuario SET correo = NULL WHERE id = ?", sinCorreo);
         assertThat(miCorreo.estado(comoOperador(sinCorreo)).destinoEnmascarado())
                 .isEmpty();
         assertThat(rechazoDe(() -> pedir(sinCorreo))).isEqualTo("AP-CU194-01");
@@ -217,7 +217,8 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     }
 
     private long administradoresSinCorreo() {
-        return new IndicadoresDeIdentidadRepositorio().administradoresSinCorreo(dsl);
+        return transaccion.<Long>execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, UUID.randomUUID(), new IndicadoresDeIdentidadRepositorio()::administradoresSinCorreo));
     }
 
     private UUID pedir(UUID operador) {
@@ -230,7 +231,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     }
 
     private void pasaUnMinuto(UUID operador) {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 minutes' WHERE firma_hmac = ?",
                 new ProteccionDeVerificacionCorreo("pimienta-de-prueba").huellaDestino(correoDe(operador)));
     }
@@ -264,7 +265,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
         @Override
         public <T> T execute(TransactionCallback<T> acto) {
             return super.execute(estado -> {
-                dsl.execute("SET LOCAL ROLE svc_identidad");
+                siembra.execute("SET LOCAL ROLE svc_identidad");
                 return acto.doInTransaction(estado);
             });
         }

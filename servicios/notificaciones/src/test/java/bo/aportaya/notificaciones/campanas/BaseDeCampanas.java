@@ -23,6 +23,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -199,7 +200,7 @@ abstract class BaseDeCampanas {
                 VALUES (?, ?, 'Campana', 'Sintetica', ?, DATE '1990-01-01', 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now())
                 """,
                 id,
-                "CMP-" + id.toString().substring(0, 8),
+                "CMP-" + SufijoUnico.nuevo(),
                 "+591" + (6_000_000_000L + Math.abs(id.getMostSignificantBits() % 999_999_999L)));
         return id;
     }

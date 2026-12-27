@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -37,7 +38,10 @@ final class ReglamentoAlIniciar {
                 g.get("dia_cobro", Integer.class),
                 ocupados,
                 g.get("fecha_inicio", LocalDate.class));
-        String texto = TextoDelReglamento.de(achicado);
+        String texto = TextoDelReglamento.de(
+                achicado,
+                Optional.ofNullable(g.get("tope_recargo_mora", BigDecimal.class))
+                        .map(t -> Dinero.de(t, achicado.montoDelAporte().moneda())));
         Record anterior = dsl.fetchOne(
                 """
                 SELECT version, clausulas_mora, clausulas_abandono FROM grupos.reglamento_grupo

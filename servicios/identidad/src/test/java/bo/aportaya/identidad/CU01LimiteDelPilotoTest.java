@@ -21,7 +21,7 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
     private static final AtomicInteger SECUENCIA = new AtomicInteger(9_000_000);
 
     private int conPlaza() {
-        return dsl.fetchOne(
+        return siembra.fetchOne(
                         """
                         SELECT count(*)::int FROM identidad.usuario u
                          WHERE u.estado IN ('ACTIVO','PENDIENTE_VERIFICACION','INCOMPLETO_KYC','SUSPENDIDO','BLOQUEADO_SEGURIDAD')
@@ -70,7 +70,7 @@ class CU01LimiteDelPilotoTest extends BaseDeCU01 {
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-14"));
 
         assertThat(conPlaza()).isEqualTo(antes);
-        assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", existente.usuarioId())
+        assertThat(siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", existente.usuarioId())
                         .get(0, String.class))
                 .isNotEqualTo("ELIMINADO");
         assertThatThrownBy(() -> registrarConTope(-1))

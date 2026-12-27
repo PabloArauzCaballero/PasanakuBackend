@@ -1,0 +1,14 @@
+# Antes del cambio: integrationTest --tests '*CU155AccesoQueSeQuitaKafkaTest' (2026-12-27)
+CU155AccesoQueSeQuitaKafkaTest > rechaza dejar el acceso si la baja no se pudo aplicar, sin demorar el aviso de otra persona FAILED
+CU155AccesoQueSeQuitaKafkaTest > reintento sin tope de la baja que ni siquiera se puede marcar: se aplica sola al arreglarse FAILED
+> Task :servicios:conversaciones:integrationTest FAILED
+BUILD FAILED in 59s
+
+# Despues: spotlessCheck testBarrido :servicios:conversaciones:{test,webTest,integrationTest,contractTest,cobertura}
+BUILD SUCCESSFUL in 5m
+verificar_boveda: TODO OK · verificar_criterios: sin divergencias
+
+test tests=59 failures=0 errors=0 skipped=0
+webTest tests=140 failures=0 errors=0 skipped=0
+integrationTest tests=231 failures=0 errors=0 skipped=0
+contractTest tests=1 failures=0 errors=0 skipped=0

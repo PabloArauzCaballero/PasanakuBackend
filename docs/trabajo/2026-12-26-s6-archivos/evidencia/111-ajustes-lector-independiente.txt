@@ -1,0 +1,4 @@
+Lector independiente (Pillow) sobre fotos sinteticas giradas, con marca de telefono y GPS:
+jpg   etiquetas antes=['0x10f', '0x112', '0x8825'] despues={'0x112': 6} se ve (20, 40) igual que la original=True
+png   etiquetas antes=['0x10f', '0x112', '0x8825'] despues={'0x112': 6} se ve (20, 40) igual que la original=True
+webp  etiquetas antes=['0x10f', '0x112', '0x8825'] despues={'0x112': 6} se ve (20, 40) igual que la original=True

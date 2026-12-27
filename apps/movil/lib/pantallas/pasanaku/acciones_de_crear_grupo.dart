@@ -22,6 +22,7 @@ class AccionesDeCrearGrupo extends StatelessWidget {
     required this.controles,
     required this.enviando,
     required this.rechazo,
+    required this.enCampo,
     required this.onEnviar,
   });
   final int paso;
@@ -29,17 +30,27 @@ class AccionesDeCrearGrupo extends StatelessWidget {
   final PantallaCrearGrupoControles controles;
   final bool enviando;
   final Object? rechazo;
+  final ErroresDeCampo enCampo;
   final Future<void> Function() onEnviar;
 
   @override
   Widget build(BuildContext context) {
     final r = rechazo;
+    final marcado = enCampo != sinErroresDeCampo;
+    final motivo = paso > 0
+        ? null
+        : !controles.nombreYMontoListos
+        ? TextosCrearGrupo.continuarBloqueado
+        : controles.topeListo
+        ? null
+        : TextosCrearGrupo.topeBloqueado;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Carril H3: el rechazo se dice arriba de la acción, siempre visible.
-        if (r != null)
-          RechazoAlCrear(error: r, enElFormulario: senalaUnCampo(r)),
+        // Carril H3: el rechazo se dice arriba de la acción, siempre visible. El que marcó un campo se va al
+        // corregirlo; el que no llegó a marcar ninguno se explica acá.
+        if (r != null && (marcado || !controles.rechazoMarcado))
+          RechazoAlCrear(error: r, enElFormulario: marcado),
         BarraDeAccion(
           hijo: Column(
             mainAxisSize: MainAxisSize.min,
@@ -51,10 +62,8 @@ class AccionesDeCrearGrupo extends StatelessWidget {
                   variante: BotonVariante.primario,
                   expandido: true,
                   // Un botón apagado dice por qué (pasanaku-diseno §4).
-                  motivoDeBloqueo: paso == 0 && !controles.nombreYMontoListos
-                      ? TextosCrearGrupo.continuarBloqueado
-                      : null,
-                  onPressed: paso == 0 && !controles.nombreYMontoListos
+                  motivoDeBloqueo: motivo,
+                  onPressed: motivo != null
                       ? null
                       : () => controles.paso = paso + 1,
                 )

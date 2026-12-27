@@ -13,10 +13,8 @@ import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
@@ -37,7 +35,9 @@ final class LecturaDeMovimientos {
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
     static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
+    static final String ENTREGA_DEVUELTA = "aportaya.entregas.desembolso_devuelto";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
+    static final String CUENTA_EN_REVISION = "aportaya.entregas.cuenta_destino_revision_pedida";
     static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
     static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
@@ -49,6 +49,7 @@ final class LecturaDeMovimientos {
     static final String RECLAMO_TERMINADO = "aportaya.publicidad.reclamo_de_entrega_terminado";
     static final String CICLO_CERRADO = "aportaya.grupos.ciclo_cerrado";
     static final String PAGO_AUTOMATICO_APAGADO = "aportaya.aportes.pago_automatico_apagado";
+    static final String PAGO_AUTOMATICO_CAMBIADO = "aportaya.aportes.pago_automatico_cambiado";
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
@@ -82,6 +83,7 @@ final class LecturaDeMovimientos {
                     case ENTREGA_ACREDITADA ->
                         deDinero("ENTREGA_ACREDITADA", "usuarioId", "entregaId", cuerpo, agregado);
                     case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
+                    case ENTREGA_DEVUELTA -> LecturaDeRechazos.devuelta(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -89,6 +91,8 @@ final class LecturaDeMovimientos {
                                 Map.of(
                                         "cuenta", texto(cuerpo, "numeroEnmascarado"),
                                         "entidad", texto(cuerpo, "entidad"))));
+                    case CUENTA_EN_REVISION ->
+                        List.of(new Aviso("CUENTA_DE_COBRO_EN_REVISION", uuid(cuerpo, "titularId"), Map.of()));
                     case COMPRA -> LecturaDeCompras.compra(cuerpo);
                     case VENTA_EN_LOCAL -> LecturaDeCompras.ventaEnLocal(cuerpo);
                     case CUENTA_DEL_NEGOCIO -> LecturaDeCompras.cuentaDelNegocio(cuerpo);
@@ -99,6 +103,12 @@ final class LecturaDeMovimientos {
                     case REPARTO -> LecturaDelGrupo.reparto(cuerpo, agregado);
                     case CICLO_CERRADO -> deCicloCerrado(cuerpo);
                     case PAGO_AUTOMATICO_APAGADO -> aSuPersona("PAGO_AUTOMATICO_APAGADO", cuerpo);
+                    case PAGO_AUTOMATICO_CAMBIADO ->
+                        aSuPersona(
+                                LecturaDeExpedientes.booleano(cuerpo, "activo")
+                                        ? "PAGO_AUTOMATICO_ENCENDIDO"
+                                        : "PAGO_AUTOMATICO_DESACTIVADO",
+                                cuerpo);
                     // El pago automatico reintenta cada dia y solo avisa el primer fallo y el ultimo: lo decide
                     // aportes.
                     case APORTE_COMPENSADO ->
@@ -109,7 +119,7 @@ final class LecturaDeMovimientos {
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
-                    case TURNOS -> deTurnos(cuerpo);
+                    case TURNOS -> LecturaDelGrupo.turnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
         Instant ocurridoEn = ocurridoEn(registro);
@@ -121,14 +131,15 @@ final class LecturaDeMovimientos {
     }
 
     /**
-     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo cuatro: el pago
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento. Los demas: el pago
      * automatico apagado se avisa por persona y no por grupo; volver a
      * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
      * un pago. La entrega se sigue por su periodo: antes del pago todavia no hay orden.
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
-            case CUENTA_DEL_NEGOCIO -> evento;
+            // Cada pedido y cada cambio es otro hecho: la misma cuenta se puede volver a pedir despues de otro rechazo.
+            case CUENTA_DEL_NEGOCIO, CUENTA_EN_REVISION, PAGO_AUTOMATICO_CAMBIADO -> evento;
             // Llega uno por grupo: la corrida que los apago es la misma, y a la persona se le dice una vez.
             case PAGO_AUTOMATICO_APAGADO ->
                 UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "correlation_id"));
@@ -205,38 +216,6 @@ final class LecturaDeMovimientos {
         List<Aviso> avisos = new ArrayList<>();
         cuerpo.path("usuarioIds")
                 .forEach(id -> avisos.add(new Aviso("PASANAKU_TERMINADO", UUID.fromString(id.asText()), Map.of())));
-        return avisos;
-    }
-
-    /**
-     * Los turnos de un grupo recien ordenado: un aviso por persona, con todos los suyos. Un evento con UN solo turno es un
-     * cambio de titular (el grupo mas chico tiene tres cupos): quienes lo acordaron ya lo saben.
-     */
-    private static List<Aviso> deTurnos(JsonNode cuerpo) {
-        JsonNode turnos = cuerpo.path("turnos");
-        if (!turnos.isArray()) {
-            throw new IllegalArgumentException("turnos no cumple el pacto");
-        }
-        if (turnos.size() <= 1) {
-            return List.of();
-        }
-        Map<UUID, TreeSet<Integer>> porPersona = new LinkedHashMap<>();
-        for (JsonNode turno : turnos) {
-            int numero = turno.path("numero").asInt();
-            if (numero < 1 || numero > turnos.size()) {
-                throw new IllegalArgumentException("El numero de turno no cumple el pacto");
-            }
-            if (turno.hasNonNull("titularUsuarioId")) { // pacto v1: sin el usuario no se adivina de quien es
-                porPersona
-                        .computeIfAbsent(uuid(turno, "titularUsuarioId"), u -> new TreeSet<>())
-                        .add(numero);
-            }
-        }
-        List<Aviso> avisos = new ArrayList<>();
-        porPersona.forEach((usuario, suyos) -> avisos.add(new Aviso(
-                "TURNO_ASIGNADO",
-                usuario,
-                Map.of("turno", VariablesDelAviso.enumerar(suyos), "total", String.valueOf(turnos.size())))));
         return avisos;
     }
 

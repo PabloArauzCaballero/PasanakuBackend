@@ -7,6 +7,8 @@ const Map<String, String> erroresDeGrupos = {
   'AP-CU20-09':
       'Por ahora no se abren ni se inician más grupos. Si ya tenés uno armado, '
       'conserva su lugar. Probá más adelante.',
+  'AP-CU20-11':
+      'El tope del recargo es mayor que cero y de hasta 100. Corregilo o dejalo vacío.',
 
   // CU-63 · votaciones del grupo.
   'AP-CU63-01':

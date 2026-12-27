@@ -27,6 +27,9 @@ final class PoliticaDeAcceso {
     static final Map<String, String> PUBLICAS_DE_LECTURA = Map.of(
             "listarContratosVigentes", "contenido ya publicado en el sitio; ningun dato de nadie (CU-05)",
             "consultarPaqueteDelSorteo", "el paquete se publica para poder rehacer el sorteo desde afuera (CU-61)",
+            "consultarCostoDeOperacion",
+                    "el precio de cargar o retirar se puede saber antes de tener cuenta (CU-30); sin datos de nadie, con "
+                            + "limite por IP en Kong",
             "verificarSorteo", "verificacion publica del sorteo (CU-61)",
             "verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)",
             "listarBloques", "los eslabones se publican para auditarlos (CU-72)",

@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -65,9 +66,20 @@ public class DocumentosDelExpediente {
         this.reloj = reloj;
     }
 
-    public record Contenido(byte[] datos, String tipoContenido) {}
+    public record Contenido(AlmacenDelSocio.Abierto abierto, String tipoContenido) {
+        public Contenido(byte[] datos, String tipoContenido) {
+            this(AlmacenDelSocio.Abierto.de(datos), tipoContenido);
+        }
 
-    public Documento subir(UUID socioId, String tipo, byte[] datos, String clave, ContextoSesion ctx) {
+        /** El documento entero, para quien lo mira por dentro. Se puede pedir una sola vez. */
+        public byte[] datos() {
+            return abierto.todo();
+        }
+    }
+
+    private record Guardado(String claveObjeto, String tipo, int bytes, String huella) {}
+
+    public Documento subir(UUID socioId, String tipo, ArchivoPorLeer archivo, String clave, ContextoSesion ctx) {
         if (tipo == null || !TIPOS.contains(tipo)) {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Tipo de documento desconocido.", Map.of("campo", "tipo"));
         }
@@ -82,24 +94,15 @@ public class DocumentosDelExpediente {
             }
             return p.documento();
         }
-        if (datos == null || datos.length == 0) {
+        if (archivo.vacio()) {
             throw noAdmitido();
         }
-        if (datos.length > TAMANO_MAXIMO) {
+        if (archivo.pesaMasDe(TAMANO_MAXIMO)) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "El archivo supera los 10 MB.", Map.of("campo", "archivo"));
         }
-        String real = TipoRealDeArchivo.de(datos)
-                .filter(ADMITIDOS::contains)
-                .orElseThrow(DocumentosDelExpediente::noAdmitido);
-        String claveObjeto;
-        try {
-            claveObjeto = almacen.guardar("socios/" + socioId + "/documentos", datos, real);
-        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
-        }
+        Guardado guardado = archivo.leer(datos -> guardar(socioId, datos));
         UUID id =
                 UUID.nameUUIDFromBytes(("documento-socio:" + clave).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        String huella = sha256(datos);
         try {
             tx.en(ctx, dsl -> {
                 abierto(expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
@@ -109,10 +112,10 @@ public class DocumentosDelExpediente {
                         id,
                         socioId,
                         tipo,
-                        claveObjeto,
-                        real,
-                        datos.length,
-                        huella,
+                        guardado.claveObjeto(),
+                        guardado.tipo(),
+                        guardado.bytes(),
+                        guardado.huella(),
                         ctx.usuarioId(),
                         clave,
                         ahora());
@@ -134,6 +137,18 @@ public class DocumentosDelExpediente {
         return tx.en(ctx, dsl -> documentos.deSocio(dsl, socioId, id))
                 .map(DocumentosDelSocioRepositorio.Guardado::documento)
                 .orElseThrow(ErrorDeSocio::noEncontrado);
+    }
+
+    private Guardado guardar(UUID socioId, byte[] datos) {
+        String real = TipoRealDeArchivo.de(datos)
+                .filter(ADMITIDOS::contains)
+                .orElseThrow(DocumentosDelExpediente::noAdmitido);
+        try {
+            String claveObjeto = almacen.guardar("socios/" + socioId + "/documentos", datos, real);
+            return new Guardado(claveObjeto, real, datos.length, sha256(datos));
+        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
+            throw CU143AltaDeSocioConKyb.dependenciaCaida();
+        }
     }
 
     /** Los del negocio (NIT, matricula). Uno que puede traer la cedula de una persona, 403: ver {@link #abrirReservado}. */
@@ -161,7 +176,7 @@ public class DocumentosDelExpediente {
         });
         try {
             return new Contenido(
-                    almacen.leer(guardado.documento().claveObjeto()),
+                    almacen.abrir(guardado.documento().claveObjeto()),
                     guardado.documento().tipoContenido());
         } catch (AlmacenDelSocio.ArchivoInexistente falta) {
             throw ErrorDeSocio.noEncontrado();

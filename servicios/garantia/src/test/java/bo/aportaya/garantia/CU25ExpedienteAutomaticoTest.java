@@ -1,7 +1,6 @@
 package bo.aportaya.garantia;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
@@ -66,12 +65,17 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
 
     /** Como lo corre el consumidor, con el rol real, el titular que diga el doble y aportes confirmando la deuda. */
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipante titular) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = new AperturaAutomaticaDelExpediente(
+                new Datos(dsl),
+                expedienteCU,
+                new bo.aportaya.garantia.infraestructura.ExpedienteRepositorio(),
+                new bo.aportaya.garantia.infraestructura.AvisosDeMoraRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
             return new ExpedientePorCuotaEnMora(
                             titular,
-                            CU25AvisoViejoTest.seDebe(cuota),
+                            BaseDeAvisoDeMora.seDebe(cuota),
                             apertura,
                             bo.aportaya.plataforma.dominio.Reloj.delSistema())
                     .procesar(cuota);
@@ -212,17 +216,17 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "rechaza: sin titular resuelto no escribe nada ni marca el evento, y el reintento con el titular abre el "
+            "rechaza: sin titular resuelto no abre nada, el aviso queda guardado y el reintento con el titular abre el "
                     + "expediente una sola vez")
     void sinTitularSeReintenta() {
         var c = caso();
         var e = cuota(c, UUID.randomUUID());
-        assertThatThrownBy(() -> procesar(e, participanteId -> Optional.empty()))
-                .isInstanceOf(ExpedientePorCuotaEnMora.TitularNoResuelto.class)
-                .hasMessageNotContaining(c.usuario().toString());
+        assertThat(procesar(e, participanteId -> Optional.empty())).isEqualTo(Resultado.EN_ESPERA);
         assertThat(expedientes(c.escenario().obligacionId())).isZero();
-        assertThat(contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", e.eventoId()))
-                .isZero();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.aviso_de_mora WHERE obligacion_id = ? AND espera = 'SIN_TITULAR'",
+                        e.obligacionId()))
+                .isEqualTo(1);
 
         assertThat(procesar(e, resuelve(c.usuario()))).isEqualTo(Resultado.ABIERTO);
         assertThat(expedientes(c.escenario().obligacionId())).isEqualTo(1);

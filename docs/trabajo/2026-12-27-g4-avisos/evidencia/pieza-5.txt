@@ -1,0 +1,17 @@
+# ALR-67 · sin la regla
+  ROJO bo.aportaya.plataforma.pruebas.seguridad.AlarmasPorMetricasContratoTest rechaza: las reglas por metricas usan metricas conocidas y parametros declarados, y no nombran personas
+  ROJO bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca
+plataforma/comun-pruebas contractTest casos 13 fallas 2 salteadas 0
+
+# con la regla
+plataforma/comun-pruebas contractTest casos 13 fallas 0 salteadas 0
+
+$ python3 despliegue/ensayos/alarmas/ensayo_metricas.py
+OK · ALR-67 · corre todos los dias y no falta nada
+OK · ALR-67 · falla una noche: suena, y calla despues de la buena
+OK · ALR-67 · quedaron documentos sin informar dos noches seguidas
+OK · ALR-67 · informado y sin asiento: de eso avisa ALR-59, aca calla
+OK · ALR-67 · dejo de correr despues del primer dia
+OK · ALR-67 · un reinicio pone cero despues de una corrida buena
+OK · ALR-67 · erp sin esta version
+casos en verde: 36

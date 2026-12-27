@@ -78,7 +78,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         @Override
         public <T> T execute(TransactionCallback<T> acto) {
             return super.execute(estado -> {
-                dsl.execute("SET LOCAL ROLE svc_identidad");
+                siembra.execute("SET LOCAL ROLE svc_identidad");
                 return acto.doInTransaction(estado);
             });
         }
@@ -89,7 +89,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     @BeforeEach
     void armarRecuperacion() {
         hora.set(Instant.now().truncatedTo(ChronoUnit.MICROS));
-        sembrarPolitica(dsl);
+        sembrarPolitica(siembra);
         correo = new CorreoEnMemoria();
         armar(Runnable::run);
         var accesos = new AccesoRepositorio();
@@ -173,7 +173,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
 
     /** Los mismos valores que {@code 13-politicas-de-token}. */
     static void sembrarPolitica(DSLContext dsl) {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -202,7 +202,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     /** Un dispositivo con una sesion ya terminada: lo que queda de un ingreso correcto anterior. */
     protected void yaIngresoDesde(UUID persona, String huella) {
         UUID dispositivo = fixtura.dispositivoConfiable(persona, huella);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.sesion (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en,
                                               ip_origen, revocada_en, motivo_revocacion)
@@ -263,12 +263,12 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     }
 
     protected String estadoDelPedido(UUID pedido) {
-        return dsl.fetchOptional("SELECT estado FROM identidad.token_verificacion WHERE id = ?", pedido)
+        return siembra.fetchOptional("SELECT estado FROM identidad.token_verificacion WHERE id = ?", pedido)
                 .map(f -> f.get(0, String.class))
                 .orElse(null);
     }
 
     protected int cuantos(String sql, Object... valores) {
-        return ((Number) dsl.fetchValue(sql, valores)).intValue();
+        return ((Number) siembra.fetchValue(sql, valores)).intValue();
     }
 }

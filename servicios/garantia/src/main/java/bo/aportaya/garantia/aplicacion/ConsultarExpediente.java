@@ -7,6 +7,7 @@ import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia.SinAviso;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
+import bo.aportaya.garantia.infraestructura.ReemplazoDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -42,6 +43,7 @@ public class ConsultarExpediente {
     private final int diasDeApelacion;
     private final CalendarioHabil calendario;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
+    private final ReemplazoDeExpedientes reemplazos = new ReemplazoDeExpedientes();
 
     public ConsultarExpediente(
             Datos datos,
@@ -105,7 +107,8 @@ public class ConsultarExpediente {
                     lecturas.evidenciasDe(dsl, e.id()).stream()
                             .map(x -> new Evidencia(
                                     x.id(), x.tipo(), x.descripcion(), x.urlArchivo(), x.hashArchivo(), x.fechaHora()))
-                            .toList());
+                            .toList(),
+                    reemplazos.reemplazaA(dsl, e.id()));
         });
     }
 
@@ -235,7 +238,8 @@ public class ConsultarExpediente {
             OffsetDateTime fechaLimiteSubsanacion,
             Optional<Descargo> descargo,
             Optional<UnaApelacion> apelacion,
-            List<Evidencia> evidencias) {}
+            List<Evidencia> evidencias,
+            Optional<UUID> reemplazaA) {}
 
     public record Descargo(
             UUID id,

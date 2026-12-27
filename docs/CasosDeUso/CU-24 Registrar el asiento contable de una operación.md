@@ -181,6 +181,14 @@ Dado un pago confirmado que no se pudo acreditar
 Cuando el libro lo consume
 Entonces queda como plata que se le debe a alguien, y al resolverlo un contra-asiento lo deja en cero
 
+Dado un evento de entrega devuelta por el banco
+Cuando se consume
+Entonces nace el contra-asiento y la plata vuelve a la billetera del grupo, una sola vez
+
+Dado el pago nuevo de una entrega cuya devolución todavía no llegó
+Cuando se consume
+Entonces se rechaza con AP-CU24-06 sin marca, y entra al reintentar cuando la devolución ya está
+
 Dado un evento de devolución del fondo de garantía con su asiento propuesto
 Cuando se consume dos veces
 Entonces existe un solo asiento que saca la reserva del fondo y cuadra
@@ -207,6 +215,18 @@ Dado un asiento de las 23:30 de Bolivia
 Cuando se filtra por ese día
 Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen
 Y un rango al revés se rechaza con AP-CU24-08
+
+Dada una entrega que el banco devolvió
+Cuando una persona quiere reversarla
+Entonces CU-14 la rechaza (AP-CU14-01) y la plata vuelve una sola vez
+
+Dada una entrega que una persona ya reversó
+Cuando el banco avisa que la devolvió
+Entonces no vuelve otra vez, y el pago nuevo sale
+
+Dado un reverso pedido y todavía sin autorizar
+Cuando el banco devuelve la entrega
+Entonces la plata vuelve por el banco y autorizarlo después se rechaza
 ```
 
 ## Ver también

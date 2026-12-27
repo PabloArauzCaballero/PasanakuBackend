@@ -79,6 +79,8 @@ mensaje haría depender el chat de otro servicio en el camino caliente; se repli
 para aplicar solo cambios más nuevos (regla 98.4.3, desfase declarado en ADR-070).
 
 **A nivel de sistema.** `UNIQUE (socio_comercial_id, usuario_id)`; se actualiza solo si `version_origen` es mayor.
+Un cambio que no se pudo aplicar deja la fila negada con su versión en `version_sin_aplicar` (la crea si no existía): no se vuelve
+a abrir con una versión menor, y el reproceso de esa versión o una posterior la corrige y limpia la columna.
 Mientras la Ola 2 no publique su evento, el puerto `MiembrosDelSocio` corre contra un doble declarado (regla 65).
 
 ### `CarpetaChat` / `carpeta_chat`

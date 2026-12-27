@@ -11,6 +11,8 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,7 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
  * entrega, cuanto era la bolsa completa y quien se retiro. No dice cuanto salio ni cuanto aporto cada uno: eso lo lee el dueño
  * del libro (regla 91.1.5).
  *
- * <p>Sale una vez por grupo, por el outbox. Si saliera otra vez, quien lo recibe no anota nada nuevo.
+ * <p>Sale una vez por grupo, por el outbox; y otra si despues el banco devuelve una entrega que no se hace de nuevo. Que sea una
+ * sola depende del candado: el del trabajo ({@code grupos-reparto-del-cierre}) y la fila del grupo tomada hasta confirmar. Ninguna
+ * restriccion de la base lo impide. Si igual saliera repetido no se mueve plata: quien lo recibe suma solo lo que no sabia.
  */
 @Service
 public class AvisarRepartoDelCierre {
@@ -42,12 +46,22 @@ public class AvisarRepartoDelCierre {
         this.outbox = outbox;
     }
 
-    /** @return cuantos grupos se avisaron en esta vuelta. */
+    /** Sin nada que volver a mandar. */
+    public static final OffsetDateTime NADA = OffsetDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+
+    /**
+     * {@code reemitirDesde}: vuelve a mandar los avisos con {@code sinNuevaEntrega} anteriores a ese momento, una sola vez mientras
+     * valga ese mismo candado, para cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que
+     * llegue: si no, los mandaria en cada vuelta.
+     *
+     * @return cuantos grupos se avisaron en esta vuelta.
+     */
     @Transactional
-    public int avisar(int limite, Traza traza) {
+    public int avisar(int limite, OffsetDateTime reemitirDesde, Traza traza) {
+        OffsetDateTime desde = reemitirDesde.isAfter(OffsetDateTime.now()) ? NADA : reemitirDesde;
         UUID correlacion = UUID.fromString(traza.id());
         return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), dsl -> {
-            List<Terminado> terminados = repartos.sinAvisar(dsl, TIPO, limite);
+            List<Terminado> terminados = repartos.sinAvisar(dsl, TIPO, desde, limite);
             for (Terminado g : terminados) {
                 outbox.emitir(
                         dsl,
@@ -66,6 +80,10 @@ public class AvisarRepartoDelCierre {
                                         "retirados",
                                                 repartos.retirados(dsl, g.grupoId()).stream()
                                                         .map(AvisarRepartoDelCierre::retirado)
+                                                        .toList(),
+                                        "sinNuevaEntrega",
+                                                repartos.sinNuevaEntrega(dsl, g.grupoId()).stream()
+                                                        .map(UUID::toString)
                                                         .toList()),
                                 correlacion));
             }
@@ -77,6 +95,12 @@ public class AvisarRepartoDelCierre {
     @Transactional(readOnly = true)
     public int sinDatoDeEntrega(Traza traza) {
         return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), repartos::sinDatoDeEntrega);
+    }
+
+    /** Cuantos grupos esperan que una persona diga si quien se retiro ya habia cobrado. */
+    @Transactional(readOnly = true)
+    public int sinSaberDeQuien(Traza traza) {
+        return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), repartos::sinSaberDeQuien);
     }
 
     private static Map<String, Object> turno(TurnoCobrado t) {

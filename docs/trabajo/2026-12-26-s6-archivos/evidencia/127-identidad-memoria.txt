@@ -1,0 +1,155 @@
+# Identidad, imagen real, 1024 MB, 2 cpu, mismo guion (medir_identidad.py). Pico de memoria NO recuperable (sin cache de disco). 2026-12-27
+
+## MaxRAMPercentage=35
+imagen s6/identidad:127 · 1024m, 2 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=35 · foto 4.7 MB
+   reposo: vivo=True OOMKilled=False no recuperables ahora 345 MB
+== una subida por persona
+   PUT 204: 10
+   pico no recuperable 610 MB · vivo=True OOMKilled=False no recuperables ahora 608 MB
+== 20 ingresos
+   POST 422: 20
+   pico no recuperable 807 MB · vivo=True OOMKilled=False no recuperables ahora 606 MB
+== 10 descargas
+   GET 200: 10
+   pico no recuperable 608 MB · vivo=True OOMKilled=False no recuperables ahora 608 MB
+== 20 ingresos y 10 descargas, vuelta 1
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 804 MB · vivo=True OOMKilled=False no recuperables ahora 615 MB
+== 20 ingresos y 10 descargas, vuelta 2
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 818 MB · vivo=True OOMKilled=False no recuperables ahora 626 MB
+== 20 ingresos y 10 descargas, vuelta 3
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 821 MB · vivo=True OOMKilled=False no recuperables ahora 629 MB
+== 20 ingresos y 10 descargas, vuelta 4
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 824 MB · vivo=True OOMKilled=False no recuperables ahora 631 MB
+== 20 ingresos y 10 descargas, vuelta 5
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 825 MB · vivo=True OOMKilled=False no recuperables ahora 633 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 1
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 870 MB · vivo=True OOMKilled=False no recuperables ahora 650 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 2
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 878 MB · vivo=True OOMKilled=False no recuperables ahora 653 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 3
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 870 MB · vivo=True OOMKilled=False no recuperables ahora 653 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 4
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 879 MB · vivo=True OOMKilled=False no recuperables ahora 659 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 5
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 880 MB · vivo=True OOMKilled=False no recuperables ahora 661 MB
+10 fotos reescritas sin la marca
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 1
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 855 MB · vivo=True OOMKilled=False no recuperables ahora 662 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 2
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 855 MB · vivo=True OOMKilled=False no recuperables ahora 663 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 3
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 856 MB · vivo=True OOMKilled=False no recuperables ahora 663 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 4
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 857 MB · vivo=True OOMKilled=False no recuperables ahora 665 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 5
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 857 MB · vivo=True OOMKilled=False no recuperables ahora 665 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 6
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 859 MB · vivo=True OOMKilled=False no recuperables ahora 667 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 7
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 860 MB · vivo=True OOMKilled=False no recuperables ahora 667 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 8
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 860 MB · vivo=True OOMKilled=False no recuperables ahora 667 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 9
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 861 MB · vivo=True OOMKilled=False no recuperables ahora 668 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 10
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 861 MB · vivo=True OOMKilled=False no recuperables ahora 668 MB
+== al final, reposo tras 10 descargas
+   GET 200: 10
+   pico no recuperable 668 MB · vivo=True OOMKilled=False no recuperables ahora 673 MB
+
+## MaxRAMPercentage=45
+imagen s6/identidad:127 · 1024m, 2 cpu, /tmp en memoria, solo lectura · Java: -XX:MaxRAMPercentage=45 · foto 4.7 MB
+   reposo: vivo=True OOMKilled=False no recuperables ahora 347 MB
+== una subida por persona
+   PUT 204: 10
+   pico no recuperable 650 MB · vivo=True OOMKilled=False no recuperables ahora 646 MB
+== 20 ingresos
+   POST 422: 20
+   pico no recuperable 857 MB · vivo=True OOMKilled=False no recuperables ahora 665 MB
+== 10 descargas
+   GET 200: 10
+   pico no recuperable 667 MB · vivo=True OOMKilled=False no recuperables ahora 667 MB
+== 20 ingresos y 10 descargas, vuelta 1
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 863 MB · vivo=True OOMKilled=False no recuperables ahora 671 MB
+== 20 ingresos y 10 descargas, vuelta 2
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 865 MB · vivo=True OOMKilled=False no recuperables ahora 675 MB
+== 20 ingresos y 10 descargas, vuelta 3
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 879 MB · vivo=True OOMKilled=False no recuperables ahora 687 MB
+== 20 ingresos y 10 descargas, vuelta 4
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 881 MB · vivo=True OOMKilled=False no recuperables ahora 684 MB
+== 20 ingresos y 10 descargas, vuelta 5
+   GET 200: 10 · POST 422: 20
+   pico no recuperable 877 MB · vivo=True OOMKilled=False no recuperables ahora 685 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 1
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 940 MB · vivo=True OOMKilled=False no recuperables ahora 746 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 2
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 978 MB · vivo=True OOMKilled=False no recuperables ahora 754 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 3
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 973 MB · vivo=True OOMKilled=False no recuperables ahora 759 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 4
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 980 MB · vivo=True OOMKilled=False no recuperables ahora 761 MB
+== 40 descargas, 8 subidas y 20 ingresos, vuelta 5
+   GET 200: 40 · POST 422: 20 · PUT 204: 8
+   pico no recuperable 970 MB · vivo=True OOMKilled=False no recuperables ahora 763 MB
+10 fotos reescritas sin la marca
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 1
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 957 MB · vivo=True OOMKilled=False no recuperables ahora 765 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 2
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 958 MB · vivo=True OOMKilled=False no recuperables ahora 765 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 3
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 959 MB · vivo=True OOMKilled=False no recuperables ahora 766 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 4
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 959 MB · vivo=True OOMKilled=False no recuperables ahora 766 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 5
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 959 MB · vivo=True OOMKilled=False no recuperables ahora 767 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 6
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 959 MB · vivo=True OOMKilled=False no recuperables ahora 767 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 7
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 960 MB · vivo=True OOMKilled=False no recuperables ahora 768 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 8
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 961 MB · vivo=True OOMKilled=False no recuperables ahora 767 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 9
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 962 MB · vivo=True OOMKilled=False no recuperables ahora 768 MB
+== con fotos de antes: 40 descargas, 8 subidas de otros y 20 ingresos, vuelta 10
+   GET 200: 40 · POST 422: 20
+   pico no recuperable 961 MB · vivo=True OOMKilled=False no recuperables ahora 768 MB
+== al final, reposo tras 10 descargas
+   GET 200: 10
+   pico no recuperable 768 MB · vivo=True OOMKilled=False no recuperables ahora 768 MB

@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
  * Verifica la evidencia con el mismo decodificador que el token de acceso, y despues lo propio del acto. La del operador es otra
  * ({@link EvidenciaDeStepUpJwt}): una no sirve en lugar de la otra, porque el proposito es distinto.
  *
- * <p>No guarda que evidencia ya se uso, y no hace falta: la de registrar nombra una cuenta que despues ya esta registrada, y la
- * de elegir principal nombra tambien la principal que habia.
+ * <p>No guarda que evidencia ya se uso, y no hace falta: la de registrar nombra una cuenta que despues ya esta registrada, la
+ * de pedir una revision nombra el rechazo que se revisa, y la de elegir principal nombra tambien la principal que habia.
  */
 @Component
 class SegundoFactorDeCuentaPorJwt implements SegundoFactorDeCuenta {

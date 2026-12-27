@@ -60,7 +60,8 @@ abstract class BaseDeCU20 {
                 Reloj.delSistema(),
                 Ids.seguros(),
                 new java.math.BigDecimal("0.600"),
-                MAXIMO_DE_GRUPOS_DEL_PILOTO);
+                MAXIMO_DE_GRUPOS_DEL_PILOTO,
+                new java.math.BigDecimal("100.00"));
         dobles = new DoblesDeTarifasYNucleo(dslFixtura);
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
@@ -77,7 +78,8 @@ abstract class BaseDeCU20 {
                 Reloj.delSistema(),
                 Ids.seguros(),
                 new java.math.BigDecimal("0.600"),
-                tope);
+                tope,
+                new java.math.BigDecimal("100.00"));
     }
 
     protected ContextoSesion contexto() {

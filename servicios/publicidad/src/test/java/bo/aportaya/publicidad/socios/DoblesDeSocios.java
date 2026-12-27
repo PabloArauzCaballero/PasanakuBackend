@@ -103,6 +103,17 @@ final class DoblesDeSocios {
         }
 
         @Override
+        public String guardarEscribiendo(String carpeta, Escritura contenido, String tipoMime) {
+            var salida = new java.io.ByteArrayOutputStream();
+            try {
+                contenido.en(salida);
+            } catch (java.io.IOException imposible) {
+                throw new java.io.UncheckedIOException(imposible);
+            }
+            return guardar(carpeta, salida.toByteArray(), tipoMime);
+        }
+
+        @Override
         public byte[] leer(String claveObjeto) {
             if (caido) {
                 throw new AlmacenNoDisponible("almacen de prueba caido", null);

@@ -52,7 +52,7 @@ class CU09CierreDeSesionesEnSerieTest extends BaseDeCuentaDeOperador {
     }
 
     private static boolean alguienEsperaUnCandado() {
-        return dsl.fetchExists(dsl.selectOne().from("pg_locks").where("locktype = 'advisory' AND NOT granted"));
+        return siembra.fetchExists(siembra.selectOne().from("pg_locks").where("locktype = 'advisory' AND NOT granted"));
     }
 
     private static void esperar(CountDownLatch senal) {
@@ -81,7 +81,8 @@ class CU09CierreDeSesionesEnSerieTest extends BaseDeCuentaDeOperador {
         conUnIngresoSinTerminar(
                 operador,
                 () -> transaccion.executeWithoutResult(
-                        t -> new AccesosRepositorio().cerrarSesionesDe(dsl, operador, "prueba", OffsetDateTime.now())));
+                        t -> TransaccionesDePrueba.comoOperador(dsl, operador, c -> new AccesosRepositorio()
+                                .cerrarSesionesDe(c, operador, "prueba", OffsetDateTime.now()))));
     }
 
     @Test
@@ -90,8 +91,9 @@ class CU09CierreDeSesionesEnSerieTest extends BaseDeCuentaDeOperador {
         UUID operador = operador();
         conUnIngresoSinTerminar(
                 operador,
-                () -> transaccion.executeWithoutResult(t -> new CredencialRepositorio()
-                        .cerrarSesiones(dsl, operador, Optional.empty(), "prueba", OffsetDateTime.now())));
+                () -> transaccion.executeWithoutResult(
+                        t -> TransaccionesDePrueba.comoOperador(dsl, operador, c -> new CredencialRepositorio()
+                                .cerrarSesiones(c, operador, Optional.empty(), "prueba", OffsetDateTime.now()))));
     }
 
     @Test

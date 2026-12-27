@@ -16,6 +16,7 @@ import 'grupo_creado.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pasos_crear_grupo.dart';
 import 'textos_de_conversion.dart';
+import 'tope_del_recargo.dart';
 
 /// El formulario, como conversación: una pregunta por bloque, las opciones
 /// excluyentes como tarjetas elegibles, y la acción anclada abajo para que no haya
@@ -50,6 +51,7 @@ class FormularioCrearGrupo extends StatelessWidget {
           rechazo,
           monto: controles.monto,
           cupos: controles.cupos,
+          tope: leerTope(controles.tope.text).monto,
         );
         final resumen = resumenDelGrupo(
           cupos: controles.cupos,
@@ -107,6 +109,7 @@ class FormularioCrearGrupo extends StatelessWidget {
             controles: controles,
             enviando: estado.isLoading,
             rechazo: rechazo,
+            enCampo: enCampo,
             onEnviar: onEnviar,
           ),
         );

@@ -42,16 +42,19 @@ CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_participante_id
 CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_grupo_id
   ON garantia.registro_incumplimiento (grupo_id);
 
+CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_obligacion_id
+  ON garantia.registro_incumplimiento (obligacion_id);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace
-             WHERE n.nspname = 'garantia' AND c.relname = 'uq_registro_incumplimiento_obligacion_id'
+             WHERE n.nspname = 'garantia' AND c.relname = 'uq_registro_incumplimiento_reemplaza_a_id'
                AND i.indnullsnotdistinct) THEN
-    DROP INDEX garantia.uq_registro_incumplimiento_obligacion_id;
+    DROP INDEX garantia.uq_registro_incumplimiento_reemplaza_a_id;
   END IF;
 END $nnd$;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_obligacion_id
-  ON garantia.registro_incumplimiento (obligacion_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_registro_incumplimiento_reemplaza_a_id
+  ON garantia.registro_incumplimiento (reemplaza_a_id);
 
 CREATE INDEX IF NOT EXISTS ix_registro_incumplimiento_tipo
   ON garantia.registro_incumplimiento (tipo);
@@ -79,6 +82,12 @@ CREATE INDEX IF NOT EXISTS ix_constancia_aviso_expediente_registro_id
 
 CREATE INDEX IF NOT EXISTS ix_acceso_de_persona_usuario_id
   ON garantia.acceso_de_persona (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_mora_obligacion_id
+  ON garantia.aviso_de_mora (obligacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_de_mora_registro_id
+  ON garantia.aviso_de_mora (registro_id);
 
 CREATE INDEX IF NOT EXISTS ix_descargo_participante_registro_id
   ON garantia.descargo_participante (registro_id);

@@ -46,6 +46,20 @@ class CU11RetiroRechazadoTest extends BaseConRolReal {
     }
 
     @Test
+    @DisplayName("rechaza · en espera de seguridad dice desde cuándo se puede retirar (AP-CU11-03)")
+    void diceDesdeCuando() {
+        var desde = OffsetDateTime.parse("2030-01-02T14:30:00Z");
+        UUID destino = cuentaDeCobro("VERIFICADA", "BOB", desde.toString());
+        UUID clave = UUID.randomUUID();
+
+        var r = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
+
+        assertThat(r.codigo()).isEqualTo("AP-CU11-03");
+        assertThat(OffsetDateTime.parse(r.json().at("/detalle/disponibleDesde").asText()))
+                .isEqualTo(desde);
+    }
+
+    @Test
     @DisplayName("rechaza · hacia una cuenta que no es la de cobro propia, o sin ninguna registrada (AP-CU11-04)")
     void cuentaAjena() {
         cuentaDeCobroLista();

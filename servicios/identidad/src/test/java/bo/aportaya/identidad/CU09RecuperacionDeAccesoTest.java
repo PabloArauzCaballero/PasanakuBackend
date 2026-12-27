@@ -58,7 +58,7 @@ class CU09RecuperacionDeAccesoTest extends BaseDeCuentaDeOperador {
         assertThat(correrElTrabajo()).isZero();
         assertThat(correo.enlaces).isEmpty();
 
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.solicitud_recuperacion_acceso
                 SET enfriamiento_hasta = now() - interval '1 minute' WHERE id = ?
@@ -96,7 +96,7 @@ class CU09RecuperacionDeAccesoTest extends BaseDeCuentaDeOperador {
     @Test
     @DisplayName("rechaza revelar si el correo existe: el pedido no deja rastro de un correo desconocido")
     void rechazaRevelarElCorreo() {
-        int antes = dsl.fetchCount(org.jooq.impl.DSL.table("identidad.solicitud_recuperacion_acceso"));
+        int antes = siembra.fetchCount(org.jooq.impl.DSL.table("identidad.solicitud_recuperacion_acceso"));
 
         // No lanza, no responde distinto y no deja rastro: nadie puede usarlo para averiguar quien es operador.
         transaccion.execute(e -> {
@@ -104,7 +104,7 @@ class CU09RecuperacionDeAccesoTest extends BaseDeCuentaDeOperador {
             return null;
         });
 
-        assertThat(dsl.fetchCount(org.jooq.impl.DSL.table("identidad.solicitud_recuperacion_acceso")))
+        assertThat(siembra.fetchCount(org.jooq.impl.DSL.table("identidad.solicitud_recuperacion_acceso")))
                 .isEqualTo(antes);
         assertThat(correo.enlaces).isEmpty();
     }
@@ -122,7 +122,7 @@ class CU09RecuperacionDeAccesoTest extends BaseDeCuentaDeOperador {
             });
         }
 
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         org.jooq.impl.DSL.table("identidad.solicitud_recuperacion_acceso"),
                         org.jooq.impl.DSL.field("usuario_id").eq(operador)))
                 .isEqualTo(1);

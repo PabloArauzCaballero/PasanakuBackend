@@ -122,6 +122,7 @@ DE_DESARROLLO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
     "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "false",
+    "GRUPOS_REPARTO_REEMITIR_DESDE": "",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
     "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
@@ -236,6 +237,9 @@ DE_DESARROLLO = {
     "APORTAYA_RETENCION_VENCIMIENTO_CRON": "40 * * * * *",
     "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "PT24H",
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
+    # Hasta que grupos despliegue consultarTitularParaCobro: encendido antes, ofrece un pago automatico que no cobra.
+    "PAGO_AUTOMATICO_HABILITADO": "false",
+    "QR_COMISION_EN_EL_LOCAL": "CERO",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     # Cumplimiento · listas simuladas (R0 #639 H2, E7): se prenden solo con CRIBADO_LISTAS_SIMULADAS; los otros valores
@@ -509,6 +513,7 @@ COMUNES_DESPLEGADO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
     "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:-false}",
+    "GRUPOS_REPARTO_REEMITIR_DESDE": "${GRUPOS_REPARTO_REEMITIR_DESDE:-}",
 }
 
 DE_ENTORNO = {
@@ -516,8 +521,6 @@ DE_ENTORNO = {
     # viven en la red `aportaya-interna`, igual que el compose local.
     "ARCHIVOS_URL": "http://minio:9000",
     "ARCHIVOS_BUCKET": "aportaya-archivos",
-    "ARCHIVOS_USUARIO": "${ARCHIVOS_USUARIO}",
-    "ARCHIVOS_CLAVE": "${ARCHIVOS_CLAVE}",
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
     # Vacia = registrar la cuenta de un negocio responde 503 y no escribe (falla cerrado); el resto del servicio arranca.
     "SOCIOS_CUENTAS_PIMIENTA": "${SOCIOS_CUENTAS_PIMIENTA:-}",
@@ -735,6 +738,9 @@ DE_ENTORNO = {
     "APORTAYA_RETENCION_VENCIMIENTO_MARGEN": "${APORTAYA_RETENCION_VENCIMIENTO_MARGEN:-PT24H}",
     # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
     "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
+    "PAGO_AUTOMATICO_HABILITADO": "${PAGO_AUTOMATICO_HABILITADO:-false}",
+    # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
+    "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
@@ -1448,9 +1454,12 @@ def recursos_de(servicio):
 
 
 def tope_de_java(servicio):
-    """El porcentaje de la memoria que puede tomar Java, si el descriptor lo baja. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
-    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8"), re.M)
-    return f"-XX:MaxRAMPercentage={hallado.group(1)}" if hallado else None
+    """Lo que el descriptor cambia de Java: el porcentaje de la memoria y sus opciones. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
+    texto = (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8")
+    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", texto, re.M)
+    opciones = re.search(r'^  java_opciones:\s*"([^"]+)"', texto, re.M)
+    partes = [f"-XX:MaxRAMPercentage={hallado.group(1)}"] if hallado else []
+    return " ".join(partes + ([opciones.group(1)] if opciones else [])) or None
 
 
 # Arranque en OLAS de a cuatro, no los catorce a la vez. Arrancar una JVM de Spring es
@@ -1481,6 +1490,14 @@ def dependencias_de(servicio, servicios):
 SOLO_LOCAL = {
     "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
 }
+
+
+def cuenta_del_almacen(servicio, variable):
+    """Desplegado, cada servicio entra al almacen de archivos con SU cuenta (condicion 117), que crea
+    `despliegue/host/cuentas-del-almacen.sh` y solo alcanza su carpeta. Sin omision: nunca cae a la cuenta de otro."""
+    if variable not in ("ARCHIVOS_USUARIO", "ARCHIVOS_CLAVE"):
+        return None
+    return "${" + servicio.upper().replace("-", "_") + "_" + variable + "}"
 
 
 def valor_de_entorno(valor):
@@ -1549,7 +1566,7 @@ def main():
             # Con `is not None` y no con `or`: una cadena vacia es un valor legitimo
             # —la clave de firma que se genera sola— y `or` la trataria como ausente.
             if desplegado:
-                valor = COMUNES_DESPLEGADO.get(variable)
+                valor = cuenta_del_almacen(servicio, variable) or COMUNES_DESPLEGADO.get(variable)
                 if valor is None:
                     valor = DE_ENTORNO.get(variable)
             else:

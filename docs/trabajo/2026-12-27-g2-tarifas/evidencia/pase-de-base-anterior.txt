@@ -1,0 +1,30 @@
+anterior aplicar.sql rc=0
+anterior 60_semillas/sembrar.sql rc=0
+--- antes
+ version | estado  |   codigo    | metodo_calculo | valor_porcentual |          hecho           
+---------+---------+-------------+----------------+------------------+--------------------------
+       1 | VIGENTE | COM_APORTE  | GRATUITO       |                  | APORTE_ACREDITADO
+       1 | VIGENTE | COM_ENTREGA | PORCENTUAL     |           0.3000 | ENTREGA_FONDO_ACREDITADA
+       1 | VIGENTE | COM_INSCRIP | GRATUITO       |                  | PARTICIPANTE_INSCRITO
+       1 | VIGENTE | COM_RECARGA | GRATUITO       |                  | RECARGA_ACREDITADA
+       1 | VIGENTE | COM_RETIRO  | GRATUITO       |                  | RETIRO_EJECUTADO
+       1 | VIGENTE | COM_TRANSF  | GRATUITO       |                  | TRANSFERENCIA_EJECUTADA
+(6 rows)
+
+rama, vez 1: aplicar.sql rc=0
+rama, vez 1: 60_semillas/sembrar.sql rc=0
+rama, vez 2: aplicar.sql rc=0
+rama, vez 2: 60_semillas/sembrar.sql rc=0
+--- despues
+ version | estado  |   codigo    | metodo_calculo | valor_porcentual |          hecho           
+---------+---------+-------------+----------------+------------------+--------------------------
+       1 | VIGENTE | COM_APORTE  | GRATUITO       |                  | APORTE_ACREDITADO
+       1 | VIGENTE | COM_COMPRA  | GRATUITO       |                  | COMPRA_A_ALIADO
+       1 | VIGENTE | COM_ENTREGA | PORCENTUAL     |           0.3000 | ENTREGA_FONDO_ACREDITADA
+       1 | VIGENTE | COM_INSCRIP | GRATUITO       |                  | PARTICIPANTE_INSCRITO
+       1 | VIGENTE | COM_RECARGA | GRATUITO       |                  | RECARGA_ACREDITADA
+       1 | VIGENTE | COM_RETIRO  | GRATUITO       |                  | RETIRO_EJECUTADO
+       1 | VIGENTE | COM_TRANSF  | GRATUITO       |                  | TRANSFERENCIA_EJECUTADA
+(7 rows)
+
+sembrar_dev.sql y sembrar_volumen.sql sobre esa misma base: rc=0

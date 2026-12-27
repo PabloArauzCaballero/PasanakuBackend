@@ -38,7 +38,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
 
         assertThatThrownByAprobar(solicitud, comoOperador(usuario));
         assertThat(sesionesVivasDe(usuario)).isEqualTo(2);
-        assertThatThrownBy(() -> dsl.execute(
+        assertThatThrownBy(() -> siembra.execute(
                         "UPDATE identidad.solicitud_recuperacion_acceso SET decidida_por = usuario_id WHERE id = ?",
                         solicitud))
                 .as("R-SEG-16: la base tampoco deja que el titular decida su pedido")
@@ -92,11 +92,11 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
         aprobar(clave);
 
         assertThat(rechazoDe(() -> aprobar(factor))).isEqualTo("AP-CU09-13");
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.solicitud_recuperacion_acceso SET estado = 'COMPLETADA', completada_en = now() - interval '71 hours' WHERE id = ?",
                 clave);
         assertThat(rechazoDe(() -> aprobar(factor))).isEqualTo("AP-CU09-13");
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.solicitud_recuperacion_acceso SET completada_en = now() - interval '73 hours' WHERE id = ?",
                 clave);
         aprobar(factor);
@@ -139,7 +139,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
                         () -> rotar.iniciar(hecho.codigosDeRespaldo().get(0), comoOperador(usuario)))))
                 .isEqualTo("AP-CU04-11");
 
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.solicitud_recuperacion_acceso SET completada_en = now() - interval '25 hours' WHERE id = ?",
                 solicitud);
         assertThat(accionSensible(usuario, "OPERADOR")).as("pasado el plazo").isEqualTo("SIN RECHAZO");
@@ -169,7 +169,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
             recuperaciones.solicitar(destino, alcance, "Perdí mi teléfono", origen());
             return null;
         });
-        return (UUID) dsl.fetchValue(
+        return (UUID) siembra.fetchValue(
                 "SELECT id FROM identidad.solicitud_recuperacion_acceso WHERE usuario_id = ? AND alcance = ? AND estado = 'PENDIENTE'",
                 usuario,
                 alcance);
@@ -182,7 +182,7 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
     }
 
     private void cumplirEspera(UUID solicitud) {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.solicitud_recuperacion_acceso SET enfriamiento_hasta = now() - interval '1 minute' WHERE id = ?",
                 solicitud);
     }

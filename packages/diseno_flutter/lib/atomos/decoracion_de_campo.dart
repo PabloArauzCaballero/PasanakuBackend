@@ -17,6 +17,7 @@ abstract final class DecoracionDeCampo {
     BuildContext context, {
     String? ayuda,
     int lineasDeAyuda = 2,
+    int lineasDeError = 3,
     String? ejemplo,
     int? lineasDeEjemplo,
     String? error,
@@ -122,10 +123,10 @@ abstract final class DecoracionDeCampo {
       errorStyle: texto.bodySmall?.copyWith(color: t.errTexto),
       helperText: error == null ? ayuda : null,
       helperStyle: texto.bodySmall?.copyWith(color: t.text3),
-      // Dos renglones de ayuda y tres de error: en una fila de dos campos, uno que
+      // Si no se pide más, dos renglones de ayuda y tres de error: en una fila de dos campos, uno que
       // crece y el otro no desalinea las cajas.
       helperMaxLines: lineasDeAyuda,
-      errorMaxLines: 3,
+      errorMaxLines: lineasDeError,
     );
   }
 }

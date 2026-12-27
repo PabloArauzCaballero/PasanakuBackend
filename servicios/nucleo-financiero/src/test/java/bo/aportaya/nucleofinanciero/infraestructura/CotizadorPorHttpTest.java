@@ -103,7 +103,7 @@ class CotizadorPorHttpTest {
     void referenciaTipoValidoSegunElContratoDeTarifas() throws IOException {
         List<String> admitidos = tiposQueTarifasAdmite();
         respuesta.set(SALIDA.formatted(UUID.randomUUID()));
-        for (String hecho : new String[] {"RECARGA", "RETIRO_ACREDITADO", "OTRO_HECHO"}) {
+        for (String hecho : new String[] {"RECARGA_ACREDITADA", "RETIRO_EJECUTADO", "OTRO_HECHO"}) {
             cotizador.cotizar(
                     hecho,
                     UUID.randomUUID(),
@@ -122,7 +122,7 @@ class CotizadorPorHttpTest {
         String clave = UUID.randomUUID().toString();
 
         var cotizacion = cotizador
-                .cotizar("RECARGA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), clave)
+                .cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), clave)
                 .orElseThrow();
 
         assertThat(cotizacion.id()).contains(id);
@@ -133,29 +133,23 @@ class CotizadorPorHttpTest {
         assertThat(cotizacion.validaHasta()).isPresent();
         assertThat(cotizacion.gratuita()).isFalse();
         assertThat(claveRecibida.get()).isEqualTo(clave);
-        assertThat(cotizador.costoDe("RECARGA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), clave))
+        assertThat(cotizador.costoDe("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), clave))
                 .contains(Dinero.de("5.00", Moneda.BOB));
     }
 
     @Test
     @DisplayName(
-            "limite: sin concepto en el tarifario (AP-CU30-01 gratuita) el precio es cero; es un precio, no una falla")
-    void sinConceptoEsGratuita() {
+            "invalido: a la operacion le falta su tarifa (AP-CU30-01): no hay precio, ni para mostrar ni para cobrar")
+    void sinTarifaNoEsGratis() {
         estado.set(422);
-        respuesta.set(
-                "{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"x\",\"detalle\":{\"gratuita\":\"true\"},\"trazaId\":\"t\"}");
-
-        var cotizacion = cotizador
-                .cotizar(
-                        "RECARGA",
-                        UUID.randomUUID(),
-                        Dinero.de("500.00", Moneda.BOB),
-                        UUID.randomUUID().toString())
-                .orElseThrow();
-
-        assertThat(cotizacion.gratuita()).isTrue();
-        assertThat(cotizacion.id()).isEmpty();
-        assertThat(cotizacion.total()).isEqualTo(Dinero.cero(Moneda.BOB));
+        // Tambien si un tarifas anterior todavia dice «gratuita»: el precio lo da un concepto, no su ausencia.
+        for (String detalle : new String[] {"", ",\"detalle\":{\"gratuita\":\"true\"}"}) {
+            respuesta.set("{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"x\",\"trazaId\":\"t\"" + detalle + "}");
+            assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), "k"))
+                    .isEmpty();
+            assertThat(cotizador.costoDe("RETIRO_EJECUTADO", UUID.randomUUID(), Dinero.de("500.00", Moneda.BOB), "k"))
+                    .isEmpty();
+        }
     }
 
     @Test
@@ -164,18 +158,18 @@ class CotizadorPorHttpTest {
     void loDemasEsDesconocido() {
         estado.set(500);
         respuesta.set("{}");
-        assertThat(cotizador.cotizar("RECARGA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
+        assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
                 .isEmpty();
         estado.set(422);
         respuesta.set("{\"codigo\":\"AP-CU30-02\"}");
-        assertThat(cotizador.cotizar("RECARGA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
+        assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
                 .isEmpty();
         estado.set(200);
         respuesta.set("no es json");
-        assertThat(cotizador.cotizar("RECARGA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
+        assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
                 .isEmpty();
         server.stop(0);
-        assertThat(cotizador.cotizar("RECARGA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
+        assertThat(cotizador.cotizar("RECARGA_ACREDITADA", UUID.randomUUID(), Dinero.de("5.00", Moneda.BOB), "k"))
                 .isEmpty();
     }
 
@@ -205,14 +199,14 @@ class CotizadorPorHttpTest {
         UUID referencia = UUID.randomUUID();
 
         cotizador.cotizar(
-                "RETIRO_ACREDITADO",
+                "RETIRO_EJECUTADO",
                 referencia,
                 Dinero.de("300.00", Moneda.BOB),
                 UUID.randomUUID().toString());
 
         assertThat(cuerpoRecibido.get())
                 .isEqualTo(
-                        "{\"codigoTarifario\":\"GENERAL\",\"hechoGenerador\":\"RETIRO_ACREDITADO\",\"referenciaTipo\":\"ORDEN_RETIRO\","
+                        "{\"codigoTarifario\":\"GENERAL\",\"hechoGenerador\":\"RETIRO_EJECUTADO\",\"referenciaTipo\":\"ORDEN_RETIRO\","
                                 + "\"referenciaId\":\"" + referencia
                                 + "\",\"montoBase\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"}}");
     }

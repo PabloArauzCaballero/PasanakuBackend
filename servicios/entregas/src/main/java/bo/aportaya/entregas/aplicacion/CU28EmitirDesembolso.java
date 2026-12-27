@@ -50,6 +50,7 @@ public class CU28EmitirDesembolso {
     private final Duration baseDeEspera;
     private final RetencionEnVuelo retencion;
     private final PagoSobreOrdenCerrada cerrada;
+    private final AclaracionDeIntento aclaracion;
     private final AcreditacionDePago acreditacion;
     private final RecaudoAntesDeEmitir recaudoAntes;
     private final EscrituraDeLaOrden escritura;
@@ -85,6 +86,7 @@ public class CU28EmitirDesembolso {
         this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
         this.escritura = new EscrituraDeLaOrden(desembolsos, outbox);
         this.recaudoAntes = new RecaudoAntesDeEmitir(datos, desembolsos, entregas, recaudos, titulares, transaccion);
+        this.aclaracion = new AclaracionDeIntento(desembolsos);
         this.transaccion = transaccion;
     }
 
@@ -150,12 +152,16 @@ public class CU28EmitirDesembolso {
                     .bloquear(dsl, entrada.ordenId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 5), "Esa orden no existe."));
 
+            var aclarada = aclaracion.atender(dsl, orden, entrada, ahora);
+            if (aclarada.isPresent()) {
+                return aclarada.get();
+            }
             if ("ACREDITADA".equals(orden.estado())) {
                 cerrada.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
             }
-            if ("RECHAZADA".equals(orden.estado())) {
-                return cerrada.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
+            if (PagoSobreOrdenCerrada.sinCamino(orden)) {
+                return cerrada.anotar(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
             }
             // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
             if (retencion.montoDistinto(orden, entrada)) {
@@ -169,7 +175,8 @@ public class CU28EmitirDesembolso {
                         orden,
                         entrada,
                         ahora,
-                        () -> acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.CONCILIABLES));
+                        cerrado -> acreditacion.acreditar(
+                                dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.CONCILIABLES, cerrado));
             }
             // R10-18: una orden detenida no se mueve, y la cuenta se vuelve a mirar antes de acreditar o reintentar.
             if (RetencionEnVuelo.detenida(orden.estado())) {
@@ -180,7 +187,11 @@ public class CU28EmitirDesembolso {
                 return retencion.pagoRetenido(dsl, orden, entrada, noApta.get(), ahora);
             }
             if (entrada.exitoso()) {
-                return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS);
+                int cerrado = desembolsos
+                        .cerrarIntentoAclarado(
+                                dsl, orden.id(), ahora, "EXITOSO", null, entrada.mensajeProveedor(), null)
+                        .orElseGet(() -> desembolsos.intentosDe(dsl, orden.id()));
+                return acreditacion.acreditar(dsl, orden, entrada, ctx, ahora, RetencionEnVuelo.VIVAS, cerrado);
             }
 
             // AP-CU28-06: un error definitivo no se reintenta. La cuenta cerrada no se
@@ -191,29 +202,7 @@ public class CU28EmitirDesembolso {
             if (reintento.isPresent() && noApta.isPresent()) { // R10-18: no se reintenta hacia una cuenta no apta
                 return retencion.reintentoRetenido(dsl, orden, entrada, noApta.get(), ahora);
             }
-            if (desembolsos
-                    .cerrarIntentoPendiente(
-                            dsl,
-                            orden.id(),
-                            ahora,
-                            ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
-                            entrada.codigoError(),
-                            entrada.mensajeProveedor(),
-                            reintento.orElse(null))
-                    .isEmpty()) {
-                // No habia intento abierto: el proveedor contesto algo que no se le pidio. Se registra igual,
-                // porque perder esa respuesta seria perder la unica noticia que hay de esa plata.
-                desembolsos.registrarIntento(
-                        dsl,
-                        orden.id(),
-                        numero + 1,
-                        entrada.iniciado(),
-                        ahora,
-                        ReintentoDeDesembolso.resultadoDelFallo(entrada.codigoError()),
-                        entrada.codigoError(),
-                        entrada.mensajeProveedor(),
-                        reintento.orElse(null));
-            }
+            aclaracion.cerrarOAnotar(dsl, orden, entrada, numero, reintento.orElse(null), ahora);
 
             if (reintento.isEmpty() && retencion.desenlaceDesconocido(dsl, orden)) {
                 // R10-33: sin siguiente intento, pero alguno pudo pagarse: «no se si pague» no es «no pague».
@@ -262,7 +251,10 @@ public class CU28EmitirDesembolso {
 
     public record SalidaOrden(UUID ordenId, String estado, String claveIdempotencia, int intentos, boolean esNueva) {}
 
-    /** {@code montoAcreditado}: lo que el proveedor dice haber pagado (2.10.0, opcional; R10-37). */
+    /**
+     * {@code montoAcreditado}: lo que el proveedor dice haber pagado (2.10.0, opcional; R10-37). {@code avisoId}: el
+     * identificador de su aviso, si vino en uno.
+     */
     public record EntradaRespuesta(
             UUID ordenId,
             OffsetDateTime iniciado,
@@ -270,7 +262,8 @@ public class CU28EmitirDesembolso {
             String referenciaProveedor,
             String codigoError,
             String mensajeProveedor,
-            Dinero montoAcreditado) {
+            Dinero montoAcreditado,
+            String avisoId) {
 
         public EntradaRespuesta(
                 UUID ordenId,
@@ -279,7 +272,18 @@ public class CU28EmitirDesembolso {
                 String referenciaProveedor,
                 String codigoError,
                 String mensajeProveedor) {
-            this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, null);
+            this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, null, null);
+        }
+
+        public EntradaRespuesta(
+                UUID ordenId,
+                OffsetDateTime iniciado,
+                boolean exitoso,
+                String referenciaProveedor,
+                String codigoError,
+                String mensajeProveedor,
+                Dinero monto) {
+            this(ordenId, iniciado, exitoso, referenciaProveedor, codigoError, mensajeProveedor, monto, null);
         }
     }
 

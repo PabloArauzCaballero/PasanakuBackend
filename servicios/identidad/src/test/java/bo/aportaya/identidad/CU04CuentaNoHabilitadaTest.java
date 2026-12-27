@@ -14,8 +14,10 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import com.nimbusds.jwt.SignedJWT;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -44,7 +46,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
 
     @BeforeEach
     void armarRefresco() {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -78,7 +80,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         assertThat(resultado.codigo()).contains(CodigoError.de(4, 2));
         assertThat(resultado.sesionId()).isEmpty();
         assertThat(sesionesDe(usuario)).isEqualTo(sesionesAntes);
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT motivo_fallo FROM identidad.intento_autenticacion WHERE usuario_id = ? ORDER BY fecha_hora DESC LIMIT 1",
                         usuario))
                 .isEqualTo("CUENTA_NO_HABILITADA");
@@ -155,7 +157,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         var renovacion = renovar(token);
 
         assertThat(renovacion.renovada()).isFalse();
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT motivo_revocacion FROM identidad.sesion WHERE id = ? AND revocada_en IS NOT NULL",
                         sesion))
                 .isEqualTo("CUENTA_NO_HABILITADA");
@@ -171,11 +173,11 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         UUID interno = fixtura.usuario(telefonoUnico());
         UUID operador = fixtura.usuario(telefonoUnico());
         // Datos SINTETICOS: el detalle que devuelve desbloquear es el de un usuario interno.
-        dsl.execute(
+        siembra.execute(
                 "INSERT INTO identidad.usuario_interno (usuario_id, departamento, cargo) VALUES (?, 'SOPORTE', 'Analista sintetico')",
                 interno);
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
-        dsl.execute(
+        siembra.execute(
                 "INSERT INTO identidad.bloqueo_cuenta (usuario_id, motivo, bloqueada_en, desbloquea_en) VALUES (?, 'INTENTOS_FALLIDOS', ?::timestamptz, ?::timestamptz)",
                 interno,
                 ahora,
@@ -185,22 +187,28 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         var accesos = new AccesosRepositorio();
         var repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
         transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
-            return repositorio.desbloquear(dsl, interno, "verificado por soporte", operador, ahora);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
+            return TransaccionesDePrueba.comoOperador(
+                    dsl, operador, d -> repositorio.desbloquear(d, interno, "verificado por soporte", operador, ahora));
         });
 
         assertThat(bloqueoQueLeeElLogin(interno)).isFalse();
-        assertThat(dsl.fetchValue("SELECT liberada_por FROM identidad.bloqueo_cuenta WHERE usuario_id = ?", interno))
+        assertThat(siembra.fetchValue(
+                        "SELECT liberada_por FROM identidad.bloqueo_cuenta WHERE usuario_id = ?", interno))
                 .isEqualTo(operador);
     }
 
-    /** La MISMA consulta que hace CU04Autenticar (el helper de la base cuenta tambien los liberados). */
+    /** La MISMA consulta que hace CU04Autenticar, con su sesion (el helper de la base cuenta tambien los liberados). */
     private boolean bloqueoQueLeeElLogin(UUID usuario) {
-        return new UsuarioRepositorio().tieneBloqueoVigente(dsl, usuario, OffsetDateTime.now(ZoneOffset.UTC));
+        var ingreso = ContextoSesion.deSistema(
+                EntradaAutenticacion.PROCESO_INGRESO,
+                new Traza(UUID.randomUUID().toString()));
+        return transaccion.<Boolean>execute(e -> new Datos(dsl).conContexto(ingreso, d -> new UsuarioRepositorio()
+                .tieneBloqueoVigente(d, usuario, OffsetDateTime.now(ZoneOffset.UTC))));
     }
 
     private void cambiarEstado(UUID usuario, String estado) {
-        dsl.execute("UPDATE identidad.usuario SET estado = ? WHERE id = ?", estado, usuario);
+        siembra.execute("UPDATE identidad.usuario SET estado = ? WHERE id = ?", estado, usuario);
     }
 
     private ResultadoDeAutenticacion autenticar(String telefono, String clave) {
@@ -221,7 +229,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
     private String emitir(UUID usuario, UUID sesion) {
         return transaccion
                 .execute(e -> {
-                    dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+                    siembra.execute(SEARCH_PATH_DEL_SERVICIO);
                     return refresco.emitir(
                             usuario,
                             sesion,
@@ -234,7 +242,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
 
     private RenovarSesion.Renovacion renovar(String token) {
         return transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             return refresco.renovar(
                     token, "127.0.0.1", "prueba", UUID.randomUUID().toString());
         });

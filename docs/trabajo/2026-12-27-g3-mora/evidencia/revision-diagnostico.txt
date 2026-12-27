@@ -1,0 +1,20 @@
+Base nueva con el esquema de esta rama. Cinco grupos: solo tiene que salir A y B.
+grupos que tienen que salir:
+            n             
+--------------------------
+ B politica con otro tope
+ A sin politica
+(2 rows)
+
+lo que devuelve el diagnostico:
+               grupo_id               |  estado  | moneda | tope_del_grupo | tope_en_aportes | cuotas_con_recargo 
+--------------------------------------+----------+--------+----------------+-----------------+--------------------
+ 5a8abcf6-e2bf-4cea-b3ae-725d95e1f345 | EN_CURSO | BOB    |          50.00 |           80.00 |                  0
+ cd226f00-04ce-4a74-95a1-e145cacc2a45 | ACTIVO   | BOB    |          50.00 |                 |                  0
+(2 rows)
+
+ del_diagnostico_que_no_son_a_ni_b 
+-----------------------------------
+                                 0
+(1 row)
+

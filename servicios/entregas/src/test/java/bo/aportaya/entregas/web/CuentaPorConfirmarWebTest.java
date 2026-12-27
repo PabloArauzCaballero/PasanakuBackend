@@ -40,6 +40,9 @@ class CuentaPorConfirmarWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
@@ -58,6 +61,9 @@ class CuentaPorConfirmarWebTest {
 
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
 
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/cuentas-bancarias")

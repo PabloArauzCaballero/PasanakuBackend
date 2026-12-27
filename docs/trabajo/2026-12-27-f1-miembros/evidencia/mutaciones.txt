@@ -1,0 +1,23 @@
+# Cada parte del arreglo deshecha por separado, en una copia aparte: deben quedar pruebas en rojo
+== abre-con-viejo: salida 1
+   CU155CambioSinAplicarKafkaTest > rechaza reabrir con un aviso viejo lo que quedo sin verificar, con fila previa y sin ella FAILED
+   CU155SinVerificarRepositorioTest > rechaza abrir con una version menor que la que fallo, y conserva la mayor de las que fallaron FAILED
+   CU155SinVerificarRepositorioTest > rechaza abrir sin fila previa: la marca la crea negada, incluso para la version cero FAILED
+   BUILD FAILED in 1m 6s
+== marca-avanza-version: salida 1
+   CU155SinVerificarRepositorioTest > cuadre: marcar no avanza la version aplicada; el reproceso de la que fallo corrige y limpia la marca FAILED
+   BUILD FAILED in 1m
+== falla-como-causa: salida 1
+   ConsumidorDeMiembrosKafkaTest > reintento sin tope de lo que ni se aplica ni se marca, sea baja o no, solo en su tema, y se cuenta FAILED
+   CU155CambioSinAplicarKafkaTest > reintento sin tope de cualquier cambio que no se puede marcar, aunque venga activo o con otro rol > ROL_NUEVO FAILED
+   BUILD FAILED in 1m 27s
+== solo-bajas: salida 1
+   ConsumidorDeMiembrosKafkaTest > reintento sin tope de lo que ni se aplica ni se marca, sea baja o no, solo en su tema, y se cuenta FAILED
+   CU155CambioSinAplicarKafkaTest > reintento sin tope de cualquier cambio que no se puede marcar, aunque venga activo o con otro rol > VENTAS FAILED
+   CU155CambioSinAplicarKafkaTest > reintento sin tope de cualquier cambio que no se puede marcar, aunque venga activo o con otro rol > ROL_NUEVO FAILED
+   BUILD FAILED in 1m 59s
+== sin-fila-no-crea: salida 1
+   CU155CambioSinAplicarKafkaTest > rechaza reabrir con un aviso viejo lo que quedo sin verificar, con fila previa y sin ella FAILED
+   CU155SinVerificarRepositorioTest > rechaza abrir sin fila previa: la marca la crea negada, incluso para la version cero FAILED
+   BUILD FAILED in 48s
+BUILD FAILED in 48s

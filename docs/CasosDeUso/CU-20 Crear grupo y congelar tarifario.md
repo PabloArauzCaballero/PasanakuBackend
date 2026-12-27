@@ -32,7 +32,9 @@ normas: [ASFI transparencia y consumidor financiero]
 ## Flujo principal
 
 1. Se crea [[grupo]] y su [[configuracion_grupo]] (monto de aporte, periodicidad,
-   número de cupos, política de mora).
+   número de cupos, política de mora). El grupo puede fijar ahí el tope de su recargo por mora: en su moneda, mayor que
+   cero y hasta 100. Queda en el reglamento que se firma y no cambia con el grupo en marcha (`R-GRP-24`). Si no lo fija,
+   rige el de la política general, leído en la moneda del grupo.
 2. Se resuelve el tarifario aplicable con [[asignacion_tarifario]] (usuario >
    grupo > segmento > global).
 3. **En la misma transacción**:
@@ -64,6 +66,7 @@ normas: [ASFI transparencia y consumidor financiero]
 | 3a | Ya existe tarifa congelada para el grupo | Rechazo por unicidad (`R-TAR-07`) |
 | 7a | La respuesta de `tarifas` llega repetida, o el grupo ya salió de `BORRADOR` | No cambia nada: el estado no retrocede y no se escribe otro historial |
 | 7b | `tarifas` consume un `grupo_creado` cuyo tarifario no existe | No se congela un precio inventado: el evento se rechaza sin marcarse consumido y se reintenta |
+| 1a | El tope del recargo está en otra moneda, es cero o pasa de 100 | No se crea nada (`AP-CU20-11`) |
 | 4a | Un participante no acepta el reglamento | No se le asigna cupo |
 | — | Se publica un tarifario nuevo mientras el grupo corre | El grupo sigue con su snapshot hasta `vigente_hasta_ciclo_nro`; el nuevo aplica a grupos nuevos |
 
@@ -108,6 +111,7 @@ export const ErroresCU20 = {
 | `TARIFA_YA_CONGELADA` | El grupo ya tiene su snapshot (R-TAR-07) |
 | `SERVICIO_NO_AUTORIZADO` | La licencia no habilita grupos (R-LIC-01) |
 | `KYC_INSUFICIENTE_DEL_CREADOR` | Quien crea no tiene el nivel de verificación mínimo que el grupo le va a exigir a los demás (BASICO) |
+| `TOPE_DEL_RECARGO_INVALIDO` (`AP-CU20-11`) | El tope del recargo por mora no está en la moneda del grupo, es cero o pasa de 100 (R-GRP-24) |
 
 ## Descomposición atómica
 
@@ -135,7 +139,7 @@ export const ErroresCU20 = {
 
 ## Restricciones aplicables
 
-`R-TAR-07` · `R-GRP-04` · `R-BIL-04` · `R-BIL-05` · `R-CON-07` · `R-LIC-01`
+`R-TAR-07` · `R-GRP-04` · `R-GRP-24` · `R-BIL-04` · `R-BIL-05` · `R-CON-07` · `R-LIC-01`
 
 ## Evidencia que deja
 
@@ -145,6 +149,14 @@ export const ErroresCU20 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dado quien crea un grupo y fija el tope de su recargo por mora
+Cuando pide hasta 100,00, en bolivianos o en dolares
+Entonces el grupo lo guarda en su moneda y el reglamento que se firma lo dice
+
+Dado quien crea un grupo sin fijar el tope de su recargo
+Cuando el grupo se guarda
+Entonces no queda ningun tope propio y el reglamento es el de siempre
+
 Dado un organizador que crea un grupo
 Cuando el grupo se guarda
 Entonces su orden de cobro queda por calificacion (modalidad POR_REPUTACION) y no por sorteo

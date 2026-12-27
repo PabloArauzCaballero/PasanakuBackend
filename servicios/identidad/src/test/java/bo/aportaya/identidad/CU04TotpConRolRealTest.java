@@ -75,7 +75,7 @@ class CU04TotpConRolRealTest extends BaseDeCU04 {
 
     private <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
@@ -86,7 +86,7 @@ class CU04TotpConRolRealTest extends BaseDeCU04 {
     }
 
     private int pendientesDe(UUID usuario) {
-        return (Integer) dsl.fetchValue(
+        return (Integer) siembra.fetchValue(
                 """
                 SELECT count(*)::int FROM identidad.factor_mfa
                 WHERE usuario_id = ? AND tipo = 'TOTP' AND confirmado_en IS NULL
@@ -95,7 +95,7 @@ class CU04TotpConRolRealTest extends BaseDeCU04 {
     }
 
     private int confirmadosDe(UUID usuario) {
-        return (Integer) dsl.fetchValue(
+        return (Integer) siembra.fetchValue(
                 """
                 SELECT count(*)::int FROM identidad.factor_mfa
                 WHERE usuario_id = ? AND tipo = 'TOTP' AND confirmado_en IS NOT NULL AND activo

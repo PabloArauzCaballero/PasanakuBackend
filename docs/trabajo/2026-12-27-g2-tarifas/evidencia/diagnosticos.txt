@@ -1,0 +1,140 @@
+Salidas de psql sobre bases descartables, 2026-12-27. Los casos se prepararon para la prueba.
+
+== tarifario_vigente_incompleto.sql sobre la siembra completa
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+
+ version | estado  |       hecho        |  concepto   | orden |  metodo  | tramo | desde | hasta | fijo | porcentual | minimo | maximo | moneda | gratuita 
+---------+---------+--------------------+-------------+-------+----------+-------+-------+-------+------+------------+--------+--------+--------+----------
+       1 | VIGENTE | COMPRA_A_ALIADO    | COM_COMPRA  |    15 | GRATUITO |       |       |       |      |            |        |        | BOB    | t
+       1 | VIGENTE | RECARGA_ACREDITADA | COM_RECARGA |    11 | GRATUITO |       |       |       |      |            |        |        | BOB    | t
+       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | GRATUITO |       |       |       |      |            |        |        | BOB    | t
+(3 rows)
+
+ resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar 
+-----------+----------------------+--------+--------+----------------
+ SEGUIR    |                    1 |      0 |      0 | 
+(1 row)
+
+== porcentajes_fuera_de_rango.sql sobre la siembra completa
+ tabla | id | codigo | valor 
+-------+----+--------+-------
+(0 rows)
+
+ resultado 
+-----------
+ SEGUIR
+(1 row)
+
+== tarifario_antes_del_esquema.sql sobre la siembra completa
+ caso | codigo | version | detalle 
+------+--------+---------+---------
+(0 rows)
+
+ caso | codigo | version | fecha_aviso | dias_preaviso 
+------+--------+---------+-------------+---------------
+(0 rows)
+
+ resultado | frenan 
+-----------+--------
+ SEGUIR    |      0
+(1 row)
+
+== tarifario_vigente_incompleto.sql con COM_RETIRO en 25 fijo y sin la compra (preparado para la prueba)
+ version | estado  |      falta      
+---------+---------+-----------------
+       1 | VIGENTE | COMPRA_A_ALIADO
+(1 row)
+
+ version | estado  |       hecho        |  concepto   | orden |  metodo  | tramo | desde | hasta | fijo  | porcentual | minimo | maximo | moneda | gratuita 
+---------+---------+--------------------+-------------+-------+----------+-------+-------+-------+-------+------------+--------+--------+--------+----------
+       1 | VIGENTE | RECARGA_ACREDITADA | COM_RECARGA |    11 | GRATUITO |       |       |       |       |            |        |        | BOB    | t
+       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 25.00 |            |        |        | BOB    | f
+(2 rows)
+
+ resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar 
+-----------+----------------------+--------+--------+----------------
+ PARAR     |                    1 |      1 |      1 | 1ad8dd3b927d
+(1 row)
+
+== el mismo con la compra puesta: falta confirmar
+ version | estado | falta 
+---------+--------+-------
+(0 rows)
+
+ version | estado  |       hecho        |  concepto   | orden |  metodo  | tramo | desde | hasta | fijo  | porcentual | minimo | maximo | moneda | gratuita 
+---------+---------+--------------------+-------------+-------+----------+-------+-------+-------+-------+------------+--------+--------+--------+----------
+       1 | VIGENTE | COMPRA_A_ALIADO    | COM_COMPRA  |    15 | GRATUITO |       |       |       |       |            |        |        | BOB    | t
+       1 | VIGENTE | RECARGA_ACREDITADA | COM_RECARGA |    11 | GRATUITO |       |       |       |       |            |        |        | BOB    | t
+       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 25.00 |            |        |        | BOB    | f
+(3 rows)
+
+ resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar 
+-----------+----------------------+--------+--------+----------------
+ PARAR     |                    1 |      0 |      1 | ee9294091b15
+(1 row)
+
+== el mismo con -v confirmado=ee9294091b15
+ resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar 
+-----------+----------------------+--------+--------+----------------
+ SEGUIR    |                    1 |      0 |      1 | ee9294091b15
+(1 row)
+== el mismo codigo despues de pasar COM_RETIRO a 26
+ resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar 
+-----------+----------------------+--------+--------+----------------
+ PARAR     |                    1 |      0 |      1 | b38c92f0e64d
+(1 row)
+== tarifario_antes_del_esquema.sql con los cuatro casos preparados, sobre el esquema de antes
+         caso          | codigo | version |             detalle              
+-----------------------+--------+---------+----------------------------------
+ CONCEPTO_REPETIDO     | PRUEBA |       3 | RETIRO_EJECUTADO orden 1: C1, C2
+ SUSTITUIDA_CON_FUTURO | PRUEBA |       2 | 2030-01-01 00:00:00+00
+ SUSTITUIDA_SIN_FECHA  | PRUEBA |       1 | 
+(3 rows)
+
+       caso        | codigo | version |      fecha_aviso       | dias_preaviso 
+-------------------+--------+---------+------------------------+---------------
+ AVISO_SIN_PRECIOS | PRUEBA |       3 | 2026-12-01 00:00:00+00 |            30
+(1 row)
+
+ resultado | frenan 
+-----------+--------
+ PARAR     |      3
+(1 row)
+
+== Desde H1.S10: frena solo la que rige, y el código incluye redondeo e impuestos
+== la que rige cobra el retiro
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | b82252f20e58
+== con su codigo
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ SEGUIR    |                    1 |      0 |      1 | b82252f20e58
+== cambia precio_incluye_impuesto, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | f
+ PARAR     |                    1 |      0 |      1 | 2383be910734
+== cambia gravado_iva, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | t   | f  | t
+ PARAR     |                    1 |      0 |      1 | 1717d4e7dff9
+== cambia gravado_it, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | t  | t
+ PARAR     |                    1 |      0 |      1 | 0eb87e9375f9
+== cambia el redondeo, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | MAS_CERCANO 0.1000 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | 583ce85f1beb
+== cambia la alicuota del IVA, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | c860704cecfd
+== cambia la alicuota del IT, con el codigo de antes
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      0 |      1 | 46993e607c42
+== todo como estaba
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO   | COM_RETIRO  |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ SEGUIR    |                    1 |      0 |      1 | b82252f20e58
+== a la que rige le falta la recarga
+ FRENA  |       1 | VIGENTE | RECARGA_ACREDITADA
+ CONFIRMAR |       1 | VIGENTE | RETIRO_EJECUTADO | COM_RETIRO |    12 | FIJO     |       |       |       | 1.50 |            |        |        | BOB    | BANCARIO 0.01 | f   | f  | t
+ PARAR     |                    1 |      1 |      1 | 6c443aff5ec1
+== tarifario_antes_del_esquema.sql con un redondeo de medio centavo
+ REDONDEO_SIN_CENTAVO | BOB_IMPUESTO |         | 0.0050
+ PARAR     |      1

@@ -102,6 +102,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
+    ("miembro_socio_chat", "version_sin_aplicar"),
+    # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
+    # fijaron: rige el de la politica general.
+    ("grupo", "tope_recargo_mora"),
+    # 2026-12-26 · R-GAR-30: a que expediente anulado reemplaza, y por que se anulo. NULL en todos los de antes.
+    ("registro_incumplimiento", "reemplaza_a_id"),
+    # 2026-12-27 · regla 91.1.2: la moneda de lo que se debia. NULL en los de antes, que se leen en BOB como hasta ahora.
+    ("registro_incumplimiento", "moneda"),
+    ("historial_estado_incumplimiento", "motivo_anulacion"),
     # 2026-12-25 · E7 (CU-143): si el cribado se hizo contra listas inventadas. NULL en los de antes, que se leen como
     # simulados: hasta hoy nunca hubo una fuente real.
     ("cribado_contraparte", "listas_simuladas"),
@@ -122,11 +132,16 @@ COLUMNAS_AGREGADAS = {
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),
     ("devolucion_comision", "rechazada_en"),
+    # 2026-12-27 · CU-34 (R-TAR-08): los precios que se avisaron, para compararlos con los que entran. NULL en los avisos de antes.
+    ("cambio_tarifario", "precios_avisados"),
     # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
     ("solicitud_reverso", "rechazada_por"),
     ("solicitud_reverso", "motivo_rechazo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
     ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-27 · CU-65: si ya habia cobrado su turno al irse. NULL en los retiros de antes hasta que un aviso de ese turno lo
+    # completa, y si no se puede saber.
+    ("solicitud_retiro", "ya_habia_cobrado"),
     # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
     ("solicitud_retiro", "clave_idempotencia"),
     # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
@@ -221,6 +236,16 @@ COLUMNAS_AGREGADAS = {
     ("transaccion_billetera", "participante_id"),
     # 2026-12-25 · cuando se le pregunto al banco por ultima vez por una recarga vencida. NULL: nunca.
     ("orden_recarga", "ultima_consulta_en"),
+    # 2026-12-27 · quien encendio el pago automatico: si la participacion cambia de manos, a la persona nueva no se le cobra.
+    # NULL en las de antes (que nunca cobraron): no se cobran hasta que alguien lo encienda de nuevo.
+    ("preferencia_pago_automatico", "encendido_por"),
+    # 2026-12-27 · la constancia que cierra una corrida apunta a la que la abrio. NULL en la que abre.
+    ("corrida_pago_automatico", "inicio_id"),
+    # 2026-12-27 · cuando devolvio el banco el ultimo pago del turno. NULL en los que nunca se devolvieron.
+    ("turno", "devuelto_en"),
+    # 2026-12-25 · CU-18: desde cuando la cuenta espera que alguien la verifique (registro o pedido de revision). Ordena la
+    # cola del operador. NULL en las de antes: no se guardaba y no se inventa una fecha; salen primero (regla 97.4.1).
+    ("cuenta_bancaria_beneficiario", "en_espera_desde"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -370,9 +395,18 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-02 · EJEC10 (R10-23): la referencia con que el proveedor CONFIRMO la cancelacion de una orden que le habia
     # llegado. Sin ella la base no deja pasar a CANCELADA una orden con intento abierto (nunca dos pagos).
     ("orden_desembolso", "cancelacion_proveedor_ref"),
+    # 2026-12-25 · el banco devolvio la plata de la orden: cuando, con que referencia y por que codigo. NULL en las demas.
+    ("orden_desembolso", "devuelta_en"),
+    ("orden_desembolso", "devolucion_ref"),
+    ("orden_desembolso", "motivo_devolucion"),
     # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
     # de antes (decisiones de primera mano) y en toda decision de primera mano.
     ("verificacion_cuenta_destino", "revisa_a_id"),
+    # 2026-12-27 · CU-18: sobre que banco, tipo y moneda se decidio. Una rechazada se corrige sobre la misma fila, y quien la
+    # revisa tiene que ver que cambio. NULL en las decisiones de antes: no se guardaba y no se inventa.
+    ("verificacion_cuenta_destino", "entidad_decidida"),
+    ("verificacion_cuenta_destino", "tipo_decidido"),
+    ("verificacion_cuenta_destino", "moneda_decidida"),
     # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
     # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
     ("beneficiario_final", "sustituido_en"),
@@ -544,7 +578,7 @@ VALORES = {
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
-    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO", "ANULADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],
@@ -1101,6 +1135,7 @@ def generar():
     escribir_base()
     escribir_esquemas()
     escribir_infra_mensajeria()
+    escribir_indices_en_linea()
     escribir_infra_borradores()
     escribir_permisos_finales()
     escribir_append_only()
@@ -1456,7 +1491,9 @@ def escribir_permisos_finales():
         r = rol_de(e)
         L += [f"REVOKE UPDATE ON {e}.evento_dominio FROM {r};",
               f"GRANT UPDATE ({cols_estado}) ON {e}.evento_dominio TO {r};",
-              f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};"]
+              f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};",
+              f"REVOKE UPDATE ON {e}.evento_apartado FROM {r};",
+              f"GRANT UPDATE ({', '.join(INFRA_MENSAJERIA['evento_apartado'])}) ON {e}.evento_apartado TO {r};"]
     L.append("")
     L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
           "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
@@ -1553,6 +1590,35 @@ def _grants_de_alarmas():
     return L
 
 
+def _indice_por_agregado(esquema, en_linea):
+    """El indice de los avisos sin salir de cada caso. Una sola definicion para la base nueva y para la que ya tiene datos."""
+    return (f"CREATE INDEX {en_linea}IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'agregado')}"
+            f" ON {esquema}.evento_dominio (agregado_id, ocurrido_en, id)"
+            " WHERE estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO');")
+
+
+def escribir_indices_en_linea():
+    """Indices nuevos sobre tablas con trafico: CONCURRENTLY no puede ir en la transaccion de aplicar.sql.
+
+    Lo corre `despliegue/aplicar-esquema.sh` ANTES de aplicar.sql. En una base nueva no hace nada (las tablas no
+    existen todavia) y el mismo indice lo crea mensajeria.sql sobre la tabla vacia.
+    """
+    L = ["-- Indices que se crean SIN bloquear las escrituras, sobre una base que ya tiene datos.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "-- Va fuera de cualquier transaccion (psql sin -1): CREATE INDEX CONCURRENTLY no la admite.",
+         "-- Un intento cortado deja el indice invalido, que ocupa el nombre y no sirve: se borra y se rehace.",
+         "\\set ON_ERROR_STOP on",
+         ""]
+    for e in esquemas_de_servicio():
+        nombre = ident('ix', e, 'evtdom', 'agregado')
+        L += [f"SELECT 'DROP INDEX CONCURRENTLY {e}.{nombre}' FROM pg_index",
+              f" WHERE indexrelid = to_regclass('{e}.{nombre}') AND NOT indisvalid \\gexec",
+              f"SELECT $crear${_indice_por_agregado(e, 'CONCURRENTLY ').rstrip(';')}$crear$",
+              f" WHERE to_regclass('{e}.evento_dominio') IS NOT NULL AND to_regclass('{e}.{nombre}') IS NULL \\gexec",
+              ""]
+    (OUT / "15_infra" / "indices_en_linea.sql").write_text("\n".join(L), encoding="utf-8")
+
+
 def _ddl_infra(esquema, tabla):
     """DDL de una tabla de infraestructura de mensajeria en un esquema (ADR-027).
 
@@ -1578,7 +1644,7 @@ def _ddl_infra(esquema, tabla):
             "  publicado_en        TIMESTAMPTZ,",
             "  estado              VARCHAR(15) NOT NULL DEFAULT 'PENDIENTE'",
             f"    CONSTRAINT {ident('ck', esquema, 'evtdom', 'estado')}",
-            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO')),",
+            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO')),",
             "  intentos            SMALLINT    NOT NULL DEFAULT 0,",
             "  -- H2.S3.M1: tomar-publicar-marcar en transacciones cortas, sin la red",
             "  -- adentro (ADR-018). tomado_en/tomado_por identifican QUE relevo tomo la",
@@ -1602,7 +1668,7 @@ def _ddl_infra(esquema, tabla):
             "  ADD COLUMN IF NOT EXISTS proximo_intento_en  TIMESTAMPTZ,",
             f"  DROP CONSTRAINT IF EXISTS {ident('ck', esquema, 'evtdom', 'estado')},",
             f"  ADD CONSTRAINT {ident('ck', esquema, 'evtdom', 'estado')}",
-            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO'));",
+            "    CHECK (estado IN ('PENDIENTE', 'TOMADO', 'PUBLICADO', 'FALLIDO', 'APARTADO'));",
             f"-- Indice parcial de despacho: el relevo solo mira lo PENDIENTE listo para",
             f"-- reintentar (proximo_intento_en nulo o ya paso).",
             f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'despacho')}",
@@ -1611,7 +1677,39 @@ def _ddl_infra(esquema, tabla):
             f"-- de marcar PUBLICADO/backoff): el siguiente relevo lo vuelve a tomar.",
             f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'evtdom', 'tomado')}",
             f"  ON {q} (tomado_en) WHERE estado = 'TOMADO';",
+            f"-- Lo que un caso tiene sin salir (166): el relevo no publica un aviso si otro anterior",
+            f"-- del mismo agregado espera. En una base con datos ya lo creo, sin bloquear,",
+            f"-- 15_infra/indices_en_linea.sql (corre antes, fuera de la transaccion).",
+            _indice_por_agregado(esquema, ""),
             f"COMMENT ON TABLE {q} IS 'Outbox transaccional del servicio (ADR-027).';",
+            "",
+        ]
+    if tabla == "evento_apartado":
+        return [
+            f"-- 166 · aviso que no se podia publicar y se aparto a mano: motivo y DOS personas distintas.",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id             UUID         NOT NULL DEFAULT gen_random_uuid(),",
+            "  evento_id      UUID         NOT NULL,",
+            "  motivo         VARCHAR(500) NOT NULL,",
+            "  propuesto_por  VARCHAR(100) NOT NULL,",
+            "  propuesto_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),",
+            "  confirmado_por VARCHAR(100),",
+            "  confirmado_en  TIMESTAMPTZ,",
+            "  vuelto_por     VARCHAR(100),",
+            "  vuelto_en      TIMESTAMPTZ,",
+            "  motivo_vuelta  VARCHAR(500),",
+            f"  CONSTRAINT {ident('pk', esquema, 'evtapart')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('fk', esquema, 'evtapart', 'evento')} FOREIGN KEY (evento_id) REFERENCES {esquema}.evento_dominio (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'motivo')} CHECK (length(btrim(motivo)) >= 10),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'propone')} CHECK (btrim(propuesto_por) <> ''),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'dos')} CHECK (lower(btrim(confirmado_por)) <> lower(btrim(propuesto_por))),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'confirma')} CHECK ((confirmado_por IS NULL) = (confirmado_en IS NULL)),",
+            f"  CONSTRAINT {ident('ck', esquema, 'evtapart', 'vuelta')} CHECK ((vuelto_en IS NULL) = (vuelto_por IS NULL)",
+            "    AND (vuelto_en IS NULL) = (motivo_vuelta IS NULL))",
+            ");",
+            f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', esquema, 'evtapart', 'abierto')}",
+            f"  ON {q} (evento_id) WHERE vuelto_en IS NULL;",
+            f"COMMENT ON TABLE {q} IS 'Avisos apartados a mano: quien propuso, quien confirmo, por que y si se deshizo (166).';",
             "",
         ]
     if tabla == "evento_consumido":

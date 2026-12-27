@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -18,24 +18,24 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
 class CU69ValidarTokenDeInvitacionTest {
     private static final String TELEFONO = "+59176543210";
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static ValidarTokenDeInvitacion validar;
     private static EmitirTokenDeInvitacion emitir;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         // El secreto de invitaciones es el mismo del emisor: el hash se firma con HMAC, no con SHA-256 a secas.
         var secretos = new SecretoDeInvitacion("secreto-sintetico-exclusivo-pruebas-cu69-validar-0");
         validar = new ValidarTokenDeInvitacion(new Datos(dsl), secretos);
@@ -44,10 +44,10 @@ class CU69ValidarTokenDeInvitacionTest {
 
     @Test
     void soloElTitularDelTelefonoConElSecretoVigentePuedeUsarElEnlace() {
-        UUID titular = new FixturaDeIdentidad(dsl).usuario(TELEFONO);
-        UUID tercero = new FixturaDeIdentidad(dsl).usuario("+59176543211");
+        UUID titular = new FixturaDeIdentidad(siembra).usuario(TELEFONO);
+        UUID tercero = new FixturaDeIdentidad(siembra).usuario("+59176543211");
         UUID politica = UUID.randomUUID();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                   (id, proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
@@ -76,7 +76,7 @@ class CU69ValidarTokenDeInvitacionTest {
         assertThat(verificar(token, secreto, TELEFONO, tercero)).isFalse();
         assertThat(verificar(token, secreto, "+59176543211", titular)).isFalse();
 
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE id = ?", token);
         assertThat(verificar(token, secreto, TELEFONO, titular)).isFalse();
     }

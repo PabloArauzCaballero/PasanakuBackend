@@ -3,7 +3,7 @@
 # Cada regla es DATO: un detector (SQL de solo lectura), un responsable por rol del catalogo
 # sembrado, un procedimiento que existe en el repo, y el evento de notificacion con que se
 # avisa. Lo evalua despliegue/alertas/evaluar_alarmas.py; lo cuida
-# plataforma/comun-pruebas (AlarmasContratoTest) y lo prueba con incidentes inyectados
+# plataforma/comun-pruebas (los Alarmas*ContratoTest) y lo prueba con incidentes inyectados
 # despliegue/ensayos/alarmas/ensayo_alarmas.sh.
 #
 # LOS UMBRALES DE ABAJO SON SINTETICOS (apto_produccion: false). Cuanto tiempo de atraso, de
@@ -41,6 +41,7 @@ parametros:
   dinero_minutos: 15        # minutos que un pedido de dinero puede esperar a nucleo (provisorio)
   sin_acreditar_minutos: 5  # minutos que puede esperar una plata cobrada y no sumada antes de avisar (provisorio)
   pendiente_horas: 24       # horas que un pendiente de Tesoreria puede seguir abierto antes de avisar (orquestadora, 2026-12-25)
+  logro_dias: 30            # dias que un «Grupo perfecto» puede esperar que se cierre un expediente (provisorio)
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
@@ -881,6 +882,184 @@ reglas:
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
 
+  # El control de las 04:40 (ADR-096) informa al libro lo que falte y cuenta lo que quedo. Lo informado que no se asento es ALR-59, que lo ve
+  # a los 30 minutos: aca solo va lo que esa no puede ver.
+  - id: ALR-67
+    nombre: control_del_erp_incompleto
+    aviso: "El control diario de los documentos de la empresa contra el libro no terminó bien: si falta uno, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      El control que corre a las 04:40 de La Paz fallo o no pudo avisarle al libro algun documento, o pasaron mas de 26 horas sin una
+      corrida completa.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_CONTROL_DEL_ERP
+    runbook: docs/operacion/alarmas/ALR-67-control-del-erp-incompleto.md
+    fuente: prometheus
+    # Lo primero, lo que el contador subio en 25 horas: abarca la ultima corrida, y calla una hora despues de la siguiente si salio bien.
+    # `increase` cuenta tambien lo anterior a un reinicio: erp publica cada contador en cero al arrancar.
+    # Lo segundo, igual que ALR-15; esta medida nace en cero y no en NaN.
+    # Supone una sola copia de erp: con dos, sus series no se distinguen hasta que cada una mande `service.instance.id`.
+    detector: |
+      count(
+        (sum(increase(aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"}[25h])) > 0)
+        or
+        (group(present_over_time(aportaya_erp_libro_control_ultimo_exito_epoch_segundos[6d] offset 26h))
+          unless (max(max_over_time(aportaya_erp_libro_control_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600)))
+
+  - id: ALR-61
+    nombre: cuota_debitada_sin_figurar_pagada
+    aviso: "Se debitó una cuota y su pago figura rechazado o no existe. Alguien pagó y la cuota no lo muestra: seguí el procedimiento."
+    enlace: /tablero
+    descripcion: >-
+      nucleo-financiero debito una cuota y en aportes ese pago figura rechazado, o no existe. La plata salio y la cuota sigue
+      pendiente. Suena hasta que el debito se revierte.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_CUOTA_DEBITADA_SIN_PAGAR
+    runbook: docs/operacion/alarmas/ALR-61-cuota-debitada-sin-figurar-pagada.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_debitos_sin_cuota()
+    evidencia: |
+      SELECT motivo, cuantos, desde FROM aportes.fn_ops_debitos_sin_cuota()
+
+  - id: ALR-62
+    nombre: pago_automatico_sin_pedir
+    aviso: "Hay cuotas con pago automático que no se pudieron pedir. Esas personas creen que se pagan solas: hay que resolverlo hoy."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      La ultima corrida del pago automatico no pudo pedir una o mas cuotas o se corto, o falta la de hoy (00:30, La Paz). Se repite
+      cada tres horas, asi que puede resolverse sola en la siguiente.
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_PAGO_AUTOMATICO_SIN_PEDIR
+    runbook: docs/operacion/alarmas/ALR-62-pago-automatico-sin-pedir.md
+    detector: |
+      SELECT coalesce(sum(cuantas), 0) FROM aportes.fn_ops_pago_automatico(now())
+    evidencia: |
+      SELECT motivo, cuantas, ultima_corrida FROM aportes.fn_ops_pago_automatico(now())
+
+  - id: ALR-68
+    nombre: accesos_de_negocio_sin_verificar
+    aviso: "Hay personas sin entrar a los chats de un negocio porque un cambio de su acceso no se pudo aplicar. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Los chats recibieron un alta, un cambio o una baja de alguien que atiende un negocio y no lo pudieron aplicar: esa persona
+      queda sin acceso a ese negocio hasta que se aplique.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-68-accesos-de-negocio-sin-verificar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
+    evidencia: |
+      SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
+
+  - id: ALR-69
+    nombre: accesos_de_negocio_sin_marcar
+    aviso: "Un cambio en quién atiende un negocio no se puede guardar en los chats. Es urgente: puede haber accesos que ya no corresponden."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Los chats no pudieron aplicar ni marcar un cambio de acceso y lo reintentan sin fin. El acceso sigue como estaba y los
+      cambios que vienen detras esperan.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-69-accesos-de-negocio-sin-marcar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_chat_accesos_sin_marcar_total - aportaya_chat_accesos_sin_marcar_total offset 15m) >= 0 or aportaya_chat_accesos_sin_marcar_total) > 0)
+
+  - id: ALR-54
+    nombre: caso_retenido
+    aviso: "Hay operaciones o personas con avisos que no llegan al resto del sistema: uno falla y los que siguen lo esperan."
+    enlace: /sistemas/outbox
+    descripcion: >-
+      Un aviso que falla hace mas de :cola_minutos minutos retiene a los posteriores de su mismo caso: salen en
+      orden, asi que esperan. Los demas casos siguen. No se resuelve solo si el aviso no se puede publicar nunca.
+    severidad: CRITICA        # solo las criticas salen por correo, y esta tiene que llegar a sistemas por correo
+    reservada: false
+    cuenta_casos: true        # cada caso retenido lo resuelve una persona: uno nuevo se avisa aunque haya otro abierto
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-54-caso-retenido.md
+    detector: "@casos_retenidos"
+    evidencia: "@casos_retenidos_por_esquema"
+
+  # El umbral de un dia vive en la funcion: la misma que mira la prueba de garantia. Los que esperan el fin de una gracia no cuentan.
+  - id: ALR-70
+    nombre: avisos_de_mora_demorados
+    aviso: "Hay cuotas atrasadas que hace más de un día no se pueden confirmar: a esas personas todavía no se les avisó. Seguí el procedimiento."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Garantia recibio el aviso de una cuota en mora y paso mas de un dia sin poder confirmar que se debe, o sin que nadie lo
+      retome. Mientras tanto a la persona no se le avisa ni se le muestra nada, y su plazo para responder no corre.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_AVISO_DE_MORA_DEMORADO
+    runbook: docs/operacion/alarmas/ALR-70-avisos-de-mora-demorados.md
+    detector: |
+      SELECT aportes.fn_ops_avisos_de_mora_demorados()
+    evidencia: |
+      SELECT aportes.fn_ops_avisos_de_mora_demorados() AS cuantos
+
+  # Lo resuelve quien decide los descargos y las apelaciones, que es Cumplimiento: por eso va reservada.
+  - id: ALR-71
+    nombre: grupo_perfecto_sin_resolver
+    aviso: "Hay grupos que terminaron y siguen esperando que se cierre un expediente para saber si les corresponde «Grupo perfecto»."
+    enlace: /cumplimiento/descargos
+    descripcion: >-
+      Hay grupos que cerraron su ciclo hace mas de :logro_dias dias y siguen pendientes: un expediente de atraso de ese ciclo no se
+      cerro, o la revision que corre cada hora no los esta mirando. Hasta que se resuelva no se les otorga el logro ni se les devuelve
+      antes el fondo.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_LOGRO_SIN_RESOLVER
+    runbook: docs/operacion/alarmas/ALR-71-grupo-perfecto-sin-resolver.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_logros_pendientes(:logro_dias)
+    evidencia: |
+      SELECT cuantos, desde, sin_revisar FROM aportes.fn_ops_logros_pendientes(:logro_dias)
+
+  # CU-215: antes solo quedaba en el log de grupos. Mientras no se resuelva, nadie de ese grupo recibe lo que falta repartir.
+  - id: ALR-72
+    nombre: entrega_devuelta_sin_saber_de_quien
+    aviso: "El banco devolvió un pago y no se sabe de quién es: ese grupo no puede terminar de repartirse. Seguí el procedimiento."
+    enlace: /operacion/repartos
+    descripcion: >-
+      El banco devolvio el pago de un turno a alguien que se retiro, y no quedo guardado si ya habia cobrado al irse. No se paga, no se
+      anula ni se reparte hasta que dos personas lo aclaren con el libro. Cuenta grupos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ENTREGA_DEVUELTA_SIN_DUENO
+    runbook: docs/operacion/alarmas/ALR-72-entrega-devuelta-sin-saber-de-quien.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_devueltas_sin_saber_de_quien()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_devueltas_sin_saber_de_quien()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
@@ -890,3 +1069,12 @@ outbox:
     (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
     OR (estado = 'TOMADO' AND tomado_en < now() - make_interval(mins => :cola_minutos))
     OR estado = 'FALLIDO'
+  # ALR-54: el aviso `r` ya fallo, sigue sin salir, y hay otro posterior de su mismo agregado esperandolo. «Ya fallo» se mira
+  # por estado, intentos y proximo intento: rol_alarmas no lee el texto del error, y el rescate pone los intentos en cero.
+  retiene: >-
+    r.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
+    AND (r.estado = 'FALLIDO' OR r.intentos > 0 OR r.proximo_intento_en IS NOT NULL)
+    AND r.ocurrido_en < now() - make_interval(mins => :cola_minutos)
+    AND EXISTS (SELECT 1 FROM {esquema}.evento_dominio p
+                 WHERE p.agregado_id = r.agregado_id AND p.estado IN ('PENDIENTE', 'TOMADO', 'FALLIDO')
+                   AND (p.ocurrido_en, p.id) > (r.ocurrido_en, r.id))

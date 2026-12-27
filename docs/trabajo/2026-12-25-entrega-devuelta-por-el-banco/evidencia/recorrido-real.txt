@@ -1,0 +1,55 @@
+# Servicios reales (imagenes de esta rama), Kafka y PostgreSQL. Aviso del banco firmado, por HTTP. Datos sinteticos.
+  antes: entrega=AUTORIZADA · billetera=25.00 · asientos=0
+pago (200, '{"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}')
+  NO llego a 1 asientos
+  pagada: entrega=ENTREGADA · billetera=3025.00 · asientos=0
+devolucion con firma mala 401
+parcial (200, '{"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}')
+  sin cambios: entrega=ENTREGADA · billetera=3025.00 · asientos=0
+devolucion (200, '{"resultado":"PROCESADO","estadoDeLaOrden":"DEVUELTA_POR_BANCO"}')
+  devuelta: entrega=AUTORIZADA · billetera=3025.00 · asientos=2
+repetida (200, '{"resultado":"PROCESADO","estadoDeLaOrden":"DEVUELTA_POR_BANCO"}')
+  igual: entrega=AUTORIZADA · billetera=3025.00 · asientos=2
+pago nuevo (200, '{"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}')
+  pagada otra vez: entrega=ENTREGADA · billetera=2025.00 · asientos=3
+74|f|2.1.02|1000.00|0.00
+74|f|1.1.01|0.00|1000.00
+75|t|1.1.01|1000.00|0.00
+75|t|2.1.02|0.00|1000.00
+76|f|2.1.02|1000.00|0.00
+76|f|1.1.01|0.00|1000.00
+sumas 3000.00|3000.00
+ENTREGA_DE_FONDO|1000.00|DEBITO GRUPO, CREDITO PUENTE_CUSTODIA
+REVERSO|1000.00|CREDITO GRUPO, DEBITO PUENTE_CUSTODIA
+ENTREGA_DE_FONDO|1000.00|DEBITO GRUPO, CREDITO PUENTE_CUSTODIA
+entrega cee658dc-5600-4315-863c-980e6b45a307
+
+# Nucleo apagado mientras se paga, se devuelve y se paga de nuevo (tres vueltas; la tercera sin plata en el pozo)
+  antes, nucleo apagado: entrega=AUTORIZADA · billetera=2025.00 · asientos=0
+pago {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+devolucion {"resultado":"PROCESADO","estadoDeLaOrden":"DEVUELTA_POR_BANCO"}
+pago nuevo {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+  nucleo apagado: entrega=ENTREGADA · billetera=2025.00 · asientos=0
+  al dia en 71 s con el arranque incluido
+  nucleo de vuelta: entrega=ENTREGADA · billetera=1025.00 · asientos=3
+
+  antes, nucleo apagado: entrega=AUTORIZADA · billetera=1025.00 · asientos=0
+pago {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+devolucion {"resultado":"PROCESADO","estadoDeLaOrden":"DEVUELTA_POR_BANCO"}
+pago nuevo {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+  nucleo apagado: entrega=ENTREGADA · billetera=1025.00 · asientos=0
+  al dia en 70 s con el arranque incluido
+  nucleo de vuelta: entrega=ENTREGADA · billetera=25.00 · asientos=3
+
+  antes, nucleo apagado: entrega=AUTORIZADA · billetera=25.00 · asientos=0
+pago {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+devolucion {"resultado":"PROCESADO","estadoDeLaOrden":"DEVUELTA_POR_BANCO"}
+pago nuevo {"resultado":"PROCESADO","estadoDeLaOrden":"ACREDITADA"}
+  nucleo apagado: entrega=ENTREGADA · billetera=25.00 · asientos=0
+  NO llego a 3 asientos
+  al dia en 201 s con el arranque incluido
+  nucleo de vuelta: entrega=ENTREGADA · billetera=25.00 · asientos=0
+cola muerta: topico=aportaya.entregas.entrega_reversada particion=0 offset=4 event_id=9608d729-efe4-4376-be6c-d553962d6768 causa=ErrorDeNegocio
+cola muerta: topico=aportaya.entregas.desembolso_acreditado particion=0 offset=8 event_id=2aeb4116-e39a-4070-ad62-a64688359fd0 causa=ErrorDeNegocio
+cola muerta: topico=aportaya.entregas.desembolso_acreditado particion=0 offset=9 event_id=daa3971d-8cf4-4fbf-bbab-13f24b8454dc causa=ErrorDeNegocio
+

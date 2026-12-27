@@ -206,7 +206,8 @@ LECTURA_DE_ALARMAS = {
                                                 "saldo_dinero_electronico", "diferencia"),
     "nucleo_financiero.cuenta_custodia": ("id", "estado", "tipo", "moneda"),
 }
-LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("estado", "ocurrido_en", "tomado_en")
+# ALR-54 mira que un aviso no retenga a los posteriores de su caso: identificadores e intentos, nunca el contenido ni el error.
+LECTURA_DEL_OUTBOX_PARA_ALARMAS = ("id", "agregado_id", "estado", "ocurrido_en", "tomado_en", "intentos", "proximo_intento_en")
 
 LECTOR_DE_REPORTES = "auditoria"
 
@@ -349,6 +350,8 @@ INFRA_MENSAJERIA = {
         "tomado_en", "tomado_por", "ultimo_error", "proximo_intento_en",
     ],
     "evento_consumido": [],
+    # 166: quien aparto un aviso que no sale nunca. Lo propuesto no se reescribe: solo se confirma o se deshace.
+    "evento_apartado":  ["confirmado_por", "confirmado_en", "vuelto_por", "vuelto_en", "motivo_vuelta"],
     "shedlock":         ["lock_until", "locked_at", "locked_by"],
 }
 INFRA_ORQUESTADOR = {
@@ -467,6 +470,8 @@ RUTAS_SENSIBLES = {
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # Condicion 146: la simulacion publica de costos no tiene sesion; la corta la tasa.
+    "tarifas":           ["/comisiones/costo"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros",
                           "/plataforma/errores-de-cliente"],  # CU-189: recepcion publica
@@ -582,6 +587,8 @@ APPEND_ONLY = {
     "hecho_contable_recibido",
     # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
     "control_saldo_contable",
+    # ALR-62 · la constancia de cada corrida del pago automatico: retocarla esconderia cuotas sin pedir.
+    "corrida_pago_automatico",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # R-CTB-21 (ADR-097) · cada extracto entregado prueba que se entrego: corregirlo es emitir otro.
@@ -794,6 +801,7 @@ OVERRIDES = {
     "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
+    "reemplaza_a_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
     "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
@@ -872,6 +880,7 @@ OVERRIDES = {
     "usuario_obligado_id": "usuario", "responsable_usuario_id": "usuario",
     # --- M13: contabilidad financiera y ERP ---
     "cuenta_padre_id": "cuenta_contable",
+    "inicio_id": "corrida_pago_automatico",
     "cuenta_activo_id": "cuenta_contable",
     "cuenta_depreciacion_id": "cuenta_contable",
     "cuenta_gasto_depreciacion_id": "cuenta_contable",

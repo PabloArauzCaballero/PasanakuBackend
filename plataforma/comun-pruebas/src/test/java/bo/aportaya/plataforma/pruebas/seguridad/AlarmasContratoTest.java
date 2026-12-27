@@ -11,20 +11,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * H13.S1.M5 · Las reglas de alerta son verificables: cada una apunta a un detector que SOLO
- * LEE tablas que existen, a un responsable que existe en el catalogo de roles, a un
- * procedimiento completo, y a un aviso con la forma que {@code notificaciones} acepta.
+ * H13.S1.M5 · Las reglas de alerta son verificables: cada una apunta a un responsable que existe en el catalogo de roles, a un
+ * procedimiento completo, y a un aviso con la forma que {@code notificaciones} acepta. Cuales son lo fija
+ * {@link AlarmasEsperadasContratoTest}, y que leen, {@link AlarmasDetectoresContratoTest}.
  *
  * <p>Fija la FORMA del aviso, sin el servicio corriendo (regla 65). Que cada alarma SUENE se prueba con incidentes
  * inyectados en {@code despliegue/ensayos/alarmas/ensayo_alarmas.sh}.
@@ -35,90 +29,11 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<Object> CUMPLIMIENTO = Set.of("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
-    private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja",
-            "atraso_de_aportes",
-            "cola_detenida",
-            "conciliacion_vencida",
-            "correo_cerca_del_tope",
-            "requerimiento_por_vencer",
-            "control_de_operaciones",
-            "administrador_sin_correo",
-            "servicio_con_errores",
-            "proveedor_fallando",
-            "servicio_sin_senal",
-            "mensajes_en_cola_muerta",
-            "compras_trabadas",
-            "errores_de_la_app_sin_registrar",
-            "dinero_sin_asentar",
-            "libro_contable_apagado",
-            "devoluciones_sin_resolver",
-            "plata_sin_acreditar",
-            "asientos_sin_sellar",
-            "control_del_sello_detenido",
-            "aviso_de_seguridad_sin_salir",
-            "sin_superusuario",
-            "compras_a_medio_pedir",
-            "restituciones_pendientes",
-            "historia_alterada",
-            "cuentas_que_no_cuadran",
-            "proveedor_contradice",
-            "cuenta_de_negocio_sin_avisar",
-            "cotizacion_por_vencer",
-            "control_de_cadenas_detenido",
-            "saldos_contables_distintos",
-            "control_de_saldos_detenido",
-            "cuentas_de_cobro_sin_comprobar",
-            "falta_dinero_en_custodia",
-            "sobra_dinero_en_custodia",
-            "aprobada_sin_activar",
-            "prueba_de_alarmas",
-            "hechos_de_la_empresa_sin_asentar",
-            "accesos_de_negocio_sin_avisar");
-    private static final Pattern ESCRITURA =
-            Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
-    private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
-    private static final Pattern TABLA = Pattern.compile("\\b([a-z_]+)\\.([a-z_]+)\\b");
-
-    private static Path raiz;
-    private static Map<String, Object> config;
-
-    @BeforeAll
-    @SuppressWarnings("unchecked")
-    static void leer() throws IOException {
-        raiz = Path.of("").toAbsolutePath();
-        while (raiz != null && !Files.isDirectory(raiz.resolve("servicios"))) {
-            raiz = raiz.getParent();
-        }
-        config = new Yaml().load(Files.readString(raiz.resolve("despliegue/alertas/reglas.yml")));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> reglas() {
-        return (List<Map<String, Object>>) config.get("reglas");
-    }
-
-    /** Las reglas de una fuente; sin {@code fuente} es SQL contra la base. */
-    private static List<Map<String, Object>> reglasDe(String fuente) {
-        return reglas().stream()
-                .filter(r -> java.util.Objects.equals(r.get("fuente"), fuente))
-                .toList();
-    }
-
-    @Test
-    @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
-    void estanTodas() {
-        assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
-                .isEqualTo(TIPOS_ESPERADOS);
-        assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
-                .as("ids unicos")
-                .isEqualTo(TIPOS_ESPERADOS.size());
-    }
 
     @Test
     @DisplayName("rechaza: umbrales sin fuente no se declaran aptos para produccion (regla 97.5.4)")
     void losUmbralesSinteticosNoSonDeProduccion() {
-        assertThat(config.get("apto_produccion"))
+        assertThat(ReglasDeAlarma.CONFIG.get("apto_produccion"))
                 .as("mientras los umbrales sean sinteticos, apto_produccion debe ser false")
                 .isEqualTo(false);
     }
@@ -128,7 +43,7 @@ class AlarmasContratoTest {
     void responsablesDelCatalogo() throws IOException {
         Set<String> roles = rolesSembrados();
         List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglas()) {
+        for (Map<String, Object> r : ReglasDeAlarma.todas()) {
             String id = (String) r.get("id");
             if (!SEVERIDADES.contains(r.get("severidad"))) {
                 faltas.add(id + ": severidad invalida");
@@ -156,8 +71,8 @@ class AlarmasContratoTest {
     @DisplayName("rechaza: todo procedimiento existe y tiene las seis secciones del runbook")
     void procedimientoCompleto() throws IOException {
         List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglas()) {
-            Path runbook = raiz.resolve((String) r.get("runbook"));
+        for (Map<String, Object> r : ReglasDeAlarma.todas()) {
+            Path runbook = ReglasDeAlarma.RAIZ.resolve((String) r.get("runbook"));
             if (!Files.isRegularFile(runbook)) {
                 faltas.add(r.get("id") + ": no existe " + runbook);
                 continue;
@@ -176,92 +91,12 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName("rechaza: los detectores solo leen, usan parametros declarados y tablas que existen en el esquema")
-    void detectoresDeSoloLectura() throws IOException {
-        Set<String> declarados = ((Map<?, ?>) config.get("parametros"))
-                .keySet().stream().map(String::valueOf).collect(Collectors.toSet());
-        Set<String> tablas = TablasDelEsquema.leer(raiz);
-        List<String> faltas = new ArrayList<>();
-        for (Map<String, Object> r : reglasDe(null)) {
-            for (String clave : List.of("detector", "evidencia")) {
-                String sql = String.valueOf(r.get(clave));
-                if (sql.startsWith("@")) {
-                    continue;
-                }
-                if (!sql.strip().toLowerCase(java.util.Locale.ROOT).startsWith("select")) {
-                    faltas.add(r.get("id") + "." + clave + ": no empieza con SELECT");
-                }
-                if (ESCRITURA.matcher(sql).find()) {
-                    faltas.add(r.get("id") + "." + clave + ": contiene una palabra de escritura");
-                }
-                Matcher p = PARAMETRO.matcher(sql);
-                while (p.find()) {
-                    if (!declarados.contains(p.group(1))) {
-                        faltas.add(r.get("id") + "." + clave + ": parametro :" + p.group(1) + " sin declarar");
-                    }
-                }
-                // Lo que va entre comillas es un valor (el tipo de un evento), no una tabla.
-                Matcher t = TABLA.matcher(sql.replaceAll("'[^']*'", "''"));
-                while (t.find()) {
-                    String referencia = t.group(1) + "." + t.group(2);
-                    if (esEsquemaDeServicio(t.group(1)) && !tablas.contains(referencia)) {
-                        faltas.add(r.get("id") + "." + clave + ": la tabla " + referencia + " no existe en sql/");
-                    }
-                }
-            }
-        }
-        assertThat(faltas).isEmpty();
-    }
-
-    @Test
-    @DisplayName(
-            "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
-    void elControlDeOperacionesNoIdentifica() throws IOException {
-        var regla = reglas().stream()
-                .filter(r -> "ALR-07".equals(r.get("id")))
-                .findFirst()
-                .orElseThrow();
-        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
-                .as("no sale de Cumplimiento")
-                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
-        assertThat(String.valueOf(regla.get("evidencia")).strip().split("\\s+FROM\\s+"))
-                .as("lee solo la función, y de ella solo conteos y desde cuándo rigen los umbrales")
-                .containsExactly(
-                        "SELECT sin_registro, sin_medir, sin_recibir, anteriores AS anteriores_informativo, umbrales_desde",
-                        "aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)");
-        assertThat(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")))
-                .contains(
-                        "RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteriores BIGINT, umbrales_desde DATE)");
-        assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
-                .doesNotContain("uif", "umbral", "sospech");
-    }
-
-    @Test
-    @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
-    @SuppressWarnings("unchecked")
-    void colaDeLosQuinceServicios() throws IOException {
-        Set<String> enLaRegla =
-                new TreeSet<>((List<String>) ((Map<String, Object>) config.get("outbox")).get("esquemas"));
-        Set<String> servicios;
-        try (Stream<Path> hijos = Files.list(raiz.resolve("servicios"))) {
-            servicios = hijos.filter(Files::isDirectory)
-                    .map(p -> p.getFileName().toString().replace('-', '_'))
-                    .collect(Collectors.toCollection(TreeSet::new));
-        }
-        assertThat(enLaRegla).isEqualTo(servicios);
-        Set<String> tablas = TablasDelEsquema.leer(raiz);
-        assertThat(enLaRegla.stream().filter(e -> !tablas.contains(e + ".evento_dominio")))
-                .as("esquemas sin outbox")
-                .isEmpty();
-    }
-
-    @Test
     @DisplayName("el aviso tiene la forma que notificaciones acepta: destinatarioId, evento y datos, y nada mas")
     @SuppressWarnings("unchecked")
     void formaDelAviso() throws IOException {
         Map<String, Object> contrato = new Yaml()
-                .load(Files.readString(
-                        raiz.resolve("servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml")));
+                .load(Files.readString(ReglasDeAlarma.RAIZ.resolve(
+                        "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml")));
         Map<String, Object> esquemas =
                 (Map<String, Object>) ((Map<String, Object>) contrato.get("components")).get("schemas");
         Map<String, Object> entrada = (Map<String, Object>) esquemas.get("EntradaNotificacion");
@@ -272,13 +107,9 @@ class AlarmasContratoTest {
         assertThat(entrada.get("additionalProperties")).isEqualTo(false);
     }
 
-    private static boolean esEsquemaDeServicio(String candidato) {
-        return Files.isDirectory(raiz.resolve("servicios").resolve(candidato.replace('_', '-')));
-    }
-
     private Set<String> rolesSembrados() throws IOException {
-        Map<String, Object> semilla =
-                new Yaml().load(Files.readString(raiz.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
+        Map<String, Object> semilla = new Yaml()
+                .load(Files.readString(ReglasDeAlarma.RAIZ.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
         Set<String> roles = new HashSet<>();
         for (Object bloque : (List<?>) semilla.get("bloques")) {
             Map<?, ?> b = (Map<?, ?>) bloque;

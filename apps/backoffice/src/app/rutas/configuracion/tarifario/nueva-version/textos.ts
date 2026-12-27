@@ -32,6 +32,7 @@ export const textosNuevaVersion = {
     `${codigo} v${version} quedó publicada en preaviso. Entra en vigencia el ${fecha}; hasta entonces sigue la versión anterior.`,
   revisarCampos: 'Revisá los campos señalados.',
   errores: {
+    'AP-CU34-01': 'Un incremento o un concepto nuevo lleva al menos un día de preaviso.',
     'AP-CU34-02': 'La versión de base ya no existe. Actualizá la lista y volvé a intentar.',
     'AP-CU34-03': 'Falta el acta del comité: no se publica un tarifario sin acta.',
     'AP-CU34-07': 'Esta versión ya tiene una versión siguiente publicada. Actualizá la lista y publicá desde la última.',

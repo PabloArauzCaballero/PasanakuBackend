@@ -37,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(CuentasBancariasController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir.class,
             VerificacionDeCuentaDePrueba.class,
             CU18RegistrarCuentaDestino.class,
             bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada.class,
@@ -50,6 +51,9 @@ class MiCuentaParaElRetiroPactoWebTest {
 
     @Autowired
     private ObjectMapper json;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
 
     @MockitoBean
     private ConsultarMiCuentaDeCobro miCuenta;

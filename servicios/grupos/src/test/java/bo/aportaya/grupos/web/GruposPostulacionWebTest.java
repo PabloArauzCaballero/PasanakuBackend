@@ -205,6 +205,39 @@ class GruposPostulacionWebTest {
 
     @Test
     @DisplayName(
+            "companero · por nombre o por participacion llega entero; sin BILLETERA_OPERAR 403, y sin datos o con los dos 400")
+    void identificarCompanero() throws Exception {
+        when(respuestas.identificarCompanero(any(), any(), any()))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(
+                        new bo.aportaya.grupos.web.generado.modelo.CompaneroIdentificado()));
+        String participacion = "{\"participanteId\":\"" + SOLICITUD + "\"}";
+        mvc.perform(post("/grupos/participantes/companero")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(participacion))
+                .andExpect(status().isOk());
+        verify(respuestas)
+                .identificarCompanero(
+                        org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.eq(SOLICITUD), any());
+
+        mvc.perform(post("/grupos/participantes/companero")
+                        .with(Sesiones.como("PARTICIPANTE", "GRUPO_VER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(participacion))
+                .andExpect(status().isForbidden());
+        when(respuestas.identificarCompanero(any(), any(), any())).thenCallRealMethod();
+        for (String cuerpo :
+                new String[] {"{}", "{\"alias\":\"Ana\",\"participanteId\":\"" + SOLICITUD + "\"}", "{\"otro\":1}"}) {
+            mvc.perform(post("/grupos/participantes/companero")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @DisplayName(
             "v2 · invalido: cuerpo sin alias, alias vacio, alias de mas de 40 o campo extra -> 400 sin llegar al caso de uso")
     void aliasPorCuerpoInvalido() throws Exception {
         for (String cuerpo : new String[] {

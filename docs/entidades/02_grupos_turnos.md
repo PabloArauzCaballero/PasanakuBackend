@@ -269,6 +269,11 @@ un pasanaku y tiene que estar explícito.
 ir sin dejar quién ocupe tu lugar, porque tu salida deja un hueco en la bolsa de
 todos los períodos restantes.
 
+`yaHabiaCobrado` guarda si esa persona ya había cobrado su turno al irse. La posición no
+alcanza para saberlo: se puede quedar en cero sin haber cobrado. De eso depende de
+quién es la bolsa si el banco devuelve el pago. Vacío en los retiros de antes que no
+se pueden reconstruir: lo resuelve una persona.
+
 **Por qué debe existir.** Sin ella, la salida es un cambio de estado sin cálculo,
 sin aprobación y sin constancia de lo acordado.
 

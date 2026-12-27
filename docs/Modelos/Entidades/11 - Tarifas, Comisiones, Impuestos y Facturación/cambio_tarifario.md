@@ -6,7 +6,7 @@ tabla: cambio_tarifario
 clase: CambioTarifario
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -32,6 +32,7 @@ append_only: false
 | `usuarios_notificados` | INTEGER | — | no | — |
 | `permite_rescision_sin_costo` | BOOLEAN | — | no | — |
 | `publicado_en` | TIMESTAMPTZ | — | sí | NULL |
+| `precios_avisados` | JSONB | — | sí | NULL |
 
 ## Claves foráneas salientes
 

@@ -158,8 +158,7 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
             var aviso = avisar(grupo, n);
             alFinal.add(() -> repartir(aviso));
             alFinal.add(() -> repartir(aviso));
-            var otroId = new GrupoTerminado(
-                    UUID.randomUUID(), aviso.correlationId(), grupo, aviso.bolsa(), aviso.turnos(), aviso.retirados());
+            var otroId = conOtroId(aviso);
             alFinal.add(() -> repartir(otroId));
         }
 
@@ -181,7 +180,13 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
                 }
             }
             return new GrupoTerminado(
-                    UUID.randomUUID(), UUID.randomUUID(), grupo, bs(n + "00.00"), List.copyOf(turnos), retirados);
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    grupo,
+                    bs(n + "00.00"),
+                    List.copyOf(turnos),
+                    retirados,
+                    List.of());
         }
 
         /** El operador reversa la cuota, o su reembolso. Si ya se devolvio, o todavia no se debito, no hay nada que reversar. */

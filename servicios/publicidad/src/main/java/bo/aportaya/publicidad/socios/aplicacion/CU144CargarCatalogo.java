@@ -1,7 +1,9 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.CupoDeMemoria;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
@@ -12,7 +14,6 @@ import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Vista;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.dominio.VistaPreviaDeCatalogo;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
@@ -20,8 +21,6 @@ import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositori
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -77,9 +76,14 @@ public class CU144CargarCatalogo {
     // ------------------------------------------------------------------ cargar (pasos 2 y 3)
 
     public Vista cargar(
-            UUID socioId, byte[] planilla, byte[] zip, String clave, ContextoSesion ctx, boolean operadorAdmitido) {
+            UUID socioId,
+            ArchivoPorLeer planilla,
+            ArchivoPorLeer zip,
+            String clave,
+            ContextoSesion ctx,
+            boolean operador) {
         var previa = tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, operadorAdmitido, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
+            roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             String estado = importaciones.estadoDelSocio(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("SUSPENDIDO".equals(estado) || "DADO_DE_BAJA".equals(estado)) {
                 throw new ErrorDeNegocio(CodigoError.de(144, 4), "El socio no puede cargar productos en su estado.");
@@ -89,55 +93,34 @@ public class CU144CargarCatalogo {
         if (previa.isPresent()) {
             return mismaClave(previa.get(), socioId, ctx);
         }
-        if (planilla == null || planilla.length == 0) {
+        if (planilla.vacio()) {
             throw RechazoDeImportacion.ilegible("Falta la planilla.");
         }
-        if (planilla.length > PLANILLA_MAXIMA || (zip != null && zip.length > ZIP_MAXIMO)) {
+        if (planilla.pesaMasDe(PLANILLA_MAXIMA) || (zip != null && zip.pesaMasDe(ZIP_MAXIMO))) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "La planilla pasa de 2 MB o el ZIP de 50 MB.");
         }
+        // Un solo lugar para los dos archivos, por lo que ocupan descomprimidos y no por lo que pesan (127).
+        return CupoDeMemoria.DE_SUBIDAS.con(
+                VistaPreviaDeCatalogo.descomprimidoMaximo(zip != null),
+                () -> importar(socioId, planilla.lectura().get(), zip, clave, ctx));
+    }
+
+    private Vista importar(UUID socioId, byte[] planilla, ArchivoPorLeer zip, String clave, ContextoSesion ctx) {
         Set<String> categorias =
                 tx.en(ctx, dsl -> importaciones.categoriasActivas(dsl).keySet());
         VistaPreviaDeCatalogo.Preparada vista = leer(planilla, zip, categorias);
-        String formato = vista.formato();
-        List<Fila> filas = vista.filas();
         int conError = vista.conError();
-        String estado = conError == 0 && !filas.isEmpty() ? "LISTA" : "CON_ERRORES";
+        String estado = conError == 0 && !vista.filas().isEmpty() ? "LISTA" : "CON_ERRORES";
         if ("LISTA".equals(estado)) {
             tx.en(ctx, dsl -> exigirLugar(dsl, socioId, vista.filas()));
         }
-        Map<String, byte[]> contenidoImagenes = vista.imagenes();
-        Map<String, String> tipos = vista.tipos();
-        String carpeta = "socios/" + socioId + "/catalogo";
-        String clavePlanilla;
-        String claveZip = null;
-        try {
-            clavePlanilla = almacen.guardar(
-                    carpeta, planilla, "XLSX".equals(formato) ? PlanillaDeCatalogo.TIPO_XLSX : TipoRealDeArchivo.CSV);
-            if (vista.hayImagenes()) {
-                claveZip = almacen.guardar(carpeta, vista.zipSinRastro(), TipoRealDeArchivo.ZIP);
-            }
-            if ("LISTA".equals(estado)) {
-                // Solo una importacion confirmable guarda cada imagen por separado (una vez por nombre).
-                Map<String, String> guardadas = new HashMap<>();
-                List<Fila> conImagen = new ArrayList<>();
-                for (Fila f : filas) {
-                    String nombre = f.datos().get("imagen");
-                    String claveImagen = guardadas.computeIfAbsent(
-                            nombre,
-                            n -> almacen.guardar(
-                                    "socios/" + socioId + "/productos", contenidoImagenes.get(n), tipos.get(n)));
-                    conImagen.add(new Fila(f.numero(), f.estado(), f.datos(), claveImagen, f.errores(), null));
-                }
-                filas = conImagen;
-            }
-        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
-        }
+        var archivos = ArchivosDeImportacion.guardar(almacen, socioId, planilla, vista, "LISTA".equals(estado));
+        List<Fila> filas = archivos.filas();
         var cabecera = new Cabecera(
                 UUID.nameUUIDFromBytes(
                         ("importacion-catalogo:" + clave).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                 socioId,
-                formato,
+                vista.formato(),
                 estado,
                 filas.size(),
                 filas.size() - conError,
@@ -146,11 +129,9 @@ public class CU144CargarCatalogo {
                 ctx.usuarioId(),
                 ahora(),
                 null);
-        final List<Fila> aGuardar = filas;
-        final String zipGuardado = claveZip;
         try {
             tx.en(ctx, dsl -> {
-                importaciones.insertar(dsl, cabecera, clavePlanilla, zipGuardado, aGuardar, ahora());
+                importaciones.insertar(dsl, cabecera, archivos.planilla(), archivos.zip(), filas, ahora());
                 return null;
             });
         } catch (RuntimeException falla) {
@@ -248,10 +229,13 @@ public class CU144CargarCatalogo {
 
     // ------------------------------------------------------------------ apoyo
 
-    private VistaPreviaDeCatalogo.Preparada leer(byte[] planilla, byte[] zip, Set<String> categorias) {
+    private VistaPreviaDeCatalogo.Preparada leer(byte[] planilla, ArchivoPorLeer zip, Set<String> categorias) {
         try {
             return VistaPreviaDeCatalogo.preparar(
-                    planilla, zip, categorias, reloj.ahora().atZone(LA_PAZ).toLocalDate());
+                    planilla,
+                    zip == null || zip.vacio() ? null : zip.corrida(),
+                    categorias,
+                    reloj.ahora().atZone(LA_PAZ).toLocalDate());
         } catch (PlanillaDeCatalogo.PlanillaInvalida mala) {
             throw RechazoDeImportacion.ilegible(mala);
         }

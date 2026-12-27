@@ -10,6 +10,7 @@ import { Sesion } from '../../../nucleo/sesion'
 import { botonDe, escribir, pintar, textoDe } from '../../configuracion/mensajeria/formulario.apoyo'
 import { PUERTO_PROVEEDORES, type Proveedor } from '../dominio/puertos'
 import { CAMBIOS_DE_PROVEEDOR_HABILITADOS } from './dominio/cambios-de-proveedor'
+import { recursoDelPedido } from './dominio/recurso-del-pedido'
 import { PantallaProveedores } from './pantalla-proveedores'
 
 const GW = 'http://gw/api/v1'
@@ -34,7 +35,7 @@ async function abrir(o: { operacion?: () => Promise<OperacionDeProveedores>; cam
     providers: [
       provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(),
       { provide: GATEWAY, useValue: GW }, { provide: PUERTO_PROVEEDORES, useValue: puerto },
-      ...(o.habilitado === undefined ? [{ provide: CAMBIOS_DE_PROVEEDOR_HABILITADOS, useValue: true }] : []),
+      ...(o.habilitado === undefined ? [] : [{ provide: CAMBIOS_DE_PROVEEDOR_HABILITADOS, useValue: o.habilitado }]),
       { provide: Sesion, useValue: { permisos: signal(o.permisos ?? ['ADMIN_PLATAFORMA']) } },
     ],
   })
@@ -81,7 +82,7 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     await pintar(fixture)
     expect(textoDe(raiz)).toContain('Nadie más lleva SMS')
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
-    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-notificaciones', acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: SMS })
+    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-notificaciones', acto: 'CAMBIAR_PROVEEDOR_DE_MENSAJERIA', recurso: recursoDelPedido(SMS, 'APAGAR') })
     desafio.flush({ desafioId: 'd1', expiraEn: new Date(Date.now() + 300_000).toISOString(), tipoDeFactor: 'TOTP' })
     await pintar(fixture)
     escribir(raiz, 'Motivo', 'Mantenimiento programado')
@@ -97,10 +98,27 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     expect(textoDe(raiz.querySelector('[role="status"] ap-alerta'))).toContain('queda esperando a otra persona')
   })
 
+  it('límite: la prioridad se firma con el número escrito, y el código se pide recién cuando lo hay', async () => {
+    const { fixture, raiz, http } = await abrir()
+    boton(raiz, 'Ver la ficha de SMS local').click()
+    await pintar(fixture)
+    botonDe(raiz, 'Cambiar prioridad').click()
+    await pintar(fixture)
+    http.expectNone(`${GW}/sesiones/desafios`)
+    expect(botonDe(raiz, 'Pedir el código').disabled).toBe(true)
+    escribir(raiz, 'Prioridad nueva', '3')
+    await pintar(fixture)
+    botonDe(raiz, 'Pedir el código').click()
+    await pintar(fixture)
+    expect(http.expectOne(`${GW}/sesiones/desafios`).request.body.recurso).toBe(recursoDelPedido(SMS, 'PRIORIDAD', 3))
+  })
+
   it('correcto: la segunda persona aprueba firmando ESE cambio', async () => {
     const { fixture, raiz, http } = await abrir({ cambios: [pendiente(false)] })
     botonDe(raiz, 'Aprobar').click()
     await pintar(fixture)
+    // Quien aprueba ve la misma advertencia que quien lo pidió (R3).
+    expect(textoDe(raiz.querySelector('ap-dialogo-resolver-cambio'))).toContain('Nadie más lleva SMS')
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
     expect(desafio.request.body.recurso).toBe(CAMBIO)
     desafio.flush({ desafioId: 'd2', expiraEn: new Date(Date.now() + 300_000).toISOString(), tipoDeFactor: 'TOTP' })
@@ -113,6 +131,13 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     http.expectOne(`${GW}/notificaciones/proveedores/cambios/${CAMBIO}/aprobacion`).flush({ ...pendiente(false), estado: 'APLICADO' })
     await pintar(fixture)
     expect(textoDe(raiz.querySelector('[role="status"] ap-alerta'))).toContain('ya está en marcha')
+  })
+
+  it('límite: si no se sabe cómo trabajan los proveedores, quien aprueba lo lee en vez de una consecuencia supuesta', async () => {
+    const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], operacion: () => Promise.reject(new Error('503')) })
+    botonDe(raiz, 'Aprobar').click()
+    await pintar(fixture)
+    expect(textoDe(raiz.querySelector('ap-dialogo-resolver-cambio'))).toContain('no sabemos si otro lleva los mismos mensajes')
   })
 
   it('correcto: rechazar pide motivo y no segundo factor', async () => {
@@ -130,13 +155,19 @@ describe('PantallaProveedores · operación y cambios con dos personas (E6)', ()
     http.expectNone(`${GW}/sesiones/desafios`)
   })
 
-  it('límite: mientras identidad no firme el acto, tal como sale a producción, no se ofrece nada que vaya a fallar y se explica', async () => {
-    const { fixture, raiz } = await abrir({ cambios: [pendiente(false)], habilitado: false })
+  it('límite: con el interruptor apagado no se ofrece nada que vaya a fallar y se explica', async () => {
+    const { fixture, raiz } = await abrir({
+      cambios: [pendiente(false)],
+      habilitado: false,
+      // Lo enciende el servidor (como Gmail): su explicación propia contradecía a la de «no está habilitado».
+      operacion: () => Promise.resolve({ ...OPERACION, proveedores: [{ ...OPERACION.proveedores[0]!, encendidoPor: 'ENTORNO' }] } as OperacionDeProveedores),
+    })
     expect(raiz.querySelector('ap-panel-de-cambios button')).toBeNull()
     boton(raiz, 'Ver la ficha de SMS local').click()
     await pintar(fixture)
     const ficha = raiz.querySelector('ap-cajon-proveedor')!
     expect(textoDe(ficha)).toContain('todavía no está habilitado')
+    expect(ficha.querySelectorAll('ap-alerta')).toHaveLength(1)
     expect(Array.from(ficha.querySelectorAll('button')).map((b) => textoDe(b))).not.toContain('Apagar')
   })
 

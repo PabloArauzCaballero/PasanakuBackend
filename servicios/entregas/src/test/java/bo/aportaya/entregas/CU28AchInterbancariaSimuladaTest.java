@@ -45,7 +45,7 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
         reloj.set(Instant.now());
         proveedor = new ProveedorDeDesembolsoSimulado(SECRETO);
         // Cada llamada del receptor corre en su transaccion (en produccion la abre el proxy de Spring).
-        receptor = new CU28RecibirAvisoDelProveedor(proveedor, desembolsoCU, reloj::get) {
+        receptor = new CU28RecibirAvisoDelProveedor(proveedor, desembolsoCU, devolucionCU, reloj::get) {
             @Override
             public Salida recibir(Entrada entrada) {
                 return transaccion.execute(t -> super.recibir(entrada));

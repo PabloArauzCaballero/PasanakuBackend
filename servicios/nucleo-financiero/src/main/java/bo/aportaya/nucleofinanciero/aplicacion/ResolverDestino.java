@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.ComoSeLoElige;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.Cuantas;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -32,24 +34,43 @@ public class ResolverDestino {
     }
 
     /**
-     * La cuenta a la que apunta el destino, o vacio si no apunta a ninguna.
+     * La cuenta a la que apunta el destino, o vacio si no apunta a ninguna. Con mas de una persona de ese nombre no se elige:
+     * AP-CU12-20, siempre antes de mover nada.
      *
-     * @param tipo {@code ALIAS} o {@code GRUPO}, tal como lo declara el contrato.
+     * @param tipo {@code ALIAS}, {@code PARTICIPANTE} o {@code GRUPO}, tal como lo declara el contrato.
      */
-    public Optional<UUID> cuenta(String tipo, String valor, ContextoSesion ctx) {
+    public Optional<Resuelto> resolver(String tipo, String valor, ContextoSesion ctx) {
         if ("GRUPO".equals(tipo)) {
             // Solo se resuelve para poder devolver una ya hecha: a un grupo no se le transfiere (AP-CU12-24).
             return Optional.of(identificador(valor)
                     .flatMap(grupoId -> cuentas.deGrupo(grupoId, ctx))
+                    .map(cuenta -> new Resuelto(cuenta, Optional.empty(), Optional.empty()))
                     .orElseThrow(CU12TransferirSaldo::aUnGrupoNo));
         }
-        return afuera.usuarioDelAlias(valor).flatMap(usuario -> {
-            if (usuario.equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 21), "Ese alias es tuyo: elegi a otra persona.");
-            }
-            return cuentas.deUsuario(usuario, ctx);
-        });
+        boolean porParticipacion = "PARTICIPANTE".equals(tipo);
+        if (porParticipacion && identificador(valor).isEmpty()) {
+            return Optional.empty();
+        }
+        var companero = afuera.companero(porParticipacion ? ComoSeLoElige.PARTICIPANTE : ComoSeLoElige.ALIAS, valor);
+        if (companero.cuantas() == Cuantas.VARIAS) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(12, 20),
+                    "Hay mas de una persona con ese nombre en tus grupos. No se mando nada: elegila de la lista del grupo.");
+        }
+        // {@code grupos} no cuenta a quien pregunta: si no hay nadie mas, se mira si el nombre es el suyo para
+        // decirselo.
+        var usuario = porParticipacion || companero.usuario().isPresent()
+                ? companero.usuario()
+                : afuera.usuarioDelAlias(valor).filter(ctx.usuarioId()::equals);
+        if (usuario.filter(ctx.usuarioId()::equals).isPresent()) {
+            throw new ErrorDeNegocio(CodigoError.de(12, 21), "Ese alias es tuyo: elegi a otra persona.");
+        }
+        return usuario.flatMap(u -> cuentas.deUsuario(u, ctx))
+                .map(cuenta -> new Resuelto(cuenta, companero.nombreEnElGrupo(), companero.grupo()));
     }
+
+    /** @param nombreEnElGrupo como figura la persona en el grupo que comparten; vacio si es un grupo o no se supo. */
+    public record Resuelto(UUID cuenta, Optional<String> nombreEnElGrupo, Optional<String> grupo) {}
 
     private static Optional<UUID> identificador(String valor) {
         try {

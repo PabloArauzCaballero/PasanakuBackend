@@ -101,6 +101,7 @@ package "Conversacion" {
     - rol: RolMiembroSocio
     - activo: boolean
     - versionOrigen: long
+    - versionSinAplicar: long
     - actualizadoEn: Instant
   }
 
@@ -481,6 +482,7 @@ entity "miembro_socio_chat" as miembro {
   activo : BOOLEAN
   version_origen : BIGINT <<CK: >= 0>>
   actualizado_en : TIMESTAMPTZ
+  version_sin_aplicar : BIGINT <<NULL>>
 }
 
 entity "carpeta_chat" as carpeta {

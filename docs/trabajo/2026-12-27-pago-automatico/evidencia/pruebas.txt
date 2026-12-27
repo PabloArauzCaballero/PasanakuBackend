@@ -1,0 +1,82 @@
+Regresión: aportes y notificaciones completas (sin sagaTest: no tienen), comun-pruebas y el débito del aporte en nucleo-financiero ('*Aporte*').
+BUILD SUCCESSFUL in 6m 6s
+rc=0
+aportes contractTest: 8 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes integrationTest: 510 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes test: 144 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes testBarrido: 4 pruebas, 0 fallas, 0 errores, 0 salteadas
+aportes webTest: 177 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas test: 72 pruebas, 0 fallas, 0 errores, 0 salteadas
+comun-pruebas testBarrido: 11 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones contractTest: 1 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones integrationTest: 401 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones test: 217 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones testBarrido: 2 pruebas, 0 fallas, 0 errores, 0 salteadas
+notificaciones webTest: 109 pruebas, 0 fallas, 0 errores, 0 salteadas
+nucleo-financiero integrationTest: 31 pruebas, 0 fallas, 0 errores, 0 salteadas
+TOTAL [1687, 0, 0, 0]
+
+ArranquePagoAutomaticoTest (1)
+  - arranque: habilitado, el pago automático pregunta a grupos de verdad y se puede ofrecer
+
+CU21PagoAutomaticoApagadoTest (4)
+  - concurrencia · dos replicas a la vez: un solo aviso
+  - cuadre · si la persona ya pago una cuota con su saldo, el aviso dice a quien; si no, el campo no va
+  - cuadre · la corrida lo apaga, deja rastro y avisa una sola vez; la cuota sigue igual y sin pagos
+  - rechaza avisar a quien no lo tenia encendido
+
+CU21PagoAutomaticoCaidasTest (5)
+  - concurrencia · la persona paga a mano mientras corre el automático: un solo pago y un solo pedido de débito
+  - cuadre · límite · de una cuota pagada en parte se pide lo que falta; si no alcanza, lo ya pagado queda igual
+  - rechaza · la persona ya pagó a mano cuando le toca al automático, con el débito hecho o en camino: no se pide otro
+  - concurrencia · el mismo débito avisado dos veces a la vez: la cuota se paga una sola vez
+  - reintento · se debitó y el servicio cae antes de dar la cuota por pagada: no se pide otro débito ni pasa a mora, y al volver queda pagada una sola vez
+
+CU21PagoAutomaticoDeLaPersonaTest (7)
+  - rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no escribe
+  - rechaza una participacion inexistente con la misma respuesta que una ajena: vacio, sin escribir
+  - rechaza encenderlo mientras no este conectado (AP-CU21-16), sin escribir; apagarlo se puede siempre
+  - cuadre · correcto · sin tocarla esta apagada; la titular la enciende, la lee y la apaga
+  - rechaza encender la participacion de otra persona: vacio (404 en la web) y NO escribe ninguna fila
+  - reintento · limite · repetir el mismo valor es idempotente: una sola fila por participante
+  - rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado hasta que lo enciende ella
+
+CU21PagoAutomaticoRechazosTest (3)
+  - rechaza · la participación cambió de manos: a la persona nueva, que no lo confirmó, no se le cobra
+  - rechaza · límite · apagado, encendido antes de saber quién, que todavía no vence, o ya en mora: no se cobra
+  - rechaza · inválido · grupos no contesta, falla, o el período cerró: no se cobra, y la siguiente corrida lo retoma
+
+CU21PagoAutomaticoTest (9)
+  - concurrencia · dos réplicas a la vez: un solo pago y un solo pedido de débito
+  - Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa solo el primer fallo y el del último día · Y después de la gracia no se intenta más
+  - rechaza · si la persona lo apaga con la tanda ya empezada, no se cobra; si lo toma otra persona, tampoco
+  - reintento · no alcanza: no se cobra nada y se avisa; el mismo día no insiste, al día siguiente sí
+  - reintento · sin gracia hay un solo intento y un solo aviso; el rechazo de un pago a mano se avisa siempre
+  - concurrencia · apagarlo y cobrar a la vez: o se cobro antes de apagarlo, o no se cobra
+  - rechaza · si la persona paga a mano o lo apaga después del primer fallo, no se intenta más
+  - cuadre · vence hoy: pide el débito de la cuota completa a nombre de la persona, y queda pagada recién con el débito
+  - reintento · mientras espera el débito, otra corrida no pide otro
+
+ConsumidorDeAportesAplicadosKafkaTest (3)
+  - pacto · correcto: entiende el ejemplo que publica nucleo, y los campos que no usa no lo rompen
+  - cuadre · un debito sobre un pago que aca figura rechazado se cuenta aparte, para alertarlo
+  - pacto · invalido: sin un campo exigido, sin cabecera o ilegible se rechaza, no se ignora
+
+ConsumidorDeAportesNoAplicadosKafkaTest (3)
+  - pacto · correcto: el consumidor entiende el ejemplo que publica nucleo (pago, obligacion, motivo, cabeceras)
+  - pacto · invalido: falta una cabecera o un campo, un id que no es UUID o un cuerpo que no es JSON se RECHAZAN (excepcion): nunca se ignoran
+  - pacto · limite: los campos de mas (grupo, importe, codigo) no rompen la lectura
+
+PagoAutomaticoWebTest (6)
+  - 200: la titular enciende el pago automatico y la respuesta dice lo que quedo guardado
+  - 400: un campo no declarado o un cuerpo sin `activo` se rechaza sin llegar al caso de uso
+  - 404 sin cuerpo: otro usuario no puede encender ni consultar la participacion ajena (BOLA)
+  - 422 AP-CU21-16: no se enciende mientras no cobre, y el mensaje dice que la cuota no se paga sola
+  - 200: la titular consulta su preferencia
+  - 401 sin token y 403 sin el permiso (BILLETERA_OPERAR para escribir, BILLETERA_VER para leer)
+
+TitularParaCobroPorHttpTest (4)
+  - LIMITE · período cerrado, y sin el nombre del grupo: son respuestas válidas
+  - CORRECTO · el ejemplo del pacto da la persona de hoy y el período abierto, con la identidad de servicio
+  - INVALIDO · otra participación, otro período, sin persona, ilegible, 403, 404, 500, demora o sin credencial: vacío
+  - rechaza arrancar habilitado sin la cuenta de servicio: ofrecería un pago automático que no cobra

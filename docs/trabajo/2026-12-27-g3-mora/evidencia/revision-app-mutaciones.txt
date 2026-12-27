@@ -1,0 +1,28 @@
+Cada cambio revertido por separado: crear_grupo_tras_corte, crear_grupo_tope_rechazo, crear_grupo_plan y errores_de_aprobacion_humana.
+
+== la rama
+00:10 +18: All tests passed!
+== 1 texto anterior de AP-CU20-02
+  pasanaku/crear_grupo_tras_corte_test.dart: corte de red y un dato cambiado: no crea otro y dice que el grupo puede estar creado
+  unidad/errores_de_aprobacion_humana_test.dart: correcto · mientras el servidor los emite, el cliente los explica
+00:10 +16 -2: Some tests failed.
+== 2 tres renglones de error
+  pasanaku/crear_grupo_tope_rechazo_test.dart: letra al 200 % en 320 px: nada se corta ni desborda
+00:10 +17 -1: Some tests failed.
+== 3 sin marcar si el maximo no es menor
+  pasanaku/crear_grupo_tope_rechazo_test.dart: rechazo AP-CU20-11 con un máximo que no es menor: se explica en el campo hasta que cambia
+  pasanaku/crear_grupo_tope_rechazo_test.dart: rechazo AP-CU20-11 sin detalle: se explica en el campo hasta que cambia
+00:10 +16 -2: Some tests failed.
+== 4 el aviso queda al corregir
+  pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por el aporte se ve en el campo monto y se conserva lo escrito
+  pasanaku/crear_grupo_tope_rechazo_test.dart: rechazo AP-CU20-11 con un máximo que no es menor: se explica en el campo hasta que cambia
+  pasanaku/crear_grupo_tope_rechazo_test.dart: rechazo AP-CU20-11 sin detalle: se explica en el campo hasta que cambia
+  pasanaku/crear_grupo_tope_rechazo_test.dart: rechazo AP-CU20-11: vuelve al campo con el máximo del servidor
+00:10 +14 -4: Some tests failed.
+== 4b el aviso calla si no se marco nada
+  pasanaku/crear_grupo_tras_corte_test.dart: corte de red y un dato cambiado: no crea otro y dice que el grupo puede estar creado
+  pasanaku/crear_grupo_tras_corte_test.dart: un rechazo que no llega a marcar ningún campo se explica igual
+00:11 +16 -2: Some tests failed.
+== la clave cambia con el contenido
+  pasanaku/crear_grupo_tras_corte_test.dart: corte de red y un dato cambiado: no crea otro y dice que el grupo puede estar creado
+00:10 +17 -1: Some tests failed.

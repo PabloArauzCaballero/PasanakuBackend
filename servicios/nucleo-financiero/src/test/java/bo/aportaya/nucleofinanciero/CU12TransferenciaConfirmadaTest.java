@@ -81,7 +81,7 @@ class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
         assertThat(saldos(billeteraIntrusa)).isEqualTo("0.00/0.00");
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
-        otros.contesta(ALIAS, 404, "{}");
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"NINGUNA\"}");
         assertThat(enviar(
                                 persona,
                                 post("/billetera/transferencias/destino"),
@@ -97,15 +97,51 @@ class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
     void aliasQueDejaDeSerDeUna() {
         UUID clave = UUID.randomUUID();
         String confirmada = evidencia(destino(), "40.00", clave, UUID.randomUUID());
-        otros.contesta(ALIAS, 422, "{\"codigo\":\"AP-CU12-20\",\"mensaje\":\"Hay mas de una persona\"}");
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"VARIAS\"}");
 
         for (String evidencia : new String[] {confirmada, null}) {
             var r = transferir("40.00", clave, evidencia);
-            assertThat(r.codigo()).isEqualTo("AP-CU12-02");
-            assertThat(r.crudo()).contains("una sola persona con ese nombre");
+            assertThat(r.codigo()).isEqualTo("AP-CU12-20");
+            assertThat(r.crudo()).contains("No se mando nada");
         }
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · con dos personas de ese nombre no se le manda a ninguna; elegida de la lista, se ve quien es y en que grupo")
+    void nombreRepetido() {
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"VARIAS\"}");
+        assertThat(aQuien("ALIAS", "Ana").codigo()).isEqualTo("AP-CU12-20");
+        assertThat(transferir("40.00", UUID.randomUUID(), "cualquiera").codigo())
+                .isEqualTo("AP-CU12-20");
+        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
+
+        UUID elegida = fixtura.usuario();
+        fixtura.billetera(elegida, "ESTANDAR", BigDecimal.ZERO);
+        otros.contesta(
+                COMPANERO,
+                200,
+                "{\"resultado\":\"UNA\",\"usuarioId\":\"" + elegida
+                        + "\",\"nombreEnElGrupo\":\"Ana\",\"grupoNombre\":\"Los lunes\"}");
+        var destino = aQuien("PARTICIPANTE", UUID.randomUUID().toString());
+        assertThat(destino.estado()).as(destino.crudo()).isEqualTo(200);
+        assertThat(destino.json().path("nombreEnElGrupo").asText()).isEqualTo("Ana");
+        assertThat(destino.json().path("grupoNombre").asText()).isEqualTo("Los lunes");
+        assertThat(destino.crudo()).doesNotContain(elegida.toString());
+
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"NINGUNA\"}");
+        assertThat(aQuien("PARTICIPANTE", UUID.randomUUID().toString()).codigo())
+                .isEqualTo("AP-CU12-02");
+    }
+
+    private Http aQuien(String tipo, String valor) {
+        return enviar(
+                persona,
+                post("/billetera/transferencias/destino"),
+                null,
+                "{\"tipo\":\"%s\",\"valor\":\"%s\"}".formatted(tipo, valor));
     }
 
     @Test
@@ -141,10 +177,11 @@ class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
     @DisplayName(
             "rechaza · si grupos no contesta, dice que no se pudo comprobar (AP-CU12-19), no que el destino no existe")
     void noSePudoComprobar() {
-        otros.contesta(ALIAS, 503, "{}");
+        otros.contesta(COMPANERO, 503, "{}");
         assertThat(transferir("10.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-19");
         assertThat(consultarDestino().codigo()).isEqualTo("AP-CU12-19");
 
+        otros.contesta(COMPANERO, 200, "{\"resultado\":\"NINGUNA\"}");
         otros.contesta(ALIAS, 200, "{\"existe\":false}");
         assertThat(transferir("10.00", UUID.randomUUID(), null).codigo()).isEqualTo("AP-CU12-02");
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");

@@ -16,6 +16,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaReaccion;
 import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajes;
 import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -98,14 +99,14 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Adjunto> subirAdjunto(UUID conversacionId, MultipartFile archivo, Integer duracionMs) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
-        byte[] contenido;
-        try {
-            contenido = archivo.getBytes();
-        } catch (java.io.IOException e) {
-            throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
-        }
-        var v = adjuntos.getObject()
-                .subir(conversacionId, new ArchivoSubido(archivo.getSize(), contenido), duracionMs, sesion().actual());
+        var porLeer = new ArchivoSubido(archivo.getSize(), () -> {
+            try {
+                return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
+            } catch (java.io.IOException e) {
+                throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
+            }
+        });
+        var v = adjuntos.getObject().subir(conversacionId, porLeer, duracionMs, sesion().actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeChat.adjunto(v));
     }
 

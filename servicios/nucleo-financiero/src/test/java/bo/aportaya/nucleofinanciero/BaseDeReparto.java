@@ -101,7 +101,20 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                         new TurnoCobrado(1, c.entregaA(), c.a().participante(), c.a().usuario()),
                         new TurnoCobrado(2, c.entregaB(), c.b().participante(), c.b().usuario())),
                 List.of(new Retirado(
-                        c.solicitud(), c.c().participante(), c.c().usuario(), bs(maximo), Optional.empty())));
+                        c.solicitud(), c.c().participante(), c.c().usuario(), bs(maximo), Optional.empty())),
+                List.of());
+    }
+
+    /** El mismo aviso con otro identificador de evento. */
+    protected static GrupoTerminado conOtroId(GrupoTerminado g) {
+        return new GrupoTerminado(
+                UUID.randomUUID(),
+                g.correlationId(),
+                g.grupoId(),
+                g.bolsa(),
+                g.turnos(),
+                g.retirados(),
+                g.sinNuevaEntrega());
     }
 
     protected static Dinero bs(String monto) {

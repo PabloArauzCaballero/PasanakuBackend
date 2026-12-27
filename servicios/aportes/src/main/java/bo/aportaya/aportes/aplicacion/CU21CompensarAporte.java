@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
@@ -81,6 +82,7 @@ public class CU21CompensarAporte {
     private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
     private final ReversaDePagoRepositorio reversas = new ReversaDePagoRepositorio();
     private final CierreDeReembolsos reembolsos;
+    private final PagoAutomaticoRepositorio automaticos = new PagoAutomaticoRepositorio();
 
     public CU21CompensarAporte(
             Datos datos,
@@ -190,6 +192,7 @@ public class CU21CompensarAporte {
                 "{\"estado\":\"%s\",\"obligacionId\":\"%s\"}".formatted(a, pago.obligacionId()),
                 e.motivo(),
                 ahora);
+        var rechazo = automaticos.rechazo(dsl, pago.id(), reloj.hoy());
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -207,7 +210,9 @@ public class CU21CompensarAporte {
                                         pagos.quienPago(dsl, pago.id())
                                                 .map(UUID::toString)
                                                 .orElse(""),
-                                "estadoDeLaObligacion", estadoDeLaCuota),
+                                "estadoDeLaObligacion", estadoDeLaCuota,
+                                "automatico", rechazo.automatico(),
+                                "avisar", rechazo.avisar()),
                         e.correlationId()));
     }
 

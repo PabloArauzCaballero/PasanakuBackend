@@ -106,17 +106,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `pagarCuotaConSaldo`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `pagarCuotaConSaldo`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `enlace_pago_rapido` al invocar `pagarCuotaConSaldo`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `pagarCuotaConSaldo`.",
         "principal": true,
         "auditoria": false
       },
@@ -2596,17 +2596,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `proveedor_pago` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `corrida_pago_automatico` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `enlace_pago_rapido` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `proveedor_pago` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -2693,9 +2693,9 @@
     "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
     "operationId": "fijarMiPagoAutomatico",
     "modulo": "aportes",
-    "cu": null,
+    "cu": "CU-134",
     "proposito": "Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
-    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
+    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Con la sesion restringida (CU-134) se puede apagar; encenderlo es 403 AP-SEG-02.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `fijarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -2713,17 +2713,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `fijarMiPagoAutomatico`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `fijarMiPagoAutomatico`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `enlace_pago_rapido` al invocar `fijarMiPagoAutomatico`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `fijarMiPagoAutomatico`.",
         "principal": true,
         "auditoria": false
       },
@@ -2793,6 +2793,12 @@
         "codigo": "HTTP_400",
         "http": 400,
         "condicion": "Cuerpo invalido o con campos no declarados",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso, o AP-SEG-02 al encenderlo con la sesion restringida",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -3878,7 +3884,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)",
-    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarObligacionParaDeclaracion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -3950,7 +3956,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Cadena decimal exacta"
+          "descripcion": "Cadena decimal exacta, nunca negativa. Lo que se debe hoy: 0.00 si la cuota no esta en PENDIENTE, PAGADO_PARCIAL, VENCIDO o EN_MORA (por ejemplo, anulada o exonerada)."
         },
         {
           "nombre": "moneda",
@@ -3972,6 +3978,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "finDeGracia",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia."
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La persona ya pago y falta confirmar el debito. No baja el saldo: si el pago falla, la cuota se sigue debiendo."
         }
       ]
     },
@@ -3987,7 +4007,9 @@
       "saldoPendiente": "Ejemplo de texto",
       "moneda": "BOB",
       "diasMora": 0,
-      "estado": "Ejemplo de texto"
+      "estado": "Ejemplo de texto",
+      "finDeGracia": "2026-10-20",
+      "pagoEnProceso": true
     },
     "decisiones": [
       {
@@ -4214,17 +4236,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisoDePagoSimulado`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `emitirAvisoDePagoSimulado`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "qr_cobro",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_cobro` al invocar `emitirAvisoDePagoSimulado`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisoDePagoSimulado`.",
         "principal": true,
         "auditoria": false
       },
@@ -4733,17 +4755,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisosSimuladosDelGrupo`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `emitirAvisosSimuladosDelGrupo`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "qr_cobro",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_cobro` al invocar `emitirAvisosSimuladosDelGrupo`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisosSimuladosDelGrupo`.",
         "principal": true,
         "auditoria": false
       },
@@ -26662,7 +26684,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro operador.",
+        "condicion": "La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba RECHAZADA, volver a registrarla, igual o con los datos corregidos (6.4.0), es pedir su revision (P-25b): queda EN_REVISION y la decide otro operador.",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -27061,6 +27083,131 @@
     }
   },
   {
+    "id": "entregas-listarCuentasPorVerificar",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/cuentas-bancarias/por-verificar",
+    "operationId": "listarCuentasPorVerificar",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Las cuentas destino que esperan que un operador las verifique",
+    "explicacionNegocio": "PENDIENTE y EN_REVISION, la que mas espera primero. Las registradas antes de guardar esa fecha no la tienen y salen antes que todas. Cursor (enEsperaDesde, cuentaId): `proximoId` ausente es que no hay mas, y `proximoFecha` puede venir ausente con `proximoId` presente (se pide solo con `despuesDeId`). Respuesta minima (90.1.8): numero enmascarado y titular, sin documento. Incluye las que ESTA sesion no puede decidir, con el motivo; la regla la aplica `verificarCuentaPorOperador`. Cada titular mostrado deja su rastro (90.2.7). Exige VERIFICACION_RESOLVER en una sesion de operador.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `listarCuentasPorVerificar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `entrega_fondo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCuentasPorVerificar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCuentasPorVerificar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada por verificar)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · `limite` fuera de rango, o `despuesDeFecha` sin `despuesDeId`",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-verificarCuentaDePrueba",
     "servicio": "entregas",
     "metodo": "POST",
@@ -27403,13 +27550,183 @@
       {
         "codigo": "AP-CU18-19",
         "http": null,
-        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)",
+        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-20",
+        "http": 409,
+        "condicion": "CUENTA_CAMBIADA · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU18-18",
         "http": null,
         "condicion": "SEGUNDO_FACTOR_INVALIDO · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-consultarCuentaPorVerificar",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-operador",
+    "operationId": "consultarCuentaPorVerificar",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Los datos de una cuenta destino que un operador va a decidir",
+    "explicacionNegocio": "Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`. Solo una cuenta que esa persona puede decidir. En una revision trae el motivo del rechazo y sobre que datos fue. Respuesta minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en `comun.registro_acceso_datos` (90.2.7).",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `consultarCuentaPorVerificar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "verificacion_cuenta_destino",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `verificacion_cuenta_destino` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCuentaPorVerificar",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentaPorVerificar",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        },
+        {
+          "nombre": "numeroEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "lo unico que se muestra del numero"
+        },
+        {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo entidadFinanciera de la operación"
+        },
+        {
+          "nombre": "tipoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AHORRO, CORRIENTE, BILLETERA",
+          "descripcion": "Campo tipoCuenta de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "huella",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`."
+        },
+        {
+          "nombre": "rechazoPrevio",
+          "tipo": "RechazoQueSeRevisa",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en una revision (P-25b): por que se rechazo y sobre que datos, para ver que corrigio el titular. Lo que parezca un numero de cuenta o de documento va tapado. Sin los datos en las decisiones anteriores a 7.0.0, que no los guardaban."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
+      "tipoCuenta": "AHORRO",
+      "moneda": "BOB",
+      "estado": "PENDIENTE",
+      "huella": "Ejemplo de texto",
+      "rechazoPrevio": {
+        "motivo": {},
+        "entidadFinanciera": {},
+        "tipoCuenta": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La cuenta por decidir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo no revisa su propia decision)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU18-04 la cuenta no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU18-12 la cuenta ya fue decidida y no tiene revision pedida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27431,7 +27748,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Un operador de backoffice decide la titularidad de una cuenta destino",
-    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30).",
+    "explicacionNegocio": "Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision, 409 AP-CU18-16 (R10-30). Se decide lo que se vio (7.0.0): `huellaRevisada` es la `huella` de `consultarCuentaPorVerificar`, y si la cuenta cambio desde entonces es 409 AP-CU18-20 sin efecto.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `verificarCuentaPorOperador`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -27459,6 +27776,13 @@
     "dtoEntrada": {
       "nombre": "EntradaVerificacionOperador",
       "campos": [
+        {
+          "nombre": "huellaRevisada",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "La `huella` de la cuenta que se miro para decidir (`consultarCuentaPorVerificar`, 7.0.0)."
+        },
         {
           "nombre": "decision",
           "tipo": "string",
@@ -27523,6 +27847,7 @@
       ]
     },
     "payloadEjemplo": {
+      "huellaRevisada": "Ejemplo de texto",
       "decision": "VERIFICADA",
       "motivo": "Ejemplo de texto",
       "evidenciaMfa": "Ejemplo de texto"
@@ -27568,7 +27893,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision",
+        "condicion": "AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision · AP-CU18-20 la cuenta cambio desde que se miro (7.0.0): no se decidio nada",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -29747,7 +30072,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Recibir el aviso firmado del proveedor de desembolso",
-    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, dentro de una ventana de +-5 minutos, verificada ANTES de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).\n6.5.0: el aviso puede ser de una DEVOLUCION (la plata volvio). La orden queda `DEVUELTA_POR_BANCO`, la entrega vuelve a `AUTORIZADA` y se paga con otra orden. Si lo devuelto no es exactamente lo pagado, no se mueve nada y queda una incidencia CRITICA.\nCon el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.\nEl cuerpo se declara `text/plain`: la firma exige el byte exacto que mando el proveedor.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `recibirAvisoDelProveedorDeDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -37297,6 +37622,12 @@
         "siguiente": "FIN"
       },
       {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Hay un pago de esa cuota confirmandose (AP-CU25-17); probar mas tarde",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
@@ -38244,6 +38575,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo evidencias de la operación"
+        },
+        {
+          "nombre": "reemplazaA",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El expediente anulado por error nuestro al que este reemplaza (R-GAR-30); se lee por la misma ruta, con sus pruebas."
         }
       ]
     },
@@ -38268,7 +38606,8 @@
       "apelacion": "Ejemplo de texto",
       "evidencias": [
         {}
-      ]
+      ],
+      "reemplazaA": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -38443,6 +38782,14 @@
       },
       {
         "esquema": "garantia",
+        "tabla": "aviso_de_mora",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `aviso_de_mora` al invocar `avisarDeNuevo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -38511,6 +38858,12 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Todavia no se confirmo que esa cuota se deba (AP-CU25-19); el aviso sale solo cuando se confirme",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -45627,6 +45980,13 @@
           "requerido": false,
           "validacion": "Patrón: ^[A-Z][A-Z_]{1,29}$",
           "descripcion": "Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa. Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08)."
+        },
+        {
+          "nombre": "topeRecargoMora",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo topeRecargoMora de la operación"
         }
       ]
     },
@@ -45641,7 +46001,11 @@
       "cupos": 3,
       "diaCobro": 1,
       "fechaDeInicio": "2026-10-20",
-      "etapaMinima": "valor"
+      "etapaMinima": "valor",
+      "topeRecargoMora": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "payloadRespuesta": null,
     "decisiones": [
@@ -45758,6 +46122,139 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-identificarCompanero",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/grupos/participantes/companero",
+    "operationId": "identificarCompanero",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "A que companero de grupo se le quiere transferir, y como figura en el grupo que comparten",
+    "explicacionNegocio": "La pregunta `nucleo-financiero` con el token de quien envia, por el nombre visible (`alias`) o por la participacion elegida en la lista del grupo (`participanteId`): exactamente uno de los dos. Solo companeros ACTIVOS de un grupo en comun, nunca uno mismo. `VARIAS` es mas de una persona con ese nombre: no se elige ninguna. Lo que no existe, no esta activo o es de un grupo ajeno contesta lo mismo, `NINGUNA`. El nombre y el grupo son los que quien pregunta ya ve en la app.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `identificarCompanero`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `grupo` al invocar `identificarCompanero`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "participante",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `participante` al invocar `identificarCompanero`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaIdentificarCompanero",
+      "campos": [
+        {
+          "nombre": "alias",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "Campo alias de la operación"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo participanteId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CompaneroIdentificado",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: UNA, NINGUNA, VARIAS",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "Campo nombreEnElGrupo de la operación"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "Campo grupoNombre de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "alias": "Ejemplo de texto",
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "resultado": "UNA",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El resultado, tambien cuando no hay nadie",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Ninguno de los dos datos, o los dos (AP-VAL-01)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -46029,6 +46526,149 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "El participante no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-consultarTitularParaCobro",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro",
+    "operationId": "consultarTitularParaCobro",
+    "modulo": "grupos",
+    "cu": "CU-21",
+    "proposito": "De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularParaCobro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "participante",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `participante` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "periodo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `periodo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularParaCobro",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro participanteId"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularParaCobro",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "periodoAbierto",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoAbierto de la operación"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Para el aviso del cobro"
+        },
+        {
+          "nombre": "periodoNumero",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Para el aviso del cobro"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "participanteId": "ejemplo-uuid",
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoAbierto": true,
+      "grupoNombre": "Ejemplo de texto",
+      "periodoNumero": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La persona de hoy y el estado del periodo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No hay a quien cobrarle; sin cuerpo",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -49520,7 +50160,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -49528,21 +50168,21 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
           "tipo": "string",
           "requerido": false,
           "validacion": "Patrón: ^\\d{1,12}\\.\\d{2}$; Máx: 15",
-          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO."
+          "descripcion": "Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del retiro). Ausente en los actos de gobierno, en VERIFICAR_CUENTA_DESTINO y en CAMBIAR_PROVEEDOR_DE_MENSAJERIA."
         },
         {
           "nombre": "moneda",
@@ -65832,7 +66472,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Propone encender, apagar o cambiar la prioridad de un proveedor de mensajeria",
-    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = el proveedor). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
+    "explicacionNegocio": "Deja el cambio PENDIENTE: no se aplica hasta que OTRO operador lo apruebe. Exige ADMIN_PLATAFORMA y el segundo factor de quien propone (`evidenciaMfa`: step-up v2, audiencia aportaya-notificaciones, acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA, recurso = la huella del pedido: los primeros 16 bytes de SHA-256(\"cambio-de-proveedor-v1|<proveedorId>|<accion>|<prioridad o vacio>\") como UUID version 8). Solo mensajeria: los proveedores de dinero y de identidad no se cambian por aca. AP-CU83-09 NO_EXISTE (404) - AP-CU83-10 NO_SE_CAMBIA_DESDE_ACA (422) - AP-CU83-11 YA_ESTA_ASI (409) - AP-CU83-12 YA_HAY_UN_CAMBIO_PENDIENTE (409) - AP-CU83-16 SEGUNDO_FACTOR_INVALIDO (422) - AP-CU83-17 SIN_CONEXION_REAL (422) - AP-CU83-18 CLAVE_YA_USADA (409)",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerCambioDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -77888,7 +78528,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "A quien va una transferencia, antes de confirmarla",
-    "explicacionNegocio": "No mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias o el companero elegido (PARTICIPANTE, con el `participanteId` del detalle del grupo) a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL. Una participacion inexistente, no activa, propia o de un grupo ajeno es AP-CU12-02, sin distinguirlas.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -77936,8 +78576,8 @@
           "nombre": "tipo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
-          "descripcion": "`GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24."
+          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO, PARTICIPANTE",
+          "descripcion": "`PARTICIPANTE`: el `participanteId` del detalle del grupo. `GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24."
         },
         {
           "nombre": "valor",
@@ -77964,6 +78604,26 @@
           "requerido": false,
           "validacion": "Máx: 20",
           "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "El grupo que comparten"
         }
       ]
     },
@@ -77973,7 +78633,9 @@
     },
     "payloadRespuesta": {
       "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "destinatario": "Ejemplo de texto"
+      "destinatario": "Ejemplo de texto",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
     },
     "decisiones": [
       {
@@ -78095,6 +78757,26 @@
           "requerido": false,
           "validacion": "Máx: 20",
           "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        },
+        {
+          "nombre": "nombreEnElGrupo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "Como figura esa persona en el grupo que comparten; ausente si el destino es un grupo o no se supo"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 120",
+          "descripcion": "El grupo que comparten"
         }
       ]
     },
@@ -78104,7 +78786,9 @@
     },
     "payloadRespuesta": {
       "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "destinatario": "Ejemplo de texto"
+      "destinatario": "Ejemplo de texto",
+      "nombreEnElGrupo": "valor",
+      "grupoNombre": "valor"
     },
     "decisiones": [
       {
@@ -80364,7 +81048,7 @@
       {
         "codigo": "AP-CU12-02",
         "http": null,
-        "condicion": "DESTINO_INEXISTENTE · AP-CU12-21 DESTINO_PROPIO",
+        "condicion": "DESTINO_INEXISTENTE · AP-CU12-20 ALIAS_AMBIGUO · AP-CU12-21 DESTINO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -81425,7 +82109,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-215",
     "proposito": "Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero",
-    "explicacionNegocio": "CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.",
+    "explicacionNegocio": "CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma solo. FALTA_PAGAR_UNA_ENTREGA_DEVUELTA = el banco devolvio una entrega: hay que pagarla de nuevo o confirmar de quien es, y los demas del grupo esperan. Si al pedir el pago entregas contesta que ese turno no tiene dueño, no se insiste. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarCierresPorRevisar`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -83195,7 +83879,7 @@
       {
         "codigo": "AP-CU40-01",
         "http": null,
-        "condicion": "SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO",
+        "condicion": "SIN_LIMITE_CONFIGURADO · AP-CU40-02 LIMITE_EXCEDIDO: `detalle` trae `disponible` (cadena, dos decimales) y",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -109034,6 +109718,161 @@
     "flujo": {
       "id": "publicidad-y-campanas",
       "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-consultarCostoDeOperacion",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/comisiones/costo",
+    "operationId": "consultarCostoDeOperacion",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Cuanto costaria una operacion, sin tener cuenta",
+    "explicacionNegocio": "Sin sesion, para la pagina publica de tarifas. La cuenta es la MISMA con que se cotiza y se cobra, con el tarifario vigente; no guarda ni emite nada. Es orientativa: no congela el precio, y un grupo en curso puede tener el suyo (R-TAR-07). Solo los hechos que paga una persona. Una operacion sin tarifa responde error, nunca cero. Con limite de pedidos por IP (429).",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `consultarCostoDeOperacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "costo_proveedor_operacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `costo_proveedor_operacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCostoDeOperacion",
+      "campos": [
+        {
+          "nombre": "hecho",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro hecho"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Mayor que 0.00 y hasta 999999.99"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SimulacionDeCosto",
+      "campos": [
+        {
+          "nombre": "hecho",
+          "tipo": "HechoSimulable",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECARGA_ACREDITADA, RETIRO_EJECUTADO",
+          "descripcion": "Cargar saldo y retirar. Cobrar el turno se suma cuando este decidida su tarifa (condicion 147)"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "montoComision",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoComision de la operación"
+        },
+        {
+          "nombre": "montoImpuesto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoImpuesto de la operación"
+        },
+        {
+          "nombre": "montoTotal",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoTotal de la operación"
+        },
+        {
+          "nombre": "desglose",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desglose de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "hecho": "1",
+      "monto": "1",
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "hecho": "RECARGA_ACREDITADA",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoComision": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoImpuesto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoTotal": {
+        "monto": {},
+        "moneda": {}
+      },
+      "desglose": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El costo de hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Hecho, importe o moneda que no se pueden simular (AP-VAL-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
       "asignacion": "por-servicio",
       "paso": null,
       "precondicion": null,

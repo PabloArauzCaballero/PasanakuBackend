@@ -106,11 +106,11 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThatThrownBy(() -> servicio.execute(e -> reales.apelar(id, "Apelo por otra", titular(eva))))
                 .isInstanceOf(ErrorDeNegocio.class);
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(*)::int FROM identidad.evidencia_medida_cuenta WHERE expediente_medida_cuenta_id = ? AND tipo = 'DESCARGO'",
                         id))
                 .isEqualTo(0);
-        assertThat(dsl.fetchValue("SELECT estado FROM identidad.expediente_medida_cuenta WHERE id = ?", id))
+        assertThat(siembra.fetchValue("SELECT estado FROM identidad.expediente_medida_cuenta WHERE id = ?", id))
                 .isEqualTo("EN_DESCARGO");
     }
 

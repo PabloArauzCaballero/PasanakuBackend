@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -38,7 +39,7 @@ class FixturaDeGrupo {
                         true, 'BASICO', 0, 3, true, false, 0.00, 0.600)
                 """,
                 id,
-                "GRP-" + id.toString().substring(0, 8));
+                "GRP-" + SufijoUnico.nuevo());
         return id;
     }
 

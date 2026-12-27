@@ -3,6 +3,7 @@ package bo.aportaya.grupos.web;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
 import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
+import bo.aportaya.grupos.web.generado.modelo.CompaneroIdentificado;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelTurno;
@@ -59,6 +60,30 @@ class RespuestasAOtrosServicios {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** CU-12 (condicion 159): el companero a quien se le quiere transferir. El contrato exige uno solo de los dos datos. */
+    ResponseEntity<CompaneroIdentificado> identificarCompanero(String alias, UUID participanteId, ContextoSesion ctx) {
+        if ((alias == null) == (participanteId == null)) {
+            throw new jakarta.validation.ConstraintViolationException(
+                    "alias o participanteId: exactamente uno", java.util.Set.of());
+        }
+        var companeros = consultas.companeros(
+                java.util.Optional.ofNullable(alias), java.util.Optional.ofNullable(participanteId), ctx);
+        var respuesta = new CompaneroIdentificado();
+        respuesta.setResultado(
+                switch (companeros.size()) {
+                    case 0 -> CompaneroIdentificado.ResultadoEnum.NINGUNA;
+                    case 1 -> CompaneroIdentificado.ResultadoEnum.UNA;
+                    default -> CompaneroIdentificado.ResultadoEnum.VARIAS;
+                });
+        if (companeros.size() == 1) {
+            var uno = companeros.getFirst();
+            respuesta.setUsuarioId(uno.usuarioId());
+            respuesta.setNombreEnElGrupo(uno.nombreEnElGrupo());
+            respuesta.setGrupoNombre(uno.grupo());
+        }
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
     ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return consultas
@@ -66,6 +91,22 @@ class RespuestasAOtrosServicios {
                 .map(usuario -> new TitularDelParticipante()
                         .participanteId(participanteId)
                         .usuarioId(usuario))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /** De quien es hoy y si se le puede cobrar esa cuota. Quien ya no participa, o un periodo de otro grupo: 404 sin cuerpo. */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        return consultas
+                .titularParaCobro(participanteId, periodoId, ctx)
+                .map(t -> new bo.aportaya.grupos.web.generado.modelo.TitularParaCobro()
+                        .participanteId(participanteId)
+                        .periodoId(periodoId)
+                        .usuarioId(t.usuarioId())
+                        .periodoAbierto(t.periodoAbierto())
+                        .grupoNombre(t.grupoNombre())
+                        .periodoNumero(t.periodoNumero()))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

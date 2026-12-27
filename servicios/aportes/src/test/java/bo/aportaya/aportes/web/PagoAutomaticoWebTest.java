@@ -160,4 +160,29 @@ class PagoAutomaticoWebTest {
         mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.sinPermisos())).andExpect(status().isForbidden());
         verifyNoInteractions(preferencia);
     }
+
+    @Test
+    @DisplayName(
+            "CU-134: con la cuenta suspendida se consulta y se apaga; encenderlo es 403 AP-SEG-02 y no llega al caso de uso")
+    void sesionRestringida() throws Exception {
+        when(preferencia.ver(eq(PARTICIPANTE), any())).thenReturn(Optional.of(true));
+        when(preferencia.fijar(eq(PARTICIPANTE), eq(false), any())).thenReturn(Optional.of(false));
+
+        mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(true));
+        mvc.perform(put(RUTA, PARTICIPANTE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activo\":false}")
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(false));
+        mvc.perform(put(RUTA, PARTICIPANTE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activo\":true}")
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-02"));
+        verify(preferencia, org.mockito.Mockito.never()).fijar(any(), eq(true), any());
+    }
 }

@@ -4,10 +4,12 @@ import bo.aportaya.grupos.dominio.CalendarioDeAportes;
 import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
+import bo.aportaya.grupos.dominio.TitularParaCobro;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.grupos.infraestructura.PertenenciaAlGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.TitularParaCobroRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -71,6 +73,20 @@ public class Consultas {
         return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
     }
 
+    /** CU-12 (condicion 159): cero, una o mas de una persona. Nunca elige entre varias. */
+    @Transactional(readOnly = true)
+    public java.util.List<bo.aportaya.grupos.dominio.Companero> companeros(
+            Optional<String> alias, Optional<UUID> participante, ContextoSesion ctx) {
+        if (participante.isPresent()) {
+            UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+            return datos
+                    .conContexto(sistema(ctx), dsl -> companeros.elDe(dsl, queVe, participante.get(), ctx.usuarioId()))
+                    .stream()
+                    .toList();
+        }
+        return alias.map(nombre -> porNombre(nombre, false, ctx)).orElseGet(java.util.List::of);
+    }
+
     private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
             String nombre, boolean conmigo, ContextoSesion ctx) {
         UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
@@ -106,6 +122,12 @@ public class Consultas {
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return datos.conContexto(sistema(ctx), dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+    }
+
+    /** Lo que {@code aportes} necesita para cobrar sola una cuota. Con rol de sistema: pregunta el servicio, no el titular. */
+    @Transactional(readOnly = true)
+    public Optional<TitularParaCobro> titularParaCobro(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        return datos.conContexto(sistema(ctx), dsl -> TitularParaCobroRepositorio.de(dsl, participanteId, periodoId));
     }
 
     /**

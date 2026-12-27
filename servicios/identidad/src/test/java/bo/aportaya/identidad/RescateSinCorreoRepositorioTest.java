@@ -28,7 +28,7 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
     @BeforeEach
     void roles() {
         for (String rol : new String[] {"SUPER_ADMIN", "ADMIN_PLATAFORMA"}) {
-            dsl.execute(
+            siembra.execute(
                     "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) ON CONFLICT (codigo) DO NOTHING",
                     rol,
                     rol);
@@ -70,12 +70,12 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
         assertThat(sembrador(emisor).ejecutar(lista))
                 .as("antes de los cinco minutos no reintenta")
                 .containsExactlyEntriesOf(Map.of(Resultado.YA_EXISTIA, 1));
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = now() - interval '6 minutes' WHERE usuario_id = (SELECT id FROM identidad.usuario WHERE correo = ?)",
                 nuevo);
         assertThat(sembrador(emisor).ejecutar(lista)).containsExactlyEntriesOf(Map.of(Resultado.REINTENTADO, 1));
 
-        UUID persona = (UUID) dsl.fetchValue("SELECT id FROM identidad.usuario WHERE correo = ?", nuevo);
+        UUID persona = (UUID) siembra.fetchValue("SELECT id FROM identidad.usuario WHERE correo = ?", nuevo);
         String enlace = correo.ultimoToken();
         var inicio = comoServicio(() -> invitaciones.iniciarFactor(enlace, origen()));
         completarComoServicio(enlace, CLAVE, inicio.factorId(), totp(inicio.semillaBase32()));
@@ -127,7 +127,7 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
     private Cuenta cuentaVieja(String rol) {
         UUID usuario = operadorSinAutenticador(TelefonosDePrueba.unico());
         String semilla = activar(usuario).semilla();
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET correo = ?, correo_verificado_en = NULL WHERE id = ?",
                 "vieja-" + usuario + "@ejemplo.test",
                 usuario);
@@ -137,7 +137,7 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
     }
 
     private void darRol(UUID usuario, String rol) {
-        fixtura.asignarRol(usuario, (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", rol));
+        fixtura.asignarRol(usuario, (UUID) siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", rol));
     }
 
     private void gmailSeCae() {

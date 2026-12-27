@@ -10,7 +10,7 @@ import bo.aportaya.identidad.aplicacion.RevisionPorVerificacionKyc;
 import bo.aportaya.identidad.aplicacion.RevisionPorVerificacionKyc.VerificacionIniciada;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -23,7 +23,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -35,6 +35,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUActivacionPorKycTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static ActivacionPorVerificacionKyc activacion;
     private static FixturaDeIdentidad fixtura;
@@ -43,17 +44,16 @@ class CUActivacionPorKycTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         activacion = new ActivacionPorVerificacionKyc(new Datos(dsl));
-        fixtura = new FixturaDeIdentidad(dsl);
+        fixtura = new FixturaDeIdentidad(siembra);
         revision = new RevisionPorVerificacionKyc(new Datos(dsl), new RegistroRepositorio());
-        otraConexion = DSL.using(fuente, SQLDialect.POSTGRES);
+        otraConexion = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         // El contenedor aplica el esquema sin semillas: el rol del catalogo se carga como en CU02RevisionTest.
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (codigo, nombre, ambito, es_sistema)
                 VALUES ('PARTICIPANTE', 'Participante de grupo', 'GRUPO', TRUE)
@@ -63,7 +63,7 @@ class CUActivacionPorKycTest {
 
     private static UUID cuenta(String estado) {
         UUID id = fixtura.usuario(TelefonosDePrueba.unico());
-        dsl.execute("UPDATE identidad.usuario SET estado = ?, nivel_kyc = 'NINGUNO' WHERE id = ?", estado, id);
+        siembra.execute("UPDATE identidad.usuario SET estado = ?, nivel_kyc = 'NINGUNO' WHERE id = ?", estado, id);
         return id;
     }
 
@@ -79,18 +79,18 @@ class CUActivacionPorKycTest {
     }
 
     private static String estadoDe(UUID usuario) {
-        return dsl.fetchValue("SELECT estado || '/' || nivel_kyc FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchValue("SELECT estado || '/' || nivel_kyc FROM identidad.usuario WHERE id = ?", usuario)
                 .toString();
     }
 
     private static int participantes(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id"),
                 DSL.condition("a.usuario_id = ? AND r.codigo = 'PARTICIPANTE'", usuario));
     }
 
     private static int marcas(UUID eventoId) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.evento_consumido"),
                 DSL.condition("id_evento = ? AND consumidor = ?", eventoId, ActivacionPorVerificacionKyc.CONSUMIDOR));
     }
@@ -117,7 +117,7 @@ class CUActivacionPorKycTest {
 
         assertThat(aplicar(e)).isEqualTo(Resultado.ACTIVADA);
         // Entre las dos entregas alguien bloquea la cuenta: si el reenvio se aplicara, la reactivaria.
-        dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", usuario);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", usuario);
         assertThat(aplicar(e)).isEqualTo(Resultado.DUPLICADO);
 
         assertThat(estadoDe(usuario)).isEqualTo("SUSPENDIDO/COMPLETO");

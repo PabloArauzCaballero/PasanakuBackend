@@ -204,13 +204,13 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
     }
 
     private boolean existeUsuario(UUID id) {
-        return dsl.fetchExists(
+        return siembra.fetchExists(
                 org.jooq.impl.DSL.table("identidad.usuario"),
                 org.jooq.impl.DSL.field("id").eq(id));
     }
 
     private long avisosDe(UUID usuarioId) {
-        return ((Number) dsl.fetchOne(
+        return ((Number) siembra.fetchOne(
                                 "SELECT count(*) FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = ?",
                                 usuarioId,
                                 TIPO_AVISO)
@@ -219,7 +219,7 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
     }
 
     private String cargaDelUltimoAviso(UUID usuarioId) {
-        return String.valueOf(dsl.fetchOne(
+        return String.valueOf(siembra.fetchOne(
                         "SELECT payload::text FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = ? ORDER BY ocurrido_en DESC LIMIT 1",
                         usuarioId,
                         TIPO_AVISO)
