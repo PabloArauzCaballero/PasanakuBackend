@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 31,
    "tablasDeNegocio": 25,
-   "columnas": 310,
+   "columnas": 312,
    "relaciones": 46,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -198,10 +198,10 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 50,
-   "tablasDeNegocio": 45,
-   "columnas": 471,
-   "relaciones": 85,
+   "tablas": 52,
+   "tablasDeNegocio": 47,
+   "columnas": 484,
+   "relaciones": 87,
    "appendOnly": 7,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
@@ -5829,7 +5829,8 @@
    },
    "reglas": [
     "uq_reembolso_clave",
-    "ck_reembolso_moneda"
+    "ck_reembolso_moneda",
+    "ck_reembolso_origen_entero"
    ],
    "columnas": [
     {
@@ -5957,6 +5958,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_clase",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa origen clase en el modelo de reembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en reembolso.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -6005,7 +6026,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, pago. La referencian historial_estado_reembolso. Reglas nombradas: uq_reembolso_clave, ck_reembolso_moneda.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, pago. La referencian historial_estado_reembolso. Reglas nombradas: uq_reembolso_clave, ck_reembolso_moneda, ck_reembolso_origen_entero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -14505,6 +14526,11 @@
     {
      "casoDeUso": "CU-190",
      "titulo": "Atender los errores de la app y de las webs",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-191",
+     "titulo": "Atender los mensajes que nadie pudo procesar",
      "endpoints": []
     },
     {
@@ -95573,6 +95599,77 @@
    ]
   },
   {
+   "tabla": "cobro_de_factura_publicidad",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.\n\nPara qué sirve: no dejar corregir una factura que ya tiene un cobro.",
+    "porQue": "publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).\n\n- factura_publicidad_id: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.\n- cobrado_en: cuándo se supo del primer cobro; vacío si todavía no hubo."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_publicidad_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "factura_publicidad",
+     "negocio": "la factura; vacío si el cobro llegó antes que el aviso de su cuenta.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a factura_publicidad, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "cobrado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se supo del primer cobro; vacío si todavía no hubo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "factura_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_cobro_de_factura_publicidad_factura_publicidad_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de factura_publicidad.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "codigo_de_entrega",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -98291,10 +98388,30 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "nota_credito_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_credito_publicidad_factura_publicidad_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "cobro_de_factura_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_cobro_de_factura_publicidad_factura_publicidad_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_publicitaria, erp.cuenta_por_cobrar, tarifas.factura_electronica. La referencian linea_factura_publicidad. Reglas nombradas: uq_factura_publicidad_cuenta_periodo, uq_factura_publicidad_comprobante.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_publicitaria, erp.cuenta_por_cobrar, tarifas.factura_electronica. La referencian cobro_de_factura_publicidad, linea_factura_publicidad, nota_credito_publicidad. Reglas nombradas: uq_factura_publicidad_cuenta_periodo, uq_factura_publicidad_comprobante.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -99168,6 +99285,151 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "nota_credito_publicidad",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "la nota de crédito que anula por el total una factura de publicidad que todavía no se cobró.\n\nPara qué sirve: corregir una liquidación equivocada sin editar ni borrar la factura.",
+    "porQue": "la factura es inmutable; la corrección es otro documento, pedido por una persona y aprobado por otra (R-PUB-53).\n\n- factura_publicidad_id: la factura que corrige.\n- motivo: por qué se corrige, escrito por quien la pide.\n- monto: el total de la factura; no se corrige en parte.\n- estado: PENDIENTE, APROBADA o RECHAZADA.\n- solicitada_por: quién la pidió.\n- solicitada_en: cuándo.\n- resuelta_por: quién la aprobó o rechazó; nunca quien la pidió.\n- resuelta_en: cuándo."
+   },
+   "reglas": [
+    "ck_nota_credito_publicidad_segregacion",
+    "ck_nota_credito_publicidad_resolucion",
+    "uq_nota_credito_publicidad_vigente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "factura_publicidad_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "factura_publicidad",
+     "negocio": "la factura que corrige.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a factura_publicidad, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "por qué se corrige, escrito por quien la pide.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el total de la factura; no se corrige en parte.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PENDIENTE, APROBADA o RECHAZADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "quién la pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "quién la aprobó o rechazó; nunca quien la pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "factura_publicidad_id",
+      "tabla": "factura_publicidad",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_credito_publicidad_factura_publicidad_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de factura_publicidad. Reglas nombradas: ck_nota_credito_publicidad_segregacion, ck_nota_credito_publicidad_resolucion, uq_nota_credito_publicidad_vigente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "pagina_enlaces",

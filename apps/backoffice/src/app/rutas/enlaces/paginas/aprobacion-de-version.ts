@@ -9,17 +9,17 @@ import { Sesion } from '../../../nucleo/sesion'
 import { traducirError } from '../../publicidad/dominio/lotes-por-cursor'
 import { accionesDePagina, type PaginaPublicable, type VersionDePagina } from '../dominio/cu186-paginas'
 import { textosPaginas } from './textos-de-paginas'
-import { VistaPreviaDePagina } from './vista-previa'
+import { BloquesDePaginaVista } from '@aportaya/ui/bloques-de-pagina/bloques-de-pagina'
 
 /** CU-186 · La segunda persona ve el contenido con cada destino a la vista y aprueba o rechaza con motivo. */
 @Component({
   selector: 'ap-aprobacion-de-version',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AreaDeTexto, Boton, CabeceraDeSeccion, ErrorDeEnvio, VistaPreviaDePagina],
+  imports: [AreaDeTexto, Boton, CabeceraDeSeccion, ErrorDeEnvio, BloquesDePaginaVista],
   template: `
     <ap-cabecera-de-seccion [titulo]="t.titulo" />
     <p>{{ t.revisa }}</p>
-    <ap-vista-previa-de-pagina [bloques]="version().bloques" [conDestinos]="true" />
+    <ap-bloques-de-pagina-vista [bloques]="version().bloques" [conDestinos]="true" />
     @if (version().esPropia) { <p>{{ t.esTuya }}</p> }
     @else if (!puedeAprobar) { <p>{{ t.sinPermiso }}</p> }
     @else {

@@ -37,7 +37,10 @@ export function recursoDeVersiones(id: () => string, version: () => number) {
 /** Aperturas por día de un enlace o de una página (los últimos 30). */
 export function recursoDeAperturas(recurso: () => 'enlaces' | 'paginas-de-enlaces', id: () => string) {
   const gateway = inject(GATEWAY)
-  return httpResource<Aperturas>(() => `${gateway}/${recurso()}/${encodeURIComponent(id())}/estadisticas`)
+  return httpResource<Aperturas>(() => {
+    const de = encodeURIComponent(id())
+    return recurso() === 'enlaces' ? `${gateway}/enlaces/${de}/estadisticas` : `${gateway}/paginas-de-enlaces/${de}/estadisticas`
+  })
 }
 
 export function accionesDePagina() {

@@ -7913,6 +7913,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-50 | Solo se factura un mes terminado, en hora de La Paz y según el reloj de la base | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-51 | Cada línea de la factura dice de qué mes es lo que cobra; lo que quedó afuera de un mes entra en la factura siguiente | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-52 | La cuenta por cobrar de una factura de publicidad tiene su mismo importe y moneda | Regla 91.1.5 (una sola verdad) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-53 | Una factura de publicidad se corrige con una nota por su total, pedida y aprobada por personas distintas, una sola vigente a la vez, y nunca si ya se cobró | Regla 91.1.3 · segregación de funciones | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -8831,6 +8832,45 @@ DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
   BEFORE INSERT ON cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
+-- R-PUB-53 · la factura no se toca: se corrige con una nota por su total, entre dos personas
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_segregacion CHECK (resuelta_por IS NULL OR resuelta_por <> solicitada_por);
+ALTER TABLE nota_credito_publicidad
+  ADD CONSTRAINT ck_nota_credito_publicidad_resolucion
+    CHECK ((estado = 'PENDIENTE') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nota_credito_publicidad_vigente
+  ON nota_credito_publicidad (factura_publicidad_id)
+  WHERE estado <> 'RECHAZADA';
+
+CREATE OR REPLACE FUNCTION fn_pub_nota_de_credito() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' OR NOT EXISTS (
+         SELECT 1 FROM publicidad.factura_publicidad f
+          WHERE f.id = NEW.factura_publicidad_id AND f.monto_total = NEW.monto AND f.moneda = NEW.moneda
+            AND f.estado <> 'COBRADA') THEN
+      RAISE EXCEPTION 'R-PUB-53: la nota de la factura % nace pendiente y por su total', NEW.factura_publicidad_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.factura_publicidad_id, NEW.motivo, NEW.monto, NEW.moneda, NEW.solicitada_por, NEW.solicitada_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.factura_publicidad_id, OLD.motivo, OLD.monto, OLD.moneda, OLD.solicitada_por, OLD.solicitada_en) THEN
+    RAISE EXCEPTION 'R-PUB-53: la nota % ya no se modifica', OLD.id USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado <> 'RECHAZADA' AND EXISTS (
+       SELECT 1 FROM publicidad.cobro_de_factura_publicidad c
+        WHERE c.factura_publicidad_id = NEW.factura_publicidad_id AND c.cobrado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-PUB-53: la factura % ya tiene cobros', NEW.factura_publicidad_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_nota_credito_publicidad ON nota_credito_publicidad;
+CREATE TRIGGER tg_nota_credito_publicidad
+  BEFORE INSERT OR UPDATE ON nota_credito_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_nota_de_credito();
 ```
 
 ---

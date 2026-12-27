@@ -6155,6 +6155,37 @@ COMMENT ON COLUMN publicidad.linea_factura_publicidad.periodo_consumo IS '[NEGOC
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.consumo IS '[NEGOCIO] Atributo que representa consumo en el modelo de `linea_factura_publicidad`. [SISTEMA] decimal(14,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN publicidad.linea_factura_publicidad.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.nota_credito_publicidad IS '[NEGOCIO] la nota de crédito que anula por el total una factura de publicidad que todavía no se cobró.
+
+**Para qué sirve**: corregir una liquidación equivocada sin editar ni borrar la factura.. la factura es inmutable; la corrección es otro documento, pedido por una persona y aprobado por otra (R-PUB-53).
+
+- `factura_publicidad_id`: la factura que corrige.
+- `motivo`: por qué se corrige, escrito por quien la pide.
+- `monto`: el total de la factura; no se corrige en parte.
+- `estado`: `PENDIENTE`, `APROBADA` o `RECHAZADA`.
+- `solicitada_por`: quién la pidió.
+- `solicitada_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.factura_publicidad_id IS '[NEGOCIO] la factura que corrige. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.motivo IS '[NEGOCIO] por qué se corrige, escrito por quien la pide. [SISTEMA] varchar(500), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.monto IS '[NEGOCIO] el total de la factura; no se corrige en parte. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.estado IS '[NEGOCIO] `PENDIENTE`, `APROBADA` o `RECHAZADA`. [SISTEMA] varchar(10), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.solicitada_por IS '[NEGOCIO] quién la pidió. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.solicitada_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.resuelta_por IS '[NEGOCIO] quién la aprobó o rechazó; nunca quien la pidió. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.nota_credito_publicidad.resuelta_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.cobro_de_factura_publicidad IS '[NEGOCIO] lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.
+
+**Para qué sirve**: no dejar corregir una factura que ya tiene un cobro.. publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).
+
+- `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
+- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.factura_publicidad_id IS '[NEGOCIO] la factura; vacío si el cobro llegó antes que el aviso de su cuenta. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.cobrado_en IS '[NEGOCIO] cuándo se supo del primer cobro; vacío si todavía no hubo. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 15 — INVERSIONES VOLUNTARIAS

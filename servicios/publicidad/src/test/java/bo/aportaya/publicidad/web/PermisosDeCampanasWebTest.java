@@ -54,6 +54,9 @@ class PermisosDeCampanasWebTest {
     @MockitoBean
     private CU112ModerarPieza cu112;
 
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.CU114CorregirFactura correccionDeFactura;
+
     @Test
     @DisplayName(
             "CU-111 · quien gestiona anunciantes desde backoffice crea la campaña con el permiso que ve en pantalla")

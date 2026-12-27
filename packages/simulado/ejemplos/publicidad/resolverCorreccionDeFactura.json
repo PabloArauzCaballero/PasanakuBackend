@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "resolverCorreccionDeFactura",
+  "metodo": "post",
+  "ruta": "/publicidad/correcciones-de-factura/{notaId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "89cebcb4-8b02-4296-82cc-4e2214d1af4a",
+        "facturaPublicidadId": "03bbfcaf-ac93-451f-8f28-99b0b04f61ce",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "89cebcb4-8b02-4296-82cc-4e2214d1af4a",
+        "facturaPublicidadId": "03bbfcaf-ac93-451f-8f28-99b0b04f61ce",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "89cebcb4-8b02-4296-82cc-4e2214d1af4a",
+        "facturaPublicidadId": "03bbfcaf-ac93-451f-8f28-99b0b04f61ce",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "notaId": "89cebcb4-8b02-4296-82cc-4e2214d1af4a",
+        "facturaPublicidadId": "03bbfcaf-ac93-451f-8f28-99b0b04f61ce",
+        "monto": "monto",
+        "moneda": "moneda",
+        "estado": "PENDIENTE"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU110-01",
+        "mensaje": "Creador no habilitado",
+        "detalle": {},
+        "trazaId": "traza-resolverCorreccionDeFactura-rechazo"
+      }
+    }
+  }
+}

@@ -94710,6 +94710,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `comprarAAliado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -95113,6 +95121,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `cancelarCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -95444,6 +95460,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -95533,6 +95557,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -95828,6 +95860,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -95948,6 +95988,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -96047,6 +96095,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -96282,6 +96338,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -96687,6 +96751,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -96830,6 +96902,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `sugerirAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `sugerirAlSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -97031,6 +97111,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -97167,6 +97255,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `marcarSugerenciasLeidas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -97277,6 +97373,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -97399,6 +97503,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -97517,6 +97629,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -97877,6 +97997,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `responderResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `responderResena`.",
         "principal": true,
         "auditoria": false
       },
@@ -98249,6 +98377,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `postularSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -98403,6 +98539,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -98532,6 +98676,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `verificarSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `verificarSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -99012,6 +99164,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -99159,6 +99319,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `crearCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `crearCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -99381,6 +99549,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `aprobarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -99541,6 +99717,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `rechazarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -99691,6 +99875,14 @@
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -99830,6 +100022,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `subirPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `subirPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -100644,6 +100844,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `registrarConversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -100788,6 +100996,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -100953,6 +101169,36 @@
         "http": null,
         "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -100994,6 +101240,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -101155,6 +101409,36 @@
         "http": null,
         "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -101196,6 +101480,14 @@
         "tabla": "linea_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `liquidarPeriodo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `liquidarPeriodo`.",
         "principal": true,
         "auditoria": false
       },
@@ -101364,6 +101656,36 @@
         "http": null,
         "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -101373,6 +101695,671 @@
       "paso": "liquidar-periodo",
       "precondicion": "Mes cerrado con consumo; llegan como dato el comprobante fiscal y la cuenta por cobrar.",
       "exito": "FIN"
+    }
+  },
+  {
+    "id": "publicidad-listarFacturasDePublicidad",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/facturas",
+    "operationId": "listarFacturasDePublicidad",
+    "modulo": "publicidad",
+    "cu": "CU-114",
+    "proposito": "CU-114 · Las facturas de publicidad, con sus cobros y correcciones",
+    "explicacionNegocio": "De la mas nueva a la mas vieja. La siguiente pagina se pide con `despuesDe` igual a `siguiente`.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarFacturasDePublicidad`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `nota_credito_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarFacturasDePublicidad",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeFacturas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo siguiente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de facturas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "AP-CU114-01",
+        "http": null,
+        "condicion": "SIN_CONSUMO_EN_EL_PERIODO · no hay obligacion de facturar cero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-02",
+        "http": null,
+        "condicion": "PERIODO_YA_LIQUIDADO · un periodo por cuenta (R-PUB-06)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-03",
+        "http": null,
+        "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-solicitarCorreccionDeFactura",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/publicidad/facturas/{facturaId}/correcciones",
+    "operationId": "solicitarCorreccionDeFactura",
+    "modulo": "publicidad",
+    "cu": "CU-114",
+    "proposito": "CU-114 · Pide corregir una factura no cobrada con una nota de credito por su total",
+    "explicacionNegocio": "La factura no cambia. La nota queda PENDIENTE hasta que otra persona la resuelva. Una sola pendiente o aprobada por factura (AP-CU114-14); una factura con cobros se rechaza (AP-CU114-13).",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `solicitarCorreccionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `solicitarCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `solicitarCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "nota_credito_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `nota_credito_publicidad` al invocar `solicitarCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "NotaDeCredito",
+      "campos": [
+        {
+          "nombre": "notaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo notaId de la operación"
+        },
+        {
+          "nombre": "facturaPublicidadId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo facturaPublicidadId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Importe decimal como texto"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "notaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "facturaPublicidadId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto",
+      "moneda": "Ejemplo de texto",
+      "estado": "PENDIENTE"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "La nota pendiente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-01",
+        "http": null,
+        "condicion": "SIN_CONSUMO_EN_EL_PERIODO · no hay obligacion de facturar cero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-02",
+        "http": null,
+        "condicion": "PERIODO_YA_LIQUIDADO · un periodo por cuenta (R-PUB-06)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-03",
+        "http": null,
+        "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-resolverCorreccionDeFactura",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/publicidad/correcciones-de-factura/{notaId}/resolucion",
+    "operationId": "resolverCorreccionDeFactura",
+    "modulo": "publicidad",
+    "cu": "CU-114",
+    "proposito": "CU-114 · Aprueba o rechaza la nota de credito (una persona distinta de quien la pidio)",
+    "explicacionNegocio": "CU-114 · Aprueba o rechaza la nota de credito (una persona distinta de quien la pidio)",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `resolverCorreccionDeFactura`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `resolverCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": [
+        {
+          "nombre": "aprobar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo aprobar de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "NotaDeCredito",
+      "campos": [
+        {
+          "nombre": "notaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo notaId de la operación"
+        },
+        {
+          "nombre": "facturaPublicidadId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo facturaPublicidadId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Importe decimal como texto"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "aprobar": true
+    },
+    "payloadRespuesta": {
+      "notaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "facturaPublicidadId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": "Ejemplo de texto",
+      "moneda": "Ejemplo de texto",
+      "estado": "PENDIENTE"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La nota resuelta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-01",
+        "http": null,
+        "condicion": "SIN_CONSUMO_EN_EL_PERIODO · no hay obligacion de facturar cero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-02",
+        "http": null,
+        "condicion": "PERIODO_YA_LIQUIDADO · un periodo por cuenta (R-PUB-06)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-03",
+        "http": null,
+        "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-12",
+        "http": null,
+        "condicion": "FACTURA_INEXISTENTE · no hay factura que corregir",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-13",
+        "http": null,
+        "condicion": "FACTURA_YA_COBRADA · con cobros no se corrige con la nota: lo resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-14",
+        "http": null,
+        "condicion": "FACTURA_YA_CORREGIDA · una sola nota pendiente o aprobada por factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-15",
+        "http": null,
+        "condicion": "MISMA_PERSONA · quien pide la correccion no la resuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-16",
+        "http": null,
+        "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {

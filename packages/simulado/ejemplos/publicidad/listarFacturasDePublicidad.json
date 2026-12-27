@@ -1,0 +1,67 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarFacturasDePublicidad",
+  "metodo": "get",
+  "ruta": "/publicidad/facturas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "facturaPublicidadId": "e49ee981-5738-4385-83a6-ca043bd70d06",
+            "razonSocial": "razonSocial",
+            "periodo": "periodo",
+            "montoTotal": "montoTotal",
+            "moneda": "moneda",
+            "generadaEn": "2026-01-15T10:30:00Z",
+            "conCobros": true,
+            "correccion": {
+              "notaId": "3acfcb1b-7aa9-47f3-8066-2ce8b579b30e",
+              "facturaPublicidadId": "2bf203d2-045a-46ee-8fa8-553c304c5ac0",
+              "monto": "monto",
+              "moneda": "moneda",
+              "estado": "PENDIENTE"
+            },
+            "motivo": "motivo",
+            "pedidaPorMi": true
+          }
+        ],
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "facturaPublicidadId": "e49ee981-5738-4385-83a6-ca043bd70d06",
+            "razonSocial": "razonSocial",
+            "periodo": "periodo",
+            "montoTotal": "montoTotal",
+            "moneda": "moneda",
+            "generadaEn": "2026-01-15T10:30:00Z",
+            "conCobros": true,
+            "correccion": {
+              "notaId": "3acfcb1b-7aa9-47f3-8066-2ce8b579b30e",
+              "facturaPublicidadId": "2bf203d2-045a-46ee-8fa8-553c304c5ac0",
+              "monto": "monto",
+              "moneda": "moneda",
+              "estado": "PENDIENTE"
+            },
+            "motivo": "motivo",
+            "pedidaPorMi": true
+          }
+        ],
+        "siguiente": "b639572c-c04a-437c-8673-945076841aa8"
+      }
+    }
+  }
+}

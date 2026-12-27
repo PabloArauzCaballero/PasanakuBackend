@@ -53,6 +53,11 @@
 #   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
 #   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
 #   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
+#   AP-CU114-12  FACTURA_INEXISTENTE         · no hay factura que corregir
+#   AP-CU114-13  FACTURA_YA_COBRADA          · con cobros no se corrige con la nota: lo resuelve Contabilidad
+#   AP-CU114-14  FACTURA_YA_CORREGIDA        · una sola nota pendiente o aprobada por factura
+#   AP-CU114-15  MISMA_PERSONA               · quien pide la correccion no la resuelve
+#   AP-CU114-16  SIN_CORRECCION_PENDIENTE    · no existe o ya se resolvio
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -1453,6 +1458,74 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /publicidad/facturas:
+    get:
+      operationId: listarFacturasDePublicidad
+      summary: CU-114 · Las facturas de publicidad, con sus cobros y correcciones
+      description: De la mas nueva a la mas vieja. La siguiente pagina se pide con `despuesDe` igual a `siguiente`.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Una pagina de facturas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeFacturas' }
+
+  /publicidad/facturas/{facturaId}/correcciones:
+    post:
+      operationId: solicitarCorreccionDeFactura
+      summary: CU-114 · Pide corregir una factura no cobrada con una nota de credito por su total
+      description: >-
+        La factura no cambia. La nota queda PENDIENTE hasta que otra persona la resuelva. Una sola pendiente o
+        aprobada por factura (AP-CU114-14); una factura con cobros se rechaza (AP-CU114-13).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [motivo]
+              properties:
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '201':
+          description: La nota pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeCredito' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /publicidad/correcciones-de-factura/{notaId}/resolucion:
+    post:
+      operationId: resolverCorreccionDeFactura
+      summary: CU-114 · Aprueba o rechaza la nota de credito (una persona distinta de quien la pidio)
+      parameters:
+        - { name: notaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [aprobar]
+              properties:
+                aprobar: { type: boolean }
+      responses:
+        '200':
+          description: La nota resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeCredito' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   # =====================================================================================================
@@ -3856,6 +3929,38 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeFacturas:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FacturaDePublicidad' }
+        siguiente: { type: string, format: uuid }
+    FacturaDePublicidad:
+      type: object
+      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros]
+      properties:
+        facturaPublicidadId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        periodo: { type: string }
+        montoTotal: { type: string, description: Importe decimal como texto }
+        moneda: { type: string }
+        generadaEn: { type: string, format: date-time }
+        conCobros: { type: boolean }
+        correccion: { $ref: '#/components/schemas/NotaDeCredito' }
+        motivo: { type: string }
+        pedidaPorMi: { type: boolean }
+    NotaDeCredito:
+      type: object
+      required: [notaId, facturaPublicidadId, monto, moneda, estado]
+      properties:
+        notaId: { type: string, format: uuid }
+        facturaPublicidadId: { type: string, format: uuid }
+        monto: { type: string, description: Importe decimal como texto }
+        moneda: { type: string }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
     ListaDeLugares:
       type: object
       required: [items]

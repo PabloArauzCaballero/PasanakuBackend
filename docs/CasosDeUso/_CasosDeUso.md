@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 167
+total_casos: 168
 fecha: 2026-08-14
 ---
 
@@ -271,6 +271,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-184 Leer mis avisos]] | La bandeja propia: lo que se avisó, aunque el teléfono no haya sonado | Participante | Regla 90.1 |
 | [[CU-189 Registrar un error de la app o de las webs]] | Error agrupado, sin datos de la persona | Sistema | Regla 90.2 |
 | [[CU-190 Atender los errores de la app y de las webs]] | Error con estado vigente y bitácora de cada cambio | Sistemas | Regla 96.3 |
+| [[CU-191 Atender los mensajes que nadie pudo procesar]] | Lo pendiente entregado una vez, con rastro | Sistemas | Regla 98.3 |
 | [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
 | [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
 | [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |

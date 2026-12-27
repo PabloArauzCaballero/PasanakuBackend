@@ -810,3 +810,33 @@ suma de las líneas es siempre el `monto_total`.
   `factura_publicidad`.
 - [[11_tarifas_comisiones|Módulo 11]] — `factura_electronica`, comprobante
   fiscal reutilizado; `campana_promocional`, con quien no debe confundirse.
+
+## Corrección de facturas (CU-114)
+
+### `nota_credito_publicidad`
+
+**Qué es**: la nota de crédito que anula por el total una factura de publicidad que todavía no se cobró.
+
+**Para qué sirve**: corregir una liquidación equivocada sin editar ni borrar la factura.
+
+**Por qué debe existir**: la factura es inmutable; la corrección es otro documento, pedido por una persona y aprobado por otra (R-PUB-53).
+
+- `factura_publicidad_id`: la factura que corrige.
+- `motivo`: por qué se corrige, escrito por quien la pide.
+- `monto`: el total de la factura; no se corrige en parte.
+- `estado`: `PENDIENTE`, `APROBADA` o `RECHAZADA`.
+- `solicitada_por`: quién la pidió.
+- `solicitada_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo.
+
+### `cobro_de_factura_publicidad`
+
+**Qué es**: lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.
+
+**Para qué sirve**: no dejar corregir una factura que ya tiene un cobro.
+
+**Por qué debe existir**: publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).
+
+- `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
+- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.

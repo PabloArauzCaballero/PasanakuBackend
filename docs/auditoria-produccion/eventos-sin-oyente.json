@@ -19,7 +19,6 @@
   "publicidad.campana_reanudada": "Rastro de quién volvió a mostrar un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "identidad.medida_cuenta_entrega_liberada": "entregas no espera el evento: le pregunta a identidad si hay una medida vigente antes de pagar (CU-134).",
-  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento.",
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
@@ -222,6 +221,10 @@
   "identidad.medida_cuenta_apelada": {
    "duena": "por asignar",
    "que_falta": "Falta confirmar cómo se entera quien resuelve: hoy lo ve al abrir el expediente."
+  },
+  "publicidad.factura_publicidad_corregida": {
+   "duena": "E14 · erp (H2.S2.M31)",
+   "que_falta": "DINERO. erp baja la cuenta por cobrar de la factura con su asiento inverso, con ajusteId y facturaPublicidadId, en la moneda de la cuenta."
   }
  },
  "oyentes_sin_emisor": {

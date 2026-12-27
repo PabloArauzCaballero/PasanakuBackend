@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /** CU-191 por HTTP: quien ve la bandeja, quien reprocesa y que se rechaza. */
 @PruebaWeb(PlataformaController.class)
-class ColasMuertasWebTest {
+class CU191WebTest {
 
     private static final String TOPICO = "aportaya.aportes.periodo_recaudado";
 
@@ -62,7 +62,7 @@ class ColasMuertasWebTest {
     }
 
     @Test
-    @DisplayName("correcto · ver con el tablero y reprocesar con incidentes; el motivo llega en palabras")
+    @DisplayName("Dado un mensaje en la cola muerta · Cuando se lista la bandeja · Entonces aparece con su motivo en palabras y sin su contenido")
     void atiende() throws Exception {
         when(cu191.listar())
                 .thenReturn(new CU191AtenderColasMuertas.Bandeja(
@@ -87,7 +87,7 @@ class ColasMuertasWebTest {
     }
 
     @Test
-    @DisplayName("invalido · sin sesion 401, con otro permiso 403, y mirar no alcanza para reprocesar")
+    @DisplayName("Dado alguien que solo puede mirar · Cuando pide reprocesar · Entonces responde 403")
     void matrizNegativa() throws Exception {
         mvc.perform(get("/plataforma/colas-muertas")).andExpect(status().isUnauthorized());
         mvc.perform(reprocesar("se levanto el servicio")).andExpect(status().isUnauthorized());
@@ -96,11 +96,17 @@ class ColasMuertasWebTest {
         mvc.perform(reprocesar("se levanto el servicio")
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isForbidden());
+        mvc.perform(post("/plataforma/colas-muertas/{topico}/reprocesos", TOPICO)
+                        .header("Idempotency-Key", "a0000000-0000-4000-8000-0000000000c2")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"motivo\":\"no me corresponde\"}")
+                        .with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+                .andExpect(status().isForbidden());
         verifyNoInteractions(cu191);
     }
 
     @Test
-    @DisplayName("limite · sin un motivo que diga algo, 400 sin llegar al caso de uso")
+    @DisplayName("Dado un motivo de menos de diez caracteres · Cuando se pide reprocesar · Entonces responde 400")
     void sinMotivo() throws Exception {
         mvc.perform(reprocesar("porque si").with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))
                 .andExpect(status().isBadRequest());

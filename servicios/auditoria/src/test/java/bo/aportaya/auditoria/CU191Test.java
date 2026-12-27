@@ -49,7 +49,7 @@ class CU191Test extends BaseDeAuditoria {
 
     @Test
     @DisplayName(
-            "Dado un mensaje fallido · Cuando se pide dos veces su reproceso · Entonces sale una vez y queda quien y por que")
+            "Dado un mensaje pendiente · Cuando se pide dos veces su reproceso · Entonces sale una vez, el segundo pedido responde 409 NADA_QUE_REPROCESAR · Y la bitácora dice quién lo pidió y por qué")
     void reprocesaUnaVezYDejaRastro() throws Exception {
         var broker = BaseDePrueba.kafka().getBootstrapServers();
         var plantilla = new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(
@@ -84,12 +84,13 @@ class CU191Test extends BaseDeAuditoria {
                 "select motivo, valor_nuevo::text as nuevo from comun.bitacora_evento"
                         + " where entidad = 'cola_muerta' and valor_anterior->>'topico' = ? order by secuencia",
                 topico);
-        assertThat(rastro.getValues("motivo", String.class)).containsExactly("se corrigio el permiso", "se corrigio el permiso");
+        assertThat(rastro.getValues("motivo", String.class))
+                .containsExactly("se corrigio el permiso", "se corrigio el permiso");
         assertThat(rastro.getValues("nuevo", String.class).get(1)).contains("\"republicados\": 1");
     }
 
     @Test
-    @DisplayName("Dado un nombre que no es un topico de la casa · Cuando se pide reprocesar · Entonces no se toca nada")
+    @DisplayName("rechaza · un nombre que no es un tópico de la casa no toca nada")
     void rechazaOtroTopico() {
         var cu191 = new CU191AtenderColasMuertas(
                 con(mock(LectorDeColasMuertas.class)),
