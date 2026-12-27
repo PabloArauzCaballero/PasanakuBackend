@@ -106,6 +106,17 @@ describe('ComprobadorDeExtracto', () => {
     http.verify()
   })
 
+  it('suelta el archivo apenas lo tomó: no queda elegido en la página', async () => {
+    abrir()
+    await escribir(CODIGO)
+    await responder({ autentico: true, emitidoEn: '2026-09-09T14:30:00Z', desde: '2026-08-01', hasta: '2026-08-31', huellaDelArchivo: 'x' })
+    const entrada = fixture.nativeElement.querySelector('input[type=file]') as HTMLInputElement
+    const escrito: string[] = []
+    Object.defineProperty(entrada, 'value', { configurable: true, set: (v: string) => escrito.push(v), get: () => '' })
+    await elegir('%PDF-otro', 'no es el que emitimos')
+    expect(escrito).toEqual([''])
+  })
+
   it('el código del QR se consulta solo y sale de la dirección', async () => {
     await llegarCon(CODIGO)
     abrir()
