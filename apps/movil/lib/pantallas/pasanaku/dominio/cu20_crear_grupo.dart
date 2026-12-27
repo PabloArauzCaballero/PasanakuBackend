@@ -7,6 +7,7 @@ import '../../../dominio/errores.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'etapa_minima.dart';
+import 'mis_grupos.dart';
 
 /// CU-20 · crear grupo y congelar tarifario. El grupo nace `BORRADOR`: esta pantalla
 /// solo dispara la creación, nunca muestra un precio propio — el que se congela lo
@@ -47,7 +48,10 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaGrupo?>();
     final dio = ref.read(dioProvider);
-    final clave = ref.read(idempotenciaProvider.notifier).claveDe(formularioId);
+    // Se toman antes de esperar: si la persona sale, `ref` ya no sirve y la respuesta igual cierra su intento.
+    final contenedor = ref.container;
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    final clave = idempotencia.claveDe(formularioId);
     // La elige el selector del formulario; nula = la etapa actual de quien organiza.
     final etapaMinima = ref.read(etapaMinimaElegidaProvider);
     try {
@@ -67,8 +71,12 @@ class CrearGrupo extends AsyncNotifier<SalidaGrupo?> {
               : Dinero(monto: topeRecargoMora, moneda: DineroMonedaEnum.BOB),
         ),
       );
-      ref.read(idempotenciaProvider.notifier).cerrar(formularioId);
-      if (!ref.mounted) return;
+      idempotencia.cerrar(formularioId, clave: clave);
+      if (!ref.mounted) {
+        // Sin la pantalla nadie más pide la lista de nuevo, y el grupo ya existe.
+        contenedor.invalidate(misGruposProvider);
+        return;
+      }
       state = AsyncData(r.data);
     } catch (e) {
       if (!ref.mounted) return;

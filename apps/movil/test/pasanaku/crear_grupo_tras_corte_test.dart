@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu20_crear_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_crear_grupo.dart';
+import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +32,11 @@ List<String?> _servidor(
         claves.add(o.headers['Idempotency-Key'] as String?);
         final cuerpo = respuestas.removeAt(0);
         if (espera != null) await espera;
+        if (cuerpo == _creado) {
+          return h.resolve(
+            Response(requestOptions: o, statusCode: 201, data: cuerpo),
+          );
+        }
         h.reject(
           cuerpo == null
               ? DioException.connectionError(requestOptions: o, reason: 'corte')
@@ -55,6 +62,10 @@ const _yaUsada = {
   'codigo': 'AP-CU20-02',
   'mensaje': 'x',
   'trazaId': 'traza-02',
+};
+const _creado = {
+  'grupoId': '11111111-1111-4111-8111-111111111111',
+  'fondoPorPeriodo': '1000.00',
 };
 const _sinTarifa = {'codigo': 'AP-CU20-01', 'mensaje': 'x', 'trazaId': 't'};
 
@@ -243,6 +254,48 @@ void main() {
       await asentar(tester);
       expect(tester.takeException(), isNull);
       expect(find.text('entrar'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'el grupo se creó con la persona ya afuera: cierra ese intento, no el de un pago, y la lista se vuelve a pedir',
+    (tester) async {
+      final respuesta = Completer<void>();
+      var pedidos = 0;
+      await _montar(
+        tester,
+        [_creado],
+        pantalla: const _Antes(),
+        espera: respuesta.future,
+        extra: [
+          misGruposProvider.overrideWith((ref) async {
+            pedidos += 1;
+            return const <GrupoMio>[];
+          }),
+        ],
+      );
+      final contenedor = ProviderScope.containerOf(
+        tester.element(find.byType(PantallaCrearGrupo)),
+      );
+      final pago = contenedor
+          .read(idempotenciaProvider.notifier)
+          .claveDe('cu21-pagar-con-saldo-1');
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await asentar(tester);
+      expect(
+        contenedor.read(idempotenciaProvider),
+        contains(CrearGrupo.formularioId),
+        reason: 'todavía no se sabe si se creó',
+      );
+      expect(pedidos, 1);
+
+      respuesta.complete();
+      await asentar(tester);
+      expect(tester.takeException(), isNull);
+      final claves = contenedor.read(idempotenciaProvider);
+      expect(claves.keys, ['cu21-pagar-con-saldo-1']);
+      expect(claves.values.single.clave, pago);
+      expect(pedidos, 2);
     },
   );
 

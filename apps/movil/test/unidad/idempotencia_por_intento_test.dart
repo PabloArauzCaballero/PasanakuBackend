@@ -93,6 +93,17 @@ void main() {
   });
 
   group('límite: resultado desconocido conserva la clave', () {
+    test('una respuesta que llega tarde no cierra un intento posterior', () {
+      final idempotencia = c.read(idempotenciaProvider.notifier);
+      final primera = idempotencia.claveDe('f');
+      idempotencia.cerrar('f');
+      final segunda = idempotencia.claveDe('f');
+      idempotencia.cerrar('f', clave: primera);
+      expect(idempotencia.claveDe('f'), segunda);
+      idempotencia.cerrar('f', clave: segunda);
+      expect(c.read(idempotenciaProvider), isEmpty);
+    });
+
     test(
       'timeout y reintento del mismo importe → misma clave, una sola orden',
       () async {

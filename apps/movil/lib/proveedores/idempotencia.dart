@@ -39,7 +39,9 @@ class Idempotencia
   }
 
   /// Solo cuando el efecto se confirmó, o cuando el servidor lo rechazó sin efecto.
-  void cerrar(String formularioId) {
+  /// Con [clave], solo si sigue siendo esa: una respuesta que llega tarde no cierra un intento posterior.
+  void cerrar(String formularioId, {String? clave}) {
+    if (clave != null && state[formularioId]?.clave != clave) return;
     state = {...state}..remove(formularioId);
   }
 
