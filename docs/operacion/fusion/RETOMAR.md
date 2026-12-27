@@ -4,7 +4,7 @@ Este bloque manda sobre lo que sigue más abajo.
 
 - **`dev` = bb8e1bca3de41d8cea340250464b134899b59906.** #1207 fusionado con autorización del dueño: la prueba de iPhone corre en `macos-15`.
 - **Código del pase a TEST: `cb3a47fbffff57f410215189741db5ea6101fa43`,** no el commit de fusión. CI completa 52066473238 en verde. Guía aprobada: `claude/f1-guia-cierre-20261227` en `9d0b6cf4c`.
-- **El pase no se hizo el domingo 27.** Falta que el dueño elija el día (08:00 a 16:00, él maneja el servidor).
+- **Pase a TEST: lunes 28 de diciembre, confirmado por el dueño.** Prepara desde las 08:00, cierra a las 10:00 y a las 12:00 ya no se cierra. El servidor lo maneja el dueño.
 - **Fusión a `test`, ya armada:** `claude/f1-pase-a-test-20261227` (`1336ce8d0`). Se abre el PR y se fusiona **solo** después de que `cerrar` diga SEGUIR, sin `[skip ci]`.
 - **Tanda siguiente:** nueve trabajos aprobados, uniéndose en `claude/f1-tanda-cuatro-20261227`. Va a `dev` con CI completa y revisión de la unión; no espera al pase.
 - **Avance: 3229 de 3450 tareas (93,6 %).** Se mide con `docs/trabajo/2026-12-27-cierre-al-100/medir.py`, sin contar lo descartado ni el índice `brechas-experiencia`. Lo pendiente está en `PENDIENTES.txt`, al lado.
