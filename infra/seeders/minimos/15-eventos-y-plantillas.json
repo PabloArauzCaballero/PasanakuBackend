@@ -10358,7 +10358,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Anulamos el caso por mora",
-          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente. Podés verlo en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -10527,7 +10527,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Anulamos el caso por mora",
-          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente. Podés verlo en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -10696,7 +10696,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Anulamos el caso por mora",
-          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Podés verlo en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Anulamos el caso por mora {{codigo}}. Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente. Podés verlo en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"

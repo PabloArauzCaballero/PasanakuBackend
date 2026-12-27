@@ -120,7 +120,7 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > **Aviso de la anulación** (2026-12-27): con `garantia.atraso_desestimado` de origen `ANULACION`, `notificaciones` avisa
 > «Anulamos el caso por mora *código*» (`EXPEDIENTE_ANULADO`) una sola vez, y solo si el aviso de apertura
 > (`DESCARGO_HABILITADO`) quedó en la bandeja de esa persona y podía leerlo (o le salió por correo o push). No dice el
-> motivo ni nada sobre la deuda: el evento no trae si la cuota sigue pendiente. No deja constancia ni abre plazo.
+> motivo. Dice «Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente.»: anular no la paga, y el evento no trae si está pendiente. No deja constancia ni abre plazo.
 
 ## Contrato · `openapi/garantia.yaml`
 

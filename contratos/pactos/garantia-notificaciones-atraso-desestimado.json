@@ -2,7 +2,7 @@
  "productor": "garantia",
  "consumidor": "notificaciones",
  "version": 1,
- "descripcion": "CU-25: se anulo (con dos personas) un expediente por atraso. notificaciones se lo dice a la persona solo si antes le aviso la apertura; con DESCARGO y APELACION no hace nada, esos ya tienen su aviso. No afirma nada sobre la deuda: el evento no dice si la cuota sigue pendiente. Productor: ResueltoAFavor.",
+ "descripcion": "CU-25: se anulo (con dos personas) un expediente por atraso. notificaciones se lo dice a la persona solo si antes le aviso la apertura; con DESCARGO y APELACION no hace nada, esos ya tienen su aviso. El texto dice que anular no cancela la cuota, sin afirmar si esta pendiente: el evento no lo dice. Productor: ResueltoAFavor.",
  "topico": "aportaya.garantia.atraso_desestimado",
  "tipo": "garantia.atraso_desestimado",
  "agregado": "registro_incumplimiento",

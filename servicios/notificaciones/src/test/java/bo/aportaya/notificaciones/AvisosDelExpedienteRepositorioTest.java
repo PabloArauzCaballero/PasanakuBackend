@@ -346,16 +346,17 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                 .isEqualTo(AvisoDeExpedienteAnulado.Resultado.YA_AVISADO);
 
         assertThat(bandeja(persona)).hasSize(2);
-        // La cuota de 500.00 sigue sin pagar: el aviso no afirma nada sobre la deuda.
+        // La cuota de 500.00 sigue sin pagar: el aviso dice que anular no la cancela, sin afirmar que se deba o no.
         assertThat(bandeja(persona))
                 .filteredOn(a -> a.toString().startsWith("Anulamos el caso por mora |"))
                 .singleElement()
                 .asString()
-                .contains("Anulamos el caso por mora EXP-1.", "Tus casos")
+                .contains(
+                        "Anulamos el caso por mora EXP-1.",
+                        "Anular el caso no cancela la cuota: si la tenés pendiente, sigue pendiente.",
+                        "Tus casos")
                 .doesNotContainIgnoringCase("debés")
                 .doesNotContainIgnoringCase("deuda")
-                .doesNotContainIgnoringCase("cuota")
-                .doesNotContainIgnoringCase("pag")
                 .doesNotContain("500");
         assertThat(constancias(expediente)).as("anular no abre ningun plazo").isEqualTo(1);
     }
