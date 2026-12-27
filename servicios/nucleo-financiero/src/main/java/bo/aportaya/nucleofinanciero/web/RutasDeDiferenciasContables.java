@@ -9,7 +9,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CasosContablesRepositorio.Pa
 import bo.aportaya.nucleofinanciero.infraestructura.ControlContableRepositorio.Comparado;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CasoContable;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ComparacionContable;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlContable;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.ControlDelLibro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDevolucionDeCaso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaExplicacionDeCaso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeCasosContables;
@@ -114,8 +114,8 @@ abstract class RutasDeDiferenciasContables extends RutasDeRetirosPendientes {
         return ResponseEntity.noContent().build();
     }
 
-    private static ControlContable control(UltimoControl u) {
-        var salida = new ControlContable();
+    private static ControlDelLibro control(UltimoControl u) {
+        var salida = new ControlDelLibro();
         salida.setCorridoEn(u.control().corridoEn());
         salida.setComparaciones(u.control().comparaciones());
         salida.setDistintas(u.control().distintas());
