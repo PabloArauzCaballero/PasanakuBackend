@@ -115,6 +115,26 @@ abstract class BaseDeEntregas extends BaseDeAportes {
         return new EventoRecibido(UUID.randomUUID(), HechoConBilletera.ENTREGA.evento(), UUID.randomUUID(), carga);
     }
 
+    protected static EventoRecibido pago(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
+        var evento = entrega(entrega, grupo, neto, alFondo);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) evento.carga()).put("numeroDePago", numero);
+        return evento;
+    }
+
+    /** Las partidas del pago con debe y haber intercambiados, como {@code AsientoDeEntrega.inverso()} de entregas. */
+    protected static EventoRecibido devolucion(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
+        com.fasterxml.jackson.databind.node.ObjectNode carga = pago(entrega, grupo, numero, neto, alFondo).carga().deepCopy();
+        carga.at("/asiento/partidas").forEach(p -> {
+            String debe = p.get("debe").asText();
+            ((com.fasterxml.jackson.databind.node.ObjectNode) p).put("debe", p.get("haber").asText()).put("haber", debe);
+        });
+        return new EventoRecibido(UUID.randomUUID(), ReversarConBilletera.EVENTO, UUID.randomUUID(), carga);
+    }
+
+    protected static AsentarConBilletera.Salida devolver(EventoRecibido e) {
+        return conRolReal(() -> devueltas.procesar(e));
+    }
+
     protected static void partida(
             com.fasterxml.jackson.databind.node.ObjectNode p, String cuenta, String debe, String haber) {
         p.put("cuenta", cuenta).put("debe", debe).put("haber", haber).put("moneda", "BOB");

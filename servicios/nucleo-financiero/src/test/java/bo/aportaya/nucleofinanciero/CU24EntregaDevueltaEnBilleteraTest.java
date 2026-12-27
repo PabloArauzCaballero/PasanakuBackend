@@ -6,9 +6,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Resultado;
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera.Salida;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
-import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -22,26 +20,6 @@ import org.junit.jupiter.api.Test;
  * otra vez. Los dos avisos viajan por temas distintos y pueden llegar en cualquier orden. Datos sinteticos.
  */
 class CU24EntregaDevueltaEnBilleteraTest extends BaseDeEntregas {
-
-    private static EventoRecibido pago(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
-        var evento = entrega(entrega, grupo, neto, alFondo);
-        ((ObjectNode) evento.carga()).put("numeroDePago", numero);
-        return evento;
-    }
-
-    /** Las partidas del pago con debe y haber intercambiados, como {@code AsientoDeEntrega.inverso()} de entregas. */
-    private static EventoRecibido devolucion(UUID entrega, UUID grupo, int numero, String neto, String alFondo) {
-        ObjectNode carga = pago(entrega, grupo, numero, neto, alFondo).carga().deepCopy();
-        carga.at("/asiento/partidas").forEach(p -> {
-            String debe = p.get("debe").asText();
-            ((ObjectNode) p).put("debe", p.get("haber").asText()).put("haber", debe);
-        });
-        return new EventoRecibido(UUID.randomUUID(), ReversarConBilletera.EVENTO, UUID.randomUUID(), carga);
-    }
-
-    private static Salida devolver(EventoRecibido e) {
-        return conRolReal(() -> devueltas.procesar(e));
-    }
 
     /** Lo que el mayor dice que hay en el pozo por esa entrega: cero si todo lo que salio volvio. */
     private static BigDecimal netoEnElMayor(UUID entrega) {

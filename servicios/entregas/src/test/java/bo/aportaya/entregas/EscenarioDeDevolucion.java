@@ -51,6 +51,14 @@ abstract class EscenarioDeDevolucion extends EscenarioDeDesembolso {
                         .formatted(UUID.randomUUID(), orden, referencia, codigo, monto));
     }
 
+    /** El proveedor no dice si pago. */
+    protected void noContesta(UUID orden) {
+        transaccion.execute(t -> desembolsoCU.anotarRespuesta(
+                new bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaRespuesta(
+                        orden, arranco(), false, null, "SIN_RESPUESTA", "sin respuesta"),
+                tesoreria));
+    }
+
     private Salida avisar(String cuerpo) {
         var receptor = new CU28RecibirAvisoDelProveedor(
                 new ProveedorDeDesembolsoSimulado(SECRETO), desembolsoCU, devolucionCU, Reloj.delSistema());
