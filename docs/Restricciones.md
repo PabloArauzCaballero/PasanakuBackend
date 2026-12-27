@@ -8769,6 +8769,156 @@ CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
 
 ---
 
+## R-ENL — Enlaces para compartir
+
+| Código | Regla | Obliga | Se verifica en |
+| --- | --- | --- | --- |
+| R-ENL-01 | El código de un enlace es al azar, con forma fija, y no cambia nunca | Está impreso en un QR · ADR-088 | [[CU-185 Crear y administrar un enlace corto con su QR]] |
+| R-ENL-02 | Un enlace solo redirige a un destino https con una propuesta aprobada de ese mismo enlace | OWASP, redirección abierta · regla 91.2 (invariante en la base) | [[CU-185 Crear y administrar un enlace corto con su QR]] |
+| R-ENL-03 | Un destino fuera de la lista permitida lo aprueba otra persona, y una decisión tomada no cambia | Segregación de funciones | [[CU-185 Crear y administrar un enlace corto con su QR]] |
+| R-ENL-04 | Un enlace tiene a lo sumo una propuesta de destino pendiente | Quien aprueba decide sobre una sola cosa | [[CU-185 Crear y administrar un enlace corto con su QR]] |
+| R-ENL-05 | Una versión de página no se edita ni se borra; solo cambia de estado hacia adelante | Lo que vio el público se puede demostrar · ADR-089 | CU-186 Armar y publicar una página de enlaces |
+| R-ENL-06 | Una página muestra solo una versión publicada suya, y su código no cambia | El enlace repartido no puede pasar a mostrar otra cosa | CU-186 Armar y publicar una página de enlaces |
+| R-ENL-07 | Una página con destinos fuera de la lista la aprueba otra persona, y hay una sola esperando | Segregación de funciones | CU-186 Armar y publicar una página de enlaces |
+| R-ENL-08 | Las aperturas se cuentan en una sola fila por recurso, día, tipo y robot | Contar no puede duplicar filas bajo concurrencia; no se guarda quién abrió | CU-187 Ver las estadísticas de enlaces y páginas |
+
+```sql
+-- R-ENL-01 · el codigo tiene forma fija (sin caracteres que se confunden) y no cambia.
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_enlace_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-01: el enlace % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  -- R-ENL-02 · el destino vigente sale SIEMPRE de una propuesta aprobada de este enlace.
+  IF NEW.destino_vigente IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.destino_vigente IS DISTINCT FROM OLD.destino_vigente)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.propuesta_destino_enlace p
+                      WHERE p.enlace_corto_id = NEW.id AND p.estado = 'APROBADA'
+                        AND p.destino = NEW.destino_vigente) THEN
+    RAISE EXCEPTION 'R-ENL-02: el destino del enlace % no esta aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_enlace_corto_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.enlace_corto
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_enlace_coherente();
+
+-- R-ENL-02 · con destino redirige o esta en pausa; sin destino, ninguna de las dos.
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_destino CHECK ((estado = 'SIN_DESTINO') = (destino_vigente IS NULL));
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_https CHECK (destino ~ '^https://[a-z0-9]');
+
+-- R-ENL-03 · cuatro ojos: lo de la lista permitida se aprueba solo; lo demas, con otra persona.
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado = 'APROBADA')
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_propuesta_destino_enlace_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_propuesta_decidida() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-ENL-03: la propuesta % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  IF (NEW.enlace_corto_id, NEW.destino, NEW.anfitrion, NEW.via, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.enlace_corto_id, OLD.destino, OLD.anfitrion, OLD.via, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-03: lo propuesto en % no se edita; se propone otro destino', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_propuesta_destino_enlace_decidida
+  BEFORE UPDATE ON publicidad.propuesta_destino_enlace
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_propuesta_decidida();
+
+-- R-ENL-04 · una sola propuesta pendiente por enlace.
+CREATE UNIQUE INDEX uq_propuesta_destino_enlace_pendiente
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id)
+  WHERE estado = 'PENDIENTE';
+
+-- R-ENL-05 · una version de pagina es inmutable: solo cambia de estado, y solo hacia adelante (CU-186).
+ALTER TABLE publicidad.pagina_enlaces
+  ADD CONSTRAINT ck_pagina_enlaces_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_version_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se borra', OLD.id;
+  END IF;
+  IF (NEW.pagina_enlaces_id, NEW.numero, NEW.contenido, NEW.via, NEW.restaurada_de, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.pagina_enlaces_id, OLD.numero, OLD.contenido, OLD.via, OLD.restaurada_de, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-05: la version % no se edita; se publica otra', OLD.id;
+  END IF;
+  IF OLD.estado = 'PENDIENTE' AND NEW.estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.estado = 'PUBLICADA' AND NEW.estado = 'REEMPLAZADA'
+     AND (NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_decision)
+         IS NOT DISTINCT FROM (OLD.resuelta_por, OLD.resuelta_en, OLD.motivo_decision) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'R-ENL-05: la version % esta % y no pasa a %', OLD.id, OLD.estado, NEW.estado;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_version_pagina_enlaces_inmutable
+  BEFORE UPDATE OR DELETE ON publicidad.version_pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_version_inmutable();
+
+-- R-ENL-06 · lo publicado es siempre una version PUBLICADA de la misma pagina; codigo y autor no cambian.
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_pagina_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  IF NEW.version_publicada_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.version_pagina_enlaces v
+        WHERE v.id = NEW.version_publicada_id AND v.pagina_enlaces_id = NEW.id AND v.estado = 'PUBLICADA') THEN
+    RAISE EXCEPTION 'R-ENL-06: la pagina % solo muestra una version publicada suya', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_pagina_enlaces_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.pagina_enlaces
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_pagina_coherente();
+
+-- R-ENL-07 · cuatro ojos en las paginas, con la misma regla que los destinos (R-ENL-03).
+ALTER TABLE publicidad.version_pagina_enlaces
+  ADD CONSTRAINT ck_version_pagina_enlaces_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado IN ('PUBLICADA', 'REEMPLAZADA'))
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('PUBLICADA', 'RECHAZADA', 'REEMPLAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_version_pagina_enlaces_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE UNIQUE INDEX uq_version_pagina_enlaces_numero
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id, numero);
+CREATE UNIQUE INDEX uq_version_pagina_enlaces_pendiente
+  ON publicidad.version_pagina_enlaces (pagina_enlaces_id)
+  WHERE estado = 'PENDIENTE';
+
+-- R-ENL-08 · un contador por recurso, dia, tipo y robot.
+CREATE UNIQUE INDEX uq_apertura_diaria
+  ON publicidad.apertura_diaria (recurso_tipo, recurso_id, dia, tipo, robot);
+```
+
+---
+
 ## R-CHT — Conversaciones del marketplace
 
 | Código | Regla | Obliga | Se verifica en |

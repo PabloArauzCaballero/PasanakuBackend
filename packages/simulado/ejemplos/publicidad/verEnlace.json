@@ -1,0 +1,95 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verEnlace",
+  "metodo": "get",
+  "ruta": "/enlaces/{enlaceId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "0278b109-8f1d-483d-8d65-193491965946",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "1636d549-6721-4aff-8117-efb67d581048",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "2d942ee1-249a-4d73-890e-9392522eec54",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": true
+        },
+        "version": 1,
+        "creadoPor": "7510bfb7-2df1-46fb-88e1-c94ca30236b2",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "0278b109-8f1d-483d-8d65-193491965946",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "1636d549-6721-4aff-8117-efb67d581048",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "2d942ee1-249a-4d73-890e-9392522eec54",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": false
+        },
+        "version": 0,
+        "creadoPor": "7510bfb7-2df1-46fb-88e1-c94ca30236b2",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "enlaceId": "0278b109-8f1d-483d-8d65-193491965946",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "situacion": "ACTIVO",
+        "destinoVigente": "destinoVigente",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "urlCorta": "urlCorta",
+        "urlDelQr": "urlDelQr",
+        "propuestaPendiente": {
+          "propuestaId": "1636d549-6721-4aff-8117-efb67d581048",
+          "destino": "destino",
+          "anfitrion": "anfitrion",
+          "motivo": "motivo",
+          "propuestaPor": "2d942ee1-249a-4d73-890e-9392522eec54",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "laPropuseYo": true
+        },
+        "version": 1,
+        "creadoPor": "7510bfb7-2df1-46fb-88e1-c94ca30236b2",
+        "creadoEn": "2026-01-15T10:30:00Z",
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU185-09",
+        "mensaje": "Enlace no encontrado",
+        "detalle": {},
+        "trazaId": "traza-verEnlace-rechazo"
+      }
+    }
+  }
+}

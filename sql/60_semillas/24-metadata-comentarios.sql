@@ -5759,6 +5759,142 @@ COMMENT ON COLUMN publicidad.fila_importacion_catalogo.datos IS '[NEGOCIO] los v
 COMMENT ON COLUMN publicidad.fila_importacion_catalogo.errores IS '[NEGOCIO] la lista de errores por columna (código y mensaje). [SISTEMA] jsonb, opcional.';
 COMMENT ON COLUMN publicidad.fila_importacion_catalogo.estado IS '[NEGOCIO] `VALIDA`, `CON_ERROR` o `CREADA`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.fila_importacion_catalogo.publicacion_comercial_id IS '[NEGOCIO] la publicación creada al confirmar. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `publicacion_comercial`.';
+COMMENT ON TABLE publicidad.enlace_corto IS '[NEGOCIO] una dirección corta con su QR que lleva a un destino que se puede cambiar.
+
+**Para qué sirve**: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle vencimiento, sin volver a imprimir.. un QR con el destino adentro queda fijo el día que se imprime. Con el código en el medio, un error o un sitio comprometido se corta en segundos.
+
+- `codigo`: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.
+- `nombre`: cómo lo reconoce quien lo administra. No es público.
+- `destino_vigente`: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.
+- `estado`: `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`.
+- `vence_en`: desde cuándo deja de redirigir. Vacío es sin vencimiento.
+- `sin_app`: a dónde va quien tiene un teléfono sin la app: `WEB` (el destino) o `TIENDA`.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `creado_por`: quién lo creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.enlace_corto.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.enlace_corto.codigo IS '[NEGOCIO] lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso. [SISTEMA] varchar(16), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.enlace_corto.nombre IS '[NEGOCIO] cómo lo reconoce quien lo administra. No es público. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.enlace_corto.destino_vigente IS '[NEGOCIO] a dónde lleva hoy. Vacío hasta que haya un destino aprobado. [SISTEMA] varchar(2048), opcional.';
+COMMENT ON COLUMN publicidad.enlace_corto.estado IS '[NEGOCIO] `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.enlace_corto.vence_en IS '[NEGOCIO] desde cuándo deja de redirigir. Vacío es sin vencimiento. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.enlace_corto.sin_app IS '[NEGOCIO] a dónde va quien tiene un teléfono sin la app: `WEB` (el destino) o `TIENDA`. [SISTEMA] varchar(8), opcional.';
+COMMENT ON COLUMN publicidad.enlace_corto.version IS '[NEGOCIO] sube con cada cambio; evita que dos personas se pisen. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.enlace_corto.creado_por IS '[NEGOCIO] quién lo creó. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.enlace_corto.creado_en IS '[NEGOCIO] cuándo se creó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.enlace_corto.actualizado_en IS '[NEGOCIO] cuándo cambió por última vez. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.propuesta_destino_enlace IS '[NEGOCIO] cada destino que alguien quiso ponerle a un enlace, con su decisión.
+
+**Para qué sirve**: que un destino fuera de la lista permitida no se publique hasta que lo mire otra persona.. sin este paso, quien administra enlaces podría mandar a cualquiera a un sitio falso con la marca de la casa (redirección abierta).
+
+- `enlace_corto_id`: el enlace que cambiaría.
+- `destino`: la dirección completa propuesta, siempre https.
+- `anfitrion`: el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.
+- `via`: `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `estado`: `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir).
+- `motivo`: por qué se pidió el cambio.
+- `propuesta_por`: quién lo pidió.
+- `propuesta_en`: cuándo se pidió.
+- `resuelta_por`: quién decidió; nunca la misma persona que lo pidió.
+- `resuelta_en`: cuándo se decidió.
+- `motivo_decision`: por qué se rechazó, o el comentario de quien aprobó. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.enlace_corto_id IS '[NEGOCIO] el enlace que cambiaría. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `enlace_corto`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.destino IS '[NEGOCIO] la dirección completa propuesta, siempre https. [SISTEMA] varchar(2048), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.anfitrion IS '[NEGOCIO] el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba. [SISTEMA] varchar(253), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.via IS '[NEGOCIO] `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación. [SISTEMA] varchar(16), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.estado IS '[NEGOCIO] `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir). [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.motivo IS '[NEGOCIO] por qué se pidió el cambio. [SISTEMA] varchar(300), opcional.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.propuesta_por IS '[NEGOCIO] quién lo pidió. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.propuesta_en IS '[NEGOCIO] cuándo se pidió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.resuelta_por IS '[NEGOCIO] quién decidió; nunca la misma persona que lo pidió. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.resuelta_en IS '[NEGOCIO] cuándo se decidió. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.propuesta_destino_enlace.motivo_decision IS '[NEGOCIO] por qué se rechazó, o el comentario de quien aprobó. [SISTEMA] varchar(300), opcional.';
+COMMENT ON TABLE publicidad.historial_enlace IS '[NEGOCIO] una fila por cada cambio de un enlace. No se edita ni se borra.
+
+**Para qué sirve**: responder quién cambió qué y cuándo.. si un QR impreso llevó a un lugar equivocado, hay que poder reconstruirlo sin depender de la memoria de nadie.
+
+- `enlace_corto_id`: el enlace que cambió.
+- `accion`: qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`).
+- `antes`: el valor anterior, si lo había.
+- `despues`: el valor nuevo.
+- `motivo`: lo que escribió quien hizo el cambio.
+- `hecho_por`: quién lo hizo.
+- `hecho_en`: cuándo. [SISTEMA] Esquema `publicidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.historial_enlace.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.historial_enlace.enlace_corto_id IS '[NEGOCIO] el enlace que cambió. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `enlace_corto`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.historial_enlace.accion IS '[NEGOCIO] qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`). [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.historial_enlace.antes IS '[NEGOCIO] el valor anterior, si lo había. [SISTEMA] varchar(2048), opcional.';
+COMMENT ON COLUMN publicidad.historial_enlace.despues IS '[NEGOCIO] el valor nuevo. [SISTEMA] varchar(2048), opcional.';
+COMMENT ON COLUMN publicidad.historial_enlace.motivo IS '[NEGOCIO] lo que escribió quien hizo el cambio. [SISTEMA] varchar(300), opcional.';
+COMMENT ON COLUMN publicidad.historial_enlace.hecho_por IS '[NEGOCIO] quién lo hizo. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.historial_enlace.hecho_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.pagina_enlaces IS '[NEGOCIO] una página pública armada con bloques (título, texto y enlace).
+
+**Para qué sirve**: juntar varios enlaces en una sola dirección que alguien que no programa puede armar.. sin ella, cada cambio de la lista de enlaces exige un despliegue del sitio.
+
+- `codigo`: lo que va en la dirección. Al azar, no cambia nunca.
+- `nombre`: cómo lo reconoce quien la administra. No es público.
+- `borrador`: los bloques que se están editando. El público no lo ve.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `version_publicada_id`: la versión que ve el público. Vacío hasta publicar.
+- `creado_por`: quién la creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.pagina_enlaces.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.codigo IS '[NEGOCIO] lo que va en la dirección. Al azar, no cambia nunca. [SISTEMA] varchar(16), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.pagina_enlaces.nombre IS '[NEGOCIO] cómo lo reconoce quien la administra. No es público. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.borrador IS '[NEGOCIO] los bloques que se están editando. El público no lo ve. [SISTEMA] jsonb, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.version IS '[NEGOCIO] sube con cada cambio; evita que dos personas se pisen. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.version_publicada_id IS '[NEGOCIO] la versión que ve el público. Vacío hasta publicar. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.pagina_enlaces.creado_por IS '[NEGOCIO] quién la creó. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.creado_en IS '[NEGOCIO] cuándo se creó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.pagina_enlaces.actualizado_en IS '[NEGOCIO] cuándo cambió por última vez. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.version_pagina_enlaces IS '[NEGOCIO] una foto de la página en el momento en que se pidió publicarla.
+
+**Para qué sirve**: saber qué vio el público y volver atrás.. si lo publicado se editara encima, no habría a qué restaurar ni con qué demostrar qué decía.
+
+- `pagina_enlaces_id`: la página.
+- `numero`: el orden de la versión dentro de la página.
+- `contenido`: los bloques publicados. No se edita.
+- `estado`: `PENDIENTE`, `PUBLICADA`, `RECHAZADA` o `REEMPLAZADA`.
+- `via`: `LISTA_PERMITIDA` si todos los destinos estaban autorizados, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `restaurada_de`: el número de la versión que se volvió a publicar; vacío en las nuevas.
+- `propuesta_por`: quién pidió publicarla.
+- `propuesta_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo.
+- `motivo_decision`: por qué se rechazó. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.pagina_enlaces_id IS '[NEGOCIO] la página. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `pagina_enlaces`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.numero IS '[NEGOCIO] el orden de la versión dentro de la página. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.contenido IS '[NEGOCIO] los bloques publicados. No se edita. [SISTEMA] jsonb, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.estado IS '[NEGOCIO] `PENDIENTE`, `PUBLICADA`, `RECHAZADA` o `REEMPLAZADA`. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.via IS '[NEGOCIO] `LISTA_PERMITIDA` si todos los destinos estaban autorizados, `OTRA_PERSONA` si hubo que pedir aprobación. [SISTEMA] varchar(16), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.restaurada_de IS '[NEGOCIO] el número de la versión que se volvió a publicar; vacío en las nuevas. [SISTEMA] integer, opcional.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.propuesta_por IS '[NEGOCIO] quién pidió publicarla. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.propuesta_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.resuelta_por IS '[NEGOCIO] quién la aprobó o rechazó; nunca quien la pidió. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.resuelta_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.version_pagina_enlaces.motivo_decision IS '[NEGOCIO] por qué se rechazó. [SISTEMA] varchar(300), opcional.';
+COMMENT ON TABLE publicidad.apertura_diaria IS '[NEGOCIO] cuántas veces por día se abrió un enlace o una página. Solo un total.
+
+**Para qué sirve**: saber si un cartel o una publicación se usa.. guardar una fila por apertura obligaría a decidir qué se sabe de quien abrió; con un total no se guarda nada de nadie (ni IP, ni equipo).
+
+- `recurso_tipo`: `ENLACE` o `PAGINA`.
+- `recurso_id`: cuál.
+- `dia`: el día en hora de Bolivia.
+- `tipo`: `CLIC` en un enlace, `ESCANEO` de un QR o `VISTA` de una página.
+- `robot`: si parecía un programa (vista previa de un chat, buscador) y no una persona.
+- `total`: cuántas aperturas. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.apertura_diaria.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.apertura_diaria.recurso_tipo IS '[NEGOCIO] `ENLACE` o `PAGINA`. [SISTEMA] varchar(8), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.apertura_diaria.recurso_id IS '[NEGOCIO] cuál. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.apertura_diaria.dia IS '[NEGOCIO] el día en hora de Bolivia. [SISTEMA] date, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.apertura_diaria.tipo IS '[NEGOCIO] `CLIC` en un enlace, `ESCANEO` de un QR o `VISTA` de una página. [SISTEMA] varchar(8), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.apertura_diaria.robot IS '[NEGOCIO] si parecía un programa (vista previa de un chat, buscador) y no una persona. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.apertura_diaria.total IS '[NEGOCIO] cuántas aperturas. [SISTEMA] bigint, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.termino_sentimiento IS '[NEGOCIO] un término con polaridad y peso para el sentimiento por reglas (D3).
 
 **Para qué sirve**: que el tablero del socio clasifique reseñas y sugerencias como positivas o negativas sin mandar el texto a ningún proveedor externo.. el sentimiento se calcula con reglas explicables y administrables. Es un catálogo **interno propuesto**, no un léxico oficial (A2-7).

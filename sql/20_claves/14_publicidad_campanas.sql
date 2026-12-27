@@ -194,6 +194,11 @@ ALTER TABLE publicidad.fila_importacion_catalogo
   ADD CONSTRAINT fk_fila_importacion_catalogo_publicacion_comercial_id
   FOREIGN KEY (publicacion_comercial_id) REFERENCES publicidad.publicacion_comercial (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.historial_enlace DROP CONSTRAINT IF EXISTS fk_historial_enlace_enlace_corto_id;
+ALTER TABLE publicidad.historial_enlace
+  ADD CONSTRAINT fk_historial_enlace_enlace_corto_id
+  FOREIGN KEY (enlace_corto_id) REFERENCES publicidad.enlace_corto (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.importacion_catalogo DROP CONSTRAINT IF EXISTS fk_importacion_catalogo_cargada_por;
 ALTER TABLE publicidad.importacion_catalogo
   ADD CONSTRAINT fk_importacion_catalogo_cargada_por
@@ -283,6 +288,11 @@ ALTER TABLE publicidad.pieza_creativa DROP CONSTRAINT IF EXISTS fk_pieza_creativ
 ALTER TABLE publicidad.pieza_creativa
   ADD CONSTRAINT fk_pieza_creativa_anunciante_id
   FOREIGN KEY (anunciante_id) REFERENCES publicidad.anunciante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS fk_propuesta_destino_enlace_enlace_corto_id;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT fk_propuesta_destino_enlace_enlace_corto_id
+  FOREIGN KEY (enlace_corto_id) REFERENCES publicidad.enlace_corto (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE publicidad.publicacion_comercial DROP CONSTRAINT IF EXISTS fk_publicacion_comercial_categoria_id;
 ALTER TABLE publicidad.publicacion_comercial
@@ -418,3 +428,8 @@ ALTER TABLE publicidad.sugerencia_socio DROP CONSTRAINT IF EXISTS fk_sugerencia_
 ALTER TABLE publicidad.sugerencia_socio
   ADD CONSTRAINT fk_sugerencia_socio_sugerida_por
   FOREIGN KEY (sugerida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.version_pagina_enlaces DROP CONSTRAINT IF EXISTS fk_version_pagina_enlaces_pagina_enlaces_id;
+ALTER TABLE publicidad.version_pagina_enlaces
+  ADD CONSTRAINT fk_version_pagina_enlaces_pagina_enlaces_id
+  FOREIGN KEY (pagina_enlaces_id) REFERENCES publicidad.pagina_enlaces (id) ON DELETE RESTRICT ON UPDATE CASCADE;

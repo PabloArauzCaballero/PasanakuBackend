@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../dominio/diagnostico_api.dart';
 import '../pantallas/alianzas/rutas.dart';
+import '../pantallas/enlaces/rutas.dart';
 import '../pantallas/billetera/rutas.dart';
 import '../pantallas/conversaciones/rutas.dart';
 import '../pantallas/identidad/rutas.dart';
@@ -106,6 +107,7 @@ GoRouter crearEnrutador({
           ),
         ],
       ),
+      ...rutasEnlaces,
       // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
       // de tener sesión, y una barra de pestañas debajo de un formulario de acceso
       // ofrece destinos a los que todavía no se puede ir.

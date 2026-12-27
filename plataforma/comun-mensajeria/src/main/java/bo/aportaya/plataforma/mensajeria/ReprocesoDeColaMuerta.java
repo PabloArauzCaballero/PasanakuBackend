@@ -125,7 +125,7 @@ public class ReprocesoDeColaMuerta {
         return fin.entrySet().stream().allMatch(e -> lector.position(e.getKey()) >= e.getValue());
     }
 
-    private static int reprocesos(ConsumerRecord<?, ?> registro) {
+    static int reprocesos(ConsumerRecord<?, ?> registro) {
         Header h = registro.headers().lastHeader(CABECERA_REPROCESOS);
         if (h == null) {
             return 0;

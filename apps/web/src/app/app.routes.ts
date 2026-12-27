@@ -184,6 +184,8 @@ export const routes: Routes = [
   { path: 'verificar/:codigo', loadComponent: () => import('./paginas/verificar/verificar').then((m) => m.Verificar), title: 'Verificar certificado · AportaYa' },
   { path: 'publico/grupos/:codigo', loadComponent: () => import('./paginas/publico-grupos/grupo-transparencia').then((m) => m.GrupoTransparencia), title: 'Verificar cadena de transparencia · AportaYa' },
   { path: 'publico/sorteos/:id', loadComponent: () => import('./paginas/publico-sorteos/sorteo-verificacion').then((m) => m.SorteoVerificacion), title: 'Verificar sorteo · AportaYa' },
+  // CU-186: la página de enlaces que arma el backoffice. Sin `data.seo`: no se indexa.
+  { path: 'p/:codigo', loadComponent: () => import('./paginas/enlaces/pagina-de-enlaces').then((m) => m.PaginaDeEnlaces), title: 'AportaYa' },
   {
     path: 'tutoriales',
     loadChildren: () => import('./tutoriales/tutoriales.routes').then((m) => m.rutasDeTutoriales),

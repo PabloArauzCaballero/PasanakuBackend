@@ -126,6 +126,15 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/publicidad/liquidacion', texto: 'Liquidación', icono: 'recibo', requiere: [PUBLICIDAD, p('PUBLICIDAD_ANUNCIANTES')] },
         ],
       },
+      {
+        ruta: 'enlaces',
+        texto: 'Enlaces y QR',
+        prefijos: ['/enlaces'],
+        pantallas: [
+          { ruta: '/enlaces', texto: 'Enlaces cortos', icono: 'enlace', requiere: [p('ver:enlaces')] },
+          { ruta: '/enlaces/paginas', texto: 'Páginas de enlaces', icono: 'enlace', requiere: [p('ver:enlaces')] },
+        ],
+      },
     ],
   },
   // Última a propósito: es la sección a la que se vuelve, no por la que se empieza.

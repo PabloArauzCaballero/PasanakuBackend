@@ -138,6 +138,14 @@ aportaya:
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT2S
       timeout-lectura: PT4S         # por paso; guardar tiene ademas un tope entero (PlazosDeSubida, condicion 127)
+  # CU-185 (ADR-088). Las dos vacias son validas: sin dominio no hay direccion para compartir ni QR, y sin lista todo
+  # destino lo aprueba otra persona. Un valor mal escrito NO arranca.
+  enlaces:
+    url-base: ${ENLACES_URL_BASE:}                         # https://<dominio>, sin camino. Sin decidir.
+    url-paginas: ${ENLACES_URL_PAGINAS:}                   # sitio publico (apps/web), para compartir /p/<codigo>. Sin decidir.
+    url-tienda-android: ${ENLACES_URL_TIENDA_ANDROID:}     # ficha de la app; vacia = un enlace «a la tienda» va a la web
+    url-tienda-ios: ${ENLACES_URL_TIENDA_IOS:}
+    dominios-permitidos: ${ENLACES_DOMINIOS_PERMITIDOS:}   # exactos, separados por coma; un subdominio no se hereda
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
