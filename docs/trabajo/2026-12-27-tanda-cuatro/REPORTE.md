@@ -109,10 +109,10 @@ ninguna
 Ninguna microtarea. La CI y las demás piezas de la tanda van después.
 
 ## Evidencia
-[`evidencia/`](./evidencia/): `union.txt`, `base.txt`, `pruebas.txt` y `verificadores.txt`.
+[`evidencia/`](./evidencia/): `union.txt`, `base.txt`, `pruebas.txt`, `alarmas.txt` y `verificadores.txt`.
 
 ## No cubierto
-- Las suites completas y los recorridos de navegador: los corre la CI, que todavía no corrió sobre esta unión.
+- Las suites completas y los recorridos de navegador: los corre la CI. Sobre esta última unión todavía no corrió.
 - El orden de despliegue no se ensayó con los servicios levantados, ni el paso de Kafka.
 - Los ensayos de plataforma con el almacén, el autodespliegue y la vuelta atrás no se repitieron sobre la unión: la unión no cambia esos guiones.
 

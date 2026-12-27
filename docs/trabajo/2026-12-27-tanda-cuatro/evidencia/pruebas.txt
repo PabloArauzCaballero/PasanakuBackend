@@ -31,3 +31,15 @@ comun-dominio test, LecturaPorTramos: 2 pruebas, 0 fallas
 ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py: salida 0
 yarn lint: 11 paquetes, salida 0 · yarn typecheck, con dart analyze --fatal-infos: salida 0 (sobre c210b37d7; las uniones de despues no tocan ninguna app)
 scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+
+# Tercera vuelta: con 53eba838e
+./gradlew spotlessApply testClasses testBarrido (todos los modulos): BUILD SUCCESSFUL in 2m 26s
+testBarrido, 20 modulos: 56 pruebas, 0 fallas
+comun-pruebas contractTest: 78 pruebas, 0 fallas, 0 salteadas
+identidad integrationTest, las que trae la tanda y las del rol real: 7 pruebas, 0 fallas, 0 salteadas
+comun-archivos test: 44 pruebas, 0 fallas, 0 salteadas
+comun-mensajeria integrationTest: 55 pruebas, 0 fallas, 0 salteadas
+auditoria test, catalogo de datos: 17 pruebas, 0 fallas, 0 salteadas
+conversaciones integrationTest, CU155: 29 pruebas, 0 fallas, 0 salteadas
+ensayo_alarmas.sh: 0 fallas (alarmas.txt) · ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py y test_generar_compose.py: salida 0
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
