@@ -26,6 +26,14 @@ python3 sim/identidad.py & SRV=$!; trap 'kill $SRV' EXIT
 ver "mirar: camino 1 y caido" '^TEST esta caido' mirar
 echo "   antes: $(filas)"
 ver "respaldar" '^SEGUIR' respaldar
+for sig in INT TERM; do
+  cp pase/cuentas.sh sim/cu; { echo '#!/usr/bin/env bash'; echo 'echo "a medias"; /usr/bin/sleep 30'; } > pase/cuentas.sh; cp pase/huella sim/hu; (cd pase && cut -c67- huella | xargs sha256sum > .h && mv .h huella)
+  python3 -c 'import os,signal; signal.signal(signal.SIGINT, signal.SIG_DFL); os.setsid(); os.execvp("bash", ["bash","pase/pase.sh","cuentas"])' > sim/corte.log 2>&1 < /dev/null & p=$!
+  for _ in $(seq 120); do [ -n "$(command docker ps -q --filter name=prestada)" ] && break; sleep 0.5; done; n=$(command docker ps -q --filter name=prestada | wc -l); sleep 2
+  kill -$sig -- -$p; wait $p; sleep 2
+  [ $n = 1 ] && [ -z "$(command docker ps -aq --filter name=prestada)" ] && ! ls /dev/shm/identidad.* > /dev/null 2>&1 && echo "bien cortado con $sig: no queda el prestado ni el archivo" || { echo "MAL  cortado con $sig (habia $n)"; command docker ps -a --filter name=prestada; ls /dev/shm; tail -5 sim/corte.log; }
+  cp sim/cu pase/cuentas.sh; cp sim/hu pase/huella
+done
 ver "cuentas sin contenedor de identidad" '^SEGUIR' cuentas; grep -q 'se presta uno' respaldos/pase/cuentas-*.txt && echo "bien uso el prestado" || echo "MAL  no uso el prestado"
 [ -z "$(command docker ps -aq --filter name=prestada)" ] && echo "bien el prestado no queda" || echo "MAL  quedo el prestado"
 bash pase/pase.sh preparar < /dev/null > "${1:-sim}/preparar-borrado.txt" 2>&1; echo "   preparar, lo que para:"; grep -E '^PARAR' respaldos/pase/resumen-preparar.txt | sed 's/ · guia.*//' | sed 's/^/     /'

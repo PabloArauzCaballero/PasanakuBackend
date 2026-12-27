@@ -23,14 +23,18 @@
 
 ## HOY · a cualquier hora, con TEST caído
 
-Nada de esto corta, construye ni arranca servicios. Si no se llega hoy, se hace mañana antes del paso 2.
+Nada de esto corta, construye ni arranca servicios.
+
+> **HOY NO se cargan las `*_SERVICIO_*` ni las `*_ARCHIVOS_*`, y no se corre `cuentas` ni `correo`: todo eso es mañana.**
+
+ Si no se llega hoy, se hace mañana antes del paso 2.
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
 | 0 | El bloque de [MIRAR.md](./MIRAR.md), entero. No hace falta instalar nada antes. Mandar todo lo que muestra a la orquestadora | Dice `CAMINO 1` o `CAMINO 2`. Con `CAMINO 3`, no correr nada más |
 | 1 | Bajar los guiones (abajo) | `SEGUIR` |
 | 1-bis | `bash pase/pase.sh respaldar` | `SEGUIR`. Hay un respaldo de hoy, probado |
-| 1-ter | `systemctl disable --now aportaya-autodespliegue.timer`, para que no despliegue solo mientras se cargan variables | No dice nada, o que quitó el enlace |
+| 1-ter | `systemctl disable --now aportaya-autodespliegue.timer`, para que no despliegue solo mientras se cargan variables | No dice nada, o que quitó el enlace. Comprobar con `systemctl is-active aportaya-autodespliegue.timer`: tiene que decir `inactive` |
 | 1-cuar | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar de [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) **todo menos las cuentas de servicio (`*_SERVICIO_*`) y las ocho del almacén (`*_ARCHIVOS_*`)**, y guardar. **No redesplegar** | Quedó cargado. El paso 5 lo revisa |
 
 **Paso 1. Bajar los guiones.** Copiar las dos líneas:
@@ -57,6 +61,8 @@ El paso 1 termina con: `codigo del pase: 84c61c883 · guia: 5f5a2ff44671799669d2
 - `PARAR SOLO POR EL CI`, en el paso 5: hacer el paso 6 y avisar. Antes de cerrar hay que repetir el 5 y que diga `SEGUIR`.
 - Si la orquestadora cambia el código del paso 1, repetir los pasos 1, 5 y 6 con la hoja nueva.
 - **Si a las 10:00 falta algún `SEGUIR`, no se cierra.** Se puede esperar hasta las 12:00. Desde esa hora no hay pase, y `cerrar` dice `PARAR`.
+
+**Si `cuentas` se cortó** y no se repite enseguida, borrar a mano el contenedor prestado: `docker rm -f prestada-identidad; rm -f /dev/shm/identidad.*` (si dice que no existe, está bien).
 
 ## De 10:00 a 16:00 · El pase
 

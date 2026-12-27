@@ -360,7 +360,10 @@ Las crea este guion, con la versión del pase. Repetirlo no cambia las que ya es
 <!-- pase: cuentas | juez=cuentas -->
 ```bash
 # el guion lee llaves de «identidad» y necesita su contenedor en marcha. Con TEST caido se arranca solo ese y se lo vuelve a parar.
-IDC=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); ENCENDIDA=
+IDC=$(docker ps -a --format '{{.Names}}' | grep '^identidad-' | head -1); ENCENDIDA= PRESTADO=
+# tambien si se corta (Ctrl-C o kill): no queda el contenedor prestado ni el archivo con claves, y identidad vuelve a quedar como estaba
+soltar() { [ -z "$PRESTADO" ] || rm -f "$PRESTADO"; docker rm -f prestada-identidad >/dev/null 2>&1; [ -z "$ENCENDIDA" ] || docker stop "$ENCENDIDA" >/dev/null 2>&1; unset IDENTIDAD_CONTENEDOR; }
+trap 'soltar; exit 130' INT TERM; trap soltar EXIT
 if [ -e pase/estado/caido ] && [ -n "$IDC" ] && [ -z "$(docker ps -q --filter name="^$IDC\$")" ]; then docker start "$IDC" >/dev/null && ENCENDIDA=$IDC && echo "identidad estaba detenida: se arranca mientras se crean las cuentas"; sleep 5; fi
 if [ -e pase/estado/caido ] && [ -z "$IDC" ]; then # sin contenedor de identidad (borrado): el guion lee de uno prestado con lo cargado en Coolify
   PRESTADO=$(mktemp /dev/shm/identidad.XXXXXX); docker rm -f prestada-identidad >/dev/null 2>&1
@@ -376,8 +379,8 @@ for l in sys.stdin:
 fi
 bash pase/cuentas.sh 2>&1 | grep -v '^\[aviso\]' | tail -40
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do [ -s /opt/aportaya/secretos/$s-cuenta-servicio-test.env ] || echo "SIN ARCHIVO $s"; done
-[ -z "$ENCENDIDA" ] || { docker stop "$ENCENDIDA" >/dev/null && echo "identidad queda detenida, como estaba"; }
-[ -z "${IDENTIDAD_CONTENEDOR:-}" ] || { docker rm -f prestada-identidad >/dev/null; unset IDENTIDAD_CONTENEDOR; }
+soltar; trap - INT TERM EXIT
+[ -z "$ENCENDIDA" ] || echo "identidad queda detenida, como estaba"
 ```
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Con una línea `SIN ARCHIVO`, parar: si las
