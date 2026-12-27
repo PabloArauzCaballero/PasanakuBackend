@@ -1,10 +1,11 @@
 > **AVANCE: 13 / 16 — 81,3 %.**
 
-> **PARADO por orden el 26/12, a las 22:25 UTC. Nadie empieza en el servidor.** Lo de este recuadro manda sobre lo que sigue.
-> - **Última versión de los guiones: `489fa6b9b`.** Corrige que `comprobar`, `volver` y las demás etapas dieran siempre `PARAR` después de desplegar, porque el servicio `alarmas` usa la imagen del esquema. **Su batería de pruebas se cortó: sin verificar.** Por eso H1.S3.M9 y H1.S3.M10 vuelven a `A MEDIAS`.
-> - **`HOJA-CORTA.md` todavía apunta a `bdd403577`, que tiene ese defecto.** Falta cambiar el commit del paso 1.
-> - Con `bdd403577` la batería terminó: [salida](./evidencia/bateria-bdd403577.txt). `abrir` dio `PARAR` por los datos de demostración.
-> - Falta: repetir `todo.sh` con `489fa6b9b`, la revisión independiente, la corrida completa del CI y el código final del pase.
+> **CIERRE del 27/12, 03:40 UTC. Este recuadro manda sobre lo que sigue.**
+> - **Guiones: `7cbbb9e93857568bac6b22b7c0885a370989f67d`.** La [hoja corta](../2026-12-25-d1-pases/HOJA-CORTA.md) y `instalar.sh` ya los tienen fijados. `guiones/PASE` sigue en `33248b721`: falta el código final, y se pone con `guiones/fijar.sh`.
+> - **Horario: domingo 27, preparación de 08:00 a 10:00 y pase de 10:00 a 16:00, hora de Bolivia.** El límite para cerrar sigue siendo las 12:00, y volver atrás tiene que terminar antes de las 20:00: esos dos no se corrieron. Los choques con lo automático están en la guía, «Lo automático, contra el horario del domingo».
+> - **La dirección de TEST ya no está fija en ningún comando:** `comprobar` la exige en `DOMINIO_DE_TEST` y, sin ella, dice `PARAR` antes de hacer nada.
+> - **Batería:** RESULTADO_BATERIA
+> - Falta: la revisión independiente, la corrida completa del CI, el código final, y el servidor real.
 
 # Reporte — Guía del pase completo a TEST y ensayo de datos
 

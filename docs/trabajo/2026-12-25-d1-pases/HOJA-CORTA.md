@@ -1,14 +1,14 @@
 # Pase a TEST: qué hacer el domingo 27
 
-**De 08:00 a 10:00 se prepara, y TEST sigue andando. De 10:00 a 16:00 se hace el pase, y TEST está cerrado.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se lee la última palabra.
+**De 08:00 a 10:00 se prepara, y TEST sigue andando. De 10:00 a 16:00 se hace el pase, y TEST está cerrado.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
 ## Cómo se trabaja
 
 1. Abrir una terminal y entrar con `ssh root@161.97.85.216`. Después, `cd /opt/aportaya`. Si se corta la conexión, repetir esas dos cosas.
 2. Copiar el comando **entero**, pegarlo y apretar Enter. No pegar el siguiente hasta que termine.
-3. Leer el final:
+3. Leer las últimas líneas:
 
-| Al final dice | Qué hacer |
+| Dice | Qué hacer |
 |---|---|
 | **`SEGUIR`** | Salió bien. Pasar al paso que sigue |
 | **`AVISAR`**, en algún renglón | No frena. Contárselo a la orquestadora |
