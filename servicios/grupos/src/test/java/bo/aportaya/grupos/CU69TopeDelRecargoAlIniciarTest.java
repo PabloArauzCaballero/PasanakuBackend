@@ -33,11 +33,13 @@ class CU69TopeDelRecargoAlIniciarTest extends BaseDeInicio {
 
     private String ultimoReglamento(UUID grupo) {
         return (String) dslFixtura.fetchValue(
-                "SELECT contenido FROM grupos.reglamento_grupo WHERE grupo_id = ? ORDER BY version DESC LIMIT 1", grupo);
+                "SELECT contenido FROM grupos.reglamento_grupo WHERE grupo_id = ? ORDER BY version DESC LIMIT 1",
+                grupo);
     }
 
     @Test
-    @DisplayName("cuadre: el tope viaja como cadena de dos decimales y sigue en la version del reglamento que publica el inicio")
+    @DisplayName(
+            "cuadre: el tope viaja como cadena de dos decimales y sigue en la version del reglamento que publica el inicio")
     void viaja() {
         UUID grupo = conTope("35.5");
 

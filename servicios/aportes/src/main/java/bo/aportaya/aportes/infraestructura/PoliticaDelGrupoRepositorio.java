@@ -27,8 +27,7 @@ public class PoliticaDelGrupoRepositorio {
                 """,
                 grupoId,
                 tope.monto());
-        if (!dsl.fetchExists(
-                dsl.selectOne().from("aportes.politica_mora").where("grupo_id = ?", grupoId))) {
+        if (!dsl.fetchExists(dsl.selectOne().from("aportes.politica_mora").where("grupo_id = ?", grupoId))) {
             throw new IllegalStateException("No hay politica de mora general: el tope del grupo no se puede fijar");
         }
     }

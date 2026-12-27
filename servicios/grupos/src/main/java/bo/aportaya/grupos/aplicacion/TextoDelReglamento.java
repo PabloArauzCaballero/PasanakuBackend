@@ -21,21 +21,22 @@ final class TextoDelReglamento {
      * cual.
      */
     static String de(GrupoNuevo datos, Optional<Dinero> topeDelRecargo) {
-        String texto = """
+        String texto =
+                """
                Reglamento de %s.
                Aporte: %s %s por periodo, %s, dia %d.
                Participantes: %d. Cada uno cobra una vez.
                Fondo de cada periodo: %s %s.
                """
-                .formatted(
-                        datos.nombre(),
-                        datos.montoDelAporte().moneda(),
-                        datos.montoDelAporte(),
-                        datos.periodicidad().toLowerCase(java.util.Locale.ROOT),
-                        datos.diaDeCobro(),
-                        datos.cupos(),
-                        datos.montoDelAporte().moneda(),
-                        datos.fondoPorPeriodo());
+                        .formatted(
+                                datos.nombre(),
+                                datos.montoDelAporte().moneda(),
+                                datos.montoDelAporte(),
+                                datos.periodicidad().toLowerCase(java.util.Locale.ROOT),
+                                datos.diaDeCobro(),
+                                datos.cupos(),
+                                datos.montoDelAporte().moneda(),
+                                datos.fondoPorPeriodo());
         // Solo si el grupo lo fijo (R-GRP-24): el texto, y con el el hash, de los demas no cambia.
         return topeDelRecargo
                 .map(t -> texto + "Recargo por mora: como maximo %s %s por cuota.\n".formatted(t.moneda(), t))

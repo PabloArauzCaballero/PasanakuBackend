@@ -16,13 +16,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import net.javacrumbs.shedlock.core.LockProvider;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.OffsetSpec;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringSerializer;
-import net.javacrumbs.shedlock.core.LockProvider;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -155,7 +155,8 @@ class CU25AvisosDeMoraKafkaTest extends BaseDeAvisoDeMora {
     }
 
     @Test
-    @DisplayName("evento duplicado: en el despliegue no se repite lo que resolvio la version anterior, y lo que dejo sin resolver se recupera")
+    @DisplayName(
+            "evento duplicado: en el despliegue no se repite lo que resolvio la version anterior, y lo que dejo sin resolver se recupera")
     void enVueloDuranteElDespliegue() throws Exception {
         var c = caso();
         var resuelta = cuota(c, UUID.randomUUID());

@@ -88,7 +88,8 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName("Dados dos grupos con topes distintos y la misma cuota vencida · Cuando corre el recargo diario · Entonces cada uno paga hasta su propio tope, a la tasa de siempre")
+    @DisplayName(
+            "Dados dos grupos con topes distintos y la misma cuota vencida · Cuando corre el recargo diario · Entonces cada uno paga hasta su propio tope, a la tasa de siempre")
     void dosTopes() {
         general("PORCENTUAL", "2.00");
         var bajo = grupo("1000.00", Moneda.BOB, "5.00");
@@ -101,7 +102,8 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName("Dado un grupo en dolares con la cuota vencida · Cuando corre el recargo diario · Entonces paga hasta su tope en dolares, o hasta el general leido en dolares")
+    @DisplayName(
+            "Dado un grupo en dolares con la cuota vencida · Cuando corre el recargo diario · Entonces paga hasta su tope en dolares, o hasta el general leido en dolares")
     void enDolares() {
         general("PORCENTUAL", "2.00");
         var propio = grupo("5000.00", Moneda.USD, "30.00");
@@ -114,7 +116,8 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName("Dado un grupo que no fijo su tope · Cuando se inicia y corre el recargo diario · Entonces rige la politica general y no nace una politica del grupo")
+    @DisplayName(
+            "Dado un grupo que no fijo su tope · Cuando se inicia y corre el recargo diario · Entonces rige la politica general y no nace una politica del grupo")
     void sinTopePropio() {
         general("PORCENTUAL", "2.00");
         var p = grupo("8000.00", Moneda.BOB, null);
@@ -138,7 +141,8 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
     }
 
     @Test
-    @DisplayName("reintento: la politica del grupo toma dias y tasa de la general, la cuota apunta a ella y repetir el inicio no la cambia")
+    @DisplayName(
+            "reintento: la politica del grupo toma dias y tasa de la general, la cuota apunta a ella y repetir el inicio no la cambia")
     void unaSolaPolitica() {
         general("PORCENTUAL", "2.00");
         var p = grupo("1000.00", Moneda.BOB, "5.00");
@@ -165,12 +169,14 @@ class CU21TopeDelGrupoTest extends BaseDeCalendario {
 
         assertThatThrownBy(() -> grupo("1000.00", Moneda.BOB, tope)).isInstanceOf(IllegalArgumentException.class);
 
-        assertThat(contar("SELECT count(*)::int FROM aportes.obligacion_aporte")).isZero();
+        assertThat(contar("SELECT count(*)::int FROM aportes.obligacion_aporte"))
+                .isZero();
         assertThat(contar("SELECT count(*)::int FROM aportes.evento_consumido")).isZero();
     }
 
     @Test
-    @DisplayName("rechaza: la base sostiene el maximo sola, una politica con tope 100,01 no entra, sea de un grupo o la general")
+    @DisplayName(
+            "rechaza: la base sostiene el maximo sola, una politica con tope 100,01 no entra, sea de un grupo o la general")
     void laBaseLoSostiene() {
         assertThatThrownBy(() -> fixtura.politicaDeMora(null, 3, "PORCENTUAL", "2.00", "100.01"))
                 .hasMessageContaining("ck_politica_mora_tope_maximo");

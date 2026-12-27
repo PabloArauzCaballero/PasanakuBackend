@@ -78,7 +78,8 @@ class PactoGrupoIniciadoTest {
     }
 
     @Test
-    @DisplayName("el tope del recargo es opcional: si viaja se lee en la moneda del grupo, y sin el rige la politica general")
+    @DisplayName(
+            "el tope del recargo es opcional: si viaja se lee en la moneda del grupo, y sin el rige la politica general")
     void topeDelRecargo() throws Exception {
         var conTope = (com.fasterxml.jackson.databind.node.ObjectNode)
                 pacto().get("ejemplo").deepCopy();

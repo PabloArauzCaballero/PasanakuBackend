@@ -284,7 +284,8 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
-        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
+        @DisplayName(
+                "el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
         void topeDelRecargo() throws Exception {
             crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"BOB\"}")
                     .andExpect(status().isAccepted());

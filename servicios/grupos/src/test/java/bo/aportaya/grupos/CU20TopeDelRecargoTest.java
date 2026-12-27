@@ -57,7 +57,8 @@ class CU20TopeDelRecargoTest extends BaseDeCU20 {
     }
 
     @ParameterizedTest(name = "{1} {0}")
-    @DisplayName("Dado quien crea un grupo y fija el tope de su recargo por mora · Cuando pide hasta 100,00, en bolivianos o en dolares · Entonces el grupo lo guarda en su moneda y el reglamento que se firma lo dice")
+    @DisplayName(
+            "Dado quien crea un grupo y fija el tope de su recargo por mora · Cuando pide hasta 100,00, en bolivianos o en dolares · Entonces el grupo lo guarda en su moneda y el reglamento que se firma lo dice")
     @CsvSource({"100.00, BOB", "0.01, BOB", "100.00, USD", "35.50, USD"})
     void entra(String monto, Moneda moneda) {
         UUID grupo = crear(pedido(moneda, Optional.of(Dinero.de(monto, moneda)), UUID.randomUUID()));
@@ -73,16 +74,16 @@ class CU20TopeDelRecargoTest extends BaseDeCU20 {
         UUID clave = UUID.randomUUID();
         var e = pedido(BOB, Optional.of(Dinero.de(monto, moneda)), clave);
 
-        assertThatThrownBy(() -> crear(e))
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        x -> assertThat(x.codigo().valor()).isEqualTo("AP-CU20-11"));
+        assertThatThrownBy(() -> crear(e)).isInstanceOfSatisfying(ErrorDeNegocio.class, x -> assertThat(
+                        x.codigo().valor())
+                .isEqualTo("AP-CU20-11"));
         assertThat(dslFixtura.fetch("SELECT 1 FROM grupos.alta_grupo WHERE clave_idempotencia = ?", clave))
                 .isEmpty();
     }
 
     @Test
-    @DisplayName("Dado quien crea un grupo sin fijar el tope de su recargo · Cuando el grupo se guarda · Entonces no queda ningun tope propio y el reglamento es el de siempre")
+    @DisplayName(
+            "Dado quien crea un grupo sin fijar el tope de su recargo · Cuando el grupo se guarda · Entonces no queda ningun tope propio y el reglamento es el de siempre")
     void sinTope() {
         UUID grupo = crear(pedido(USD, Optional.empty(), UUID.randomUUID()));
 
