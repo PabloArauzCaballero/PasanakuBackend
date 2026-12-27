@@ -25,6 +25,14 @@ No se cambió ningún límite de hora: `cerrar` se niega desde las 16:00 de Boli
 - Simulador con la fusión ya hecha: revisión 56/56, fallas 34/34, TEST caído 13/13, frenos 29/29; cortes de `cerrar`, `desplegar` y segundo pase repetidos terminan en `SEGUIR`.
 - `preparar` no acepta la corrida por push `52156720007` (18 de 20 controles salteados): hace falta una `workflow_dispatch` sobre `84c61c883`.
 
+## Hallazgos de Revisora 2 y contenedores borrados
+- Camino 2: fila en «Si algo sale mal» y `pase.sh restaurar ARCHIVO` (pone los datos de un respaldo; guarda antes lo que hay; no vuelve a la versión de antes). Se niega si el respaldo es del esquema viejo y lo desplegado es el código nuevo.
+- `reabrir` ya no dice que TEST abrió con la versión de antes si estaba caído o en camino 2.
+- `dos_arriba` acepta lo desplegado con el código del pase.
+- Contenedores borrados: `cuentas` lee de un contenedor prestado con lo cargado en Coolify, y lo borra.
+- `mirar` es además un bloque suelto (`MIRAR.md`, lo genera `fijar.sh`).
+- Simulador: borrados 19/19, caído 14/14, revisión 56/56, frenos 29/29, fallas 34/34, cortes repetidos en `SEGUIR`. El ingreso de las cuentas se probó contra un **doble** de `identidad`, no contra el servicio real.
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
