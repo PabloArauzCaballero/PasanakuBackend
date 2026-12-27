@@ -24,8 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-114 · corregir una factura de publicidad NO cobrada. La factura es append-only: se emite una nota de credito por su
  * total, que una persona pide y otra aprueba. Aprobada, la factura deja de contar como cobrada y el consumo que si
- * correspondia entra en la factura siguiente. La cuenta por cobrar de la factura es de {@code erp}, que todavia no consume
- * {@code publicidad.factura_publicidad_corregida}: por eso aprobar nace apagado (se cobraria dos veces).
+ * correspondia entra en la factura siguiente. La cuenta por cobrar es de {@code erp}: el consumo recien se vuelve a facturar cuando
+ * el confirma que la nota entro. Aprobar nace apagado hasta que ese {@code erp} este desplegado.
  */
 @Service
 public class CU114CorregirFactura {
@@ -95,7 +95,7 @@ public class CU114CorregirFactura {
         if (aprobar && !aprobacionHabilitada) {
             throw new ErrorDeNegocio(
                     CodigoError.de(114, 18),
-                    "Aprobar correcciones esta apagado hasta que Contabilidad pueda cerrar la cuenta anterior.");
+                    "Aprobar correcciones esta apagado hasta que Contabilidad pueda confirmar la nota.");
         }
         return datos.conContexto(CU114LiquidarPublicidad.comoProceso(ctx), dsl -> {
             var nota = notas.nota(dsl, notaId).orElseThrow(CU114CorregirFactura::sinPendiente);

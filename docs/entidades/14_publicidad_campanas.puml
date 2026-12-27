@@ -1508,6 +1508,7 @@ entity "cobro_de_factura_publicidad" as cobfacpub {
   --
   # factura_publicidad_id : UUID <<FK, NULL, IDX>>
   cobrado_en : TIMESTAMPTZ <<NULL>>
+  acreditada_en : TIMESTAMPTZ <<NULL>>
 }
 
 anunc ||--o| cuentapub : "opera"

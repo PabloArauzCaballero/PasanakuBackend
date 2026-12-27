@@ -9,7 +9,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
 /** CU-114 · las facturas de publicidad y su corrección con nota de crédito, entre dos personas. */
-export type Situacion = 'corregible' | 'con-cobros' | 'por-resolver' | 'espera-a-otra' | 'corregida'
+export type Situacion = 'corregible' | 'con-cobros' | 'por-resolver' | 'espera-a-otra' | 'sin-confirmar' | 'corregida'
 
 export type FilaDeFactura = {
   id: string
@@ -29,11 +29,12 @@ export const situaciones: Record<Situacion, { texto: string; tono: 'ok' | 'aviso
   'con-cobros': { texto: 'Con cobros', tono: 'ok' },
   'por-resolver': { texto: 'Corrección por resolver', tono: 'aviso' },
   'espera-a-otra': { texto: 'Espera a otra persona', tono: 'aviso' },
+  'sin-confirmar': { texto: 'Aprobada, espera a Contabilidad', tono: 'aviso' },
   corregida: { texto: 'Corregida', tono: 'error' },
 }
 
 function situacionDe(f: FacturaDePublicidad): Situacion {
-  if (f.correccion?.estado === 'APROBADA') return 'corregida'
+  if (f.correccion?.estado === 'APROBADA') return f.acreditada ? 'corregida' : 'sin-confirmar'
   if (f.correccion) return f.pedidaPorMi ? 'espera-a-otra' : 'por-resolver'
   return f.conCobros ? 'con-cobros' : 'corregible'
 }

@@ -11918,6 +11918,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `factura_publicidad_id` | UUID | la factura; vacío si el cobro llegó antes que el aviso de su cuenta. | UUID, opcional, referencia a `factura_publicidad`, índice b-tree. | NINGUNA |
 | `cobrado_en` | TIMESTAMPTZ | cuándo se supo del primer cobro; vacío si todavía no hubo. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `acreditada_en` | TIMESTAMPTZ | Marca temporal o fecha de acreditada en `cobro_de_factura_publicidad`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `codigo_de_entrega`
 

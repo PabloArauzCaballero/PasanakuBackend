@@ -8,9 +8,11 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -100,6 +102,18 @@ public class NotaDeCreditoDePublicidad {
                     HechoContable.notaDeCredito(
                             nota.id(), reloj.hoy(), nota.moneda(), nota.monto(), cuenta.procedencia()),
                     ctx);
+            // Publicidad recien vuelve a facturar ese consumo cuando la nota entro: si no entra, no se cobra dos veces.
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "erp.nota_de_publicidad_emitida",
+                            "cuenta_por_cobrar",
+                            cuenta.id(),
+                            Map.of(
+                                    "cuentaPorCobrarId", cuenta.id().toString(),
+                                    "facturaPublicidadId",
+                                            correccion.facturaId().toString()),
+                            UUID.fromString(ctx.traza().id())));
             return Resultado.EMITIDA;
         });
     }

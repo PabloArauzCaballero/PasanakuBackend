@@ -55,6 +55,8 @@ public class NotaDeCreditoRepositorio {
                         SELECT f.id, an.razon_social_facturacion, f.periodo, f.monto_total, f.moneda, f.generada_en,
                                (f.estado = 'COBRADA' OR EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad c
                                   WHERE c.factura_publicidad_id = f.id AND c.cobrado_en IS NOT NULL)) AS con_cobros,
+                               EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad k
+                                  WHERE k.factura_publicidad_id = f.id AND k.acreditada_en IS NOT NULL) AS acreditada,
                                n.id AS nota_id, n.motivo, n.estado AS nota_estado, n.solicitada_por
                           FROM publicidad.factura_publicidad f
                           JOIN publicidad.cuenta_publicitaria cta ON cta.id = f.cuenta_publicitaria_id
@@ -77,6 +79,7 @@ public class NotaDeCreditoRepositorio {
                         f.get("moneda", String.class),
                         f.get("generada_en", OffsetDateTime.class),
                         f.get("con_cobros", Boolean.class),
+                        f.get("acreditada", Boolean.class),
                         f.get("nota_id", UUID.class) == null
                                 ? null
                                 : new NotaDeCredito(
@@ -159,6 +162,17 @@ public class NotaDeCreditoRepositorio {
                         INSERT INTO publicidad.cobro_de_factura_publicidad (id, cobrado_en) VALUES (?::uuid, ?::timestamptz) ON CONFLICT (id) DO UPDATE SET cobrado_en = COALESCE(publicidad.cobro_de_factura_publicidad.cobrado_en, EXCLUDED.cobrado_en)
                         """,
                 cuentaPorCobrarId,
+                cuando);
+    }
+
+    /** {@code erp} confirma que la nota entro en su cuenta: desde aca el consumo se puede volver a facturar. */
+    public void anotarNotaEmitida(DSLContext dsl, UUID cuentaPorCobrarId, UUID facturaId, OffsetDateTime cuando) {
+        dsl.execute(
+                """
+                        INSERT INTO publicidad.cobro_de_factura_publicidad (id, factura_publicidad_id, acreditada_en) VALUES (?::uuid, ?::uuid, ?::timestamptz) ON CONFLICT (id) DO UPDATE SET factura_publicidad_id = EXCLUDED.factura_publicidad_id, acreditada_en = COALESCE(publicidad.cobro_de_factura_publicidad.acreditada_en, EXCLUDED.acreditada_en)
+                        """,
+                cuentaPorCobrarId,
+                facturaId,
                 cuando);
     }
 
