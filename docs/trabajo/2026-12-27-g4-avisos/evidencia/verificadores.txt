@@ -1,7 +1,7 @@
 0 verificar_boveda.py · TODO OK
 0 verificar_carriles.py · TODO OK (con avisos)
 0 verificar_contratos_limites.py · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
-1 verificar_criterios.py ·   - CU-80 · notificaciones: prueba sin criterio en la boveda — «Dado alguien que pidio no recibir nada · Cuando quien administra un grupo consulta por cualquier cate
+0 verificar_criterios.py · Sin divergencias entre la boveda y el codigo.
 0 verificar_dinero_del_erp.py ·   OK    · el ERP y el borde dicen lo mismo sobre pagos y cobros
 0 verificar_estados_frontend.py ·   OK    · pantallas con datos de red resuelven los cuatro estados
 0 verificar_eventos_sin_oyente.py · emitidos 335 · con oyente 138 · informativos 19 · falta oyente 49 · sin revisar 129 (tope 129) · oyentes sin emisor 4

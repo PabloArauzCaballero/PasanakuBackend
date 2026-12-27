@@ -1,8 +1,8 @@
-> **AVANCE: 8 / 13 — 62 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 # Reporte — Avisos, límite restante y vigilancia
 
-- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-g4-avisos-20261227`, desde `b192dbb85`. Sin PR abierto.
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-g4-avisos-20261227`, desde `b192dbb85`, con `dev` (`4d162bbba`) unida. Sin PR abierto.
 - Peldaño: `TESTED`. Nada de esto se desplegó.
 
 ## Completado
@@ -10,15 +10,17 @@
 |---|---|---|---|
 | H1.S1.M1, M2 | La consulta respeta la baja general; las pruebas de notificaciones corren con su rol de base (#1117) | las cuatro suites del módulo y `verificar_rol_real.py` | PASS: 731 casos, 0 fallas; 47 de 47 operaciones · [pieza-1](./evidencia/pieza-1.txt) |
 | H1.S2.M1–M3 | El rechazo trae `disponible` y `moneda` en el detalle; el importe sale del texto y del evento (#1180) | `:servicios:nucleo-financiero`, en tandas | PASS · [pieza-2](./evidencia/pieza-2.txt) |
+| H1.S3.M1, M2 | `identidad` firma el acto nuevo, y para notificaciones ningún otro (#986) | `:servicios:identidad:test webTest contractTest` | PASS: 655 casos, 0 fallas. Sin el acto fallan 2; con la lista abierta de más, falla la negativa · [pieza-3](./evidencia/pieza-3.txt) |
 | H1.S3.M3 | La pantalla ofrece pedir, aprobar y rechazar (#986) | Vitest de Sistemas y Playwright, 3 anchos × 2 temas | PASS: 368 y 13 de 13 · [pieza-3](./evidencia/pieza-3.txt) |
 | H1.S4.M1, M2 | Cinco pruebas de la app en Chrome y límite de tiempo en cada trabajo propio (#1050) | `test:navegador` y comparación con la base | PASS: 5 de 5; solo cambió lo buscado · [pieza-4](./evidencia/pieza-4.txt) |
+| H1.S5.M1, M2 | ALR-67 vigila el control diario del ERP; lo que nadie mide no pasó (#1112) | `ensayo_metricas.py` con `promtool` y los contratos de alarmas | PASS: 7 casos nuevos y 13 contratos, 0 fallas · [pieza-5](./evidencia/pieza-5.txt) |
+| H1.S6.M1, M2 | Generados al día y verificadores, con `dev` unida | `regenerar.sh --rapido` y `scripts/verificar_*.py` | PASS: 16 de 17; el de frontend pide tokens generados · [verificadores](./evidencia/verificadores.txt) |
 
 ## A medias
-- **H1.S3.M1 y M2:** código y pruebas subidos. Sin el acto en la lista fallan 2 pruebas. Falta la corrida completa en verde de `identidad`.
-- **H1.S5.M1 y M2:** la regla suena y calla en sus siete casos con `promtool`. Falta el contrato de alarmas en verde.
+ninguna
 
 ## Pendiente
-- **H1.S6.M1 y M2:** se repiten cuando cierren las dos de arriba.
+ninguna
 
 ## Evidencia
 Salidas en [`evidencia/`](./evidencia/). Cada pieza tiene su corrida sin el cambio, que falla, y con el cambio.
@@ -33,6 +35,9 @@ Salidas en [`evidencia/`](./evidencia/). Cada pieza tiene su corrida sin el camb
 Riesgo residual: la evidencia se ata al proveedor o al cambio, no a si se enciende o se apaga; eso lo controla la segunda persona.
 
 ## No cubierto
+- Las pruebas de `identidad` corrieron con `dev` unida. Las completas de notificaciones y nucleo-financiero son de antes de unirla; `dev` no
+  tocó esos dos servicios.
+- Las pruebas de integración de step-up de `identidad` esperan turno en la cola compartida al cierre de esta versión.
 - El ciclo de dos personas por HTTP, con `identidad` y `notificaciones` reales, no se repitió sobre esta base. La pantalla se probó contra un
   servidor simulado.
 - La app todavía no muestra `disponible`: dice que se superó el límite, sin la cifra.

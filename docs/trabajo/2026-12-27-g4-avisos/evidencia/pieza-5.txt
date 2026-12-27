@@ -4,6 +4,7 @@
 plataforma/comun-pruebas contractTest casos 13 fallas 2 salteadas 0
 
 # con la regla
+plataforma/comun-pruebas contractTest casos 13 fallas 0 salteadas 0
 
 $ python3 despliegue/ensayos/alarmas/ensayo_metricas.py
 OK · ALR-67 · corre todos los dias y no falta nada

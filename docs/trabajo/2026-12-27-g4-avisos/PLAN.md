@@ -13,7 +13,7 @@
 ## H1 — Las cinco piezas sobre la base actual
 **CA:** Dada la base `b192dbb85`, cuando se suma cada pieza, entonces hace lo suyo y las pruebas del módulo siguen en verde.
 **DoD:** los comandos de abajo, con su salida en `evidencia/`.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — Notificaciones respeta la baja general (#1117)
 **CA:** Dado quien contestó «BAJA», cuando se pregunta si se le puede escribir por cualquier categoría, entonces la respuesta es que no quiere recibir.
@@ -36,12 +36,12 @@
 
 ### H1.S3 — El segundo factor para cambiar un proveedor de mensajería (#986)
 **CA:** Dado quien opera la plataforma, cuando pide o aprueba un cambio, entonces identidad firma ese acto y solo ese para notificaciones.
-**DoD:** pruebas de step-up de identidad y de la pantalla. **Estado:** A MEDIAS
+**DoD:** pruebas de step-up de identidad y de la pantalla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | El par (acto, servicio) entra a la lista cerrada | Se firma con su recurso y sin importe | `StepUpV2ContratoCambiarProveedorTest` | A MEDIAS |
-| H1.S3.M2 | Nada más pasa a poder firmarse | Todo otro par con notificaciones se rechaza | la misma prueba, recorriendo todos los actos | A MEDIAS |
+| H1.S3.M1 | El par (acto, servicio) entra a la lista cerrada | Se firma con su recurso y sin importe | `StepUpV2ContratoCambiarProveedorTest` | HECHO |
+| H1.S3.M2 | Nada más pasa a poder firmarse | Todo otro par con notificaciones se rechaza | la misma prueba, recorriendo todos los actos | HECHO |
 | H1.S3.M3 | La pantalla ofrece los cambios | Botones visibles con permiso; sin él, no | `pantalla-proveedores.cambios.spec.ts` | HECHO |
 
 ### H1.S4 — CI (#1050)
@@ -55,18 +55,18 @@
 
 ### H1.S5 — Alarma del control del ERP (#1112)
 **CA:** Dado que el control diario falla, no corre o deja documentos sin avisar, cuando se evalúa, entonces suena; cuando se arregla, calla.
-**DoD:** `ensayo_metricas.py` y los contratos de alarmas. **Estado:** A MEDIAS
+**DoD:** `ensayo_metricas.py` y los contratos de alarmas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | Confirmar que cada medida existe en el código | Solo pasa lo que alguien publica | búsqueda en `servicios/` y `plataforma/` | A MEDIAS |
-| H1.S5.M2 | ALR-67 con su procedimiento | Suena y calla en los casos del ensayo | `ensayo_metricas.py`, `comun-pruebas` | A MEDIAS |
+| H1.S5.M1 | Confirmar que cada medida existe en el código | Solo pasa lo que alguien publica | búsqueda en `servicios/` y `plataforma/` | HECHO |
+| H1.S5.M2 | ALR-67 con su procedimiento | Suena y calla en los casos del ensayo | `ensayo_metricas.py`, `comun-pruebas` | HECHO |
 
 ### H1.S6 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | Generados al día | Ningún archivo cambia | `bash scripts/regenerar.sh --rapido` | TODO |
-| H1.S6.M2 | Verificadores | Todos en verde, salvo el de frontend sin tokens generados | `scripts/verificar_*.py` | TODO |
+| H1.S6.M1 | Generados al día | Ningún archivo cambia | `bash scripts/regenerar.sh --rapido` | HECHO |
+| H1.S6.M2 | Verificadores | Todos en verde, salvo el de frontend sin tokens generados | `scripts/verificar_*.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
