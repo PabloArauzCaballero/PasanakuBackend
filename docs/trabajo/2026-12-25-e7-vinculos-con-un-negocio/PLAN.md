@@ -34,6 +34,7 @@
 
 ## Alcance
 - IN: la comparación en `kyc`, la suma dentro de la operación de E3, el registro de representantes reemplazados, el rastro y sus pruebas.
+- Desvío: la ruta quedó `POST /kyc/documentos/comparacion`, con la persona en el cuerpo, como las otras internas de `kyc`.
 - OUT: `nucleo-financiero` (E1, E5); la pantalla de casos, que ya existe.
 
 ## Decisiones
@@ -45,21 +46,21 @@
 | ¿Los documentos rechazados cuentan? | Sí para esta regla. La consulta de E18 los deja afuera y no se cambia, porque el control de personas depende de ella: acá va una propia | R4 lo pide; E18 avisó |
 
 ## H1 — Una sola respuesta sobre los vínculos con un negocio
-**CA:** Dado un negocio con dueños o representantes ya reemplazados, cuando uno de ellos quiere firmar, entonces la respuesta es «vinculado» y no se firma. **DoD:** suites, recorrido real y revisión de R4. **Estado:** TODO
+**CA:** Dado un negocio con dueños o representantes ya reemplazados, cuando uno de ellos quiere firmar, entonces la respuesta es «vinculado» y no se firma. **DoD:** suites, recorrido real y revisión de R4. **Estado:** A MEDIAS: falta M5 y M6
 
 ### H1.S1 — La comparación y su registro
-**CA:** la coincidencia por documento se resuelve sin que ningún documento salga de su dueño. **DoD:** suites de `kyc` y `publicidad`, testBarrido. **Estado:** TODO
+**CA:** la coincidencia por documento se resuelve sin que ningún documento salga de su dueño. **DoD:** suites de `kyc` y `publicidad`, testBarrido. **Estado:** A MEDIAS: falta M5 y M6
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `kyc` compara el documento de una persona contra una lista, sobre lo de E18 | «1234567-1a», «1.234.567» y «1234567-1A»; fila sin comparar → no es «no vinculado»; otro servicio 403 | `:servicios:kyc:check`, `:servicios:identidad:check` y sus `integrationTest` | TODO |
-| H1.S1.M2 | Cada representante legal reemplazado queda registrado y no se borra | El reemplazado antes del primer control figura | `CU143RepresentanteReemplazadoTest` | HECHO |
-| H1.S1.M3 | La operación de E3 suma dueños y representantes, por documento y por nombre | Dueño reemplazado → vinculado; un dígito cambiado y mismo nombre → no firma; más de 20 declarados; `kyc` congelado → 503 a tiempo | `:servicios:publicidad:integrationTest` | TODO |
-| H1.S1.M4 | Rastro de cada consulta, sin nombres ni documentos | Una fila por consulta | `:servicios:publicidad:integrationTest` | TODO |
-| H1.S1.M5 | Con servicios reales: quien fue dueño no firma un retiro | 403 en núcleo | recorrido sobre la unión con E1 y E3 | TODO |
-| H1.S1.M6 | Declaración de no tener relación con un negocio, para quien no tiene documento | Vence al año y al cambiar los representantes; sin ella ni documento no firma y la pantalla dice cómo seguir | suites, specs y capturas | TODO |
-| H1.S1.M7 | Cuántas personas que hoy firman necesitan documento o declaración, y si algún negocio se queda sin quien firme | Un número por cargo, sin nombres | consulta de solo lectura, para D1 | TODO |
-| H1.S1.M8 | El procedimiento de Cumplimiento dice que una designación equivocada deja a esa persona afuera de ese negocio para siempre | Figura en el procedimiento | `docs/operacion/` | TODO |
+| H1.S1.M1 | `kyc` compara el documento de una persona contra una lista, sobre lo de E18 | «1234567-1a», «1.234.567» y «1234567-1A»; fila sin comparar → no es «no vinculado»; otro servicio 403 | `CompararDocumentoRepositorioTest`, `ComparacionDeDocumentoPactoWebTest` | HECHO |
+| H1.S1.M2 | Cada representante legal reemplazado queda registrado y no se borra | El reemplazado antes del primer control figura | `CU145DuenosDeclaradosTest` | HECHO |
+| H1.S1.M3 | La operación de E3 suma dueños y representantes, por documento y por nombre | Dueño reemplazado → vinculado; un dígito cambiado y mismo nombre → no firma; más de 20 declarados; `kyc` congelado → 503 a tiempo | `CU145DuenosDeclaradosTest`, `DocumentosEnKycPorHttpContratoTest` | HECHO |
+| H1.S1.M4 | Rastro de cada consulta, sin nombres ni documentos | Una fila por consulta | `CU145DuenosDeclaradosTest` | HECHO |
+| H1.S1.M5 | Con servicios reales: quien fue dueño no firma un retiro | 403 en núcleo | recorrido sobre la unión con E1 y E3 | BLOQUEADO: falta en `dev` quien pregunta desde núcleo; llega con la quinta tanda (F1) |
+| H1.S1.M6 | Declaración de no tener relación con un negocio, para quien no tiene documento | Vence al año y al cambiar los representantes; sin ella ni documento no firma y la pantalla dice cómo seguir | suites, specs y capturas | BLOQUEADO (DECISION_REQUIRED): la regla es provisoria; la confirma Cumplimiento |
+| H1.S1.M7 | Cuántas personas que hoy firman necesitan documento o declaración, y si algún negocio se queda sin quien firme | Un número por cargo, sin nombres | `docs/operacion/quienes-firman-y-su-documento.sql` | HECHO |
+| H1.S1.M8 | El procedimiento de Cumplimiento dice que una designación equivocada deja a esa persona afuera de ese negocio para siempre | Figura en el procedimiento | `docs/operacion/designar-representantes-y-duenos.md` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

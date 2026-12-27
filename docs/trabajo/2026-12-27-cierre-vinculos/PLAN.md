@@ -16,40 +16,40 @@
 - Nadie llama todavía a `consultarVinculoConElNegocio` en `dev`: el consumidor de `nucleo-financiero` viene en otra rama.
 
 ## H1 — La respuesta sobre los vínculos cubre dueños y representantes
-**CA:** dado un negocio con dueños o representantes reemplazados, cuando uno quiere firmar, entonces la respuesta es «vinculado». **DoD:** pruebas de `kyc`, `identidad` y `publicidad` en verde. **Estado:** EN CURSO
+**CA:** dado un negocio con dueños o representantes reemplazados, cuando uno quiere firmar, entonces la respuesta es «vinculado». **DoD:** pruebas de `kyc`, `identidad` y `publicidad` en verde. **Estado:** A MEDIAS: 7 de 9
 
 ### H1.S1 — Comparación, registro y rastro
-**CA:** ningún documento sale de su dueño. **DoD:** `integrationTest` y `webTest` de los tres servicios. **Estado:** EN CURSO
+**CA:** ningún documento sale de su dueño. **DoD:** `integrationTest` y `webTest` de los tres servicios. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Huellas del documento al cargarlo (de E18) | Quedan las tres o ninguna; nunca el número | `:servicios:kyc:integrationTest --tests '*CompararDocumento*'` | TODO |
-| H1.S1.M2 | `kyc` compara el documento de una persona contra una lista (vínculos M1) | Tres escrituras del mismo número coinciden; sin huella → `SIN_COMPARAR`; otro servicio 403 | el mismo y `webTest` | TODO |
-| H1.S1.M3 | Representante reemplazado registrado (de E7) | Una fila por reemplazo; no se borra | `:servicios:publicidad:integrationTest --tests '*Vinculo*'` | TODO |
-| H1.S1.M4 | La operación suma dueños y representantes (vínculos M3) | Dueño reemplazado → vinculado; dígito cambiado y mismo nombre → vinculado; más de 20; `kyc` lento → 503 a tiempo | el mismo | TODO |
-| H1.S1.M5 | Rastro de cada consulta (vínculos M4) | Una fila por consulta, sin nombres ni documentos | el mismo | TODO |
+| H1.S1.M1 | Huellas del documento al cargarlo (de E18) | Quedan las tres o ninguna; nunca el número | `:servicios:kyc:integrationTest --tests '*CompararDocumento*'` | HECHO |
+| H1.S1.M2 | `kyc` compara el documento de una persona contra una lista (vínculos M1) | Tres escrituras del mismo número coinciden; sin huella → `SIN_COMPARAR`; otro servicio 403 | el mismo y `webTest` | HECHO |
+| H1.S1.M3 | Representante reemplazado registrado (de E7) | Una fila por reemplazo; no se borra | `:servicios:publicidad:integrationTest --tests '*Vinculo*'` | HECHO |
+| H1.S1.M4 | La operación suma dueños y representantes (vínculos M3) | Dueño reemplazado → vinculado; dígito cambiado y mismo nombre → vinculado; más de 20; `kyc` lento → 503 a tiempo | el mismo | HECHO |
+| H1.S1.M5 | Rastro de cada consulta (vínculos M4) | Una fila por consulta, sin nombres ni documentos | el mismo | HECHO |
 
 ### H1.S2 — Lo que lee una persona
-**CA:** Cumplimiento sabe qué efecto tiene una designación y cuántas personas alcanza la regla. **DoD:** documento y consulta corrida. **Estado:** EN CURSO
+**CA:** Cumplimiento sabe qué efecto tiene una designación y cuántas personas alcanza la regla. **DoD:** documento y consulta corrida. **Estado:** A MEDIAS: 2 de 4
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Cuántas personas que firman necesitan documento o declaración (vínculos M7) | Un número por cargo, sin nombres | la consulta corre sobre el esquema con datos sintéticos | TODO |
-| H1.S2.M2 | El procedimiento dice el efecto permanente de una designación (vínculos M8) | Figura en `docs/operacion/` | `grep` | TODO |
-| H1.S2.M3 | Declaración de no tener relación con un negocio (vínculos M6) | Vence al año y al cambiar los representantes | pruebas y capturas | TODO |
-| H1.S2.M4 | Con servicios reales, quien fue dueño no firma un retiro (vínculos M5) | 403 en núcleo | recorrido | TODO |
+| H1.S2.M1 | Cuántas personas que firman necesitan documento o declaración (vínculos M7) | Un número por cargo, sin nombres | la consulta corre sobre el esquema con datos sintéticos | HECHO |
+| H1.S2.M2 | El procedimiento dice el efecto permanente de una designación (vínculos M8) | Figura en `docs/operacion/` | `grep` | HECHO |
+| H1.S2.M3 | Declaración de no tener relación con un negocio (vínculos M6) | Vence al año y al cambiar los representantes | pruebas y capturas | BLOQUEADO (DECISION_REQUIRED): la confirma Cumplimiento |
+| H1.S2.M4 | Con servicios reales, quien fue dueño no firma un retiro (vínculos M5) | 403 en núcleo | recorrido | BLOQUEADO: falta unir la quinta tanda (F1). Contrato simulado de los dos lados: correcto, límite e inválido |
 
 ## H2 — Lo que depende del freno y del cribado
-**CA:** Cumplimiento ve y resuelve lo que quedó cruzado. **DoD:** pruebas de cada pieza. **Estado:** TODO
+**CA:** Cumplimiento ve y resuelve lo que quedó cruzado. **DoD:** pruebas de cada pieza. **Estado:** BLOQUEADO
 
 ### H2.S1 — Piezas sobre el freno
-**CA:** cada una sobre el código al que se agrega. **DoD:** pruebas. **Estado:** TODO
+**CA:** cada una sobre el código al que se agrega. **DoD:** pruebas. **Estado:** BLOQUEADO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Retiros que salieron después de confirmar (proveedores M13) | Figura con su hora; sin ninguno, lo dice | specs y capturas | TODO |
-| H2.S1.M2 | Liberar una sola devolución (proveedores M14) | Sale esa y el negocio sigue frenado | pruebas de cumplimiento | TODO |
-| H2.S1.M3 | Causa común de punta a punta (cribado M15) | Las tres causas no se distinguen | prueba sobre las tres | TODO |
+| H2.S1.M1 | Retiros que salieron después de confirmar (proveedores M13) | Figura con su hora; sin ninguno, lo dice | specs y capturas | BLOQUEADO: falta unir la rama de proveedores (F1) |
+| H2.S1.M2 | Liberar una sola devolución (proveedores M14) | Sale esa y el negocio sigue frenado | pruebas de cumplimiento | BLOQUEADO (DECISION_REQUIRED): la confirma Cumplimiento; falta además la rama de proveedores |
+| H2.S1.M3 | Causa común de punta a punta (cribado M15) | Las tres causas no se distinguen | prueba sobre las tres | BLOQUEADO: falta unir las ramas de proveedores y de cribado (F1) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
