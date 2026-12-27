@@ -69,6 +69,17 @@ propio acceso al servidor.
 `VOLVER`, con motivo: el aviso vuelve a la espera con su fecha de siempre y sale antes que los de su caso que sigan sin salir. Si
 alguno posterior ya salió, el log lo dice: el aviso va a llegar después de ese. Sobre una propuesta sin confirmar, la retira.
 
+### Antes de volver al código anterior
+
+Un código que no conoce los avisos apartados (anterior a `7aa0e5b16`) no admite el estado `APARTADO`: su esquema **frena sin cambiar
+nada**. Con `volver-a.sh`, que no toca el esquema, no frena, pero ese código no los ve y no salen nunca. Por eso, primero y con la imagen
+nueva todavía en pie, que es la única que tiene `VOLVER`:
+
+1. Listar los apartados de todos los servicios con la consulta de `despliegue/TEST.md`, «Antes de volver a un código que no conoce los
+   avisos apartados».
+2. Correr `VOLVER` en cada uno. No cambiar el estado a mano: se pierde quién lo devolvió.
+3. Repetir la consulta hasta que no liste nada, y recién ahí volver atrás.
+
 ## Recuperación
 
 - Corregida la causa, el caso sale solo y en orden.
