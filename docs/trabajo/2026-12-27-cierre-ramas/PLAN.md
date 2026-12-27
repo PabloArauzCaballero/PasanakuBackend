@@ -1,0 +1,49 @@
+# Plan — Cerrar el código escrito que no entró a dev
+
+- Fecha: 2026-12-27 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-12-27-tanda-cinco`
+- Rama: `claude/f1-cierre-ramas-20261227`, desde `dev` 84c61c883. Sin PR: lo une la coordinadora.
+- Resultado observable: siete trabajos que estaban a medias en ramas sueltas quedan sobre el `dev` de hoy, con sus pruebas en verde.
+- Kill-test: buscar en la rama la prueba de cada punto y correrla; si falta o da rojo, ese punto no está.
+
+## Alcance
+- IN: los siete planes de origen que nombra la tabla.
+- OUT: `1e8b4b37d`, `3e5991fe2`, `f4ba6eaa7`, `0c9c8e696`. Pagar la cuota con saldo y comprar entre personas no piden código.
+- Ambigüedades registradas: en `REPORTE.md`.
+
+## Hallazgos
+- `AP-CU00-05` ya significa en `dev` «demasiados archivos a la vez» (503). La clave cerrada usa `AP-CU00-06`.
+- `R-BIL-58` la usa otra rama de cierre: acá se usan `R-BIL-60` y `R-BIL-61`.
+- `dev` ya tiene «cuánto se puede todavía» (AP-CU40-02 con dato) y la consulta pública del costo; no se duplican.
+
+## H1 — Los siete puntos
+**CA:** Dado cada plan de origen, cuando se corre su prueba en esta rama, entonces da verde y su fila dice HECHO.
+**DoD:** los comandos de la tabla y la regresión de los módulos tocados. **Estado:** EN CURSO
+
+### H1.S1 — Uno por uno
+**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Movimientos legibles | El texto de un movimiento no trae identificadores | `*TextoDelMovimiento*`, web de movimientos → verde | TODO |
+| H1.S1.M2 | La bitácora, sin importes | Un rechazo deja su código y nada más; el disponible, solo a su dueño | `*BitacoraDeErroresSinContenido*`, `*CU40*` → verde | TODO |
+| H1.S1.M3 | Cerrar una clave, en el núcleo | Nunca cerrada y hecha; un pedido tardío no mueve plata | `*CU11CerrarClave*`, `*CU149CerrarClave*` → verde | TODO |
+| H1.S1.M4 | Cerrar una clave, en la cuota | Ídem | `*CU21CerrarClave*` → verde | TODO |
+| H1.S1.M5 | Retención en reclamo | Con un reclamo abierto la plata no vence sola | `*CU13Reclamo*` → verde | TODO |
+| H1.S1.M6 | Simulador de costos en la web | Un visitante ve un costo que contestó el tarifario | `playwright test tarifas`, `vitest` → verde | TODO |
+| H1.S1.M7 | Destinos vivos en la app | Ningún destino lleva a una ruta que no existe | `flutter test test/unidad/destinos_vivos_test.dart` → 3 de 3 | TODO |
+| H1.S1.M8 | Lista de invitaciones, en el servidor | Quien administra ve las que siguen vivas; otro, 403 | pruebas de `grupos` → verde | TODO |
+| H1.S1.M9 | Anular desde otra sesión, en la app | La lista del servidor permite anular | prueba de pantalla → verde | TODO |
+
+### H1.S2 — Comprobar y entregar
+**CA:** nada se rompe. **DoD:** ídem. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Generados | Sin divergencia | `bash scripts/regenerar.sh` → 0 | TODO |
+| H1.S2.M2 | Regresión de los módulos tocados | 0 fallas | Gradle, yarn y Flutter → verde | TODO |
+| H1.S2.M3 | Verificadores | 0 hallazgos nuevos | `verificar_*.py` → 0 | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Otras ramas de cierre tocan los mismos generados | Conflictos al unir | Se regeneran con `scripts/regenerar.sh`, no se resuelven a mano |
