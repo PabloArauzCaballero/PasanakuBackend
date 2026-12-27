@@ -44,7 +44,7 @@ class CU175QuienAtiendeAlCambiarElPaqueteTest extends BaseDeSocios {
                 usuario.toString());
     }
 
-    private static PaqueteDeSocio paquete(UUID id, String codigo, boolean chat, PaqueteDeSocio deAntes) {
+    static PaqueteDeSocio paquete(UUID id, String codigo, boolean chat, PaqueteDeSocio deAntes) {
         return new PaqueteDeSocio(
                 id,
                 codigo,

@@ -24,6 +24,10 @@ class MotivoDeAperturaTest {
                 "..........",
                 "\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0",
                 "\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b\u200b",
+                "\u115f\u115f\u115f\u115f\u115f\u115f\u115f\u115f\u115f\u115f",
+                "\u1160\u1160\u1160\u1160\u1160\u1160\u1160\u1160\u1160\u1160",
+                "\u3164\u3164\u3164\u3164\u3164\u3164\u3164\u3164\u3164\u3164",
+                "\uffa0\uffa0\uffa0\uffa0\uffa0\uffa0\uffa0\uffa0\uffa0\uffa0",
                 "   nueve123  ",
                 "a b c d e f g h i"
             })
