@@ -45,7 +45,7 @@ normas: [ASFI transparencia y consumidor financiero]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | No hay concepto para el hecho | La operación es gratuita: se registra cotización en cero, no se omite |
+| 1a | No hay concepto para el hecho | Le falta su tarifa: se rechaza (`AP-CU30-01`) y no se mueve plata. Lo gratuito tiene su concepto, con método `GRATUITO`, y se cotiza en cero |
 | 5a | La campaña agotó `presupuesto_maximo` | No se aplica el descuento y la cotización lo refleja |
 | 6a | La cotización expiró (`valida_hasta`) | Se recalcula antes de devengar; **nunca se cobra con una cotización vencida** |
 | 7a | El usuario no acepta | No hay devengo ni operación |
@@ -84,7 +84,7 @@ export const ErroresCU30 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `SIN_CONCEPTO_APLICABLE` | No hay concepto para ese hecho: la operación es gratuita |
+| `SIN_CONCEPTO_APLICABLE` | A esa operación le falta su tarifa: no se cotiza ni se hace |
 | `TARIFARIO_NO_RESUELTO` | No se pudo determinar el tarifario del ámbito |
 | `COTIZACION_VENCIDA` | Se intentó devengar con una cotización expirada |
 
@@ -130,6 +130,11 @@ Entonces monto_comision es 18,00 redondeado según la política
 Dada una bolsa de Bs 1.000 con el mismo concepto
 Cuando se cotiza
 Entonces monto_comision es 10,00 (piso aplicado)
+
+Dada una operación sin su concepto en el tarifario
+Cuando se cotiza
+Entonces se rechaza con AP-CU30-01 y no se dice que sea gratuita
+Y no queda ninguna cotización
 
 Dada una cotización vencida
 Cuando se intenta devengar con ella

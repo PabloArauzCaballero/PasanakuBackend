@@ -10,10 +10,8 @@
 # tenga ruta HTTP propia: scripts/verificar_criterios.py los busca en este archivo.
 #
 # CU-30 · Cotizar la comision antes de operar
-#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · no hay concepto para ese hecho. El CU pide
-#                                        registrar una cotizacion en cero; la DDL no
-#                                        deja (concepto_tarifa_id es NOT NULL). Ver el
-#                                        hueco en docs/planes/informes/carril-2B.md
+#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · a esa operacion le falta su tarifa: no se cotiza (6.5.0).
+#                                        Lo gratuito tiene su concepto, con metodo GRATUITO
 #   AP-CU30-02  TARIFARIO_NO_RESUELTO  · sin tarifario publicado no se cobra (R-CON-07)
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
@@ -77,10 +75,15 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.5.0
+  version: 6.5.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    6.5.0 (2026-12-27) · UNA OPERACION SIN TARIFA SE RECHAZA. Cambia lo que significa AP-CU30-01 en `cotizarComision` (regla 98.1.3),
+    por eso major: antes venia con `detalle.gratuita: true`; ahora dice que falta la tarifa, sin `detalle`, y quien pregunta rechaza.
+    Lo gratuito cotiza 0.00 con su concepto. ORDEN DE DESPLIEGUE: semilla (`COM_COMPRA`), nucleo-financiero 3.48.0 y tarifas.
 
 
     5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
