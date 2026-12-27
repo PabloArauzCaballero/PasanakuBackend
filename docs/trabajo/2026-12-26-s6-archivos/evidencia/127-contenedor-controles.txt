@@ -1,0 +1,19 @@
+# Controles de la 127 dentro del contenedor, 2026-12-27
+$ ./gradlew test webTest --continue    (todos los modulos)
+BUILD SUCCESSFUL in 6m 1s
+$ ./gradlew spotlessCheck testBarrido {publicidad,conversaciones,kyc,identidad}:{test,webTest,integrationTest,contractTest,cobertura} comun-{dominio,archivos,web}:{check,cobertura}
+3555 pruebas, 2 fallas, ambas en pruebas que miraban el comportamiento anterior; corregidas y repetidas:
+$ ./gradlew spotlessCheck {publicidad,conversaciones}:{integrationTest,cobertura}
+BUILD SUCCESSFUL in 5m 18s
+MEMORIA fotos=40 de 10 MB (400 MB en total) heap=512 MB cupo=170 MB base=35 MB maximo_ocupado=182 MB en 8871 ms
+tras unir 74df444e3: spotlessCheck testBarrido publicidad:{integrationTest,test,webTest} conversaciones:{test,webTest}: solo fallo el formato de una prueba; corregido:
+$ ./gradlew spotlessCheck testBarrido publicidad:{test,integrationTest --tests *CU144*}
+BUILD SUCCESSFUL in 52s
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+$ bash scripts/regenerar.sh
+Todo al dia: no cambio ningun archivo generado.
+$ bash scripts/ci/sin_capturas.sh
+sin_capturas: OK
