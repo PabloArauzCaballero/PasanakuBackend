@@ -1,8 +1,8 @@
 # sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba),
 # mas dos preferencias de pago automatico y una decision de cuenta guardadas antes
 dev: 577 tablas, 2647 filas
-vuelta 1: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
-vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
+vuelta 1: esquema salida 0, semillas salida 0, 597 tablas, 2677 filas
+vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2677 filas
 
 ## esquema, de dev a la primera vuelta
 > CREATE INDEX ix_aportes_evtdom_agregado ON aportes.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
@@ -12,6 +12,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > CREATE INDEX ix_conversaciones_evtdom_agregado ON conversaciones.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_corrida_pago_automatico_dia ON aportes.corrida_pago_automatico USING btree (dia)
 > CREATE INDEX ix_corrida_pago_automatico_inicio_id ON aportes.corrida_pago_automatico USING btree (inicio_id)
+> CREATE INDEX ix_cuenta_benef_por_verificar ON entregas.cuenta_bancaria_beneficiario USING btree (en_espera_desde NULLS FIRST, id) WHERE ((estado_verificacion)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'EN_REVISION'::character varying])::text[]))
 > CREATE INDEX ix_cumplimiento_evtdom_agregado ON cumplimiento.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_entregas_evtdom_agregado ON entregas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_erp_evtdom_agregado ON erp.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
@@ -28,6 +29,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > CREATE INDEX ix_registro_incumplimiento_obligacion_id ON garantia.registro_incumplimiento USING btree (obligacion_id)
 > CREATE INDEX ix_tarifas_evtdom_agregado ON tarifas.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
 > CREATE INDEX ix_transparencia_evtdom_agregado ON transparencia.evento_dominio USING btree (agregado_id, ocurrido_en, id) WHERE ((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'FALLIDO'::character varying])::text[]))
+> CREATE INDEX ix_tx_entrega_origen ON nucleo_financiero.transaccion_billetera USING btree (origen_id) WHERE ((tipo)::text = 'ENTREGA_DE_FONDO'::text)
 > CREATE UNIQUE INDEX pk_aportes_evtapart ON aportes.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_auditoria_evtapart ON auditoria.evento_apartado USING btree (id)
 > CREATE UNIQUE INDEX pk_aviso_de_mora ON garantia.aviso_de_mora USING btree (id)
@@ -52,6 +54,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > CREATE UNIQUE INDEX uq_auditoria_evtapart_abierto ON auditoria.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_aviso_de_mora_obligacion ON garantia.aviso_de_mora USING btree (obligacion_id)
 > CREATE UNIQUE INDEX uq_aviso_de_mora_obligacion_id ON garantia.aviso_de_mora USING btree (obligacion_id)
+> CREATE UNIQUE INDEX uq_concepto_tarifa_hecho_orden ON tarifas.concepto_tarifa USING btree (tarifario_id, hecho_generador_id, orden_aplicacion) WHERE activo
 > CREATE UNIQUE INDEX uq_conversaciones_evtapart_abierto ON conversaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_cumplimiento_evtapart_abierto ON cumplimiento.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_entregas_evtapart_abierto ON entregas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
@@ -64,6 +67,9 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > CREATE UNIQUE INDEX uq_logro_pendiente_ciclo_codigo_grupo_id ON transparencia.logro_pendiente USING btree (ciclo, codigo, grupo_id)
 > CREATE UNIQUE INDEX uq_notificaciones_evtapart_abierto ON notificaciones.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_nucleo_financiero_evtapart_abierto ON nucleo_financiero.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+> CREATE UNIQUE INDEX uq_orden_desembolso_devolucion_ref ON entregas.orden_desembolso USING btree (devolucion_ref)
+< CREATE UNIQUE INDEX uq_orden_desembolso_viva_por_entrega ON entregas.orden_desembolso USING btree (entrega_id) WHERE ((estado)::text <> ALL ((ARRAY['RECHAZADA'::character varying, 'FALLIDA'::character varying, 'REVERSADA'::character varying, 'CANCELADA'::character varying])::text[]))
+> CREATE UNIQUE INDEX uq_orden_desembolso_viva_de_entrega ON entregas.orden_desembolso USING btree (entrega_id) WHERE ((estado)::text <> ALL ((ARRAY['RECHAZADA'::character varying, 'FALLIDA'::character varying, 'REVERSADA'::character varying, 'CANCELADA'::character varying, 'DEVUELTA_POR_BANCO'::character varying])::text[]))
 > CREATE UNIQUE INDEX uq_organizador_evtapart_abierto ON organizador.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_politica_mora_grupo ON aportes.politica_mora USING btree (grupo_id) WHERE (grupo_id IS NOT NULL)
 > CREATE UNIQUE INDEX uq_publicidad_evtapart_abierto ON publicidad.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
@@ -72,6 +78,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > CREATE UNIQUE INDEX uq_registro_incumplimiento_reemplaza_a_id ON garantia.registro_incumplimiento USING btree (reemplaza_a_id)
 > CREATE UNIQUE INDEX uq_tarifas_evtapart_abierto ON tarifas.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
 > CREATE UNIQUE INDEX uq_transparencia_evtapart_abierto ON transparencia.evento_apartado USING btree (evento_id) WHERE (vuelto_en IS NULL)
+< CREATE UNIQUE INDEX uq_tx_entrega_origen ON nucleo_financiero.transaccion_billetera USING btree (origen_id) WHERE ((tipo)::text = 'ENTREGA_DE_FONDO'::text)
 > col|aportes|corrida_pago_automatico|corrida_en|timestamp with time zone|NO|
 > col|aportes|corrida_pago_automatico|dia|date|NO|
 > col|aportes|corrida_pago_automatico|fallidas|integer|NO|
@@ -123,6 +130,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > col|cumplimiento|evento_apartado|propuesto_por|character varying|NO|
 > col|cumplimiento|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|cumplimiento|evento_apartado|vuelto_por|character varying|YES|
+> col|entregas|cuenta_bancaria_beneficiario|en_espera_desde|timestamp with time zone|YES|
 > col|entregas|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|entregas|evento_apartado|confirmado_por|character varying|YES|
 > col|entregas|evento_apartado|evento_id|uuid|NO|
@@ -133,6 +141,9 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > col|entregas|evento_apartado|propuesto_por|character varying|NO|
 > col|entregas|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|entregas|evento_apartado|vuelto_por|character varying|YES|
+> col|entregas|orden_desembolso|devolucion_ref|character varying|YES|
+> col|entregas|orden_desembolso|devuelta_en|timestamp with time zone|YES|
+> col|entregas|orden_desembolso|motivo_devolucion|character varying|YES|
 > col|entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
 > col|entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
 > col|entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
@@ -186,6 +197,8 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > col|grupos|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|grupos|evento_apartado|vuelto_por|character varying|YES|
 > col|grupos|grupo|tope_recargo_mora|numeric|YES|
+> col|grupos|solicitud_retiro|ya_habia_cobrado|boolean|YES|
+> col|grupos|turno|devuelto_en|timestamp with time zone|YES|
 > col|identidad|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|identidad|evento_apartado|confirmado_por|character varying|YES|
 > col|identidad|evento_apartado|evento_id|uuid|NO|
@@ -256,6 +269,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > col|publicidad|evento_apartado|propuesto_por|character varying|NO|
 > col|publicidad|evento_apartado|vuelto_en|timestamp with time zone|YES|
 > col|publicidad|evento_apartado|vuelto_por|character varying|YES|
+> col|tarifas|cambio_tarifario|precios_avisados|jsonb|YES|
 > col|tarifas|evento_apartado|confirmado_en|timestamp with time zone|YES|
 > col|tarifas|evento_apartado|confirmado_por|character varying|YES|
 > col|tarifas|evento_apartado|evento_id|uuid|NO|
@@ -287,8 +301,21 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > col|transparencia|logro_pendiente|revisado_en|timestamp with time zone|YES|
 > disparador|aportes.corrida_pago_automatico|tg_corrida_pago_automatico_append_only
 > disparador|aportes.politica_mora|tg_politica_mora_tope_no_cambia
+> disparador|catalogo.tarifario|tg_tarifario_estados
+> disparador|catalogo.tarifario|tg_tarifario_nace
+> disparador|catalogo.tarifario|tg_tarifario_pierde_aviso
 > disparador|garantia.registro_incumplimiento|tg_registro_reemplaza_a_un_anulado
 > disparador|grupos.grupo|tg_grupo_tope_recargo_no_cambia
+> disparador|nucleo_financiero.transaccion_billetera|tg_tx_una_salida_por_entrega
+> disparador|tarifas.cambio_tarifario|tg_cambio_tarifario_avisado
+> disparador|tarifas.catalogo_hecho_generador|tg_hecho_generador_en_uso
+> disparador|tarifas.concepto_tarifa|tg_concepto_tarifa_alta
+> disparador|tarifas.politica_redondeo|tg_politica_redondeo_en_uso
+> disparador|tarifas.regla_tarifa|tg_regla_tarifa_alta
+> disparador|tarifas.regla_tarifa|tg_regla_tarifa_inmutable
+> funcion|aportes.fn_bil_una_salida_por_entrega()|ca98ef47c59a1957c193fbd01c94a73f|
+< funcion|aportes.fn_des_validar_cuenta_destino()|43e5a59e52c644a04b0fc30eaa069e5d|
+> funcion|aportes.fn_des_validar_cuenta_destino()|8cd3aaf28b75af5ebe43c7f0a79cb140|
 > funcion|aportes.fn_gar_reemplaza_a_un_anulado()|598a2df9f56e258d4f0891d3ee6d86f5|
 > funcion|aportes.fn_grp_tope_de_politica_no_cambia()|3db3ba01a742b18dae6f148a4c6679c3|
 > funcion|aportes.fn_grp_tope_recargo_no_cambia()|5e601711ec2e7018d7fe5a03fdc98a86|
@@ -297,7 +324,28 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > funcion|aportes.fn_ops_debitos_sin_cuota()|8e90476200fd788b33a485bebad53269|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_logros_pendientes(integer)|06e5e451b6455946f93a6337c0ada995|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
 > funcion|aportes.fn_ops_pago_automatico(timestamp with time zone)|8076b3e8d7b3c5fdf6da6ef317987596|{pasanaku=X/pasanaku,rol_alarmas=X/pasanaku}
+< funcion|aportes.fn_tar_tarifario_inmutable()|d1210ff65d3f6e66c630ca95c580e038|
+< funcion|aportes.fn_tar_validar_preaviso()|0f28abd430ae4ca15c81b86e35b2ec3b|
+> funcion|aportes.fn_tar_validar_preaviso()|b881ab445f5b13c63c1cbc2c7da93567|
+> funcion|entregas.fn_des_pagos_sin_devolver(uuid,text)|c8010c677465fbbf315c8394858f665b|
 > funcion|garantia.fn_gar_sin_confirmar(uuid)|27a9eb952b205f7b5fd2f77360c03510|
+> funcion|tarifas.fn_tar_congelado(uuid)|4237399ea7aa4f1f122fbbac389a920b|
+> funcion|tarifas.fn_tar_es_semilla()|deb647a78e3fb6d217fd812b32ceae9b|
+> funcion|tarifas.fn_tar_falta_aviso(uuid,timestamp with time zone)|32c4dcdd3ff7b3fc9d77f8f8fe46e751|
+> funcion|tarifas.fn_tar_foto(uuid)|511627354e91a7dca69174c483c10d10|
+> funcion|tarifas.fn_tar_guardar_lo_avisado()|0745cc8045315057d592f26cbcb658dd|
+> funcion|tarifas.fn_tar_hecho_en_uso()|a8a5e94989aaae485765092cc5feb436|
+> funcion|tarifas.fn_tar_perder_el_aviso()|abc7244f72d812226c7bd7f3f2f252c7|
+> funcion|tarifas.fn_tar_precio(jsonb,uuid,numeric,timestamp with time zone)|0213f103b1bfaf34931cead2cb2424c4|
+> funcion|tarifas.fn_tar_puntos(jsonb,jsonb,timestamp with time zone)|71179fa44ffc37556358380b1e1d201b|
+> funcion|tarifas.fn_tar_redondear(numeric,numeric,text)|08677a7bf0a8182061885ff7cc26b8fe|
+> funcion|tarifas.fn_tar_redondeo_en_uso()|fded4ea7643c9ff935fe6a33192d5499|
+> funcion|tarifas.fn_tar_sin_precio(jsonb,jsonb,timestamp with time zone)|acac3b78efa012934704d5b88cbe2f22|
+> funcion|tarifas.fn_tar_sube_precio(jsonb,jsonb,timestamp with time zone)|54e92ca9cbbb834b64d701e8832bcb7d|
+> funcion|tarifas.fn_tar_tarifario_estados()|758536872429444823026d3bed724d71|
+> funcion|tarifas.fn_tar_tarifario_inmutable()|e871645abc64fce022145a520dd719d5|
+> funcion|tarifas.fn_tar_tarifario_nace()|573e50ffb65c2ce5742ac97794652850|
+> funcion|tarifas.fn_tar_tomar_lo_que_usa(uuid)|46e9385a2a89aa0b05f4b3a8edf03683|
 > permiso|aportes|corrida_pago_automatico|pasanaku|DELETE
 > permiso|aportes|corrida_pago_automatico|pasanaku|INSERT
 > permiso|aportes|corrida_pago_automatico|pasanaku|REFERENCES
@@ -521,6 +569,8 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > restriccion|auditoria.evento_apartado|pk_auditoria_evtapart|PRIMARY KEY (id)
 < restriccion|auditoria.evento_dominio|ck_auditoria_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|auditoria.evento_dominio|ck_auditoria_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|catalogo.impuesto|ck_impuesto_alicuota_fraccion|CHECK (((alicuota >= (0)::numeric) AND (alicuota <= (1)::numeric)))
+> restriccion|catalogo.tarifario|ck_tarifario_sustituido_cerrado|CHECK ((((estado)::text <> 'SUSTITUIDO'::text) OR (vigente_hasta IS NOT NULL)))
 > restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|conversaciones.evento_apartado|ck_conversaciones_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -548,6 +598,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > restriccion|entregas.evento_apartado|pk_entregas_evtapart|PRIMARY KEY (id)
 < restriccion|entregas.evento_dominio|ck_entregas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|entregas.evento_dominio|ck_entregas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|entregas.orden_desembolso|ck_orden_desembolso_devuelta|CHECK (((((estado)::text = 'DEVUELTA_POR_BANCO'::text) AND (devuelta_en IS NOT NULL) AND (devolucion_ref IS NOT NULL) AND (motivo_devolucion IS NOT NULL)) OR (((estado)::text <> 'DEVUELTA_POR_BANCO'::text) AND (devuelta_en IS NULL) AND (devolucion_ref IS NULL) AND (motivo_devolucion IS NULL)))) NOT VALID
 > restriccion|erp.evento_apartado|ck_erp_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|erp.evento_apartado|ck_erp_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|erp.evento_apartado|ck_erp_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -631,6 +682,8 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > restriccion|nucleo_financiero.evento_apartado|pk_nucleo_financiero_evtapart|PRIMARY KEY (id)
 < restriccion|nucleo_financiero.evento_dominio|ck_nucleo_financiero_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|nucleo_financiero.evento_dominio|ck_nucleo_financiero_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+< restriccion|nucleo_financiero.reparto_del_cierre|ck_reparto_del_cierre_estado|CHECK (((estado)::text = ANY ((ARRAY['PAGADO'::character varying, 'PENDIENTE'::character varying])::text[])))
+> restriccion|nucleo_financiero.reparto_del_cierre|ck_reparto_del_cierre_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'PAGADO'::character varying, 'ANULADO'::character varying])::text[])))
 > restriccion|organizador.evento_apartado|ck_organizador_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|organizador.evento_apartado|ck_organizador_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|organizador.evento_apartado|ck_organizador_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -649,6 +702,7 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > restriccion|publicidad.evento_apartado|pk_publicidad_evtapart|PRIMARY KEY (id)
 < restriccion|publicidad.evento_dominio|ck_publicidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|publicidad.evento_dominio|ck_publicidad_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|tarifas.concepto_tarifa|ck_concepto_porcentual_fraccion|CHECK (((valor_porcentual >= (0)::numeric) AND (valor_porcentual <= (1)::numeric)))
 > restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|tarifas.evento_apartado|ck_tarifas_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -658,6 +712,8 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 > restriccion|tarifas.evento_apartado|pk_tarifas_evtapart|PRIMARY KEY (id)
 < restriccion|tarifas.evento_dominio|ck_tarifas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying])::text[])))
 > restriccion|tarifas.evento_dominio|ck_tarifas_evtdom_estado|CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'TOMADO'::character varying, 'PUBLICADO'::character varying, 'FALLIDO'::character varying, 'APARTADO'::character varying])::text[])))
+> restriccion|tarifas.politica_redondeo|ck_politica_redondeo_centavo|CHECK (((unidad_minima >= 0.01) AND (mod(unidad_minima, 0.01) = (0)::numeric)))
+> restriccion|tarifas.regla_tarifa|ck_regla_porcentual_fraccion|CHECK (((valor_porcentual >= (0)::numeric) AND (valor_porcentual <= (1)::numeric)))
 > restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_confirma|CHECK (((confirmado_por IS NULL) = (confirmado_en IS NULL)))
 > restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_dos|CHECK ((lower(btrim((confirmado_por)::text)) <> lower(btrim((propuesto_por)::text))))
 > restriccion|transparencia.evento_apartado|ck_transparencia_evtapart_motivo|CHECK ((length(btrim((motivo)::text)) >= 10))
@@ -677,37 +733,47 @@ vuelta 2: esquema salida 0, semillas salida 0, 597 tablas, 2668 filas
 ## datos, de dev a la primera vuelta (tabla|filas|huella)
 > aportes.corrida_pago_automatico|0|d41d8cd98f00b204e9800998ecf8427e
 > aportes.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< aportes.preferencia_pago_automatico|2|8d4baf8f4abcd2db2bfd28bf052a323f
-> aportes.preferencia_pago_automatico|2|2f4c23971de1c7c9781228b6195dcbd5
+< aportes.preferencia_pago_automatico|2|b5ef566802194328aff2b15bab69b56c
+> aportes.preferencia_pago_automatico|2|b2cfef2350269dc997aad28efe93e4eb
 > auditoria.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > conversaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > cumplimiento.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< entregas.cuenta_bancaria_beneficiario|3|a5237d58c6a0283d68600953df449495
+> entregas.cuenta_bancaria_beneficiario|3|ac75f5877f71375d86d89eb2f7dc0afd
 > entregas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< entregas.verificacion_cuenta_destino|1|edda97d08dd9a12caa65e7db7537ac24
-> entregas.verificacion_cuenta_destino|1|1ae99a99e4f755eb78ed69815a9bbbeb
+< entregas.orden_desembolso|1|def1d9927a032341b89c382236e12b2a
+> entregas.orden_desembolso|1|6467fd3a776182e61897ff194ab4a2aa
+< entregas.verificacion_cuenta_destino|1|d2b5a23f9dbac83d4d22521087dad002
+> entregas.verificacion_cuenta_destino|1|eed565a22e11e5d5653d9bf397c4446a
 > erp.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > garantia.aviso_de_mora|0|d41d8cd98f00b204e9800998ecf8427e
 > garantia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< garantia.historial_estado_incumplimiento|3|273b13c8957f557b2b6c2ca5539262fb
-> garantia.historial_estado_incumplimiento|3|e989fc36b584baaa0d075468a848a0ac
-< garantia.registro_incumplimiento|1|914b38efa15a01173e1b9c4a337d7ba3
-> garantia.registro_incumplimiento|1|2750e2b227dafb5fe2bd4e52be5bae2f
+< garantia.historial_estado_incumplimiento|3|e928bce91763e545f4636abd8f80852f
+> garantia.historial_estado_incumplimiento|3|37e933e6fe90d87b46e7eb9975446533
+< garantia.registro_incumplimiento|1|45575f6517bbf54a0ae5edcd0830d865
+> garantia.registro_incumplimiento|1|fb0d3bb2558be3f3b5c76ea33f6c5a9b
 > grupos.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< grupos.grupo|3|987fad0ba5deb44ea4aa26a7d1844204
-> grupos.grupo|3|b103362b4819ce38c4c117e7dafb6c52
+< grupos.grupo|3|de975b11ceb7f269d36ef04ab5b5c9e1
+> grupos.grupo|3|150a431773d38e09876544e90b14c515
+< grupos.turno|6|9a35ec78ae3bc035798a05acb0401b0f
+> grupos.turno|6|c5225acafeb14478e2762faa8e44103a
 > identidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > inversiones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > kyc.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > notificaciones.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
-< notificaciones.evento_notificable|84|36f6d0d30080b869bbc5d254d231a857
-> notificaciones.evento_notificable|87|2be03ba3e27ee02e2d1180a1583bf6fb
-< notificaciones.plantilla_mensaje|257|94c32ed18e812dd41675ffc4d6772d05
-> notificaciones.plantilla_mensaje|266|b0a5bdfa590103388f6e9324a46116e2
-< notificaciones.version_plantilla|289|7bdc73eacab50adb16d5bc86a11462c0
-> notificaciones.version_plantilla|298|c461b93f8d4fdb1c38de56e6ba586a43
+< notificaciones.evento_notificable|84|106f6bf1022dd457a8c4ee2c7bc8327a
+> notificaciones.evento_notificable|88|c24a1811fcf7114c5d84f386f6109b9d
+< notificaciones.plantilla_mensaje|257|ec5e84b0060d938b71b29219def5e923
+> notificaciones.plantilla_mensaje|269|8c0dbb25654abde756877bdbe52494ef
+< notificaciones.version_plantilla|289|f89911b4bdb271128aba9535ed65cd23
+> notificaciones.version_plantilla|301|40fd3d398bf73308535b98e19bdf6194
 > nucleo_financiero.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > organizador.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > publicidad.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
+< tarifas.catalogo_hecho_generador|7|202777a86c7e0167a36fbb7f5a0cb50c
+< tarifas.concepto_tarifa|6|87c81e815e9ecbe2cd3a31c7ffcf9133
+> tarifas.catalogo_hecho_generador|8|1b157b32999f1f3e98ba177bc3ded624
+> tarifas.concepto_tarifa|7|60388ae6bd7945999b72613f27349078
 > tarifas.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > transparencia.evento_apartado|0|d41d8cd98f00b204e9800998ecf8427e
 > transparencia.logro_pendiente|0|d41d8cd98f00b204e9800998ecf8427e
