@@ -2,6 +2,7 @@ package bo.aportaya.kyc.web;
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.CompararDocumento;
+import bo.aportaya.kyc.aplicacion.ControlDeHuellas;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.web.generado.KycApi;
@@ -43,6 +44,7 @@ public class KycController implements KycApi {
     private final BorradoresDelAlta borradores;
     private final LecturasDelExpediente lecturas;
     private final CompararDocumento comparacion;
+    private final ControlDeHuellas huellas;
     private final SesionDeLaPeticion sesion;
 
     public KycController(
@@ -50,11 +52,13 @@ public class KycController implements KycApi {
             BorradoresDelAlta borradores,
             LecturasDelExpediente lecturas,
             CompararDocumento comparacion,
+            ControlDeHuellas huellas,
             SesionDeLaPeticion sesion) {
         this.documentos = documentos;
         this.borradores = borradores;
         this.lecturas = lecturas;
         this.comparacion = comparacion;
+        this.huellas = huellas;
         this.sesion = sesion;
     }
 
@@ -80,8 +84,9 @@ public class KycController implements KycApi {
     public ResponseEntity<VerificacionAbierta> registrarDocumentoDelAlta(
             UUID usuarioId, UUID idempotencyKey, DocumentoDelAlta cuerpo) {
         Traza.marcarCasoDeUso("CU-01", usuarioId.toString());
-        var registro = documentos.registrar(
-                usuarioId, MapeoDelAlta.documentoDelAlta(cuerpo), cuerpo.getNumeroCifrado(), Traza.actual());
+        var documento = MapeoDelAlta.documentoDelAlta(cuerpo);
+        var registro = documentos.registrar(usuarioId, documento, cuerpo.getNumeroCifrado(), Traza.actual());
+        huellas.recibida(documento.huella());
         return ResponseEntity.status(registro.creado() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(new VerificacionAbierta(registro.verificacionId()));
     }
@@ -153,6 +158,7 @@ public class KycController implements KycApi {
         Traza.marcarCasoDeUso("CU-145", "comparar-documento");
         var resultado = comparacion.comparar(
                 cuerpo.getUsuarioId(), cuerpo.getDocumentos(), OrigenDeLaPeticion.ip(), sesion.actual());
+        huellas.comparada(resultado);
         return ResponseEntity.ok(
                 new ResultadoDeComparacion(ResultadoDeComparacion.ResultadoEnum.fromValue(resultado.name())));
     }
