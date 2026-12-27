@@ -238,7 +238,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         comoServicio(() -> factor.emitir(beto, "CORREO", "beto@ejemplo.test"));
         assertThat(salidas.enviados).hasSize(antes + 1);
         comoServicio(() -> factor.validar(beto, "CORREO", "000000"));
-        var sinCodigo = comoServicio(() -> factor.emitirPorCorreo(beto, "beto@ejemplo.test", true));
+        var sinCodigo = comoServicio(() -> factor.emitirPorCorreo(beto, "beto@ejemplo.test", "RETIRO", true));
         assertThat(sinCodigo.id()).isNull();
         assertThat(sinCodigo.desde()).isBetween(hora.get(), hora.get().plusSeconds(60));
         assertThat(salidas.enviados).hasSize(antes + 1);
@@ -262,7 +262,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         for (int vuelta = 0; vuelta < 30; vuelta++) {
             hora.updateAndGet(h -> h.plusSeconds(61));
             for (UUID cuenta : diez) {
-                comoServicio(() -> factor.emitirPorCorreo(cuenta, "cuenta@ejemplo.test", true));
+                comoServicio(() -> factor.emitirPorCorreo(cuenta, "cuenta@ejemplo.test", "RETIRO", true));
                 comoServicio(() -> factor.validar(cuenta, "CORREO", "000000"));
                 comoServicio(() -> factor.emitir(cuenta, "CORREO", "cuenta@ejemplo.test"));
             }
@@ -271,7 +271,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
                 .isEqualTo(10 * 10);
         int antes = salidas.enviados.size();
         UUID ana = persona();
-        assertThat(comoServicio(() -> factor.emitirPorCorreo(ana, "ana@ejemplo.test", true))
+        assertThat(comoServicio(() -> factor.emitirPorCorreo(ana, "ana@ejemplo.test", "RETIRO", true))
                         .id())
                 .isNotNull();
         assertThat(salidas.enviados).hasSize(antes + 1);

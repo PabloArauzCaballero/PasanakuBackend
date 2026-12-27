@@ -1,0 +1,33 @@
+{
+ "productor": "garantia",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-27 y CU-25: se levanto la restriccion por deuda. Productores: CU27RestringirDeudor y RestriccionDelExpediente.",
+ "topico": "aportaya.garantia.restriccion_levantada",
+ "tipo": "garantia.restriccion_levantada",
+ "agregado": "lista_restriccion_interna",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "restriccionId": "uuid (aditivo)",
+  "usuarioId": "uuid de la persona (aditivo)",
+  "motivo": "texto del gestor: NO se avisa",
+  "levantadaPor": "uuid del operador, o SISTEMA: NO se avisa"
+ },
+ "consumidorExige": [
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "restriccionId": "ea000000-0000-4000-8000-000000000501",
+  "usuarioId": "ea000000-0000-4000-8000-000000000502",
+  "motivo": "sintetico",
+  "levantadaPor": "SISTEMA"
+ },
+ "garantias": [
+  "un aviso por restriccion",
+  "un evento anterior sin usuarioId no avisa a nadie"
+ ]
+}

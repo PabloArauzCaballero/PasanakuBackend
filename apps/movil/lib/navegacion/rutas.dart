@@ -8,6 +8,7 @@ import '../pantallas/alianzas/rutas.dart';
 import '../pantallas/enlaces/rutas.dart';
 import '../pantallas/billetera/rutas.dart';
 import '../pantallas/conversaciones/rutas.dart';
+import '../pantallas/cuenta_suspendida/rutas_de_cuenta_suspendida.dart';
 import '../pantallas/identidad/rutas.dart';
 import '../pantallas/identidad/pantalla_estado_de_verificacion.dart';
 import '../pantallas/identidad/pantalla_identidad_requerida.dart';
@@ -50,6 +51,7 @@ GoRouter crearEnrutador({
             estado: sesion.estado,
             destino: destino,
             requiereVerificacion: sesion.requiereVerificacion,
+            limitada: sesion.limitada,
           ) ??
           interna;
     },
@@ -133,6 +135,7 @@ GoRouter crearEnrutador({
         name: 'identidad.verificar',
         builder: (context, state) => const PantallaVerificarIdentidad(),
       ),
+      ...rutasDeCuentaSuspendida,
       ...rutasDeInvitacion,
       // El escáner de pagar va arriba, como el de la barra: dentro de una pestaña la cámara
       // seguiría prendida al cambiar a otra (la rama queda montada por detrás).

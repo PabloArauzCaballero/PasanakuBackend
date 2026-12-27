@@ -6,9 +6,10 @@ import 'package:flutter/material.dart';
 
 import 'dominio/votacion_del_traspaso.dart';
 import 'textos_del_traspaso.dart';
+import 'textos_del_voto.dart';
 
 /// La acción grande de abajo, siempre en el mismo lugar: «Continuar» en los dos
-/// primeros pasos; en la revisión, «Pedir la votación al grupo», «Esperando la
+/// primeros pasos; en la revisión, «Pedir la votación al grupo», «Votar», «Esperando la
 /// votación» o, aprobada, «Traspasar cupo» (abre la hoja de confirmación); e
 /// «Ir a mis grupos» en el comprobante. Mientras se envía, queda bloqueada.
 class AccionDelTraspaso extends StatelessWidget {
@@ -26,6 +27,7 @@ class AccionDelTraspaso extends StatelessWidget {
     this.votacion,
     this.pidiendo = false,
     this.alPedirVotacion,
+    this.alVotar,
   });
 
   final int paso;
@@ -44,6 +46,7 @@ class AccionDelTraspaso extends StatelessWidget {
   final VotacionDelCupo? votacion;
   final bool pidiendo;
   final VoidCallback? alPedirVotacion;
+  final VoidCallback? alVotar;
 
   bool get _motivoValido => largoDelMotivo >= 10 && largoDelMotivo <= 300;
 
@@ -68,9 +71,16 @@ class AccionDelTraspaso extends StatelessWidget {
                 null,
                 enviando || confirmando ? null : alTraspasar,
               ),
-              VotacionAbierta() => (
+              VotacionAbierta(yaVote: false) => (
+                TextosDelVoto.votar,
+                null,
+                confirmando ? null : alVotar,
+              ),
+              VotacionAbierta(:final yaVote) => (
                 TextosDelTraspaso.esperandoVotacion,
-                TextosDelTraspaso.votacionEnCurso,
+                yaVote == true
+                    ? TextosDelVoto.yaVotaste
+                    : TextosDelTraspaso.votacionEnCurso,
                 null,
               ),
               SinVotacion() => (

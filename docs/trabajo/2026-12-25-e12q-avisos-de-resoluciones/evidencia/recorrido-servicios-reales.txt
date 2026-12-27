@@ -1,0 +1,20 @@
+1. notificaciones apagado; cumplimiento, organizador, identidad y entregas publican 12 hechos
+   publicados: 12 · avisos: 0
+2. los cuatro apagados; se enciende notificaciones
+   DOCUMENTOS_FALTANTES · 1 aviso(s)
+   ENTREGA_ACREDITADA · 1 aviso(s)
+   ENTREGA_LIBERADA · 1 aviso(s)
+   MEDIDA_DE_CUENTA_ABIERTA · 1 aviso(s)
+   MEDIDA_DE_CUENTA_CONFIRMADA · 1 aviso(s)
+   MEDIDA_DE_CUENTA_FIRME · 1 aviso(s)
+   MEDIDA_DE_CUENTA_SIN_EFECTO · 1 aviso(s)
+   RECLAMO_INSTANCIA_RESUELTA · 1 aviso(s)
+   RECLAMO_PRORROGADO · 1 aviso(s)
+   RECLAMO_RESUELTO · 1 aviso(s)
+   SANCION_NOTIFICADA · 1 aviso(s)
+   SANCION_REVOCADA · 1 aviso(s)
+3. publicado otra vez lo mismo
+   publicados: 12 · avisos en total: 12
+4. lo que lee quien cobro su turno
+   25/12/2026 09:19 · Te acreditamos 6000.00 BOB en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante ea000000-0000-4000-8000-000000000401.
+5. colas de fallos: 0 mensajes

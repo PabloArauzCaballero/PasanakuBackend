@@ -1,0 +1,38 @@
+{
+  "productor": "grupos",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "descripcion": "Soporte o Riesgos frenaron una votacion por abuso (CU-63, condicion 195): notificaciones avisa VOTACION_FRENADA a cada usuario de usuarioIds. Lo emite grupos por el outbox en la misma transaccion que cancela la votacion y guarda la constancia. No lleva el motivo, quien la freno ni quien la propuso.",
+  "topico": "aportaya.grupos.votacion_frenada",
+  "tipo": "grupos.votacion_frenada",
+  "agregado": "acuerdo",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "grupoId": "uuid del grupo",
+    "grupoNombre": "nombre del grupo",
+    "tipo": "TRASPASO_CUPO o DISOLUCION",
+    "usuarioIds": "lista de uuid de quienes siguen en el grupo, cada uno una vez"
+  },
+  "consumidorExige": [
+    "grupoNombre",
+    "tipo",
+    "usuarioIds"
+  ],
+  "ejemplo": {
+    "grupoId": "ea000000-0000-4000-8000-000000000091",
+    "grupoNombre": "Las vecinas",
+    "tipo": "DISOLUCION",
+    "usuarioIds": [
+      "ea000000-0000-4000-8000-000000000092",
+      "ea000000-0000-4000-8000-000000000093"
+    ]
+  },
+  "garantias": [
+    "un aviso por persona: el mismo evento dos veces no avisa dos veces",
+    "usuarioIds vacio no avisa a nadie"
+  ]
+}

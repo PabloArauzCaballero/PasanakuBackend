@@ -70,7 +70,7 @@ class LecturaDeMovimientosTest {
         return cuerpos;
     }
 
-    private static void sePuedenEscribir(Movimiento m) throws IOException {
+    static void sePuedenEscribir(Movimiento m) throws IOException {
         var plantillas = plantillas();
         for (var aviso : m.avisos()) {
             assertThat(AvisoEnPantallaBloqueada.de(aviso.tipo()))
@@ -97,6 +97,7 @@ class LecturaDeMovimientosTest {
         "entregas-notificaciones-cuenta-destino-revision-pedida, titularId",
         "aportes-notificaciones-aporte-compensado, usuarioId",
         "aportes-notificaciones-aporte-revertido, usuarioId",
+        "aportes-notificaciones-recargo-generado, usuarioId",
         "entregas-notificaciones-entrega-en-espera, usuarioId",
         "entregas-notificaciones-desembolso-ordenado, usuarioId",
         "entregas-notificaciones-desembolso-rechazado, usuarioId",

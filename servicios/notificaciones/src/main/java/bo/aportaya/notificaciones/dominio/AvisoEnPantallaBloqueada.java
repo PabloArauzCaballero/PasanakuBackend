@@ -208,6 +208,27 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             // Regulatorio
             hecho("RECLAMO_RECIBIDO", "Recibimos tu reclamo", "Mirá el plazo de respuesta en la app.", BANDEJA),
             hecho("RECLAMO_RESUELTO", "Respondimos tu reclamo", "Leé la respuesta en la app.", BANDEJA),
+            hecho("DOCUMENTOS_FALTANTES", "Nos falta un documento tuyo", "Mirá cuál en la app.", PERFIL),
+            hecho("SANCION_REVOCADA", "Aceptamos lo que nos pediste", "Mirá el detalle en la app.", BANDEJA),
+            hecho("SANCION_CONFIRMADA", "Respondimos lo que nos pediste", "Mirá el detalle en la app.", AYUDA),
+            hecho(
+                    "MEDIDA_DE_CUENTA_ABIERTA",
+                    "Hay novedades sobre tu cuenta",
+                    "Mirá qué pasó y cómo responder en la app.",
+                    AYUDA),
+            hecho(
+                    "MEDIDA_DE_CUENTA_CONFIRMADA",
+                    "Terminamos de revisar tu cuenta",
+                    "Mirá qué se decidió y cómo seguir.",
+                    AYUDA),
+            hecho(
+                    "MEDIDA_DE_CUENTA_SIN_EFECTO",
+                    "Se cerró una revisión de tu cuenta",
+                    "Mirá el detalle en la app.",
+                    BANDEJA),
+            hecho("MEDIDA_DE_CUENTA_FIRME", "Se decidió la revisión de tu cuenta", "Mirá cómo quedó en la app.", AYUDA),
+            hecho("ENTREGA_LIBERADA", "Tu entrega sigue su curso", "Mirá el detalle en la app.", BANDEJA),
+            hecho("APELACION_RECHAZADA_EN_PAUSA", "Hay una respuesta para vos", "Mirá el detalle en la app.", BANDEJA),
             hecho("TARIFARIO_MODIFICADO", "Cambian nuestras comisiones", "Mirá desde cuándo y cuáles.", BANDEJA),
             hecho("CONTRATO_MODIFICADO", "Cambia el contrato de la billetera", "Leelo en la app.", BANDEJA),
             hecho("REVISION_KYC_REQUERIDA", "Actualizá tus datos", "Te mostramos qué falta en la app.", PERFIL),
@@ -227,6 +248,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "DESCARGO_RECHAZADO",
                     "Hay una respuesta a tu descargo",
                     "Tenés opciones y una fecha. Miralas en la app.",
+                    EXPEDIENTES),
+            hecho(
+                    "RESTRICCION_POR_DEUDA",
+                    "Hay un cambio en tu cuenta",
+                    "Mirá qué pasó y cómo seguir en la app.",
+                    EXPEDIENTES),
+            hecho(
+                    "RESTRICCION_POR_DEUDA_LEVANTADA",
+                    "Buenas noticias sobre tu cuenta",
+                    "Mirá qué cambió en la app.",
                     EXPEDIENTES),
             hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
             hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
@@ -258,6 +289,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("RECLAMO_DE_ENTREGA_RESUELTO", "Se resolvió un reclamo", "Mirá cómo terminó en la app.", BANDEJA),
             hecho("TURNO_PROXIMO", "Se acerca tu turno", "Mirá la fecha en la app.", GRUPOS),
             hecho("ACUERDO_EN_VOTACION", "Tu grupo está votando", "Tu voto cuenta: entrá a votar.", GRUPOS),
+            hecho(
+                    "VOTACION_FRENADA",
+                    "Hay novedades en tu grupo",
+                    "Se detuvo una votación. Mirala en la app.",
+                    BANDEJA),
             hecho("INSIGNIA_OTORGADA", "Ganaste una insignia", "Mirala en tu puntaje.", PUNTAJE),
             // Atencion
             hecho("TICKET_ACTUALIZADO", "Novedades en tu consulta", "Soporte actualizó tu caso.", BANDEJA),

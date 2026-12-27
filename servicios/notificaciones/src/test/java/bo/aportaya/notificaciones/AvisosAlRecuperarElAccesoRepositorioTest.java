@@ -29,8 +29,11 @@ class AvisosAlRecuperarElAccesoRepositorioTest extends BaseDeCuentaRestringida {
         String alVolver = ",\"motivoDelAviso\":\"ACCESO_RECUPERADO\",\"accesoDesde\":\"" + hora + "\"";
         assertThat(apelacionRechazada(expediente, persona, alVolver)).isEqualTo(Resultado.AVISADO);
 
-        assertThat(bandeja(persona)).hasSize(2).allSatisfy(a -> assertThat(a.toString())
-                .startsWith("Respondimos tu apelación"));
+        assertThat(bandeja(persona))
+                .hasSize(2)
+                .anySatisfy(a ->
+                        assertThat(a.toString()).contains("Todavía no rige").doesNotContain("Quedó firme"))
+                .anySatisfy(a -> assertThat(a.toString()).contains("Quedó firme"));
         assertThat(dslFixtura
                         .fetch(
                                 """

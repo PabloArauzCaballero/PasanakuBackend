@@ -28,6 +28,7 @@ class AccesoAlAporte extends ConsumerWidget {
     required this.participanteId,
     this.conReintentoPropio = true,
     this.yaVencio = false,
+    this.sinEmpezar = false,
   });
   final String participanteId;
 
@@ -40,9 +41,18 @@ class AccesoAlAporte extends ConsumerWidget {
   /// de gracia: el botón no puede decir «vence el» con una fecha que pasó.
   final bool yaVencio;
 
+  /// El grupo todavía no empezó: no hay cuotas que buscar, y se dice por qué.
+  final bool sinEmpezar;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (participanteId.isEmpty) return const SizedBox.shrink();
+    if (sinEmpezar) {
+      return const Padding(
+        padding: EdgeInsets.only(bottom: Espacio.s3),
+        child: _Apagado(TextosDelAporte.sinEmpezar),
+      );
+    }
     final abiertas = ref.watch(obligacionesAbiertasProvider(participanteId));
     // `isLoading` primero: al reintentar, Riverpod conserva el error anterior con
     // `isLoading` en verdadero, y mostrar el error viejo diría que no pasó nada.

@@ -95,6 +95,7 @@ export const MENU: readonly Grupo[] = [
       { ruta: 'soporte', texto: 'Soporte', prefijos: ['/soporte'], pantallas: [ // CU-161
           { ruta: '/soporte/tickets', texto: 'Tickets', icono: 'mensaje', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
           { ruta: '/soporte/respuestas', texto: 'Respuestas guardadas', icono: 'documento', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
+          { ruta: '/soporte/votaciones', texto: 'Votaciones', icono: 'grupo', requiere: [p('ver:soporte'), p('VOTACION_FRENAR')] }, // CU-63
         ] },
       ENTRADA_DE_CUMPLIMIENTO,
       ENTRADA_DE_CONTABILIDAD,

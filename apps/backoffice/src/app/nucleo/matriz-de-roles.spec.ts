@@ -29,6 +29,11 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
     expect(quienes('RESPUESTA_SOPORTE_EDITAR')).toEqual(['SUPPORT_MANAGER'])
   })
 
+  it('Soporte y Riesgos abren «Soporte»; nadie más llega a detener una votación (CU-63)', () => {
+    const llegan = (permiso: string) => [...CATALOGO.roles].filter((rol) => alcanza('ver:soporte', tokenDe(rol), true) && alcanza(permiso, tokenDe(rol), true)).sort()
+    expect(llegan('VOTACION_FRENAR')).toEqual(['RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT'])
+  })
+
   it('participante y organizador (los roles de la app) solo tienen tablero y ayuda en el backoffice', () => {
     for (const rol of ['PARTICIPANTE', 'ORGANIZADOR']) {
       expect(alcanza('ver:tablero', tokenDe(rol), true)).toBe(true)

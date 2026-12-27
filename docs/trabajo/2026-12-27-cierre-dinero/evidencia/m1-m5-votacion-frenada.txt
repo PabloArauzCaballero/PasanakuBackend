@@ -1,0 +1,34 @@
+M0 a M5 · votación frenada (CU-63) · 2026-12-27
+
+== Semilla dos veces (permisos|eventos|plantillas|roles con VOTACION_FRENAR)
+374|132|304|RESPONSABLE_RIESGOS,RISK_MANAGER,SOPORTE,SUPPORT_AGENT
+374|132|304|RESPONSABLE_RIESGOS,RISK_MANAGER,SOPORTE,SUPPORT_AGENT
+
+== Con el cambio SABOTEADO (permiso de participante, motivo cambiado, aviso a una sola persona)
+verde FrenarVotacionWebTest rechaza con 401 sin sesion
+ROJA FrenarVotacionWebTest [1] permiso=PARTICIPANTE
+verde FrenarVotacionWebTest [2] permiso=GRUPO_ADMINISTRAR
+verde FrenarVotacionWebTest [3] permiso=AUDITORIA_LEER
+verde FrenarVotacionWebTest [4] permiso=TICKET_ATENDER
+verde FrenarVotacionWebTest [5] permiso=BACKOFFICE
+ROJA FrenarVotacionWebTest la busqueda trae las abiertas por omision, con el freno de la que ya se freno
+ROJA FrenarVotacionWebTest quien tiene el permiso frena con motivo y recibe quien, cuando y por que
+ROJA FrenarVotacionWebTest [1] cuerpo={}
+ROJA FrenarVotacionWebTest [2] cuerpo={"motivo":null}
+ROJA FrenarVotacionWebTest [3] cuerpo={"motivo":""}
+ROJA FrenarVotacionWebTest [4] cuerpo={"motivo":"corto"}
+verde CU63FrenarTest el aviso lleva exactamente los campos del pacto con notificaciones
+verde CU63FrenarTest R-GRP-25 rechaza editar o borrar la constancia, una sin motivo y que la lea una persona del grupo
+verde CU63FrenarTest se encuentra por nombre, codigo o identificador; ya frenada, solo si se piden todas
+ROJA CU63FrenarTest avisa una vez a todo el grupo, sin el motivo ni quien la freno o la propuso; repetir no avisa de nuevo
+ROJA CU63FrenarTest frena una votacion aunque tenga votos: queda cancelada, con motivo, quien y cuando
+verde CU63FrenarTest rechaza frenar una que ya termino (AP-CU63-11) o que no existe (AP-CU63-01), sin dejar constancia
+verde AvisoDeVotacionFrenadaRepositorioTest sin integrantes no avisa a nadie, y un tipo fuera del pacto se rechaza
+ROJA AvisoDeVotacionFrenadaRepositorioTest uno por integrante aunque el evento se repita, con el grupo y que se votaba, sin nombrar a nadie
+App, sin mirar quién la propuso: 2 rojas (avisa antes de confirmar; no avisa a quien no la pidió)
+
+== Con el cambio
+grupos FrenarVotacion* y CU63Frenar*, notificaciones *VotacionFrenada*: exit 0, 0 rojas
+app pantalla_traspaso_test y traspaso_desde_el_grupo_test: 29 verdes, 0 rojas
+backoffice soporte, nucleo, layout: 432 verdes; las 9 de entrada-estricta pedían packages/simulado/generado; con esa carpeta, soporte y nucleo dan 399 verdes, 0 rojas
+backoffice e2e votaciones, 3 tamaños x 2 temas: 6 verdes. Capturas miradas; no se guardan en el repo

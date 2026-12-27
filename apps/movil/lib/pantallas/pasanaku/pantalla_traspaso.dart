@@ -16,6 +16,7 @@ import 'dominio/cu64_traspasar_cupo.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'dominio/votacion_del_traspaso.dart';
 import 'errores_del_traspaso.dart';
+import 'hoja_de_voto.dart';
 import 'pasos_del_traspaso.dart';
 import 'textos_del_traspaso.dart';
 
@@ -181,6 +182,7 @@ class _PantallaTraspasoState extends ConsumerState<PantallaTraspaso>
                     votacion: votacion,
                     pidiendo: pidiendo,
                     alPedirVotacion: () => _pedirVotacion(mio, entrante),
+                    alVotar: () => _votar(votacion),
                   ),
           ),
         ),
