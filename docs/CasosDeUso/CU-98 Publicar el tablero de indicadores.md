@@ -109,6 +109,8 @@ export const ErroresCU98 = {
   SIN_META_DEL_PERIODO: 'AP-CU98-03',
   MUESTRA_INSUFICIENTE: 'AP-CU98-04',
   INDICADOR_DUPLICADO:  'AP-CU98-05',
+  NO_ENTRA_EN_PDF:      'AP-CU98-07',
+  GENERACION_OCUPADA:   'AP-CU98-06',
 } as const
 ```
 
@@ -119,6 +121,10 @@ export const ErroresCU98 = {
 | `SIN_META_DEL_PERIODO` | No hay meta fijada; se calcula el valor pero sin semáforo |
 | `MUESTRA_INSUFICIENTE` | La muestra no alcanza el mínimo para publicar sin identificar personas |
 | `INDICADOR_DUPLICADO` | Ya existe ese código, dimensión, identificador y período |
+
+**Descarga** (`GET /indicadores/archivo?periodo&formato=CSV|PDF`). Mismo permiso, mismas áreas y misma regla de
+publicación que la pantalla: lo oculto sale sin número y con su motivo. `NO_ENTRA_EN_PDF`: se ofrece CSV.
+`GENERACION_OCUPADA`: ya se está generando otro PDF.
 
 ## Descomposición atómica
 

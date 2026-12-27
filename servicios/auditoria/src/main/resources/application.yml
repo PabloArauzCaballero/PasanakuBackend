@@ -83,6 +83,9 @@ auditoria:
     sesiones-por-grupo: 5000
     dias-de-detalle: 90            # supuesto a confirmar (ADR-090)
     olvido-cron: "0 20 7 * * *"
+  archivos:
+    # ADR-098: con la memoria de la imagen de produccion entran 100 paginas; lo mas largo va en CSV.
+    maximo-de-paginas: 100
   reportes:
     # Cuanto vive un enlace de descarga. Es politica de retencion: se acorta e
     # l dia que un enlace filtrado dure demasiado.

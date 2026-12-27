@@ -10,8 +10,6 @@ import bo.aportaya.auditoria.aplicacion.ConsultarIncidentesOperativos;
 import bo.aportaya.auditoria.aplicacion.EndpointsDelDia;
 import bo.aportaya.auditoria.aplicacion.OutboxPorServicio;
 import bo.aportaya.auditoria.aplicacion.SaludDeServicios;
-import bo.aportaya.auditoria.dominio.AreasVisibles;
-import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoDeDatos;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaFichaDeGobierno;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaRevisionDeColumna;
@@ -39,11 +37,9 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -56,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  * de ser el numero de la tabla.
  */
 @RestController
-public class IndicadoresController extends RutasDeTableros {
+public class IndicadoresController extends RutasDeArchivoDeTablero {
 
     private final CU98PublicarTablero cu98;
     private final EndpointsDelDia endpointsDelDia;
@@ -95,22 +91,6 @@ public class IndicadoresController extends RutasDeTableros {
         this.outbox = outbox;
     }
 
-    /** ADR-098: quienes ya ven cada movimiento en el libro. Configurable: falta que el usuario diga si Direccion entra. */
-    private Set<String> cargosQueVenElLibro = Set.of();
-
-    /** Direccion y Auditoria ven todas las areas. */
-    private Set<String> cargosQueVenTodo = Set.of();
-
-    @Autowired
-    void conCargosQueVenTodo(@Value("${aportaya.indicadores.cargos-que-ven-todo}") Set<String> cargos) {
-        this.cargosQueVenTodo = Set.copyOf(cargos);
-    }
-
-    @Autowired
-    void conCargosQueVenElLibro(@Value("${aportaya.indicadores.cargos-que-ven-el-libro}") Set<String> cargos) {
-        this.cargosQueVenElLibro = Set.copyOf(cargos);
-    }
-
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({
@@ -139,8 +119,8 @@ public class IndicadoresController extends RutasDeTableros {
                         periodosDeSerie == null ? 6 : periodosDeSerie),
                 contexto,
                 // El permiso dejo pasar; QUE areas ve lo decide el servidor, no la pestaña del backoffice.
-                AreasVisibles.para(contexto.rol(), sesion.permisos(), cargosQueVenTodo),
-                cargosQueVenElLibro.contains(contexto.rol()) ? Publico.LIBRO : Publico.AREAS);
+                areasDe(contexto.rol()),
+                publicoDe(contexto.rol()));
 
         return ResponseEntity.ok(MapeoDeTablero.aContrato(salida));
     }

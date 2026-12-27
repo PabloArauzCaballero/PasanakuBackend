@@ -754,6 +754,72 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reportes/exportaciones/{exportacionId}/archivo:
+    post:
+      operationId: entregarArchivoDeExportacion   # CU-58
+      summary: Entrega el archivo de una exportacion vigente y cuenta la descarga
+      description: >-
+        Mismas condiciones que la autorizacion de descarga (solicitante, vencimiento,
+        tope), mas el permiso de la definicion. El archivo se arma de nuevo y solo se
+        entrega si su huella coincide con la de la ejecucion. Un reporte cuyo archivo va
+        cifrado todavia no se entrega por aca.
+      parameters:
+        - name: exportacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El archivo, en el formato de la exportacion
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU58-05 · -06 · -08 ARCHIVO_NO_DISPONIBLE · -09 RESULTADO_CAMBIADO
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU58-10); reintentar en unos segundos
+
+  /indicadores/archivo:
+    get:
+      operationId: descargarTableroEnArchivo   # CU-98
+      summary: El tablero del periodo como planilla o PDF, con lo mismo que muestra la pantalla
+      description: >-
+        Aplica el mismo permiso, las mismas areas y la misma regla de publicacion que
+        /indicadores: lo que en pantalla sale oculto, en el archivo sale sin numero y
+        con su motivo.
+      parameters:
+        - name: periodo
+          in: query
+          required: true
+          schema: { type: string }
+        - name: formato
+          in: query
+          required: true
+          schema: { type: string, enum: [CSV, PDF] }
+      responses:
+        '200':
+          description: El archivo, en el formato pedido
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string, format: binary }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: La sesion no tiene permiso de ningun tablero
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU98-01 PERIODO_INVALIDO
+        '503':
+          description: Ya se esta generando otro PDF (AP-CU98-06); reintentar en unos segundos
+
   /indicadores:
     get:
       operationId: publicarTablero           # CU-98
