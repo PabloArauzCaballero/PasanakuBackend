@@ -32,6 +32,20 @@ Este bloque manda sobre lo que sigue más abajo.
 Para quien no vio nada de esto. Actualizado: 2026-12-26, 20:20 UTC.
 El repositorio es público: acá no se detallan fallas abiertas. Lo reservado se pregunta a quien coordina.
 
+## Decisiones del dueño · 27/12, 00:00
+
+- **Servidor de TEST el domingo, de 08:00 a 16:00:** lo maneja el dueño.
+- **Código al pagar la cuota con saldo y al comprar en el mercado entre personas: no se pide.** Reemplaza lo decidido antes. #1060, #1149 y la parte de la cuota de #1197 no se fusionan. #1061 deja de esperar por esto. Comprar a un negocio y transferir no cambian: ya lo piden.
+- **Tope del recargo por mora:** lo fija cada grupo, en su moneda, y nunca pasa de 100. Siguen el límite de la cuota y el 3 % mensual. En curso en `claude/f1-g3-mora-20261227`.
+- **Cálculo del IVA:** pendiente de Contabilidad.
+
+## Tanda tres y siguiente
+
+- Tanda tres: #1206. Cierre de `dev`, cerca de las 02:30. Pase a TEST, domingo de 10:00 a 16:00; se prepara de 08:00 a 10:00.
+- Guiones: `claude/f1-guia-cierre-20261227`. El código final se fija con `guiones/fijar.sh`.
+- Para la tanda siguiente, ramas `claude/f1-*-20261227`: `g1-banco` (#1064, #1078, #1086, #1138), `g2-tarifas` (#1059, #1121, #1131, #1134, #1148, #1158), `g3-mora` (reemplaza #1188 y #1019; #1137, #1150), `g4-avisos` (#1117, #1180, #986, #1050, #1112) y `cuentas-rechazadas`.
+- Ya están en `dev` o en la tanda tres; se cierran cuando `dev` los tenga: #1156, #1147, #1115, #1079, #1107.
+
 ## Si arrancás de cero
 
 No vas a ver los chats ni las sesiones anteriores: alcanza con este archivo y estos otros.
