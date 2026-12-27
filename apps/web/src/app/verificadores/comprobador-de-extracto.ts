@@ -47,7 +47,7 @@ export async function huellaDe(archivo: Blob): Promise<string> {
         @if (resultado.hasValue() && resultado.value(); as r) {
           @if (r.autentico) {
             <ap-alerta tono="ok" titulo="Este código es de un extracto emitido por AportaYa">
-              Se emitió el <ap-fecha [iso]="r.emitidoEn!" /> y cubre del {{ dia(r.desde!) }} al {{ dia(r.hasta!) }}. Si el tuyo dice otra cosa, fue modificado.
+              Se emitió el <ap-fecha [iso]="r.emitidoEn!" /> y cubre del {{ dia(r.desde!) }} al {{ dia(r.hasta!) }}. Si el tuyo dice otra cosa, fue modificado. El código no vence.
             </ap-alerta>
 
             <section class="archivo" aria-labelledby="titulo-del-archivo">

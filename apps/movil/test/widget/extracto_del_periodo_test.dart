@@ -7,6 +7,7 @@ import 'package:aportaya_movil/dominio/errores.dart';
 import 'package:aportaya_movil/pantallas/billetera/lista_del_extracto.dart';
 import 'package:aportaya_movil/pantallas/billetera/movimientos_del_periodo.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_extracto.dart';
+import 'package:aportaya_movil/pantallas/billetera/tarjeta_de_extracto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,5 +135,23 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(lecturas, greaterThan(antes));
+  });
+
+  testWidgets('el saldo al cierre dice que incluye lo retenido', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        [],
+        TarjetaDeExtracto(
+          desde: septiembre.start,
+          hasta: septiembre.end,
+          moneda: 'BOB',
+          saldoFinal: '10.00',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Incluye el saldo retenido'), findsOneWidget);
   });
 }

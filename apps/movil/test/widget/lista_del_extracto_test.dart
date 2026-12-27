@@ -145,10 +145,11 @@ void main() {
         [compartirProvider.overrideWithValue(c)],
       ),
     );
-    await tester.tap(find.text('Compartir certificado de saldo'));
+    await tester.tap(find.text('Compartir resumen de saldo'));
     await tester.pumpAndSettle();
     expect(c.texto, contains('Período: 1 sep 2026 – 30 sep 2026'));
     expect(c.texto, contains('Saldo al cierre: BOB 1250.50'));
+    expect(c.texto, contains('sin valor de certificado'));
   });
 
   testWidgets('si ninguna app abre, lo avisa', (tester) async {
@@ -158,7 +159,7 @@ void main() {
         [compartirProvider.overrideWithValue(_Compartir(false))],
       ),
     );
-    await tester.tap(find.text('Compartir certificado de saldo'));
+    await tester.tap(find.text('Compartir resumen de saldo'));
     await tester.pumpAndSettle();
     expect(find.textContaining('No pudimos abrir otra app'), findsOneWidget);
   });
