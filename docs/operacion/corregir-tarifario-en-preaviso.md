@@ -1,31 +1,39 @@
 # Cargar o corregir los precios de una versión en preaviso
 
 Publicar una versión nueva (CU-34) copia los precios de la anterior y la deja avisada. Desde el aviso no se edita: lo que entra en vigencia es
-lo que se avisó (R-TAR-02, R-TAR-08). La pantalla todavía no carga precios, así que se hace con estos pasos, con el rol dueño de la base y
-con el acta que los aprueba.
+lo que se avisó (R-TAR-02, R-TAR-08). La pantalla todavía no carga precios, así que se hace con `corregir-tarifario-en-preaviso.sql`, con el
+rol dueño de la base y con el acta que los aprueba.
 
-1. Volver la versión a `BORRADOR`. Pierde su aviso y deja de correr el plazo.
-2. Cambiar los conceptos y los tramos. Un escalonado cubre todos los importes: el «hasta» de un tramo no se incluye y es el «desde» del que sigue.
-3. Mirar qué va a pasar: si `sube` da `t`, la versión tiene que ser `INCREMENTO` o `NUEVO_CONCEPTO`, con sus días de preaviso.
-4. Avisar otra vez a las personas, con los precios nuevos, y recién entonces anotar el aviso y volver a `EN_PREAVISO`. El plazo arranca de nuevo.
-5. Cumplido el plazo, «Poner en vigencia» en el backoffice.
+## Antes
+1. El comité aprueba los precios y queda su acta.
+2. Se publica el documento nuevo y se calcula su huella: `sha256sum tarifario.pdf`.
+3. Se escribe el archivo de cambios con los precios del acta. La versión es `:'nueva'`:
 
 ```sql
-BEGIN;
--- 1
-UPDATE catalogo.tarifario SET estado = 'BORRADOR' WHERE codigo = 'GENERAL' AND version = :version AND estado = 'EN_PREAVISO';
--- 2 · los UPDATE o INSERT de tarifas.concepto_tarifa y tarifas.regla_tarifa que dice el acta
--- 3
-SELECT tarifas.fn_tar_sube_precio(tarifas.fn_tar_foto(rige.id), tarifas.fn_tar_foto(nueva.id), now()) AS sube,
-       ARRAY(SELECT h.codigo FROM tarifas.fn_tar_sin_precio(tarifas.fn_tar_foto(rige.id), tarifas.fn_tar_foto(nueva.id), now()) AS p (hecho)
-              JOIN tarifas.catalogo_hecho_generador h ON h.id = p.hecho) AS pierde
-  FROM catalogo.tarifario rige JOIN catalogo.tarifario nueva USING (codigo)
- WHERE codigo = 'GENERAL' AND rige.estado = 'VIGENTE' AND nueva.version = :version;
--- 4
-UPDATE tarifas.cambio_tarifario SET fecha_aviso = now()
- WHERE tarifario_nuevo_id = (SELECT id FROM catalogo.tarifario WHERE codigo = 'GENERAL' AND version = :version);
-UPDATE catalogo.tarifario SET estado = 'EN_PREAVISO' WHERE codigo = 'GENERAL' AND version = :version AND estado = 'BORRADOR';
-COMMIT;
+UPDATE tarifas.concepto_tarifa SET metodo_calculo = 'FIJO', valor_fijo = 1.50 WHERE tarifario_id = :'nueva' AND codigo = 'COM_RETIRO';
 ```
 
-`pierde` tiene que salir vacío: lo que hoy se cotiza y en la versión nueva no tiene precio se rechazaría (AP-CU34-08).
+Un escalonado cubre todos los importes: el «hasta» de un tramo no se incluye y es el «desde» del que sigue.
+
+## El ensayo y el cambio
+```bash
+psql -X -v version=2 -v cambios=/ruta/cambios.sql -v tipo=INCREMENTO -v dias=30 \
+     -v acta=ACTA-2027-04 -v url=https://… -v hash=<huella> -v canal=CORREO -v notificados=0 \
+     -f docs/operacion/corregir-tarifario-en-preaviso.sql
+```
+
+Así muestra los precios que quedarían y deshace todo. Si está bien, se avisa a las personas con esos precios y se corre lo mismo con
+`-v confirmar=si`: el plazo empieza en ese momento.
+
+| Dato | Qué va |
+|---|---|
+| `tipo` y `dias` | `INCREMENTO` o `NUEVO_CONCEPTO`, de 1 a 90 días. `REDUCCION` o `ELIMINACION`, 0. Así se cambian los que se eligieron al publicar |
+| `acta`, `url`, `hash` | Los del documento nuevo. Reemplazan a los de la publicación |
+| `canal`, `notificados` | Por dónde se avisó y a cuántas personas |
+| `aprobado_por` | Opcional: el identificador de quien aprobó, si es otra persona |
+
+Corta sin guardar nada si no hay una versión en preaviso con ese número, si le falta un precio que hoy existe, si sube y va sin preaviso, o si
+el tipo y los días no coinciden. El sistema no manda otro aviso por este cambio: lo manda quien lo hace.
+
+## Después
+Cumplido el plazo, «Poner en vigencia» en el backoffice. Los grupos que tienen la tarifa congelada siguen con la suya.

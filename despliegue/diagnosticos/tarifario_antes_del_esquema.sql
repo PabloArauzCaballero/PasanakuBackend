@@ -3,6 +3,7 @@
 --   SUSTITUIDA_SIN_FECHA     no dice hasta cuando rigio: `ck_tarifario_sustituido_cerrado` no se puede crear.
 --   CONCEPTO_REPETIDO        dos conceptos activos con el mismo hecho y orden: `uq_concepto_tarifa_hecho_orden` no se puede crear.
 --   SUSTITUIDA_CON_FUTURO    dice que rige hasta una fecha que no llego: confunde cual fue la ultima que rigio.
+--   REDONDEO_SIN_CENTAVO     menor que un centavo o no cae en centavos justos: `ck_politica_redondeo_centavo` no se puede crear.
 --   AVISO_SIN_PRECIOS        ya se aviso con un preaviso, antes de que se guardaran los precios: si sube, se avisa otra vez. No frena.
 --
 -- SOLO LECTURA. No corrige nada: la fecha de cierre o cual concepto queda lo decide una persona, mirando que se cobro.
@@ -24,6 +25,9 @@ SELECT 'CONCEPTO_REPETIDO', t.codigo, t.version, h.codigo || ' orden ' || c.orde
   JOIN tarifas.catalogo_hecho_generador h ON h.id = c.hecho_generador_id
  WHERE c.activo
  GROUP BY t.codigo, t.version, h.codigo, c.orden_aplicacion HAVING count(*) > 1
+UNION ALL
+SELECT 'REDONDEO_SIN_CENTAVO', codigo, NULL, unidad_minima::text
+  FROM tarifas.politica_redondeo WHERE unidad_minima < 0.01 OR mod(unidad_minima, 0.01) <> 0
  ORDER BY 1, 2, 3;
 
 -- :ROW_COUNT lo pone psql: cuantas filas dio la consulta de arriba.
