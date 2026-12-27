@@ -1,6 +1,6 @@
-# ALR-62 · Un cambio de acceso no se puede guardar en los chats
+# ALR-69 · Un cambio de acceso no se puede guardar en los chats
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-62`, severidad CRITICA). Responsable: rol `SYSTEMS_ADMIN`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-69`, severidad CRITICA). Responsable: rol `SYSTEMS_ADMIN`.
 Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_COLA_DETENIDA`.
 
 ## Síntomas

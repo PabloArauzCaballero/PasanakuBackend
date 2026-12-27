@@ -120,6 +120,21 @@ class CU155CambioSinAplicarKafkaTest extends BaseDeMiembrosKafka {
         hasta("la cola muerta", Duration.ofSeconds(30), () -> contar() == antes + (rol.equals("VENTAS") ? 0 : 1));
     }
 
+    @Test
+    @DisplayName("rechaza perder en silencio el aviso de una persona que no existe: va a la cola muerta y no traba al siguiente")
+    void personaQueNoExiste() {
+        UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        UUID nadie = UUID.randomUUID();
+        UUID testigo = usuario();
+        long antes = contar();
+        conElServicio(kafka -> {
+            avisar(kafka, socio, nadie, true, 1);
+            avisar(kafka, socio, testigo, true, 1);
+            hasta("a la cola muerta", Duration.ofSeconds(60), () -> contar() == antes + 1);
+            hasta("que el siguiente se aplique", Duration.ofSeconds(30), () -> lee(socio, testigo));
+        });
+    }
+
     private static long contar() {
         try {
             return enLaColaMuerta();

@@ -16,7 +16,7 @@
 | H2.S1.M1 | Columna `version_sin_aplicar` desde el modelo; se agrega sobre una base con datos y se puede repetir | `aplicar.sql` dos veces | PASS · [salida](evidencia/migracion.txt) |
 | H2.S1.M2 | La marca recuerda la versión que falló y crea la fila negada si no existía: nada anterior vuelve a abrir | `CU155SinVerificarRepositorioTest`, Kafka | PASS |
 | H2.S1.M3 | Sin marca, cualquier cambio se reintenta sin tope (también `VENTAS` o rol desconocido); versión fuera de rango es ilegible | unitarias y Kafka | PASS |
-| H2.S1.M4 | ALR-61 (accesos sin verificar) y ALR-62 (sin marcar) | `ensayo_metricas.py`, `probar_con_el_rol.py` | PASS |
+| H2.S1.M4 | ALR-68 (accesos sin verificar) y ALR-69 (sin marcar) | `ensayo_metricas.py`, `probar_con_el_rol.py` | PASS |
 | H2.S1.M5 | ALR-60 dice solo lo suyo; dos procedimientos nuevos | `verificar_boveda.py` | PASS |
 | H2.S1.M6 | Regresión; cada parte del arreglo, deshecha, deja pruebas en rojo | ver evidencia | PASS · [regresión](evidencia/pruebas-h2.txt) · [deshaciendo](evidencia/mutaciones.txt) |
 
@@ -33,15 +33,15 @@ ninguna
 ## No cubierto
 - Una prueba en TEST, y la regresión de los servicios que no se tocaron
 - La falla se provocó con un disparador en la base; no se ejercitó una columna o tabla ausente
-- ALR-61 no tiene ensayo de inyección propio en `ensayo_alarmas.sh`: se probó su consulta, su permiso y su regla
+- ALR-68 no tiene ensayo de inyección propio en `ensayo_alarmas.sh`: se probó su consulta, su permiso y su regla
 
 ## Desvíos del plan
 - Iba en una rama aparte; la coordinación pidió sumarlo a la rama de este encargo
 
 ## Riesgos residuales
 - Si no se puede escribir la fila, el cambio se reintenta sin tope y **demora los avisos que siguen en esa partición**; si era
-  una baja, ese acceso sigue como estaba hasta corregir la causa. Suena ALR-62
-- ALR-62 depende de la métrica: con Prometheus caído no suena por sí sola (lo cubre ALR-38 para el servicio)
+  una baja, ese acceso sigue como estaba hasta corregir la causa. Suena ALR-69
+- ALR-69 depende de la métrica: con Prometheus caído no suena por sí sola (lo cubre ALR-38 para el servicio)
 - Reprocesar la cola muerta intenta 3 veces por mensaje; agotadas, hace falta un cambio nuevo desde `publicidad`
 - Un aviso ilegible (sin negocio, persona o versión válida) no se puede marcar: va a la cola muerta sin negar
 

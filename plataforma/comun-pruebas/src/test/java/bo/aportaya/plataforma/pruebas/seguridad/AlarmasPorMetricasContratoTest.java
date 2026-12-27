@@ -43,7 +43,7 @@ class AlarmasPorMetricasContratoTest {
             "entregas_titularidad_sin_comprobar_total",
             // identidad (E13).
             "identidad_avisos_sin_superusuario_total",
-            // conversaciones: cambios de acceso que no se pudieron aplicar ni marcar (ALR-62).
+            // conversaciones: cambios de acceso que no se pudieron aplicar ni marcar (ALR-69).
             "aportaya_chat_accesos_sin_marcar_total");
 
     private static final Pattern METRICA =

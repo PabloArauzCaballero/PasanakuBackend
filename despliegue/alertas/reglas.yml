@@ -881,7 +881,7 @@ reglas:
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_de_negocio_sin_avisar()
 
-  - id: ALR-61
+  - id: ALR-68
     nombre: accesos_de_negocio_sin_verificar
     aviso: "Hay personas sin entrar a los chats de un negocio porque un cambio de su acceso no se pudo aplicar. Seguí el procedimiento."
     enlace: /sistemas/incidentes
@@ -894,13 +894,13 @@ reglas:
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
-    runbook: docs/operacion/alarmas/ALR-61-accesos-de-negocio-sin-verificar.md
+    runbook: docs/operacion/alarmas/ALR-68-accesos-de-negocio-sin-verificar.md
     detector: |
       SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
     evidencia: |
       SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar()
 
-  - id: ALR-62
+  - id: ALR-69
     nombre: accesos_de_negocio_sin_marcar
     aviso: "Un cambio en quién atiende un negocio no se puede guardar en los chats. Es urgente: puede haber accesos que ya no corresponden."
     enlace: /sistemas/servicios
@@ -912,7 +912,7 @@ reglas:
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA
-    runbook: docs/operacion/alarmas/ALR-62-accesos-de-negocio-sin-marcar.md
+    runbook: docs/operacion/alarmas/ALR-69-accesos-de-negocio-sin-marcar.md
     fuente: prometheus
     detector: |
       ceil(sum((aportaya_chat_accesos_sin_marcar_total - aportaya_chat_accesos_sin_marcar_total offset 15m) >= 0 or aportaya_chat_accesos_sin_marcar_total) > 0)

@@ -38,7 +38,7 @@ public class ConsumidorDeMiembrosKafka {
 
     public ConsumidorDeMiembrosKafka(MiembrosDelSocioPorReplica miembros, Reloj reloj, MeterRegistry metricas) {
         this.miembros = miembros;
-        // Nace en cero: el primer caso ya se ve como un aumento (ALR-62).
+        // Nace en cero: el primer caso ya se ve como un aumento (ALR-69).
         this.sinMarcar = metricas.counter("aportaya.chat.accesos.sin.marcar");
         this.reloj = reloj;
     }

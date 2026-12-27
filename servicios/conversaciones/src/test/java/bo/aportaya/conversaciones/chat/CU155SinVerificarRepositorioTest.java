@@ -106,7 +106,7 @@ class CU155SinVerificarRepositorioTest extends BaseDelChat {
                         persona);
     }
 
-    /** La consulta de ALR-61: solo cuantos, y su rol la puede correr. */
+    /** La consulta de ALR-68: solo cuantos, y su rol la puede correr. */
     private long cuantasSinVerificar() {
         var dueno = new JdbcTemplate(ComoElServicio.dueno());
         assertThat(dueno.queryForObject(

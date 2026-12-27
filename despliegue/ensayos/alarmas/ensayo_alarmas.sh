@@ -198,6 +198,19 @@ alarmas > "$TMP/f6.txt" 2>&1; RC=$?
 grep '^\[ALR' "$TMP/f6.txt" | sed 's/^/   /'
 [ "$RC" = 4 ] && echo "   OK rc=4 (alarma sin destinatario)" || falla "F6: debia salir 4 y salio $RC"
 
+paso "F7 ALR-68: un acceso de un negocio sin verificar suena, y calla cuando se aplica"
+# En su propio registro y mirando solo su regla: no depende de cuantas inyectan las fases anteriores.
+sql <<'SQL'
+INSERT INTO conversaciones.miembro_socio_chat (socio_comercial_id, usuario_id, rol, activo, version_origen, version_sin_aplicar, actualizado_en)
+VALUES (uuid_in(md5('s2:negocio')::cstring), uuid_in(md5('s2:SOPORTE')::cstring), 'VENTAS', false, 1, 2, now());
+SQL
+alarmas --registro "$TMP/f7.jsonl" > "$TMP/f7.txt" 2>&1
+grep '^\[ALR-68\]' "$TMP/f7.txt" | sed 's/^/   /'
+grep -q '^\[ALR-68\].*DISPARADA' "$TMP/f7.txt" || falla "F7: ALR-68 NO sono"
+sql -c "UPDATE conversaciones.miembro_socio_chat SET version_origen = 2, version_sin_aplicar = NULL WHERE usuario_id = uuid_in(md5('s2:SOPORTE')::cstring)"
+alarmas --registro "$TMP/f7.jsonl" > "$TMP/f7b.txt" 2>&1
+[ "$(grep '"regla": "ALR-68"' "$TMP/f7.jsonl" | grep -c 'alarma_resuelta')" = 1 ] && echo "   OK resuelta" || falla "F7: ALR-68 no se resolvio"
+
 paso "REGISTRO DE RESPUESTA (alarmas.jsonl, resumido)"
 "$PY" - "$REGISTRO" <<'PY'
 import json, sys

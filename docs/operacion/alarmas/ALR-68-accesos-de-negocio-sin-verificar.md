@@ -1,6 +1,6 @@
-# ALR-61 · Hay accesos de un negocio sin verificar
+# ALR-68 · Hay accesos de un negocio sin verificar
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-61`, severidad ALTA). Responsable: rol `ADMIN_PLATAFORMA`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-68`, severidad ALTA). Responsable: rol `ADMIN_PLATAFORMA`.
 Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_COLA_DETENIDA`.
 
 ## Síntomas
@@ -18,6 +18,9 @@ SELECT cuantos FROM aportes.fn_ops_accesos_sin_verificar();
 
 1. En la bitácora de `conversaciones`, buscar `acceso sin verificar`: dice el negocio y la versión, y la falla está al lado.
 2. El aviso queda en `aportaya.publicidad.miembro_de_socio_actualizado.DLT` (un rol que `conversaciones` no conoce también).
+
+No cuenta el aviso de una persona que no existe: no hay a quién negar. Queda solo en la cola muerta del tema
+`aportaya.publicidad.miembro_de_socio_actualizado`, sin alarma propia.
 
 ## Acciones seguras
 

@@ -6791,7 +6791,7 @@ RETURNS TABLE (cuantos BIGINT) AS $$
    WHERE r.rol IS NOT NULL AND (r.version_difundida IS NULL OR r.version_difundida < coalesce(r.version, 0))
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
--- ALR-61 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
+-- ALR-68 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
 CREATE OR REPLACE FUNCTION fn_ops_accesos_sin_verificar()
 RETURNS TABLE (cuantos BIGINT) AS $$
   SELECT count(*) FROM conversaciones.miembro_socio_chat WHERE version_sin_aplicar IS NOT NULL
