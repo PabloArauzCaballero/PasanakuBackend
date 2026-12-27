@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 12 — 100 %.**
+> **AVANCE: 15 / 15 — 100 %.**
 
 # Reporte — Cerrar el código escrito que no entró a dev
 
@@ -19,6 +19,9 @@ Detalle y números en [evidencia/corridas.txt](./evidencia/corridas.txt).
 | H1.S1.M7 | Después de la baja se vuelve al perfil | `destinos_vivos_test` | PASS |
 | H1.S1.M8 | `GET /grupos/{grupoId}/invitaciones` | Gradle `grupos` | PASS |
 | H1.S1.M9 | Anular una invitación de otra sesión u otro teléfono | pruebas de pantalla | PASS |
+| H1.S1.M10 | La lista de movimientos, el detalle, la tabla de escritorio y el aviso de pago igual muestran la frase del extracto | `CU13DescripcionDeMovimientoTest`, `descripcion_del_movimiento_test` | PASS |
+| H1.S1.M11 | Botón «Invitar a un número» en la pantalla «Invitar» del grupo | `boton_invitar_a_un_numero_test` | PASS |
+| H1.S1.M12 | Contrato de grupos en 3.20.0 | `grupos:contractTest` | PASS |
 | H1.S2.M1 | Generados al día | `bash scripts/regenerar.sh` | rc=0 |
 | H1.S2.M2 | Regresión de lo tocado | Gradle, yarn, Flutter | PASS |
 | H1.S2.M3 | Verificadores | `verificar_*.py` | rc=0 |
@@ -35,7 +38,6 @@ ninguna de este plan. De los planes de origen:
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| e4-app-invitaciones · H1.S1.M6 (botón desde el grupo a «Invitar a un número») | BLOQUEADO (`DECISION_REQUIRED`) | Decisión de negocio. Hasta entonces, la lista se ve solo entrando a esa pantalla |
 | e1-cerrar-una-clave · H1.S2.M2 | DESCARTADO en su plan | Va en su propia rama |
 | Simulador: el caso de cobrar el turno | fuera de alcance | La condición 147 |
 
@@ -43,7 +45,7 @@ ninguna de este plan. De los planes de origen:
 - Variables de entorno: ninguna nueva.
 - SQL: tablas `nucleo_financiero.clave_cerrada` y `aportes.clave_de_pago_cerrada`; columnas `reclamo_id` y `reclamo_resuelto_en` en la retención (en `COLUMNAS_AGREGADAS`); restricciones `R-BIL-40`, `R-BIL-60` y `R-BIL-61`. `sql/aplicar.sql` aplica todo y la segunda corrida no falla.
 - Orden: esquema → `nucleo-financiero`, `aportes`, `grupos` → web y app. `publicidad` después, cuando empiece a congelar reclamos. Un `nucleo-financiero` viejo con la base nueva hace fallar su vencimiento si hubiera una retención en reclamo.
-- Contratos: nucleo-financiero 3.54.0, aportes 4.15.0, grupos 3.18.0.
+- Contratos: nucleo-financiero 3.54.0 (con `descripcion`, opcional, en cada movimiento), aportes 4.15.0, grupos 3.20.0.
 
 ## Dinero (regla 91.6)
 1. **Asientos:** cerrar una clave no mueve plata. Reclamo a favor del negocio: el mismo pago de siempre (persona al debe, obligación con el aliado al haber, por el mismo importe). A favor del cliente no hay asiento: la plata no salió.
@@ -69,6 +71,8 @@ ninguna de este plan. De los planes de origen:
 - Web en otros navegadores y TEST desplegado.
 
 ## Desvíos del plan
+- La coordinadora sumó tres pedidos después del primer cierre (M10 a M12).
+- Cuando la sexta tanda entre a `dev`, hay que unir `dev` en esta rama; al cierre `dev` seguía en 84c61c883.
 - La primera corrida completa de la app dejó dos archivos sin cargar (error del corredor); solos pasaron y la segunda corrida completa dio 2697 en verde.
 - La clave cerrada responde `AP-CU00-06` (el 05 ya estaba tomado en `dev`) y usa `R-BIL-60/61`. Quien integre clientes debe tratar el 06 como definitivo.
 - Invitaciones: quien no administra el grupo recibe 422 `AP-CU69-07` (el plan decía 403); otro rol recibe 403.

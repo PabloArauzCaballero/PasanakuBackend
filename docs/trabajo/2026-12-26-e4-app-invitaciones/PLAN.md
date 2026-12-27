@@ -18,10 +18,10 @@
 ## H1 — Las tres condiciones en la app
 **CA:** Dado cada caso de arriba, cuando la persona usa la app, entonces ve el resultado observable descrito.
 **DoD:** pruebas nuevas en verde y en rojo sin el arreglo; `flutter analyze` limpio; `test:front`, `test:a11y` y `test:goldens` en verde.
-**Estado:** A MEDIAS (falta M6)
+**Estado:** HECHO
 
 ### H1.S1 — Arreglos
-**CA:** el de H1. **DoD:** las filas de la tabla. **Estado:** A MEDIAS
+**CA:** el de H1. **DoD:** las filas de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@
 | H1.S1.M7 | Los teléfonos invitados no pasan de una sesión a otra | Dado un cambio de sesión, también durante la espera, entonces no queda ninguno en memoria | `flutter test test/pasanaku/invitaciones_y_sesion_test.dart` → verde | HECHO |
 | H1.S1.M8 | Observaciones de la revisión: volver al mismo pedido, «anular» en todos los textos, códigos que sueltan la clave | Cada una con su prueba | las pruebas de invitaciones → verde | HECHO |
 | H1.S1.M5 | 312 · anular una invitación de otra sesión u otro teléfono | Dado que se cerró la app, entonces igual se puede anular | prueba de pantalla con la lista del servidor → verde | HECHO |
-| H1.S1.M6 | 312 · llegar a «Invitar a un número» desde el grupo | Hay un botón que lleva a la pantalla | prueba de navegación → verde | BLOQUEADO (`DECISION_REQUIRED`) |
+| H1.S1.M6 | 312 · llegar a «Invitar a un número» desde el grupo | Hay un botón que lleva a la pantalla | prueba de navegación → verde | HECHO |
 
 M5: el contrato no tiene una ruta que liste las invitaciones; la destraba el servidor de grupos. Con el doble se cerró lo que el contrato sí ofrece (anular con el identificador que llega al crear). M6: decisión del dueño, porque el 2026-10-28 se pidió que «Invitar» quedara solo con QR y enlace.
 
@@ -44,4 +44,4 @@ M5: el contrato no tiene una ruta que liste las invitaciones; la destraba el ser
 | Soltar la clave de más | Dos invitaciones | Solo se suelta con un código que dice «no se hizo»; el servidor además guarda una sola viva por número |
 
 ## Cierre 2026-12-27 (rama `claude/f1-cierre-ramas-20261227`)
-GET de invitaciones sin usar (grupos 3.18.0) y su lista en la app, con pruebas de servidor y de pantalla en verde y capturas miradas. H1.S1.M6 sigue BLOQUEADO (DECISION_REQUIRED).
+GET de invitaciones sin usar (grupos 3.20.0) y su lista en la app, con pruebas de servidor y de pantalla en verde y capturas miradas. H1.S1.M6: la coordinadora decidió el 2026-12-27 agregar el botón desde el grupo, visible solo para quien el servidor deja invitar; hecho, con `boton_invitar_a_un_numero_test`. El contrato quedó en grupos 3.20.0.

@@ -39,3 +39,12 @@ Generados y verificadores
   verificar_{criterios,rol_real,matriz_negativa,seguridad,contratos_limites,pruebas_web,carriles,
   estados_frontend,rutas_frontend,eventos_sin_oyente,boveda,porcentajes,dinero_del_erp,tarifas,
   identidad_local,maqueta,narrativas,frontend}.py   rc=0
+
+Segunda vuelta (pedidos de la coordinadora: movimientos, botón desde el grupo, grupos 3.20.0)
+  nucleo-financiero      2093 pruebas, 0 fallas (test, webTest, integrationTest, contractTest)
+  grupos                  589 pruebas, 0 fallas (con contractTest y webTest de nuevo)
+  testBarrido             rc=0
+  flutter analyze         No issues found
+  app test:front          2702 en verde · test:a11y 36 · test:goldens 546
+  regenerar.sh            sin divergencia
+  verificadores           rc=0

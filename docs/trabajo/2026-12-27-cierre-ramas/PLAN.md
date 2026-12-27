@@ -33,6 +33,9 @@
 | H1.S1.M7 | Destinos vivos en la app | Ningún destino lleva a una ruta que no existe | `flutter test test/unidad/destinos_vivos_test.dart` → 3 de 3 | HECHO |
 | H1.S1.M8 | Lista de invitaciones, en el servidor | Quien administra ve las que siguen vivas; otro, 403 | pruebas de `grupos` → verde | HECHO |
 | H1.S1.M9 | Anular desde otra sesión, en la app | La lista del servidor permite anular | prueba de pantalla → verde | HECHO |
+| H1.S1.M10 | Movimientos con la frase del extracto (pedido de la coordinadora) | La lista muestra la frase que manda el servidor, no la glosa del libro | `*CU13DescripcionDeMovimiento*`, `descripcion_del_movimiento_test` → verde | HECHO |
+| H1.S1.M11 | Botón «Invitar a un número» desde el grupo (ídem) | Lo ve solo quien el servidor deja invitar | `boton_invitar_a_un_numero_test` → 3 de 3 | HECHO |
+| H1.S1.M12 | Grupos pasa a 3.20.0 (ídem: la 3.19.0 la usa otra rama) | El contrato no repite una versión ajena | `:servicios:grupos:contractTest` → verde | HECHO |
 
 ### H1.S2 — Comprobar y entregar
 **CA:** nada se rompe. **DoD:** ídem. **Estado:** HECHO
