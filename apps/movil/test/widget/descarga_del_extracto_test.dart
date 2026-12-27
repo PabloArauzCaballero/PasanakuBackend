@@ -39,6 +39,9 @@ class _Entrega implements EntregaDeArchivo {
     entregados.add((nombre, tipo, bytes));
     return puede;
   }
+
+  @override
+  Future<void> descartar() async {}
 }
 
 /// El servidor, del otro lado del cable: así se prueba también qué se le pide.

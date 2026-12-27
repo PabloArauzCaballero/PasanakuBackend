@@ -28,9 +28,7 @@ class EntregaDeArchivoDelSistema implements EntregaDeArchivo {
       return true;
     }
     try {
-      final carpeta = Directory(
-        '${(await getTemporaryDirectory()).path}/compartir',
-      );
+      final carpeta = await _carpeta();
       await carpeta.create(recursive: true);
       await _borrarAnteriores(carpeta);
       final archivo = File('${carpeta.path}/$nombre');
@@ -46,6 +44,22 @@ class EntregaDeArchivoDelSistema implements EntregaDeArchivo {
       return false;
     } on FileSystemException {
       return false;
+    }
+  }
+
+  Future<Directory> _carpeta() async =>
+      Directory('${(await getTemporaryDirectory()).path}/compartir');
+
+  @override
+  Future<void> descartar() async {
+    if (kIsWeb) return;
+    try {
+      final carpeta = await _carpeta();
+      if (await carpeta.exists()) await _borrarAnteriores(carpeta);
+    } on MissingPluginException {
+      return;
+    } on FileSystemException {
+      return;
     }
   }
 

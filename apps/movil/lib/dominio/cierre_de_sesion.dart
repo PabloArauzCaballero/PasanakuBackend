@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../infraestructura/plataforma.dart';
+import '../proveedores/entrega_de_archivo.dart';
 import '../proveedores/sesion.dart';
 import 'cliente.dart' show dioProvider;
 
@@ -14,7 +15,15 @@ typedef BajaDelCanalPush = Future<bool> Function(String acceso);
 /// Revoca en el servidor cuando hay red y siempre borra localmente, incluso si
 /// DELETE queda fuera de línea o agota el plazo total.
 class CierreDeSesion {
-  CierreDeSesion(this._sesion, this._dio, [this._bajaDelCanalPush]);
+  CierreDeSesion(
+    this._sesion,
+    this._dio, [
+    this._bajaDelCanalPush,
+    this._descartarArchivos,
+  ]);
+
+  /// Lo que la app dejó en el teléfono para compartir (un extracto) se va con la sesión.
+  final Future<void> Function()? _descartarArchivos;
 
   final Sesion _sesion;
   final Dio _dio;
@@ -45,6 +54,11 @@ class CierreDeSesion {
         await _sesion.cerrar(motivo: motivo);
       } on Object {
         // No propagar errores del transporte ni del almacén a la pantalla de salida.
+      }
+      try {
+        await _descartarArchivos?.call();
+      } on Object {
+        // La salida no depende de poder borrar un temporal.
       }
     }
     if (!esperarAlServidor) unawaited(revocacion);
@@ -95,5 +109,6 @@ final cierreDeSesionProvider = Provider<CierreDeSesion>(
     ref.watch(sesionProvider),
     ref.watch(dioProvider),
     bajaDelCanalPushDeLaPlataforma(() => ref.read(dioProvider)),
+    () => ref.read(entregaDeArchivoProvider).descartar(),
   ),
 );
