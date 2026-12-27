@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CU144CupoDelCatalogoTest extends BaseDeSocios {
 
     @Test
-    @DisplayName("limite: con otra subida en curso, un ZIP de pocos KB igual espera su lugar, y al liberarse entra")
+    @DisplayName("concurrencia: con otra subida en curso, un ZIP de pocos KB igual espera su lugar, y al liberarse entra")
     void zipChico() {
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
