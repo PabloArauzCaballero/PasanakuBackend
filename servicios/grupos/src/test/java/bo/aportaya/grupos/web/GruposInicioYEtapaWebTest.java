@@ -204,10 +204,14 @@ class GruposInicioYEtapaWebTest {
                                     .formatted(aporte, cupos, etapa, masCampos)));
         }
 
+        private CU20CrearGrupo.EntradaCreacion enviada() {
+            var laEntrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
+            verify(cu20).ejecutar(laEntrada.capture(), any());
+            return laEntrada.getValue();
+        }
+
         private BigDecimal minimaGuardada() {
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            return entrada.getValue().reputacionMinima();
+            return enviada().reputacionMinima();
         }
 
         @Test
@@ -269,33 +273,27 @@ class GruposInicioYEtapaWebTest {
                     .andExpect(status().isAccepted())
                     .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()));
             verify(afuera, never()).etapaDe(any());
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            assertThat(entrada.getValue().etapaMinimaPedida()).isNull();
+            assertThat(enviada().etapaMinimaPedida()).isNull();
         }
 
         @Test
         @DisplayName("la etapa PEDIDA viaja al caso de uso (es la que entra en la huella del alta)")
         void laEtapaPedidaViaja() throws Exception {
             crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            assertThat(entrada.getValue().etapaMinimaPedida()).isEqualTo("BAJA");
+            assertThat(enviada().etapaMinimaPedida()).isEqualTo("BAJA");
         }
 
         @Test
-        @DisplayName(
-                "el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
+        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda; omitido, no llega ninguno")
         void topeDelRecargo() throws Exception {
-            crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"BOB\"}")
+            crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"USD\"}")
                     .andExpect(status().isAccepted());
-            crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20, org.mockito.Mockito.times(2)).ejecutar(entrada.capture(), any());
-            assertThat(entrada.getAllValues().get(0).topeDelRecargo())
+            assertThat(enviada().topeDelRecargo())
                     .contains(bo.aportaya.plataforma.dominio.Dinero.de(
-                            "35.50", bo.aportaya.plataforma.dominio.Moneda.BOB));
-            assertThat(entrada.getAllValues().get(1).topeDelRecargo()).isEmpty();
+                            "35.50", bo.aportaya.plataforma.dominio.Moneda.USD));
+            org.mockito.Mockito.clearInvocations(cu20);
+            crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
+            assertThat(enviada().topeDelRecargo()).isEmpty();
         }
 
         @Test
