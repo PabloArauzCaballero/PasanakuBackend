@@ -1,6 +1,17 @@
 > **AVANCE: 13 / 16 — 81,3 %.**
 
-> **CIERRE del 27/12, 03:40 UTC. Este recuadro manda sobre lo que sigue.**
+> **CORRECCIONES del 27/12, tras la revisión independiente de `a678cb2f9`. Este recuadro manda sobre lo que sigue.**
+> - **Guiones: `1744ed7e091a9ca135cee0823e29d36d3d6fc73f`.** `guiones/PASE` sigue en `33248b721`: falta el código final.
+> - **Reinicios:** `confirmar` compara con la cuenta tomada al terminar `desplegar`, contenedor por contenedor. Frena si sube o si no está sano; los viejos los avisa `preparar`.
+> - **Dinero que no cuadra:** `preparar` lo avisa y `cerrar` lo anota fila por fila. `confirmar` frena solo por filas nuevas, aunque la cantidad sea la misma, y muestra las viejas como `AVISAR`.
+> - **Un cargo cambiado después de `preparar`:** `desplegar` dice la salida, y `preparar` se puede repetir con TEST cerrado y la fusión hecha.
+> - **La entrada cerrada a mano:** repetir `comprobar` la abre. **Kafka caído:** `cerrar` y `confirmar` dan `PARAR`.
+> - **La hora:** `cerrar` da `PARAR` desde las 12:00 (desde las 16:00 si TEST ya estaba cerrado); `desplegar` avisa desde las 14:00.
+> - **`fijar.sh`** falla si la hoja o `instalar.sh` no quedan con los códigos nuevos.
+> - **Batería, sin red** ([salida](./evidencia/bateria-1744ed7e0.txt)): `revision` 45 de 45, `frenos` 29 de 29, `fallas` 34 de 34 y los cortes, todos en `SEGUIR` al repetir. Con los guiones de antes, `revision` da `MAL` donde estaba cada falla.
+> - **Sin ensayar:** el servidor real y la app de Coolify. `confirmar` se probó bloque por bloque, no de punta a punta con servicios.
+
+> **CIERRE del 27/12, 03:40 UTC.**
 > - **Guiones: `7cbbb9e93857568bac6b22b7c0885a370989f67d`.** La [hoja corta](../2026-12-25-d1-pases/HOJA-CORTA.md) y `instalar.sh` ya los tienen fijados. `guiones/PASE` sigue en `33248b721`: falta el código final, y se pone con `guiones/fijar.sh`.
 > - **Horario: domingo 27, preparación de 08:00 a 10:00 y pase de 10:00 a 16:00, hora de Bolivia.** El límite para cerrar sigue siendo las 12:00, y volver atrás tiene que terminar antes de las 20:00: esos dos no se corrieron. Los choques con lo automático están en la guía, «Lo automático, contra el horario del domingo».
 > - **La dirección de TEST ya no está fija en ningún comando:** `comprobar` la exige en `DOMINIO_DE_TEST` y, sin ella, dice `PARAR` antes de hacer nada.
