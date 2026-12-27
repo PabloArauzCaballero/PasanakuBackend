@@ -1,8 +1,8 @@
-> **AVANCE: 20 / 23 — 87,0 %.**
+> **AVANCE: 21 / 23 — 91,3 %.**
 
 # Reporte — Ensayo del pase completo a TEST, ida y vuelta
 
-> **DETENIDO por orden del usuario, 26/12 22:24 UTC.** Código: SEGUIR, sin frenos. **Guiones del servidor (S2, `bdd403577`): PARAR**, por el freno de «alarmas» de abajo. Ensayado de `2cb096d08` a `2dd060be4` (#1205) y vuelta, con los servicios reales en Docker.
+> **Retomado el 27/12. Código: SEGUIR. Guiones (`489fa6b9b`): SEGUIR en las etapas**, sin ningún PARAR sin explicar. Falta repetir con los guiones y el SHA finales. Ver «Segunda pasada»; lo de abajo que hable de «alarmas» quedó corregido.
 > Vale también para `33248b721`, la fusión de #1205 en `dev`: los archivos son los mismos (`git diff` vacío, mismo árbol `69d426e32`).
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s1-ensayo-pase-completo-20261226`
@@ -157,3 +157,20 @@ Salidas en [`evidencia/`](./evidencia/) y guiones propios en [`ensayo/`](./ensay
 
 ## Decisiones y ambigüedades
 - Ninguna abierta. Encender la entrega automática en TEST sigue siendo decisión de la orquestadora y del usuario (paso 8-D).
+
+
+## Segunda pasada (27/12), guiones `489fa6b9b`, código `33248b721`
+
+| Etapa | Resultado | Salida |
+|---|---|---|
+| preparar | 4 PARAR: CI completa pendiente, fichas sin cargar y datos sintéticos. El 3-B dio SEGUIR (537 tablas; 18 s y 17 s) | — |
+| cerrar | SEGUIR, 12 s. Antes frenó bien por disco (38 GB de 40) | [salida](./evidencia/servidor2-cerrar.txt) |
+| desplegar | SEGUIR, 214 s, sin construir imágenes | [salida](./evidencia/servidor2-desplegar.txt) |
+| comprobar | 13 de 14; el otro PARAR era de restos en Kafka del montaje, y `reprocesar` lo resolvió | [salida](./evidencia/servidor2-comprobar.txt) |
+| confirmar | 2 PARAR, iguales en el respaldo de antes del pase (datos sintéticos) | [salida](./evidencia/servidor2-confirmar.txt) |
+| abrir | SEGUIR | [salida](./evidencia/servidor2-abrir.txt) |
+| volver, con el vigía | Ausente y cortado: PARAR sin tocar la base. Sano: SEGUIR en 198 s | [salida](./evidencia/servidor2-volver.txt) |
+
+Comparación de `volver` contra el respaldo (537 tablas, funciones, secuencias y restricciones): las restricciones son las mismas (cambia cómo se imprimen), hay actividad posterior de los servicios, y las semillas de la versión vieja agregan 2 impuestos y 1 umbral por correr en un día distinto.
+
+Hecho a mano o simulado en esta pasada: estados de `preparar`, `canales`, `comprobar` y `confirmar` anotados a mano; fichas de 3 administradores sintéticos; la persona que lee la alarma; el paso 7-B; la marca de pase en curso repuesta para probar `volver` después de `abrir`.

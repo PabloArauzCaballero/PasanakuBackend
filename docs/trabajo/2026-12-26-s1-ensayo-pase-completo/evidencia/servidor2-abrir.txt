@@ -1,0 +1,7 @@
+[1/3] Paso 3 · Administradores sin ficha de personal ... SEGUIR
+[2/3] Paso 7-B · Cargar la espera de la cuenta destino ... SEGUIR
+[3/3] Paso 8 · Volver a prender lo automático ... SEGUIR
+
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-abrir.txt
+SEGUIR
+salida 0 · 1s

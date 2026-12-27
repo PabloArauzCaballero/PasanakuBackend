@@ -1,0 +1,100 @@
+== antes
+   base en uso: usuarios 49 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+== respaldo ausente, con el vigia prendido
+    /opt/aportaya/respaldos/antes-del-pase-20261227T034612Z.dump
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    /opt/aportaya/pase/bloques/142.sh: line 7: /opt/aportaya/respaldos/antes-del-pase-20261227T034612Z.dump: No such file or directory
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    PARAR: el respaldo no se puede leer. No se toco la base en uso
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-volver.txt
+PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo · guia, linea 2520
+PARAR: 1 sin resolver
+salida 1 · 1s
+   base en uso: usuarios 49 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+== respaldo cortado, con el vigia prendido
+    /opt/aportaya/respaldos/antes-del-pase-20261227T034612Z.dump
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    pg_restore: error: could not read from input file: end of file
+    NOTICE:  database "pasanaku_vuelta" does not exist, skipping
+    PARAR: el respaldo no se puede leer. No se toco la base en uso
+Resumen, para mandar a la orquestadora: /opt/aportaya/respaldos/pase/resumen-volver.txt
+PARAR: el respaldo no se puede leer. No se toco la base en uso · Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo · guia, linea 2520
+PARAR: 1 sin resolver
+salida 1 · 1s
+   base en uso: usuarios 49 · asientos 31 · debe 18150.00 · haber 18150.00 · bases: pasanaku · con este pase: t
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+== respaldo sano, con el vigia prendido
+   (la fusion se deshizo)
+Esto VUELVE A LA VERSION DE ANTES. Se pierde lo cargado en TEST desde este respaldo:
+  respaldo de las (no esta el archivo), hora de Bolivia
+  se pierden: 550 importe BOB
+  se pierden: 2 movimientos BOB
+  se pierden: 4 personas 
+  TEST YA SE ABRIO con la version nueva: hay personas que pudieron cargar datos.
+[1/1] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+Avisar a la orquestadora: tiene que deshacer la fusion en test. Se espera hasta 60 minutos.
+[1/2] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+[2/2] Si algo sale mal: volver atrás · Se pierde todo lo que se haya cargado en TEST después del respaldo ... SEGUIR
+SEGUIR: TEST volvio a la version de antes. El despliegue automatico sigue en pausa; si no se reintenta hoy: bash pase/pase.sh abandonar
+salida 0 · 198s
+{"servicio":"gateway","estado":"en linea","contrato":"2"}
+   base en uso: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00 · bases: pasanaku pasanaku_pase_1227041028 · con este pase: f
+   entrada: 1 · servicios: 17 · vigia: active, mantenimiento no
+   respaldo contra la base en uso:
+   respaldo: usuarios 45 · asientos 30 · debe 18100.00 · haber 18100.00
+   tabla por tabla: 3695 lineas, 537 tablas; distintas:
+< aportes.evento_dominio 19 02ae5694a5b937e6023d2e08c598d2ce
+> aportes.evento_dominio 24 24ddca2353d56b2f8e132b65a122d565
+< aportes.shedlock 2 52e89649e7be8f0dd346f229fd467e21
+> aportes.shedlock 2 1df4a8f8eb790e6b3bae154fa244b344
+< auditoria.disponibilidad_servicio_dia 34 7fcea62d069db784b384941480d68dfe
+> auditoria.disponibilidad_servicio_dia 34 56a9ba4698d6bbd04425a730b713ee20
+< auditoria.evento_consumido 945 a5a9abb4f3901f5434d79555929447fc
+< auditoria.evento_dominio 588 eeb81e9bcea2c6ad8f4e9771998560f7
+> auditoria.evento_consumido 1238 ca5d92e85f1a5662517f6b7b4515058d
+> auditoria.evento_dominio 788 a6d7452b505774a6d44e70d6036fd49f
+< auditoria.indicador_kpi 281 a6451a14afa21242da2ef9ec42982ae2
+> auditoria.indicador_kpi 300 af06010596774e50383c40f13668855a
+< auditoria.shedlock 3 c127d3899792097e4eb3e913a7639d42
+> auditoria.shedlock 3 25d83d5baaa730206fd62f834de5d9e9
+< catalogo.impuesto 8 a5f5ff34a18745846e3173f0491611d8
+> catalogo.impuesto 10 85c48bef42a6ded7999d42e2d2654bce
+< catalogo.umbral_reporte_uif 21 aebd5f2e9ae0d5bf7914da031c72e54e
+> catalogo.umbral_reporte_uif 22 1367f58dbe6059a944ac4c54224bd04e
+< conversaciones.shedlock 2 600e441227beb1189643b8adde2a5d3f
+> conversaciones.shedlock 2 bd9d671fa0096b5d65dc822fead327a2
+< cumplimiento.shedlock 2 618c3380dcef333b2955a298e381845f
+> cumplimiento.shedlock 2 22ce77a4b6a0a99d30dc3d5113dd29fe
+< entregas.evento_dominio 260 787b75a38d3751845040742c37692643
+> entregas.evento_dominio 312 c0345c347cefdfe65f1c052cb0080fb9
+< entregas.shedlock 3 e1b85582a3b7e554ff779588698fb42b
+> entregas.shedlock 3 f01a0b04619e726806c9f022766e6e7b
+< erp.shedlock 2 6125e8a564673918ad9f6baff9d01060
+> erp.shedlock 2 4db5574c3cc6c2903a0376801793810f
+< garantia.evento_dominio 21 40082c089451a0ac80825c1eaf27022b
+> garantia.evento_dominio 30 015e48a2720fc71cb31a2bf8fba76570
+< garantia.shedlock 2 e400029b8d3b67137a45b876b60f6721
+> garantia.shedlock 2 5d8be10eadabf5865fc64a7f57b7fdf4
+< grupos.evento_dominio 24 af871d445f7eb117684af0e9d75ddfd5
+> grupos.evento_dominio 34 fc8f20800c44dc8a7ea5743a36a3f3fd
+< grupos.shedlock 5 b58f40b75f199572d323e0e34325d88a
+> grupos.shedlock 5 9a7a19e197433176c292182c3b07c7d4
+< identidad.dispositivo 30 ce415f8afbc2665d6911d0a95b5d03a7
+> identidad.dispositivo 30 c2c7dc7e2736d0ede0332867b3c03766
+< identidad.evento_dominio 93 ba679c310c4d02f00843cc736ebc2a1a
+> identidad.evento_dominio 108 23945f6b6ad34a1d307dd5c968fcb05f
+== el vigia, durante todo esto
+ALERTA sin_consumidor notificaciones-avisos-de-alarmas: estado Empty, atraso 0
+ALERTA sin_consumidor notificaciones-conversiones: estado Empty, atraso 0
+ALERTA sin_consumidor notificaciones-permiso-marketing: estado Empty, atraso 0
+ALERTA sin_consumidor notificaciones-soporte-respondido: estado Empty, atraso 0
+ALERTA sin_consumidor notificaciones-soporte-vencido: estado Empty, atraso 0
+ALERTA sin_consumidor nucleo-financiero-diligencias: estado Empty, atraso 0
+ALERTA sin_consumidor nucleo-financiero-hechos-del-erp: estado Empty, atraso 0
+ALERTA sin_consumidor nucleo-financiero-pagos-por-aplicar: estado Empty, atraso 0
+ALERTA sin_consumidor nucleo-financiero-reparto-del-cierre: estado Empty, atraso 0
+ALERTA sin_consumidor publicidad-cuentas-de-negocio: estado Empty, atraso 0
+ALERTA sin_consumidor conversaciones-soporte-6ed3927d075e: estado Empty, atraso 0
+ALERTA sin_consumidor reproceso-aportaya.entregas.desembolso_acreditado: estado Empty, atraso 1

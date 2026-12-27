@@ -54,6 +54,7 @@ chmod +x $R/bin/*.sh
 # systemctl: encendido o apagado, en archivos. El vigia lo hace andar vigia-andando.sh mientras su timer este encendido.
 cat > "$F/bin/systemctl" <<C
 #!/usr/bin/env bash
+[ \$1 != list-timers ] || { for f in $F/timers/*; do [ -e "\$f" ] && echo "\$(basename "\$f")"; done; exit 0; }
 a=\$1; shift; r=0; for u in "\$@"; do case \$u in -*) continue ;; esac; f=$F/timers/\$u
 case \$a in start|enable) touch \$f ;; stop|disable) rm -f \$f ;; is-active) [ -e \$f ] && echo active || { echo inactive; r=3; } ;; esac; done; exit \$r
 C

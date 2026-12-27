@@ -58,7 +58,7 @@
 | H1.S4.M1 | Montaje con forma de servidor: carpetas, nombres de contenedores, vigía y Coolify simulado | `pase.sh ver` responde | `bash pase/pase.sh ver` | HECHO |
 | H1.S4.M2 | Cerrar, desplegar, comprobar, confirmar y abrir | Cada etapa termina en SEGUIR | `bash pase/pase.sh <etapa>` | A MEDIAS |
 | H1.S4.M3 | Reabrir después de cerrar, con operaciones hechas después de reabrir | No se pierde ninguna operación al volver a cerrar | huella por tabla y mayor | HECHO |
-| H1.S4.M4 | Volver, con el vigía andando | El vigía no interfiere y la base queda igual a la del respaldo | huella por tabla | A MEDIAS |
+| H1.S4.M4 | Volver, con el vigía andando | El vigía no interfiere y la base queda igual a la del respaldo | huella por tabla | HECHO |
 | H1.S4.M5 | Respaldo cortado | El guion da PARAR y no toca la base | `bash pase/pase.sh <etapa>` con el archivo truncado | HECHO |
 | H1.S4.M6 | Respaldo ausente | El guion da PARAR y no toca la base | igual, sin el archivo | HECHO |
 
