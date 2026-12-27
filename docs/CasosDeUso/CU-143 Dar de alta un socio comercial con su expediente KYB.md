@@ -204,6 +204,10 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 ## Criterios de aceptación
 
 ```gherkin
+Dado un negocio con una coincidencia ya liberada
+Cuando se vuelve a aplicar el esquema dos veces
+Entonces la copia queda liberada y el negocio no vuelve a frenarse
+
 Dado un expediente con documentos, representante con KYC, cribado SIN_COINCIDENCIA y cuenta verificada
 Cuando un operador distinto del que lo abrió lo aprueba
 Entonces el expediente queda APROBADO y el socio ACTIVO

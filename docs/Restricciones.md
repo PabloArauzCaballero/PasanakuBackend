@@ -7990,15 +7990,32 @@ CREATE TRIGGER tg_pago_proveedor_con_firmas
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_con_firmas();
 
+-- El dia de carga lo pone la base, no quien escribe. Las facturas de antes no lo tienen y cuentan solo por emision.
+CREATE OR REPLACE FUNCTION fn_ctb_factura_cargada() RETURNS trigger AS $$
+BEGIN
+  NEW.cargada_en := now();
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_factura_proveedor_cargada
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_factura_cargada();
+
 -- Partir una compra: lo que ese proveedor factura en siete días corridos que incluyen a esta, si junto llega al tope y sola
 -- no. Avisa a quien aprueba y, al aprobarse, exige la segunda firma (R-CTB-55).
 CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUMERIC AS $$
   SELECT max(x.suma) FROM erp.factura_proveedor f
    CROSS JOIN LATERAL generate_series(0, 6) d
+   CROSS JOIN LATERAL generate_series(0, 6) c
    CROSS JOIN LATERAL (
      SELECT sum(o.monto) AS suma FROM erp.factura_proveedor o
       WHERE o.tercero_comercial_id = f.tercero_comercial_id AND o.moneda = f.moneda
-        AND o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
+        -- Por la fecha de emision, que la escribe quien carga, o por el dia en que se cargo, que la pone la base.
+        AND (o.id = f.id
+             OR o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
+             OR (o.cargada_en AT TIME ZONE 'America/La_Paz')::date
+                BETWEEN (f.cargada_en AT TIME ZONE 'America/La_Paz')::date - c
+                    AND (f.cargada_en AT TIME ZONE 'America/La_Paz')::date - c + 6)
         AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)
         -- Las que solas llegan al tope ya llevan su segunda firma: no arrastran a las chicas de esa semana.
         AND o.monto < erp.fn_ctb_tope_vigente(o.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)) x
@@ -9217,10 +9234,10 @@ CREATE TRIGGER tg_beneficiario_final_socio_anotar_cribado
 -- Migracion: los controles de antes, tambien los que un cambio de dueno o de representante ya habia borrado del expediente.
 INSERT INTO publicidad.cribado_de_socio
     (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, listas_simuladas, resuelto_por,
-     resuelto_en, creado_en)
+     resuelto_en, creado_en, liberado_por, liberado_en)
 SELECT s.id, c.id, CASE WHEN b.id IS NULL THEN 'NEGOCIO' ELSE 'BENEFICIARIO' END, coalesce(b.nombre, s.razon_social),
        coalesce(b.documento, s.numero_documento), CASE WHEN b.id IS NULL THEN c.usuario_id END, c.resultado,
-       c.listas_simuladas, c.resuelto_por, c.resuelto_en, c.creado_en
+       c.listas_simuladas, c.resuelto_por, c.resuelto_en, c.creado_en, c.liberado_por, c.liberado_en
   FROM cumplimiento.cribado_contraparte c
   JOIN publicidad.socio_comercial s ON s.id = c.referencia_id
   LEFT JOIN LATERAL (SELECT x.id, x.nombre, x.documento FROM publicidad.beneficiario_final_socio x

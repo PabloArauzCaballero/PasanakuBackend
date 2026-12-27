@@ -141,6 +141,8 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS registrado_por 
 COMMENT ON COLUMN erp.cobro_cuenta_por_cobrar.registrado_por IS 'FK, NULL';
 ALTER TABLE erp.cuenta_por_cobrar ADD COLUMN IF NOT EXISTS abierta_por UUID;
 COMMENT ON COLUMN erp.cuenta_por_cobrar.abierta_por IS 'NULL';
+ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS cargada_en TIMESTAMPTZ;
+COMMENT ON COLUMN erp.factura_proveedor.cargada_en IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS correccion_de UUID;
 COMMENT ON COLUMN erp.factura_proveedor.correccion_de IS 'NULL';
 ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS cuenta_gasto_id UUID;

@@ -464,6 +464,7 @@ ALTER TABLE erp.ejercicio_fiscal ALTER COLUMN cerrado_en DROP NOT NULL;
 ALTER TABLE erp.ejercicio_fiscal ALTER COLUMN cerrado_por DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
+ALTER TABLE erp.factura_proveedor ALTER COLUMN cargada_en DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN correccion_de DROP NOT NULL;
 ALTER TABLE erp.factura_proveedor ALTER COLUMN cuenta_gasto_id DROP NOT NULL;

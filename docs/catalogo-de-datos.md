@@ -5200,6 +5200,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `correccion_de` | UUID | Atributo que representa correccion de en el modelo de `factura_proveedor`. | UUID, opcional. | NINGUNA |
 | `cuenta_gasto_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 | `iva_declarado` | DECIMAL(14,2) | Atributo que representa iva declarado en el modelo de `factura_proveedor`. | DECIMAL(14,2), opcional. | NINGUNA |
+| `cargada_en` | TIMESTAMPTZ | Marca temporal o fecha de cargada en `factura_proveedor`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `linea_plantilla_asiento`
 
