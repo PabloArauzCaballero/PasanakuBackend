@@ -50,9 +50,9 @@ public class AvisarRepartoDelCierre {
     public static final OffsetDateTime NADA = OffsetDateTime.of(1970, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     /**
-     * {@code reemitirDesde}: vuelve a mandar los avisos con {@code sinNuevaEntrega} anteriores a ese momento, una sola vez
-     * mientras valga ese mismo candado, para cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que llegue: si no, los
-     * mandaria en cada vuelta.
+     * {@code reemitirDesde}: vuelve a mandar los avisos con {@code sinNuevaEntrega} anteriores a ese momento, una sola vez mientras
+     * valga ese mismo candado, para cuando los recibio un {@code nucleo-financiero} que no leia ese campo. Uno futuro espera a que
+     * llegue: si no, los mandaria en cada vuelta.
      *
      * @return cuantos grupos se avisaron en esta vuelta.
      */

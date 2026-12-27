@@ -45,13 +45,29 @@ retiró después de cobrar y espera su pago nuevo no figura además entre quiene
 | Segundo aviso con alguien ya liquidado | Solo la prueba que faltaba: el código ya lo hacía bien | `CU215SinNuevaEntregaTest` |
 | Restricción de `ANULADO` | Se quita una sola vez | Esquema aplicado dos veces |
 
+### Últimos retoques
+
+| Punto | Qué cambió | Prueba |
+|---|---|---|
+| Motivo de una entrega devuelta | El texto dice «hay que pagarla de nuevo o confirmar de quién es». El código del contrato no cambia | `cierres-por-revisar.spec.ts` |
+| «No se sabe» de quién es | Alarma propia, `ALR-72`: cuántos grupos y desde cuándo, sin datos de personas | `CU65AlarmaDeTurnoSinDuenoTest` (2) y el ensayo de abajo |
+| «Una sola vez» | Se dice que depende del candado, y que repetir no mueve plata | — |
+| Dos pruebas que faltaban | Una devuelta que no se hace de nuevo deja de figurar por pagar; el pago nuevo que llega antes que la devolución del anterior | `CU215CierreQueSeRetomaTest`, `CU65DeQuienEsElTurnoDevueltoTest` |
+| De quién es un turno | La prueba pregunta con identidad de sistema | `BaseDeTurnoDevuelto` |
+
+**Ensayo de `ALR-72`**, con las consultas reales entrando como `rol_alarmas` (`despliegue/alertas/probar_con_el_rol.py`, que corre en el CI):
+suena con uno que no se sabe, y calla si el dato está o si el cupo ya tiene otro dueño; 52 consultas, 0 fallas. De punta a punta, en una
+base propia con catálogos: en orden → disparada para `TESORERIA` → sigue vigente sin repetirse → resuelta al escribir la respuesta con la
+sentencia del procedimiento, que la segunda vez no cambia nada.
+
 ### Retiros de antes, sin el dato
 
 Se completa con el primer aviso sobre un turno suyo, antes de aplicarlo. `ACREEDORA` es siempre «no». Las demás salen de cuándo se entregó
 algún turno suyo y de cuándo `grupos` anotó que cobró: si los dos son anteriores al retiro, «sí»; si los dos son posteriores, «no».
 
-**Si no coinciden o falta uno, queda vacío y no se supone nada**: ese turno no se paga, no se anula ni se reparte, y el grupo espera. El
-trabajo de `grupos` escribe en cada vuelta cuántos hay. Para verlos:
+**Si no coinciden o falta uno, queda vacío y no se supone nada**: ese turno no se paga, no se anula ni se reparte, y el grupo espera. Suena
+`ALR-72`, con la cantidad y la fecha del más viejo. Qué hacer: `docs/operacion/alarmas/ALR-72-entrega-devuelta-sin-saber-de-quien.md`. Para
+verlos:
 
 ```sql
 SELECT s.id AS solicitud, s.posicion, s.solicitado_en, t.id AS turno, t.confirmado_en AS entregado,
@@ -197,6 +213,11 @@ anterior: 10 de 25 en `entregas` (2 del pago, 5 de la aclaración y 3 de la refe
 En la tercera, quitando cada arreglo: 8 de 14 en `grupos` y 2 de 12 en `nucleo-financiero`. Las de quien sí había cobrado y la de `ACREEDORA` pasan
 con y sin el cambio, como corresponde.
 
+En los últimos retoques se repitieron unidad, web y contrato de `grupos` y `nucleo-financiero` (los mismos conteos), `CU65*` (66) y
+`CU215*` (36) con base y rol reales, `comun-pruebas` (72), el simulado (820) y repartos y cierres del backoffice (8). Sin
+`completarSiYaHabiaCobrado` al marcar el cobro falla solo la prueba del pago nuevo que llega antes; sin mirar `sinNuevaEntrega` en los
+cierres por revisar, solo la de la devuelta que no se hace de nuevo.
+
 `scripts/regenerar.sh --rapido` al día, esquema aplicado dos veces sin error y los 17 `scripts/verificar_*.py` en verde.
 
 **Sin comprobar:** no hay Flutter en este entorno, así que la línea de la app (`AP-CU12-20` como rechazo definitivo) no se compiló ni se
@@ -205,7 +226,7 @@ probó. `typecheck` del backoffice da 33 errores, todos por el cliente de `publi
 ## Base y contratos
 
 - `orden_desembolso`: `devuelta_en`, `devolucion_ref` (única), `motivo_devolucion` y estado `DEVUELTA_POR_BANCO`. `turno`: `devuelto_en`.
-  `cuenta_bancaria_beneficiario`: `en_espera_desde` e índice de la cola. Función `fn_des_pagos_sin_devolver` y su disparador.
+  `cuenta_bancaria_beneficiario`: `en_espera_desde` e índice de la cola. Función `fn_des_pagos_sin_devolver` y su disparador; `fn_ops_devueltas_sin_saber_de_quien`, solo para `rol_alarmas`.
 - `entregas` 6.5.0 (`listarCuentasPorVerificar`), `grupos` 3.14.0 (`identificarCompanero`, `participanteId`), `nucleo-financiero` 3.49.0
   (destino `PARTICIPANTE`, `nombreEnElGrupo`, `grupoNombre`). Todos compatibles, sin campos obligatorios nuevos.
 - `nucleo-financiero` 3.48.0 ya lo usa `claude/f1-g2-tarifas-20261227`: por eso esta va en 3.49.0.

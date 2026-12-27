@@ -31,7 +31,8 @@ class CU65AlarmaDeTurnoSinDuenoTest extends BaseDeTurnoDevuelto {
                         ultimo.id()))
                 .isEqualTo("true");
 
-        // Si el cupo pasa a otra persona, el turno tiene dueño segun como este ella en el grupo: los mismos estados en los dos lados.
+        // Si el cupo pasa a otra persona, el turno tiene dueño segun como este ella en el grupo: los mismos estados en
+        // los dos lados.
         UUID otra = turnos.get(1).participanteId();
         dslFixtura.execute(
                 "UPDATE grupos.cupo SET participante_id = ? WHERE id = (SELECT cupo_id FROM grupos.turno WHERE id = ?)",
@@ -54,15 +55,17 @@ class CU65AlarmaDeTurnoSinDuenoTest extends BaseDeTurnoDevuelto {
     @Test
     @DisplayName("rls: solo el rol de las alarmas la ejecuta, y ese rol no lee los turnos ni los retiros")
     void soloLaAlarma() {
-        assertThat(dslFixtura.fetchValue(
-                        """
+        assertThat(
+                        dslFixtura.fetchValue(
+                                """
                         SELECT string_agg(rolname, ',') FROM pg_roles
                          WHERE NOT rolsuper AND rolname !~ '^pg_'
                            AND has_function_privilege(oid, 'aportes.fn_ops_devueltas_sin_saber_de_quien()', 'EXECUTE')
                         """))
                 .isEqualTo("rol_alarmas");
-        assertThat(dslFixtura.fetchValue(
-                        """
+        assertThat(
+                        dslFixtura.fetchValue(
+                                """
                         SELECT has_table_privilege('rol_alarmas', 'grupos.turno', 'SELECT')
                             OR has_table_privilege('rol_alarmas', 'grupos.solicitud_retiro', 'SELECT')
                         """))
