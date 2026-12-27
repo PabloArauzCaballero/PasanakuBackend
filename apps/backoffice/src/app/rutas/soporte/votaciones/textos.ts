@@ -25,7 +25,7 @@ export const textosDeVotaciones = {
   buscar: 'Buscar',
   incluirTerminadas: 'Incluir las que ya terminaron',
   inicioTitulo: 'Buscá un grupo para ver sus votaciones.',
-  inicioExplicacion: 'Escribí su nombre o su código. La búsqueda no queda en la dirección de la página.',
+  inicioExplicacion: 'Escribí su nombre o su código. Vas a ver las que están abiertas.',
   nadaTitulo: 'No encontramos votaciones abiertas con esa búsqueda.',
   nadaTituloTodas: 'No encontramos votaciones con esa búsqueda.',
   nadaExplicacion: 'Revisá el nombre o el código. Si la votación ya terminó, marcá «Incluir las que ya terminaron».',

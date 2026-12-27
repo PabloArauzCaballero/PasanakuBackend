@@ -100,6 +100,14 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
     })
   }
 
+  // CU-63 (2026-12-27): Riesgos detiene votaciones desde Soporte sin recibir los tickets.
+  it('Soporte y Riesgos abren «Soporte»; nadie más llega a detener una votación', () => {
+    const frenan = [...CATALOGO.roles].filter((rol) => alcanza('VOTACION_FRENAR', tokenDe(rol), true)).sort()
+    expect(frenan).toEqual(['RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT'])
+    for (const rol of frenan) expect(alcanza('ver:soporte', tokenDe(rol), true)).toBe(true)
+    expect(alcanza('TICKET_ATENDER', tokenDe('RESPONSABLE_RIESGOS'), true)).toBe(false)
+  })
+
   it('participante y organizador (los roles de la app) solo tienen tablero y ayuda en el backoffice', () => {
     for (const rol of ['PARTICIPANTE', 'ORGANIZADOR']) {
       expect(alcanza('ver:tablero', tokenDe(rol), true)).toBe(true)
