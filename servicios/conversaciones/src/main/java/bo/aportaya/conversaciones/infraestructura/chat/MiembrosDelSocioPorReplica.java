@@ -76,30 +76,49 @@ public class MiembrosDelSocioPorReplica implements MiembrosDelSocio {
      */
     public boolean aplicar(
             UUID socioId, UUID usuarioId, RolDeSocio rol, boolean activo, long versionOrigen, OffsetDateTime ahora) {
-        return leer(() -> dsl.insertInto(MIEMBRO_SOCIO_CHAT)
-                        .set(MIEMBRO_SOCIO_CHAT.ID, UUID.randomUUID())
-                        .set(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID, socioId)
-                        .set(MIEMBRO_SOCIO_CHAT.USUARIO_ID, usuarioId)
-                        .set(MIEMBRO_SOCIO_CHAT.ROL, rol.name())
-                        .set(MIEMBRO_SOCIO_CHAT.ACTIVO, activo)
-                        .set(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN, versionOrigen)
-                        .set(MIEMBRO_SOCIO_CHAT.ACTUALIZADO_EN, ahora)
-                        .onConflict(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID, MIEMBRO_SOCIO_CHAT.USUARIO_ID)
-                        .doUpdate()
-                        .set(MIEMBRO_SOCIO_CHAT.ROL, rol.name())
-                        .set(MIEMBRO_SOCIO_CHAT.ACTIVO, activo)
-                        .set(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN, versionOrigen)
-                        .set(MIEMBRO_SOCIO_CHAT.ACTUALIZADO_EN, ahora)
-                        .setNull(MIEMBRO_SOCIO_CHAT.VERSION_SIN_APLICAR)
-                        // Con una version sin aplicar no abre nada anterior a ella, y ella misma si se puede
-                        // reprocesar.
-                        .where(MIEMBRO_SOCIO_CHAT
-                                .VERSION_SIN_APLICAR
-                                .isNull()
-                                .and(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN.lt(versionOrigen))
-                                .or(MIEMBRO_SOCIO_CHAT.VERSION_SIN_APLICAR.le(versionOrigen)))
-                        .execute()
-                == 1);
+        return leer(() -> {
+            boolean cambio = dsl.insertInto(MIEMBRO_SOCIO_CHAT)
+                            .set(MIEMBRO_SOCIO_CHAT.ID, UUID.randomUUID())
+                            .set(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID, socioId)
+                            .set(MIEMBRO_SOCIO_CHAT.USUARIO_ID, usuarioId)
+                            .set(MIEMBRO_SOCIO_CHAT.ROL, rol.name())
+                            .set(MIEMBRO_SOCIO_CHAT.ACTIVO, activo)
+                            .set(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN, versionOrigen)
+                            .set(MIEMBRO_SOCIO_CHAT.ACTUALIZADO_EN, ahora)
+                            .onConflict(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID, MIEMBRO_SOCIO_CHAT.USUARIO_ID)
+                            .doUpdate()
+                            .set(MIEMBRO_SOCIO_CHAT.ROL, rol.name())
+                            .set(MIEMBRO_SOCIO_CHAT.ACTIVO, activo)
+                            .set(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN, versionOrigen)
+                            .set(MIEMBRO_SOCIO_CHAT.ACTUALIZADO_EN, ahora)
+                            .setNull(MIEMBRO_SOCIO_CHAT.VERSION_SIN_APLICAR)
+                            // Con una version sin aplicar no abre nada anterior a ella, y ella misma si se puede
+                            // reprocesar. Nunca hacia atras de la ya aplicada: la pudo avanzar una replica de la
+                            // version
+                            // anterior, que no conoce la marca.
+                            .where(MIEMBRO_SOCIO_CHAT
+                                    .VERSION_SIN_APLICAR
+                                    .isNull()
+                                    .and(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN.lt(versionOrigen))
+                                    .or(MIEMBRO_SOCIO_CHAT
+                                            .VERSION_SIN_APLICAR
+                                            .le(versionOrigen)
+                                            .and(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN.le(versionOrigen))))
+                            .execute()
+                    == 1;
+            limpiarMarcaSuperada(socioId, usuarioId);
+            return cambio;
+        });
+    }
+
+    /** Ya se aplico algo posterior a lo que habia quedado pendiente: no queda nada por verificar. */
+    private void limpiarMarcaSuperada(UUID socioId, UUID usuarioId) {
+        dsl.update(MIEMBRO_SOCIO_CHAT)
+                .setNull(MIEMBRO_SOCIO_CHAT.VERSION_SIN_APLICAR)
+                .where(MIEMBRO_SOCIO_CHAT.SOCIO_COMERCIAL_ID.eq(socioId))
+                .and(MIEMBRO_SOCIO_CHAT.USUARIO_ID.eq(usuarioId))
+                .and(MIEMBRO_SOCIO_CHAT.VERSION_SIN_APLICAR.lt(MIEMBRO_SOCIO_CHAT.VERSION_ORIGEN))
+                .execute();
     }
 
     /**

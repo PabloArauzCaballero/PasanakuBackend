@@ -50,6 +50,7 @@ métricas; consultas de alarmas con su rol; regresión.
 | H2.S1.M5 | Procedimientos con lo que de verdad pasa | ALR-60 no promete de más | `verificar_boveda.py` | HECHO |
 | H2.S1.M6 | Regresión y reporte | Todo en verde | comandos del hito | HECHO |
 | H2.S1.M7 | Ids libres (ALR-68 y ALR-69), caso de ALR-68 en `ensayo_alarmas.sh` y persona inexistente probada con Kafka | No se pisan ids; el aviso sin persona queda en la cola muerta | ensayo y `CU155CambioSinAplicarKafkaTest` | HECHO |
+| H2.S1.M8 | No reabrir hacia atrás con réplicas de dos versiones, y limpiar la marca superada | El reproceso de v3 no pisa una v4 aplicada | `CU155SinVerificarRepositorioTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

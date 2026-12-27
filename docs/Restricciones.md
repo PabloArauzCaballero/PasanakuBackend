@@ -6794,7 +6794,8 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 -- ALR-68 · accesos de un negocio negados porque un cambio no se pudo aplicar en el chat. Solo cuantos: ni de quien ni de que negocio.
 CREATE OR REPLACE FUNCTION fn_ops_accesos_sin_verificar()
 RETURNS TABLE (cuantos BIGINT) AS $$
-  SELECT count(*) FROM conversaciones.miembro_socio_chat WHERE version_sin_aplicar IS NOT NULL
+  -- Una marca ya superada (la aplico una replica que no la conoce) no cuenta.
+  SELECT count(*) FROM conversaciones.miembro_socio_chat WHERE version_sin_aplicar >= version_origen
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque

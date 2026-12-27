@@ -84,6 +84,48 @@ class CU155SinVerificarRepositorioTest extends BaseDelChat {
         assertThat(aplicar(true, 0)).isTrue();
     }
 
+    @Test
+    @DisplayName("rechaza reabrir con el reproceso de lo que fallo si una replica anterior ya aplico algo posterior")
+    void laReplicaAnteriorAplicoUnaPosterior() {
+        aplicar(true, 1);
+        marcar(3);
+        long antes = cuantasSinVerificar();
+        comoLaVersionAnterior(false, 4);
+        assertThat(cuantasSinVerificar()).isEqualTo(antes - 1); // ya no hay nada por verificar
+
+        assertThat(aplicar(true, 3)).isFalse();
+        assertThat(activo()).isFalse();
+        assertThat(columna("version_origen")).isEqualTo(4L);
+        assertThat(columna("version_sin_aplicar")).isNull();
+    }
+
+    @Test
+    @DisplayName("reintento de lo pendiente: cierra lo que una replica anterior abrio con un aviso tardio")
+    void laReplicaAnteriorAbrioConUnaTardia() {
+        aplicar(true, 1);
+        marcar(3);
+        comoLaVersionAnterior(true, 2);
+        assertThat(activo()).isTrue();
+        assertThat(cuantasSinVerificar()).isPositive(); // sigue pendiente: la alarma lo ve
+
+        assertThat(aplicar(false, 3)).isTrue();
+        assertThat(activo()).isFalse();
+        assertThat(columna("version_sin_aplicar")).isNull();
+    }
+
+    /** La escritura de la version anterior del servicio, que no conoce la columna de la marca. */
+    private void comoLaVersionAnterior(boolean activo, long version) {
+        new JdbcTemplate(ComoElServicio.dueno())
+                .update(
+                        "UPDATE conversaciones.miembro_socio_chat SET activo = ?, version_origen = ? "
+                                + "WHERE socio_comercial_id = ? AND usuario_id = ? AND version_origen < ?",
+                        activo,
+                        version,
+                        socio,
+                        persona,
+                        version);
+    }
+
     private boolean aplicar(boolean activo, long version) {
         return replica.aplicar(socio, persona, RolDeSocio.ATENCION, activo, version, OffsetDateTime.now());
     }

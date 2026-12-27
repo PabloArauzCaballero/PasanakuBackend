@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 12 — 100 %.**
+> **AVANCE: 13 / 13 — 100 %.**
 
 # Reporte — Quien atiende un negocio: el aviso que no se pudo aplicar
 
@@ -20,6 +20,7 @@
 | H2.S1.M5 | ALR-60 dice solo lo suyo; dos procedimientos nuevos | `verificar_boveda.py` | PASS |
 | H2.S1.M6 | Regresión; cada parte del arreglo, deshecha, deja pruebas en rojo | ver evidencia | PASS · [regresión](evidencia/pruebas-h2.txt) · [deshaciendo](evidencia/mutaciones.txt) |
 | H2.S1.M7 | Las alarmas son ALR-68 y ALR-69 (61 y 62 ya estaban tomados); ALR-68 tiene su caso de ensayo; el aviso de una persona que no existe queda en la cola muerta y no traba al siguiente | `ensayo_alarmas.sh`, `CU155CambioSinAplicarKafkaTest` | PASS · [ensayo](evidencia/ensayo-alr68.txt) |
+| H2.S1.M8 | Con réplicas de dos versiones a la vez, el reproceso de lo que falló no deshace algo posterior, y la marca superada se limpia y no suena | `CU155SinVerificarRepositorioTest` | PASS · [sin el cambio](evidencia/replicas-sin-el-cambio.txt) |
 
 ## A medias
 ninguna
@@ -41,6 +42,9 @@ ninguna
 - Iba en una rama aparte; la coordinación pidió sumarlo a la rama de este encargo
 
 ## Riesgos residuales
+- **Orden de despliegue: la columna va antes que el código.** El servicio nuevo no funciona sin `version_sin_aplicar`
+- Mientras convivan réplicas de las dos versiones, la anterior puede abrir con un aviso tardío algo que sigue pendiente; queda
+  contado en ALR-68 y el reproceso de lo pendiente lo cierra
 - Si no se puede escribir la fila, el cambio se reintenta sin tope y **demora los avisos que siguen en esa partición**; si era
   una baja, ese acceso sigue como estaba hasta corregir la causa. Suena ALR-69
 - ALR-69 depende de la métrica: con Prometheus caído no suena por sí sola (lo cubre ALR-38 para el servicio)
