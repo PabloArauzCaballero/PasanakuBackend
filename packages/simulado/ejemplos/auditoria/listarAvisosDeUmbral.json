@@ -1,0 +1,64 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarAvisosDeUmbral",
+  "metodo": "get",
+  "ruta": "/indicadores/avisos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "codigo",
+            "unidad": "unidad",
+            "sentido": "SOBRE",
+            "umbral": "umbral",
+            "activo": true,
+            "ultimoAvisoDia": "2026-01-15",
+            "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "codigo",
+            "unidad": "unidad",
+            "sentido": "SOBRE",
+            "umbral": "umbral",
+            "activo": true,
+            "ultimoAvisoDia": "2026-01-15",
+            "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU98-01",
+        "mensaje": "Periodo invalido",
+        "detalle": {},
+        "trazaId": "traza-listarAvisosDeUmbral-rechazo"
+      }
+    }
+  }
+}

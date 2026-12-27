@@ -67,7 +67,7 @@ comodín de la siembra no lo invita), nace sin nadie asignado y se da con aproba
 |---|---|
 | `TABLERO_VER`, `TABLERO_FINANCIERO_VER`, `TABLERO_COMERCIAL_VER`, `TABLERO_SISTEMAS_VER` | Bajo |
 | `TABLERO_META_APROBAR` (solo lo tiene `DIRECCION`) | Alto |
-| `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` | Pendiente: el permiso nace en ERP y se suma al unir |
+| `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` | Alto. Solo `DIRECCION`; incompatible con `CONTABILIDAD_ERP_COMPRAS`, `_CUENTAS_POR_PAGAR` y `_PAGAR` |
 
 No mueve dinero, no administra personas y no tiene `AUDITORIA_LEER`. «Nadie aprueba su propia meta» es una regla por objeto y
 vive en tableros, no en los pares incompatibles.
@@ -163,6 +163,34 @@ Cada función de una misma línea (pedir, aprobar, pagar; armar, aprobar; cobrar
 | D-8 | ¿Quién aprueba compras, facturas y presupuesto? Hoy Contabilidad hace todo | `FINANCE_MANAGER` (Jefatura financiera): aprueba y deja de pagar, cobrar y ejecutar, que queda en Tesorería. Deja de ser un duplicado |
 
 Los plazos de D-3, D-4 y D-6 son propuestas, no exigencias de una norma. Tiene que confirmarlos Cumplimiento.
+
+## 6-bis. Decisiones del dueño (2026-12-27): D-1 y D-7
+
+**D-1, aplicada por la siembra.** El administrador general (`SUPER_ADMIN` y `ADMIN_PLATAFORMA`) ve todo y da accesos, pero no
+mueve plata, no revela datos ocultos ni restablece claves.
+
+| Cargo | Pierde | Gana |
+|---|---|---|
+| `SUPER_ADMIN` | `SEGURIDAD_ACCESO_RESTABLECER`, `SEGURIDAD_FACTOR_REINSCRIBIR`, `FONDO_ADMINISTRAR`, `INVERSION_OPERAR` | nada |
+| `ADMIN_PLATAFORMA` | lo anterior y `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR`, `PAGO_SIMULAR` | nada |
+| `TESORERIA` | nada | `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR`, `PAGO_SIMULAR` |
+| `FINANCE_MANAGER` | nada | `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR` |
+
+- La primera vez se aplica solo con **dos** personas activas en `RESPONSABLE_SEGURIDAD` y **una** en `TESORERIA`. Si faltan, no cambia
+  nada y la siembra dice cuál falta. Después de dar los cargos: `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql`.
+- Aplicada, ninguna siembra devuelve las tareas (R-SEG-32). Si un cargo queda bajo su mínimo, avisa la siembra y suena ALR-78.
+  Seguridad no baja de dos personas sin nombrar antes a otra (R-SEG-33). Sin salida desde la pantalla:
+  `docs/operacion/emergencia-de-accesos.md`.
+- El pago simulado solo existe con perfil `local` o `test`: en producción la ruta no se crea (ya probado en `aportes`).
+- Pares incompatibles: ninguno de los cuatro permisos que recibe Tesorería está en un par. Queda para mirar que Tesorería da de alta
+  proveedores de pago y además paga en el ERP (`CONTABILIDAD_ERP_PAGAR`): no hay par definido y no se inventó.
+
+**D-7.** En producción, una persona distinta por cargo, con dos como mínimo en Seguridad y dos que otorguen accesos. En TEST alcanza
+una casilla con alias, una cuenta por cargo: `casilla+seguridad1` y `casilla+seguridad2` (`RESPONSABLE_SEGURIDAD`),
+`casilla+tesoreria` (`TESORERIA`), `casilla+finanzas` (`FINANCE_MANAGER`), `casilla+contabilidad` (`CONTABILIDAD`),
+`casilla+cumplimiento` (`OFICIAL_CUMPLIMIENTO`), `casilla+accesos1` y `casilla+accesos2` (`INTERNAL_IDENTITY_ADMIN`).
+
+**Pendientes de la misma decisión, sin aplicar:** D-2 (parámetros y tarifario) y quién decide una identidad (H2.S1.M9).
 
 ## 7. Fuentes
 

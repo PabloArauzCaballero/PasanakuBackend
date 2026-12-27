@@ -1,0 +1,15 @@
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.busqueda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.busqueda ap-campo-busqueda { flex: 1 1 calc(var(--s7) * 5); max-width: calc(var(--s7) * 10); min-width: 0; }
+.todas { flex-basis: 100%; }
+.mensajes p { margin: 0; font: var(--t-cuerpo-chico); }
+.mensajes:not(:has(p)) { display: none; }
+.ayuda { color: var(--err-texto); }
+.hecho { color: var(--ok-texto); }
+.lista { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.fila { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.que { display: grid; gap: var(--s1); flex: 1 1 calc(var(--s7) * 6); min-width: 0; overflow-wrap: anywhere; }
+.grupo { font-weight: 600; }
+.detalle { color: var(--text-2); font: var(--t-cuerpo-chico); }
+.acto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); }

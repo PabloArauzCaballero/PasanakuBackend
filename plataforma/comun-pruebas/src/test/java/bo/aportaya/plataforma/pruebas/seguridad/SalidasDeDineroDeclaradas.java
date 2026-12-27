@@ -68,6 +68,9 @@ final class SalidasDeDineroDeclaradas {
                     "nucleo-financiero/aprobarResolucionDeRecarga",
                     "Del equipo, con dos personas: resuelve una recarga sin acreditar."),
             Map.entry(
+                    "nucleo-financiero/autorizarLiberacionDeRetiros",
+                    "Del equipo, con dos personas: deja salir retiros de negocio que su titular ya pidio con codigo."),
+            Map.entry(
                     "nucleo-financiero/autorizarReverso",
                     "Del equipo, con dos personas: contra-asiento de un movimiento ya hecho."),
             Map.entry(
@@ -76,6 +79,12 @@ final class SalidasDeDineroDeclaradas {
             Map.entry(
                     "erp/pagarFacturaDeProveedor",
                     "Del equipo: plata de la empresa; quien aprobo la factura no la paga."),
+            Map.entry(
+                    "erp/resolverCuentaDeProveedor",
+                    "Del equipo, dos personas y espera: fija donde cobra el proveedor, y pagar es otro acto."),
+            Map.entry(
+                    "erp/aprobarOtraVezFacturaDeProveedor",
+                    "Del equipo, segunda persona: habilita el pago de una compra grande, y pagar es otro acto."),
             Map.entry("garantia/ejecutarReemplazo", "Apagada por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO)."),
             Map.entry("garantia/cerrarDisolucion", "Apagada por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO)."));
 
@@ -105,6 +114,7 @@ final class SalidasDeDineroDeclaradas {
                     resolverAnulacionDeCobro reconfirmarAutor crearOrdenDeCompra aprobarOrdenDeCompra
                     registrarFacturaDeProveedor aprobarFacturaDeProveedor abrirCuentaPorCobrar registrarCobro
                     depreciarActivo correrDepreciacionDelPeriodo generarEstadoFinanciero
+                    proponerCuentaDeProveedor subirArchivoDeFactura proponerTopeDeCompra resolverTopeDeCompra
                     """),
             Map.entry(
                     "garantia",
@@ -132,6 +142,8 @@ final class SalidasDeDineroDeclaradas {
                     descargarExtracto comprobarExtracto solicitarCierreBilletera bloquearPorAutoridad
                     levantarBloqueoPorAutoridad emitirQr leerQr conciliarCustodia ejecutarCierreDiario
                     verificarCuentaBancariaDeSocio emitirQrDeSocio
+                    recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
+                    proponerLiberacionDeRetiros
                     """),
             Map.entry(
                     "publicidad",
@@ -150,6 +162,9 @@ final class SalidasDeDineroDeclaradas {
                     reenviarInvitacionDelSocio crearProductoDelSocio editarProductoDelSocio subirImagenDeProducto
                     cambiarEstadoDeProducto crearSucursal editarSucursal agregarFotoDeProducto ordenarFotosDeProducto
                     quitarFotoDeProducto responderResenaDesdeElPortal marcarSugerenciaLeida
+                    solicitarCorreccionDeFactura resolverCorreccionDeFactura crearEnlace editarEnlace
+                    proponerDestinoDeEnlace decidirDestinoDeEnlace cambiarEstadoDeEnlace crearPaginaDeEnlaces
+                    guardarBorradorDePagina publicarPaginaDeEnlaces decidirVersionDePagina restaurarVersionDePagina
                     """),
             Map.entry(
                     "tarifas",

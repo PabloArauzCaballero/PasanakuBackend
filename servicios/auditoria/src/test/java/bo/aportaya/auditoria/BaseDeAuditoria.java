@@ -68,7 +68,9 @@ abstract class BaseDeAuditoria {
                 new Datos(dsl),
                 new IndicadorRepositorio(),
                 new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
-                new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")));
+                new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
+                new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio(),
+                Reloj.delSistema());
         derechosCU = new CU07EjercerDerechos(
                 new Datos(dsl),
                 new SolicitudDatosRepositorio(),

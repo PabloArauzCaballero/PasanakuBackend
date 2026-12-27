@@ -53,6 +53,13 @@
 #   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
 #   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
 #   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
+#   AP-CU114-12  FACTURA_INEXISTENTE         · no hay factura que corregir
+#   AP-CU114-13  FACTURA_YA_COBRADA          · con cobros no se corrige con la nota: lo resuelve Contabilidad
+#   AP-CU114-14  FACTURA_YA_CORREGIDA        · una sola nota pendiente o aprobada por factura
+#   AP-CU114-15  MISMA_PERSONA               · quien pide la correccion no la resuelve
+#   AP-CU114-16  SIN_CORRECCION_PENDIENTE    · no existe o ya se resolvio
+#   AP-CU114-17  COBROS_SIN_CONFIRMAR        · erp no aviso la cuenta por cobrar de la factura: no se corrige
+#   AP-CU114-18  APROBACION_APAGADA           · erp todavia no cierra la cuenta anterior: no se aprueba
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -94,6 +101,25 @@
 # CU-169 · Guardar publicaciones de la tienda (4.0.0)
 #   AP-CU169-01  LIMITE_DE_GUARDADOS         · una persona guarda como mucho 500
 #
+# CU-185 · Crear y administrar un enlace corto con su QR (2.1.0)
+#   AP-CU185-01  DESTINO_NO_ADMITIDO         · no es una direccion https a un dominio publico (detalle.razon)
+#   AP-CU185-02  ENLACE_CAMBIO               · otra persona lo cambio despues de que lo abriste (409)
+#   AP-CU185-03  APRUEBA_QUIEN_PROPUSO       · R-ENL-03: lo decide otra persona
+#   AP-CU185-04  PROPUESTA_YA_DECIDIDA       · se decide una sola vez (409)
+#   AP-CU185-05  MOTIVO_OBLIGATORIO          · rechazar o pausar sin motivo no le dice nada a nadie
+#   AP-CU185-06  ENLACE_SIN_DESTINO          · todavia no hay un destino aprobado: no se pausa ni se reanuda (409)
+#   AP-CU185-07  VENCIMIENTO_PASADO          · la fecha de vencimiento tiene que ser futura
+#   AP-CU185-08  CURSOR_INVALIDO             · cursor a medias
+#   AP-CU185-09  ENLACE_NO_ENCONTRADO        · el enlace o la propuesta no existe (404)
+#   AP-CU186-01  BLOQUE_NO_ADMITIDO          · texto vacio o largo, o destino que no sirve (detalle.razon, detalle.posicion)
+#   AP-CU186-02  PAGINA_CAMBIO               · otra persona la cambio despues de que la abriste (409)
+#   AP-CU186-03  APRUEBA_QUIEN_PIDIO         · R-ENL-07: lo decide otra persona
+#   AP-CU186-04  VERSION_YA_DECIDIDA         · se decide una sola vez (409)
+#   AP-CU186-05  MOTIVO_OBLIGATORIO          · rechazar sin motivo no le dice nada a nadie
+#   AP-CU186-06  NADA_QUE_PUBLICAR           · la pagina esta vacia o es igual a lo publicado (409)
+#   AP-CU186-09  PAGINA_NO_ENCONTRADA        · la pagina o la version no existe (404)
+#   AP-CU187-01  RANGO_NO_VALIDO             · desde despues de hasta, o mas de 366 dias
+#
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # docs/planes/informes/carril-3E-publicidad.md:
 #   · CU-114 describe emitir el comprobante fiscal y crear la cuenta por cobrar DENTRO
@@ -115,10 +141,20 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.7.0
+  version: 5.9.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.8.0 (2026-12-27) · PAGINAS DE ENLACES (CU-186), aditivo, prefijo `/paginas-de-enlaces`: borrador, publicar con la
+    misma aprobacion que los enlaces, versiones inmutables, restaurar y las dos operaciones publicas. Tambien CU-187
+    (aperturas por dia) y `sinApp` en los enlaces.
+
+
+    5.7.0 (2026-12-27) · MOTOR DE ENLACES (CU-185), aditivo y con prefijo propio `/enlaces`: enlaces cortos con QR,
+    destino editable, vencimiento, pausa, historial y aprobacion por otra persona del destino que no esta en la lista
+    permitida. `abrirEnlace` es publica y solo redirige a un destino guardado y aprobado.
 
 
     5.5.0 (2026-12-26) · condicion 116 (CU-143): `abrirDocumentoReservadoDeSocio` es nueva y `DocumentoDeSocio` suma `reservado`.
@@ -150,7 +186,7 @@ info:
     moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
 
 
-    5.7.0 (2026-12-27) · ADITIVO. `reclamarEntregaDeVenta` (CU-162). Con un reclamo abierto, `cancelar` responde AP-CU139-06.
+    5.9.0 (2026-12-27) · ADITIVO. `reclamarEntregaDeVenta` (CU-162). Con un reclamo abierto, `cancelar` responde AP-CU139-06.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1427,6 +1463,75 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /publicidad/facturas:
+    get:
+      operationId: listarFacturasDePublicidad
+      summary: CU-114 · Las facturas de publicidad, con sus cobros y correcciones
+      description: De la mas nueva a la mas vieja. La siguiente pagina se pide con `despuesDe` igual a `siguiente`.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Una pagina de facturas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeFacturas' }
+
+  /publicidad/facturas/{facturaId}/correcciones:
+    post:
+      operationId: solicitarCorreccionDeFactura
+      summary: CU-114 · Pide corregir una factura no cobrada con una nota de credito por su total
+      description: >-
+        La factura no cambia. La nota queda PENDIENTE hasta que otra persona la resuelva. Una sola pendiente o
+        aprobada por factura (AP-CU114-14); una factura con cobros se rechaza (AP-CU114-13), y tambien una de la que erp
+        no aviso la cuenta por cobrar (AP-CU114-17).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [motivo]
+              properties:
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '201':
+          description: La nota pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeCredito' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /publicidad/correcciones-de-factura/{notaId}/resolucion:
+    post:
+      operationId: resolverCorreccionDeFactura
+      summary: CU-114 · Aprueba o rechaza la nota de credito (una persona distinta de quien la pidio)
+      parameters:
+        - { name: notaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [aprobar]
+              properties:
+                aprobar: { type: boolean }
+      responses:
+        '200':
+          description: La nota resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeCredito' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   # =====================================================================================================
@@ -2824,7 +2929,7 @@ paths:
 
   /socios/{socioId}/ventas/{compraId}/reclamo-de-entrega:
     post:
-      operationId: reclamarEntregaDeVenta        # CU-162 (5.7.0)
+      operationId: reclamarEntregaDeVenta        # CU-162 (5.9.0)
       summary: 'El negocio dice que entrego y quien compro no dio su codigo'
       description: >-
         PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio. Solo sobre una venta retenida. Primero `nucleo-financiero`
@@ -3202,9 +3307,11 @@ paths:
       summary: "[CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio"
       description: >-
         Solo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si
-        hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`.
-        Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe,
-        404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.
+        hoy tiene un vinculo activo con cualquier rol, o si dejo de tenerlo hace menos de `meses`; y siempre, sin mirar `meses`,
+        si es o fue su representante legal o un dueno declarado, tambien reemplazado (condicion 190). A un dueno se lo reconoce
+        por el documento, que compara kyc, o por el mismo nombre. Una baja sin fecha conocida cuenta como vinculado. Quien nunca
+        fue parte recibe 200 con `false`; un negocio que no existe, 404. No dice el rol, las fechas ni por que coincidio. Cada
+        respuesta queda en el rastro de lecturas.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -3218,10 +3325,495 @@ paths:
         '400': { description: '`meses` fuera de 1 a 60' }
         '404': { description: El negocio no existe }
         '403': { description: No es el servicio autorizado }
+        '503': { description: 'AP-CU143-08: kyc o identidad no contestaron a tiempo. No es «no vinculado»' }
         '401': { description: Sin token }
+  /enlaces:
+    get:
+      operationId: listarEnlaces                    # CU-185
+      summary: Los enlaces cortos, el mas nuevo primero
+      description: Cursor (creadoEn, id). Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - name: situacion
+          in: query
+          required: false
+          description: Sin filtro, todos.
+          schema: { $ref: '#/components/schemas/SituacionDeEnlace' }
+        - { name: porAprobar, in: query, required: false, description: Solo los que tienen un destino esperando aprobacion, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEnlaces' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: crearEnlace                      # CU-185
+      summary: Crea un enlace corto y propone su primer destino
+      description: >-
+        Exige ENLACES_GESTIONAR. Con el dominio en la lista permitida nace ACTIVO; si no, SIN_DESTINO y con la propuesta
+        esperando a otra persona.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEnlace' }
+      responses:
+        '201':
+          description: Enlace creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/ir/{codigo}:
+    get:
+      operationId: abrirEnlace                      # CU-185 (publica)
+      summary: Redirige al destino vigente
+      description: >-
+        SIN sesion: la usa quien toca el enlace o escanea el QR. 302 y sin cache, para que un cambio de destino valga
+        desde la proxima vez. Un codigo inexistente, pausado, vencido o sin destino responde la MISMA pagina 404: no
+        cuenta cual es. Nunca recibe una direccion, solo un codigo.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, description: 'Sin limite de forma a proposito: uno mal escrito recibe la misma pagina 404', schema: { type: string } }
+        - { name: via, in: query, required: false, description: 'qr = llego por el QR; solo sirve para contar', schema: { type: string } }
+      responses:
+        '302':
+          description: Al destino vigente
+          headers:
+            Location: { schema: { type: string, format: uri } }
+        '404': { description: Pagina «este enlace no esta disponible» (text/html) }
+
+  /enlaces/{enlaceId}:
+    get:
+      operationId: verEnlace                        # CU-185
+      summary: Un enlace con su propuesta pendiente, si la hay
+      description: Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+      responses:
+        '200':
+          description: El enlace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    put:
+      operationId: editarEnlace                     # CU-185
+      summary: Cambia el nombre y el vencimiento
+      description: Exige ENLACES_GESTIONAR. El codigo no se puede cambiar (R-ENL-01).
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDatosDeEnlace' }
+      responses:
+        '200':
+          description: Guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/destinos:
+    post:
+      operationId: proponerDestinoDeEnlace          # CU-185
+      summary: Cambia el destino sin cambiar el QR
+      description: >-
+        Exige ENLACES_GESTIONAR. En la lista permitida se publica ya; si no, el destino anterior sigue vigente hasta que
+        otra persona apruebe. Una propuesta pendiente anterior queda REEMPLAZADA.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeEnlace' }
+      responses:
+        '200':
+          description: El enlace con el destino nuevo o con la propuesta pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/destinos/{propuestaId}/decision:
+    post:
+      operationId: decidirDestinoDeEnlace           # CU-185
+      summary: Otra persona aprueba o rechaza el destino
+      description: Exige ENLACES_APROBAR. Quien lo propuso no lo decide (R-ENL-03); rechazar exige motivo.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeDestino' }
+      responses:
+        '200':
+          description: Decidido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/estado:
+    post:
+      operationId: cambiarEstadoDeEnlace            # CU-185
+      summary: Pausa o reanuda
+      description: Exige ENLACES_GESTIONAR. Pausar corta la redireccion al instante y exige motivo.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEstadoDeEnlace' }
+      responses:
+        '200':
+          description: Con el estado nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'AP-CU185-02, 04 o 06: el enlace o la propuesta cambio de estado', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /enlaces/{enlaceId}/historial:
+    get:
+      operationId: verHistorialDeEnlace             # CU-185
+      summary: Quien cambio que, lo ultimo primero
+      description: Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cursor (hechoEn, id).
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del historial
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeHistorialDeEnlace' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU185-09 ENLACE_NO_ENCONTRADO, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces:
+    get:
+      operationId: listarPaginasDeEnlaces                       # CU-186
+      summary: Las paginas de enlaces, la mas nueva primero
+      description: >-
+        Cursor (creadoEn, id). Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - { name: porAprobar, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePaginas' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: crearPaginaDeEnlaces                         # CU-186
+      summary: Crea una pagina vacia, sin publicar
+      description: >-
+        Exige ENLACES_GESTIONAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagina' }
+      responses:
+        '201':
+          description: Pagina creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}:
+    get:
+      operationId: verPaginaDeEnlaces                           # CU-186
+      summary: El borrador, lo publicado y lo que espera
+      description: >-
+        Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+      responses:
+        '200':
+          description: La pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    put:
+      operationId: guardarBorradorDePagina                      # CU-186
+      summary: Guarda el borrador sin publicarlo
+      description: >-
+        Exige ENLACES_GESTIONAR. Lo publico no cambia.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBorrador' }
+      responses:
+        '200':
+          description: Borrador guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/publicacion:
+    post:
+      operationId: publicarPaginaDeEnlaces                      # CU-186
+      summary: Publica el borrador
+      description: >-
+        Exige ENLACES_GESTIONAR. Con todos los destinos en la lista permitida queda publicada; si no, espera a otra persona y sigue visible lo anterior.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPublicacion' }
+      responses:
+        '200':
+          description: Publicada o pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones:
+    get:
+      operationId: verVersionesDePagina                         # CU-186
+      summary: Las versiones, la mas nueva primero
+      description: >-
+        Cursor por numero. Exige ENLACES_GESTIONAR o ENLACES_APROBAR.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeNumero, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Versiones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeVersiones' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones/{versionId}/decision:
+    post:
+      operationId: decidirVersionDePagina                       # CU-186
+      summary: Aprueba o rechaza una version pendiente
+      description: >-
+        Exige ENLACES_APROBAR y ser otra persona que quien la pidio (R-ENL-07).
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeVersion' }
+      responses:
+        '200':
+          description: Decidida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/versiones/{versionId}/restauracion:
+    post:
+      operationId: restaurarVersionDePagina                     # CU-186
+      summary: Vuelve a publicar el contenido de una version anterior
+      description: >-
+        Exige ENLACES_GESTIONAR. Crea una version nueva con la misma regla de aprobacion; el borrador queda igual a ella.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRestauracion' }
+      responses:
+        '200':
+          description: Publicada o pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaPublicable' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: AP-CU186-09 PAGINA_NO_ENCONTRADA, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/publicas/{codigo}:
+    get:
+      operationId: verPaginaPublica                             # CU-186
+      summary: Lo publicado, para cualquiera
+      description: >-
+        SIN sesion. Solo la version publicada; los destinos no viajan.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Los bloques publicados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaVisible' }
+        '404': { description: No disponible }
+
+  /paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}:
+    get:
+      operationId: abrirBloqueDePagina                          # CU-186
+      summary: Redirige al destino publicado de un bloque
+      description: >-
+        SIN sesion. 302 y sin cache; nunca recibe una direccion.
+      security: []
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+        - { name: posicion, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 39 } }
+      responses:
+        '302':
+          description: Al destino publicado
+          headers:
+            Location: { schema: { type: string, format: uri } }
+        '404': { description: Pagina «no disponible» (text/html) }
+
+  /enlaces/{enlaceId}/estadisticas:
+    get:
+      operationId: verEstadisticasDeEnlace                      # CU-187
+      summary: Aperturas por dia
+      description: >-
+        Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cuenta aperturas, no personas: no se guarda quien abrio ni desde donde.
+        Dias en hora de Bolivia; sin fechas, los ultimos 30.
+      parameters:
+        - $ref: '#/components/parameters/EnlaceId'
+        - { name: desde, in: query, required: false, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Un elemento por dia del rango
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Aperturas' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: No existe, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /paginas-de-enlaces/{paginaId}/estadisticas:
+    get:
+      operationId: verEstadisticasDePagina                      # CU-187
+      summary: Aperturas por dia
+      description: >-
+        Exige ENLACES_GESTIONAR o ENLACES_APROBAR. Cuenta aperturas, no personas: no se guarda quien abrio ni desde donde.
+        Dias en hora de Bolivia; sin fechas, los ultimos 30.
+      parameters:
+        - $ref: '#/components/parameters/PaginaDeEnlacesId'
+        - { name: desde, in: query, required: false, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Un elemento por dia del rango
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Aperturas' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso de la operacion }
+        '404': { description: No existe, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
 components:
   parameters:
+    PaginaDeEnlacesId:
+      name: paginaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    EnlaceId:
+      name: enlaceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header
@@ -3383,6 +3975,39 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeFacturas:
+      type: object
+      required: [items, aprobacionHabilitada]
+      properties:
+        aprobacionHabilitada: { type: boolean, description: Si es falso, aprobar una correccion responde AP-CU114-18 }
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/FacturaDePublicidad' }
+        siguiente: { type: string, format: uuid }
+    FacturaDePublicidad:
+      type: object
+      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros]
+      properties:
+        facturaPublicidadId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        periodo: { type: string }
+        montoTotal: { type: string, description: Importe decimal como texto }
+        moneda: { type: string }
+        generadaEn: { type: string, format: date-time }
+        conCobros: { type: boolean }
+        correccion: { $ref: '#/components/schemas/NotaDeCredito' }
+        motivo: { type: string }
+        pedidaPorMi: { type: boolean }
+    NotaDeCredito:
+      type: object
+      required: [notaId, facturaPublicidadId, monto, moneda, estado]
+      properties:
+        notaId: { type: string, format: uuid }
+        facturaPublicidadId: { type: string, format: uuid }
+        monto: { type: string, description: Importe decimal como texto }
+        moneda: { type: string }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
     ListaDeLugares:
       type: object
       required: [items]
@@ -3505,6 +4130,248 @@ components:
         texto: { type: [string, 'null'] }
         socioId: { type: [string, 'null'], format: uuid, description: La pagina de la tienda que abre al tocarlo; null si no abre nada }
 
+    SituacionDeEnlace:
+      type: string
+      description: El estado que ve una persona. VENCIDO sale de la fecha; los otros, de lo que alguien decidio.
+      enum: [ACTIVO, PAUSADO, SIN_DESTINO, VENCIDO]
+    EntradaEnlace:
+      type: object
+      additionalProperties: false
+      required: [nombre, destino]
+      properties:
+        nombre: { type: string, minLength: 3, maxLength: 80, pattern: '^\S.*\S$' }
+        destino: { type: string, minLength: 1, maxLength: 2048 }
+        venceEn: { type: [string, 'null'], format: date-time }
+        motivo: { type: string, maxLength: 300, description: Para quien tenga que aprobar el destino }
+        sinApp: { type: string, enum: [WEB, TIENDA], description: A donde va quien tiene un telefono sin la app. Ausente = WEB }
+    EntradaDatosDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [nombre, version]
+      properties:
+        nombre: { type: string, minLength: 3, maxLength: 80, pattern: '^\S.*\S$' }
+        venceEn: { type: [string, 'null'], format: date-time, description: Ausente o null = sin vencimiento }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+        sinApp: { type: string, enum: [WEB, TIENDA], description: Ausente = no cambia }
+    EntradaDestinoDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [destino, version]
+      properties:
+        destino: { type: string, minLength: 1, maxLength: 2048 }
+        motivo: { type: string, maxLength: 300 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+    EntradaDecisionDeDestino:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, RECHAZAR] }
+        motivo: { type: string, maxLength: 300 }
+    EntradaEstadoDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [estado, version]
+      properties:
+        estado: { type: string, enum: [ACTIVO, PAUSADO] }
+        motivo: { type: string, maxLength: 300 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+    PropuestaDeDestino:
+      type: object
+      additionalProperties: false
+      required: [propuestaId, destino, anfitrion, propuestaPor, propuestaEn, laPropuseYo]
+      properties:
+        propuestaId: { type: string, format: uuid }
+        destino: { type: string }
+        anfitrion: { type: string, description: El dominio tal como lo interpreta el navegador }
+        motivo: { type: [string, 'null'] }
+        propuestaPor: { type: string, format: uuid }
+        propuestaEn: { type: string, format: date-time }
+        laPropuseYo: { type: boolean, description: Si quien consulta la propuso (no puede decidirla) }
+    Enlace:
+      type: object
+      additionalProperties: false
+      required: [enlaceId, codigo, nombre, situacion, sinApp, version, creadoPor, creadoEn, actualizadoEn]
+      properties:
+        enlaceId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        situacion: { $ref: '#/components/schemas/SituacionDeEnlace' }
+        destinoVigente: { type: [string, 'null'] }
+        venceEn: { type: [string, 'null'], format: date-time }
+        sinApp: { type: string, enum: [WEB, TIENDA] }
+        urlCorta: { type: [string, 'null'], description: Para compartir. Null mientras no haya dominio configurado (ENLACES_URL_BASE) }
+        urlDelQr: { type: [string, 'null'], description: Lo que va dentro del QR. Null mientras no haya dominio configurado }
+        propuestaPendiente:
+          oneOf:
+            - { $ref: '#/components/schemas/PropuestaDeDestino' }
+            - { type: 'null' }
+        version: { type: integer }
+        creadoPor: { type: string, format: uuid }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    PaginaDeEnlaces:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Enlace' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    CambioDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [cambioId, accion, hechoPor, hechoEn]
+      properties:
+        cambioId: { type: string, format: uuid }
+        accion: { type: string, enum: [CREADO, DATOS_EDITADOS, DESTINO_PROPUESTO, DESTINO_PUBLICADO, DESTINO_RECHAZADO, PAUSADO, REANUDADO] }
+        antes: { type: [string, 'null'] }
+        despues: { type: [string, 'null'] }
+        motivo: { type: [string, 'null'] }
+        hechoPor: { type: string, format: uuid }
+        hechoEn: { type: string, format: date-time }
+    PaginaDeHistorialDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CambioDeEnlace' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    BloqueDePagina:
+      type: object
+      additionalProperties: false
+      required: [tipo, texto]
+      properties:
+        tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
+        texto: { type: string, minLength: 1, maxLength: 500 }
+        destino: { type: [string, 'null'], maxLength: 2048, description: Solo en ENLACE }
+    EntradaPagina:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
+    EntradaBorrador:
+      type: object
+      additionalProperties: false
+      required: [nombre, bloques, version]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
+        bloques: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+    EntradaPublicacion:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+    EntradaRestauracion:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
+    EntradaDecisionDeVersion:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [APROBAR, RECHAZAR] }
+        motivo: { type: [string, 'null'], maxLength: 300 }
+    VersionDePagina:
+      type: object
+      additionalProperties: false
+      required: [versionId, numero, estado, via, bloques, propuestaPor, propuestaEn, esPropia]
+      properties:
+        versionId: { type: string, format: uuid }
+        numero: { type: integer }
+        estado: { type: string, enum: [PENDIENTE, PUBLICADA, RECHAZADA, REEMPLAZADA] }
+        via: { type: string, enum: [LISTA_PERMITIDA, OTRA_PERSONA] }
+        restauradaDe: { type: [integer, 'null'] }
+        bloques: { type: array, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        propuestaPor: { type: string, format: uuid }
+        propuestaEn: { type: string, format: date-time }
+        resueltaPor: { type: [string, 'null'], format: uuid }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        motivoDecision: { type: [string, 'null'] }
+        esPropia: { type: boolean }
+    ListaDeVersiones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/VersionDePagina' } }
+        proximoNumero: { type: [integer, 'null'] }
+    PaginaPublicable:
+      type: object
+      additionalProperties: false
+      required: [paginaId, codigo, nombre, borrador, version, creadoPor, creadoEn, actualizadoEn]
+      properties:
+        paginaId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        borrador: { type: array, items: { $ref: '#/components/schemas/BloqueDePagina' } }
+        version: { type: integer }
+        publicada: { oneOf: [ { $ref: '#/components/schemas/VersionDePagina' }, { type: 'null' } ] }
+        pendiente: { oneOf: [ { $ref: '#/components/schemas/VersionDePagina' }, { type: 'null' } ] }
+        urlPublica: { type: [string, 'null'] }
+        creadoPor: { type: string, format: uuid }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    ResumenDePagina:
+      type: object
+      additionalProperties: false
+      required: [paginaId, codigo, nombre, publicada, porAprobar, creadoEn, actualizadoEn]
+      properties:
+        paginaId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        publicada: { type: boolean }
+        porAprobar: { type: boolean }
+        urlPublica: { type: [string, 'null'] }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    ListaDePaginas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ResumenDePagina' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    BloqueVisible:
+      type: object
+      additionalProperties: false
+      required: [posicion, tipo, texto]
+      properties:
+        posicion: { type: integer }
+        tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
+        texto: { type: string }
+    PaginaVisible:
+      type: object
+      additionalProperties: false
+      required: [bloques]
+      properties:
+        bloques: { type: array, items: { $ref: '#/components/schemas/BloqueVisible' } }
+    AperturasDelDia:
+      type: object
+      additionalProperties: false
+      required: [dia, vistas, clics, escaneos, robots]
+      properties:
+        dia: { type: string, format: date }
+        vistas: { type: integer, format: int64 }
+        clics: { type: integer, format: int64 }
+        escaneos: { type: integer, format: int64 }
+        robots: { type: integer, format: int64 }
+    Aperturas:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, dias]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        dias: { type: array, items: { $ref: '#/components/schemas/AperturasDelDia' } }
     Monto:
       type: string
       pattern: '^-?\d+\.\d{2}$'

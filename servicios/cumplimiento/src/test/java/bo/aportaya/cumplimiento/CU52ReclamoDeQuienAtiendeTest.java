@@ -49,11 +49,16 @@ class CU52ReclamoDeQuienAtiendeTest extends BaseDeCumplimiento {
     }
 
     private int enEstado(String tabla, UUID id, String estado) {
-        return contar("SELECT count(*)::int FROM cumplimiento." + tabla + " WHERE id = ? AND estado = ?", id, estado);
+        String sql = switch (tabla) {
+            case "instancia_reclamo" -> "SELECT count(*)::int FROM cumplimiento.instancia_reclamo WHERE id = ? AND estado = ?";
+            case "reclamo_cliente" -> "SELECT count(*)::int FROM cumplimiento.reclamo_cliente WHERE id = ? AND estado = ?";
+            default -> throw new IllegalArgumentException(tabla);
+        };
+        return contar(sql, id, estado);
     }
 
     @Test
-    @DisplayName("responder el propio se rechaza con AP-CU52-16 y el reclamo sigue abierto; otra persona si puede")
+    @DisplayName("Dado un reclamo propio · Cuando quien atiende lo responde · Entonces recibe AP-CU52-16, sigue abierto y otra persona si puede")
     void noRespondeElPropio() {
         assertThatThrownBy(() -> responder(suSesion))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU52-16"));
@@ -64,7 +69,7 @@ class CU52ReclamoDeQuienAtiendeTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("la condicion esta en la escritura: cerrar el propio no toca ninguna fila")
+    @DisplayName("Dado un reclamo propio · Cuando se intenta cerrarlo en la base · Entonces no se toca ninguna fila")
     void laEscrituraNoCierraElPropio() {
         boolean cerrado = transaccion.execute(t -> new ReclamoRepositorio()
                 .cerrar(dslFixtura, reclamo, "DESFAVORABLE", "x", null, quienReclama, OffsetDateTime.now()));
@@ -74,7 +79,7 @@ class CU52ReclamoDeQuienAtiendeTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("resolver la instancia del propio se rechaza con AP-CU53-04; otra persona si puede")
+    @DisplayName("Dado una instancia de un reclamo propio · Cuando quien atiende la resuelve · Entonces recibe AP-CU53-04 y otra persona si puede")
     void noResuelveElPropio() {
         responder(quienAtiende());
         UUID instancia = transaccion

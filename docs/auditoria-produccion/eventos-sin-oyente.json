@@ -18,7 +18,7 @@
   "publicidad.campana_pausada": "Rastro de quién pausó un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "publicidad.campana_reanudada": "Rastro de quién volvió a mostrar un anuncio (CU-183). Qué se muestra lo decide publicidad leyendo el estado de su tabla, no este evento.",
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
-  "identidad.medida_cuenta_entrega_liberada": "entregas no espera el evento: le pregunta a identidad si hay una medida vigente antes de pagar (CU-134)."
+  "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
   "grupos.retiro_liquidado": {
@@ -38,10 +38,6 @@
    "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
   "erp.pago_a_proveedor_registrado": {
-   "duena": "E15 · tarifas y erp",
-   "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
-  },
-  "erp.cobro_registrado": {
    "duena": "E15 · tarifas y erp",
    "que_falta": "DINERO. No llega al mayor. E14 lo reemplaza por erp.hecho_contable y erp.hecho_contable_anulado, que nucleo ya escucha."
   },
@@ -101,22 +97,6 @@
    "duena": "E12 · avisos obligatorios",
    "que_falta": "Aviso obligatorio a los titulares. No puede constar como hecho hasta que el envío conste."
   },
-  "garantia.usuario_restringido": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "Aviso obligatorio a la persona restringida."
-  },
-  "garantia.restriccion_levantada": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "Aviso a la persona de que ya puede volver a operar."
-  },
-  "organizador.sancionado": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "Aviso obligatorio: abre el plazo de apelación."
-  },
-  "organizador.apelacion_resuelta": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "Aviso obligatorio: la decisión sobre la apelación."
-  },
   "cumplimiento.reclamo_respondido": {
    "duena": "E12 · avisos obligatorios",
    "que_falta": "Aviso obligatorio: la respuesta al reclamo tiene que llegar a quien reclamó."
@@ -132,10 +112,6 @@
   "tarifas.tarifario_en_preaviso": {
    "duena": "E15 y E12 · tarifas y avisos",
    "que_falta": "DINERO. Aviso obligatorio del cambio de precios. No puede constar como hecho hasta que el envío conste."
-  },
-  "aportes.recargo_generado": {
-   "duena": "E12 · avisos obligatorios",
-   "que_falta": "DINERO. A la persona no se le avisa que se le sumó un recargo."
   },
   "entregas.cuenta_destino_rechazada": {
    "duena": "E12 · avisos obligatorios",
@@ -181,10 +157,6 @@
    "duena": "por asignar",
    "que_falta": "DINERO. Tiene un plazo de respuesta guardado: falta quién lo vigile."
   },
-  "cumplimiento.diligencia_observada": {
-   "duena": "por asignar",
-   "que_falta": "Aviso a la persona de lo que falta completar."
-  },
   "cumplimiento.instancia_resuelta": {
    "duena": "por asignar",
    "que_falta": "Aviso obligatorio: la resolución del reclamo elevado."
@@ -196,22 +168,6 @@
   "aportes.reembolso_atendido_por_reversa": {
    "duena": "E12 · notificaciones",
    "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
-  },
-  "identidad.medida_cuenta_propuesta": {
-   "duena": "por asignar",
-   "que_falta": "Aviso a la persona con la causal y cómo defenderse (CU-134, paso 10). Hoy la entrega se acredita a mano y sin eso el plazo no corre."
-  },
-  "identidad.medida_cuenta_decidida": {
-   "duena": "por asignar",
-   "que_falta": "Aviso a la persona con el fundamento y el plazo para apelar (CU-134)."
-  },
-  "identidad.medida_cuenta_revocada": {
-   "duena": "por asignar",
-   "que_falta": "Aviso a la persona de que la medida se levantó."
-  },
-  "identidad.medida_cuenta_firme": {
-   "duena": "por asignar",
-   "que_falta": "CU-134 pide un evento de reputación cuando la causal lo prevé: falta confirmar quién lo registra."
   },
   "identidad.medida_cuenta_apelada": {
    "duena": "por asignar",
@@ -230,6 +186,18 @@
   "publicidad.venta_en_local": {
    "duena": "E3 · publicidad",
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
+  },
+  "publicidad.socio_frenado": {
+   "duena": "E7 · publicidad",
+   "que_falta": "Lo emite una rama de E7 que todavía no entró. El oyente espera: avisa que se frenó un negocio. Mientras tanto se pregunta antes de cada salida."
+  },
+  "publicidad.socio_liberado": {
+   "duena": "E7 · publicidad",
+   "que_falta": "Lo emite una rama de E7 que todavía no entró. El oyente espera: avisa que se liberó. Mientras tanto se pregunta antes de cada salida."
+  },
+  "notificaciones.aviso_de_tarifario_guardado": {
+   "duena": "notificaciones (E12) y el dueño del producto, que define a quiénes se avisa",
+   "que_falta": "Emitir el aviso de un tarifario nuevo cuando quede guardado. Hasta entonces TARIFAS_PREAVISO_DESDE_CONSTANCIA queda apagado y el preaviso se cuenta como antes."
   }
  },
  "tope_sin_revisar": 128,

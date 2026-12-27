@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * simula {@link #marcarPagado}, y desde ahi la acreditacion recorre el camino real (misma
  * confirmacion, mismo asiento, misma idempotencia por orden).
  *
- * <p>Mismo patron que {@link ProveedorDeRetiroLocal}: {@code @Profile({"local","test"})}, estado en
+ * <p>Mismo patron que {@link DesembolsosProveedorLocal}: {@code @Profile({"local","test"})}, estado en
  * memoria. Un reinicio olvida las referencias: la orden queda pendiente ({@link #consultar} contesta
  * «no confirmado», como el adaptador real ante un 404) y {@link #marcarPagado} la vuelve a registrar.
  * Se activa con {@code aportaya.recarga.qr.modo=prueba}; con cualquier otro valor el bean es

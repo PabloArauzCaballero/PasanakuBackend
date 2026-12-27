@@ -383,6 +383,55 @@ quien cambia de cargo deja de verlo en el momento.
 
 ---
 
+### `MetaDeIndicador` / `meta_de_indicador`
+
+**Qué es.** La meta de un indicador para un periodo: quién la propuso y quién la aprobó.
+
+**Para qué sirve (negocio).** Que el semáforo del tablero compare contra un compromiso acordado antes
+de que empiece el periodo.
+
+**Por qué debe existir.** La propone el dueño del área y la aprueba otra persona; aprobada no cambia,
+para que el semáforo de un mes no se reescriba después de visto.
+
+---
+
+### `AvisoDeUmbral` / `aviso_de_umbral`
+
+**Qué es.** El umbral que una persona configura sobre un indicador para que le avisen.
+
+**Para qué sirve (negocio).** Enterarse de que un número cruzó un límite sin tener que abrir el
+tablero.
+
+**Por qué debe existir.** Cada persona elige el indicador, el sentido y el límite, y puede apagarlo.
+
+---
+
+### `AvisoEmitido` / `aviso_emitido`
+
+**Qué es.** Cada aviso de umbral que salió, con el día, el periodo y el valor que lo disparó.
+
+**Para qué sirve (negocio).** Que la misma persona no reciba el mismo aviso dos veces en un día y
+quede rastro de por qué se avisó.
+
+**Por qué debe existir.** El tope de un aviso por umbral y por día lo garantiza la unicidad de la base;
+por eso solo agrega.
+
+---
+
+### `IndicadorEnCurso` / `indicador_en_curso`
+
+**Qué es.** Las cantidades del mes que todavía no terminó, provisorias: solo de indicadores sin
+mínimo de personas. Nunca un importe, un promedio ni un porcentaje.
+
+**Para qué sirve (negocio).** Ver cómo viene el mes sin esperar al cierre, en lo que no expone a
+nadie.
+
+**Por qué debe existir.** `indicador_kpi` y lo publicado a las áreas son historia y solo agregan. Un
+valor de un periodo abierto cambia cada noche: va en una fila que se actualiza, y al cerrar el mes no
+se muestra más.
+
+---
+
 ### `IndicadorSinValor` / `indicador_sin_valor`
 
 **Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo

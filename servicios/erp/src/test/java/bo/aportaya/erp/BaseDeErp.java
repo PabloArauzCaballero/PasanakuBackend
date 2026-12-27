@@ -12,6 +12,7 @@ import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.infraestructura.ActivosRepositorio;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.ListadoDeCuentasPorCobrarRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
@@ -117,7 +118,12 @@ abstract class BaseDeErp {
     /** Los listados del backoffice (carril A · A6) con el reloj que la prueba necesite. */
     static ConsultarListadosDeErp listados(Reloj reloj) {
         return new ConsultarListadosDeErp(
-                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj, true);
+                new Datos(dsl),
+                new ListadosDeErpRepositorio(),
+                new ListadosDeTercerosRepositorio(),
+                new ListadoDeCuentasPorCobrarRepositorio(),
+                reloj,
+                true);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

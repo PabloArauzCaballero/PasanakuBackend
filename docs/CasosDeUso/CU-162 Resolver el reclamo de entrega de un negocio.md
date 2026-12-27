@@ -91,6 +91,10 @@ export const ErroresCU162 = {
 | `SIN_CALENDARIO` | No hay calendario hábil cargado para calcular el plazo del cliente |
 | `SIN_SEGUNDO_FACTOR` | Se confirma sin evidencia de segundo factor válida para esa persona, ese reclamo y ese importe |
 
+## Contrato · `openapi/publicidad.yaml` 5.9.0
+
+El negocio abre el reclamo con `reclamarEntregaDeVenta`; los códigos AP-CU162-08 y AP-CU162-09 son de ese contrato.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -138,10 +142,6 @@ Dado un cliente que no contestó en su plazo
 Cuando corre el control de vencidos
 Entonces el equipo recibe el aviso y el reclamo sigue abierto hasta que alguien decida
 
-Dado un reclamo en revisión
-Cuando dos pedidos lo resuelven distinto a la vez
-Entonces vale uno solo y sale un solo evento
-
 Dado un reclamo de entrega abierto
 Cuando el cliente o el operador intentan cerrar el ticket
 Entonces reciben 409 AP-CU162-04
@@ -150,13 +150,65 @@ Dado un operador que también atiende ese negocio
 Cuando resuelve el reclamo
 Entonces recibe 409 AP-CU162-03
 
-Dado una propuesta de resolución
-Cuando la confirma quien la hizo, o un agente sin permiso de autorizar
-Entonces no se publica nada y no se mueve dinero
-
 Dado un reclamo abierto
 Cuando el cliente muestra el código y la entrega se confirma
 Entonces el reclamo y el ticket se cierran sin resolución
+
+Dado un reclamo en revisión
+Cuando se proponen dos resoluciones distintas a la vez
+Entonces queda una sola propuesta, y confirmarla dos veces saca un solo evento
+
+Dado una propuesta
+Cuando la confirma quien la hizo
+Entonces recibe AP-CU162-07, nada se publica y la base tampoco lo deja
+
+Dado una propuesta
+Cuando otra persona confirma sin segundo factor o con el de otro
+Entonces AP-CU162-10 y nada se publica
+
+Dado una propuesta
+Cuando otra persona la rechaza
+Entonces no se mueve ni se publica nada y se puede proponer de nuevo
+
+Dado una propuesta hecha sin respuesta
+Cuando el cliente contesta después
+Entonces la propuesta se retira y hay que proponer habiéndolo leído
+
+Dado una compra sin entregar
+Cuando el negocio reclama
+Entonces primero se congela, se avisa una sola vez y la persona no puede cancelar
+
+Dado una compra de un negocio
+Cuando quiere reclamar quien compro o un ajeno
+Entonces recibe 404 y solo reclama quien atiende sus ventas
+
+Dado el nucleo caido
+Cuando se abre el reclamo
+Entonces no se avisa nada hasta que congela y lo retoma el trabajo
+
+Dado una compra vencida o cerrada en el nucleo
+Cuando se reclama
+Entonces recibe AP-CU162-08 y no queda nada
+
+Dado un reclamo decidido a favor del negocio
+Cuando llega la decision dos veces
+Entonces la compra queda PAGADA una sola vez con la transaccion del nucleo
+
+Dado un reclamo decidido a favor del cliente
+Cuando se ejecuta
+Entonces queda LIBERADA, el stock vuelve una vez y la decision contraria se rechaza
+
+Dado el nucleo caido al decidir
+Cuando se ejecuta la decision
+Entonces no hay pago ni aviso y el trabajo la termina despues
+
+Dado un reclamo abierto
+Cuando quien compro muestra su codigo
+Entonces el reclamo se cierra sin decision
+
+Dado quien solo confirma
+Cuando pide la ficha
+Entonces solo la de un ticket con reclamo
 ```
 
 ## Ver también

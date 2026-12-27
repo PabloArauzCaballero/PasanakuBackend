@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.liberacion_firmada",
+  "description": "Carga de aportaya.nucleo_financiero.liberacion_firmada. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/LiberarRetiros.java",
+  "type": "object",
+  "properties": {
+    "declaraSinParte": {
+      "type": "string"
+    },
+    "firma": {},
+    "firmadaPor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "declaraSinParte",
+    "firma",
+    "firmadaPor"
+  ],
+  "additionalProperties": false
+}

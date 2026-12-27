@@ -91,12 +91,12 @@ public class CU241CompartirTablero {
     }
 
     static void exigirQueLoVean(Set<AreaDeTablero> areas, Armado armado, List<IndicadorDisponible> catalogo) {
-        Map<String, String> familia =
-                catalogo.stream().collect(Collectors.toMap(IndicadorDisponible::codigo, IndicadorDisponible::familia));
+        Map<String, String> dueno = catalogo.stream()
+                .collect(Collectors.toMap(IndicadorDisponible::codigo, IndicadorDisponible::duenoFamilia));
         for (AreaDeTablero area : areas) {
             List<String> no = armado.tarjetas().stream()
                     .map(Tablero.Tarjeta::codigo)
-                    .filter(c -> !area.familias().contains(familia.getOrDefault(c, "")))
+                    .filter(c -> !area.duenos().contains(dueno.getOrDefault(c, "")))
                     .toList();
             if (!no.isEmpty()) {
                 throw new ErrorDeNegocio(

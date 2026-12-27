@@ -1,0 +1,6 @@
+Extracto con la cuenta suspendida · -h12-union 78135a7f4 · 2026-12-25
+Apagado (por defecto): sesion restringida -> 422 AP-CU15-09, texto con "Soporte", sin suspen/medida/bloque/restring; el caso de uso no se llama
+Encendido: 200, y nunca como delegado aunque el rol tenga BILLETERA_VER_TERCEROS; sin BILLETERA_VER, 403
+En rojo si se saca el control: el corte del interruptor -> falla la prueba de apagado; el limite a lo propio -> falla la de encendido
+testClasses de todo el repositorio, webTest y contractTest de nucleo, integrationTest de Arranque y CU15, testBarrido: BUILD SUCCESSFUL in 2m 40s
+App (-h11-union 02bb3210e): descarga_del_extracto_test, 5 pruebas, All tests passed; analyze sin problemas en billetera

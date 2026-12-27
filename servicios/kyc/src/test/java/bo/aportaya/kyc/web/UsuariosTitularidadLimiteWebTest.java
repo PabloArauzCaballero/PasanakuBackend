@@ -33,6 +33,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
         value = UsuariosController.class,
         properties = {
             "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento=",
             "aportaya.titularidad.consultas-por-minuto=3"
         })
 class UsuariosTitularidadLimiteWebTest {

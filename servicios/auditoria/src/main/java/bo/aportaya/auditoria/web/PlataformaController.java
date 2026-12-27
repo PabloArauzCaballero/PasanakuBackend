@@ -46,8 +46,9 @@ public class PlataformaController extends RutasDeErroresDeCliente {
             CU159GestionarIncidente cu159,
             CU189RegistrarErrorDeCliente cu189,
             CU190AtenderErroresDeClientes cu190,
+            bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191,
             SesionDeLaPeticion sesion) {
-        super(cu189, cu190, cu159, sesion);
+        super(cu189, cu190, cu159, cu191, sesion);
         this.registrar = registrar;
         this.consultar = consultar;
         this.sesion = sesion;

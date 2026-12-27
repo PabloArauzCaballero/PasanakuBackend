@@ -36,6 +36,7 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_decision_de_ingreso.da
 export 'package:aportaya_cliente_grupos/src/model/entrada_decision_ingreso.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_enlace_invitacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_firma_de_reglamento.dart';
+export 'package:aportaya_cliente_grupos/src/model/entrada_freno.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_identificar_companero.dart';
 export 'package:aportaya_cliente_grupos/src/model/entrada_invitacion.dart';
@@ -49,6 +50,7 @@ export 'package:aportaya_cliente_grupos/src/model/entrada_voto.dart';
 export 'package:aportaya_cliente_grupos/src/model/error.dart';
 export 'package:aportaya_cliente_grupos/src/model/etapa_del_integrante.dart';
 export 'package:aportaya_cliente_grupos/src/model/factor_de_mi_calificacion.dart';
+export 'package:aportaya_cliente_grupos/src/model/freno_de_votacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_iniciado.dart';
 export 'package:aportaya_cliente_grupos/src/model/integrante_del_grupo.dart';
@@ -84,4 +86,5 @@ export 'package:aportaya_cliente_grupos/src/model/sustitucion_administrador.dart
 export 'package:aportaya_cliente_grupos/src/model/titular_del_participante.dart';
 export 'package:aportaya_cliente_grupos/src/model/titular_del_turno.dart';
 export 'package:aportaya_cliente_grupos/src/model/titular_para_cobro.dart';
+export 'package:aportaya_cliente_grupos/src/model/votacion_de_backoffice.dart';
 

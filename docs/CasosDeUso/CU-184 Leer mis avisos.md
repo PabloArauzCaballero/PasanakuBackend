@@ -115,6 +115,14 @@ Entonces el código no aparece
 Dado varios avisos del mismo instante
 Cuando se recorren las páginas
 Entonces cada uno sale una vez
+
+Dado avisos comerciales leídos dentro del mes, leídos después y sin leer
+Cuando se calculan los avisos comerciales abiertos de ese mes
+Entonces cuenta como leídos solo los leídos hasta el cierre, incluido marcar todos
+
+Dado un mes sin avisos comerciales en la bandeja
+Cuando se calculan los avisos comerciales abiertos de ese mes
+Entonces no hay valor
 ```
 
 ## Ver también

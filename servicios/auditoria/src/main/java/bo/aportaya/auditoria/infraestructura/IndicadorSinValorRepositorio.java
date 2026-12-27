@@ -35,7 +35,7 @@ public class IndicadorSinValorRepositorio {
 
     /** Un periodo sin valor y su motivo. {@code corregido}: antes se habia publicado un valor. */
     public record SinValor(
-            String codigo, String motivo, String familia, OffsetDateTime calculadoEn, boolean corregido) {}
+            String codigo, String motivo, String duenoFamilia, OffsetDateTime calculadoEn, boolean corregido) {}
 
     /** Lo que informo el dueño. {@code unidad} nula: vale para todas las monedas. */
     public record Hueco(
@@ -75,7 +75,7 @@ public class IndicadorSinValorRepositorio {
         return dsl.select(
                         DSL.field("s.codigo", String.class),
                         DSL.field("s.motivo", String.class),
-                        DSL.field("d.familia", String.class),
+                        DSL.field("d.dueno_familia", String.class),
                         DSL.field("s.calculado_en", OffsetDateTime.class),
                         DSL.field(DSL.exists(
                                 DSL.selectOne().from(valoresDelHueco()).where(ES_DEL_HUECO))))

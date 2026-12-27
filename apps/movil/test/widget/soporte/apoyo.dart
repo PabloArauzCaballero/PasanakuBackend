@@ -27,6 +27,7 @@ import '../../comun.dart';
 
 const idTicket = '00000000-0000-4000-8000-0000000000a1';
 const idMovimiento = '00000000-0000-4000-8000-0000000000c1';
+
 /// Lo que la app dice de verdad sin señal: el doble no inventa otro texto.
 final sinRed = FalloDeSoporte(ErrorDeRed().mensaje, sinConexion: true);
 

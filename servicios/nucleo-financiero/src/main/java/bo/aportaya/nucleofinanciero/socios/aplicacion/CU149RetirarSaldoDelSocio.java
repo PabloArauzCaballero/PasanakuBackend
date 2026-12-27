@@ -3,12 +3,14 @@ package bo.aportaya.nucleofinanciero.socios.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.Evidencia;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
@@ -58,10 +60,12 @@ public class CU149RetirarSaldoDelSocio {
     private final AccesoDeSocio acceso;
     private final BanderaDeRetirosDeSocio bandera;
     private final ConfirmacionDeRetiroDeSocio confirmacion;
+    private final FrenoDelNegocio frenos;
     private final CuentaBilleteraRepositorio cuentas;
     private final CuentaDelNegocioRepositorio cuentasDelNegocio;
     private final BilleteraDeSocioRepositorio libro;
     private final SolicitudDeRetiro solicitud;
+    private final RetiroDeSocioYaPedido yaPedido;
     private final Dinero comision;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
@@ -71,6 +75,7 @@ public class CU149RetirarSaldoDelSocio {
             AccesoDeSocio acceso,
             BanderaDeRetirosDeSocio bandera,
             ConfirmacionDeRetiroDeSocio confirmacion,
+            FrenoDelNegocio frenos,
             CuentaBilleteraRepositorio cuentas,
             CuentaDelNegocioRepositorio cuentasDelNegocio,
             BilleteraDeSocioRepositorio libro,
@@ -88,9 +93,11 @@ public class CU149RetirarSaldoDelSocio {
         this.acceso = acceso;
         this.bandera = bandera;
         this.confirmacion = confirmacion;
+        this.frenos = frenos;
         this.cuentas = cuentas;
         this.cuentasDelNegocio = cuentasDelNegocio;
         this.libro = libro;
+        this.yaPedido = new RetiroDeSocioYaPedido(datos, cuentas, cuentasDelNegocio, libro, ordenes);
         // Las mismas metricas de negocio que el retiro de la persona (mismo nombre: el registro devuelve el mismo
         // contador), para que el tablero de retiros cuente tambien los del socio.
         this.solicitud = new SolicitudDeRetiro(
@@ -108,16 +115,34 @@ public class CU149RetirarSaldoDelSocio {
         this.comision = Dinero.de(comision, Moneda.BOB);
     }
 
-    public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
-        bandera.exigir();
+    /** @param esOtro ya vio que hay uno igual y reciente (AP-CU11-25), y confirma que este es otro. */
+    public Solicitado solicitar(
+            UUID socioId, Dinero monto, String evidenciaMfa, String clave, boolean esOtro, ContextoSesion ctx) {
         exigirPositivo(monto);
+        var hecho = escritura.execute(t -> yaPedido.buscar(socioId, monto, clave, ctx));
+        if (hecho.isPresent()) {
+            acceso.exigir(socioId, ctx, VEN_LOS_RETIROS, CodigoError.de(149, 2));
+            hecho.get().exigirMismoImporte(monto);
+            return lectura.execute(t -> comoSePidio(hecho.get(), ctx));
+        }
+        bandera.exigir();
         acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         // Lo que se confirma lo arma el servidor con lo que va a ejecutar, no el portal.
         var leido = lectura.execute(t -> preparar(socioId, monto, ctx));
         var retiro = new LigaduraDeRetiro(leido.cuenta(), leido.destino().id(), monto, clave);
         Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, conEvidencia, ctx));
+        var freno = frenos.preguntar(socioId);
+        return escritura.execute(
+                t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, esOtro, ctx));
+    }
+
+    private Solicitado comoSePidio(RetiroDeSocioYaPedido.Hecho hecho, ContextoSesion ctx) {
+        return new Solicitado(
+                hecho.salida(),
+                hecho.monto(),
+                hecho.destino(),
+                instanteDe(hecho.cuenta(), hecho.salida().ordenRetiroId(), ctx));
     }
 
     private Preparado preparar(UUID socioId, Dinero monto, ContextoSesion ctx) {
@@ -139,7 +164,9 @@ public class CU149RetirarSaldoDelSocio {
             UUID socioId,
             LigaduraDeRetiro retiro,
             Optional<Evidencia> valida,
+            Optional<Freno> freno,
             boolean conEvidencia,
+            boolean esOtro,
             ContextoSesion ctx) {
         Dinero monto = retiro.monto();
         String clave = retiro.clave();
@@ -158,13 +185,15 @@ public class CU149RetirarSaldoDelSocio {
                             preparado.destino().id(),
                             mfa,
                             conEvidencia,
-                            Optional.empty()),
+                            Optional.empty(),
+                            esOtro),
                     socioId,
                     new SolicitudDeRetiro.DestinoDelSocio(
                             preparado.destino().socioId(),
                             preparado.destino().verificada(),
                             preparado.destino().titularCoincide(),
                             preparado.destino().bloqueadoHasta()),
+                    dsl -> frenos.exigirLibre(dsl, preparado.cuenta(), socioId, freno),
                     ctx);
         } catch (ErrorDeNegocio e) {
             if (e.codigo().equals(CodigoError.de(149, 3))) {

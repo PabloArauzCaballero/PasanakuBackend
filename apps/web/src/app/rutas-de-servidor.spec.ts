@@ -38,6 +38,12 @@ describe('rutas de servidor', () => {
     expect(conParametros).toEqual([])
   })
 
+  it('la página de enlaces va en cliente, sin caché, sin indexar y sin referrer (CU-186)', () => {
+    const r = serverRoutes.find((r) => r.path === 'p/:codigo')
+    expect(r?.renderMode).toBe(RenderMode.Client)
+    expect(r?.headers).toEqual({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' })
+  })
+
   it('ninguna ruta de servidor deja cachear datos vivos sin decirlo', () => {
     for (const r of serverRoutes.filter((r) => r.renderMode === RenderMode.Server)) {
       expect(r.headers?.['Cache-Control'], `${r.path} sin Cache-Control`).toBeDefined()

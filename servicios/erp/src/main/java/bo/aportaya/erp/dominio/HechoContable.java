@@ -46,7 +46,8 @@ public record HechoContable(
         PAGO_REGISTRADO("PAGO_PROVEEDOR"),
         CUENTA_ABIERTA("CUENTA_POR_COBRAR"),
         // No es COBRO_CXC: ese origen es de garantia, y el aviso de sus asientos se tomaria por propio.
-        COBRO_REGISTRADO("COBRO_ERP");
+        COBRO_REGISTRADO("COBRO_ERP"),
+        NOTA_DE_CREDITO_EMITIDA("NOTA_DE_CREDITO");
 
         private final String origenTipo;
 
@@ -131,6 +132,11 @@ public record HechoContable(
     public static HechoContable cobroRegistrado(
             UUID cobroId, LocalDate fecha, String moneda, BigDecimal monto, Procedencia procedencia) {
         return deCobranza(Tipo.COBRO_REGISTRADO, cobroId, fecha, moneda, monto, procedencia);
+    }
+
+    public static HechoContable notaDeCredito(
+            UUID notaId, LocalDate fecha, String moneda, BigDecimal monto, Procedencia procedencia) {
+        return deCobranza(Tipo.NOTA_DE_CREDITO_EMITIDA, notaId, fecha, moneda, monto, procedencia);
     }
 
     private static HechoContable deCobranza(

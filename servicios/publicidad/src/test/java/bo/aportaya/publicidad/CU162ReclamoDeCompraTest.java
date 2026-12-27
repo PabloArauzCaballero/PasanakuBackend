@@ -64,7 +64,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Abrir congela primero y avisa una sola vez; mientras tanto la persona no puede cancelar")
+    @DisplayName("Dado una compra sin entregar · Cuando el negocio reclama · Entonces primero se congela, se avisa una sola vez y la persona no puede cancelar")
     void abrir() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         var uno = reclamar(compra);
@@ -86,7 +86,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Solo quien atiende ventas de ese negocio reclama; quien compro y los ajenos, 404")
+    @DisplayName("Dado una compra de un negocio · Cuando quiere reclamar quien compro o un ajeno · Entonces recibe 404 y solo reclama quien atiende sus ventas")
     void ajenos() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         for (UUID ajeno : List.of(comprador, fixtura.usuario())) {
@@ -98,7 +98,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Nucleo caido: no se avisa nada hasta que congela; lo retoma el trabajo")
+    @DisplayName("Dado el nucleo caido · Cuando se abre el reclamo · Entonces no se avisa nada hasta que congela y lo retoma el trabajo")
     void caidoAlCongelar() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         retenciones.alCongelar = Resultado.NO_DISPONIBLE;
@@ -113,7 +113,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Si nucleo no admite el reclamo (vencida o cerrada), no queda nada: AP-CU162-08")
+    @DisplayName("Dado una compra vencida o cerrada en el nucleo · Cuando se reclama · Entonces recibe AP-CU162-08 y no queda nada")
     void nucleoNoAdmite() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         retenciones.alCongelar = Resultado.YA_CERRADA;
@@ -126,7 +126,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("A favor del negocio: PAGADA con la transaccion del nucleo; el evento repetido no hace nada mas")
+    @DisplayName("Dado un reclamo decidido a favor del negocio · Cuando llega la decision dos veces · Entonces la compra queda PAGADA una sola vez con la transaccion del nucleo")
     void aFavorDelNegocio() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID reclamo = reclamar(compra).reclamoId();
@@ -149,7 +149,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("A favor del cliente: LIBERADA, el stock vuelve una vez y la decision contraria se rechaza")
+    @DisplayName("Dado un reclamo decidido a favor del cliente · Cuando se ejecuta · Entonces queda LIBERADA, el stock vuelve una vez y la decision contraria se rechaza")
     void aFavorDelCliente() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID reclamo = reclamar(compra).reclamoId();
@@ -169,7 +169,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Nucleo caido al decidir: ni pagada ni avisada; el trabajo la termina despues")
+    @DisplayName("Dado el nucleo caido al decidir · Cuando se ejecuta la decision · Entonces no hay pago ni aviso y el trabajo la termina despues")
     void caidoAlResolver() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID reclamo = reclamar(compra).reclamoId();
@@ -185,7 +185,7 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Si quien compro muestra su codigo, el reclamo se cierra sin decision")
+    @DisplayName("Dado un reclamo abierto · Cuando quien compro muestra su codigo · Entonces el reclamo se cierra sin decision")
     void elCodigoCierra() throws IOException {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID reclamo = reclamar(compra).reclamoId();

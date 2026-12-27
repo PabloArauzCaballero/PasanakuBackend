@@ -54,10 +54,10 @@ void main() {
     tester,
   ) async {
     await _montar(tester, [
-      _s(nombre: 'Ana', puntaje: '720', mensaje: 'Soy vecina', cupos: 2),
+      _s(nombre: 'Ana', puntaje: '0.50', mensaje: 'Soy vecina', cupos: 2),
     ]);
     expect(find.text('Ana'), findsOneWidget);
-    expect(find.text('Puntaje 720'), findsOneWidget);
+    expect(find.text('Coincide con el grupo en un 50 %'), findsOneWidget);
     expect(find.text('2 cupos'), findsOneWidget);
     expect(find.text('«Soy vecina»'), findsOneWidget);
     expect(find.text('Aceptar'), findsOneWidget);
@@ -65,9 +65,37 @@ void main() {
     expect(find.textContaining('3 oct 2026'), findsOneWidget);
   });
 
+  testWidgets('correcto: el lector de pantalla dice a quién se decide', (
+    tester,
+  ) async {
+    final manija = tester.ensureSemantics();
+    await _montar(tester, [_s(nombre: 'Ana'), _s(nombre: 'Beto')]);
+    for (final n in ['Ana', 'Beto']) {
+      for (final accion in ['Aceptar a $n', 'Rechazar a $n']) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(accion)),
+          isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+        );
+      }
+    }
+    expect(find.bySemanticsLabel('Aceptar'), findsNothing);
+    manija.dispose();
+  });
+
+  testWidgets('inválido: una compatibilidad fuera de 0 a 1 no se muestra', (
+    tester,
+  ) async {
+    await _montar(tester, [
+      _s(nombre: 'Ana', puntaje: '720'),
+      _s(nombre: 'Beto', puntaje: 'x'),
+    ]);
+    expect(find.textContaining('Coincide'), findsNothing);
+    expect(find.textContaining('720'), findsNothing);
+  });
+
   testWidgets('límite: sin puntaje ni mensaje no se inventan', (tester) async {
     await _montar(tester, [_s(nombre: 'Beto', mensaje: '   ')]);
-    expect(find.textContaining('Puntaje'), findsNothing);
+    expect(find.textContaining('Coincide'), findsNothing);
     expect(find.textContaining('«'), findsNothing);
     expect(find.text('1 cupo'), findsOneWidget);
   });

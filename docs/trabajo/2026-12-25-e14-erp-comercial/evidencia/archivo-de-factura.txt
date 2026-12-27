@@ -1,0 +1,23 @@
+2026-12-25 · claude/e14-archivo-de-factura-20261225 850a772c6c (H2.S3.M17, CU-212, R-CTB-58)
+Sobre claude/e14-dato-equivocado-20261225 e2a4d11dd, con las cuentas del almacén de D1 (f6dcf8342).
+
+gradlew :servicios:erp:check testBarrido  BUILD SUCCESSFUL · integración 346, web 68, unitarias 29, 0 fallas
+prueba_humo.sql                           OK=192 FALLA=0 · esquema dos veces rc=0
+controles de Python del CI                R=0 · test_generar_compose.py OK
+ng test (backoffice)                      335 archivos, 2171 pruebas, 0 fallas · lint TODO OK
+visual, seis archivos de compras          47 passed (red simulada), capturas miradas; en tablet las acciones no tapan columnas
+
+Almacén real (MinIO 2025.5.24, cuentas creadas por despliegue/host/cuentas-del-almacen.sh):
+  SEGUIR: 40 combinaciones, cada servicio alcanza solo lo suyo
+  REAL subido y descargado 8388608 bytes, huella igual: true
+  REAL no escribe fuera de factura/: Access Denied. (identidad/ y comprobante/)
+La prueba contra el almacén real fue de una vez: no quedó en el repositorio.
+
+Seguridad (regla 90.6)
+Amenaza: subir algo que no es una factura, bajar el archivo de otra, cambiarlo después o alcanzar carpetas ajenas.
+Control: tipo por contenido y 8 MB (AmbitoArchivo.FACTURA); el archivo se busca dentro de su factura; huella comprobada al entregar;
+  tabla que no se edita; descarga siempre como adjunto; cuenta propia limitada a factura/; bitácora de quién lo descargó.
+Prueba: CU212ArchivoDeFacturaTest y ArchivoDeFacturaWebTest (401 y 403 en subir, listar y descargar).
+Riesgo residual: no hay antivirus; el cliente del almacén no fija plazo propio al guardar y leer (es de la plataforma).
+
+No cubierto: Kong con un archivo de 8 MB, y el recorrido desde el navegador contra el ERP real.

@@ -66,7 +66,7 @@ public final class ComoElServicio {
         return new DriverManagerDataSource(url(), usuario(), clave());
     }
 
-    /** El dueno sobre otra base de la prueba, por ejemplo una recien sembrada ({@code BaseDePrueba.otraBase}). */
+    /** El dueno en otra base de prueba ({@link BaseDePrueba#otraBase}), solo para comprobar lo que dejaron las semillas. */
     public static DataSource duenoDe(String url) {
         return new DriverManagerDataSource(url, usuario(), clave());
     }

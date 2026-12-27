@@ -21,7 +21,8 @@ const CERO = '0.00'
           <tbody>
             @for (l of asiento().lineas; track $index) {
               <tr>
-                <th scope="row"><code>{{ l.cuentaCodigo }}</code> {{ l.cuentaNombre }}</th>
+                <th scope="row"><code>{{ l.cuentaCodigo }}</code> {{ l.cuentaNombre }}
+                  @if (l.billeteraId) { <span class="auxiliar">{{ t.billetera }} <code>{{ l.billeteraId }}</code></span> }</th>
                 <td>@if (l.debe !== CERO) { <ap-monto [monto]="l.debe" [moneda]="l.moneda" [etiqueta]="t.debe" /> }</td>
                 <td>@if (l.haber !== CERO) { <ap-monto [monto]="l.haber" [moneda]="l.moneda" [etiqueta]="t.haber" /> }</td>
               </tr>
@@ -52,7 +53,8 @@ const CERO = '0.00'
     th:first-child { text-align: left; font-weight: inherit; overflow-wrap: anywhere; }
     thead th { color: var(--text-2); font: var(--t-cuerpo-chico); }
     tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
-    code { font-family: var(--mono); }
+    code { font-family: var(--mono); overflow-wrap: anywhere; }
+    .auxiliar { display: block; color: var(--text-2); font: var(--t-cuerpo-chico); }
     /* En un teléfono el lugar se le saca al nombre de la cuenta, nunca al importe: uno cortado se lee como otra cifra. */
     @media (max-width: 40rem) { table { font: var(--t-cuerpo-chico); } th, td { padding-inline: var(--s1); } }
     .solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

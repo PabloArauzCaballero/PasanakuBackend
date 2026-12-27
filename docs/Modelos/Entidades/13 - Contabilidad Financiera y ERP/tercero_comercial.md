@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 10
 fk_salientes: 2
-fk_entrantes: 3
+fk_entrantes: 4
 append_only: false
 ---
 
@@ -51,13 +51,14 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
+| [[cuenta_de_proveedor]] | `tercero_comercial_id` | 13 | [[cuenta_de_proveedor.tercero_comercial_id → tercero_comercial]] |
 | [[cuenta_por_cobrar]] | `tercero_comercial_id` | 13 | [[cuenta_por_cobrar.tercero_comercial_id → tercero_comercial]] |
 | [[factura_proveedor]] | `tercero_comercial_id` | 13 | [[factura_proveedor.tercero_comercial_id → tercero_comercial]] |
 | [[orden_compra]] | `tercero_comercial_id` | 13 | [[orden_compra.tercero_comercial_id → tercero_comercial]] |
 
 ## Entidades vecinas
 
-[[cuenta_contable]] · [[cuenta_por_cobrar]] · [[factura_proveedor]] · [[orden_compra]] · [[usuario]]
+[[cuenta_contable]] · [[cuenta_de_proveedor]] · [[cuenta_por_cobrar]] · [[factura_proveedor]] · [[orden_compra]] · [[usuario]]
 
 ## Ver también
 

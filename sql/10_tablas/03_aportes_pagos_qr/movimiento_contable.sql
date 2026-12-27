@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.movimiento_contable (
   haber                              NUMERIC(16,2) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   descripcion                        VARCHAR(160) NOT NULL,
+  auxiliar_id                        UUID,
   CONSTRAINT pk_movimiento_contable PRIMARY KEY (id)
 );
 

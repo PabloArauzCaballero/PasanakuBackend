@@ -99,6 +99,14 @@ export const textosSistemas = {
     explicacionVacio: 'Aparece cuando el relevo de un servicio manda sus métricas. Si un servicio falta, revisá que esté arriba.',
     sinFuente: 'No pudimos consultar las métricas (Prometheus no respondió). No es lo mismo que «sin pendientes»: probá de nuevo en un momento.',
   },
+  colasMuertas: {
+    proposito: 'Ver los mensajes entre servicios que nadie pudo procesar, por qué fallaron, y volver a entregarlos una vez corregida la causa.',
+    titulo: 'Mensajes sin procesar',
+    cargando: 'Cargando los mensajes sin procesar',
+    vacio: 'No hay mensajes sin procesar.',
+    explicacionVacio: 'Aparecen cuando un servicio no logra procesar uno después de varios intentos. Los que el servicio no logra enviar se ven en «Outbox por servicio».',
+    sinFuente: 'No pudimos consultar la cola de mensajes. No es lo mismo que «sin pendientes»: probá de nuevo en un momento.',
+  },
   webhooks: {
     proposito: 'Ver los webhooks entrantes y salientes, con su último estado de entrega.',
     titulo: 'Webhooks',

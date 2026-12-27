@@ -36,6 +36,7 @@ export const rutasSistemas: Routes = [
       { path: 'respaldos', loadComponent: () => import('./respaldos/pantalla-respaldos').then((m) => m.PantallaRespaldos), title: 'Respaldos · Sistemas · AportaYa' },
       { path: 'proveedores', loadComponent: () => import('./proveedores/pantalla-proveedores').then((m) => m.PantallaProveedores), title: 'Proveedores · Sistemas · AportaYa' },
       { path: 'outbox', loadComponent: () => import('./outbox/pantalla-outbox').then((m) => m.PantallaOutbox), title: 'Outbox por servicio · Sistemas · AportaYa' },
+      { path: 'mensajes-sin-procesar', loadComponent: () => import('./colas-muertas/pantalla-colas-muertas').then((m) => m.PantallaColasMuertas), title: 'Mensajes sin procesar · Sistemas · AportaYa' },
       { path: 'webhooks', loadComponent: () => import('./webhooks/pantalla-webhooks').then((m) => m.PantallaWebhooks), title: 'Webhooks · Sistemas · AportaYa' },
       { path: 'accesos', loadComponent: () => import('./accesos/pantalla-accesos').then((m) => m.PantallaAccesos), title: 'Accesos · Sistemas · AportaYa' },
       { path: 'errores', loadComponent: () => import('./errores/pantalla-errores').then((m) => m.PantallaErrores), title: 'Errores · Sistemas · AportaYa' },

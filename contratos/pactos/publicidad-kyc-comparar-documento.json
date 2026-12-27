@@ -1,0 +1,163 @@
+{
+  "consumidor": "publicidad",
+  "productor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE (condicion 190, 2026-12-27). Consumidor: DocumentosEnKycPorHttp.comparar (publicidad), llamado por ParecidoConLosDuenos. Productor: compararDocumento en kyc.yaml (KycController). Pruebas: DocumentosEnKycPorHttpContratoTest (publicidad, cliente real contra un servidor HTTP que responde este archivo, y el archivo comparado con el kyc.yaml REAL) y ComparacionDeDocumentoPactoWebTest (kyc, el controlador real devuelve exactamente el ejemplo). No existe todavia una prueba contra el proceso real de los dos servicios.",
+  "descripcion": "Publicidad guarda el documento declarado de los duenos de un negocio y kyc las huellas del documento de cada persona. Antes de contestar si alguien es parte de un negocio, publicidad le pregunta a kyc si alguno de esos documentos es de esa persona. kyc contesta cuanto coincide y nunca cual. SIN_COMPARAR y 503 nunca se leen como «no coincide». Documentos sinteticos.",
+  "identidades": {
+    "SERVICIO_PUBLICIDAD": "Authorization: Bearer <credencial de servicio de publicidad, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "igual",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "resultado": "IGUAL"
+        }
+      }
+    },
+    {
+      "id": "mismo-numero",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "resultado": "MISMO_NUMERO"
+        }
+      }
+    },
+    {
+      "id": "distinto",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "resultado": "DISTINTO"
+        }
+      }
+    },
+    {
+      "id": "sin-comparar",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "resultado": "SIN_COMPARAR"
+        }
+      }
+    },
+    {
+      "id": "sin-clave",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 503,
+        "ejemplo": {
+          "codigo": "AP-CU143-17"
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/comparacion",
+        "identidad": "SERVICIO_CUMPLIMIENTO",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ],
+        "ejemplo": {
+          "usuarioId": "f7000000-0000-4000-8000-000000000201",
+          "documentos": [
+            "1234567 LP",
+            "7654321"
+          ]
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "ejemplo": {
+          "codigo": "AP-SEG-01",
+          "mensaje": "No tenes acceso a este recurso."
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
@@ -17,12 +18,15 @@ const dia = (iso: string | null | undefined) => (iso ? formatearFecha(iso) : nul
 @Component({
   selector: 'ap-ficha-del-expediente',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, SeccionClaveValor],
+  imports: [ChipEstado, RouterLink, SeccionClaveValor],
   styleUrl: './descargos.css',
   template: `
     <section class="tarjeta" aria-labelledby="t-expediente">
       <h2 id="t-expediente">{{ t.expediente }}</h2>
       <ap-seccion-clave-valor [titulo]="expediente().codigoExpediente" [items]="datos()" />
+      @if (expediente().reemplazaA; as anterior) {
+        <p><a [routerLink]="['/cumplimiento/descargos', anterior]">{{ t.reemplazaA }}</a></p>
+      }
     </section>
     @if (expediente().descargo; as d) {
       <section class="tarjeta" aria-labelledby="t-argumento">

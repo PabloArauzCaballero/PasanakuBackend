@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":plataforma:comun-datos"))
     implementation(project(":plataforma:comun-web"))
     implementation(project(":plataforma:comun-mensajeria"))
+    implementation(project(":plataforma:comun-documentos"))
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)

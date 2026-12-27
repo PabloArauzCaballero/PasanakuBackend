@@ -1,0 +1,70 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarMetas",
+  "metodo": "get",
+  "ruta": "/indicadores/metas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "e16765ff-0dac-4807-8ccb-5df8ef139e06",
+            "codigo": "codigo",
+            "unidad": "unidad",
+            "periodo": "periodo",
+            "valor": "valor",
+            "aprobada": true,
+            "propia": true,
+            "version": 1,
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "aprobadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "e16765ff-0dac-4807-8ccb-5df8ef139e06",
+            "codigo": "codigo",
+            "unidad": "unidad",
+            "periodo": "periodo",
+            "valor": "valor",
+            "aprobada": true,
+            "propia": true,
+            "version": 1,
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "aprobadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU98-01",
+        "mensaje": "Periodo invalido",
+        "detalle": {},
+        "trazaId": "traza-listarMetas-rechazo"
+      }
+    }
+  }
+}

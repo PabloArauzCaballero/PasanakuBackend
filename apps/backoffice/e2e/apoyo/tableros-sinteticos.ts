@@ -30,7 +30,7 @@ function indicador(i: Ind) {
   }
 }
 
-const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }[] = []) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador), sinValor })
+export const salida = (indicadores: Ind[], sinValor: { codigo: string; motivo: string }[] = []) => ({ periodo: '2026-09', provisorio: false, dimension: 'GLOBAL', indicadores: indicadores.map(indicador), sinValor })
 
 export const FINANCIERO = salida([
   { codigo: 'DINERO_DE_CLIENTES', valor: '910000.0000', unidad: 'BOB', familia: 'FINANZAS' },

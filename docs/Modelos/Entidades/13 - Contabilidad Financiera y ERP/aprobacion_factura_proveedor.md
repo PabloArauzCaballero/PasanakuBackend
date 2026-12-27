@@ -6,7 +6,7 @@ tags:
 tabla: aprobacion_factura_proveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 4
+columnas: 5
 fk_salientes: 2
 fk_entrantes: 0
 append_only: true
@@ -24,6 +24,7 @@ append_only: true
 | `factura_proveedor_id` | UUID | FK UQ | no | FK, UQ |
 | `aprobada_por` | UUID | FK IDX | no | FK, IDX |
 | `aprobada_en` | TIMESTAMPTZ | — | no | — |
+| `exige_segunda` | BOOLEAN | — | sí | NULL |
 
 ## Claves foráneas salientes
 

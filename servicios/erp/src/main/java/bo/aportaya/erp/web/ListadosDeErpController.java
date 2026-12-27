@@ -1,5 +1,6 @@
 package bo.aportaya.erp.web;
 
+import static bo.aportaya.erp.web.PermisosDeContabilidad.COMPRA_GRANDE;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.PAGAR;
 import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
@@ -90,7 +91,7 @@ abstract class ListadosDeErpController implements ErpApi {
 
     @Override
     @Permiso("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR")
-    @PermisoAlternativo({PAGAR, REPORTES})
+    @PermisoAlternativo({PAGAR, REPORTES, COMPRA_GRANDE})
     public ResponseEntity<PaginaDeFacturas> listarFacturasDeProveedor(
             List<String> estados, Integer limite, LocalDate antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-103", "facturas");
@@ -98,7 +99,10 @@ abstract class ListadosDeErpController implements ErpApi {
         if (visibles.isEmpty()) {
             return ResponseEntity.ok(new PaginaDeFacturas().items(List.of()));
         }
-        var pagina = listados.facturas(filtro(visibles.get(), limite, antesDe, antesDeId), sesion.actual());
+        var pedido = filtro(visibles.get(), limite, antesDe, antesDeId);
+        var pagina = FacturasQueVeQuienPaga.soloLasDeSegundaFirma(sesion)
+                ? listados.facturas(pedido, sesion.actual(), true)
+                : listados.facturas(pedido, sesion.actual());
         return ResponseEntity.ok(new PaginaDeFacturas()
                 .items(pagina.items().stream()
                         .map(MapeoDeListados::factura)

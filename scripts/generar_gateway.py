@@ -36,7 +36,8 @@ from pathlib import Path
 
 import yaml
 
-from modelo import LIMITES_POR_IP, PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+from modelo import (AVISOS_DE_PASARELA, LIMITE_DE_AVISOS, LIMITES_POR_IP, PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES,
+                    TOPE_DE_AVISO_KB)
 
 RAIZ = Path(__file__).resolve().parent.parent
 SERVICIOS = RAIZ / "servicios"
@@ -368,6 +369,21 @@ def _limite_sensible(propio: dict | None = None) -> dict:
     }
 
 
+def _topes_de_aviso() -> list[dict]:
+    """Frecuencia por IP y tamano de un aviso de la pasarela (modelo.AVISOS_DE_PASARELA)."""
+    return [
+        {"name": "rate-limiting", "config": {**LIMITE_DE_AVISOS, "policy": "local", "limit_by": "ip", "hide_client_headers": False}},
+        {"name": "request-size-limiting",
+         "config": {"allowed_payload_size": TOPE_DE_AVISO_KB, "size_unit": "kilobytes", "require_content_length": False}},
+    ]
+
+
+def _plugins_de_publica(servicio: str, operacion: str, camino: str) -> list[dict]:
+    if operacion in AVISOS_DE_PASARELA:
+        return _topes_de_aviso()
+    return [_limite_sensible(LIMITES_POR_IP.get(operacion))] if _bajo_sensible(servicio, camino) else []
+
+
 def _limite_en_vivo() -> dict:
     return {
         "name": "rate-limiting",
@@ -534,7 +550,7 @@ def configuracion(entorno: str) -> dict:
                 "strip_path": False,
                 "preserve_host": False,
                 "regex_priority": PRIORIDAD_PUBLICA,
-                "plugins": [_limite_sensible(LIMITES_POR_IP.get(operacion))] if _bajo_sensible(servicio, camino) else [],
+                "plugins": _plugins_de_publica(servicio, operacion, camino),
             })
         for camino in RUTAS_EN_VIVO.get(servicio, []):
             routes.append({

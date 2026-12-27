@@ -83,6 +83,9 @@ class GuardadosEImagenesWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    bo.aportaya.publicidad.aplicacion.CU114CorregirFactura correccionDeFactura;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
 
     @MockitoBean

@@ -192,7 +192,9 @@ REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.anulacion_de_documento FROM svc_erp;
 REVOKE UPDATE, DELETE ON erp.aprobacion_factura_proveedor FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.archivo_de_factura FROM svc_erp;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON auditoria.aviso_emitido FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_conversaciones;
@@ -220,9 +222,12 @@ REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
+REVOKE UPDATE, DELETE ON nucleo_financiero.control_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.control_saldo_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON erp.correccion_de_publicidad FROM svc_erp;
 REVOKE UPDATE, DELETE ON aportes.corrida_pago_automatico FROM svc_aportes;
+REVOKE UPDATE, DELETE ON erp.cuenta_de_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
@@ -251,7 +256,9 @@ REVOKE UPDATE, DELETE ON notificaciones.evidencia_step_up_mensajeria FROM svc_no
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
+REVOKE UPDATE, DELETE ON grupos.freno_acuerdo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.hecho_contable_recibido FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON publicidad.historial_enlace FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
@@ -269,10 +276,12 @@ REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.movimiento_fondo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON erp.nota_de_credito FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.nota_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON erp.reconfirmacion_de_autor FROM svc_erp;
@@ -297,13 +306,19 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON publicidad.representante_legal_anterior FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.resolucion_de_anulacion FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.resolucion_de_cuenta_de_proveedor FROM svc_erp;
+REVOKE UPDATE, DELETE ON erp.resolucion_de_tope FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON nucleo_financiero.resultado_control_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON erp.segunda_aprobacion_factura FROM svc_erp;
 REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
+REVOKE UPDATE, DELETE ON erp.tope_de_compra FROM svc_erp;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
@@ -315,6 +330,8 @@ REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
 --   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.
 REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;
 GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;
+-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.
+REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
 --   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
@@ -358,6 +375,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON aportes.evento_consumido FROM svc_aportes;
 REVOKE UPDATE ON aportes.evento_apartado FROM svc_aportes;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON aportes.evento_apartado TO svc_aportes;
+REVOKE UPDATE ON aportes.corrida_de_atrasados FROM svc_aportes;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON aportes.corrida_de_atrasados TO svc_aportes;
 REVOKE UPDATE ON auditoria.evento_dominio FROM svc_auditoria;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON auditoria.evento_dominio TO svc_auditoria;
 REVOKE UPDATE ON auditoria.evento_consumido FROM svc_auditoria;
@@ -378,6 +397,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON entregas.evento_consumido FROM svc_entregas;
 REVOKE UPDATE ON entregas.evento_apartado FROM svc_entregas;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON entregas.evento_apartado TO svc_entregas;
+REVOKE UPDATE ON entregas.corrida_de_atrasados FROM svc_entregas;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON entregas.corrida_de_atrasados TO svc_entregas;
 REVOKE UPDATE ON erp.evento_dominio FROM svc_erp;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON erp.evento_dominio TO svc_erp;
 REVOKE UPDATE ON erp.evento_consumido FROM svc_erp;
@@ -388,6 +409,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON garantia.evento_consumido FROM svc_garantia;
 REVOKE UPDATE ON garantia.evento_apartado FROM svc_garantia;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON garantia.evento_apartado TO svc_garantia;
+REVOKE UPDATE ON garantia.corrida_de_atrasados FROM svc_garantia;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON garantia.corrida_de_atrasados TO svc_garantia;
 REVOKE UPDATE ON grupos.evento_dominio FROM svc_grupos;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON grupos.evento_dominio TO svc_grupos;
 REVOKE UPDATE ON grupos.evento_consumido FROM svc_grupos;
@@ -433,6 +456,8 @@ GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_erro
 REVOKE UPDATE ON tarifas.evento_consumido FROM svc_tarifas;
 REVOKE UPDATE ON tarifas.evento_apartado FROM svc_tarifas;
 GRANT UPDATE (confirmado_por, confirmado_en, vuelto_por, vuelto_en, motivo_vuelta) ON tarifas.evento_apartado TO svc_tarifas;
+REVOKE UPDATE ON tarifas.corrida_de_atrasados FROM svc_tarifas;
+GRANT UPDATE (publicados, ultimo_ocurrido_en, ultimo_evento, terminada_en) ON tarifas.corrida_de_atrasados TO svc_tarifas;
 REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;
