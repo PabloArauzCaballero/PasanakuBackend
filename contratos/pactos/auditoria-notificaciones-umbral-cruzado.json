@@ -15,24 +15,28 @@
   "personaId": "uuid de quien configuro el umbral",
   "codigo": "codigo del indicador",
   "nombre": "nombre del indicador",
-  "dia": "AAAA-MM-DD en hora de La Paz"
+  "dia": "AAAA-MM-DD en hora de La Paz",
+  "requiereAlguno": "permisos o cargos con que se ve el indicador; notificaciones comprueba que la persona tenga alguno"
  },
  "consumidorExige": [
   "version",
   "personaId",
   "codigo",
-  "nombre"
+  "nombre",
+  "requiereAlguno"
  ],
  "ejemplo": {
   "version": "1",
   "personaId": "00000000-0000-4000-8000-000000000001",
   "codigo": "TASA_MORA",
   "nombre": "Tasa de mora",
-  "dia": "2026-12-27"
+  "dia": "2026-12-27",
+  "requiereAlguno": ["AUDITOR_INTERNO", "TABLERO_RIESGOS_VER"]
  },
  "garantias": [
   "como maximo un evento por persona, indicador y dia",
   "sin valores, importes ni el umbral",
-  "notificaciones manda un correo por event_id"
+  "notificaciones manda un correo por event_id",
+  "no sale si al mandar la persona ya no tiene ninguno de requiereAlguno"
  ]
 }

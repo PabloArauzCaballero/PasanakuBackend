@@ -28,3 +28,21 @@ Corrida: ./gradlew test webTest integrationTest spotlessCheck jacocoTestCoverage
 En la primera pasada fallo una vez CU175VinculosEnOrdenTest (publicidad, concurrencia; la rama no la toca) y paso al repetir publicidad.
 CUMetasApiTest se corrigio y auditoria se repitio entera: 143 / 167 / 233, BUILD SUCCESSFUL.
 jacocoTestCoverageVerification de plataforma/comun-pruebas falla (ramas 0,53 < 0,64); la rama no modifica ese modulo.
+
+== Después de la revisión y de los indicadores que faltaban (27/12, 20:30 UTC) ==
+servicio · conjunto · pruebas · fallas
+auditoria · integrationTest · 235 · 0
+auditoria · test · 144 · 0
+auditoria · testBarrido · 2 · 0
+auditoria · webTest · 168 · 0
+identidad · integrationTest · 718 · 0
+identidad · test · 357 · 0
+identidad · webTest · 273 · 0
+notificaciones · integrationTest · 425 · 0
+notificaciones · test · 224 · 0
+notificaciones · testBarrido · 2 · 0
+notificaciones · webTest · 109 · 0
+nucleo-financiero · integrationTest · 1395 · 0
+nucleo-financiero · test · 310 · 0
+nucleo-financiero · webTest · 246 · 0
+spotlessCheck, jacocoTestCoverageVerification (los 4) y los 18 verificar_*.py: sin fallas

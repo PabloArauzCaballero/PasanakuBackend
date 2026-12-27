@@ -121,4 +121,52 @@ class CU58EntregarArchivoTest extends BaseDeAuditoria {
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
                 .isEqualTo("AP-CU58-09");
     }
+
+    @Test
+    @DisplayName("rechaza que el archivo de indicadores lleve los de otra area o una cifra que el tablero oculta")
+    void indicadoresRecortados() {
+        String periodo = "2024-05";
+        var visto = fixtura.definicion("C58_VISTO", "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
+        var oculto = fixtura.definicion("C58_OCULTO", "RIESGO", "MENOR_ES_MEJOR", 5, "v1");
+        var ajeno = fixtura.definicion("C58_AJENO", "NEGOCIO", "MAYOR_ES_MEJOR", 5, "v1");
+        fixtura.indicador(visto, "C58_VISTO", periodo, "41.17", null, 500, false);
+        fixtura.indicador(oculto, "C58_OCULTO", periodo, "73.29", null, 1, false);
+        fixtura.indicador(ajeno, "C58_AJENO", periodo, "88.01", null, 500, false);
+        UUID definicion = reportes.definicionDeReporte(
+                "Indicadores " + UUID.randomUUID(),
+                PERMISO,
+                false,
+                """
+                SELECT k.codigo, k.nombre, k.valor, k.unidad, k.meta, CAST(NULL AS text) AS motivo, 'hoy' AS calculado
+                  FROM auditoria.indicador_kpi k
+                 WHERE k.periodo = :periodo AND k.codigo LIKE 'C58%'
+                 ORDER BY k.codigo""",
+                "[{\"nombre\": \"periodo\", \"tipo\": \"TEXTO\", \"obligatorio\": true}]");
+        dslFixtura.execute(
+                """
+                UPDATE auditoria.definicion_reporte
+                   SET tipo = 'KPI_PLATAFORMA',
+                       columnas = CAST('["codigo","nombre","valor","unidad","meta","motivo","calculado_en"]' AS jsonb)
+                 WHERE id = ?
+                """,
+                definicion);
+        var salida = transaccion.execute(t -> reportesCU.ejecutar(
+                new CU58EjecutarReporte.EntradaReporte(
+                        definicion,
+                        Map.of("periodo", periodo),
+                        Optional.of("CSV"),
+                        Optional.of("Pedido de prueba de la auditoria"),
+                        Set.of(PERMISO)),
+                contexto()));
+        UUID exportacion = reportes.exportacionDe(salida.ejecucionId()).get("id", UUID.class);
+
+        var archivo = transaccion.execute(t -> entregar()
+                .ejecutar(
+                        exportacion,
+                        new CU58EntregarArchivo.Quien(contexto(), Set.of(PERMISO), Set.of("Riesgos"), Publico.AREAS)));
+
+        assertThat(new String(archivo.archivo(), StandardCharsets.UTF_8))
+                .contains("C58_VISTO", "41,17", "C58_OCULTO", "Oculto")
+                .doesNotContain("73,29", "C58_AJENO", "88,01");
+    }
 }

@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones.infraestructura.clientes;
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.PermisosDeAvisosComerciales;
+import bo.aportaya.notificaciones.dominio.puertos.PermisosVigentes;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicioConfigurada;
 import java.net.URI;
@@ -87,5 +88,14 @@ public class ConfiguracionDeConsultas {
             CredencialDeServicio credencial,
             ResilienciaDeConsultas resiliencia) {
         return new PermisosDeAvisosPorHttp(new ClienteDelDueno(constructor, url, "identidad", credencial, resiliencia));
+    }
+
+    @Bean
+    PermisosVigentes permisosVigentes(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.identidad}") String url,
+            CredencialDeServicio credencial,
+            ResilienciaDeConsultas resiliencia) {
+        return new PermisosVigentesPorHttp(new ClienteDelDueno(constructor, url, "identidad", credencial, resiliencia));
     }
 }

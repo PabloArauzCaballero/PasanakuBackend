@@ -1,6 +1,6 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 12 / 16 — 75 %.** Tres a medias y una descartada.
+> **AVANCE: 15 / 18 — 83,3 %.** Dos a medias (una espera al dueño y otra a E9) y una descartada.
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
@@ -16,18 +16,15 @@
 | M6 | Avisos de umbral: uno por día, correo sin cifras | `CUAvisosDeUmbralTest`, `CU80AvisoDeUmbralTest` | PASS |
 | M7 | Valor del mes en curso, solo cantidades | `CUIndicadoresEnCursoTest` | PASS |
 | M8 | Retención v2 y comisiones | `grupos`, `EsperaPorMaduracionTest` | PASS |
+| M10 | Contabilidad, con transferencias entre personas e ingresos por publicidad | `nucleo-financiero`, `erp` | PASS |
 | M11 | Riesgos y mora | `aportes`, `garantia`, `entregas` | PASS |
 | M13 | Operaciones | `kyc`, `notificaciones` | PASS |
 | M15 | Comercial | `grupos` | PASS |
-| M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts` | PASS |
+| M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts`, `AreasVisiblesTest` | PASS |
+| M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió lo ve y lo apaga | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
+| M18 | La descarga respeta las áreas y CU-58 recorta y oculta | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | PASS |
 
 ## A medias
-### M10 — Contabilidad
-- Qué anda: los indicadores calculados en `nucleo-financiero` y `erp`.
-- Qué no anda: falta `INGRESOS_PUBLICIDAD`.
-- Qué falta exactamente: calcularlo desde el mayor (en curso).
-- Dónde quedó: subido y compila.
-
 ### M12 — Cumplimiento y Soporte
 - Qué anda: cumplimiento, reclamos y los dos de tickets (`994d50afe`; `conversaciones` 64 / 140 / 249 en verde).
 - Qué no anda: falta `REQUERIMIENTOS_VENCIDOS`.
@@ -35,10 +32,10 @@
 - Dónde quedó: subido y compila.
 
 ### M14 — Marketing
-- Qué anda: anuncios mostrados, toques, tasa, conversiones y presupuesto consumido.
-- Qué no anda: faltan `AVISOS_COMERCIALES_ABIERTOS` y `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
-- Qué falta exactamente: el primero está en curso en `notificaciones`; `CLICS_EN_ENLACES` espera los enlaces cortos (E9).
-- Dónde quedó: subido y compila.
+- Qué anda: anuncios mostrados, toques, tasa, conversiones, presupuesto consumido y avisos comerciales abiertos.
+- Qué no anda: falta `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
+- Qué falta exactamente: lo destraba E9 (enlaces cortos).
+- Dónde quedó: subido y en verde.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -48,8 +45,11 @@
 ## Variables
 | Variable | Valor por defecto | Nota |
 |---|---|---|
-| `TABLEROS_CARGOS_QUE_VEN_TODO` | `EXECUTIVE_READONLY,AUDITOR_INTERNO,AUDITOR_READONLY,SUPER_ADMIN` | `auditoria`; el compose ya la pasa |
+| `TABLEROS_CARGOS_QUE_VEN_TODO` | `EXECUTIVE_READONLY,AUDITOR_INTERNO,AUDITOR_READONLY,SUPER_ADMIN,DIRECCION` | `auditoria`; el compose ya la pasa |
 | `INDICADORES_RELLENO_MESES` / `_DIAS` | servicio 0; compose 13 / 35 | ahora la leen también `cumplimiento`, `erp`, `notificaciones`, `publicidad` |
+
+| `NOTIFICACIONES_CONSULTAS_HABILITADO` y la cuenta `NOTIFICACIONES_SERVICIO_*` | `false` | **Sin esto no sale ningún correo de aviso de umbral**: no se puede comprobar el permiso y el mensaje termina en `.DLT` |
+| `ERP_FACTURAS_PUBLICIDAD_HABILITADO` y `_DIAS_VENCIMIENTO` | `false` | ya existían; apagadas, `INGRESOS_PUBLICIDAD` no tiene asientos que sumar |
 
 `auditoria.archivos.maximo-de-paginas: 100` es configuración fija. `auditoria` depende ahora de `comun-documentos`.
 
@@ -61,8 +61,8 @@ Todo en `sql/`, generado; `sql/aplicar.sql` sobre una base con el esquema de `de
 
 ## Orden de despliegue
 1. `sql/aplicar.sql` y después `sql/60_semillas/sembrar.sql`.
-2. Temas: `aportaya.auditoria.umbral_cruzado` y su `.DLT`; `indicador_calculado` y `sin_valor` (con DLT) de `cumplimiento`, `kyc`, `notificaciones`, `erp`, `publicidad`.
-3. `notificaciones`, después los demás servicios dueños de indicadores, después `auditoria`.
+2. Temas: los que lista `python3 scripts/listar_topicos.py` (en particular `aportaya.auditoria.umbral_cruzado`, los `indicador_calculado` / `indicador_sin_valor` de cada servicio y sus `.DLT`).
+3. `identidad` primero (operación nueva `comprobarPermisoVigente`, contrato 2.41.0), después `notificaciones`, los demás servicios dueños de indicadores y por último `auditoria`.
 4. Backoffice.
 
 ## Evidencia
@@ -74,12 +74,15 @@ Todo en `sql/`, generado; `sql/aplicar.sql` sobre una base con el esquema de `de
 Kafka real y servicios levantados. Envío real del correo. Backoffice contra el backend real (el e2e lo simula). Capturas posteriores a la unión de `dev`.
 
 ## Desvíos del plan
+- `CUAvisosDeUmbralTest` cambió una expectativa por la revisión: ahora el aviso de un indicador que ya no se ve aparece en la lista, para poder apagarlo.
+- «Dirección y Auditoría ven todo» no funcionaba con un token real (compara el cargo, que viaja entre los permisos): corregido, con su prueba.
 - `FamiliasVisiblesTest` se reemplazó por `AreasVisiblesTest`: cambió el requisito (áreas por cargo).
 - La pantalla de reportes ahora ofrece archivo y su prueba cambió con ese requisito.
 - Dos expectativas cambiaron en `PublicacionDeIndicadoresRepositorioTest`.
 
 ## Riesgos residuales
-- **Nadie puede aprobar metas todavía:** `TABLERO_META_APROBAR` no está en ningún cargo. Lo asigna la sesión de roles; después se borra su línea en `tareas-que-no-cierran.txt`.
+- **Ya estaba en `dev` y no se cambió:** `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO` se compara con el rol del token, que para el personal es `BACKOFFICE` u `OPERADOR`. Hoy ningún cargo ve las cifras reservadas al libro, `INGRESOS_PUBLICIDAD` incluido. Corregirlo muestra más importes: lo decide quien revisa o el dueño.
+- **Las metas las aprueba Dirección** (dueño, 2026-12-27). Hasta unir `claude/f1-cierre-roles-20261227`, que crea `DIRECCION` con `TABLERO_META_APROBAR`, nadie puede aprobar. **Al unir las dos ramas hay que borrar** la línea `nadie POST /indicadores/metas/{metaId}/aprobacion` de `tareas-que-no-cierran.txt`, o `tareas-por-rol.spec.ts` falla.
 - Los cargos que solo tienen `AUDITORIA_LEER` dejan de ver indicadores.
 - El archivo de un reporte sensible no se entrega hasta que el dueño decida el cifrado. XLSX no se entrega.
 - Una cantidad en curso que vuelve a 0 conserva la última cifra provisoria hasta el cierre.

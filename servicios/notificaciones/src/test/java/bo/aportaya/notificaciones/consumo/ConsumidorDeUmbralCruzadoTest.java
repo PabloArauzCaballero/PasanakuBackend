@@ -49,10 +49,11 @@ class ConsumidorDeUmbralCruzadoTest {
                 .isEqualTo(pacto.at("/ejemplo/personaId").asText());
         assertThat(aviso.codigo()).isEqualTo("TASA_MORA");
         assertThat(aviso.nombre()).isEqualTo("Tasa de mora");
+        assertThat(aviso.requiereAlguno()).containsExactly("AUDITOR_INTERNO", "TABLERO_RIESGOS_VER");
     }
 
     @Test
-    @DisplayName("rechaza otra version, sin persona, sin codigo, sin nombre o que no es JSON")
+    @DisplayName("rechaza otra version, sin persona, sin codigo, sin nombre, sin permisos o que no es JSON")
     void rechazaLoAjeno() throws IOException {
         String bueno = pacto().get("ejemplo").toString();
         for (String malo : List.of(
@@ -60,6 +61,7 @@ class ConsumidorDeUmbralCruzadoTest {
                 bueno.replace("personaId", "persona"),
                 bueno.replace("\"codigo\"", "\"otro\""),
                 bueno.replace("\"nombre\"", "\"otro\""),
+                bueno.replace("\"requiereAlguno\"", "\"otro\""),
                 "no es json")) {
             assertThatThrownBy(() -> ConsumidorDeUmbralCruzadoKafka.leer(mensaje(malo)))
                     .isInstanceOf(IllegalArgumentException.class);

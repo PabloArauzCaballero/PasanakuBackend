@@ -35,19 +35,25 @@ public class CU98AvisosDeUmbral {
     @Transactional
     public Umbral configurar(Pedido p, ContextoSesion ctx, Set<String> duenos) {
         return datos.conContexto(ctx, dsl -> {
-            IndicadorALaVista.exigir(dsl, tableros, duenos, p.codigo(), ahora());
-            avisos.guardar(dsl, ctx.usuarioId(), p.codigo(), p.unidad(), p.sentido(), p.umbral(), p.activo());
+            // Apagar uno que ya existe no pide seguir viendo el indicador.
+            if (p.activo() || avisos.de(dsl, ctx.usuarioId(), p.codigo()).isEmpty()) {
+                IndicadorALaVista.exigir(dsl, tableros, duenos, p.codigo(), ahora());
+            }
+            if (p.activo()
+                    || IndicadorALaVista.todos(dsl, tableros, duenos, ahora()).contains(p.codigo())) {
+                avisos.guardar(dsl, ctx.usuarioId(), p.codigo(), p.unidad(), p.sentido(), p.umbral(), p.activo());
+            } else {
+                // Sin ver el indicador solo se apaga: el umbral guardado no cambia.
+                avisos.apagar(dsl, ctx.usuarioId(), p.codigo());
+            }
             return avisos.de(dsl, ctx.usuarioId(), p.codigo()).orElseThrow();
         });
     }
 
-    /** Los propios, y solo de indicadores que todavia puede ver. */
+    /** Todos los propios, tambien los de un indicador que ya no ve, para poder apagarlos. No llevan cifras. */
     @Transactional(readOnly = true)
-    public Pagina<Umbral> listar(ContextoSesion ctx, Set<String> duenos, int pagina, int limite) {
-        return datos.conContexto(
-                ctx,
-                dsl -> avisos.deLaPersona(
-                        dsl, ctx.usuarioId(), IndicadorALaVista.todos(dsl, tableros, duenos, ahora()), pagina, limite));
+    public Pagina<Umbral> listar(ContextoSesion ctx, int pagina, int limite) {
+        return datos.conContexto(ctx, dsl -> avisos.deLaPersona(dsl, ctx.usuarioId(), pagina, limite));
     }
 
     private OffsetDateTime ahora() {
