@@ -38,9 +38,16 @@ y contratos de alarmas. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | la decide quien coordina | mensaje enviado | BLOQUEADO: no se publica en un repositorio público |
-| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta; retiros apagados en el repo | salida pegada | BLOQUEADO: necesita retiros encendidos en una pila descartable y se pidió no encenderlos; contrato ejercitado con dobles (evidencia/02) |
+| H3.S1.M1 | Nota sobre la segunda aprobación en el reporte de cierre-erp | la decide quien coordina | mensaje enviado | BLOQUEADO: DECISION_REQUIRED, quien coordina decide dónde va la nota |
+| H3.S1.M2 | Recorrido de la salida de plata en pila desechable | cada paso con su respuesta | salida pegada | BLOQUEADO: DECISION_REQUIRED, quien coordina decide si se encienden retiros en la pila desechable; contrato simulado en tres niveles (abajo) |
 | H3.S1.M3 | (agregada) La pantalla de Cumplimiento no arrastra la descarga de otro cargo | sale la línea de «tareas por rol» | `ng test` | HECHO |
+
+### H3.S1.M2 · contrato simulado mientras se decide
+Contrato: nucleo pregunta a publicidad si el negocio está frenado antes de cada salida de plata. Publicidad y cumplimiento son
+**dobles**; corridas en `evidencia/02-salida-de-plata.txt` (24 pruebas). No reemplaza el recorrido con la pila completa.
+- Aceptado: `FrenoPorHttpTest` «correcto: frenado y libre, con su version y el token de servicio».
+- Límite: `FrenoPorHttpTest` «sin credencial de servicio no se pregunta y no se sabe» y `CU149NegocioFrenadoTest` «el freno y el despacho a la vez».
+- Inválido: `FrenoPorHttpTest` «404, 403, 500, otro negocio, un campo que falta o una demora no son una respuesta».
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
