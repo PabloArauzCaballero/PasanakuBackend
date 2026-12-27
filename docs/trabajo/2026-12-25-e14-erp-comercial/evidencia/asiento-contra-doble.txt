@@ -1,0 +1,6 @@
+# Rama claude/e14-erp-comercial-20261225-h3, commit 663bb9cc8deeda671289bb6d081cac12a7a286be
+# ./gradlew :servicios:erp:test :webTest :integrationTest :testBarrido :spotlessCheck → BUILD SUCCESSFUL, rc=0
+# Prueba de humo sobre base nueva: 160 OK, 0 FALLA
+bo.aportaya.erp.CU103HechoContableTest: 6 pruebas, 0 fallas, 0 errores
+bo.aportaya.erp.consumo.ConsumidorDeAsientosRegistradosKafkaTest: 6 pruebas, 0 fallas, 0 errores
+bo.aportaya.erp.dominio.HechoContableTest: 6 pruebas, 0 fallas, 0 errores
