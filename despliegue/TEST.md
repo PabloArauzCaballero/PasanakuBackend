@@ -1044,6 +1044,11 @@ al tope, lo primero a recortar en `despliegue/observabilidad/prometheus.yml` son
 
 Prometheus guarda 15 días o 2 GB, lo que se cumpla primero.
 
+**Memoria de los servicios que reciben y entregan archivos.** `publicidad` pide **640 MiB** (los demás, 512): recibe catálogos de
+hasta 50 MB y lo recibido queda en `/tmp`, que en el contenedor también es memoria. `publicidad`, `conversaciones` y `kyc`
+arrancan Java con su propio porcentaje y con el recolector en serie (`JDK_JAVA_OPTIONS` del compose, generado desde el descriptor).
+Antes de desplegar, comprobar que el servidor tiene ese lugar. Mediciones en `docs/trabajo/2026-12-26-s6-archivos/evidencia/`.
+
 **Alarma de prueba.** Con todo levantado, pedirla y comprobar que una persona la vio: `docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md`.
 
 **Comprobar después del despliegue.** `grafana` y `alarmas` sanos (`alarmas` tarda hasta tres minutos); los cuatro tableros con datos;

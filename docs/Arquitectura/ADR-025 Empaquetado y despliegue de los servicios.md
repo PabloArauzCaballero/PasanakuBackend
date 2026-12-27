@@ -63,6 +63,9 @@ ENTRYPOINT ["java","-XX:MaxRAMPercentage=75","org.springframework.boot.loader.la
 | Memoria en reposo por servicio | ≤ 512 MB | advierte |
 | Construcción incremental de un servicio | ≤ 90 s | advierte |
 
+Excepción declarada (2026-12-27): `publicidad` pide 640 MB, porque recibe archivos de hasta 50 MB y lo recibido queda en
+`/tmp`, que en el contenedor es memoria. Medición en `docs/trabajo/2026-12-26-s6-archivos/`; a confirmar contra el servidor.
+
 El arranque de 20 s es el precio de la JVM frente a los 5 s de Node del ADR anterior,
 y está declarado como tal. Si molesta, la salida es CDS o imagen nativa, no bajar el
 presupuesto.

@@ -1,8 +1,8 @@
-> **AVANCE: 24 / 24 — 100 %.**
+> **AVANCE: 31 / 31 — 100 %.**
 
 # Reporte — Fotos sin metadatos, subidas acotadas y grupo «En curso» (111, 127 y 225)
 
-- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s6-archivos-20261226`, sobre `2dd060be4`, con la tercera tanda (`74df444e3`) unida
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s6-archivos-20261226`, sobre `2dd060be4`, con `dev` (`4d162bbba`) unida
 - Peldaño: `TESTED` en 111, 127 y 225, con PostgreSQL, MinIO y HTTP reales en las pruebas. No se ejercitó en TEST ni en un
   teléfono. Falta la revisión de otra persona
 
@@ -29,8 +29,15 @@
 | H6.S1.M2 | Espera (4 s) más guardado (5 s) quedan por debajo de la app (12 s) y de la puerta de entrada (15 s) | `PlazosDeSubidaTest` | PASS |
 | H6.S1.M3 | El catálogo reserva por lo descomprimido, con tope de 60 MB, y las imágenes se procesan de a una | `CU144CupoDelCatalogoTest` | PASS |
 | H6.S1.M4 | Guardar tiene tiempo límite | `AlmacenColgadoTest`, `AlmacenDelSocioPorMinioTest` | PASS |
-| H6.S1.M5 | Con la imagen real y los límites del compose, 40 subidas a la vez: el proceso sigue vivo, 503 en segundos y los pedidos comunes responden. Publicidad 491 de 640 MB, conversaciones 475 y kyc 468 de 512 | [`medir_subidas.py`](evidencia/medir_subidas.py) | PASS · [medición](evidencia/127-imagen-real.txt) |
+| H6.S1.M5 | Con la imagen real y los límites del compose, 40 subidas a la vez: el proceso sigue vivo, 503 en segundos y los pedidos comunes responden. Publicidad 491 de 640 MB, conversaciones 475 y kyc 468 de 512, con fotos de 5,6 MB; en conversaciones las doce vueltas seguidas respondieron 429 o 503, o sea que no subieron archivos. La revisión midió con 10 MB: pico estable de 477 de 512 | [`medir_subidas.py`](evidencia/medir_subidas.py) | PASS · [medición](evidencia/127-imagen-real.txt) |
 | H6.S1.M6 | `test` y `webTest` de todos los módulos; integración y cobertura de los tocados; `spotlessCheck`, `testBarrido`, `verificar_boveda`, `verificar_criterios`, `regenerar.sh` | ver archivo | PASS · [controles](evidencia/127-contenedor-controles.txt) |
+
+| H7.S1.M1, M2 | Las descargas se entregan de corrido; limpiar al entregar un adjunto guardado antes pide lugar en el cupo hasta terminar. Perfil, chat, soporte, documentos e imágenes de publicidad | `CU152DescargasMinioRealTest` y los módulos tocados | PASS |
+| H7.S1.M3 | La prueba del almacén colgado admite el arranque (20 s); la aserción no cambió | `AlmacenColgadoTest` | PASS |
+| H7.S1.M4 | Chat con el heap del contenedor (174 MB): 57 MB sobre un cupo de 58 en cuatro corridas, 49 en una | cinco corridas | PASS · [salida](evidencia/127-memoria-heap-real.txt) |
+| H7.S1.M5 | Chat, soporte y perfil: hasta 8000 de lado y 25 millones de píxeles, leídos de la cabecera | `MedidasDeFotoTest`, `CU152DescargasMinioRealTest` | PASS |
+| H7.S1.M6 | El archivo se cierra ante un rechazo; los 640 MB quedan en `despliegue/TEST.md` y ADR-025 | `identidad`, `kyc` | PASS |
+| H7.S1.M7 | En el contenedor, 40 descargas y 20 subidas a la vez: el proceso sigue vivo y sin cortes. Con el código anterior cae en la primera tanda | [`medir_subidas.py`](evidencia/medir_subidas.py) `descargas` | PASS · [medición](evidencia/127-descargas.txt) |
 
 ## A medias
 ninguna
@@ -67,18 +74,27 @@ El portal de socios muestra también su texto general de servicio no disponible.
 - TEST y un teléfono real. Los archivos de prueba son sintéticos
 - El permiso sobre el recurso (este ticket, este negocio) se mira antes de leer el archivo, pero después de recibirlo en disco. En
   KYC y en el permiso de rol, antes de recibirlo
-- En el contenedor se midieron publicidad, conversaciones (chat) y kyc. Identidad (1 GB) y soporte no se midieron
+- En el contenedor, las descargas se midieron en conversaciones y publicidad (documentos), no en identidad, kyc ni las imágenes de
+  la tienda. Antes se midieron publicidad, conversaciones (chat) y kyc. Identidad (1 GB) y soporte no se midieron
 
 ## Desvíos del plan
 - 225: el plan suponía una pantalla por escribir. Ya estaba en la base, así que no se tocó la app
 - La prueba de memoria del chat ahora reintenta las subidas que reciben 503: con 4 s de espera ya no entran las 40 de una vez
 - El ZIP limpio conserva el orden en que llegó, y la prueba que lo miraba se ajustó
 - La imagen medida es la del Dockerfile sin su paso de `apt`, por no tener salida a esos repositorios
+- Una lectura ya no pasa por el filtro de plazo (`FiltroDePlazo`): ese filtro retenía la respuesta entera en memoria
+- Los resultados de entrega de publicidad llevan el archivo abierto: se lee una sola vez. Una prueba se ajustó por eso
 - Se agregó el control del titular de KYC antes de recibir, que no estaba en el plan
 - Error propio, corregido: `113a109c0`, `b3b9f7bc6` y `ac3ac063e` llevan el cupo sin efecto, porque quedó la versión usada para
   demostrar la falla. Lo encontró la regresión y lo corrige `e4ee6f190`. No usar esos tres por separado
 
 ## Riesgos residuales
+- **Margen de memoria chico.** Con descargas y subidas mezcladas, conversaciones llega al tope de 512 MB (25 a 50 MB de eso es caché
+  de disco que el sistema recupera) y publicidad a 582 de 640
+- Entregar un adjunto **guardado antes** de este cambio pide lugar: con muchas descargas a la vez, algunas reciben 503
+- Con el cupo del chat a 58 MB, una foto de 10 MB ocupa 57: el margen de esa prueba es de 1 MB. Entra de a una; bajar más el
+  porcentaje de Java la haría fallar. Lo que ocupa de más sobre las 5 copias son los búferes del cliente del almacén
+- Con 40 descargas a la vez, la mayoría de las subidas simultáneas recibe 503
 - Si el ZIP del catálogo trae dos fotos con el mismo nombre, queda la última y no se avisa. Ya era así
 - La planilla XLSX se guarda tal como llega, con sus propiedades de autor. Ya era así
 - El nombre original sigue guardándose en los demás archivos; solo se quitó en la foto de perfil

@@ -91,20 +91,20 @@
 | H6.S1.M6 | Regresión y controles del cambio | 0 fallas | `./gradlew` por módulo, `verificar_*` | HECHO |
 
 ## H7 — Lo que pidió la revisión de la 127
-**CA:** Dadas descargas y subidas de 10 MB mezcladas en el contenedor, entonces el servicio sigue vivo. **DoD:** medición y regresión. **Estado:** EN CURSO
+**CA:** Dadas descargas y subidas de 10 MB mezcladas en el contenedor, entonces el servicio sigue vivo. **DoD:** medición y regresión. **Estado:** HECHO
 
 ### H7.S1 — Descargas y ajustes
-**CA:** los seis puntos quedan con prueba o explicación. **DoD:** ver cada fila. **Estado:** EN CURSO
+**CA:** los seis puntos quedan con prueba o explicación. **DoD:** ver cada fila. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | Lo guardado limpio se entrega de corrido; lo viejo toma cupo hasta entregarse | Descarga sin cargar el archivo | `comun-archivos`, integración de conversaciones | TODO |
-| H7.S1.M2 | Publicidad entrega de corrido | Ídem | integración de publicidad | TODO |
-| H7.S1.M3 | La prueba del almacén colgado con margen de arranque | Límite de 20 s, aserción igual | `AlmacenColgadoTest` | TODO |
-| H7.S1.M4 | Memoria del chat con el heap del contenedor | Cifra medida y margen explicado | prueba con 174 MB | TODO |
-| H7.S1.M5 | Tope de medidas en chat, soporte y perfil | Una foto gigante se rechaza | `comun-dominio`, `comun-archivos` | TODO |
-| H7.S1.M6 | El archivo se cierra ante un rechazo; los 640 MB documentados | — | `identidad`, `kyc`, `verificar_boveda` | TODO |
-| H7.S1.M7 | Medición en contenedor con descargas y subidas, y corrección del reporte | 0 cortes | `evidencia/127-descargas.txt` | TODO |
+| H7.S1.M1 | Lo guardado limpio se entrega de corrido; lo viejo toma cupo hasta entregarse | Descarga sin cargar el archivo | `comun-archivos`, integración de conversaciones | HECHO |
+| H7.S1.M2 | Publicidad entrega de corrido | Ídem | integración de publicidad | HECHO |
+| H7.S1.M3 | La prueba del almacén colgado con margen de arranque | Límite de 20 s, aserción igual | `AlmacenColgadoTest` | HECHO |
+| H7.S1.M4 | Memoria del chat con el heap del contenedor | Cifra medida y margen explicado | prueba con 174 MB | HECHO |
+| H7.S1.M5 | Tope de medidas en chat, soporte y perfil | Una foto gigante se rechaza | `comun-dominio`, `comun-archivos` | HECHO |
+| H7.S1.M6 | El archivo se cierra ante un rechazo; los 640 MB documentados | — | `identidad`, `kyc`, `verificar_boveda` | HECHO |
+| H7.S1.M7 | Medición en contenedor con descargas y subidas, y corrección del reporte | 0 cortes | `evidencia/127-descargas.txt` | HECHO |
 
 ## H4 — Regresión y controles
 **CA:** ningún control en rojo por este cambio. **DoD:** los de la tabla. **Estado:** HECHO

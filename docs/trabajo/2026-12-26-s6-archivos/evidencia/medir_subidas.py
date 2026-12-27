@@ -1,6 +1,6 @@
 """Condicion 127: 40 subidas de 10 MB contra la imagen real de un servicio, con los limites de docker-compose.coolify.yml.
 
-Uso: medir_subidas.py <imagen> <memoria> <opciones de Java> [sin-catalogo] [servicio=kyc|conversaciones]. Sin servicio, publicidad. Espera la red `s6net` con `postgres` (esquema aplicado), `kafka` y
+Uso: medir_subidas.py <imagen> <memoria> <opciones de Java> [sin-catalogo] [servicio=kyc|conversaciones] [descargas]. Sin servicio, publicidad. Espera la red `s6net` con `postgres` (esquema aplicado), `kafka` y
 `minio` de ensayo. Todos los datos son sinteticos. No es una prueba del CI: es como se hizo la medicion.
 """
 import io, json, random, subprocess, sys, threading, time, uuid, zipfile
@@ -53,6 +53,9 @@ def multiparte(campos, archivos):
     return r.body, r.headers["Content-Type"]
 
 
+HECHAS = []
+
+
 def subir(ruta, cuerpo, tipo, salida, declarado=True, permiso=PERMISO, quien=None):
     desde = time.time()
     datos = cuerpo if declarado else (cuerpo[i:i + 65536] for i in range(0, len(cuerpo), 65536))
@@ -60,6 +63,8 @@ def subir(ruta, cuerpo, tipo, salida, declarado=True, permiso=PERMISO, quien=Non
         r = requests.post(BASE + ruta, data=datos, timeout=60, headers={
             "Authorization": "Bearer " + token(permiso, quien), "Content-Type": tipo, "Idempotency-Key": str(uuid.uuid4())})
         salida.append((r.status_code, time.time() - desde, r.text[:75]))
+        if r.status_code == 201:
+            HECHAS.append((ruta, r.json()))
     except requests.RequestException as corte:
         salida.append((type(corte).__name__, time.time() - desde, ""))
 
@@ -157,7 +162,7 @@ documentos = [((f"/socios/expedientes/{s}/documentos", doc, tipo), {}) for s in 
 if SERVICIO != "publicidad":
     from PIL import Image
     foto = io.BytesIO()
-    Image.frombytes("RGB", (LADO := 2400, LADO), random.randbytes(LADO * LADO * 3)).save(foto, "JPEG", quality=93)
+    Image.frombytes("RGB", (LADO := 3180 if "descargas" in sys.argv else 2400, LADO), random.randbytes(LADO * LADO * 3)).save(foto, "JPEG", quality=93)
     foto = foto.getvalue()
     print(f"   foto sintetica de {len(foto) / MB:.1f} MB")
     doc, tipo = multiparte({"cara": "ANVERSO"} if SERVICIO == "kyc" else {}, {"archivo": ("f.jpg", foto, "image/jpeg")})
@@ -197,3 +202,59 @@ for vuelta in range(12):
     random.shuffle(mezcla)
     tanda(f"insistiendo, vuelta {vuelta + 1} de 12", mezcla)
 tanda("al final, una sola", documentos[:1])
+
+
+def bajar(ruta, salida):
+    desde = time.time()
+    try:
+        with requests.get(BASE + ruta, stream=True, timeout=60, headers={"Authorization": "Bearer " + token()}) as r:
+            largo = sum(len(x) for x in r.iter_content(65536))
+            entero = r.status_code != 200 or largo == int(r.headers["Content-Length"])
+            salida.append((r.status_code if entero else "CORTADA", time.time() - desde, f"{largo / MB:.1f} MB"))
+    except requests.RequestException as corte:
+        salida.append((type(corte).__name__, time.time() - desde, ""))
+
+
+def mezclada(titulo, bajadas, subidas):
+    salida, comunes, fin = [], [], threading.Event()
+    vigia = threading.Thread(target=comun, args=(fin, comunes)); vigia.start()
+    hilos = [threading.Thread(target=bajar, args=(b, salida)) for b in bajadas]
+    otras = []
+    hilos += [threading.Thread(target=subir, args=(*p[0], otras), kwargs=p[1]) for p in subidas]
+    random.shuffle(hilos)
+    desde = time.time()
+    [h.start() for h in hilos]; [h.join() for h in hilos]
+    total = time.time() - desde
+    fin.set(); vigia.join()
+    print(f"\n== {titulo} · {len(bajadas)} descargas y {len(subidas)} subidas en {total:.1f} s")
+    for nombre, lista in (("descargas", salida), ("subidas", otras)):
+        for e in sorted({str(x[0]) for x in lista}):
+            t = [x[1] for x in lista if str(x[0]) == e]
+            print(f"   {nombre} {e}: {len(t)}  (la mas lenta {max(t):.1f} s)  {next(x[2] for x in lista if str(x[0]) == e)[:60]}")
+    print(f"   pedidos comunes mientras tanto: {len(comunes)}, estados {sorted({str(c[0]) for c in comunes})}, el mas lento {max(c[1] for c in comunes):.2f} s")
+    print("   " + estado(), flush=True)
+
+
+if "descargas" in sys.argv:
+    for _ in range(40):  # hasta tener con que probar
+        if len(HECHAS) >= 24:
+            break
+        tanda("subidas para despues bajar", documentos[:8])
+    if SERVICIO == "conversaciones":
+        rutas = [f"{ruta}/{r['adjuntoId']}/contenido" for ruta, r in HECHAS]
+    else:
+        rutas = [f"{ruta}/{r['documentoId']}/contenido" for ruta, r in HECHAS if ruta.endswith("/documentos")]
+    print(f"\n{len(rutas)} archivos para bajar")
+    for vuelta in range(4):
+        mezclada(f"mezcla {vuelta + 1}: lo guardado limpio", (rutas * 4)[:40], documentos[:20])
+    if SERVICIO == "conversaciones":
+        claves = sql("SELECT clave_objeto FROM conversaciones.adjunto_chat ORDER BY creado_en DESC LIMIT 24").split()
+        open("/tmp/s6-viejo.jpg", "wb").write(foto)
+        corre("docker", "cp", "/tmp/s6-viejo.jpg", "s6-minio:/tmp/viejo.jpg")
+        for c in claves:  # como los guardaba el servicio antes: sin la marca de limpio
+            corre("docker", "exec", "s6-minio", "sh", "-c",
+                  "export MC_CONFIG_DIR=/tmp/mc; mc alias set l http://127.0.0.1:9000 $MINIO_ROOT_USER $MINIO_ROOT_PASSWORD >/dev/null; "
+                  f"mc cp --quiet /tmp/viejo.jpg l/aportaya-archivos/{c.split('://')[1]} >/dev/null")
+        print(f"\n{len(claves)} objetos reescritos sin la marca")
+        for vuelta in range(8):
+            mezclada(f"mezcla {vuelta + 1}: con lo de antes, que se limpia al entregar", (rutas * 4)[:40], documentos[:20])
