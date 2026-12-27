@@ -64,7 +64,7 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 - Dónde quedó: en esta rama, que compila.
 
 ### H1.S2.M2 — Pruebas de los módulos tocados
-- Qué anda: lo de arriba, y los cinco rojos que aparecieron, corregidos.
+- Qué anda: lo de arriba, y los rojos que aparecieron, corregidos.
 - Qué no anda: nada conocido.
 - Qué falta exactamente: la misma integración, y las pruebas del frontend.
 - Dónde quedó: las corre la CI sobre el SHA final.
