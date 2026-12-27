@@ -61,6 +61,7 @@ class ArranqueTest {
         // 15 operaciones + 4 lecturas del backoffice (carril A · H4/H7): ejercicios, periodo vigente,
         // periodos de un ejercicio y documento sellado del estado financiero; + 5 listados (carril A · A6):
         // partidas, ordenes de compra, facturas de proveedor, cuentas por cobrar y activos fijos.
-        assertThat(delContrato).isEqualTo(48);
+        // Las 3 ultimas son de la cuenta bancaria del proveedor (CU-102).
+        assertThat(delContrato).isEqualTo(51);
     }
 }

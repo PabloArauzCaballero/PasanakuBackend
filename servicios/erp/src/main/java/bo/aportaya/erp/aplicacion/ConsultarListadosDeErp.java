@@ -7,6 +7,7 @@ import bo.aportaya.erp.aplicacion.FilasDeErp.Orden;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Partida;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Proveedor;
 import bo.aportaya.erp.dominio.Depreciacion;
+import bo.aportaya.erp.infraestructura.ListadoDeCuentasPorCobrarRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -50,6 +51,7 @@ public class ConsultarListadosDeErp {
     private final Datos datos;
     private final ListadosDeErpRepositorio listados;
     private final ListadosDeTercerosRepositorio terceros;
+    private final ListadoDeCuentasPorCobrarRepositorio cobranza;
     private final Reloj reloj;
     private final boolean dineroHabilitado;
 
@@ -57,11 +59,13 @@ public class ConsultarListadosDeErp {
             Datos datos,
             ListadosDeErpRepositorio listados,
             ListadosDeTercerosRepositorio terceros,
+            ListadoDeCuentasPorCobrarRepositorio cobranza,
             Reloj reloj,
             @Value("${aportaya.erp.dinero.habilitado}") boolean dineroHabilitado) {
         this.datos = datos;
         this.listados = listados;
         this.terceros = terceros;
+        this.cobranza = cobranza;
         this.reloj = reloj;
         this.dineroHabilitado = dineroHabilitado;
     }
@@ -196,7 +200,7 @@ public class ConsultarListadosDeErp {
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> terceros.cuentasPorCobrar(
+                        dsl -> cobranza.cuentasPorCobrar(
                                 dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(c -> new CuentaPorCobrar(
