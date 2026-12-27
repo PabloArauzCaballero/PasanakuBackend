@@ -45,11 +45,11 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `aprobada_por` | [[usuario]] | ↗ 01 | sí | [[politica_marketing.aprobada_por → usuario]] |
 | `definida_por` | [[usuario]] | ↗ 01 | sí | [[politica_marketing.definida_por → usuario]] |
-| `propuesta_id` | [[propuesta_grupo]] | ↗ 02 | sí | [[politica_marketing.propuesta_id → propuesta_grupo]] |
+| `propuesta_id` | [[propuesta_politica_marketing]] | ↗ 02 | sí | [[politica_marketing.propuesta_id → propuesta_politica_marketing]] |
 
 ## Entidades vecinas
 
-[[propuesta_grupo]] · [[usuario]]
+[[propuesta_politica_marketing]] · [[usuario]]
 
 ## Ver también
 

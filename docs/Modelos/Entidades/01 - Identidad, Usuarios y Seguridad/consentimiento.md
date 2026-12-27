@@ -6,7 +6,7 @@ tabla: consentimiento
 clase: Consentimiento
 modulo: "01 — Identidad, Usuarios y Seguridad"
 clave_primaria: [id]
-columnas: 11
+columnas: 10
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -23,7 +23,6 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `tipo` | VARCHAR(30) | — | no | CK |
-| `canal` | VARCHAR(15) | — | sí | CK, NULL |
 | `version_documento` | VARCHAR(20) | — | no | — |
 | `hash_documento` | VARCHAR(64) | — | no | — |
 | `otorgado` | BOOLEAN | — | no | — |

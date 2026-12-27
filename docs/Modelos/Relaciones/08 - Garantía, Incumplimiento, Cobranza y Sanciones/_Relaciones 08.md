@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/08-garantia-incumplimiento-cobranza-y-sanciones
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
-relaciones_fk: 92
+relaciones_fk: 117
 ---
 
 # 08 — Garantía, Incumplimiento, Cobranza y Sanciones · relaciones
 
-Las **92 claves foráneas** que salen de las tablas de este módulo.
+Las **117 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -19,7 +19,6 @@ Las **92 claves foráneas** que salen de las tablas de este módulo.
 | [[abono_recuperacion.movimiento_fondo_id → movimiento_fondo]] | [[movimiento_fondo]] | — | sí |
 | [[abono_recuperacion.pago_id → pago]] | [[pago]] | ↗ 03 | sí |
 | [[abono_recuperacion.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
-| [[acceso_de_persona.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[accion_cobranza.ejecutada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[accion_cobranza.gestion_id → gestion_cobranza]] | [[gestion_cobranza]] | — | no |
 | [[accion_cobranza.notificacion_id → notificacion]] | [[notificacion]] | ↗ 05 | sí |
@@ -31,7 +30,6 @@ Las **92 claves foráneas** que salen de las tablas de este módulo.
 | [[apelacion_sancion.apelante_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[apelacion_sancion.resuelta_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[apelacion_sancion.sancion_id → sancion]] | [[sancion]] | — | no |
-| [[aviso_de_mora.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | sí |
 | [[candidato_reemplazo.reemplazo_id → reemplazo_participante]] | [[reemplazo_participante]] | — | no |
 | [[candidato_reemplazo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[castigo_deuda.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | no |
@@ -44,7 +42,6 @@ Las **92 claves foráneas** que salen de las tablas de este módulo.
 | [[cobertura_incumplimiento.obligacion_id → obligacion_aporte]] | [[obligacion_aporte]] | ↗ 03 | no |
 | [[cobertura_incumplimiento.periodo_id → periodo]] | [[periodo]] | ↗ 02 | no |
 | [[cobertura_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
-| [[constancia_aviso_expediente.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[descargo_participante.participante_id → participante]] | [[participante]] | ↗ 02 | no |
 | [[descargo_participante.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[descargo_participante.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -55,7 +52,6 @@ Las **92 claves foráneas** que salen de las tablas de este módulo.
 | [[deuda_participante.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[devolucion_fondo.fondo_id → fondo_garantia]] | [[fondo_garantia]] | — | no |
 | [[devolucion_fondo.participante_id → participante]] | [[participante]] | ↗ 02 | no |
-| [[devolucion_sin_saldo.fondo_id → fondo_garantia]] | [[fondo_garantia]] | — | no |
 | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ 02 | sí |
 | [[disolucion_anticipada.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
 | [[evidencia_incumplimiento.aportada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -92,7 +88,6 @@ Las **92 claves foráneas** que salen de las tablas de este módulo.
 | [[registro_incumplimiento.obligacion_id → obligacion_aporte]] | [[obligacion_aporte]] | ↗ 03 | sí |
 | [[registro_incumplimiento.participante_id → participante]] | [[participante]] | ↗ 02 | no |
 | [[registro_incumplimiento.periodo_id → periodo]] | [[periodo]] | ↗ 02 | sí |
-| [[registro_incumplimiento.reemplaza_a_id → None]] | [[None]] | — | sí |
 | [[registro_incumplimiento.reportado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[registro_incumplimiento.responsable_gestion → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[registro_incumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |

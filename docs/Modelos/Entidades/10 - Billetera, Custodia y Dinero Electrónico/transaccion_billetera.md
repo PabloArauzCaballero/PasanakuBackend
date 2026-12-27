@@ -8,9 +8,9 @@ clase: TransaccionBilletera
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 22
+columnas: 20
 fk_salientes: 5
-fk_entrantes: 20
+fk_entrantes: 16
 append_only: true
 ---
 
@@ -29,14 +29,12 @@ append_only: true
 | `moneda` | CHAR(3) | — | no | — |
 | `monto_total` | DECIMAL(16,2) | — | no | CK: > 0 |
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
-| `asiento_contable_id` | UUID | FK UQ | sí | FK, NULL, M3 |
+| `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `sesion_id` | UUID | FK | sí | FK, NULL, M1 |
 | `dispositivo_id` | UUID | FK | sí | FK, NULL, M1 |
 | `iniciada_por` | UUID | FK | sí | FK, NULL |
 | `origen_tipo` | VARCHAR(30) | — | no | CK |
 | `origen_id` | UUID | IDX | no | IDX, polimorfica |
-| `orden_inversion_id` | UUID | IDX | sí | NULL, IDX, polimorfica |
-| `participante_id` | UUID | — | sí | NULL, polimorfica |
 | `canal` | VARCHAR(15) | — | no | CK |
 | `ip_origen` | INET | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | — | no | — |
@@ -51,13 +49,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_transaccion_billetera_moneda` | CHECK | `moneda` |
-| `ck_transferencia_con_asiento` | CHECK | `asiento_contable_id`, `tipo` |
 | `ix_transaccion_ocurrida` | INDEX | `ocurrida_en` |
-| `ix_tx_entrega_origen` | INDEX parcial | `origen_id` |
-| `uq_transaccion_billetera_asiento` | UNIQUE | `asiento_contable_id` |
-| `uq_tx_cobertura_origen` | UNIQUE parcial | `origen_id` |
-| `uq_tx_compra_aliado_origen` | UNIQUE parcial | `origen_id` |
 | `uq_tx_compra_mercado_origen` | UNIQUE parcial | `origen_id` |
 | `uq_tx_idem` | UNIQUE | expresión |
 | `uq_tx_inversion_origen` | UNIQUE parcial | `origen_id` |
@@ -82,16 +74,12 @@ append_only: true
 | [[costo_proveedor_operacion]] | `transaccion_id` | ↗ 11 | [[costo_proveedor_operacion.transaccion_id → transaccion_billetera]] |
 | [[declaracion_origen_fondos]] | `transaccion_id` | ↗ 12 | [[declaracion_origen_fondos.transaccion_id → transaccion_billetera]] |
 | [[devolucion_comision]] | `transaccion_id` | ↗ 11 | [[devolucion_comision.transaccion_id → transaccion_billetera]] |
-| [[devolucion_de_movimiento]] | `transaccion_id` | 10 | [[devolucion_de_movimiento.transaccion_id → transaccion_billetera]] |
-| [[devolucion_de_movimiento]] | `transaccion_original_id` | 10 | [[devolucion_de_movimiento.transaccion_original_id → transaccion_billetera]] |
 | [[evaluacion_antifraude]] | `transaccion_id` | 10 | [[evaluacion_antifraude.transaccion_id → transaccion_billetera]] |
 | [[movimiento_billetera]] | `transaccion_id` | 10 | [[movimiento_billetera.transaccion_id → transaccion_billetera]] |
 | [[orden_recarga]] | `transaccion_id` | 10 | [[orden_recarga.transaccion_id → transaccion_billetera]] |
 | [[orden_retiro]] | `transaccion_id` | 10 | [[orden_retiro.transaccion_id → transaccion_billetera]] |
 | [[qr_transferencia]] | `transaccion_id` | 10 | [[qr_transferencia.transaccion_id → transaccion_billetera]] |
-| [[recarga_sin_acreditar]] | `transaccion_id` | 10 | [[recarga_sin_acreditar.transaccion_id → transaccion_billetera]] |
 | [[registro_operacion_relevante]] | `transaccion_id` | ↗ 12 | [[registro_operacion_relevante.transaccion_id → transaccion_billetera]] |
-| [[reparto_del_cierre]] | `transaccion_id` | 10 | [[reparto_del_cierre.transaccion_id → transaccion_billetera]] |
 | [[retencion_saldo]] | `transaccion_origen_id` | 10 | [[retencion_saldo.transaccion_origen_id → transaccion_billetera]] |
 | [[reverso_transaccion]] | `transaccion_original_id` | 10 | [[reverso_transaccion.transaccion_original_id → transaccion_billetera]] |
 | [[reverso_transaccion]] | `transaccion_reverso_id` | 10 | [[reverso_transaccion.transaccion_reverso_id → transaccion_billetera]] |
@@ -100,7 +88,7 @@ append_only: true
 
 ## Entidades vecinas
 
-[[alerta_monitoreo_lft]] · [[asiento_contable]] · [[cargo_comision]] · [[costo_proveedor_operacion]] · [[declaracion_origen_fondos]] · [[devolucion_comision]] · [[devolucion_de_movimiento]] · [[dispositivo]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[qr_transferencia]] · [[recarga_sin_acreditar]] · [[registro_operacion_relevante]] · [[reparto_del_cierre]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[sesion]] · [[solicitud_reverso]] · [[transferencia_p2p]] · [[usuario]]
+[[alerta_monitoreo_lft]] · [[asiento_contable]] · [[cargo_comision]] · [[costo_proveedor_operacion]] · [[declaracion_origen_fondos]] · [[devolucion_comision]] · [[dispositivo]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[qr_transferencia]] · [[registro_operacion_relevante]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[sesion]] · [[solicitud_reverso]] · [[transferencia_p2p]] · [[usuario]]
 
 ## Notas del modelo
 

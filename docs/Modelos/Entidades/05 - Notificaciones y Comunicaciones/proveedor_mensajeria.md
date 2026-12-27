@@ -8,7 +8,7 @@ modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 0
-fk_entrantes: 2
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -36,12 +36,11 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[cambio_proveedor]] | `proveedor_id` | 05 | [[cambio_proveedor.proveedor_id → proveedor_mensajeria]] |
 | [[envio_notificacion]] | `proveedor_id` | 05 | [[envio_notificacion.proveedor_id → proveedor_mensajeria]] |
 
 ## Entidades vecinas
 
-[[cambio_proveedor]] · [[envio_notificacion]]
+[[envio_notificacion]]
 
 ## Ver también
 

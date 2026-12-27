@@ -6,7 +6,7 @@ tabla: retencion_saldo
 clase: RetencionSaldo
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 14
+columnas: 13
 fk_salientes: 3
 fk_entrantes: 2
 append_only: false
@@ -41,7 +41,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_retencion_expira` | CHECK | `expira_en`, `motivo`, `referencia_tipo` |
+| `ck_retencion_expira` | CHECK | `expira_en`, `motivo` |
 | `ck_retencion_referencia_motivo` | CHECK | `motivo`, `referencia_id`, `referencia_tipo` |
 
 ## Claves foráneas salientes

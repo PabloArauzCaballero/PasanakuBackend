@@ -7,8 +7,8 @@ clase: ExpedienteMedidaCuenta
 modulo: "01 — Identidad, Usuarios y Seguridad"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 27
-fk_salientes: 5
+columnas: 24
+fk_salientes: 4
 fk_entrantes: 3
 append_only: false
 ---
@@ -43,9 +43,6 @@ append_only: false
 | `prescribe_en` | TIMESTAMPTZ | — | no | — |
 | `firme_en` | TIMESTAMPTZ | — | sí | NULL |
 | `cerrada_en` | TIMESTAMPTZ | — | sí | NULL |
-| `entrega_liberada_por` | UUID | FK | sí | FK, NULL |
-| `entrega_liberada_en` | TIMESTAMPTZ | — | sí | NULL |
-| `fundamento_liberacion_entrega` | TEXT | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(80) | UQ | no | UQ |
 | `version` | INTEGER | — | no | — |
 
@@ -58,7 +55,6 @@ append_only: false
 | `ck_expediente_medida_decide_otro` | CHECK | `decidida_por`, `propuesta_por`, `usuario_id` |
 | `ck_expediente_medida_decision_fundada` | CHECK | `decidida_en`, `decidida_por`, `fundamento_decision`, `resultado_decision` |
 | `ck_expediente_medida_firme_confirmada` | CHECK | `firme_en`, `resultado_decision` |
-| `ck_expediente_medida_liberacion_completa` | CHECK | `entrega_liberada_en`, `entrega_liberada_por`, `firme_en`, `fundamento_liberacion_entrega`, `usuario_id` |
 | `ck_expediente_medida_no_autopropuesta` | CHECK | `propuesta_por`, `usuario_id` |
 | `uq_expediente_medida_abierto` | UNIQUE parcial | `usuario_id`, `causal` |
 
@@ -67,7 +63,6 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `decidida_por` | [[usuario]] | 01 | sí | [[expediente_medida_cuenta.decidida_por → usuario]] |
-| `entrega_liberada_por` | [[usuario]] | 01 | sí | [[expediente_medida_cuenta.entrega_liberada_por → usuario]] |
 | `politica_medida_cuenta_id` | [[politica_medida_cuenta]] | 01 | no | [[expediente_medida_cuenta.politica_medida_cuenta_id → politica_medida_cuenta]] |
 | `propuesta_por` | [[usuario]] | 01 | no | [[expediente_medida_cuenta.propuesta_por → usuario]] |
 | `usuario_id` | [[usuario]] | 01 | no | [[expediente_medida_cuenta.usuario_id → usuario]] |

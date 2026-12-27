@@ -6,8 +6,8 @@ tabla: solicitud_reverso
 clase: SolicitudReverso
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 13
-fk_salientes: 5
+columnas: 11
+fk_salientes: 4
 fk_entrantes: 0
 append_only: false
 ---
@@ -31,8 +31,6 @@ append_only: false
 | `estado` | VARCHAR(15) | — | no | CK |
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 | `resuelta_en` | TIMESTAMPTZ | — | sí | NULL |
-| `rechazada_por` | UUID | FK | sí | FK, NULL |
-| `motivo_rechazo` | VARCHAR(300) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -41,8 +39,6 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_solicitud_reverso_cuatro_ojos` | CHECK | `autorizada_por`, `solicitada_por` |
-| `ck_solicitud_reverso_estado` | CHECK | `estado` |
-| `ck_solicitud_reverso_rechazo` | CHECK | `estado`, `motivo_rechazo`, `rechazada_por` |
 | `ck_solicitud_reverso_resuelta` | CHECK | `autorizada_por`, `estado`, `resuelta_en`, `reverso_transaccion_id` |
 | `uq_solicitud_reverso_viva` | UNIQUE parcial | `transaccion_original_id` |
 
@@ -51,7 +47,6 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `autorizada_por` | [[usuario]] | ↗ 01 | sí | [[solicitud_reverso.autorizada_por → usuario]] |
-| `rechazada_por` | [[usuario]] | ↗ 01 | sí | [[solicitud_reverso.rechazada_por → usuario]] |
 | `reverso_transaccion_id` | [[reverso_transaccion]] | 10 | sí | [[solicitud_reverso.reverso_transaccion_id → reverso_transaccion]] |
 | `solicitada_por` | [[usuario]] | ↗ 01 | no | [[solicitud_reverso.solicitada_por → usuario]] |
 | `transaccion_original_id` | [[transaccion_billetera]] | 10 | no | [[solicitud_reverso.transaccion_original_id → transaccion_billetera]] |

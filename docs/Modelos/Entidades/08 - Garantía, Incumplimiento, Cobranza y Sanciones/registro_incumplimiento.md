@@ -64,8 +64,6 @@ append_only: true
 | `ck_incumplimiento_cierre_motivado` | CHECK | `cerrado_en`, `motivo_cierre` |
 | `ck_incumplimiento_plazo_guardado` | CHECK | `fecha_limite_subsanacion`, `notificado_en` |
 | `ck_incumplimiento_plazo_posterior` | CHECK | `detectado_en`, `fecha_limite_subsanacion` |
-| `ck_registro_incumplimiento_moneda` | CHECK | `moneda` |
-| `uq_registro_incumplimiento_primero` | UNIQUE parcial | `obligacion_id` |
 
 ## Claves foráneas salientes
 
@@ -77,7 +75,7 @@ append_only: true
 | `obligacion_id` | [[obligacion_aporte]] | ↗ 03 | sí | [[registro_incumplimiento.obligacion_id → obligacion_aporte]] |
 | `participante_id` | [[participante]] | ↗ 02 | no | [[registro_incumplimiento.participante_id → participante]] |
 | `periodo_id` | [[periodo]] | ↗ 02 | sí | [[registro_incumplimiento.periodo_id → periodo]] |
-| `reemplaza_a_id` | *sin resolver* | — | sí | [[registro_incumplimiento.reemplaza_a_id → SIN_RESOLVER]] |
+| `reemplaza_a_id` | [[registro_incumplimiento]] | 08 | sí | [[registro_incumplimiento.reemplaza_a_id → registro_incumplimiento]] |
 | `reportado_por` | [[usuario]] | ↗ 01 | sí | [[registro_incumplimiento.reportado_por → usuario]] |
 | `responsable_gestion` | [[usuario]] | ↗ 01 | sí | [[registro_incumplimiento.responsable_gestion → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[registro_incumplimiento.usuario_id → usuario]] |
@@ -87,9 +85,7 @@ append_only: true
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[acuerdo_quita]] | `registro_id` | 08 | [[acuerdo_quita.registro_id → registro_incumplimiento]] |
-| [[aviso_de_mora]] | `registro_id` | 08 | [[aviso_de_mora.registro_id → registro_incumplimiento]] |
 | [[cobertura_incumplimiento]] | `registro_id` | 08 | [[cobertura_incumplimiento.registro_id → registro_incumplimiento]] |
-| [[constancia_aviso_expediente]] | `registro_id` | 08 | [[constancia_aviso_expediente.registro_id → registro_incumplimiento]] |
 | [[descargo_participante]] | `registro_id` | 08 | [[descargo_participante.registro_id → registro_incumplimiento]] |
 | [[deuda_participante]] | `registro_id` | 08 | [[deuda_participante.registro_id → registro_incumplimiento]] |
 | [[evidencia_incumplimiento]] | `registro_id` | 08 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] |
@@ -97,11 +93,12 @@ append_only: true
 | [[historial_estado_incumplimiento]] | `registro_id` | 08 | [[historial_estado_incumplimiento.registro_id → registro_incumplimiento]] |
 | [[lista_restriccion_interna]] | `registro_origen_id` | 08 | [[lista_restriccion_interna.registro_origen_id → registro_incumplimiento]] |
 | [[reemplazo_participante]] | `registro_id` | 08 | [[reemplazo_participante.registro_id → registro_incumplimiento]] |
+| [[registro_incumplimiento]] | `reemplaza_a_id` | 08 | [[registro_incumplimiento.reemplaza_a_id → registro_incumplimiento]] |
 | [[sancion]] | `registro_id` | 08 | [[sancion.registro_id → registro_incumplimiento]] |
 
 ## Entidades vecinas
 
-[[acuerdo_quita]] · [[aviso_de_mora]] · [[cobertura_incumplimiento]] · [[constancia_aviso_expediente]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[entrega_fondo]] · [[evidencia_incumplimiento]] · [[gestion_cobranza]] · [[grupo]] · [[historial_estado_incumplimiento]] · [[lista_restriccion_interna]] · [[obligacion_aporte]] · [[participante]] · [[periodo]] · [[reemplazo_participante]] · [[sancion]] · [[usuario]]
+[[acuerdo_quita]] · [[cobertura_incumplimiento]] · [[cupo]] · [[descargo_participante]] · [[deuda_participante]] · [[entrega_fondo]] · [[evidencia_incumplimiento]] · [[gestion_cobranza]] · [[grupo]] · [[historial_estado_incumplimiento]] · [[lista_restriccion_interna]] · [[obligacion_aporte]] · [[participante]] · [[periodo]] · [[reemplazo_participante]] · [[sancion]] · [[usuario]]
 
 ## Notas del modelo
 

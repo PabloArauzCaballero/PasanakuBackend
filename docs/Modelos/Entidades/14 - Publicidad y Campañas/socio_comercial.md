@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 14
 fk_salientes: 2
-fk_entrantes: 14
+fk_entrantes: 13
 append_only: false
 ---
 
@@ -64,7 +64,6 @@ append_only: false
 | [[importacion_catalogo]] | `socio_comercial_id` | 14 | [[importacion_catalogo.socio_comercial_id → socio_comercial]] |
 | [[paquete_asignado_socio]] | `socio_comercial_id` | 14 | [[paquete_asignado_socio.socio_comercial_id → socio_comercial]] |
 | [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
-| [[representante_legal_anterior]] | `socio_comercial_id` | 14 | [[representante_legal_anterior.socio_comercial_id → socio_comercial]] |
 | [[representante_socio_comercial]] | `socio_comercial_id` | 14 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
 | [[resena_compra]] | `socio_comercial_id` | 14 | [[resena_compra.socio_comercial_id → socio_comercial]] |
 | [[sucursal_socio]] | `socio_comercial_id` | 14 | [[sucursal_socio.socio_comercial_id → socio_comercial]] |
@@ -72,7 +71,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[publicacion_comercial]] · [[representante_legal_anterior]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
+[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Ver también
 

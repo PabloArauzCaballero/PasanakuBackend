@@ -7,7 +7,7 @@ clase: ReporteRegulatorio
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
+columnas: 15
 fk_salientes: 4
 fk_entrantes: 2
 append_only: false
@@ -32,7 +32,6 @@ append_only: false
 | `cantidad_registros` | INTEGER | — | no | — |
 | `reporte_en_cero` | BOOLEAN | — | no | — |
 | `monto_total` | DECIMAL(18,2) | — | no | — |
-| `moneda` | CHAR(3) | — | sí | NULL |
 | `url_archivo` | VARCHAR(255) | — | sí | NULL |
 | `hash_archivo` | VARCHAR(64) | — | sí | NULL |
 | `fecha_limite` | DATE | IDX | no | IDX |
@@ -45,7 +44,6 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_reporte_en_cero` | CHECK | `cantidad_registros`, `reporte_en_cero` |
-| `ck_reporte_regulatorio_moneda` | CHECK | `moneda` |
 | `ck_reporte_segregacion` | CHECK | `aprobado_por`, `estado`, `generado_por` |
 | `ix_reporte_vencidos` | INDEX parcial | `fecha_limite` |
 | `uq_reporte_catalogo_periodo` | UNIQUE | `catalogo_reporte_id`, `periodo` |

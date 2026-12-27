@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 31
 fk_salientes: 4
-fk_entrantes: 10
+fk_entrantes: 11
 append_only: false
 ---
 
@@ -84,12 +84,11 @@ append_only: false
 | [[enlace_pago_rapido]] | `token_id` | ↗ 03 | [[enlace_pago_rapido.token_id → token_verificacion]] |
 | [[intento_validacion_token]] | `token_id` | 01 | [[intento_validacion_token.token_id → token_verificacion]] |
 | [[invitacion]] | `token_id` | ↗ 02 | [[invitacion.token_id → token_verificacion]] |
-| [[solicitud_recuperacion_acceso]] | `token_id` | 01 | [[solicitud_recuperacion_acceso.token_id → token_verificacion]] |
 | [[token_verificacion]] | `rotado_de_id` | 01 | [[token_verificacion.rotado_de_id → token_verificacion]] |
 
 ## Entidades vecinas
 
-[[aceptacion_contrato]] · [[aceptacion_reglamento]] · [[alcance_invitacion]] · [[confirmacion_recepcion]] · [[dispositivo]] · [[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_validacion_token]] · [[invitacion]] · [[politica_sancion]] · [[solicitud_recuperacion_acceso]] · [[token_verificacion]] · [[usuario]]
+[[aceptacion_contrato]] · [[aceptacion_reglamento]] · [[alcance_invitacion]] · [[confirmacion_recepcion]] · [[dispositivo]] · [[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_validacion_token]] · [[invitacion]] · [[politica_sancion]] · [[token_verificacion]] · [[usuario]]
 
 ## Notas del modelo
 

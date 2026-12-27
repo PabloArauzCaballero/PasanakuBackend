@@ -8,7 +8,7 @@ modulo: "03 — Aportes, Pagos QR y Conciliación"
 clave_primaria: [id]
 columnas: 12
 fk_salientes: 3
-fk_entrantes: 13
+fk_entrantes: 12
 append_only: false
 ---
 
@@ -60,7 +60,6 @@ append_only: false
 | [[concepto_tarifa]] | `cuenta_ingreso_id` | ↗ 11 | [[concepto_tarifa.cuenta_ingreso_id → cuenta_contable]] |
 | [[cuenta_billetera]] | `cuenta_contable_id` | ↗ 10 | [[cuenta_billetera.cuenta_contable_id → cuenta_contable]] |
 | [[cuenta_contable]] | `cuenta_padre_id` | 03 | [[cuenta_contable.cuenta_padre_id → cuenta_contable]] |
-| [[factura_proveedor]] | `cuenta_gasto_id` | ↗ 13 | [[factura_proveedor.cuenta_gasto_id → cuenta_contable]] |
 | [[fondo_garantia]] | `cuenta_contable_id` | ↗ 08 | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] |
 | [[impuesto]] | `cuenta_contable_id` | ↗ 11 | [[impuesto.cuenta_contable_id → cuenta_contable]] |
 | [[linea_plantilla_asiento]] | `cuenta_contable_id` | ↗ 13 | [[linea_plantilla_asiento.cuenta_contable_id → cuenta_contable]] |
@@ -70,7 +69,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[categoria_activo_fijo]] · [[concepto_tarifa]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[factura_proveedor]] · [[fondo_garantia]] · [[grupo]] · [[impuesto]] · [[linea_plantilla_asiento]] · [[movimiento_contable]] · [[participante]] · [[partida_presupuestaria]] · [[tercero_comercial]]
+[[categoria_activo_fijo]] · [[concepto_tarifa]] · [[cuenta_billetera]] · [[cuenta_contable]] · [[fondo_garantia]] · [[grupo]] · [[impuesto]] · [[linea_plantilla_asiento]] · [[movimiento_contable]] · [[participante]] · [[partida_presupuestaria]] · [[tercero_comercial]]
 
 ## Notas del modelo
 

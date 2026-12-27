@@ -7,9 +7,9 @@ clase: OrdenRecarga
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 21
+columnas: 18
 fk_salientes: 5
-fk_entrantes: 1
+fk_entrantes: 0
 append_only: false
 ---
 
@@ -39,9 +39,6 @@ append_only: false
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 | `acreditada_en` | TIMESTAMPTZ | — | sí | NULL |
 | `expira_en` | TIMESTAMPTZ | — | sí | NULL |
-| `ultima_consulta_en` | TIMESTAMPTZ | — | sí | NULL |
-| `qr_contenido` | VARCHAR(512) | — | sí | NULL |
-| `qr_origen` | VARCHAR(10) | — | sí | CK, NULL |
 
 ## Reglas del catálogo
 
@@ -49,7 +46,6 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ix_orden_recarga_por_preguntar` | INDEX parcial | `expira_en` |
 | `uq_recarga_idem` | UNIQUE | `cuenta_billetera_id`, `clave_idempotencia` |
 | `uq_recarga_referencia` | UNIQUE | `referencia_externa` |
 
@@ -63,15 +59,9 @@ append_only: false
 | `proveedor_id` | [[proveedor_pago]] | ↗ 03 | sí | [[orden_recarga.proveedor_id → proveedor_pago]] |
 | `transaccion_id` | [[transaccion_billetera]] | 10 | sí | [[orden_recarga.transaccion_id → transaccion_billetera]] |
 
-## Referenciada por
-
-| Entidad | Columna | Módulo | Relación |
-| --- | --- | :-: | --- |
-| [[recarga_sin_acreditar]] | `orden_recarga_id` | 10 | [[recarga_sin_acreditar.orden_recarga_id → orden_recarga]] |
-
 ## Entidades vecinas
 
-[[cuenta_billetera]] · [[instrumento_fondeo]] · [[pago]] · [[proveedor_pago]] · [[recarga_sin_acreditar]] · [[transaccion_billetera]]
+[[cuenta_billetera]] · [[instrumento_fondeo]] · [[pago]] · [[proveedor_pago]] · [[transaccion_billetera]]
 
 ## Ver también
 

@@ -5,7 +5,7 @@ tags:
 tabla: rol_permiso
 modulo: "01 — Identidad, Usuarios y Seguridad"
 clave_primaria: [rol_id, permiso_id]
-columnas: 3
+columnas: 2
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -21,7 +21,6 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `rol_id` | UUID | PK FK | no | PK, FK |
 | `permiso_id` | UUID | PK FK | no | PK, FK |
-| `vigente_hasta` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Claves foráneas salientes
 

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
-relaciones_fk: 115
+relaciones_fk: 112
 ---
 
 # 12 — Cumplimiento Regulatorio y Consumidor Financiero · relaciones
 
-Las **115 claves foráneas** que salen de las tablas de este módulo.
+Las **112 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -55,6 +55,7 @@ Las **115 claves foráneas** que salen de las tablas de este módulo.
 | [[debida_diligencia.calificacion_riesgo_id → calificacion_riesgo_cliente]] | [[calificacion_riesgo_cliente]] | — | sí |
 | [[debida_diligencia.segunda_revision_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[debida_diligencia.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[debida_diligencia.verificacion_kyc_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ 01 | sí |
 | [[declaracion_origen_fondos.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ 10 | sí |
 | [[declaracion_origen_fondos.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[declaracion_origen_fondos.verificada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -122,8 +123,6 @@ Las **115 claves foráneas** que salen de las tablas de este módulo.
 | [[reporte_regulatorio.generado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[reporte_regulatorio.revisado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[requerimiento_autoridad.bloqueo_saldo_id → bloqueo_saldo]] | [[bloqueo_saldo]] | ↗ 10 | sí |
-| [[requerimiento_autoridad.preparada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
-| [[requerimiento_autoridad.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[requerimiento_autoridad.respondido_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[requerimiento_autoridad.usuario_afectado_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[revision_periodica_kyc.calificacion_riesgo_id → calificacion_riesgo_cliente]] | [[calificacion_riesgo_cliente]] | — | sí |

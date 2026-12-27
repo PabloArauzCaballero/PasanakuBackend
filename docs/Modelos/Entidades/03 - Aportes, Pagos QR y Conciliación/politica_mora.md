@@ -22,7 +22,7 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `grupo_id` | UUID | FK UQ | sí | FK, NULL |
+| `grupo_id` | UUID | FK | sí | FK, NULL |
 | `dias_gracia` | SMALLINT | — | no | — |
 | `tipo_recargo` | VARCHAR(20) | — | no | CK |
 | `valor_recargo` | DECIMAL(10,2) | — | no | — |
@@ -31,16 +31,6 @@ append_only: false
 | `dias_para_incumplimiento` | SMALLINT | — | no | — |
 | `aplica_automatico` | BOOLEAN | — | no | — |
 | `vigente_desde` | TIMESTAMPTZ | — | no | — |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_politica_mora_tasa_legal` | CHECK | `tipo_recargo`, `valor_recargo` |
-| `ck_politica_mora_tope_maximo` | CHECK | `tope_recargo` |
-| `uq_politica_mora_grupo` | UNIQUE | `grupo_id` |
 
 ## Claves foráneas salientes
 

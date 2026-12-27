@@ -24,7 +24,7 @@ cardinalidad: "no declarada en el diagrama"
 | Columna | `grupo_error_cliente_id` — UUID |
 | Cardinalidad | no declarada en el diagrama |
 | Obligatoria | sí |
-| Uno a uno | no |
+| Uno a uno | sí (columna UNIQUE) |
 | Cruza módulos | no |
 
 ## Ver también

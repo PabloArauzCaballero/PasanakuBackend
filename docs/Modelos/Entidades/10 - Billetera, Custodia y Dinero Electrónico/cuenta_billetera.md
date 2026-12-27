@@ -7,9 +7,9 @@ clase: CuentaBilletera
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 19
+columnas: 17
 fk_salientes: 4
-fk_entrantes: 16
+fk_entrantes: 15
 append_only: false
 ---
 
@@ -32,7 +32,6 @@ append_only: false
 | `moneda` | CHAR(3) | — | no | — |
 | `estado` | VARCHAR(25) | IDX | no | CK, IDX |
 | `nivel_debida_diligencia` | VARCHAR(15) | — | no | CK |
-| `nivel_desde` | TIMESTAMPTZ | — | sí | NULL |
 | `saldo_disponible` | DECIMAL(16,2) | — | no | — |
 | `saldo_retenido` | DECIMAL(16,2) | — | no | — |
 | `saldo_total` | DECIMAL(16,2) | — | no | GENERATED |
@@ -53,9 +52,7 @@ append_only: false
 | `ck_cuenta_titularidad` | CHECK | `grupo_id`, `tipo`, `usuario_id` |
 | `uq_cuenta_billetera_socio_moneda` | UNIQUE parcial | `socio_comercial_id`, `moneda` |
 | `uq_cuenta_custodia_inversion_moneda` | UNIQUE parcial | `moneda` |
-| `uq_cuenta_fondo_grupo_moneda` | UNIQUE parcial | `grupo_id`, `moneda` |
 | `uq_cuenta_grupo_moneda` | UNIQUE parcial | `grupo_id`, `moneda` |
-| `uq_cuenta_obligacion_aliados_moneda` | UNIQUE parcial | `moneda` |
 | `uq_cuenta_usuario_moneda` | UNIQUE parcial | `usuario_id`, `moneda`, `tipo` |
 
 ## Claves foráneas salientes
@@ -81,7 +78,6 @@ append_only: false
 | [[orden_recarga]] | `cuenta_billetera_id` | 10 | [[orden_recarga.cuenta_billetera_id → cuenta_billetera]] |
 | [[orden_retiro]] | `cuenta_billetera_id` | 10 | [[orden_retiro.cuenta_billetera_id → cuenta_billetera]] |
 | [[qr_transferencia]] | `cuenta_billetera_id` | 10 | [[qr_transferencia.cuenta_billetera_id → cuenta_billetera]] |
-| [[recarga_sin_acreditar]] | `cuenta_billetera_id` | 10 | [[recarga_sin_acreditar.cuenta_billetera_id → cuenta_billetera]] |
 | [[retencion_saldo]] | `cuenta_billetera_id` | 10 | [[retencion_saldo.cuenta_billetera_id → cuenta_billetera]] |
 | [[saldo_diario_billetera]] | `cuenta_billetera_id` | 10 | [[saldo_diario_billetera.cuenta_billetera_id → cuenta_billetera]] |
 | [[solicitud_cierre_billetera]] | `cuenta_billetera_id` | 10 | [[solicitud_cierre_billetera.cuenta_billetera_id → cuenta_billetera]] |
@@ -90,7 +86,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[alerta_monitoreo_lft]] · [[bloqueo_saldo]] · [[certificado_saldo]] · [[consumo_limite]] · [[cuenta_contable]] · [[estado_cuenta_billetera]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[politica_billetera]] · [[qr_transferencia]] · [[recarga_sin_acreditar]] · [[retencion_saldo]] · [[saldo_diario_billetera]] · [[solicitud_cierre_billetera]] · [[transferencia_p2p]] · [[usuario]]
+[[alerta_monitoreo_lft]] · [[bloqueo_saldo]] · [[certificado_saldo]] · [[consumo_limite]] · [[cuenta_contable]] · [[estado_cuenta_billetera]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[politica_billetera]] · [[qr_transferencia]] · [[retencion_saldo]] · [[saldo_diario_billetera]] · [[solicitud_cierre_billetera]] · [[transferencia_p2p]] · [[usuario]]
 
 ## Notas del modelo
 

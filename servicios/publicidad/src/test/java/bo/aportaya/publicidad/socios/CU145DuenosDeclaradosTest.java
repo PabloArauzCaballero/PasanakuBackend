@@ -53,7 +53,8 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("el dueno declarado es parte por su documento, y lo sigue siendo despues de sustituirlo")
+    @DisplayName("Dado un negocio con un dueño declarado "
++ "· Cuando se pregunta por esa persona, aunque ya la hayan sustituido · Entonces es parte del negocio por su documento, y otra persona no")
     void porDocumento() {
         UUID socio = socio();
         UUID duena = usuario();
@@ -69,7 +70,8 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("un documento con un digito cambiado y el mismo nombre es la misma persona; solo parecido, no alcanza")
+    @DisplayName("Dado un dueño declarado con un dígito cambiado en su documento "
++ "· Cuando se pregunta por alguien con el mismo nombre · Entonces es parte del negocio; con un nombre solo parecido, no")
     void porNombre() {
         UUID socio = socio();
         UUID mismoNombre = usuario();
@@ -84,7 +86,8 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("limite: sin documento comparable se sigue por el nombre; no alcanza para decir que si ni que no")
+    @DisplayName("Dada una persona sin documento que se pueda comparar "
++ "· Cuando se pregunta si es parte del negocio · Entonces decide el nombre, y no se la da por ajena sin mirarlo")
     void sinDocumentoComparable() {
         UUID socio = socio();
         UUID sinDocumento = usuario();
@@ -137,7 +140,8 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("un negocio con muchos duenos los compara a todos, sin recortar la lista")
+    @DisplayName("Dado un negocio con más dueños declarados de los que entran en un pedido "
++ "· Cuando se pregunta por el último de la lista · Entonces se compara con todos y es parte del negocio")
     void muchosDuenos() {
         UUID socio = socio();
         for (int tanda = 0; tanda < 6; tanda++) {
@@ -155,7 +159,8 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("quien ya es parte no se manda a comparar, y cada respuesta deja una fila sin nombre ni documento")
+    @DisplayName("Dada una persona que ya es parte por su vínculo y otra que no lo es "
++ "· Cuando se pregunta por cada una · Entonces queda una fila de rastro por respuesta, sin nombres ni documentos, y por la primera no se consulta a kyc")
     void rastro() {
         UUID socio = socio();
         UUID legal = UUID.fromString(
@@ -174,7 +179,7 @@ class CU145DuenosDeclaradosTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("rechaza editar o borrar un representante anterior; cada reemplazo deja una fila y repetirlo, ninguna")
+    @DisplayName("rechaza (R-PUB-35) editar o borrar un representante anterior; cada reemplazo deja una fila y repetirlo, ninguna")
     void representantesAnteriores() {
         UUID operador = usuario();
         UUID socio = expedienteCompleto(operador);

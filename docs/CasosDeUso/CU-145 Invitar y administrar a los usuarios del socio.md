@@ -162,7 +162,7 @@ export const ErroresCU145 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de acceso sube la versión) · `R-PUB-32` (tope de usuarios) · `R-PUB-33` (un permiso y una
+`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de acceso sube la versión) · `R-PUB-32` (tope de usuarios) · `R-PUB-35` (cada representante legal reemplazado queda registrado) · `R-PUB-33` (un permiso y una
 sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
 
 ## Evidencia que deja
@@ -212,6 +212,26 @@ Entonces conserva el otro, con los permisos que tenía en ese
 Dado un vínculo que cambió de rol y después se revocó
 Cuando corre la difusión, aunque corra dos veces
 Entonces sale un solo aviso con el estado vigente y su versión
+
+Dado un negocio con un dueño declarado
+Cuando se pregunta por esa persona, aunque ya la hayan sustituido
+Entonces es parte del negocio por su documento, y otra persona no
+
+Dado un dueño declarado con un dígito cambiado en su documento
+Cuando se pregunta por alguien con el mismo nombre
+Entonces es parte del negocio; con un nombre solo parecido, no
+
+Dada una persona sin documento que se pueda comparar
+Cuando se pregunta si es parte del negocio
+Entonces decide el nombre, y no se la da por ajena sin mirarlo
+
+Dado un negocio con más dueños declarados de los que entran en un pedido
+Cuando se pregunta por el último de la lista
+Entonces se compara con todos y es parte del negocio
+
+Dada una persona que ya es parte por su vínculo y otra que no lo es
+Cuando se pregunta por cada una
+Entonces queda una fila de rastro por respuesta, sin nombres ni documentos, y por la primera no se consulta a kyc
 ```
 
 ## Ver también

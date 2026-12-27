@@ -10,7 +10,7 @@ modulo_origen: "08"
 modulo_destino: "08"
 cross_modulo: false
 opcional: true
-cardinalidad: "uno a muchos, origen opcional"
+cardinalidad: "uno a muchos (0..N)"
 ---
 
 # aviso_de_mora.registro_id → registro_incumplimiento
@@ -22,14 +22,11 @@ cardinalidad: "uno a muchos, origen opcional"
 | Entidad origen | [[aviso_de_mora]] (módulo 08) |
 | Entidad destino | [[registro_incumplimiento]] (módulo 08) |
 | Columna | `registro_id` — UUID |
-| Cardinalidad | uno a muchos, origen opcional |
-| Obligatoria | no (admite NULL) |
+| Cardinalidad | uno a muchos (0..N) |
+| Obligatoria | no |
 | Uno a uno | no |
 | Cruza módulos | no |
 | Semántica | "por confirmar" |
-
-> [!note] Opcional
-> La columna admite `NULL`: la relación puede no existir. Conviene revisar en la ficha de negocio qué significa su ausencia.
 
 ## Ver también
 

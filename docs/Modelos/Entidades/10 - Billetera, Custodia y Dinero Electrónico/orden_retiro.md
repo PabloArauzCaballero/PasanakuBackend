@@ -35,6 +35,7 @@ append_only: false
 | `moneda` | CHAR(3) | — | no | — |
 | `estado` | VARCHAR(20) | IDX | no | CK, IDX |
 | `mfa_verificado` | BOOLEAN | — | no | — |
+| `requiere_doble_aprobacion` | BOOLEAN | — | no | — |
 | `ventana_enfriamiento_hasta` | TIMESTAMPTZ | — | sí | NULL |
 | `motivo_retencion` | VARCHAR(40) | — | sí | NULL |
 | `cotizacion_id` | UUID | — | sí | NULL, polimorfica |
@@ -49,6 +50,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_retiro_doble_aprobacion` | CHECK | `aprobada_por`, `estado`, `requiere_doble_aprobacion`, `solicitada_por` |
 | `ck_retiro_mfa` | CHECK | `estado`, `mfa_verificado` |
 | `uq_retiro_idem` | UNIQUE | `cuenta_billetera_id`, `clave_idempotencia` |
 

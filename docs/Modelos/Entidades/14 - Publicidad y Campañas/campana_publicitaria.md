@@ -7,7 +7,7 @@ clase: CampanaPublicitaria
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 13
+columnas: 11
 fk_salientes: 2
 fk_entrantes: 2
 append_only: false
@@ -32,8 +32,6 @@ append_only: false
 | `fecha_fin` | TIMESTAMPTZ | — | sí | NULL |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `aprobada_por` | UUID | FK | sí | FK, NULL |
-| `creada_por` | UUID | — | sí | NULL |
-| `pausada_por` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -43,7 +41,6 @@ append_only: false
 | --- | :-: | --- |
 | `ck_campana_pub_aprobacion` | CHECK | `aprobada_por`, `estado` |
 | `ck_campana_pub_consumo` | CHECK | `presupuesto_consumido`, `presupuesto_total` |
-| `ck_campana_pub_cuatro_ojos` | CHECK | `aprobada_por`, `creada_por` |
 | `ck_campana_pub_vigencia` | CHECK | `fecha_fin`, `fecha_inicio` |
 
 ## Claves foráneas salientes

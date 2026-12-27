@@ -28,14 +28,6 @@ append_only: false
 | `modo` | VARCHAR(15) | — | no | CK |
 | `aplica_a` | VARCHAR(20) | — | no | CK |
 
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_politica_redondeo_centavo` | CHECK | `unidad_minima` |
-
 ## Referenciada por
 
 | Entidad | Columna | Módulo | Relación |

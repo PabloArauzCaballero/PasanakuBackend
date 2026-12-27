@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/05-notificaciones-y-comunicaciones
 modulo: "05 — Notificaciones y Comunicaciones"
-relaciones_fk: 34
+relaciones_fk: 32
 ---
 
 # 05 — Notificaciones y Comunicaciones · relaciones
 
-Las **34 claves foráneas** que salen de las tablas de este módulo.
+Las **32 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -17,7 +17,6 @@ Las **34 claves foráneas** que salen de las tablas de este módulo.
 | [[aviso_interno.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[bandeja_entrada.notificacion_id → notificacion]] | [[notificacion]] | — | no |
 | [[bandeja_entrada.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[cambio_proveedor.proveedor_id → proveedor_mensajeria]] | [[proveedor_mensajeria]] | — | no |
 | [[campana_push.creada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[campana_push.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[canal_vinculado.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
@@ -33,14 +32,13 @@ Las **34 claves foráneas** que salen de las tablas de este módulo.
 | [[envio_notificacion.proveedor_id → proveedor_mensajeria]] | [[proveedor_mensajeria]] | — | no |
 | [[envio_notificacion.version_plantilla_id → version_plantilla]] | [[version_plantilla]] | — | no |
 | [[evento_entrega_mensaje.envio_id → envio_notificacion]] | [[envio_notificacion]] | — | no |
-| [[evidencia_step_up_mensajeria.cambio_id → None]] | [[None]] | — | no |
 | [[notificacion.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[notificacion.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[permiso_marketing.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[plantilla_mensaje.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[politica_marketing.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[politica_marketing.definida_por → usuario]] | [[usuario]] | ↗ 01 | sí |
-| [[politica_marketing.propuesta_id → propuesta_grupo]] | [[propuesta_grupo]] | ↗ 02 | sí |
+| [[politica_marketing.propuesta_id → propuesta_politica_marketing]] | [[propuesta_politica_marketing]] | ↗ 02 | sí |
 | [[programacion_recordatorio.evento_id → evento_notificable]] | [[evento_notificable]] | — | no |
 | [[programacion_recordatorio.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[propuesta_politica_marketing.propuesta_por → usuario]] | [[usuario]] | ↗ 01 | no |

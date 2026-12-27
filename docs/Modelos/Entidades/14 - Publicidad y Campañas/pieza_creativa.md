@@ -7,7 +7,7 @@ clase: PiezaCreativa
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 9
+columnas: 8
 fk_salientes: 1
 fk_entrantes: 5
 append_only: false
@@ -29,7 +29,6 @@ append_only: false
 | `tipo_recurso` | VARCHAR(10) | — | no | CK |
 | `estado_moderacion` | VARCHAR(15) | IDX | no | CK, IDX |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
-| `subida_por` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 

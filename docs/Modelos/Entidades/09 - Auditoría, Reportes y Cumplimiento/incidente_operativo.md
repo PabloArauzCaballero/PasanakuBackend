@@ -6,7 +6,7 @@ tabla: incidente_operativo
 clase: IncidenteOperativo
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
 clave_primaria: [id]
-columnas: 15
+columnas: 13
 fk_salientes: 0
 fk_entrantes: 3
 append_only: false
@@ -33,17 +33,6 @@ append_only: false
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
 | `causa_raiz` | TEXT | — | sí | NULL |
 | `acciones_correctivas` | TEXT | — | sí | NULL |
-| `origen_evento` | VARCHAR(80) | — | sí | NULL |
-| `origen_id` | UUID | — | sí | NULL |
-
-## Reglas del catálogo
-
-> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
-
-| Regla | Tipo | Columnas |
-| --- | :-: | --- |
-| `ck_incidente_operativo_origen_completo` | CHECK | `origen_evento`, `origen_id` |
-| `uq_incidente_operativo_origen_abierto` | UNIQUE parcial | `origen_evento`, `origen_id` |
 
 ## Referenciada por
 

@@ -8,7 +8,7 @@ modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
 columnas: 10
 fk_salientes: 2
-fk_entrantes: 2
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -22,7 +22,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `criterio_id` | UUID | FK | no | FK |
-| `monto_aporte` | DECIMAL(14,2) | — | no | CK: >= 0 |
+| `monto_aporte` | DECIMAL(14,2) | — | no | — |
 | `periodicidad` | VARCHAR(15) | — | no | — |
 | `puntaje_cohesion` | DECIMAL(5,2) | — | no | — |
 | `riesgo_estimado` | DECIMAL(5,2) | — | no | — |
@@ -42,12 +42,11 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[politica_marketing]] | `propuesta_id` | ↗ 05 | [[politica_marketing.propuesta_id → propuesta_grupo]] |
 | [[propuesta_postulacion]] | `propuesta_id` | 02 | [[propuesta_postulacion.propuesta_id → propuesta_grupo]] |
 
 ## Entidades vecinas
 
-[[criterio_emparejamiento]] · [[grupo]] · [[politica_marketing]] · [[propuesta_postulacion]]
+[[criterio_emparejamiento]] · [[grupo]] · [[propuesta_postulacion]]
 
 ## Ver también
 

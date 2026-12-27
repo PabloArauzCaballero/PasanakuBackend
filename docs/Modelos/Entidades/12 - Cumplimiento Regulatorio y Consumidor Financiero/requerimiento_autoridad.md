@@ -7,8 +7,8 @@ clase: RequerimientoAutoridad
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 17
-fk_salientes: 5
+columnas: 14
+fk_salientes: 3
 fk_entrantes: 0
 append_only: false
 ---
@@ -24,8 +24,6 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `usuario_afectado_id` | UUID | FK | sí | FK, NULL, M1 |
 | `bloqueo_saldo_id` | UUID | FK | sí | FK, NULL, M10 |
-| `registrado_por` | UUID | FK | sí | FK, NULL |
-| `preparada_por` | UUID | FK | sí | FK, NULL |
 | `respondido_por` | UUID | FK | sí | FK, NULL |
 | `autoridad` | VARCHAR(15) | IDX | no | CK, IDX |
 | `numero_oficio` | VARCHAR(60) | UQ | no | UQ |
@@ -36,7 +34,6 @@ append_only: false
 | `hash_documento` | VARCHAR(64) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `respuesta_url` | VARCHAR(255) | — | sí | NULL |
-| `preparada_en` | TIMESTAMPTZ | — | sí | NULL |
 | `respondido_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
@@ -52,8 +49,6 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `bloqueo_saldo_id` | [[bloqueo_saldo]] | ↗ 10 | sí | [[requerimiento_autoridad.bloqueo_saldo_id → bloqueo_saldo]] |
-| `preparada_por` | [[usuario]] | ↗ 01 | sí | [[requerimiento_autoridad.preparada_por → usuario]] |
-| `registrado_por` | [[usuario]] | ↗ 01 | sí | [[requerimiento_autoridad.registrado_por → usuario]] |
 | `respondido_por` | [[usuario]] | ↗ 01 | sí | [[requerimiento_autoridad.respondido_por → usuario]] |
 | `usuario_afectado_id` | [[usuario]] | ↗ 01 | sí | [[requerimiento_autoridad.usuario_afectado_id → usuario]] |
 

@@ -20,11 +20,11 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `tipo` | VARCHAR(10) | — | no | CK: CREAR|EDITAR|RETIRAR|ASIGNAR |
+| `tipo` | VARCHAR(10) | — | no | CK: CREAR|EDITAR|RETIRAR |
 | `rol_id` | UUID | FK IDX | sí | NULL, FK, IDX |
 | `propuesta` | JSONB | — | no | — |
 | `motivo` | VARCHAR(160) | — | no | — |
-| `estado` | VARCHAR(10) | — | no | CK: PENDIENTE|APROBADA|RECHAZADA|VENCIDA |
+| `estado` | VARCHAR(10) | — | no | CK: PENDIENTE|APROBADA|RECHAZADA |
 | `propuesta_por` | UUID | FK IDX | no | FK, IDX |
 | `propuesta_en` | TIMESTAMPTZ | — | no | — |
 | `resuelta_por` | UUID | FK | sí | NULL, FK |
@@ -40,7 +40,6 @@ append_only: false
 | `ck_solicitud_cambio_rol_cuatro_ojos` | CHECK | `propuesta_por`, `resuelta_por` |
 | `ck_solicitud_cambio_rol_resolucion` | CHECK | `estado`, `motivo_resolucion`, `resuelta_en`, `resuelta_por` |
 | `ck_solicitud_cambio_rol_rol_requerido` | CHECK | `rol_id`, `tipo` |
-| `uq_solicitud_asignacion_pendiente` | UNIQUE parcial | expresión |
 
 ## Claves foráneas salientes
 
