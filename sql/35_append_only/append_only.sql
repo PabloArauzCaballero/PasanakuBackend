@@ -178,14 +178,14 @@ CREATE TRIGGER tg_ejecucion_presupuestaria_append_only
   BEFORE UPDATE OR DELETE ON erp.ejecucion_presupuestaria
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
-DROP TRIGGER IF EXISTS tg_enlace_asiento_documento_append_only ON erp.enlace_asiento_documento;
-CREATE TRIGGER tg_enlace_asiento_documento_append_only
-  BEFORE UPDATE OR DELETE ON erp.enlace_asiento_documento
-  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
-
 DROP TRIGGER IF EXISTS tg_encuesta_ticket_append_only ON conversaciones.encuesta_ticket;
 CREATE TRIGGER tg_encuesta_ticket_append_only
   BEFORE UPDATE OR DELETE ON conversaciones.encuesta_ticket
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_enlace_asiento_documento_append_only ON erp.enlace_asiento_documento;
+CREATE TRIGGER tg_enlace_asiento_documento_append_only
+  BEFORE UPDATE OR DELETE ON erp.enlace_asiento_documento
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_envio_regulatorio_append_only ON cumplimiento.envio_regulatorio;

@@ -81,7 +81,7 @@ class ReclamoDeEntregaWebTest {
                 null,
                 false);
         when(resolver.resolver(any(), any(), any(), any()))
-                .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, null));
+                .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, false, null));
         mvc.perform(post(ruta)
                         .with(AtencionWebTest.operador())
                         .contentType(MediaType.APPLICATION_JSON)

@@ -166,7 +166,7 @@ Entonces queda una sola calificación y soporte la ve en la ficha
 
 Dado un ticket abierto, o que nadie contestó
 Cuando la persona lo califica
-Entonces recibe 409 AP-CU160-10
+Entonces recibe 409 AP-CU160-11
 ```
 
 ## Ver también

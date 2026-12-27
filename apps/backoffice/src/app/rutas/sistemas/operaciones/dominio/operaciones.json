@@ -17125,7 +17125,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU160-09 o AP-CU160-10",
+        "condicion": "AP-CU160-10 o AP-CU160-11",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -20021,6 +20021,13 @@
           "descripcion": "Campo vencido de la operación"
         },
         {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
           "nombre": "referenciaVerificada",
           "tipo": "boolean",
           "requerido": false,
@@ -20089,6 +20096,7 @@
       "venceResolucionEn": "2026-10-20T14:30:00Z",
       "proximoVencimientoEn": "2026-10-20T14:30:00Z",
       "vencido": true,
+      "cuentaSuspendida": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "cerradoEn": "2026-10-20T14:30:00Z",
