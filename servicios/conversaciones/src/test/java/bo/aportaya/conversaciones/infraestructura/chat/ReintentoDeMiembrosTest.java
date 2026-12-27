@@ -24,7 +24,9 @@ class ReintentoDeMiembrosTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"08006", "08001", "40001", "40P01", "53300", "55P03", "57014", "57P01", "57P03", "58030", "25006"})
+    @ValueSource(
+            strings = {"08006", "08001", "40001", "40P01", "53300", "55P03", "57014", "57P01", "57P03", "58030", "25006"
+            })
     @DisplayName("con la base caida, los avisos de quien atiende se reintentan sin fin")
     void sinTope(String estado) {
         var turnos = espera(ConsumidorDeMiembrosKafka.TEMA, estado).start();
@@ -54,7 +56,8 @@ class ReintentoDeMiembrosTest {
     }
 
     @Test
-    @DisplayName("la conexion cortada con la transaccion abierta se reintenta sin fin, aunque el rollback tape la causa")
+    @DisplayName(
+            "la conexion cortada con la transaccion abierta se reintenta sin fin, aunque el rollback tape la causa")
     void cortadaEnMedio() {
         assertThat(de(rollbackFallido())).isNotNull();
 
@@ -64,7 +67,8 @@ class ReintentoDeMiembrosTest {
     }
 
     @Test
-    @DisplayName("rechaza reintentar sin fin si lo que tapo el rollback, o una falla suprimida, no se arregla esperando")
+    @DisplayName(
+            "rechaza reintentar sin fin si lo que tapo el rollback, o una falla suprimida, no se arregla esperando")
     void loPermanenteManda() {
         var tapada = rollbackFallido();
         tapada.initApplicationException(new IllegalStateException(new SQLException("sintetico", "42501")));

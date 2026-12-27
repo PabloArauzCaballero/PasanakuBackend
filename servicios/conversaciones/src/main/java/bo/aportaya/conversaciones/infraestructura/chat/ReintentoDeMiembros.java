@@ -75,7 +75,9 @@ public class ReintentoDeMiembros {
                 pasajera = true;
             }
             porVer.addAll(List.of(t.getSuppressed()));
-            Stream.of(t.getCause(), laQueTapoElRollback(t)).filter(Objects::nonNull).forEach(porVer::add);
+            Stream.of(t.getCause(), laQueTapoElRollback(t))
+                    .filter(Objects::nonNull)
+                    .forEach(porVer::add);
         }
         return pasajera;
     }
