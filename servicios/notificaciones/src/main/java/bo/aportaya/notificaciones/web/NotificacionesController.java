@@ -196,7 +196,6 @@ public class NotificacionesController extends AvisosInternosController {
     /** Sistemas › Proveedores: los proveedores de mensajeria. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<ProveedorDeMensajeriaResumen>> listarProveedoresDeMensajeria() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "notificaciones/proveedores");
         return ResponseEntity.ok(mensajeria.proveedores(sesion.actual()).stream()
@@ -207,7 +206,6 @@ public class NotificacionesController extends AvisosInternosController {
     /** Sistemas › Webhooks: los ultimos avisos de entrega de los proveedores. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<List<EventoDeEntregaRecibido>> listarEventosDeEntregaRecibidos(Integer limite) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "notificaciones/webhooks-recibidos");
         return ResponseEntity.ok(mensajeria.eventosDeEntrega(limite == null ? 50 : limite, sesion.actual()).stream()

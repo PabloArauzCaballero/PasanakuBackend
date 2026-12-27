@@ -862,7 +862,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Los proveedores de pago dados de alta, por prioridad",
-    "explicacionNegocio": "Solo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y codigo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Solo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y codigo. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarProveedoresDePago`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -912,7 +912,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -1752,7 +1752,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Los ultimos webhooks recibidos de las pasarelas",
-    "explicacionNegocio": "Solo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Solo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarWebhooksRecibidos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -1822,7 +1822,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -6866,7 +6866,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -7048,7 +7048,7 @@
     "modulo": "erroresDeCliente",
     "cu": null,
     "proposito": "Los errores agrupados de la app y las webs, del mas reciente al mas viejo",
-    "explicacionNegocio": "Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarErroresDeCliente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -7150,7 +7150,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -8274,7 +8274,7 @@
     "modulo": "auditoria",
     "cu": "CU-98",
     "proposito": "Los endpoints tocados hoy, con solicitudes, errores y p95",
-    "explicacionNegocio": "Vista en VIVO (desde la medianoche de La Paz hasta ahora) del trafico HTTP que el Collector OpenTelemetry entrega a Prometheus. No es un indicador del catalogo de CU-98: es el desglose que acompaña al tablero de sistemas. La ruta es la PLANTILLA (/grupos/{id}), nunca la URL con identificadores. Orden determinista: solicitudes descendente, despues servicio, metodo y ruta. `fuenteDisponible: false` significa que Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Vista en VIVO (desde la medianoche de La Paz hasta ahora) del trafico HTTP que el Collector OpenTelemetry entrega a Prometheus. No es un indicador del catalogo de CU-98: es el desglose que acompaña al tablero de sistemas. La ruta es la PLANTILLA (/grupos/{id}), nunca la URL con identificadores. Orden determinista: solicitudes descendente, despues servicio, metodo y ruta. `fuenteDisponible: false` significa que Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarEndpointsDelDia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8354,7 +8354,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -8381,7 +8381,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "La salud de cada servicio, consultada ahora",
-    "explicacionNegocio": "auditoria pregunta el readiness (/actuator/health/readiness) de cada servicio por la red interna, en paralelo y con timeout de 2 s, y devuelve lo que contesto cada uno: ARRIBA (200), DEGRADADO (respondio con otro estado, tipicamente 503 OUT_OF_SERVICE) o CAIDO (no respondio a tiempo o rechazo la conexion). El resultado se reusa 10 s: abrir la pantalla muchas veces no multiplica las consultas. Ademas, auditoria mide el readiness una vez por minuto y devuelve por servicio la disponibilidad de los ultimos 30 dias, el presupuesto de error restante contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "auditoria pregunta el readiness (/actuator/health/readiness) de cada servicio por la red interna, en paralelo y con timeout de 2 s, y devuelve lo que contesto cada uno: ARRIBA (200), DEGRADADO (respondio con otro estado, tipicamente 503 OUT_OF_SERVICE) o CAIDO (no respondio a tiempo o rechazo la conexion). El resultado se reusa 10 s: abrir la pantalla muchas veces no multiplica las consultas. Ademas, auditoria mide el readiness una vez por minuto y devuelve por servicio la disponibilidad de los ultimos 30 dias, el presupuesto de error restante contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarSaludDeServicios`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8440,7 +8440,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -8455,7 +8455,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "La ficha de un servicio, con su salud, su SLO y sus incidentes",
-    "explicacionNegocio": "Lo que el catalogo de servicios (generado por scripts/catalogo_de_servicios.py desde el README, el info del OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id). Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lo que el catalogo de servicios (generado por scripts/catalogo_de_servicios.py desde el README, el info del OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id). Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `obtenerFichaDeServicio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8647,7 +8647,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -8668,7 +8668,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "El outbox de cada servicio, ahora",
-    "explicacionNegocio": "Lo que el relevo de cada servicio publica en Prometheus (comun-mensajeria, Relevo): eventos PENDIENTE y FALLIDO en su outbox ahora, la edad del mas viejo tomado, y cuantas publicaciones salieron bien y mal en las ultimas 24 h (increase, aproximado por la extrapolacion de Prometheus). auditoria no lee el esquema de ningun servicio (regla 98.1). fuenteDisponible false significa que Prometheus no respondio: no se sabe, distinto de una lista vacia. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lo que el relevo de cada servicio publica en Prometheus (comun-mensajeria, Relevo): eventos PENDIENTE y FALLIDO en su outbox ahora, la edad del mas viejo tomado, y cuantas publicaciones salieron bien y mal en las ultimas 24 h (increase, aproximado por la extrapolacion de Prometheus). auditoria no lee el esquema de ningun servicio (regla 98.1). fuenteDisponible false significa que Prometheus no respondio: no se sabe, distinto de una lista vacia. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarOutboxPorServicio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8727,7 +8727,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -8742,7 +8742,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "Los incidentes operativos registrados, del mas reciente al mas viejo",
-    "explicacionNegocio": "Lee auditoria.incidente_operativo. Orden determinista: detectadoEn descendente y despues id. Paginado por numero de pagina. No devuelve impacto_monetario: la tabla no guarda su moneda (regla 91.1.2) y un importe sin moneda no se publica. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lee auditoria.incidente_operativo. Orden determinista: detectadoEn descendente y despues id. Paginado por numero de pagina. No devuelve impacto_monetario: la tabla no guarda su moneda (regla 91.1.2) y un importe sin moneda no se publica. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarIncidentesOperativos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8860,7 +8860,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -8875,7 +8875,7 @@
     "modulo": "operacionDePlataforma",
     "cu": null,
     "proposito": "Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo",
-    "explicacionNegocio": "Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarDespliegues`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -8961,7 +8961,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -8976,7 +8976,7 @@
     "modulo": "operacionDePlataforma",
     "cu": null,
     "proposito": "Los respaldos registrados, cada uno con su ultima restauracion probada",
-    "explicacionNegocio": "Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se probo. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarRespaldos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9038,7 +9038,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -9053,7 +9053,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "El catalogo de datos de toda la plataforma (deprecado)",
-    "explicacionNegocio": "DEPRECADO desde 2026-10-21: descarga el catalogo entero (~2 MB) en una sola respuesta. Usar obtenerResumenDelCatalogo, listarTablasDelCatalogo y obtenerTablaDelCatalogo. Se mantiene sin cambios de forma hasta que ningun cliente lo pida (regla 96.4.1). Retiro (regla 98.1.3): el backoffice se despliega aparte de auditoria, asi que se quita recien cuando el backoffice que usa las tres operaciones este en TEST y en PROD; la fecha la confirman Marcelo/Pablo y se escribe aca. Cada esquema, tabla y columna con su explicacion de negocio (las fichas de docs/entidades) y de sistema (derivada del modelo: servicio dueño, append-only, claves, reglas nombradas), las relaciones y la sensibilidad de cada columna. Lo genera scripts/catalogo_de_datos.py; no se calcula en la peticion. Vive bajo /indicadores, junto al desglose de sistemas, porque es parte del tablero de sistemas y el gateway ya enruta ese prefijo a auditoria. Describe el esquema completo de la base, por eso NO es un archivo estatico del backoffice: exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER. No contiene datos de personas, solo la estructura.",
+    "explicacionNegocio": "DEPRECADO desde 2026-10-21: descarga el catalogo entero (~2 MB) en una sola respuesta. Usar obtenerResumenDelCatalogo, listarTablasDelCatalogo y obtenerTablaDelCatalogo. Se mantiene sin cambios de forma hasta que ningun cliente lo pida (regla 96.4.1). Retiro (regla 98.1.3): el backoffice se despliega aparte de auditoria, asi que se quita recien cuando el backoffice que usa las tres operaciones este en TEST y en PROD; la fecha la confirman Marcelo/Pablo y se escribe aca. Cada esquema, tabla y columna con su explicacion de negocio (las fichas de docs/entidades) y de sistema (derivada del modelo: servicio dueño, append-only, claves, reglas nombradas), las relaciones y la sensibilidad de cada columna. Lo genera scripts/catalogo_de_datos.py; no se calcula en la peticion. Vive bajo /indicadores, junto al desglose de sistemas, porque es parte del tablero de sistemas y el gateway ya enruta ese prefijo a auditoria. Describe el esquema completo de la base, por eso NO es un archivo estatico del backoffice: exige TABLERO_SISTEMAS_VER. No contiene datos de personas, solo la estructura.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `obtenerCatalogoDeDatos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9126,7 +9126,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -9148,7 +9148,7 @@
     "modulo": "auditoria",
     "cu": "CU-130",
     "proposito": "Las cifras del catalogo, sus esquemas y lo que se puede filtrar",
-    "explicacionNegocio": "Lo que la pantalla muestra antes de la primera tabla: cuantas tablas, columnas y relaciones hay, cada esquema con su servicio dueño y sus cifras, cuantas tablas hay por estado y por revision de su ficha (CU-130), los modulos del modelo y las politicas de retencion que se pueden asignar. Sin columnas ni narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Lo que la pantalla muestra antes de la primera tabla: cuantas tablas, columnas y relaciones hay, cada esquema con su servicio dueño y sus cifras, cuantas tablas hay por estado y por revision de su ficha (CU-130), los modulos del modelo y las politicas de retencion que se pueden asignar. Sin columnas ni narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `obtenerResumenDelCatalogo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9318,7 +9318,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -9333,7 +9333,7 @@
       "nombre": "Gobernar el catálogo de datos tabla por tabla y columna por columna",
       "asignacion": "por-paso",
       "paso": "ver-resumen",
-      "precondicion": "Sesión con TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+      "precondicion": "Sesión con TABLERO_SISTEMAS_VER.",
       "exito": "buscar-tabla"
     }
   },
@@ -9346,7 +9346,7 @@
     "modulo": "auditoria",
     "cu": null,
     "proposito": "Las tablas del catalogo, filtradas y paginadas en el servidor",
-    "explicacionNegocio": "Una fila por tabla, sin columnas ni narrativa larga: nombre, esquema, servicio, modulo, que es, cifras, clasificacion por sensibilidad y su ficha de gobierno. Orden fijo esquema y tabla. Paginacion por numero de pagina y no por cursor a proposito: el catalogo es un recurso estatico del servicio (cambia con el despliegue, no con los datos), asi que una pagina no se corre entre dos pedidos. `q` busca sin acentos ni mayusculas en el nombre de la tabla, sus columnas, el esquema y lo que la ficha dice que es. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Una fila por tabla, sin columnas ni narrativa larga: nombre, esquema, servicio, modulo, que es, cifras, clasificacion por sensibilidad y su ficha de gobierno. Orden fijo esquema y tabla. Paginacion por numero de pagina y no por cursor a proposito: el catalogo es un recurso estatico del servicio (cambia con el despliegue, no con los datos), asi que una pagina no se corre entre dos pedidos. `q` busca sin acentos ni mayusculas en el nombre de la tabla, sus columnas, el esquema y lo que la ficha dice que es. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarTablasDelCatalogo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9504,7 +9504,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -9526,7 +9526,7 @@
     "modulo": "auditoria",
     "cu": "CU-131",
     "proposito": "La ficha completa de una tabla del catalogo",
-    "explicacionNegocio": "La tabla con sus columnas (y la revision de cada una, CU-131), sus relaciones salientes y entrantes con cardinalidad, restriccion y accion al borrar tal como las aplica la base, su narrativa de negocio y de sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "La tabla con sus columnas (y la revision de cada una, CU-131), sus relaciones salientes y entrantes con cardinalidad, restriccion y accion al borrar tal como las aplica la base, su narrativa de negocio y de sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `obtenerTablaDelCatalogo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9736,7 +9736,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -70969,7 +70969,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Los proveedores de mensajeria dados de alta, por prioridad",
-    "explicacionNegocio": "Solo lectura de notificaciones.proveedor_mensajeria. Nunca devuelve referencia_credenciales ni url_base, y tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Solo lectura de notificaciones.proveedor_mensajeria. Nunca devuelve referencia_credenciales ni url_base, y tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarProveedoresDeMensajeria`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -71019,7 +71019,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71250,7 +71250,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Como esta trabajando cada proveedor de mensajeria",
-    "explicacionNegocio": "El adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero. `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "El adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero. `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `consultarOperacionDeProveedores`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -71334,7 +71334,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71356,7 +71356,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Los cambios de proveedor pedidos, los pendientes primero",
-    "explicacionNegocio": "Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Del mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarCambiosDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -71431,7 +71431,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -72110,7 +72110,7 @@
     "modulo": "notificaciones",
     "cu": null,
     "proposito": "Los ultimos avisos de entrega que mandaron los proveedores de mensajeria",
-    "explicacionNegocio": "Solo lectura de notificaciones.evento_entrega_mensaje con el proveedor y el canal de su envio, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload ni la clave de idempotencia, ni nada que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Solo lectura de notificaciones.evento_entrega_mensaje con el proveedor y el canal de su envio, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload ni la clave de idempotencia, ni nada que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarEventosDeEntregaRecibidos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -72179,7 +72179,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -116534,7 +116534,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "El costo real de cada proveedor en un periodo, por moneda",
-    "explicacionNegocio": "Suma exacta (DECIMAL, sin redondeo) de tarifas.costo_proveedor_operacion.costo_total del periodo, agrupada por proveedor y moneda: dos monedas son dos filas, nunca se suman entre si (regla 91.1.2). proveedorId es el id de aportes.proveedor_pago (la FK fk_costo_proveedor_operacion_proveedor_id): solo hay costos de proveedores de pago. Orden proveedorId y moneda. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionNegocio": "Suma exacta (DECIMAL, sin redondeo) de tarifas.costo_proveedor_operacion.costo_total del periodo, agrupada por proveedor y moneda: dos monedas son dos filas, nunca se suman entre si (regla 91.1.2). proveedorId es el id de aportes.proveedor_pago (la FK fk_costo_proveedor_operacion_proveedor_id): solo hay costos de proveedores de pago. Orden proveedorId y moneda. Exige TABLERO_SISTEMAS_VER.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `listarCostosDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -116601,7 +116601,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "condicion": "Sin TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

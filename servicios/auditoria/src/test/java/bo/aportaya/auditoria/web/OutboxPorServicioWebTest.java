@@ -82,7 +82,7 @@ class OutboxPorServicioWebTest {
     void sinFuente() throws Exception {
         when(outbox.consultar())
                 .thenReturn(new OutboxPorServicio.Salida(Instant.parse("2026-10-29T15:00:00Z"), false, List.of()));
-        mvc.perform(get("/indicadores/operacion/outbox").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/indicadores/operacion/outbox").with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fuenteDisponible").value(false));
     }
