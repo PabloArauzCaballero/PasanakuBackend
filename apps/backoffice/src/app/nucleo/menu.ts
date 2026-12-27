@@ -154,7 +154,7 @@ export const MENU: readonly Grupo[] = [
             ruta: '/sistemas/proveedores',
             texto: 'Integraciones',
             icono: 'enlace',
-            grupo: [sis('proveedores', 'Proveedores', 'paquete'), sis('outbox', 'Outbox por servicio', 'bandeja'), sis('webhooks', 'Webhooks', 'enlace')],
+            grupo: [sis('proveedores', 'Proveedores', 'paquete'), sis('outbox', 'Outbox por servicio', 'bandeja'), sis('mensajes-sin-procesar', 'Mensajes sin procesar', 'alerta'), sis('webhooks', 'Webhooks', 'enlace')],
           },
           // Metadata real de endpoints y flujos (fuera del menú desde A1); en grupo para no pasar de ocho pestañas.
           {

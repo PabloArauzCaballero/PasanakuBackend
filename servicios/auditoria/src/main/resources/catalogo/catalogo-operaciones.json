@@ -7291,6 +7291,176 @@
     "flujo": null
   },
   {
+    "id": "auditoria-listarColasMuertas",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/plataforma/colas-muertas",
+    "operationId": "listarColasMuertas",
+    "modulo": "colasMuertas",
+    "cu": null,
+    "proposito": "Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo",
+    "explicacionNegocio": "Los mensajes que ningun consumidor pudo procesar, con su motivo en palabras y sin el cuerpo",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarColasMuertas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "BandejaDeColasMuertas",
+      "campos": [
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo disponible de la operación"
+        },
+        {
+          "nombre": "mensajes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "disponible": true,
+      "mensajes": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La bandeja. Con `disponible` en falso la cola no respondio y la lista va vacia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-reprocesarColaMuerta",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/plataforma/colas-muertas/{topico}/reprocesos",
+    "operationId": "reprocesarColaMuerta",
+    "modulo": "colasMuertas",
+    "cu": null,
+    "proposito": "Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto",
+    "explicacionNegocio": "Vuelve a entregar lo pendiente de un topico; repetirlo no duplica el efecto",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `reprocesarColaMuerta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReprocesarCola",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResultadoDeReproceso",
+      "campos": [
+        {
+          "nombre": "republicados",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo republicados de la operación"
+        },
+        {
+          "nombre": "estacionados",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estacionados de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "republicados": 1,
+      "estacionados": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cuantos se volvieron a entregar y cuantos quedaron apartados por el tope",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Un campo fuera de su dominio (AP-VAL)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin INCIDENTE_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU191-01 NADA_QUE_REPROCESAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU191-02 COLA_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-declararIncidente",
     "servicio": "auditoria",
     "metodo": "POST",

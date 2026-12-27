@@ -7,6 +7,7 @@
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos/{id}/baja
+rol SUPER_ADMIN POST /plataforma/colas-muertas/{topico}/reprocesos
 rol SUPER_ADMIN POST /plataforma/errores-de-cliente/{errorId}/estado
 rol SUPER_ADMIN POST /plataforma/incidentes
 rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
