@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * CU-162 · lo que un reclamo de entrega le pide a {@code nucleo-financiero} sobre la retencion de la compra (su contrato
- *): dejarla quieta y, con la decision de dos personas, pagarla al negocio o devolverla. La plata no pasa por aca.
+ * congelar/resolver): dejarla quieta y, con la decision de dos personas, pagarla al negocio o devolverla. La plata no pasa por aca.
  */
 public interface RetencionEnReclamo {
 
