@@ -179,20 +179,6 @@ public class ConsultarDetalleDelGrupo {
             boolean soyYo,
             Integer turno,
             UUID participanteId) {
-        /** Sin la participacion: no se le puede transferir desde la lista. */
-        @SuppressWarnings("checkstyle:ParameterNumber")
-        public Integrante(
-                int numero,
-                UUID cupoId,
-                UUID usuarioId,
-                String nombre,
-                String estado,
-                boolean esOrganizador,
-                boolean soyYo,
-                Integer turno) {
-            this(numero, cupoId, usuarioId, nombre, estado, esOrganizador, soyYo, turno, null);
-        }
-
         public Integrante(
                 int numero,
                 UUID cupoId,
@@ -201,7 +187,7 @@ public class ConsultarDetalleDelGrupo {
                 boolean esOrganizador,
                 boolean soyYo,
                 Integer turno) {
-            this(numero, cupoId, null, nombre, estado, esOrganizador, soyYo, turno);
+            this(numero, cupoId, null, nombre, estado, esOrganizador, soyYo, turno, null);
         }
     }
 
@@ -225,7 +211,6 @@ public class ConsultarDetalleDelGrupo {
             Integer reglamentoVersion,
             boolean reglamentoPendienteDeAceptar,
             OrdenDeCobro ordenDeCobro) {
-
         /** Sin la version del reglamento ni su aceptacion pendiente: la forma de la ronda 1 del 2026-10-30. */
         @SuppressWarnings("checkstyle:ParameterNumber")
         public Detalle(

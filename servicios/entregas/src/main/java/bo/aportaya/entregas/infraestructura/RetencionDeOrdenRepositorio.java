@@ -218,10 +218,7 @@ public class RetencionDeOrdenRepositorio {
                         referenciaProveedor)));
     }
 
-    /**
-     * R10-37 · la RETENIDA lo esta por desenlace desconocido (R10-33) y sin un monto en discusion ni una devolucion por conciliar:
-     * solo esa se concilia sola cuando el proveedor confirma el pago.
-     */
+    /** R10-37 · solo se concilia sola la RETENIDA por desenlace desconocido (R10-33), sin monto en discusion ni devolucion por conciliar. */
     public boolean retenidaPorDesenlace(DSLContext dsl, UUID ordenId) {
         var deLaOrden = DSL.condition("evidencias @> ?::jsonb", JSONB.valueOf("[{\"ordenId\":\"" + ordenId + "\"}]"));
         var incidencias = DSL.table(DSL.name("entregas", "incidencia_entrega"));

@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
 import bo.aportaya.grupos.aplicacion.Consultas;
-import bo.aportaya.grupos.dominio.Companero;
 import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
+import bo.aportaya.grupos.dominio.Companero;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -119,7 +119,8 @@ class CompaneroParaTransferirRepositorioTest extends BaseDeCU60 {
         UUID conCupos = fixtura.grupoConformado(3);
         var integrantes = fixtura.participantesConCupo(conCupos, 2);
         yo = usuarioDe(integrantes.getFirst());
-        var lista = transaccion.execute(t -> new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"))
+        var lista = transaccion.execute(t -> new ConsultarDetalleDelGrupo(
+                        new Datos(dsl), new InterruptoresDeGrupos("true", "true"))
                 .consultar(
                         conCupos,
                         ContextoSesion.de(
