@@ -401,6 +401,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/pago_a_proveedor.sql
 \ir 10_tablas/13_contabilidad_erp/cuenta_por_cobrar.sql
 \ir 10_tablas/13_contabilidad_erp/cobro_cuenta_por_cobrar.sql
+\ir 10_tablas/13_contabilidad_erp/nota_de_credito.sql
+\ir 10_tablas/13_contabilidad_erp/correccion_de_publicidad.sql
 \ir 10_tablas/13_contabilidad_erp/categoria_activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/activo_fijo.sql
 \ir 10_tablas/13_contabilidad_erp/depreciacion_activo.sql
@@ -408,6 +410,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/13_contabilidad_erp/linea_plantilla_asiento.sql
 \ir 10_tablas/13_contabilidad_erp/estado_financiero_generado.sql
 \ir 10_tablas/13_contabilidad_erp/aprobacion_factura_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/segunda_aprobacion_factura.sql
+\ir 10_tablas/13_contabilidad_erp/tope_de_compra.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_tope.sql
+\ir 10_tablas/13_contabilidad_erp/cuenta_de_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/resolucion_de_cuenta_de_proveedor.sql
+\ir 10_tablas/13_contabilidad_erp/archivo_de_factura.sql
 \ir 10_tablas/13_contabilidad_erp/reconfirmacion_de_autor.sql
 \ir 10_tablas/13_contabilidad_erp/anulacion_de_documento.sql
 \ir 10_tablas/13_contabilidad_erp/resolucion_de_anulacion.sql
@@ -432,6 +440,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/permiso_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
+\ir 10_tablas/14_publicidad_campanas/representante_legal_anterior.sql
 \ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql

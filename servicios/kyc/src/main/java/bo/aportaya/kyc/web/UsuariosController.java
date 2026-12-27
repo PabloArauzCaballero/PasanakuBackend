@@ -16,6 +16,7 @@ import bo.aportaya.kyc.web.generado.modelo.EstadoDeVerificacion;
 import bo.aportaya.kyc.web.generado.modelo.FechaExpiracionDocumento;
 import bo.aportaya.kyc.web.generado.modelo.SalidaTitularidad;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -51,6 +52,7 @@ public class UsuariosController implements UsuariosApi {
     private final TitularDelExpediente titular;
     private final LimiteDeConsultas limiteDeTitularidad;
     private final String pimienta;
+    private final HuellasDeDocumento huellas;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public UsuariosController(
@@ -64,6 +66,7 @@ public class UsuariosController implements UsuariosApi {
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.seguridad.pimienta}") String pimienta,
+            @Value("${aportaya.seguridad.clave-huella-documento:}") String claveDeHuella,
             @Value("${aportaya.titularidad.consultas-por-minuto:120}") int titularidadPorMinuto) {
         this.fotos = fotos;
         this.estadoDeVerificacion = estadoDeVerificacion;
@@ -74,6 +77,7 @@ public class UsuariosController implements UsuariosApi {
         this.sesion = sesion;
         this.reloj = reloj;
         this.pimienta = pimienta;
+        this.huellas = new HuellasDeDocumento(claveDeHuella);
         this.titular = new TitularDelExpediente(tokenDeAlta, sesion);
         this.limiteDeTitularidad = new LimiteDeConsultas(reloj, titularidadPorMinuto, Duration.ofMinutes(1));
     }
@@ -162,7 +166,7 @@ public class UsuariosController implements UsuariosApi {
         // Solo la propia: el token de alta no alcanza y el UUID de la ruta no autoriza nada.
         titular.exigir(usuarioId, null);
         Traza.marcarCasoDeUso("CU-02", usuarioId.toString());
-        var documento = MapeoDelAlta.documentoDe(cuerpo, pimienta);
+        var documento = MapeoDelAlta.documentoDe(cuerpo, pimienta, huellas);
         UUID verificacionId = iniciarVerificacion.ejecutar(
                 usuarioId, documento, MapeoDelAlta.numeroCifradoDe(documento), Traza.actual());
         return ResponseEntity.accepted()

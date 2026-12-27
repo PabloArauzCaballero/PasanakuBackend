@@ -7,6 +7,7 @@ import bo.aportaya.erp.aplicacion.FilasDeErp.Orden;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Partida;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Proveedor;
 import bo.aportaya.erp.dominio.Depreciacion;
+import bo.aportaya.erp.infraestructura.ListadoDeCuentasPorCobrarRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -44,12 +45,13 @@ public class ConsultarListadosDeErp {
     static final List<String> ESTADOS_FACTURA =
             List.of("REGISTRADA", "APROBADA", "PAGADA_PARCIAL", "PAGADA", "ANULADA");
     static final List<String> ESTADOS_CUENTA =
-            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA");
+            List.of("PENDIENTE", "COBRADA_PARCIAL", "COBRADA", "INCOBRABLE", "ANULADA", "ACREDITADA");
     static final List<String> ESTADOS_ACTIVO = List.of("ACTIVO", "DADO_DE_BAJA", "VENDIDO");
 
     private final Datos datos;
     private final ListadosDeErpRepositorio listados;
     private final ListadosDeTercerosRepositorio terceros;
+    private final ListadoDeCuentasPorCobrarRepositorio cobranza;
     private final Reloj reloj;
     private final boolean dineroHabilitado;
 
@@ -57,11 +59,13 @@ public class ConsultarListadosDeErp {
             Datos datos,
             ListadosDeErpRepositorio listados,
             ListadosDeTercerosRepositorio terceros,
+            ListadoDeCuentasPorCobrarRepositorio cobranza,
             Reloj reloj,
             @Value("${aportaya.erp.dinero.habilitado}") boolean dineroHabilitado) {
         this.datos = datos;
         this.listados = listados;
         this.terceros = terceros;
+        this.cobranza = cobranza;
         this.reloj = reloj;
         this.dineroHabilitado = dineroHabilitado;
     }
@@ -180,7 +184,11 @@ public class ConsultarListadosDeErp {
                         f.anulacionPendiente(),
                         Optional.ofNullable(f.asientoContableId()),
                         f.sinAsignar(),
-                        f.anulacionSinAsentar()))
+                        f.anulacionSinAsentar(),
+                        f.pagoPorReemplazar(),
+                        Optional.ofNullable(f.ivaDeclarado()).map(iva -> dinero(iva, f.moneda())),
+                        f.esperaSegunda(),
+                        Optional.ofNullable(f.compraPartida()).map(suma -> dinero(suma, f.moneda()))))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);
     }
@@ -192,7 +200,7 @@ public class ConsultarListadosDeErp {
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> terceros.cuentasPorCobrar(
+                        dsl -> cobranza.cuentasPorCobrar(
                                 dsl, ctx.usuarioId(), estados, desde(filtro), hasta(filtro), filtro.limite()))
                 .stream()
                 .map(c -> new CuentaPorCobrar(
@@ -205,6 +213,7 @@ public class ConsultarListadosDeErp {
                         c.estado(),
                         dinero(c.monto(), c.moneda()),
                         dinero(c.cobrado(), c.moneda()),
+                        dinero(c.acreditado(), c.moneda()),
                         dinero(c.saldo(), c.moneda()),
                         c.anulacionPendiente(),
                         c.abiertaPorLaSesion(),

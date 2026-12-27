@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Las lecturas de listado del backoffice (carril A · A6) que giran alrededor de un tercero comercial:
- * ordenes de compra, facturas de proveedor y cuentas por cobrar. Solo lectura y solo del esquema
+ * ordenes de compra, proveedores y facturas de proveedor. Solo lectura y solo del esquema
  * {@code erp}. Mismas reglas que {@link ListadosDeErpRepositorio}: texto fijo y keyset descendente.
  */
 @Component
@@ -100,13 +100,16 @@ public class ListadosDeTercerosRepositorio {
                        f.fecha_emision, f.fecha_vencimiento, e.estado, f.monto, x.pagado AS monto_pagado,
                        f.monto - x.pagado AS saldo_pendiente, f.moneda,
                        COALESCE(l.asiento_contable_id, f.asiento_contable_id) AS asiento_contable_id,
-                       COALESCE(COALESCE(a.aprobada_por, f.aprobada_por) = s.id, false) AS aprobada_por_la_sesion,
+                       COALESCE(s.id IN (COALESCE(a.aprobada_por, f.aprobada_por), z.aprobada_por), false) AS aprobada_por_la_sesion,
                        COALESCE(s.id IN (q.cargo, q.alta), false) AS cargada_por_la_sesion,
                        COALESCE(s.id = q.pidio, false) AS pedida_por_la_sesion,
                        q.cargo IS NULL OR q.alta IS NULL OR (f.orden_compra_id IS NOT NULL AND q.pidio IS NULL) AS sin_autor,
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
-                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar,
-                       erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar
+                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar, f.iva_declarado,
+                       w.espera AS espera_segunda, CASE WHEN a.id IS NULL AND e.estado = 'REGISTRADA' THEN erp.fn_ctb_compra_partida(f.id) END AS compra_partida,
+                       erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar,
+                       EXISTS (SELECT 1 FROM erp.pago_a_proveedor p WHERE p.factura_proveedor_id = f.id
+                                  AND erp.fn_ctb_pago_por_reemplazar(p.id)) AS pago_por_reemplazar
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
                  CROSS JOIN (SELECT ?::uuid AS id) s
@@ -114,13 +117,15 @@ public class ListadosDeTercerosRepositorio {
                                             erp.fn_ctb_autor('PROVEEDOR', f.tercero_comercial_id) AS alta,
                                             erp.fn_ctb_autor('ORDEN', f.orden_compra_id) AS pidio) q
                   LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+                  LEFT JOIN erp.segunda_aprobacion_factura z ON z.factura_proveedor_id = f.id
+                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_espera_segunda(f.id) AS espera) w
                   LEFT JOIN erp.enlace_asiento_documento l ON l.origen_id = f.id
                        AND l.origen_tipo = 'FACTURA_PROVEEDOR' AND l.hecho = 'FACTURA_APROBADA'
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_saldado('FACTURA', f.id) AS pagado) x
                  CROSS JOIN LATERAL (SELECT CASE WHEN f.estado = 'ANULADA' OR erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA'
                                                  WHEN x.pagado >= f.monto THEN 'PAGADA'
                                                  WHEN x.pagado > 0 THEN 'PAGADA_PARCIAL'
-                                                 WHEN a.id IS NOT NULL THEN 'APROBADA'
+                                                 WHEN a.id IS NOT NULL AND NOT w.espera THEN 'APROBADA'
                                                  ELSE f.estado END AS estado) e
                  WHERE e.estado = ANY (?::varchar[])
                    AND (?::date IS NULL OR (f.fecha_emision, f.id) < (?::date, ?::uuid))
@@ -153,67 +158,11 @@ public class ListadosDeTercerosRepositorio {
                         f.get("sin_autor", Boolean.class),
                         f.get("anulacion_pendiente", Boolean.class),
                         f.get("sin_asignar", Boolean.class),
-                        f.get("anulacion_sin_asentar", Boolean.class)));
-    }
-
-    /** Lo cobrado, el saldo y el estado se derivan de {@code cobro_cuenta_por_cobrar}, igual que en CU-104. */
-    public List<CuentaPorCobrar> cuentasPorCobrar(
-            DSLContext dsl, UUID sesion, List<String> estados, LocalDate antesDe, UUID antesDeId, int limite) {
-        return dsl.fetch(
-                        """
-                SELECT c.id, c.origen_tipo, c.origen_id, c.tercero_comercial_id, t.razon_social,
-                       c.fecha_vencimiento, e.estado, c.monto, x.cobrado AS monto_cobrado,
-                       c.monto - x.cobrado AS saldo_pendiente, c.moneda,
-                       erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', c.id) AS anulacion_pendiente,
-                       COALESCE(q.abrio = ?::uuid, false) AS abierta_por_la_sesion, q.abrio IS NULL AS sin_autor,
-                       CASE WHEN e.estado = 'ANULADA' THEN 0 ELSE y.faltan END AS sin_asentar,
-                       erp.fn_ctb_anulacion_sin_asentar(c.id) AS anulacion_sin_asentar
-                  FROM erp.cuenta_por_cobrar c
-                  LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
-                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
-                 CROSS JOIN LATERAL (SELECT erp.fn_ctb_saldado('CUENTA_POR_COBRAR', c.id) AS cobrado) x
-                 CROSS JOIN LATERAL (SELECT count(*)::int AS faltan
-                                       FROM (SELECT 'CUENTA_POR_COBRAR' AS origen, c.id AS id, 'CUENTA_ABIERTA' AS hecho
-                                             UNION ALL
-                                             SELECT 'COBRO_ERP', k.id, 'COBRO_REGISTRADO' FROM erp.cobro_cuenta_por_cobrar k
-                                              WHERE k.cuenta_por_cobrar_id = c.id AND k.asiento_contable_id IS NULL
-                                                AND NOT erp.fn_ctb_anulado('COBRO', k.id)) m
-                                      WHERE NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento l
-                                                         WHERE l.origen_tipo = m.origen AND l.origen_id = m.id
-                                                           AND l.hecho = m.hecho)) y
-                 CROSS JOIN LATERAL (SELECT CASE WHEN erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id) THEN 'ANULADA'
-                                                 WHEN c.estado = 'INCOBRABLE' THEN c.estado
-                                                 WHEN x.cobrado >= c.monto THEN 'COBRADA'
-                                                 WHEN x.cobrado > 0 THEN 'COBRADA_PARCIAL'
-                                                 ELSE c.estado END AS estado) e
-                 WHERE e.estado = ANY (?::varchar[])
-                   AND (?::date IS NULL OR (c.fecha_vencimiento, c.id) < (?::date, ?::uuid))
-                 ORDER BY c.fecha_vencimiento DESC, c.id DESC
-                 LIMIT ?
-                """,
-                        sesion,
-                        ListadosDeErpRepositorio.arreglo(estados),
-                        antesDe,
-                        antesDe,
-                        antesDeId,
-                        limite)
-                .map(f -> new CuentaPorCobrar(
-                        f.get("id", UUID.class),
-                        f.get("origen_tipo", String.class),
-                        f.get("origen_id", UUID.class),
-                        f.get("tercero_comercial_id", UUID.class),
-                        f.get("razon_social", String.class),
-                        f.get("fecha_vencimiento", LocalDate.class),
-                        f.get("estado", String.class),
-                        f.get("monto", BigDecimal.class),
-                        f.get("monto_cobrado", BigDecimal.class),
-                        f.get("saldo_pendiente", BigDecimal.class),
-                        ListadosDeErpRepositorio.moneda(f),
-                        f.get("anulacion_pendiente", Boolean.class),
-                        f.get("abierta_por_la_sesion", Boolean.class),
-                        f.get("sin_autor", Boolean.class),
-                        f.get("sin_asentar", Integer.class),
-                        f.get("anulacion_sin_asentar", Boolean.class)));
+                        f.get("anulacion_sin_asentar", Boolean.class),
+                        f.get("pago_por_reemplazar", Boolean.class),
+                        f.get("iva_declarado", BigDecimal.class),
+                        f.get("espera_segunda", Boolean.class),
+                        f.get("compra_partida", BigDecimal.class)));
     }
 
     public record Proveedor(
@@ -258,23 +207,9 @@ public class ListadosDeTercerosRepositorio {
             boolean sinAutor,
             boolean anulacionPendiente,
             boolean sinAsignar,
-            boolean anulacionSinAsentar) {}
-
-    public record CuentaPorCobrar(
-            UUID id,
-            String origenTipo,
-            UUID origenId,
-            UUID terceroId,
-            String razonSocial,
-            LocalDate vencimiento,
-            String estado,
-            BigDecimal monto,
-            BigDecimal cobrado,
-            BigDecimal saldo,
-            String moneda,
-            boolean anulacionPendiente,
-            boolean abiertaPorLaSesion,
-            boolean sinAutor,
-            int sinAsentar,
-            boolean anulacionSinAsentar) {}
+            boolean anulacionSinAsentar,
+            boolean pagoPorReemplazar,
+            BigDecimal ivaDeclarado,
+            boolean esperaSegunda,
+            BigDecimal compraPartida) {}
 }

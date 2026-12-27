@@ -1,0 +1,37 @@
+ERP real, muerto con kill -9 en cada paso. Datos sintéticos. Rama -h9, 44183e8b7.
+proveedor a2b5b989-ce1d-484f-ba3b-0a0815c0fc2c
+== COBRO · erp muere antes de guardar el movimiento
+erp apagado (kill -9)
+   movimientos al morir: 0
+erp arriba
+   reintento en el acto:      "codigo":"AP-CU00-02" [409] 
+   reintento vencido el plazo: {"cobroId":"6154becd-4c6b-4470-94f0-3d63f702d2cf","cuentaPorCobrarId":"c9f4200a-fa02-4a3a-bb7a-01ce7428f184","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
+   y otra vez:                 {"estado": "COBRADA_PARCIAL", "cobrado": "40.00", "cobroId": "6154becd-4c6b-4470-94f0-3d63f702d2cf", "saldoPendiente": "50.00", "cuentaPorCobrarId": "c9f4200a-fa02-4a3a-bb7a-01ce7428f184"} [201]
+   movimientos: 1
+== PAGO · erp muere antes de guardar el movimiento
+erp apagado (kill -9)
+   movimientos al morir: 0
+erp arriba
+   reintento en el acto:      "codigo":"AP-CU00-02" [409] 
+   reintento vencido el plazo: {"facturaProveedorId":"6a72b9dc-60aa-4f6b-9ce0-75009e27d02e","estado":"PAGADA_PARCIAL","monto":"200.00","montoPagado":"80.00","saldoPendiente":"120.00","asientoContableId":null} [201]
+   y otra vez:                 {"monto": "200.00", "estado": "PAGADA_PARCIAL", "montoPagado": "80.00", "saldoPendiente": "120.00", "asientoContableId": null, "facturaProveedorId": "6a72b9dc-60aa-4f6b-9ce0-75009e27d02e"} [201]
+   movimientos: 1
+== COBRO · erp muere despues de guardar el movimiento, antes de guardar la respuesta
+erp apagado (kill -9)
+   movimientos al morir: 1
+erp arriba
+   reintento en el acto:      "codigo":"AP-CU00-02" [409] 
+   reintento vencido el plazo: {"cobroId":"fef49946-5d83-42a1-8e97-e5be095ccffd","cuentaPorCobrarId":"c389b5e3-32a2-4fdc-9bbf-ab02dbe49a6c","estado":"COBRADA_PARCIAL","cobrado":"40.00","saldoPendiente":"50.00"} [201]
+   y otra vez:                 {"estado": "COBRADA_PARCIAL", "cobrado": "40.00", "cobroId": "fef49946-5d83-42a1-8e97-e5be095ccffd", "saldoPendiente": "50.00", "cuentaPorCobrarId": "c389b5e3-32a2-4fdc-9bbf-ab02dbe49a6c"} [201]
+   movimientos: 1
+== PAGO · erp muere despues de guardar el movimiento, antes de guardar la respuesta
+erp apagado (kill -9)
+   movimientos al morir: 1
+erp arriba
+   reintento en el acto:      "codigo":"AP-CU00-02" [409] 
+   reintento vencido el plazo: {"facturaProveedorId":"16f13d72-77f4-4569-be09-83bffe67447c","estado":"PAGADA_PARCIAL","monto":"200.00","montoPagado":"80.00","saldoPendiente":"120.00","asientoContableId":null} [201]
+   y otra vez:                 {"monto": "200.00", "estado": "PAGADA_PARCIAL", "montoPagado": "80.00", "saldoPendiente": "120.00", "asientoContableId": null, "facturaProveedorId": "16f13d72-77f4-4569-be09-83bffe67447c"} [201]
+   movimientos: 1
+   asientos 17 | enlaces 16 | debe-haber 1610.00 = 1610.00 | repetidos 0
+   facturas sin asentar: 0 de 4
+   movimientos de cobranza sin asentar: 0

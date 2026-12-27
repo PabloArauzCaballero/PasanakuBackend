@@ -170,6 +170,9 @@ DE_DESARROLLO = {
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
+    # erp · CU-102: la llave que cifra la cuenta de un proveedor y la espera antes de pagarle a una nueva. Valores de desarrollo.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-de-proveedor-no-es-la-de-produccion",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "PT24H",
     "ERP_SERVICIO_TELEFONO": "",
     "ERP_SERVICIO_CLAVE": "",
     "ERP_SERVICIO_TOTP_SEMILLA": "",
@@ -253,6 +256,8 @@ DE_DESARROLLO = {
     "DILIGENCIAS_REPUBLICAR_AL_ARRANCAR": "false",
     "CRIBADO_LISTAS_SIMULADAS": "true",
     "CRIBADO_DOBLE_DISPONIBLE": "true",
+    # identidad y kyc · condicion 125: con que se resume el documento para compararlo con las listas. La misma en los dos.
+    "DOCUMENTO_HUELLA_CLAVE": "documento-local-no-es-la-de-produccion-01",
     "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CRIBADO_DOBLE_SIN_RESPUESTA": "Empresa Sintetica Sin Fuente SRL",
     # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
@@ -668,6 +673,9 @@ DE_ENTORNO = {
     # CU-114: apagado hasta que Contabilidad diga el plazo de vencimiento. Encendido sin plazo, erp no arranca.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}",
+    # CU-102: vacias, cargar o confirmar la cuenta de un proveedor responde 503 y no escribe; el resto de erp anda.
+    "ERP_LLAVE_CIFRADO_CUENTAS": "${ERP_LLAVE_CIFRADO_CUENTAS:-}",
+    "ERP_ESPERA_CUENTA_PROVEEDOR": "${ERP_ESPERA_CUENTA_PROVEEDOR:-}",
     "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
     "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
     "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",
@@ -772,6 +780,8 @@ DE_ENTORNO = {
     "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-true}",
     "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}",
     "CRIBADO_DOBLE_SIN_RESPUESTA": "${CRIBADO_DOBLE_SIN_RESPUESTA:-Empresa Sintetica Sin Fuente SRL}",
+    # Vacia no traba el arranque: los documentos nuevos quedan sin comparar y se avisa en la bitacora.
+    "DOCUMENTO_HUELLA_CLAVE": "${DOCUMENTO_HUELLA_CLAVE:-}",
     # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante.
     # Se pueden pisar desde Coolify; no son secretos.
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",

@@ -1,6 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -132,6 +133,12 @@ public class CU104CobrarCuenta {
             if (cuenta.conAnulacion()) {
                 throw RechazoDeAnulacion.ANULADO.error();
             }
+            // AP-CU104-10 · R-CTB-59: publicidad vuelve a facturar ese consumo; cobrar esta seria cobrarlo dos veces.
+            if (cuenta.porCorregir()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(104, 10),
+                        "La factura de publicidad de esta cuenta se corrigio y su nota de credito todavia no entro.");
+            }
             if ("INCOBRABLE".equals(cuenta.estado())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(104, 3), "Esa cuenta esta dada por incobrable: primero se rehabilita.");
@@ -146,17 +153,20 @@ public class CU104CobrarCuenta {
                 throw new ErrorDeNegocio(MISMA_PERSONA, "El cobro lo registra otra persona que quien abrio la cuenta.");
             }
 
+            // AP-CU104-09: un cobro de cero no cobra nada, y uno con tres decimales no existe.
+            ImporteDeCompra.motivoPorElImporte(entrada.monto()).ifPresent(motivo -> {
+                throw new ErrorDeNegocio(CodigoError.de(104, 9), motivo);
+            });
+
             BigDecimal cobradoNuevo = cuenta.montoCobrado().add(entrada.monto());
             // AP-CU104-02 · R-CTB-06.
-            if (cobradoNuevo.compareTo(cuenta.monto()) > 0) {
+            if (cuenta.saldoCon(cobradoNuevo).signum() < 0) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(104, 2),
                         "El cobro (%s) excede el saldo pendiente (%s)."
                                 .formatted(
                                         entrada.monto().toPlainString(),
-                                        cuenta.monto()
-                                                .subtract(cuenta.montoCobrado())
-                                                .toPlainString()));
+                                        cuenta.saldoCon(cuenta.montoCobrado()).toPlainString()));
             }
 
             UUID cobroId = cobranzas.cobrar(
@@ -182,9 +192,7 @@ public class CU104CobrarCuenta {
                                             entrada.cuentaPorCobrarId().toString(),
                                     "monto", entrada.monto().toPlainString(),
                                     "saldoPendiente",
-                                            cuenta.monto()
-                                                    .subtract(cobradoNuevo)
-                                                    .toPlainString()),
+                                            cuenta.saldoCon(cobradoNuevo).toPlainString()),
                             UUID.fromString(ctx.traza().id())));
 
             InformarAlLibro.informar(
@@ -225,9 +233,9 @@ public class CU104CobrarCuenta {
         return new SalidaCobro(
                 cobroId,
                 cuenta.id(),
-                cobrado.compareTo(cuenta.monto()) >= 0 ? "COBRADA" : "COBRADA_PARCIAL",
+                cuenta.saldoCon(cobrado).signum() <= 0 ? "COBRADA" : "COBRADA_PARCIAL",
                 cobrado,
-                cuenta.monto().subtract(cobrado));
+                cuenta.saldoCon(cobrado));
     }
 
     public record EntradaCuenta(

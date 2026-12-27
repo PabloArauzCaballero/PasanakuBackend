@@ -3267,9 +3267,11 @@ paths:
       summary: "[CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio"
       description: >-
         Solo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si
-        hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`.
-        Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe,
-        404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.
+        hoy tiene un vinculo activo con cualquier rol, o si dejo de tenerlo hace menos de `meses`; y siempre, sin mirar `meses`,
+        si es o fue su representante legal o un dueno declarado, tambien reemplazado (condicion 190). A un dueno se lo reconoce
+        por el documento, que compara kyc, o por el mismo nombre. Una baja sin fecha conocida cuenta como vinculado. Quien nunca
+        fue parte recibe 200 con `false`; un negocio que no existe, 404. No dice el rol, las fechas ni por que coincidio. Cada
+        respuesta queda en el rastro de lecturas.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -3283,6 +3285,7 @@ paths:
         '400': { description: '`meses` fuera de 1 a 60' }
         '404': { description: El negocio no existe }
         '403': { description: No es el servicio autorizado }
+        '503': { description: 'AP-CU143-08: kyc o identidad no contestaron a tiempo. No es «no vinculado»' }
         '401': { description: Sin token }
   /enlaces:
     get:

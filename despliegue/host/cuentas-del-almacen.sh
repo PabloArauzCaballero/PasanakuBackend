@@ -14,8 +14,8 @@
 set -euo pipefail
 
 # servicio : sus carpetas, unidas con + : etiqueta de baja (solo quien la usa). Las carpetas, en CuentaDelAlmacen.CARPETAS.
-CUENTAS="kyc:identidad: identidad:perfil: conversaciones:chat:s3:PutObjectTagging publicidad:paginas-de-enlaces+publicidad+socios:"
-CARPETAS="chat comprobante identidad paginas-de-enlaces perfil publicidad reporte socios"
+CUENTAS="kyc:identidad: identidad:perfil: conversaciones:chat:s3:PutObjectTagging publicidad:paginas-de-enlaces+publicidad+socios: erp:factura:"
+CARPETAS="chat comprobante factura identidad paginas-de-enlaces perfil publicidad reporte socios"
 MINIO=${ALMACEN_CONTENEDOR:-aportaya-minio} BUCKET=${ARCHIVOS_BUCKET:-aportaya-archivos}
 CENTINELA=comprobacion-de-acceso/centinela.txt
 
@@ -64,7 +64,7 @@ al_azar() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
 crear() {
   local cuenta servicio propias carpeta extra u c hay mal=0
-  # Primero se miran las cuatro, sin tocar nada.
+  # Primero se miran las cinco, sin tocar nada.
   hay=$(cuentas_que_hay) || exit 1
   for cuenta in $CUENTAS; do
     IFS=: read -r servicio propias extra <<< "$cuenta"

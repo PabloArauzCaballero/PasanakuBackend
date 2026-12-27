@@ -1,6 +1,9 @@
 package bo.aportaya.identidad.dominio;
 
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento.Huella;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -16,7 +19,12 @@ import java.util.Objects;
  * documentos legible por quien acceda a la base.
  */
 public record DocumentoDeIdentidad(
-        Tipo tipo, String hashNumero, String paisEmision, String lugarExpedicion, LocalDate fechaExpiracion) {
+        Tipo tipo,
+        String hashNumero,
+        String paisEmision,
+        String lugarExpedicion,
+        LocalDate fechaExpiracion,
+        Huella huella) {
 
     /** Las nueve extensiones del carnet boliviano: el departamento que lo emitio. */
     public static final java.util.Set<String> EXTENSIONES =
@@ -40,6 +48,24 @@ public record DocumentoDeIdentidad(
         if (tipo != Tipo.CI && lugarExpedicion != null) {
             throw new ErrorDeDominio("Solo el carnet de identidad lleva lugar de expedicion");
         }
+    }
+
+    /** Sin huella: no se pudo calcular, y el documento queda sin comparar en el cribado (condicion 125). */
+    public DocumentoDeIdentidad(
+            Tipo tipo, String hashNumero, String paisEmision, String lugarExpedicion, LocalDate fechaExpiracion) {
+        this(tipo, hashNumero, paisEmision, lugarExpedicion, fechaExpiracion, null);
+    }
+
+    /** El mismo documento con la huella de su numero, que solo se conoce al recibirlo. */
+    public DocumentoDeIdentidad conHuella(HuellasDeDocumento huellas, String numero) {
+        return new DocumentoDeIdentidad(
+                tipo,
+                hashNumero,
+                paisEmision,
+                lugarExpedicion,
+                fechaExpiracion,
+                huellas.de(DocumentoNormalizado.de(numero, lugarExpedicion, null))
+                        .orElse(null));
     }
 
     /** Sin fecha de vencimiento: los usos anteriores a que el alta la pidiera. */

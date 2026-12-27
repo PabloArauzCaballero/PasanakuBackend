@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.HuellasDeDocumento;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
@@ -108,6 +109,27 @@ class KycPorHttpTest {
         assertThat(token.getJWTClaimsSet().getStringClaim("rol")).isEqualTo("SERVICIO_IDENTIDAD");
         assertThat(token.getJWTClaimsSet().getExpirationTime().toInstant())
                 .isBefore(java.time.Instant.now().plus(Duration.ofMinutes(3)));
+    }
+
+    @Test
+    @DisplayName("condicion 125: con clave viajan las tres huellas y no el numero; sin clave no viaja ninguna")
+    void lasHuellas() {
+        estado = 201;
+        respuesta = "{\"verificacionId\":\"" + UUID.randomUUID() + "\"}";
+        var huellas = new HuellasDeDocumento("clave-sintetica-de-treinta-y-dos-o-mas");
+        var documento = carnet().conHuella(huellas, "7654321");
+
+        adaptador.registrarDocumentoDelAlta(PERSONA, documento, "cifrado:x");
+        adaptador.registrarDocumentoDelAlta(
+                PERSONA, carnet().conHuella(new HuellasDeDocumento(""), "7654321"), "cifrado:x");
+
+        assertThat(recibidos.get(0).cuerpo())
+                .contains(
+                        "\"huellaNumero\":\"" + documento.huella().numero(),
+                        "\"huellaCompleta\":\"" + documento.huella().completa(),
+                        "\"huellaClave\":\"" + documento.huella().claveId())
+                .doesNotContain("7654321");
+        assertThat(recibidos.get(1).cuerpo()).doesNotContain("huella");
     }
 
     @Test

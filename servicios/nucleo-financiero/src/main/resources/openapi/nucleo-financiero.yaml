@@ -4329,7 +4329,7 @@ components:
         proximoCursor: { type: string, maxLength: 200 }
     OrigenDeAsiento:
       type: string
-      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR, PAGO_PROVEEDOR, CUENTA_POR_COBRAR, COBRO_ERP]
+      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR, PAGO_PROVEEDOR, CUENTA_POR_COBRAR, COBRO_ERP, NOTA_DE_CREDITO]
     AsientoDelMayor:
       type: object
       additionalProperties: false

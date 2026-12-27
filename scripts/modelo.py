@@ -568,6 +568,7 @@ APPEND_ONLY = {
     "politica_marketing",
     # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
     "actuacion_expediente_kyb",
+    "representante_legal_anterior",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -649,6 +650,8 @@ APPEND_ONLY = {
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
     "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
+    "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura", "nota_de_credito", "correccion_de_publicidad",
+    "cuenta_de_proveedor", "resolucion_de_cuenta_de_proveedor",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
@@ -729,7 +732,9 @@ CK_AMPLIADOS = {
     "anulacion_de_documento": ["documento_tipo", "caso"],
     # 2026-12-25 · R-CTB-23: los documentos del ERP que faltaban como origen de un asiento: PAGO_PROVEEDOR, CUENTA_POR_COBRAR y
     # COBRO_ERP (COBRO_CXC es de garantia, el pago de una deuda). Sin esta entrada la base ya aplicada los rechaza.
+    # 2026-12-27 · R-CTB-59: y la nota de credito, con su hecho.
     "asiento_contable": ["origen_tipo"],
+    "hecho_contable_recibido": ["hecho", "origen_tipo"],
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],
@@ -950,6 +955,7 @@ POR_MODULO = {
     ("14", "categoria_id"): "categoria_comercial",
     # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
     ("14", "representante_legal_id"): "usuario",
+    ("14", "representante_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(

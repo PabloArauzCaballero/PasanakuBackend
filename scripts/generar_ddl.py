@@ -185,6 +185,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
+    # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
+    ("factura_proveedor", "iva_declarado"),
+    # 2026-12-25 · E14 (R-CTB-55): si al aprobarla hizo falta otra firma. NULL en las de antes: no hizo falta.
+    ("aprobacion_factura_proveedor", "exige_segunda"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
@@ -197,6 +201,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
     ("factura_proveedor", "correccion_de"),
     ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · condicion 125: para comparar el documento sin tener el numero. NULL en los de antes: quedan sin comparar.
+    ("documento_identidad", "huella_numero"),
+    ("documento_identidad", "huella_completa"),
+    ("documento_identidad", "huella_clave"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),
@@ -209,6 +217,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
     # los del chat del marketplace, que siguen valiendo solo para el chat.
     ("boleto_tiempo_real", "ambito"),
+    # 2026-12-25 · E14 (R-CTB-57): el pago cargado con un dato equivocado que este corrige, y si quien pidio corregirlo dijo que
+    # no habia otra persona. NULL en lo demas y en los de antes.
+    ("pago_a_proveedor", "reemplaza_a"),
+    ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
@@ -452,6 +464,10 @@ COLUMNAS_AGREGADAS = {
 TIPOS_AMPLIADOS = {
     ("campana_publicitaria", "presupuesto_consumido"): (16, 4),
     ("cuenta_publicitaria", "saldo_consumido_mes"): (16, 4),
+}
+# Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
+LARGOS_AMPLIADOS = {
+    ("hecho_contable_recibido", "hecho"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
@@ -1032,6 +1048,16 @@ def generar():
                             f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
                             f"                AND column_name = '{col_amp}' AND numeric_scale < {esc}) THEN",
                             f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE NUMERIC({prec},{esc});",
+                            "  END IF;",
+                            "END $$;", ""]
+            for (t_amp, col_amp), largo in LARGOS_AMPLIADOS.items():
+                if t_amp == tabla:
+                    sql += [f"-- Evolucion: texto mas largo (ver LARGOS_AMPLIADOS en generar_ddl.py).",
+                            "DO $$ BEGIN",
+                            "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+                            f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
+                            f"                AND column_name = '{col_amp}' AND character_maximum_length < {largo}) THEN",
+                            f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE VARCHAR({largo});",
                             "  END IF;",
                             "END $$;", ""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}

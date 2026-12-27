@@ -61,6 +61,8 @@ aportaya:
     # MKT Ola 2 L1 (CU-143): el cribado del socio lo hace cumplimiento por contrato (cribarContraparte).
     # Brecha L1-B7: compose/Coolify todavia no pasan URL_CUMPLIMIENTO; la omision apunta al nombre del servicio.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    # Condicion 190 (CU-145): si el documento de un dueno declarado es de la persona consultada lo contesta kyc.
+    kyc: ${URL_KYC:http://kyc:8080}
     # S2 (dec9 lote5): si una persona creo un grupo (anunciante ORGANIZADOR) lo contesta grupos por contrato.
     grupos: ${URL_GRUPOS:http://grupos:8080}
   resiliencia:
@@ -132,6 +134,9 @@ aportaya:
     # CU-145: cada cuanto se avisa quien representa a cada negocio. Corto a proposito: quien pierde el acceso deja de leer
     # los chats enseguida. ADR-070 tolera 60 s de desfase.
     difusion-de-miembros-intervalo: PT1S
+    # Condicion 190: cuanto se espera, en total, a kyc y a identidad. Menor que los 2 s que espera nucleo; pasado, 503.
+    vinculos:
+      plazo: PT1.5S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.

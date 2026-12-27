@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 168
+total_casos: 170
 fecha: 2026-08-14
 ---
 
@@ -215,6 +215,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-192 Controlar que toda operación con plata tenga su asiento]] | De la operación a su asiento y vuelta; lo que falta y lo que no cuadra | Contabilidad · Auditoría · Tesorería | Ley 393 · Regla 91.1.5 |
 | [[CU-193 Exportar el libro de asientos]] | Lo filtrado, con tope, totales y rastro | Contabilidad · Auditoría | Ley 393 · Regla 90.2.7 |
 | [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
+| [[CU-211 Fijar el tope de la segunda aprobación]] | Desde qué importe una compra lleva otra firma, cambiado entre dos personas | Dirección | Código de Comercio |
+| [[CU-212 Guardar el archivo de una factura]] | El papel que respalda una compra, junto a su factura y sin poder cambiarse | Contabilidad, Tesorería, Auditoría | Código de Comercio |
 
 ### Publicidad y campañas
 

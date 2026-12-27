@@ -1,0 +1,52 @@
+{
+  "servicio": "erp",
+  "operacion": "listarCuentasDeProveedor",
+  "metodo": "get",
+  "ruta": "/erp/terceros/{terceroId}/cuentas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaId": "717256b9-516a-4c53-8018-9aeac2dd230c",
+            "entidadFinanciera": "entidadFinanciera",
+            "tipoCuenta": "CORRIENTE",
+            "numeroEnmascarado": "numeroEnmascarado",
+            "moneda": "moneda",
+            "motivo": "motivo",
+            "estado": "PENDIENTE",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "propuestaPorLaSesion": true,
+            "pagableDesde": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaId": "717256b9-516a-4c53-8018-9aeac2dd230c",
+            "entidadFinanciera": "entidadFinanciera",
+            "tipoCuenta": "CORRIENTE",
+            "numeroEnmascarado": "numeroEnmascarado",
+            "moneda": "moneda",
+            "motivo": "motivo",
+            "estado": "PENDIENTE",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "propuestaPorLaSesion": true,
+            "pagableDesde": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    }
+  }
+}

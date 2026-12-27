@@ -91,4 +91,10 @@ abstract class EscenarioDeAnulacion extends EscenarioDeFactura {
                 "SELECT count(*)::int FROM erp.evento_dominio WHERE tipo = 'erp.hecho_contable_anulado' AND agregado_id = ?",
                 origen);
     }
+
+    protected static void rechazaCon(String codigo, ThrowingCallable accion) {
+        assertThatThrownBy(accion).isInstanceOf(ErrorDeNegocio.class).satisfies(e -> assertThat(
+                        ((ErrorDeNegocio) e).codigo().valor())
+                .isEqualTo(codigo));
+    }
 }
