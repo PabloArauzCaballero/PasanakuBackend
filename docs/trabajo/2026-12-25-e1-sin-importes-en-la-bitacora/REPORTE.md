@@ -1,4 +1,6 @@
-> **AVANCE: 0 / 3 — 0,0 %.**
+> **AVANCE: 3 / 3 — 100 %.**
+>
+> Actualizado el 2026-12-27: Bitácora (5), CU40CuantoQueda (4) y CU40Test (13) sin fallas; comun-web (273), nucleo-financiero (2092) y testBarrido sin fallas. Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 # Reporte — Ningún saldo en los registros, y el disponible solo para su dueño
 

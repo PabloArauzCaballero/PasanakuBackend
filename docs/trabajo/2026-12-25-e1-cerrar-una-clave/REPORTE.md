@@ -1,4 +1,6 @@
-> **AVANCE: 0 / 7 — 0,0 %.** (Una octava, `H1.S2.M2`, está `DESCARTADO` acá: va en su propia rama.)
+> **AVANCE: 7 / 7 — 100 %.**
+>
+> Actualizado el 2026-12-27: 17 pruebas de CerrarClave sin fallas; regresión de nucleo-financiero (2092), aportes (899), auditoria (518) y testBarrido sin fallas. El envío tardío responde AP-CU00-06 (AP-CU00-05 ya estaba tomado en dev). Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 # Reporte — Saber si una operación de plata se hizo, y que ya no se pueda hacer
 

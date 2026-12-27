@@ -10,18 +10,18 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Ningún destino muerto
-**CA:** Dado un destino usado en el código, cuando se resuelve, entonces abre una pantalla real. **DoD:** la prueba en verde con la 224. **Estado:** A MEDIAS
+**CA:** Dado un destino usado en el código, cuando se resuelve, entonces abre una pantalla real. **DoD:** la prueba en verde con la 224. **Estado:** HECHO
 
 ### H1.S1 — La prueba
-**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Leer los destinos del código y resolverlos con el enrutador real | Encuentra más de 40 y marca uno inventado | `flutter test test/unidad/destinos_vivos_test.dart` → 2 de 3 en verde hoy | HECHO |
 | H1.S1.M2 | El final de la baja vuelve al perfil, no a `/`, que no existe | El destino abre una pantalla | la misma prueba ya no lo lista | HECHO |
-| H1.S1.M3 | En verde con la 224 | 3 de 3 | la misma prueba, sobre la rama de E8 | BLOQUEADO |
+| H1.S1.M3 | En verde con la 224 | 3 de 3 | la misma prueba, sobre la rama de E8 | HECHO |
 
-H1.S1.M3 espera una acción de otra sesión sobre código compartido: el cambio de E8 está hecho y aguarda permiso para subirse.
+H1.S1.M3 se cerró el 2026-12-27: el cambio de E8 ya está en `dev`. Lo de abajo es cómo se probó mientras faltaba.
 Simulado contra su contrato (`/pasanaku` redirige a `/pasanaku/mi-estado`) en tres niveles: aceptado, 3 de 3 en verde; límite,
 los enlaces de afuera con y sin parámetro; inválido, una ruta inventada se marca.
 
@@ -29,3 +29,6 @@ los enlaces de afuera con y sin parámetro; inválido, una ruta inventada se mar
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Fusionar esto antes que la 224 | CI en rojo | No se fusiona hasta que entre |
+
+## Cierre 2026-12-27 (rama `claude/f1-cierre-ramas-20261227`)
+destinos_vivos, destinos_de_enlaces y pantalla_baja: 26 pruebas en verde.

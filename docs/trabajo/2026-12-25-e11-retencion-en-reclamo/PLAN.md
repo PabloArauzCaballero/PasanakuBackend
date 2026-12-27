@@ -39,3 +39,6 @@
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Un `nucleo-financiero` viejo corre el vencimiento con la regla nueva | La base rechaza y ese barrido falla entero | Falla cerrado; se despliega antes de que `publicidad` congele |
+
+## Cierre 2026-12-27 (rama `claude/f1-cierre-ramas-20261227`)
+El código de este plan entró a la rama del cierre, adaptado al vencimiento de retenciones de dev, con nucleo-financiero sin fallas (2092). H1.S2.M2 sigue A MEDIAS: por instrucción de este cierre no se abre PR.

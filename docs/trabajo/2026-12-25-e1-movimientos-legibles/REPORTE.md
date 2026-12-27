@@ -1,4 +1,6 @@
-> **AVANCE: 0 / 2 — 0,0 %.**
+> **AVANCE: 2 / 2 — 100 %.**
+>
+> Actualizado el 2026-12-27: TextoDelMovimiento (2) y las pruebas de movimientos (17) sin fallas; nucleo-financiero (2092) y testBarrido sin fallas. Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 # Reporte — Los movimientos se leen sin identificadores internos
 

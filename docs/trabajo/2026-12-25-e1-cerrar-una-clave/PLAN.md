@@ -25,27 +25,30 @@
 - Ambigüedades: ninguna. Códigos y reglas los dio F1.
 
 ## H1 — Se sabe cómo terminó
-**CA:** Dado un pedido sin respuesta, cuando se pregunta por su clave, entonces la respuesta es definitiva y nada la contradice después. **DoD:** los de abajo. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
+**CA:** Dado un pedido sin respuesta, cuando se pregunta por su clave, entonces la respuesta es definitiva y nada la contradice después. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — El núcleo
-**CA:** ídem. **DoD:** ídem. **Estado:** A MEDIAS (en pausa desde el 2026-12-26)
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La marca en la base | Una por clave; no se edita ni se borra; una operación con la clave cerrada no entra ni escribiendo directo | `*CU11CerrarClave*` | A MEDIAS |
-| H1.S1.M2 | Cerrar la de una persona | Hecha, cerrada, en curso y ajena; el envío tardío da AP-CU00-06 y no mueve nada | `*CU11CerrarClave*` | A MEDIAS |
-| H1.S1.M3 | La carrera | Cerrar y operar a la vez, muchas veces: nunca «cerrada» y hecha | `*CU11CerrarClave*` | A MEDIAS |
-| H1.S1.M4 | El retiro de un negocio | Ídem, con su permiso | `*CU149CerrarClave*` | A MEDIAS |
+| H1.S1.M1 | La marca en la base | Una por clave; no se edita ni se borra; una operación con la clave cerrada no entra ni escribiendo directo | `*CU11CerrarClave*` | HECHO |
+| H1.S1.M2 | Cerrar la de una persona | Hecha, cerrada, en curso y ajena; el envío tardío da AP-CU00-06 y no mueve nada | `*CU11CerrarClave*` | HECHO |
+| H1.S1.M3 | La carrera | Cerrar y operar a la vez, muchas veces: nunca «cerrada» y hecha | `*CU11CerrarClave*` | HECHO |
+| H1.S1.M4 | El retiro de un negocio | Ídem, con su permiso | `*CU149CerrarClave*` | HECHO |
 
 ### H1.S2 — La cuota y el cierre
-**CA:** ídem. **DoD:** ídem. **Estado:** TODO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pagar una cuota | Ídem en `aportes` | `*CU21CerrarClave*` | A MEDIAS |
+| H1.S2.M1 | Pagar una cuota | Ídem en `aportes` | `*CU21CerrarClave*` | HECHO |
 | H1.S2.M2 | El corte de 20 segundos en la cuota (R7) | Vencido, no queda pago; repetir lo hace una vez | `*CU21TopeDeDuracion*` | DESCARTADO: esta rama no tiene el tope (#1170); va en una propia, encima de él |
-| H1.S2.M3 | Los códigos, escritos | 02, 03, 04 y 05 en el ADR-046 | `git grep AP-CU00-06` | A MEDIAS |
-| H1.S2.M4 | Regresión | 0 fallas | `nucleo-financiero`, `aportes`, `auditoria`, `testBarrido` | A MEDIAS |
+| H1.S2.M3 | Los códigos, escritos | 02, 03, 04 y 05 en el ADR-046 | `git grep AP-CU00-06` | HECHO |
+| H1.S2.M4 | Regresión | 0 fallas | `nucleo-financiero`, `aportes`, `auditoria`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | La app pregunta antes de tiempo | Anula un pedido que estaba por entrar; no mueve plata | 60 segundos, y el texto lo dice |
+
+## Cierre 2026-12-27 (rama `claude/f1-cierre-ramas-20261227`)
+17 pruebas de CerrarClave sin fallas; regresión de nucleo-financiero (2092), aportes (899), auditoria (518) y testBarrido sin fallas. El envío tardío responde AP-CU00-06 (AP-CU00-05 ya estaba tomado en dev).

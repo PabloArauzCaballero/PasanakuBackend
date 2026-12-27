@@ -1,6 +1,8 @@
 # Reporte — Una prueba que recorre todos los destinos de la app
 
-> **AVANCE: 2 / 3 — 66,7 %. La prueba está en ROJO a propósito hasta que entre la condición 224.**
+> **AVANCE: 3 / 3 — 100 %.**
+>
+> Actualizado el 2026-12-27: destinos_vivos, destinos_de_enlaces y pantalla_baja: 26 pruebas en verde. Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h21`
 - Peldaño de evidencia alcanzado: `TESTED`
