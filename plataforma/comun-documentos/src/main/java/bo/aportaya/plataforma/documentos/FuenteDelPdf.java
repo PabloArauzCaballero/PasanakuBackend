@@ -24,7 +24,7 @@ final class FuenteDelPdf {
     /** Invisibles, entre ellos los que invierten el sentido de lectura y pueden disfrazar un importe. */
     private static final Pattern INVISIBLES = Pattern.compile("\\p{Cf}+");
 
-    private static final String SIN_DIBUJO = "?";
+    private static final String SIN_DIBUJO = "";
     private static final float MIL = 1000f;
 
     private final PDFont fuente;
@@ -43,18 +43,16 @@ final class FuenteDelPdf {
         return fuente;
     }
 
-    /** El texto en una linea y solo con lo que la fuente sabe dibujar: un emoji sale como «?», no rompe el documento. */
+    /** El texto en una linea y solo con lo que la fuente sabe dibujar: lo que no sabe dibujar (un emoji) se quita, no rompe el documento. */
     String limpiar(String texto) {
         String plano = INVISIBLES
                 .matcher(Normalizer.normalize(texto, Normalizer.Form.NFC))
                 .replaceAll("");
         var salida = new StringBuilder(plano.length());
-        ESPACIOS.matcher(plano)
-                .replaceAll(" ")
-                .strip()
-                .codePoints()
-                .forEach(c -> salida.append(dibujables.computeIfAbsent(c, this::dibujable)));
-        return salida.toString();
+        plano.codePoints()
+                .forEach(c -> salida.append(
+                        Character.isWhitespace(c) ? " " : dibujables.computeIfAbsent(c, this::dibujable)));
+        return ESPACIOS.matcher(salida).replaceAll(" ").strip();
     }
 
     private String dibujable(int c) {
