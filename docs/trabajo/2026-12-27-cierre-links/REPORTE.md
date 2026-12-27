@@ -195,7 +195,7 @@ E10 H5 (una conexión ociosa por servicio) **no quedó aplicado**: el control `s
   prueba y datos sintéticos sembrados por SQL. Sin gateway, sin `identidad` ni almacén de archivos.
   - Nota: corrección pedida y aprobada por dos personas, saldo de la cuenta vieja 0, la siguiente factura 100 y una liquidación
     más no vuelve a facturar (2 facturas, 200).
-  - Anulación: con la anulación pendiente no se refactura; confirmada, se factura 70 una vez (2 facturas, 140).
+  - Anulación: con la anulación pendiente no se refactura; confirmada, se factura 70 una vez (2 facturas, 140). La nota rechazada quedó en la cola muerta de `factura_publicidad_corregida`.
 
 ## Para Contabilidad: dos casos sin regla
 
