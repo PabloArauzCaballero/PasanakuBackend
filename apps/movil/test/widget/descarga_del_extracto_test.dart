@@ -83,6 +83,35 @@ void main() {
     ),
   );
 
+  testWidgets('salir antes de que termine no pierde el archivo pedido', (
+    tester,
+  ) async {
+    final entrega = _Entrega();
+    final respuesta = Completer<Uint8List>();
+    await montar(tester, entrega, (p, f) => respuesta.future);
+    await tester.tap(find.text(TextosDelExtracto.descargarPdf));
+    await tester.pump();
+
+    // El mismo alcance de proveedores, ya sin la pantalla.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          entregaDeArchivoProvider.overrideWithValue(entrega),
+          descargarExtractoProvider.overrideWithValue(
+            (p, f) => respuesta.future,
+          ),
+        ],
+        child: const SizedBox(),
+      ),
+    );
+    expect(find.byType(DescargaDelExtracto), findsNothing);
+    respuesta.complete(Uint8List.fromList([1]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(entrega.entregados, hasLength(1));
+  });
+
   testWidgets('baja el PDF una sola vez aunque se toque dos y lo entrega', (
     tester,
   ) async {
