@@ -152,7 +152,8 @@ class CUAvisosDeUmbralTest extends BaseDeRegistroDeIndicadores {
                         new IndicadorRepositorio(),
                         new Outbox("auditoria"),
                         Reloj.fijo(cuando)),
-                Reloj.fijo(cuando));
+                Reloj.fijo(cuando),
+                new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio());
         transaccion.executeWithoutResult(
                 t -> registro.registrar(calculado(cual, valor, "BOB", periodo, 6, reconstruible)));
     }

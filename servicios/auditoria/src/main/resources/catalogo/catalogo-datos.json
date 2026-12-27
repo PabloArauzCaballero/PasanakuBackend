@@ -35,9 +35,9 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 33,
-   "tablasDeNegocio": 28,
-   "columnas": 326,
+   "tablas": 34,
+   "tablasDeNegocio": 29,
+   "columnas": 334,
    "relaciones": 20,
    "appendOnly": 5,
    "conDatosPersonales": 0,
@@ -6508,7 +6508,11 @@
    "nombreModulo": "Auditoría, Reportes y Cumplimiento",
    "servicio": "auditoria",
    "appendOnly": false,
-   "negocio": {},
+   "negocio": {
+    "queEs": "El umbral que una persona configura sobre un indicador para que le avisen.",
+    "negocio": "Enterarse de que un número cruzó un límite sin tener que abrir el tablero.",
+    "porQue": "Cada persona elige el indicador, el sentido y el límite, y puede apagarlo."
+   },
    "reglas": [],
    "columnas": [
     {
@@ -6624,7 +6628,11 @@
    "nombreModulo": "Auditoría, Reportes y Cumplimiento",
    "servicio": "auditoria",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Cada aviso de umbral que salió, con el día, el periodo y el valor que lo disparó.",
+    "negocio": "Que la misma persona no reciba el mismo aviso dos veces en un día y quede rastro de por qué se avisó.",
+    "porQue": "El tope de un aviso por umbral y por día lo garantiza la unicidad de la base; por eso solo agrega."
+   },
    "reglas": [],
    "columnas": [
     {
@@ -9156,6 +9164,115 @@
    ]
   },
   {
+   "tabla": "indicador_en_curso",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Las cantidades del mes que todavía no terminó, provisorias: solo de indicadores sin mínimo de personas. Nunca un importe, un promedio ni un porcentaje.",
+    "negocio": "Ver cómo viene el mes sin esperar al cierre, en lo que no expone a nadie.",
+    "porQue": "indicador_kpi y lo publicado a las áreas son historia y solo agregan. Un valor de un periodo abierto cambia cada noche: va en una fila que se actualiza, y al cerrar el mes no se muestra más."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nombre descriptivo de la entidad para visualización y referencia en el sistema.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_en_curso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "periodo",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa periodo en el modelo de indicador_en_curso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "valor",
+     "tipo": "DECIMAL(16,4)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa valor en el modelo de indicador_en_curso.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,4), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "casos",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa casos en el modelo de indicador_en_curso.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "calculado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de calculado en indicador_en_curso.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "indicador_kpi",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -9635,7 +9752,11 @@
    "nombreModulo": "Auditoría, Reportes y Cumplimiento",
    "servicio": "auditoria",
    "appendOnly": false,
-   "negocio": {},
+   "negocio": {
+    "queEs": "La meta de un indicador para un periodo: quién la propuso y quién la aprobó.",
+    "negocio": "Que el semáforo del tablero compare contra un compromiso acordado antes de que empiece el periodo.",
+    "porQue": "La propone el dueño del área y la aprueba otra persona; aprobada no cambia, para que el semáforo de un mes no se reescriba después de visto."
+   },
    "reglas": [],
    "columnas": [
     {

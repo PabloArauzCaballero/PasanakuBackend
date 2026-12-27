@@ -36,7 +36,8 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
                     new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
                     new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
                     bo.aportaya.plataforma.dominio.Reloj.delSistema()),
-            bo.aportaya.plataforma.dominio.Reloj.delSistema());
+            bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio());
 
     /** Cada calculo es un segundo mas nuevo que el anterior. */
     protected static final AtomicInteger PASO = new AtomicInteger();

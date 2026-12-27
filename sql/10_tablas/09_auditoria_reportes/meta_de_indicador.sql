@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS auditoria.meta_de_indicador (
   CONSTRAINT ck_meta_de_indicador_estado CHECK (estado IN ('APROBADA', 'PROPUESTA'))
 );
 
-COMMENT ON TABLE auditoria.meta_de_indicador IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador';
+COMMENT ON TABLE auditoria.meta_de_indicador IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. La meta de un indicador para un periodo: quién la propuso y quién la aprobó.';
 COMMENT ON COLUMN auditoria.meta_de_indicador.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.meta_de_indicador.codigo IS 'UQ+unidad+periodo';
 COMMENT ON COLUMN auditoria.meta_de_indicador.estado IS 'CK';

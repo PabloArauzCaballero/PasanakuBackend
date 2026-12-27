@@ -249,6 +249,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/meta_de_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/aviso_de_umbral.sql
 \ir 10_tablas/09_auditoria_reportes/aviso_emitido.sql
+\ir 10_tablas/09_auditoria_reportes/indicador_en_curso.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_sin_valor.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/catalogo_operativo.sql

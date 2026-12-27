@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.aplicacion;
 
+import bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio.Calculado;
 import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
@@ -29,8 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
  * cada servicio dueño calculo y publico ({@code <modulo>.indicador_calculado}). Despues {@link CU98PublicarTablero}
  * lo publica con meta, privacidad y variacion.
  *
- * <p>Solo llegan periodos CERRADOS (tableros, ambiguedad A7). Un valor no se actualiza: si el dueño lo recalculo y dio otra
- * cosa, entra una correccion y el anterior queda (ADR-098).
+ * <p>En {@code indicador_kpi} solo entran periodos CERRADOS (tableros, ambiguedad A7). Un valor no se actualiza: si el
+ * dueño lo recalculo y dio otra cosa, entra una correccion y el anterior queda (ADR-098). Lo calculado de un periodo
+ * todavia abierto va aparte, a {@code indicador_en_curso}, y solo si es una cantidad sin minimo de personas: ahi no hay
+ * historia, correcciones, publicacion a las areas ni avisos.
  */
 @Service
 public class RegistroDeIndicadores {
@@ -53,6 +56,10 @@ public class RegistroDeIndicadores {
         /** El dueño recalculo el periodo y dio otra cosa: se agrega, y el valor anterior queda. */
         CORREGIDO,
         DUPLICADO,
+        /** Cantidad del mes abierto: quedo en {@code indicador_en_curso}. */
+        EN_CURSO,
+        /** De un periodo abierto y no es una cantidad no sensible del mes: no se guarda. */
+        EN_CURSO_IGNORADO,
         /** AP-CU98-02: el codigo no tiene definicion vigente; sin ella el numero no se puede interpretar. */
         SIN_DEFINICION
     }
@@ -87,6 +94,7 @@ public class RegistroDeIndicadores {
     private final MargenMinimo margenMinimo;
     private final EvaluarUmbrales umbrales;
     private final Reloj reloj;
+    private final IndicadorEnCursoRepositorio enCurso;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
     public RegistroDeIndicadores(
@@ -96,7 +104,8 @@ public class RegistroDeIndicadores {
             IndicadorPublicadoRepositorio publicados,
             MargenMinimo margenMinimo,
             EvaluarUmbrales umbrales,
-            Reloj reloj) {
+            Reloj reloj,
+            IndicadorEnCursoRepositorio enCurso) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
@@ -104,6 +113,7 @@ public class RegistroDeIndicadores {
         this.margenMinimo = margenMinimo;
         this.umbrales = umbrales;
         this.reloj = reloj;
+        this.enCurso = enCurso;
     }
 
     @Transactional
@@ -113,6 +123,9 @@ public class RegistroDeIndicadores {
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
+            }
+            if (deUnPeriodoAbierto(e)) {
+                return guardarEnCurso(dsl, e);
             }
             var definicion = indicadores.definicionVigente(dsl, e.codigo(), inicio(e.periodo()));
             if (definicion.isEmpty()) {
@@ -142,6 +155,38 @@ public class RegistroDeIndicadores {
             umbrales.evaluar(dsl, e.codigo(), e.correlationId());
             return resultado;
         });
+    }
+
+    /**
+     * Abierto cuando se calculo. El dueño solo publica asi el mes; un dia o un año se reconoce por venir marcado
+     * provisorio. Se mira la fecha del calculo y no la de llegada: lo provisorio que llega tarde no se vuelve definitivo.
+     */
+    private static boolean deUnPeriodoAbierto(IndicadorCalculado e) {
+        var rango = PeriodoDeTablero.de(e.periodo()).rango();
+        LocalDate dia = e.calculadoEn().atZoneSameInstant(LA_PAZ).toLocalDate();
+        return !dia.isBefore(rango.inicio())
+                && !dia.isAfter(rango.fin())
+                && (e.periodo().length() == 7 || e.provisorio());
+    }
+
+    /** El dueño ya filtra; aca se vuelve a exigir, con la definicion vigente, que es la que sabe del minimo. */
+    private Resultado guardarEnCurso(DSLContext dsl, IndicadorCalculado e) {
+        boolean cantidad = e.periodo().length() == 7
+                && "CONTEO".equals(e.unidad())
+                && !e.soloLibro()
+                && !e.detras().esSaldo();
+        if (!cantidad) {
+            return Resultado.EN_CURSO_IGNORADO;
+        }
+        var definicion = indicadores.definicionVigente(dsl, e.codigo(), e.calculadoEn());
+        if (definicion.isEmpty()) {
+            return Resultado.SIN_DEFINICION;
+        }
+        if (definicion.get().minimoCasos() > 0) {
+            return Resultado.EN_CURSO_IGNORADO;
+        }
+        enCurso.guardar(dsl, e.codigo(), e.nombre(), e.unidad(), e.periodo(), e.valor(), e.casos(), e.calculadoEn());
+        return Resultado.EN_CURSO;
     }
 
     private Resultado guardar(DSLContext dsl, IndicadorCalculado e, Calculado calculado) {

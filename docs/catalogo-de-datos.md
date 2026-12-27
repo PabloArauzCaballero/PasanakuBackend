@@ -806,6 +806,12 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 
 ### `aviso_de_umbral`
 
+**Qué es.** El umbral que una persona configura sobre un indicador para que le avisen.
+
+**Para qué sirve.** Enterarse de que un número cruzó un límite sin tener que abrir el tablero.
+
+**Por qué existe.** Cada persona elige el indicador, el sentido y el límite, y puede apagarlo.
+
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `aviso_emitido`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -820,6 +826,12 @@ El flujo `solicitado → aprobado → ejecutado`, con `solicitadoPor` y `aprobad
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `aviso_emitido`
+
+**Qué es.** Cada aviso de umbral que salió, con el día, el periodo y el valor que lo disparó.
+
+**Para qué sirve.** Que la misma persona no reciba el mismo aviso dos veces en un día y quede rastro de por qué se avisó.
+
+**Por qué existe.** El tope de un aviso por umbral y por día lo garantiza la unicidad de la base; por eso solo agrega.
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `aviso_de_umbral`.
 
@@ -1208,6 +1220,27 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `origen_evento` | VARCHAR(80) | Atributo que representa origen evento en el modelo de `incidente_operativo`. | VARCHAR(80), opcional. | NINGUNA |
 | `origen_id` | UUID | Identificador de referencia para el concepto de origen en `incidente_operativo`. | UUID, opcional. | NINGUNA |
 
+### `indicador_en_curso`
+
+**Qué es.** Las cantidades del mes que todavía no terminó, provisorias: solo de indicadores sin mínimo de personas. Nunca un importe, un promedio ni un porcentaje.
+
+**Para qué sirve.** Ver cómo viene el mes sin esperar al cierre, en lo que no expone a nadie.
+
+**Por qué existe.** `indicador_kpi` y lo publicado a las áreas son historia y solo agregan. Un valor de un periodo abierto cambia cada noche: va en una fila que se actualiza, y al cerrar el mes no se muestra más.
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `codigo` | VARCHAR(40) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
+| `nombre` | VARCHAR(80) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(80), obligatoria. | NINGUNA |
+| `unidad` | VARCHAR(15) | Atributo que representa unidad en el modelo de `indicador_en_curso`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `periodo` | VARCHAR(10) | Atributo que representa periodo en el modelo de `indicador_en_curso`. | VARCHAR(10), obligatoria. | NINGUNA |
+| `valor` | DECIMAL(16,4) | Atributo que representa valor en el modelo de `indicador_en_curso`. | DECIMAL(16,4), obligatoria. | NINGUNA |
+| `casos` | INTEGER | Atributo que representa casos en el modelo de `indicador_en_curso`. | INTEGER, obligatoria. | NINGUNA |
+| `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_en_curso`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `indicador_kpi`
 
 **Qué es.** Los indicadores de negocio de la plataforma, por dimensión y período.
@@ -1301,6 +1334,12 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `calculado_en` | TIMESTAMPTZ | Marca temporal o fecha de calculado en `indicador_sin_valor`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `meta_de_indicador`
+
+**Qué es.** La meta de un indicador para un periodo: quién la propuso y quién la aprobó.
+
+**Para qué sirve.** Que el semáforo del tablero compare contra un compromiso acordado antes de que empiece el periodo.
+
+**Por qué existe.** La propone el dueño del área y la aprueba otra persona; aprobada no cambia, para que el semáforo de un mes no se reescriba después de visto.
 
 **Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 

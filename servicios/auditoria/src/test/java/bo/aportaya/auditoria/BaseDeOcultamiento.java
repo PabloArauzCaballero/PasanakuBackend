@@ -43,7 +43,8 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
                     new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
                     new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
                     bo.aportaya.plataforma.dominio.Reloj.delSistema()),
-            Reloj.delSistema());
+            Reloj.delSistema(),
+            new bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio());
 
     /** Cuando se calculo lo que llega; nulo: la ultima noche en que ese periodo se recalcula. */
     protected OffsetDateTime calculo;

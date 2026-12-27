@@ -1011,6 +1011,25 @@ note bottom of tablero
   ni permisos: cada lectura pasa por CU-98, que decide que ve quien pregunta (ADR-098).
 end note
 
+entity "indicador_en_curso" as kpiencurso {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ+unidad+periodo>>
+  nombre : VARCHAR(80)
+  unidad : VARCHAR(15) <<CK: CONTEO |>>
+  periodo : VARCHAR(10)
+  valor : DECIMAL(16,4)
+  casos : INTEGER
+  calculado_en : TIMESTAMPTZ
+}
+
+note bottom of kpiencurso
+  El mes en curso, y solo cantidades no sensibles (definicion con `minimo_casos` = 0): nunca un
+  importe, un promedio ni un porcentaje. Siempre provisorio. Una fila por indicador, unidad y
+  periodo, que cada calculo ACTUALIZA: no es historia, y por eso no vive en `indicador_kpi`.
+  Cerrado el periodo no se muestra mas; rige el valor definitivo.
+end note
+
 entity "indicador_sin_valor" as kpisinvalor {
   * id : UUID <<PK>>
   --

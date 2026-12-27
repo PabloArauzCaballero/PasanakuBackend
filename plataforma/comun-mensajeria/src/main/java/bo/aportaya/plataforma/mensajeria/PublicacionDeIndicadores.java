@@ -2,6 +2,7 @@ package bo.aportaya.plataforma.mensajeria;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -19,6 +20,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Tableros (CU-98) · el trabajo de calculo que faltaba, del lado de cada servicio dueño: corre sus
  * {@link CalculadorDeIndicadores} sobre los periodos CERRADOS y publica cada valor por outbox
  * ({@code <esquema>.indicador_calculado}); {@code auditoria} lo guarda en {@code indicador_kpi}.
+ *
+ * <p>Del mes en curso publica ademas, como provisorias, solo las cantidades que se pueden recalcular.
  *
  * <p>Existe solo en los servicios que declaran un calculador (lo registra {@link ConfiguracionMensajeria}). Una
  * transaccion por periodo: si uno falla, los demas se publican igual y el que fallo se reintenta las noches
@@ -74,6 +77,48 @@ public class PublicacionDeIndicadores {
                         calculadores.stream()
                                 .filter(c -> c.diasDeMaduracion() == espera)
                                 .toList()));
+        publicarEnCurso();
+    }
+
+    /**
+     * El mes en curso: solo cantidades reconstruibles de lo que no necesita madurar, y nunca un motivo de sin dato (el
+     * periodo no termino). Si ademas el indicador exige un minimo de personas, lo descarta {@code auditoria}, que es
+     * quien tiene la definicion. Una transaccion por calculador: el que no sepa medir un mes abierto no tapa al resto.
+     */
+    private void publicarEnCurso() {
+        PeriodoDeTablero periodo = PeriodoDeTablero.mesEnCurso(reloj.hoy());
+        for (CalculadorDeIndicadores calculador : calculadores) {
+            if (calculador.diasDeMaduracion() != 0) {
+                continue;
+            }
+            ContextoSesion ctx = ContextoSesion.deSistema(
+                    PROCESO, new Traza(UUID.randomUUID().toString()));
+            try {
+                transaccion.executeWithoutResult(estado -> datos.conContexto(ctx, dsl -> {
+                    calculador.calcular(dsl, periodo).stream()
+                            .filter(PublicacionDeIndicadores::saleEnCurso)
+                            .forEach(c -> publicador.publicar(
+                                    dsl,
+                                    c,
+                                    periodo.codigo(),
+                                    true,
+                                    UUID.fromString(ctx.traza().id())));
+                    return null;
+                }));
+            } catch (RuntimeException fallo) {
+                LOG.warn(
+                        "indicadores del mes en curso no publicados: {}",
+                        fallo.getClass().getSimpleName());
+            }
+        }
+    }
+
+    private static boolean saleEnCurso(CalculadorDeIndicadores.Calculado c) {
+        return c.reconstruible()
+                && !c.soloLibro()
+                && (c.personas() == null || !c.personas().esSaldo())
+                && c.indicador().unidad() == Indicador.Unidad.CONTEO
+                && c.indicador().valor() != null;
     }
 
     /** Relleno al arrancar (0 por omision): en dev y TEST, para que el tablero tenga serie con la base sembrada. */
