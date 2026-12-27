@@ -79,12 +79,19 @@ Map<String, Object?> reclamoDePrueba(
 /// Uno por cada cosa que la persona puede encontrarse.
 List<Map<String, Object?>> reclamosVariados() => [
   reclamoDePrueba(1, monto: '1240.50'),
-  reclamoDePrueba(2, categoria: 'GRUPO', producto: 'Un pago con QR', estado: 'EN_ANALISIS', prorrogado: true),
+  reclamoDePrueba(
+    2,
+    categoria: 'GRUPO',
+    producto: 'Un pago con QR',
+    estado: 'EN_ANALISIS',
+    prorrogado: true,
+  ),
   reclamoDePrueba(3, categoria: 'SALDO', vencido: true),
   reclamoDePrueba(
     4,
     estado: 'RESPONDIDO',
     resultado: 'PARCIAL',
-    respuesta: 'Te devolvimos una de las dos comisiones. La otra corresponde a otro retiro.',
+    respuesta:
+        'Te devolvimos una de las dos comisiones. La otra corresponde a otro retiro.',
   ),
 ];
