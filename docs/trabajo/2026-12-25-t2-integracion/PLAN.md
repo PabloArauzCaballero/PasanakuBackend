@@ -119,7 +119,7 @@
 | H3.S5.M2 | Pagar la cuota con saldo con muchos grupos (#1184) | un débito y respuesta en menos de 3 s | `evidencia/muchos-grupos.txt` | HECHO |
 | H3.S5.M3 | Misma clave y otro código, en transferir, QR y retirar | nunca se cobra dos veces | guion de dinero, sobre #1162 | HECHO |
 | H3.S5.M4 | Recarga vencida, pagada tarde o dudosa (#1186) | cada pago del banco queda acreditado o en revisión | doce casos sobre `32b835128` | HECHO |
-| H3.S5.M5 | Fotos y audios del chat (condición 262) | los ven las dos partes y nadie más | guion de adjuntos | A MEDIAS: quien los manda, sí; al negocio le falta la condición 120, y el almacén caído espera demasiado (283) |
+| H3.S5.M5 | Fotos y audios del chat (condición 262) | los ven las dos partes y nadie más | guion de adjuntos | HECHO (2026-12-27, dev `84c61c883`): la ven quien la manda y el negocio; cajero sin permiso y otra persona 404, sin sesión 401; almacén colgado, 503 ([salida](../2026-12-27-cierre-recorridos/evidencia/recorridos-base.txt)) |
 | H3.S5.M6 | Ciclo central, cuota y tienda sobre la última unión | todo pasa y cuadra | pasada final | HECHO |
 | H3.S5.M7 | Recargas y retiros simulados desde la pantalla (234) | la operadora contesta y en producción no existe | recorrido por pantalla | HECHO |
 | H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | HECHO |

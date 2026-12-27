@@ -102,8 +102,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | Retirar — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/retiro.log` | A MEDIAS (cotización + controles negativos ejecutados: comisión sale 0,00 —hallazgo, dueño tarifas/E1—; sin cuenta de cobro → 422 AP-CU11-04, saldo intacto. Feliz e idempotencia en vuelo dependen del step-up/JWT de identidad → los cubre T2/CU11. Cuenta sin verificar/ajena sin ejecutar) |
-| H4.S2.M2 | Pagar a negocio — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/resumen.md` | A MEDIAS (no ejecutado: 0 publicaciones de tienda sembradas; requiere armar el aliado. Contrato nombrado; coordinado con T2/CU139. Pendiente por presupuesto de la vuelta adelantada) |
+| H4.S2.M1 | Retirar — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/retiro.log` | HECHO (2026-12-27, dev `84c61c883`, 17 servicios juntos, datos sintéticos): feliz, peor y límite PASAN y cuadran; cuenta sin verificar y ajena, 422 con el saldo intacto ([salida](../2026-12-27-cierre-recorridos/evidencia/retiro.txt)) |
+| H4.S2.M2 | Pagar a negocio — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/resumen.md` | HECHO (2026-12-27, dev `84c61c883`): feliz (compra, comisión sintética del 2 %), límite y peor (QR del negocio con el núcleo caído a mitad y `publicidad` apagada) PASAN y cuadran ([salida](../2026-12-27-cierre-recorridos/evidencia/pagar-negocio.txt)) |
 | H4.S2.M3 | Pagar cuota — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/cuota.log` | HECHO (comportamiento correcto: idempotencia 1 cobro, centavo→422 AP-CU21-03, inválidos 400/410/422, cuadre 0; confirmado por SQL. Hallazgo previo del centavo RETRACTADO) |
 
 ### H4.S4 — D11 Contabilidad / mayor (asignación de la orquestadora)

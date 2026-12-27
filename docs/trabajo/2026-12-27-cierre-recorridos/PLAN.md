@@ -21,23 +21,23 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Compilar `dev` y armar las imágenes | 17 jar y 19 imágenes | `docker images 'aportaya/*:nuevo'` → 19 | EN CURSO |
-| H1.S1.M2 | Levantar todo junto | 18 sanos y el ejercicio sin fallas | `stack.sh … infra viejo pase` → `operaciones mal: 0` | TODO |
+| H1.S1.M1 | Compilar `dev` y armar las imágenes | 17 jar y 19 imágenes | `docker images 'aportaya/*:nuevo'` → 19 | HECHO |
+| H1.S1.M2 | Levantar todo junto | 18 sanos y el ejercicio sin fallas | `stack.sh … infra viejo pase` → `operaciones mal: 0` | HECHO |
 
 ### H1.S2 — Recorridos (cada fila cierra una de origen)
 **CA:** el de la fila de origen. **DoD:** la salida nombrada. **Estado:** TODO
 
 | ID | Microtarea (fila de origen) | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Retirar (a1 H4.S2.M1) | feliz, peor y límite con veredicto | guion de retiro → 0 MAL | TODO |
-| H1.S2.M2 | Pagar a un negocio (a1 H4.S2.M2) | feliz, peor y límite con veredicto | guion de compra → 0 MAL | TODO |
+| H1.S2.M1 | Retirar (a1 H4.S2.M1) | feliz, peor y límite con veredicto | guion de retiro → 0 MAL | HECHO |
+| H1.S2.M2 | Pagar a un negocio (a1 H4.S2.M2) | feliz, peor y límite con veredicto | guion de compra → 0 MAL | HECHO |
 | H1.S2.M3 | Umbral de reporte por HTTP (a1 H4.S3.M2) | la operación que cruza se completa y queda registrada | guion de umbral → 0 MAL | TODO |
 | H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | TODO |
 | H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | TODO |
 | H1.S2.M6 | Comisión devuelta (a1 H4.S4.M7) | un asiento por devolución, a cuenta de movimiento | guion de comisión → 0 MAL | TODO |
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | TODO |
 | H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | TODO |
-| H1.S2.M9 | Fotos y audios del chat (t2 H3.S5.M5) | las dos partes sí, nadie más | recorrido `adj` → todo OK | TODO |
+| H1.S2.M9 | Fotos y audios del chat (t2 H3.S5.M5) | las dos partes sí, nadie más | recorrido `adj` → todo OK | HECHO |
 | H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | TODO |
 | H1.S2.M11 | La respuesta llega a soporte (e4-app-marketplace H7.S1.M2) | 0 diferencias de contrato y llega | guion de reclamo → 0 MAL | TODO |
 | H1.S2.M12 | Cuenta suspendida (e4-cuenta-suspendida H1.S3.M3) | suspender, responder, pagar y volver | guion de suspensión → 0 MAL | TODO |
