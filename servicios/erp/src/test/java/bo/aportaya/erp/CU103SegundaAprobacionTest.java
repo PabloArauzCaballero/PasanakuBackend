@@ -151,14 +151,14 @@ class CU103SegundaAprobacionTest extends EscenarioDeCompraGrande {
     @Test
     @DisplayName(
             "Dadas dos compras del mismo proveedor en siete días que juntas llegan al tope · Cuando van a aprobarse ·"
-                    + " Entonces cada una lo avisa y no se frena")
+                    + " Entonces cada una lo avisa y pide la segunda aprobación")
     void compraPartida() {
         UUID una = cargada("3000.00");
         assertThat(enLista(una).compraPartida()).as("sola no llega").isNull();
         UUID otra = cargada("2000.00");
         assertThat(enLista(una).compraPartida()).isEqualByComparingTo("5000.00");
         assertThat(enLista(otra).compraPartida()).isEqualByComparingTo("5000.00");
-        assertThat(primera(una)).isFalse();
+        assertThat(primera(una)).as("partida: tambien pide la segunda").isTrue();
         assertThat(enLista(otra).compraPartida()).as("la aprobada tambien suma").isEqualByComparingTo("5000.00");
         anular(bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo.FACTURA, una);
         assertThat(enLista(otra).compraPartida()).as("la anulada no suma").isNull();
