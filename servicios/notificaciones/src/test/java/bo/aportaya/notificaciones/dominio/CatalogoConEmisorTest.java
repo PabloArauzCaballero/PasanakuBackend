@@ -36,7 +36,6 @@ class CatalogoConEmisorTest {
             Map.entry("INICIO_SESION_NUEVO_DISPOSITIVO", EVENTO),
             Map.entry("INSIGNIA_OTORGADA", EVENTO),
             Map.entry("INVITACION_A_GRUPO", EVENTO),
-            Map.entry("MORA_APLICADA", EVENTO + " (aportes.recargo_generado)"),
             Map.entry("PLAN_REGULARIZACION_APROBADO", EVENTO),
             Map.entry("PROMESA_DE_PAGO_POR_VENCER", EVENTO),
             Map.entry("RECLAMO_RECIBIDO", EVENTO),

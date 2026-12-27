@@ -114,6 +114,14 @@ public class GestionRepositorio {
                 == 1;
     }
 
+    /** A quien alcanza esa restriccion. */
+    public UUID restringido(DSLContext dsl, UUID id) {
+        return dsl.select(DSL.field("usuario_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchSingle(0, UUID.class);
+    }
+
     /** Las que nacieron de ese expediente y siguen sin levantar (una; en datos viejos puede haber mas). */
     public List<UUID> restriccionesNacidasDe(DSLContext dsl, UUID expedienteId) {
         return dsl.select(DSL.field("id", UUID.class))

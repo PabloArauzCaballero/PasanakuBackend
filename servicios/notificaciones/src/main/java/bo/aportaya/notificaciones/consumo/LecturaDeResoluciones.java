@@ -24,6 +24,8 @@ final class LecturaDeResoluciones {
     static final String RECLAMO_PRORROGADO = "aportaya.cumplimiento.reclamo_prorrogado";
     static final String INSTANCIA_RESUELTA = "aportaya.cumplimiento.instancia_resuelta";
     static final String DILIGENCIA_OBSERVADA = "aportaya.cumplimiento.diligencia_observada";
+    static final String RESTRINGIDO = "aportaya.garantia.usuario_restringido";
+    static final String RESTRICCION_LEVANTADA = "aportaya.garantia.restriccion_levantada";
     static final String SANCIONADO = "aportaya.organizador.sancionado";
     static final String APELACION_RESUELTA = "aportaya.organizador.apelacion_resuelta";
     static final String MEDIDA_PROPUESTA = "aportaya.identidad.medida_cuenta_propuesta";
@@ -72,6 +74,8 @@ final class LecturaDeResoluciones {
                         Map.of("codigo", codigo(c), "fecha_limite", fecha(c, "prorrogaHasta")));
             case INSTANCIA_RESUELTA -> uno(registro, c, "RECLAMO_INSTANCIA_RESUELTA", Map.of("codigo", codigo(c)));
             case DILIGENCIA_OBSERVADA -> uno(registro, c, "DOCUMENTOS_FALTANTES", Map.of());
+            case RESTRINGIDO -> restringida(registro, c);
+            case RESTRICCION_LEVANTADA -> uno(registro, c, "RESTRICCION_POR_DEUDA_LEVANTADA", Map.of());
             case SANCIONADO ->
                 uno(
                         registro,
@@ -95,6 +99,26 @@ final class LecturaDeResoluciones {
             case ENTREGA_LIBERADA -> uno(registro, c, "ENTREGA_LIBERADA", Map.of());
             default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
         };
+    }
+
+    /**
+     * Uno anterior al pacto trae a la persona y no {@code restriccionId}: su levantamiento no dice de quien era, asi que se le
+     * avisaria una restriccion que quiza ya no tiene. No se avisa.
+     */
+    private static List<Aviso> restringida(ConsumerRecord<String, String> registro, JsonNode c) {
+        if (!c.hasNonNull("restriccionId")) {
+            return List.of();
+        }
+        String hasta = LecturaDeMovimientos.texto(c, "vigenteHasta");
+        return uno(
+                registro,
+                c,
+                "RESTRICCION_POR_DEUDA",
+                Map.of(
+                        "vigencia",
+                        "INDEFINIDA".equals(hasta)
+                                ? "por ahora, sin fecha de fin"
+                                : "hasta el " + fecha(c, "vigenteHasta")));
     }
 
     private static List<Aviso> decidida(ConsumerRecord<String, String> registro, JsonNode c) {

@@ -29,6 +29,8 @@ class LecturaDeResolucionesTest {
         "cumplimiento-notificaciones-reclamo-prorrogado, RECLAMO_PRORROGADO",
         "cumplimiento-notificaciones-instancia-resuelta, RECLAMO_INSTANCIA_RESUELTA",
         "cumplimiento-notificaciones-diligencia-observada, DOCUMENTOS_FALTANTES",
+        "garantia-notificaciones-usuario-restringido, RESTRICCION_POR_DEUDA",
+        "garantia-notificaciones-restriccion-levantada, RESTRICCION_POR_DEUDA_LEVANTADA",
         "organizador-notificaciones-sancionado, SANCION_NOTIFICADA",
         "organizador-notificaciones-apelacion-resuelta, SANCION_REVOCADA",
         "identidad-notificaciones-medida-cuenta-propuesta, MEDIDA_DE_CUENTA_ABIERTA",
@@ -47,7 +49,7 @@ class LecturaDeResolucionesTest {
         assertThat(movimiento.avisos()).singleElement().satisfies(a -> {
             assertThat(a.tipo()).isEqualTo(tipo);
             assertThat(a.usuarioId()).hasToString(cuerpo.path("usuarioId").asText());
-            assertThat(a.variables().values()).doesNotContain("sintetico");
+            assertThat(a.variables().values()).doesNotContain("sintetico", "800.00", "LIMITADO");
         });
         LecturaDeMovimientosTest.sePuedenEscribir(movimiento);
 
@@ -75,6 +77,7 @@ class LecturaDeResolucionesTest {
     @CsvSource({
         "cumplimiento-notificaciones-reclamo-respondido, resultado",
         "cumplimiento-notificaciones-reclamo-prorrogado, prorrogaHasta",
+        "garantia-notificaciones-usuario-restringido, vigenteHasta",
         "organizador-notificaciones-sancionado, tipo",
         "organizador-notificaciones-apelacion-resuelta, estadoDeLaSancion",
         "identidad-notificaciones-medida-cuenta-decidida, resultado"
@@ -94,6 +97,21 @@ class LecturaDeResolucionesTest {
         ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
         cuerpo.remove("resultado");
 
+        assertThat(leer(pacto, cuerpo).avisos()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("limite: sin fecha de fin lo dice; la de antes del pacto no se avisa, porque no se sabria si ya se levanto")
+    void restriccionSinFin() throws IOException {
+        JsonNode pacto = pacto("garantia-notificaciones-usuario-restringido");
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+        cuerpo.put("vigenteHasta", "INDEFINIDA");
+
+        assertThat(leer(pacto, cuerpo).avisos())
+                .singleElement()
+                .satisfies(a -> assertThat(a.variables()).containsEntry("vigencia", "por ahora, sin fecha de fin"));
+
+        cuerpo.remove("restriccionId");
         assertThat(leer(pacto, cuerpo).avisos()).isEmpty();
     }
 

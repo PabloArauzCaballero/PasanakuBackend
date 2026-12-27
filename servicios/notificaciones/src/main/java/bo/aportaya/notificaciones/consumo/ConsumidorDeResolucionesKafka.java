@@ -25,6 +25,8 @@ public class ConsumidorDeResolucionesKafka {
                 "aportaya.cumplimiento.reclamo_prorrogado",
                 "aportaya.cumplimiento.instancia_resuelta",
                 "aportaya.cumplimiento.diligencia_observada",
+                "aportaya.garantia.usuario_restringido",
+                "aportaya.garantia.restriccion_levantada",
                 "aportaya.organizador.sancionado",
                 "aportaya.organizador.apelacion_resuelta",
                 "aportaya.identidad.medida_cuenta_propuesta",

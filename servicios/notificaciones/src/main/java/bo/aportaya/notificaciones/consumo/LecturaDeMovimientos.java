@@ -31,6 +31,7 @@ final class LecturaDeMovimientos {
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
     static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
     static final String RECARGA_SIN_ACREDITAR = "aportaya.nucleo_financiero.recarga_sin_acreditar";
+    static final String RECARGO_GENERADO = "aportaya.aportes.recargo_generado";
     static final String RECARGO_ANULADO = "aportaya.aportes.recargo_anulado";
     static final String RECARGO_POR_DEVOLVER = "aportaya.aportes.recargo_por_devolver";
     static final String ENTREGA_ACREDITADA = "aportaya.entregas.desembolso_acreditado";
@@ -78,6 +79,7 @@ final class LecturaDeMovimientos {
                     case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
                     case RECARGA_SIN_ACREDITAR ->
                         deDinero("RECARGA_SIN_ACREDITAR", "usuarioId", "ordenId", cuerpo, agregado);
+                    case RECARGO_GENERADO -> deDinero("MORA_APLICADA", "usuarioId", null, cuerpo, agregado);
                     case RECARGO_ANULADO -> deDinero("RECARGO_ANULADO", "usuarioId", "obligacionId", cuerpo, agregado);
                     case RECARGO_POR_DEVOLVER ->
                         deDinero("RECARGO_POR_DEVOLVER", "usuarioId", "obligacionId", cuerpo, agregado);

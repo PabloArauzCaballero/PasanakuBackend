@@ -53,6 +53,8 @@ class CU25DarleLaRazonTest extends BaseDeExpediente {
                         """
                         SELECT count(*)::int FROM garantia.evento_dominio
                          WHERE tipo = 'garantia.restriccion_levantada' AND agregado_id = ?
+                           AND payload->>'usuarioId' = (SELECT usuario_id::text FROM garantia.lista_restriccion_interna
+                                                         WHERE id = agregado_id)
                         """,
                         restriccion))
                 .isEqualTo(1);

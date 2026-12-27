@@ -40,7 +40,9 @@ public class AvisosDeMovimientos {
     /** Avisos que dejan de ser ciertos si antes salio alguno de estos del mismo hecho. */
     private static final Map<String, List<String>> SUPERADOS_POR = Map.of(
             "VENTA_NUEVA", List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA"),
-            "PAGO_SIN_APLICAR", List.of("PAGO_APLICADO_DESPUES", "PAGO_DEVUELTO"));
+            "PAGO_SIN_APLICAR", List.of("PAGO_APLICADO_DESPUES", "PAGO_DEVUELTO"),
+            "RESTRICCION_POR_DEUDA", List.of("RESTRICCION_POR_DEUDA_LEVANTADA"),
+            "MORA_APLICADA", List.of("RECARGO_ANULADO", "RECARGO_POR_DEVOLVER"));
 
     private final Datos datos;
     private final Consumidos consumidos;
@@ -96,7 +98,8 @@ public class AvisosDeMovimientos {
 
     /**
      * «Tenes una venta por entregar» que llega tarde (un reintento) no puede salir si esa compra ya se entrego, se cancelo o
-     * vencio: el negocio entregaria algo que nadie le paga. Tampoco «lo estamos resolviendo» de un pago ya resuelto. Los demas avisos valen en cualquier orden.
+     * vencio: el negocio entregaria algo que nadie le paga. Tampoco «lo estamos resolviendo» de un pago ya resuelto, ni una
+     * restriccion o un recargo que ya se le quitaron. Los demas avisos valen en cualquier orden.
      */
     private boolean superado(DSLContext dsl, Movimiento movimiento) {
         if (movimiento.avisos().stream().allMatch(a -> ENTREGA_DESTRABADA.equals(a.tipo()))) {

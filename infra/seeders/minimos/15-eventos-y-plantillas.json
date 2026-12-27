@@ -439,6 +439,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
           "activo": true
+        },
+        {
+          "tipo": "RESTRICCION_POR_DEUDA",
+          "descripcion": "Se restringió a la persona por una deuda firme",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA",
+          "descripcion": "Se levantó la restricción por deuda",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -5290,6 +5316,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Respondimos tu reclamo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Levantamos la restricción por deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Levantamos la restricción por deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Levantamos la restricción por deuda",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -12236,6 +12340,164 @@
             "fecha": "string",
             "codigo": "string",
             "resultado": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo por una cuota que venció sin pagarse. Mirá el detalle en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
           },
           "botones": null,
           "url_encabezado_media": null,

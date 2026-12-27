@@ -35,7 +35,9 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('MEDIDA_DE_CUENTA_SIN_EFECTO', 'La medida sobre la cuenta quedó sin efecto', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('MEDIDA_DE_CUENTA_FIRME', 'La medida sobre la cuenta quedó firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('ENTREGA_LIBERADA', 'Se liberó una entrega retenida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('APELACION_RECHAZADA_EN_PAUSA', 'La apelación de un expediente fue rechazada mientras la cuenta está suspendida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE)
+  ('APELACION_RECHAZADA_EN_PAUSA', 'La apelación de un expediente fue rechazada mientras la cuenta está suspendida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('RESTRICCION_POR_DEUDA', 'Se restringió a la persona por una deuda firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('RESTRICCION_POR_DEUDA_LEVANTADA', 'Se levantó la restricción por deuda', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -425,7 +427,13 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('APELACION_RECHAZADA_EN_PAUSA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'IN_APP', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('APELACION_RECHAZADA_EN_PAUSA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'PUSH', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('APELACION_RECHAZADA_EN_PAUSA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'APELACION_RECHAZADA_EN_PAUSA'), 'CORREO', 'Respondimos tu apelación', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('RECLAMO_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_RESUELTO'), 'CORREO', 'Respondimos tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('RECLAMO_RESUELTO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RECLAMO_RESUELTO'), 'CORREO', 'Respondimos tu reclamo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA'), 'IN_APP', 'Limitamos tu cuenta por una deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA'), 'PUSH', 'Limitamos tu cuenta por una deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA'), 'CORREO', 'Limitamos tu cuenta por una deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'IN_APP', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_LEVANTADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'PUSH', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('RESTRICCION_POR_DEUDA_LEVANTADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'CORREO', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -1010,5 +1018,20 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_PUSH'), 2, 'es-BO', 'Respondimos tu reclamo', '{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RECLAMO_RESUELTO_CORREO'), 1, 'es-BO', 'Respondimos tu reclamo', '{{fecha}} · Respondimos tu reclamo {{codigo}}: {{resultado}}. Leé la respuesta completa en la app. Si no estás de acuerdo, podés acudir a la ASFI.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "resultado": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_IN_APP'), 1, 'es-BO', 'Limitamos tu cuenta por una deuda', '{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.', '{"fecha": "string", "vigencia": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_PUSH'), 1, 'es-BO', 'Limitamos tu cuenta por una deuda', '{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.', '{"fecha": "string", "vigencia": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_CORREO'), 1, 'es-BO', 'Limitamos tu cuenta por una deuda', '{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "vigencia": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP'), 1, 'es-BO', 'Levantamos la restricción por deuda', '{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_LEVANTADA_PUSH'), 1, 'es-BO', 'Levantamos la restricción por deuda', '{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'RESTRICCION_POR_DEUDA_LEVANTADA_CORREO'), 1, 'es-BO', 'Levantamos la restricción por deuda', '{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MORA_APLICADA_IN_APP'), 2, 'es-BO', 'Se sumó un recargo a tu cuota', '{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MORA_APLICADA_PUSH'), 2, 'es-BO', 'Se sumó un recargo a tu cuota', '{{fecha}} · Se sumó un recargo por una cuota que venció sin pagarse. Mirá el detalle en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MORA_APLICADA_CORREO'), 2, 'es-BO', 'Se sumó un recargo a tu cuota', '{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

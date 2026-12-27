@@ -237,6 +237,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay una respuesta a tu descargo",
                     "Tenés opciones y una fecha. Miralas en la app.",
                     EXPEDIENTES),
+            hecho(
+                    "RESTRICCION_POR_DEUDA",
+                    "Hay novedades sobre tu cuenta",
+                    "Mirá qué pasó y cómo seguir en la app.",
+                    EXPEDIENTES),
+            hecho(
+                    "RESTRICCION_POR_DEUDA_LEVANTADA",
+                    "Buenas noticias sobre tu cuenta",
+                    "Mirá qué cambió en la app.",
+                    EXPEDIENTES),
             hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
             hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
             hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", EXPEDIENTES),
