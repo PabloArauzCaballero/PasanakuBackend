@@ -15,6 +15,8 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,6 +28,8 @@ import net.javacrumbs.shedlock.core.SimpleLock;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.support.CronExpression;
 import org.springframework.web.client.RestClient;
 
 /** Las corridas del mismo dia: lo que no se pudo pedir se pide despues, una vez, y cada corrida deja su constancia. */
@@ -203,6 +207,24 @@ class CU21PagoAutomaticoRepetidoTest extends BaseDePagoAutomatico {
 
         assertThat(ultima()).isEqualTo("true/0/1/0/0");
         assertThat(pagos(o.id())).isZero();
+    }
+
+    @Test
+    @DisplayName("cuadre · corre a las 00:30 de La Paz y se repite durante el día, mientras todavía se puede pedir")
+    void horario() throws Exception {
+        var horario = PagoAutomaticoDiario.class.getMethod("correr").getAnnotation(Scheduled.class);
+        assertThat(horario.zone()).isEqualTo("America/La_Paz");
+        String cron = horario.cron().replaceAll("^\\$\\{[^:]+:|}$", "");
+
+        List<LocalDateTime> delDia = new ArrayList<>();
+        var dia = LocalDate.of(2026, 12, 27);
+        var otra = CronExpression.parse(cron).next(dia.atStartOfDay().minusSeconds(1));
+        while (otra != null && otra.toLocalDate().equals(dia)) {
+            delDia.add(otra);
+            otra = CronExpression.parse(cron).next(otra);
+        }
+
+        assertThat(delDia).hasSize(8).startsWith(dia.atTime(0, 30)).endsWith(dia.atTime(21, 30));
     }
 
     /** El trabajo como corre de verdad, con el candado tomado. Devuelve cuantas veces se renovo; {@code alcanza}: hasta cuando es suyo. */

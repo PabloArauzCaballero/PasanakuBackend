@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** ALR-61 y ALR-62 sobre la base real, con el rol que las consulta ({@code rol_alarmas}). */
-class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
+class CU21PagoAutomaticoAlarmasTest extends BaseDePagoAutomatico {
 
     /** Lejos de cualquier otra prueba: las constancias no se borran. */
     private final LocalDate dia = LocalDate.of(2040, 1, 1).plusDays(Math.floorMod(System.nanoTime() / 1000, 100_000L));
@@ -24,7 +24,8 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
     }
 
     @Test
-    @DisplayName("ALR-62 · suena por las cuotas que la última corrida no pudo pedir y calla cuando otra las pide")
+    @DisplayName(
+            "cuadre · ALR-62 · suena por las cuotas que la última corrida no pudo pedir y calla cuando otra las pide")
     void sinPedir() {
         encendidaDesde(dia.minusDays(1));
         corrida(dia, "00:30", true, 3, 2);
@@ -36,7 +37,7 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
 
     @Test
     @DisplayName(
-            "ALR-62 · suena si falta la corrida de hoy, aunque la de ayer haya salido bien; un reinicio no la apaga")
+            "cuadre · ALR-62 · suena si falta la corrida de hoy, aunque la de ayer haya salido bien; un reinicio no la apaga")
     void sinCorrida() {
         encendidaDesde(dia.minusDays(3));
         corrida(dia.minusDays(1), "21:30", true, 0, 0);
@@ -50,7 +51,7 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
     }
 
     @Test
-    @DisplayName("ALR-62 · lo que quedó sin pedir ayer sigue sonando hasta la corrida de hoy")
+    @DisplayName("cuadre · ALR-62 · lo que quedó sin pedir ayer sigue sonando hasta la corrida de hoy")
     void deUnDiaParaElOtro() {
         encendidaDesde(dia.minusDays(3));
         corrida(dia.minusDays(1), "21:30", true, 1, 0);
@@ -59,7 +60,7 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
     }
 
     @Test
-    @DisplayName("ALR-62 · suena si la corrida se cortó, aunque no haya contado ninguna cuota")
+    @DisplayName("cuadre · ALR-62 · suena si la corrida se cortó, aunque no haya contado ninguna cuota")
     void seCorto() {
         encendidaDesde(dia.minusDays(1));
         corrida(dia, "00:30", false, 0, 0);
@@ -68,7 +69,8 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
     }
 
     @Test
-    @DisplayName("ALR-62 · calla apagado, sin nadie encendido, o si lo encendieron después de la hora de la corrida")
+    @DisplayName(
+            "cuadre · ALR-62 · calla apagado, sin nadie encendido, o si lo encendieron después de la hora de la corrida")
     void calla() {
         assertThat(alarma(dia, "10:00")).as("nadie encendido").isEmpty();
 
@@ -83,7 +85,7 @@ class AlarmasDelPagoAutomaticoTest extends BaseDePagoAutomatico {
 
     @Test
     @DisplayName(
-            "ALR-61 · cuenta el débito de un pago rechazado y el de un pago que no existe; el de una cuota pagada, no; al revertirse deja de contar")
+            "cuadre · ALR-61 · cuenta el débito de un pago rechazado y el de un pago que no existe; el de una cuota pagada, no; al revertirse deja de contar")
     void debitosSinCuota() {
         var pagada = encendida(fixtura.usuario(), 0);
         var rechazada = encendida(fixtura.usuario(), 0);

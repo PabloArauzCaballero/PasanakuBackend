@@ -44,7 +44,7 @@ Todo lo demás es de otras ramas: #1060 (`163c42d37` y sus uniones), #1149, #977
 |---|---|---|---|---|
 | H1.S1.M1 | Aplicar los cambios propios | Compila; no aparece `ConfirmacionDePago` | `./gradlew :servicios:aportes:testClasses` → rc 0 | HECHO |
 | H1.S1.M2 | Columna `encendido_por` desde el modelo | Se aplica dos veces sobre una base anterior | `psql -f sql/aplicar.sql` dos veces → rc 0 | HECHO |
-| H1.S1.M3 | Interruptor apagado por omisión | Apagado, encender da AP-CU21-16; encendido sin cuenta de servicio, no arranca | `integrationTest --tests '*ArranquePagoAutomatico*' --tests '*CU21PagoAutomaticoDeLaPersona*'` | HECHO |
+| H1.S1.M3 | Interruptor apagado por omisión | Apagado, encender da AP-CU21-16; encendido sin cuenta de servicio, no arranca | `integrationTest --tests '*ArranquePagoAutomatico*' --tests '*CU21PagoAutomaticoBitacora*'` | HECHO |
 
 ### H1.S2 — Los casos pedidos, con base y rol reales
 **CA:** cada caso tiene su prueba y falla si se quita el cuidado. **DoD:** `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'`. **Estado:** HECHO
@@ -108,10 +108,10 @@ La revisión lo dio apto para entrar apagado. Esto es lo que falta para poder en
 | H3.S1.M1 | Repetir la corrida durante el día | Lo que `grupos` no contestó se pide en la corrida siguiente del mismo día; lo ya intentado hoy no se vuelve a pedir | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | TODO |
 | H3.S1.M2 | Cuotas por lotes y candado que se renueva | Más cuotas que un lote: todas pedidas, y el candado se renueva entre lotes | idem | TODO |
 | H3.S1.M3 | Constancia de cada corrida en la base (`corrida_pago_automatico`, solo de agregar) | Queda día, hora y resultado; si no terminó, también | idem, y `psql -f sql/aplicar.sql` dos veces | TODO |
-| H3.S1.M4 | ALR-62 lee la constancia | Suena si quedó algo sin pedir o si falta la corrida de hoy; calla apagado o sin nadie encendido | `integrationTest --tests '*AlarmasDelPagoAutomatico*'` y `AlarmasContratoTest` | TODO |
+| H3.S1.M4 | ALR-62 lee la constancia | Suena si quedó algo sin pedir o si falta la corrida de hoy; calla apagado o sin nadie encendido | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` y `AlarmasContratoTest` | TODO |
 | H3.S1.M5 | El 404 de quien ya no participa es «no corresponde» | No suena la alarma; un 404 de una ruta que no existe sigue siendo «sin datos» | `test --tests '*TitularParaCobroPorHttp*'` y `'*ContraGruposReal*'` | TODO |
-| H3.S1.M6 | ALR-61 lee la base | Cuenta el débito rechazado y el que no tiene pago, aunque `aportes` se caiga; se apaga al revertirlo | `integrationTest --tests '*AlarmasDelPagoAutomatico*'` | TODO |
-| H3.S1.M7 | Encender y apagar en la bitácora | Quién, cuándo y qué, en la misma transacción; repetir no agrega | `integrationTest --tests '*PagoAutomaticoDeLaPersona*'` | TODO |
+| H3.S1.M6 | ALR-61 lee la base | Cuenta el débito rechazado y el que no tiene pago, aunque `aportes` se caiga; se apaga al revertirlo | `integrationTest --tests '*CU21PagoAutomaticoAlarmas*'` | TODO |
+| H3.S1.M7 | Encender y apagar en la bitácora | Quién, cuándo y qué, en la misma transacción; repetir no agrega | `integrationTest --tests '*PagoAutomaticoBitacora*'` | TODO |
 | H3.S1.M8 | El último aviso, por la fecha del rechazo | Un rechazo que llega terminada la gracia se avisa; en el último día se avisa una sola vez | `'*CU21PagoAutomatico*'` | TODO |
 | H3.S1.M9 | Apagar con sesión restringida | Apagar y consultar, 200; encender, 403 AP-SEG-02 | `webTest --tests '*PagoAutomaticoWeb*'` | TODO |
 | H3.S1.M10 | Grupo cancelado con el período abierto | No se cobra solo; el pago a mano no cambia | `:servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | TODO |

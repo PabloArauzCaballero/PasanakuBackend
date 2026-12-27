@@ -1,0 +1,5 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (postgres:16, dos veces seguidas)
+primera: rc=0
+segunda: rc=0
+
+$ psql -f sql/50_verificacion/prueba_humo.sql
