@@ -3999,7 +3999,7 @@ components:
       properties:
         nombre: { type: string, minLength: 3, maxLength: 80, pattern: '^\S.*\S$' }
         venceEn: { type: [string, 'null'], format: date-time, description: Ausente o null = sin vencimiento }
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
         sinApp: { type: string, enum: [WEB, TIENDA], description: Ausente = no cambia }
     EntradaDestinoDeEnlace:
       type: object
@@ -4008,7 +4008,7 @@ components:
       properties:
         destino: { type: string, minLength: 1, maxLength: 2048 }
         motivo: { type: string, maxLength: 300 }
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
     EntradaDecisionDeDestino:
       type: object
       additionalProperties: false
@@ -4023,7 +4023,7 @@ components:
       properties:
         estado: { type: string, enum: [ACTIVO, PAUSADO] }
         motivo: { type: string, maxLength: 300 }
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
     PropuestaDeDestino:
       type: object
       additionalProperties: false
@@ -4107,19 +4107,19 @@ components:
       properties:
         nombre: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
         bloques: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/BloqueDePagina' } }
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
     EntradaPublicacion:
       type: object
       additionalProperties: false
       required: [version]
       properties:
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
     EntradaRestauracion:
       type: object
       additionalProperties: false
       required: [version]
       properties:
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
     EntradaDecisionDeVersion:
       type: object
       additionalProperties: false

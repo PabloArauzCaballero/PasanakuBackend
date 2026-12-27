@@ -59,12 +59,7 @@ public class CU185AdministrarEnlaces {
     }
 
     public Enlace crear(
-            String nombre,
-            String destino,
-            OffsetDateTime venceEn,
-            String motivo,
-            String sinApp,
-            ContextoSesion ctx) {
+            String nombre, String destino, OffsetDateTime venceEn, String motivo, String sinApp, ContextoSesion ctx) {
         DestinoDeEnlace valido = destinoValido(destino);
         OffsetDateTime ahora = ahora();
         exigirFuturo(venceEn, ahora);
@@ -265,7 +260,8 @@ public class CU185AdministrarEnlaces {
     }
 
     private static String describir(String nombre, OffsetDateTime venceEn, String sinApp) {
-        return nombre + (venceEn == null ? " · sin vencimiento" : " · vence " + venceEn.toInstant())
+        return nombre
+                + (venceEn == null ? " · sin vencimiento" : " · vence " + venceEn.toInstant())
                 + (Enlace.TIENDA.equals(sinApp) ? " · sin la app, a la tienda" : "");
     }
 

@@ -74,7 +74,8 @@ class CU186Test extends BaseDeEnlaces {
         PaginaDeEnlaces publicada = cu186.publicar(p.id(), p.version(), operador);
         assertThat(publicada.publicada().orElseThrow().via()).isEqualTo(VersionDePagina.LISTA_PERMITIDA);
         assertThat(visible(p)).extracting(Bloque::texto).containsExactly("Hola", "Entrá acá");
-        assertThat(paginas.destinoDeBloque(p.codigo(), 1, traza()).map(ConsultarPaginas.BloqueAbierto::destino)).contains(PERMITIDO);
+        assertThat(paginas.destinoDeBloque(p.codigo(), 1, traza()).map(ConsultarPaginas.BloqueAbierto::destino))
+                .contains(PERMITIDO);
         assertThat(paginas.destinoDeBloque(p.codigo(), 0, traza())).isEmpty();
         assertThat(paginas.destinoDeBloque(p.codigo(), 7, traza())).isEmpty();
 
@@ -96,7 +97,8 @@ class CU186Test extends BaseDeEnlaces {
 
         PaginaDeEnlaces aprobada = cu186.decidir(pedida.id(), version, true, null, aprobador);
         assertThat(aprobada.pendiente()).isEmpty();
-        assertThat(paginas.destinoDeBloque(aprobada.codigo(), 0, traza()).map(ConsultarPaginas.BloqueAbierto::destino)).contains(AJENO);
+        assertThat(paginas.destinoDeBloque(aprobada.codigo(), 0, traza()).map(ConsultarPaginas.BloqueAbierto::destino))
+                .contains(AJENO);
         rechaza("AP-CU186-04", () -> cu186.decidir(pedida.id(), version, false, "tarde", aprobador));
     }
 
@@ -104,8 +106,8 @@ class CU186Test extends BaseDeEnlaces {
     void cu186_rechazar_deja_lo_publicado_y_pedir_de_nuevo_reemplaza_la_pendiente() {
         PaginaDeEnlaces p = conBorrador(enlace(AJENO));
         PaginaDeEnlaces primera = cu186.publicar(p.id(), p.version(), operador);
-        PaginaDeEnlaces editada = cu186.guardar(
-                p.id(), p.nombre(), List.of(enlace(AJENO + "/dos")), primera.version(), operador);
+        PaginaDeEnlaces editada =
+                cu186.guardar(p.id(), p.nombre(), List.of(enlace(AJENO + "/dos")), primera.version(), operador);
         PaginaDeEnlaces segunda = cu186.publicar(p.id(), editada.version(), operador);
         UUID vieja = primera.pendiente().orElseThrow().id();
         rechaza("AP-CU186-04", () -> cu186.decidir(p.id(), vieja, true, null, aprobador));
@@ -130,20 +132,23 @@ class CU186Test extends BaseDeEnlaces {
         var historia = paginas.versiones(p.id(), null, null, operador).items();
         assertThat(historia).extracting(VersionDePagina::numero).containsExactly(3, 2, 1);
         assertThat(historia.getFirst().restauradaDe()).isEqualTo(1);
-        assertThat(historia).extracting(VersionDePagina::estado)
+        assertThat(historia)
+                .extracting(VersionDePagina::estado)
                 .containsExactly("PUBLICADA", "REEMPLAZADA", "REEMPLAZADA");
     }
 
     @Test
     void cu186_la_base_no_deja_editar_ni_borrar_una_version_publicada() {
         PaginaDeEnlaces p = conBorrador(titulo("Fija"));
-        UUID version = cu186.publicar(p.id(), p.version(), operador).publicada().orElseThrow().id();
+        UUID version = cu186.publicar(p.id(), p.version(), operador)
+                .publicada()
+                .orElseThrow()
+                .id();
 
         assertThatThrownBy(() -> dsl.execute(
                         "update publicidad.version_pagina_enlaces set contenido = '[]' where id = ?", version))
                 .hasMessageContaining("R-ENL-05");
-        assertThatThrownBy(() -> dsl.execute(
-                        "delete from publicidad.version_pagina_enlaces where id = ?", version))
+        assertThatThrownBy(() -> dsl.execute("delete from publicidad.version_pagina_enlaces where id = ?", version))
                 .hasMessageContaining("version_pagina_enlaces");
         assertThat(visible(p)).extracting(Bloque::texto).containsExactly("Fija");
     }
@@ -192,6 +197,18 @@ class CU186Test extends BaseDeEnlaces {
 
         assertThat(List.of(a.join(), b.join())).containsExactlyInAnyOrder(true, false);
         assertThat(paginas.versiones(p.id(), null, null, operador).items()).hasSize(1);
+    }
+
+    @Test
+    void cu186_el_listado_marca_las_que_esperan_aprobacion() {
+        PaginaDeEnlaces p = conBorrador(enlace(AJENO));
+        cu186.publicar(p.id(), p.version(), operador);
+
+        var porAprobar = paginas.listar(true, 100, null, null, operador).items();
+        assertThat(porAprobar)
+                .filteredOn(f -> f.pagina().id().equals(p.id()))
+                .singleElement()
+                .satisfies(f -> assertThat(f.porAprobar()).isTrue());
     }
 
     private static boolean intento(PaginaDeEnlaces p, ContextoSesion quien) {

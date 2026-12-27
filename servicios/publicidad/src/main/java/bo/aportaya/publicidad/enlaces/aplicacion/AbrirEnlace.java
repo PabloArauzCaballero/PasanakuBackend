@@ -44,7 +44,6 @@ public class AbrirEnlace {
             return Optional.empty();
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return transaccion.en(
-                ContextoSesion.deSistema(PROCESO, traza), dsl -> enlaces.abierto(dsl, codigo, ahora));
+        return transaccion.en(ContextoSesion.deSistema(PROCESO, traza), dsl -> enlaces.abierto(dsl, codigo, ahora));
     }
 }

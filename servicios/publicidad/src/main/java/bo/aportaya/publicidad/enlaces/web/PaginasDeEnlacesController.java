@@ -7,13 +7,13 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.enlaces.aplicacion.CU186AdministrarPaginas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDePaginas;
-import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarPaginas;
-import bo.aportaya.publicidad.web.generado.modelo.Aperturas;
-import bo.aportaya.publicidad.enlaces.dominio.Apertura;
-import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarAperturas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarPaginas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
+import bo.aportaya.publicidad.enlaces.dominio.Apertura;
 import bo.aportaya.publicidad.enlaces.dominio.PaginaDeEnlaces;
 import bo.aportaya.publicidad.web.generado.PaginasDeEnlacesApi;
+import bo.aportaya.publicidad.web.generado.modelo.Aperturas;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBorrador;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeVersion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPagina;
@@ -68,8 +68,8 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     @PermisoAlternativo("ENLACES_APROBAR")
     public ResponseEntity<ListaDePaginas> listarPaginasDeEnlaces(
             Boolean porAprobar, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
-        var pagina = consultas.listar(
-                Boolean.TRUE.equals(porAprobar), limite, despuesDeFecha, despuesDeId, sesion.actual());
+        var pagina =
+                consultas.listar(Boolean.TRUE.equals(porAprobar), limite, despuesDeFecha, despuesDeId, sesion.actual());
         return ResponseEntity.ok(MapeoDePaginas.lista(pagina, configuracion));
     }
 
@@ -86,16 +86,15 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     public ResponseEntity<ListaDeVersiones> verVersionesDePagina(
             UUID paginaId, Integer limite, Integer despuesDeNumero) {
         var ctx = sesion.actual();
-        return ResponseEntity.ok(MapeoDePaginas.versiones(
-                consultas.versiones(paginaId, limite, despuesDeNumero, ctx), ctx.usuarioId()));
+        return ResponseEntity.ok(
+                MapeoDePaginas.versiones(consultas.versiones(paginaId, limite, despuesDeNumero, ctx), ctx.usuarioId()));
     }
 
     @Override
     @Permiso("ENLACES_GESTIONAR")
     public ResponseEntity<PaginaPublicable> crearPaginaDeEnlaces(UUID idempotencyKey, EntradaPagina e) {
         Traza.marcarCasoDeUso("CU-186", "crear");
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(contrato(cu186.crear(e.getNombre(), sesion.actual())));
+        return ResponseEntity.status(HttpStatus.CREATED).body(contrato(cu186.crear(e.getNombre(), sesion.actual())));
     }
 
     @Override
@@ -104,11 +103,7 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
             UUID paginaId, UUID idempotencyKey, EntradaBorrador e) {
         Traza.marcarCasoDeUso("CU-186", paginaId.toString());
         return ResponseEntity.ok(contrato(cu186.guardar(
-                paginaId,
-                e.getNombre(),
-                MapeoDePaginas.bloques(e.getBloques()),
-                e.getVersion(),
-                sesion.actual())));
+                paginaId, e.getNombre(), MapeoDePaginas.bloques(e.getBloques()), e.getVersion(), sesion.actual())));
     }
 
     @Override
@@ -124,8 +119,7 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     public ResponseEntity<PaginaPublicable> restaurarVersionDePagina(
             UUID paginaId, UUID versionId, UUID idempotencyKey, EntradaRestauracion e) {
         Traza.marcarCasoDeUso("CU-186", versionId.toString());
-        return ResponseEntity.ok(
-                contrato(cu186.restaurar(paginaId, versionId, e.getVersion(), sesion.actual())));
+        return ResponseEntity.ok(contrato(cu186.restaurar(paginaId, versionId, e.getVersion(), sesion.actual())));
     }
 
     @Override
@@ -134,8 +128,7 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
             UUID paginaId, UUID versionId, UUID idempotencyKey, EntradaDecisionDeVersion e) {
         Traza.marcarCasoDeUso("CU-186", versionId.toString());
         boolean aprueba = e.getDecision() == EntradaDecisionDeVersion.DecisionEnum.APROBAR;
-        return ResponseEntity.ok(
-                contrato(cu186.decidir(paginaId, versionId, aprueba, e.getMotivo(), sesion.actual())));
+        return ResponseEntity.ok(contrato(cu186.decidir(paginaId, versionId, aprueba, e.getMotivo(), sesion.actual())));
     }
 
     @Override

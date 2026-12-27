@@ -43,13 +43,17 @@ public class ContadorDeAperturas {
 
     @Autowired
     public ContadorDeAperturas(TransaccionDeSocios transaccion, AperturaRepositorio aperturas, Reloj reloj) {
-        this(transaccion, aperturas, reloj, new ThreadPoolExecutor(
-                HILOS,
-                HILOS,
-                0,
-                TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(EN_ESPERA),
-                (tarea, pool) -> REGISTRO.warn("apertura sin contar: la cola esta llena")));
+        this(
+                transaccion,
+                aperturas,
+                reloj,
+                new ThreadPoolExecutor(
+                        HILOS,
+                        HILOS,
+                        0,
+                        TimeUnit.SECONDS,
+                        new ArrayBlockingQueue<>(EN_ESPERA),
+                        (tarea, pool) -> REGISTRO.warn("apertura sin contar: la cola esta llena")));
     }
 
     public ContadorDeAperturas(

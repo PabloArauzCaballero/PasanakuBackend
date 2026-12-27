@@ -66,8 +66,7 @@ public record Bloque(String tipo, String texto, String destino) {
             return new Bloque(bloque.tipo(), texto, null);
         }
         try {
-            String destino =
-                    bloque.destino() == null ? null : bloque.destino().strip();
+            String destino = bloque.destino() == null ? null : bloque.destino().strip();
             return new Bloque(ENLACE, texto, DestinoDeEnlace.de(destino).url());
         } catch (DestinoDeEnlace.NoAdmitido rechazado) {
             throw new NoAdmitido(posicion, rechazado.razon().name());

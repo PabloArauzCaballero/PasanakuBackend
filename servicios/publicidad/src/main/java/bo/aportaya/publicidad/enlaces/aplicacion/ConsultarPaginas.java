@@ -39,18 +39,13 @@ public class ConsultarPaginas {
     }
 
     public ConsultarEnlaces.Pagina<FilaDePagina> listar(
-            boolean porAprobar,
-            Integer limite,
-            OffsetDateTime despuesDeFecha,
-            UUID despuesDeId,
-            ContextoSesion ctx) {
+            boolean porAprobar, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId, ContextoSesion ctx) {
         if ((despuesDeFecha == null) != (despuesDeId == null)) {
             throw new ErrorDeNegocio(CodigoError.de(185, 8), "La página pedida no es válida.");
         }
         int tope = limite == null ? POR_OMISION : limite;
         return ConsultarEnlaces.Pagina.de(
-                transaccion.en(
-                        ctx, dsl -> paginas.lista(dsl, porAprobar, despuesDeFecha, despuesDeId, tope + 1)),
+                transaccion.en(ctx, dsl -> paginas.lista(dsl, porAprobar, despuesDeFecha, despuesDeId, tope + 1)),
                 tope);
     }
 
@@ -85,7 +80,8 @@ public class ConsultarPaginas {
         return publicada(codigo, traza)
                 .filter(p -> posicion >= 0 && posicion < p.bloques().size())
                 .filter(p -> p.bloques().get(posicion).esEnlace())
-                .map(p -> new BloqueAbierto(p.paginaId(), p.bloques().get(posicion).destino()));
+                .map(p -> new BloqueAbierto(
+                        p.paginaId(), p.bloques().get(posicion).destino()));
     }
 
     public record BloqueAbierto(UUID paginaId, String destino) {}

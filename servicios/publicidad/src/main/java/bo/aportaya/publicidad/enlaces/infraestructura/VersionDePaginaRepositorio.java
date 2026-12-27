@@ -36,9 +36,7 @@ public class VersionDePaginaRepositorio {
                 .set(VERSION_PAGINA_ENLACES.PAGINA_ENLACES_ID, paginaId)
                 .set(VERSION_PAGINA_ENLACES.NUMERO, ultimo == null ? 1 : ultimo + 1)
                 .set(VERSION_PAGINA_ENLACES.CONTENIDO, BloquesEnJson.escribir(bloques))
-                .set(
-                        VERSION_PAGINA_ENLACES.ESTADO,
-                        permitida ? VersionDePagina.PUBLICADA : VersionDePagina.PENDIENTE)
+                .set(VERSION_PAGINA_ENLACES.ESTADO, permitida ? VersionDePagina.PUBLICADA : VersionDePagina.PENDIENTE)
                 .set(
                         VERSION_PAGINA_ENLACES.VIA,
                         permitida ? VersionDePagina.LISTA_PERMITIDA : VersionDePagina.OTRA_PERSONA)
@@ -57,8 +55,7 @@ public class VersionDePaginaRepositorio {
                 .execute();
     }
 
-    public boolean decidir(
-            DSLContext dsl, UUID id, boolean aprueba, String motivo, UUID quien, OffsetDateTime ahora) {
+    public boolean decidir(DSLContext dsl, UUID id, boolean aprueba, String motivo, UUID quien, OffsetDateTime ahora) {
         return dsl.update(VERSION_PAGINA_ENLACES)
                         .set(
                                 VERSION_PAGINA_ENLACES.ESTADO,
@@ -89,10 +86,7 @@ public class VersionDePaginaRepositorio {
     public List<VersionDePagina> lista(DSLContext dsl, UUID paginaId, Integer despuesDeNumero, int limite) {
         return dsl.selectFrom(VERSION_PAGINA_ENLACES)
                 .where(VERSION_PAGINA_ENLACES.PAGINA_ENLACES_ID.eq(paginaId))
-                .and(
-                        despuesDeNumero == null
-                                ? DSL.noCondition()
-                                : VERSION_PAGINA_ENLACES.NUMERO.lt(despuesDeNumero))
+                .and(despuesDeNumero == null ? DSL.noCondition() : VERSION_PAGINA_ENLACES.NUMERO.lt(despuesDeNumero))
                 .orderBy(VERSION_PAGINA_ENLACES.NUMERO.desc())
                 .limit(limite)
                 .fetch(VersionDePaginaRepositorio::version);

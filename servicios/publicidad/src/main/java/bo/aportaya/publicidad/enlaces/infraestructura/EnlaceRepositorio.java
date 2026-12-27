@@ -4,8 +4,8 @@ import static bo.aportaya.publicidad.generado.Tables.ENLACE_CORTO;
 import static bo.aportaya.publicidad.generado.Tables.PROPUESTA_DESTINO_ENLACE;
 
 import bo.aportaya.publicidad.enlaces.dominio.Enlace;
-import bo.aportaya.publicidad.enlaces.dominio.EnlaceAbierto;
 import bo.aportaya.publicidad.enlaces.dominio.Enlace.Propuesta;
+import bo.aportaya.publicidad.enlaces.dominio.EnlaceAbierto;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -118,8 +118,8 @@ public class EnlaceRepositorio {
                 .where(ENLACE_CORTO.CODIGO.eq(codigo))
                 .and(ENLACE_CORTO.ESTADO.eq(Enlace.ACTIVO))
                 .and(ENLACE_CORTO.VENCE_EN.isNull().or(ENLACE_CORTO.VENCE_EN.gt(ahora)))
-                .fetchOptional(f -> new EnlaceAbierto(
-                        f.value1(), f.value2(), f.value3() == null ? Enlace.WEB : f.value3()));
+                .fetchOptional(
+                        f -> new EnlaceAbierto(f.value1(), f.value2(), f.value3() == null ? Enlace.WEB : f.value3()));
     }
 
     public List<Enlace> pagina(DSLContext dsl, Filtro filtro, OffsetDateTime ahora, int limite) {

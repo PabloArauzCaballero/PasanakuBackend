@@ -6,15 +6,15 @@ import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.enlaces.aplicacion.AbrirEnlace;
-import bo.aportaya.publicidad.web.generado.modelo.Aperturas;
-import bo.aportaya.publicidad.enlaces.dominio.Apertura;
-import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
-import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarAperturas;
-import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeTiendas;
 import bo.aportaya.publicidad.enlaces.aplicacion.CU185AdministrarEnlaces;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeEnlaces;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConfiguracionDeTiendas;
+import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarAperturas;
 import bo.aportaya.publicidad.enlaces.aplicacion.ConsultarEnlaces;
+import bo.aportaya.publicidad.enlaces.aplicacion.ContadorDeAperturas;
+import bo.aportaya.publicidad.enlaces.dominio.Apertura;
 import bo.aportaya.publicidad.web.generado.EnlacesApi;
+import bo.aportaya.publicidad.web.generado.modelo.Aperturas;
 import bo.aportaya.publicidad.web.generado.modelo.Enlace;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDatosDeEnlace;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeDestino;
@@ -152,8 +152,8 @@ public class EnlacesController implements EnlacesApi {
     public ResponseEntity<Enlace> editarEnlace(UUID enlaceId, UUID idempotencyKey, EntradaDatosDeEnlace e) {
         Traza.marcarCasoDeUso("CU-185", enlaceId.toString());
         String sinApp = e.getSinApp() == null ? null : e.getSinApp().getValue();
-        return ResponseEntity.ok(contrato(cu185.editar(
-                enlaceId, e.getNombre(), e.getVenceEn(), sinApp, e.getVersion(), sesion.actual())));
+        return ResponseEntity.ok(contrato(
+                cu185.editar(enlaceId, e.getNombre(), e.getVenceEn(), sinApp, e.getVersion(), sesion.actual())));
     }
 
     @Override

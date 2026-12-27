@@ -77,6 +77,11 @@ class CU187Test extends BaseDeEnlaces {
     }
 
     @Test
+    void cu187_una_pagina_que_no_existe_no_tiene_cuentas() {
+        rechaza("AP-CU186-09", () -> estadisticas.dePagina(UUID.randomUUID(), null, null, operador));
+    }
+
+    @Test
     void cu187_el_dia_es_el_de_Bolivia() {
         Enlace enlace = crear(PERMITIDO);
         // 02:00 UTC del 2 de marzo son las 22:00 del 1 en La Paz.
@@ -114,9 +119,8 @@ class CU187Test extends BaseDeEnlaces {
 
     @Test
     void cu187_la_tabla_no_tiene_donde_guardar_quien_abrio() {
-        List<String> columnas = dsl.fetch(
-                        "select column_name from information_schema.columns "
-                                + "where table_schema = 'publicidad' and table_name = 'apertura_diaria'")
+        List<String> columnas = dsl.fetch("select column_name from information_schema.columns "
+                        + "where table_schema = 'publicidad' and table_name = 'apertura_diaria'")
                 .getValues(0, String.class);
         assertThat(columnas)
                 .containsExactlyInAnyOrder("id", "recurso_tipo", "recurso_id", "dia", "tipo", "robot", "total");
@@ -129,7 +133,8 @@ class CU187Test extends BaseDeEnlaces {
         assertThat(Apertura.pareceRobot("HEAD", "Mozilla/5.0")).isTrue();
         assertThat(Apertura.pareceRobot("GET", null)).isTrue();
         assertThat(Apertura.pareceRobot("GET", "Dart/3.9 (dart:io)")).isFalse();
-        assertThat(Apertura.pareceRobot("GET", "Mozilla/5.0 (Linux; Android 14) Mobile")).isFalse();
+        assertThat(Apertura.pareceRobot("GET", "Mozilla/5.0 (Linux; Android 14) Mobile"))
+                .isFalse();
     }
 
     @Test
@@ -138,8 +143,10 @@ class CU187Test extends BaseDeEnlaces {
         String android = "Mozilla/5.0 (Linux; Android 14)";
         assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, android)).isEqualTo("https://play.example/app");
         assertThat(tiendas.destino(PERMITIDO, Enlace.WEB, android)).isEqualTo(PERMITIDO);
-        assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, "Mozilla/5.0 (iPhone)")).isEqualTo(PERMITIDO);
-        assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, "Dart/3.9 (dart:io)")).isEqualTo(PERMITIDO);
+        assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, "Mozilla/5.0 (iPhone)"))
+                .isEqualTo(PERMITIDO);
+        assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, "Dart/3.9 (dart:io)"))
+                .isEqualTo(PERMITIDO);
         assertThat(tiendas.destino(PERMITIDO, Enlace.TIENDA, null)).isEqualTo(PERMITIDO);
     }
 

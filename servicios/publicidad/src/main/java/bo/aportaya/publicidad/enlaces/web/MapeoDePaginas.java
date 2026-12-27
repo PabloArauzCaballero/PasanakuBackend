@@ -45,9 +45,8 @@ final class MapeoDePaginas {
     }
 
     static ListaDePaginas lista(Pagina<FilaDePagina> pagina, ConfiguracionDePaginas configuracion) {
-        var salida = new ListaDePaginas(pagina.items().stream()
-                .map(f -> resumen(f, configuracion))
-                .toList());
+        var salida = new ListaDePaginas(
+                pagina.items().stream().map(f -> resumen(f, configuracion)).toList());
         if (pagina.hayMas()) {
             var ultima = pagina.items().getLast().pagina();
             salida.setProximoFecha(ultima.creadoEn());
@@ -90,8 +89,7 @@ final class MapeoDePaginas {
         return salida;
     }
 
-    private static VersionDePagina version(
-            bo.aportaya.publicidad.enlaces.dominio.VersionDePagina v, UUID quien) {
+    private static VersionDePagina version(bo.aportaya.publicidad.enlaces.dominio.VersionDePagina v, UUID quien) {
         var salida = new VersionDePagina(
                 v.id(),
                 v.numero(),

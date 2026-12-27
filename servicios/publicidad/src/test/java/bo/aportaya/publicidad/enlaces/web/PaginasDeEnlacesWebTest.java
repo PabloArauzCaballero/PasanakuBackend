@@ -75,8 +75,7 @@ class PaginasDeEnlacesWebTest {
         var bloques = List.of(
                 new Bloque(Bloque.TITULO, "<script>x</script>", null),
                 new Bloque(Bloque.ENLACE, "Entrá", "https://secreto.example/y"));
-        when(consultas.publicada(eq("abc"), any()))
-                .thenReturn(Optional.of(new PaginaPublicada(ID, bloques)));
+        when(consultas.publicada(eq("abc"), any())).thenReturn(Optional.of(new PaginaPublicada(ID, bloques)));
         mvc.perform(get("/paginas-de-enlaces/publicas/abc").header("User-Agent", "Mozilla/5.0"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
@@ -107,8 +106,7 @@ class PaginasDeEnlacesWebTest {
     @Test
     @DisplayName("matriz negativa: sin sesion 401, quien solo aprueba no edita ni publica, quien administra no aprueba")
     void permisos() throws Exception {
-        var guardar = escribir(
-                put("/paginas-de-enlaces/{p}", ID), "{\"nombre\":\"a\",\"bloques\":[],\"version\":1}");
+        var guardar = escribir(put("/paginas-de-enlaces/{p}", ID), "{\"nombre\":\"a\",\"bloques\":[],\"version\":1}");
         mvc.perform(guardar.with(Sesiones.como("BACKOFFICE", APROBAR))).andExpect(status().isForbidden());
         mvc.perform(escribir(post("/paginas-de-enlaces"), "{\"nombre\":\"a\"}")
                         .with(Sesiones.como("BACKOFFICE", APROBAR)))
@@ -116,9 +114,7 @@ class PaginasDeEnlacesWebTest {
         mvc.perform(escribir(post("/paginas-de-enlaces/{p}/publicacion", ID), "{\"version\":1}")
                         .with(Sesiones.como("BACKOFFICE", APROBAR)))
                 .andExpect(status().isForbidden());
-        mvc.perform(escribir(
-                                post("/paginas-de-enlaces/{p}/versiones/{v}/restauracion", ID, VERSION),
-                                "{\"version\":1}")
+        mvc.perform(escribir(post("/paginas-de-enlaces/{p}/versiones/{v}/restauracion", ID, VERSION), "{\"version\":1}")
                         .with(Sesiones.como("BACKOFFICE", APROBAR)))
                 .andExpect(status().isForbidden());
         mvc.perform(escribir(
@@ -128,19 +124,37 @@ class PaginasDeEnlacesWebTest {
                 .andExpect(status().isForbidden());
         for (String ruta : List.of("", "/" + ID, "/" + ID + "/versiones", "/" + ID + "/estadisticas")) {
             mvc.perform(get("/paginas-de-enlaces" + ruta)).andExpect(status().isUnauthorized());
-            mvc.perform(get("/paginas-de-enlaces" + ruta)
-                            .with(Sesiones.como("BACKOFFICE", "PUBLICIDAD_ANUNCIANTES")))
+            mvc.perform(get("/paginas-de-enlaces" + ruta).with(Sesiones.como("BACKOFFICE", "PUBLICIDAD_ANUNCIANTES")))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(cu186, aperturas);
     }
 
     @Test
+    @DisplayName("matriz negativa por ruta: una pagina ajena a los permisos no se lee")
+    void lecturaAjena() throws Exception {
+        var ajeno = Sesiones.como("BACKOFFICE", "PUBLICIDAD_ANUNCIANTES");
+        mvc.perform(get("/paginas-de-enlaces/{paginaId}", ID).with(ajeno)).andExpect(status().isForbidden());
+        mvc.perform(get("/paginas-de-enlaces/{paginaId}/versiones", ID).with(ajeno))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/paginas-de-enlaces/{paginaId}/estadisticas", ID).with(ajeno))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(consultas, aperturas);
+    }
+
+    @Test
+    @DisplayName("publica: un codigo que no existe o no tiene publicado es 404, sin distinguir cual")
+    void publicaInexistente() throws Exception {
+        mvc.perform(get("/paginas-de-enlaces/publicas/{codigo}", "nada")).andExpect(status().isNotFound());
+        mvc.perform(get("/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}", "nada", 0))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("un bloque con un tipo o un campo que no existe es 400 y no se guarda")
     void cuerpoInvalido() throws Exception {
         for (String bloque : List.of(
-                "{\"tipo\":\"HTML\",\"texto\":\"a\"}",
-                "{\"tipo\":\"TITULO\",\"texto\":\"a\",\"estilo\":\"x\"}")) {
+                "{\"tipo\":\"HTML\",\"texto\":\"a\"}", "{\"tipo\":\"TITULO\",\"texto\":\"a\",\"estilo\":\"x\"}")) {
             mvc.perform(escribir(
                                     put("/paginas-de-enlaces/{p}", ID),
                                     "{\"nombre\":\"a\",\"bloques\":[" + bloque + "],\"version\":1}")

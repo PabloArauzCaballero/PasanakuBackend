@@ -83,7 +83,10 @@ public class ConsultarAperturas {
     }
 
     private static long suma(List<AperturaRepositorio.Fila> filas, Predicate<AperturaRepositorio.Fila> cuales) {
-        return filas.stream().filter(cuales).mapToLong(AperturaRepositorio.Fila::total).sum();
+        return filas.stream()
+                .filter(cuales)
+                .mapToLong(AperturaRepositorio.Fila::total)
+                .sum();
     }
 
     public record Rango(LocalDate desde, LocalDate hasta, List<Dia> dias) {}

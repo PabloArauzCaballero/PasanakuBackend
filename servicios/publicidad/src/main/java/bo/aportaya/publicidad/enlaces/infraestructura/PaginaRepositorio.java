@@ -28,8 +28,7 @@ public class PaginaRepositorio {
         this.versiones = versiones;
     }
 
-    public void crear(
-            DSLContext dsl, UUID id, String codigo, String nombre, UUID autor, OffsetDateTime ahora) {
+    public void crear(DSLContext dsl, UUID id, String codigo, String nombre, UUID autor, OffsetDateTime ahora) {
         dsl.insertInto(PAGINA_ENLACES)
                 .set(PAGINA_ENLACES.ID, id)
                 .set(PAGINA_ENLACES.CODIGO, codigo)
@@ -63,8 +62,7 @@ public class PaginaRepositorio {
         return una(dsl, id);
     }
 
-    public void guardarBorrador(
-            DSLContext dsl, UUID id, String nombre, List<Bloque> bloques, OffsetDateTime ahora) {
+    public void guardarBorrador(DSLContext dsl, UUID id, String nombre, List<Bloque> bloques, OffsetDateTime ahora) {
         dsl.update(PAGINA_ENLACES)
                 .set(PAGINA_ENLACES.NOMBRE, nombre)
                 .set(PAGINA_ENLACES.BORRADOR, BloquesEnJson.escribir(bloques))
