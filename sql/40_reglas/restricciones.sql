@@ -8677,6 +8677,21 @@ CREATE TRIGGER tg_compra_a_aliado_sucursal
   BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
 
+-- R-PUB-35 · el representante reemplazado queda anotado en la misma escritura, venga de donde venga el cambio.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_representante_reemplazado() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO publicidad.representante_legal_anterior (socio_comercial_id, representante_id, reemplazado_en)
+  VALUES (OLD.id, OLD.representante_legal_id, now());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_representante_reemplazado ON publicidad.socio_comercial;
+CREATE TRIGGER tg_representante_reemplazado
+  AFTER UPDATE OF representante_legal_id ON publicidad.socio_comercial
+  FOR EACH ROW WHEN (OLD.representante_legal_id IS NOT NULL
+                     AND NEW.representante_legal_id IS DISTINCT FROM OLD.representante_legal_id)
+  EXECUTE FUNCTION publicidad.fn_pub_representante_reemplazado();
+
 -- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
 ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS fk_sucursal_usuario_socio_sucursal;
 ALTER TABLE publicidad.sucursal_usuario_socio

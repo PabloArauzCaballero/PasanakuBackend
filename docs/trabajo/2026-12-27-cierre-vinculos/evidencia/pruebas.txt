@@ -1,0 +1,48 @@
+./gradlew :servicios:{kyc,identidad,publicidad,auditoria}:check (con integrationTest, webTest y contractTest) :plataforma:comun-{dominio,web}:check
+BUILD SUCCESSFUL in 5m 37s
+
+kyc test tests 26 fallas 0 omitidas 0
+kyc webTest tests 116 fallas 0 omitidas 0
+kyc integrationTest tests 89 fallas 0 omitidas 0
+kyc contractTest tests 14 fallas 0 omitidas 0
+kyc testBarrido tests 2 fallas 0 omitidas 0
+identidad test tests 358 fallas 0 omitidas 0
+identidad webTest tests 272 fallas 0 omitidas 0
+identidad integrationTest tests 716 fallas 0 omitidas 0
+identidad contractTest tests 26 fallas 0 omitidas 0
+identidad testBarrido tests 4 fallas 0 omitidas 0
+publicidad test tests 206 fallas 0 omitidas 0
+publicidad webTest tests 234 fallas 0 omitidas 0
+publicidad integrationTest tests 601 fallas 0 omitidas 0
+publicidad contractTest tests 31 fallas 0 omitidas 0
+publicidad testBarrido tests 2 fallas 0 omitidas 0
+auditoria test tests 140 fallas 0 omitidas 0
+auditoria webTest tests 167 fallas 0 omitidas 0
+auditoria integrationTest tests 209 fallas 0 omitidas 0
+auditoria contractTest tests 1 fallas 0 omitidas 0
+auditoria testBarrido tests 2 fallas 0 omitidas 0
+comun-dominio test tests 235 fallas 0 omitidas 0
+comun-web test tests 146 fallas 0 omitidas 0
+comun-web webTest tests 123 fallas 0 omitidas 0
+comun-web testBarrido tests 3 fallas 0 omitidas 0
+
+@aportaya/simulado test:front: 824 passed
+
+scripts/verificar_boveda.py: salida 0
+scripts/verificar_carriles.py: salida 0
+scripts/verificar_contratos_limites.py: salida 0
+scripts/verificar_criterios.py: salida 0
+scripts/verificar_dinero_del_erp.py: salida 0
+scripts/verificar_estados_frontend.py: salida 0
+scripts/verificar_eventos_sin_oyente.py: salida 0
+scripts/verificar_frontend.py: salida 0
+scripts/verificar_identidad_local.py: salida 0
+scripts/verificar_maqueta.py: salida 0
+scripts/verificar_matriz_negativa.py: salida 0
+scripts/verificar_narrativas.py: salida 0
+scripts/verificar_porcentajes.py: salida 0
+scripts/verificar_pruebas_web.py: salida 0
+scripts/verificar_rol_real.py: salida 0
+scripts/verificar_rutas_frontend.py: salida 0
+scripts/verificar_seguridad.py: salida 0
+scripts/verificar_tarifas.py: salida 0
