@@ -102,6 +102,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-193: de que billetera es cada linea del mayor. NULL en los asientos de antes, que no se reescriben.
+    ("movimiento_contable", "auxiliar_id"),
     # 2026-12-27 · CU-145: la version de un cambio de acceso que no se pudo aplicar. NULL en las filas de antes: no hay ninguna.
     ("miembro_socio_chat", "version_sin_aplicar"),
     # 2026-12-27 · R-GRP-24: el tope del recargo que fijo el grupo, en su moneda. NULL en los de antes y en los que no lo
