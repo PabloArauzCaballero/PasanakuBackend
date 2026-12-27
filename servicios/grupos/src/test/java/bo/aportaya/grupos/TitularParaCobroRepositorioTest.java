@@ -3,9 +3,9 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.TitularParaCobro;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
-import bo.aportaya.grupos.infraestructura.TitularParaCobroRepositorio.TitularParaCobro;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.LocalDate;
 import java.util.Optional;

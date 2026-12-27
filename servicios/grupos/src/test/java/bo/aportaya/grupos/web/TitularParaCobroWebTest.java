@@ -18,8 +18,8 @@ import bo.aportaya.grupos.aplicacion.CU68Postular;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.CanjearInvitacion;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.TitularParaCobro;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
-import bo.aportaya.grupos.infraestructura.TitularParaCobroRepositorio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.Optional;
@@ -124,7 +124,7 @@ class TitularParaCobroWebTest {
                         eq(UUID.fromString(e.path("participanteId").asText())),
                         eq(UUID.fromString(e.path("periodoId").asText())),
                         any()))
-                .thenReturn(Optional.of(new TitularParaCobroRepositorio.TitularParaCobro(
+                .thenReturn(Optional.of(new TitularParaCobro(
                         UUID.fromString(e.path("usuarioId").asText()),
                         e.path("periodoAbierto").asBoolean(),
                         e.path("grupoNombre").asText(),

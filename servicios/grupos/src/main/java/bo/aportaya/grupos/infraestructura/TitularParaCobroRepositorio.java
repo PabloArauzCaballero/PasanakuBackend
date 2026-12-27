@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.infraestructura;
 
 import bo.aportaya.grupos.dominio.EstadoDeParticipante;
+import bo.aportaya.grupos.dominio.TitularParaCobro;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -9,8 +10,6 @@ import org.jooq.DSLContext;
 public final class TitularParaCobroRepositorio {
 
     private TitularParaCobroRepositorio() {}
-
-    public record TitularParaCobro(UUID usuarioId, boolean periodoAbierto, String grupoNombre, int periodoNumero) {}
 
     /**
      * Vacio si no existe, si el periodo es de otro grupo o si la persona ya no participa. El periodo sigue la regla de
