@@ -2,7 +2,7 @@
 
 Para la persona que tiene acceso al servidor y a Coolify. **Primero leer la [HOJA-CORTA.md](./HOJA-CORTA.md):** dice qué comando correr y a qué hora. Esta guía explica cada paso, y qué hacer cuando algo dice `PARAR`.
 
-> **UN SOLO PASE, CON TODO.** Reemplaza al plan de dos pasos. Lleva lo que iba en el paso 1 y las tres tandas (#1204, #1205 y #1206). El **domingo 27/12, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
+> **UN SOLO PASE, CON TODO.** Lleva lo que iba en el paso 1, las tres primeras tandas (#1204, #1205 y #1206) y las tandas cuatro y cinco. **El día que fije la orquestadora, hora de Bolivia, se prepara de 08:00 a 10:00** (TEST sigue andando) **y se hace el pase de 10:00 a 16:00** (TEST cerrado). A `test` fusiona solo la orquestadora, con las condiciones cumplidas, el respaldo hecho y el despliegue automático en pausa.
 
 - **De dónde a dónde:** de `2cb096d08`, lo que hoy tiene `test`, al código escrito en [guiones/PASE](./guiones/PASE). Es el único lugar donde está ese código. Si cambia, la orquestadora corre `bash docs/trabajo/2026-12-25-d1-pases/guiones/fijar.sh <commit de 40>` y sube la rama; en el servidor se repiten los pasos 1, 5 y 6 de la hoja corta.
 - Se ensayó en Docker, con datos sintéticos, no en el servidor. Lo no ensayado está dicho al final.
@@ -57,7 +57,7 @@ git -C repo fetch -q origin $I && git -C repo show $I:docs/trabajo/2026-12-25-d1
 
 **El orden que no se cambia**, porque al revés los servicios sin cuenta quedan caídos:
 
-1. Las trece cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba: sin las trece, el despliegue no empieza.
+1. Las trece cuentas de servicio y las cuatro cuentas del almacén de archivos cargadas en Coolify (paso 1). El paso 1-B lo comprueba: sin ellas, el despliegue no empieza.
 2. Los guiones nuevos instalados en el servidor (paso 4-C). Ese paso lo comprueba, y vuelve a mirar las cuentas.
 3. Recién ahí, la fusión en `test` (paso 5).
 
@@ -145,11 +145,11 @@ docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={
 reinicios() { docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.ID}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
 reinicios > respaldos/reinicios-antes.txt; awk -F'|' '$3 > 0 {print "AVISAR: ya tenia " $3 " reinicios antes del pase, no frena: " substr($2, 2)}' respaldos/reinicios-antes.txt
 nproc; free -m
-[ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3072 ] && echo SEGUIR || echo PARAR
+[ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3328 ] && echo SEGUIR || echo PARAR
 ```
 
-La última línea mira la memoria disponible con TEST andando. **El mínimo son 3.072 MB**: unos 2.000 para construir los servicios (Gradle toma hasta 1.536 más lo suyo), 512 que sube `identidad` y un margen. Lo de construir lo calculé leyendo el
-`Dockerfile`; no lo medí en el servidor. Para comparar: en el ensayo, los 17 servicios con su base, PgBouncer, Redis, MinIO, Kafka y Kong usaron 5.940 MB. Los topes declarados suman 11.008 MB de la aplicación, 1.536 de Kafka y 1.024 de los sitios.
+La última línea mira la memoria disponible con TEST andando. **El mínimo son 3.328 MB**: unos 2.000 para construir los servicios (Gradle toma hasta 1.536 más lo suyo), 512 que sube `identidad`, 256 que suben `publicidad` y `conversaciones` (quedan en 640 MB cada uno) y un margen. Lo de construir lo calculé leyendo el
+`Dockerfile`; no lo medí en el servidor. Para comparar: en el ensayo, los 17 servicios con su base, PgBouncer, Redis, MinIO, Kafka y Kong usaron 5.940 MB. Los topes declarados suman 11.264 MB de la aplicación, 1.536 de Kafka y 1.024 de los sitios.
 
 Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la base:**
 
@@ -258,8 +258,17 @@ piezas() {
   mira "invitacion que no corresponde (309)" apps/movil/lib/pantallas/pasanaku/pantalla_unirse.dart 309
   mira "invitar a otro numero con otra clave (311)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_invitar_al_grupo.dart 'claveDe\('
   mira "anular una invitacion en la app (312)" apps/movil/lib/pantallas/pasanaku/dominio/cu69_anular_invitacion.dart revocarInvitacionDelGrupo
-  sin "permiso y peso antes de leer un archivo (127, queda afuera)" plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/CupoDeMemoria.java 'class CupoDeMemoria'
-  sin "corregir una cuenta rechazada (queda afuera)" servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CuentaYaRegistrada.java 'boolean rechazada'
+  # La cuarta y la quinta tanda
+  mira "permiso y peso antes de leer un archivo (127)" plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/CupoDeMemoria.java 'class CupoDeMemoria'
+  mira "corregir una cuenta rechazada" servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CuentaYaRegistrada.java 'boolean rechazada'
+  mira "una cuenta del almacen por servicio" despliegue/host/cuentas-del-almacen.sh 'solo-\$servicio'
+  mira "cuenta del almacen de kyc en el compose" docker-compose.coolify.yml KYC_ARCHIVOS_USUARIO
+  mira "pago automatico, apagado" docker-compose.coolify.yml 'PAGO_AUTOMATICO_HABILITADO:-false'
+  mira "topes de recargo, antes del esquema" despliegue/diagnosticos/topes_de_recargo_fuera_del_maximo.sql politica_mora
+  mira "tarifario completo, antes de desplegar" despliegue/diagnosticos/tarifario_vigente_incompleto.sql para_confirmar
+  mira "retiros de negocios, despacho (quinta)" docker-compose.coolify.yml SOCIOS_RETIROS_DESPACHO_DESDE
+  mira "avisos de recarga del banco, apagados (quinta)" docker-compose.coolify.yml 'RECARGA_AVISOS_PROVEEDOR:-\}'
+  mira "asentar atrasados (quinta)" docs/operacion/asentar-atrasados.md Contabilidad
   # La tercera tanda, del 27/12
   mira "transferencia igual, servidor (286)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-25 +TRANSFERENCIA_IGUAL_RECIENTE'
   mira "transferencia igual, app (286)" apps/movil/lib/dominio/transferencia_igual.dart AP-CU12-25
@@ -284,7 +293,7 @@ y se avisa.
 
 ## Paso 1 · Cargar las variables
 
-En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md): secciones 1, 2 y 3.
+En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista está en [VARIABLES.md](./VARIABLES.md#qué-cargar-para-este-pase).
 
 **Primero, `pase.sh cuentas`: deja en pausa el despliegue automático.** Desde ahí se pueden cargar todas las variables juntas, también los interruptores, sin que rija ninguna: rigen recién con el despliegue. **No redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
@@ -354,6 +363,21 @@ preparar_cuentas
 
 Son entonces **trece archivos y 39 variables** para cargar en Coolify.
 
+**Las cuentas del almacén de archivos.** `kyc`, `identidad`, `conversaciones` y `publicidad` dejan de usar la cuenta principal del almacén: cada uno tiene la suya y alcanza solo sus carpetas. Sin las ocho variables, esos cuatro no arrancan y el despliegue no empieza. El guion las crea (no toca las que están en uso ni borra nada), prueba cada una contra cada carpeta y deja las claves en `/opt/aportaya/secretos/almacen-test.env`, sin mostrarlas:
+
+<!-- pase: cuentas | seguir -->
+```bash
+almacen() {
+  local f=/opt/aportaya/secretos/almacen-test.env
+  texto pase despliegue/host/cuentas-del-almacen.sh > /dev/null || { echo "PARAR: el codigo del pase no trae el guion del almacen"; return; }
+  mkdir -p /opt/aportaya/secretos; chmod 700 /opt/aportaya/secretos
+  bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh crear "$f" && bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh comprobar "$f"
+}
+almacen
+```
+
+Tiene que terminar en `SEGUIR`. Cargar en Coolify las ocho variables de ese archivo: `KYC_ARCHIVOS_USUARIO` y `_CLAVE`, y las mismas dos de `IDENTIDAD_`, `CONVERSACIONES_` y `PUBLICIDAD_`. **`ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` no se tocan ni se borran:** son de la cuenta principal y con ellas anda la versión de hoy. `preparar` comprueba que lo cargado en Coolify sirva, y `abrir` borra el archivo. Con `PARAR` por una cuenta que ya existe y cuya clave no está en el archivo, avisar: no se cambia la clave de una cuenta en uso.
+
 **`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash pase/cuentas.sh --resincronizar SERVICIO`, que solo dice qué cambiaría. Para hacerlo se agrega `--confirmar --por CODIGO --motivo "TEXTO"`: `CODIGO` es el código público de quien lo corre, y queda en la auditoría. Deja en la base los del archivo, no borra nada y cierra las sesiones
 de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
 
@@ -405,6 +429,20 @@ Se nombran las once porque `notificaciones` y `alarmas` nacen recién con el esq
 | `AP-CU04-02` o `AP-CU04-05` | Bloqueada 30 minutos por intentos fallidos. La levanta `--resincronizar` |
 
 Con cuentas pendientes de resincronizar se puede seguir, pero **no se reabre** hasta que el control del paso 7 dé `SEGUIR`.
+
+**Las cuentas del almacén, con lo cargado en Coolify** (freno). Prueba cada una contra cada carpeta. No muestra claves:
+
+<!-- pase: preparar | seguir -->
+```bash
+almacen_de_coolify() (
+  umask 077; mkdir -p secretos; f=$(mktemp -p /opt/aportaya/secretos); trap 'rm -f "$f"' EXIT
+  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(preg_match("/^(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_(USUARIO|CLAVE)$/",$v->key)) echo $v->key."=".$v->value."\n"; }' 2>/dev/null | grep -E '^[A-Z]+_ARCHIVOS_' > "$f"
+  bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh comprobar "$f"
+)
+almacen_de_coolify
+```
+
+Tiene que terminar en `SEGUIR`. Si dice que faltan las variables de un servicio, cargarlas; si dice `MAL`, el valor de Coolify no es el del archivo.
 
 **La clave de las entregas de la tienda** (freno). Dice solo si está y si alcanza el largo, no el valor:
 
@@ -486,7 +524,7 @@ El ensayo tiene que correr con los mismos valores que TEST. De las que no son se
 
 <!-- pase: preparar,cerrar | dice== | dice=PERFIL_SPRING -->
 ```bash
-docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR CUOTA_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
+docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR CUOTA_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS PAGO_AUTOMATICO_HABILITADO COMPLETAR_BILLETERAS_HABILITADO RECARGA_AVISOS_PROVEEDOR SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
@@ -500,13 +538,13 @@ cargadas() {
   for par in TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api; do
     grep -qxF "$par" "$f" || { echo "cargar $par"; mal=1; }
   done
-  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
+  for v in URL_BACKOFFICE APORTAYA_RETENCION_VENCIMIENTO_CRON CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD KYC_ARCHIVOS_USUARIO KYC_ARCHIVOS_CLAVE IDENTIDAD_ARCHIVOS_USUARIO IDENTIDAD_ARCHIVOS_CLAVE CONVERSACIONES_ARCHIVOS_USUARIO CONVERSACIONES_ARCHIVOS_CLAVE PUBLICIDAD_ARCHIVOS_USUARIO PUBLICIDAD_ARCHIVOS_CLAVE ARCHIVOS_USUARIO ARCHIVOS_CLAVE GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB; do
     grep -qE "^$v=.+" "$f" && ! grep -qxF "$v=(vacia)" "$f" || { echo "cargar $v"; mal=1; }
   done
-  for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false; do
+  for par in IDENTIDAD_FACTOR_CORREO_OPERADOR=true MODELO_A_HABILITADO=true CONSUMO_DE_ASIENTOS_HABILITADO=false CONSUMO_DE_SOCIOS_HABILITADO=false EXIGIR_CUENTA_DE_SERVICIO=false PAGO_AUTOMATICO_HABILITADO=true SOCIOS_RETIROS_HABILITADOS=true COMPLETAR_BILLETERAS_HABILITADO=true ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO=true; do
     grep -qixF "$par" "$f" && { echo "corregir $par"; mal=1; }
   done
-  for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO; do
+  for v in CUOTA_EXIGIR_SEGUNDO_FACTOR PUBLICIDAD_PUBLICOS_POR_COMPRAS ALARMAS_VIGIA_HABILITADO CONTACTO_EN_GRUPO_HABILITADO RECARGA_AVISOS_PROVEEDOR RECARGA_AVISOS_SECRETO SOCIOS_RETIROS_DESPACHO_DESDE GRUPOS_REPARTO_REEMITIR_DESDE; do
     grep -E "^$v=" "$f" | grep -qv '=(vacia)$' && { echo "borrar $v"; mal=1; }
   done
   if texto pase docker-compose.coolify.yml | grep -q CRIBADO_DOBLE_DISPONIBLE; then # en false, la fuente de listas aparece caida
@@ -524,13 +562,13 @@ cargadas() {
 cargadas
 ```
 
-**Tres interruptores que tienen que seguir apagados** (condiciones 179 y 270). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos tres:
+**Interruptores que tienen que seguir apagados** (condiciones 179 y 270, y tandas cuatro y cinco). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos:
 
 <!-- pase: preparar,cerrar | seguir -->
 ```bash
 apagados() {
   local mal=0 par s v c x
-  for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false; do
+  for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false nucleo-financiero:COMPLETAR_BILLETERAS_HABILITADO:false aportes:PAGO_AUTOMATICO_HABILITADO:false entregas:ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false; do
     IFS=: read -r s v x <<<"$par"; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
     if [ -z "$c" ]; then echo "$v: no encuentro $s"; mal=1; continue; fi
     val=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n "s/^$v=//p")
@@ -541,7 +579,7 @@ apagados() {
 apagados
 ```
 
-Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
+Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar. `SOCIOS_RETIROS_HABILITADOS` tiene que quedar en `false` también en Coolify: con este código todo retiro de un negocio se rechaza (tanda cinco).
 
 **Topes de correo viejos** (condición 158):
 
@@ -1350,6 +1388,43 @@ echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garanti
   deja arrancar como antes.
 - `modelo A` tiene que estar vacío o en `false`, y también en Coolify. Con `true`, `garantia` no arranca: borrar la variable en Coolify.
 
+## Paso 3-D · Consultas previas de las tandas cuatro y cinco (no cambian nada)
+
+Se miran con el rol dueño, antes de tocar el esquema. Las que dicen `PARAR` no se corrigen a mano en la base: se avisa.
+
+**Cuentas de cobro rechazadas sin decisión de un operador.** Se guarda para comparar después; tiene identificadores internos:
+
+<!-- pase: preparar | info | reservado -->
+```bash
+( umask 077; texto pase despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql | sql -X > respaldos/cuentas-rechazadas-antes.txt ) && cat respaldos/cuentas-rechazadas-antes.txt
+```
+
+**Topes de recargo** (R-GRP-24): las dos consultas tienen que volver vacías, o el esquema no aplica:
+
+<!-- pase: preparar | juez=vacias | reservado -->
+```bash
+texto pase despliegue/diagnosticos/topes_de_recargo_fuera_del_maximo.sql | sql -X
+```
+
+**Porcentajes y tarifario** (las dos tienen que decir `SEGUIR`):
+
+<!-- pase: preparar | seguir -->
+```bash
+texto pase despliegue/diagnosticos/porcentajes_fuera_de_rango.sql | sql -X
+```
+
+<!-- pase: preparar | seguir -->
+```bash
+texto pase despliegue/diagnosticos/tarifario_antes_del_esquema.sql | sql -X
+```
+
+**Que toda operación tenga su tarifa.** Antes del esquema puede faltar solo `COMPRA_A_ALIADO` en la versión 1: la cargan los datos iniciales del pase y se vuelve a mirar al desplegar. Si una tarifa de recarga, retiro o compra no es gratuita, sale `PARAR` con un código: una persona mira los valores y repite la etapa con `TARIFA_CONFIRMADA=<código> bash pase/pase.sh preparar`.
+
+<!-- pase: preparar | juez=tarifario_antes -->
+```bash
+texto pase despliegue/diagnosticos/tarifario_vigente_incompleto.sql | sql -X -v confirmado="${TARIFA_CONFIRMADA:-}"
+```
+
 ## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
 
 Prueba con los datos reales todas las restricciones que trae el pase, sin tocar la base. De paso muestra que el respaldo restaura y cuánto va a tardar el cambio.
@@ -1376,7 +1451,7 @@ Lo corre `preparar`, a la mañana. **Si a las 10:00 no está resuelto, no se cie
 
 ## Paso 3-C · Crear los canales nuevos (TEST sigue andando)
 
-**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra 4d162bbba: son 504, faltan 96). Si después no se hace el pase, quedan vacíos y no molestan.
+**Se hace en la preparación**, antes de las 10:00, para no gastar 9 minutos con TEST cerrado (T1). Crea solo los que faltan, vacíos, y no toca los que ya existen. Es seguro con la versión vieja andando: ninguno de sus oyentes escucha los nuevos, tampoco los que escuchan por patrón, y ella no los nombra (comparado en el código, 2cb096d08 contra d2060b89a: son 544 con el de revocación, y la versión de hoy no nombra 135; el guion los saca del código del pase, así que si cambia el código cambian solos). Si después no se hace el pase, quedan vacíos y no molestan.
 
 Pegar la función, que se usa también en el paso 5-B:
 
@@ -1694,7 +1769,24 @@ detener() {
 detener
 ```
 
-Tiene que salir `SEGUIR`. Se puede repetir: si el despliegue quedó a la mitad, detiene lo que haya andando; si ya terminó, no detiene nada. La base, Kafka y Coolify siguen andando. Después, construir:
+Tiene que salir `SEGUIR`. Se puede repetir: si el despliegue quedó a la mitad, detiene lo que haya andando; si ya terminó, no detiene nada. La base, Kafka y Coolify siguen andando.
+
+**Los pedidos viejos de revisión de cuenta no se avisan.** El canal `aportaya.entregas.cuenta_destino_revision_pedida` existía y nadie lo leía: la versión nueva de `notificaciones` avisaría todo lo que Kafka conserve. Con `notificaciones` detenido, su grupo queda al final de ese canal. **Una sola vez:** queda anotado en `respaldos/` y repetir la etapa no lo vuelve a hacer, porque saltearía avisos de seguridad que todavía no salieron.
+
+<!-- pase: desplegar | seguir -->
+```bash
+saltar_avisos() {
+  local m=respaldos/avisos-de-cuentas-salteados t=aportaya.entregas.cuenta_destino_revision_pedida s
+  [ -s $m ] && { echo "ya se hizo el $(cat $m): SEGUIR"; return; }
+  ya_desplegado && { echo "la version nueva ya esta desplegada, no se saltea nada: SEGUIR"; return; }
+  [ "$(los_17 | wc -l)" = 0 ] || { echo "PARAR: hay servicios andando"; return; }
+  s=$(docker exec -e KAFKA_HEAP_OPTS=-Xmx64m aportaya-kafka kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic $t --reset-offsets --to-latest --execute 2>&1)
+  echo "$s"; grep -qE "$t +[0-9]+ +[0-9]+" <<< "$s" && { date > $m; echo SEGUIR; } || echo "PARAR: Kafka no movio el grupo"
+}
+saltar_avisos
+```
+
+Después, construir:
 
 <!-- pase: desplegar | juez=desplegado | toca-la-base -->
 ```bash
@@ -1726,6 +1818,13 @@ Después, otra vez la comparación de grupos contra el libro. Tiene importes: se
 ```
 
 Tiene que dar las mismas filas que antes del pase, o menos. Si hay más, avisar a E15.
+
+El tarifario, ya con los datos iniciales cargados: no puede faltar ninguna tarifa. Si dice `AVISAR` por una tarifa que cobra, mostrarla a quien decide antes de abrir:
+
+<!-- pase: desplegar | juez=tarifario_despues -->
+```bash
+texto pase despliegue/diagnosticos/tarifario_vigente_incompleto.sql | sql -X -v confirmado="${TARIFA_CONFIRMADA:-}"
+```
 
 Y la consulta de fondos de garantía, que no cambia nada:
 
@@ -1826,6 +1925,13 @@ curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuari
 Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`. Única excepción: `alarmas` figura sin salud hasta tener su cuenta, más abajo. Tiene que estar sana antes del paso 8, que vuelve a prender el vigía del servidor: si no, la reiniciaría sin necesidad.
 
 Si algo da `502` o `503` y el servicio figura sano, esperar un minuto y repetir: el gateway tarda hasta ese tiempo en ver un servicio recreado.
+
+Las cuentas rechazadas, otra vez (comparar en el servidor con la de antes):
+
+<!-- pase: comprobar | info | reservado -->
+```bash
+( umask 077; texto pase despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql | sql -X > respaldos/cuentas-rechazadas-despues.txt ) && cat respaldos/cuentas-rechazadas-despues.txt
+```
 
 Y que ningún canal se quede sin cola de error:
 
@@ -2428,12 +2534,20 @@ Con un `ERROR`, no agregó nada. Si algo no da así, **PARAR**: no cerrar días 
 
 **El esquema y `nucleo-financiero` nuevo van juntos**, con la entrada cerrada: con la base nueva y el servicio viejo, las transferencias se rechazan. No se mueve plata.
 
+**Grupos con tope de recargo y sin política propia.** Los servicios los completan solos en unos minutos; después no puede quedar ninguno:
+
+<!-- pase: confirmar | juez=vacias | esperar=10 | reservado -->
+```bash
+texto pase despliegue/diagnosticos/grupos_con_tope_sin_politica_propia.sql | sql -X
+```
+
 ## Paso 8 · Volver a prender lo automático
 
 <!-- pase: abrir | dice=autodespliegue -->
 ```bash
 prender() { systemctl enable --now "aportaya-$1.timer" 2>/dev/null || systemctl start "aportaya-$1.timer"; }
 rm -f vigia/mantenimiento respaldos/servicios-detenidos.txt respaldos/bin-antes.txt
+[ ! -e secretos/almacen-test.env ] || shred -u secretos/almacen-test.env # las claves ya estan en Coolify
 [ ! -e respaldos/pase-en-curso.txt ] || mv respaldos/pase-en-curso.txt respaldos/pase-terminado.txt # «volver» ya no borra lo que se cargue desde aca
 prender autodespliegue
 prender vigia; systemctl list-timers 'aportaya*' --no-pager
@@ -2546,6 +2660,8 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 
 ## Lo que queda apagado
 
+- **Retiros de negocios** (`SOCIOS_RETIROS_HABILITADOS` en `false`, y `SOCIOS_RETIROS_DESPACHO_DESDE` sin cargar), **completar billeteras** (`COMPLETAR_BILLETERAS_HABILITADO`, paso 8-B), **pago automático** y **el proveedor del banco** (`ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO` en `false`; `RECARGA_AVISOS_PROVEEDOR` y `RECARGA_AVISOS_SECRETO` sin cargar).
+- **Reenviar asientos atrasados:** solo con la aprobación de Contabilidad (`docs/operacion/asentar-atrasados.md`).
 - **Avisos comerciales:** hasta probar la cuenta de servicio de `notificaciones` y un envío real por Firebase y por Apple.
 - **Consumidor de facturas de `erp`:** hasta correr la consulta de su runbook y tener una alerta sobre su cola de error.
 - **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
@@ -2584,6 +2700,8 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 
 **Se pierde todo lo que se haya cargado en TEST después del respaldo.** Volver solo el código no alcanza, y tampoco
 `volver-a.sh`: el código viejo falla con la base nueva. Hay que volver **las dos cosas**.
+
+Con este pase se restaura la base entera, así que no hace falta nada propio de las tandas cuatro y cinco: las cuentas del almacén y los canales nuevos quedan y no molestan (la versión de antes usa `ARCHIVOS_USUARIO`, por eso no se borra), y el grupo de `notificaciones` no se vuelve a mover.
 
 <!-- pase: volver | juez=vuelta -->
 ```bash
@@ -2634,7 +2752,11 @@ Repetir el paso 7. `pasanaku_pase_` con la fecha y la hora queda guardada, por s
 
 ---
 
-## Lo automático, contra el horario del domingo
+## Un cierre de grupo trabado
+
+Si un cierre quedó sin terminar (tanda cuatro), se puede cargar `GRUPOS_REPARTO_REEMITIR_DESDE` con fecha, hora y zona (por ejemplo `2026-12-28T10:00:00-04:00`), redesplegar `grupos` y borrarla después. Lo decide la orquestadora.
+
+## Lo automático, contra el horario del pase
 
 Leído en el código del pase, el 27/12. Hora de Bolivia. Lo que esté programado a mano en el servidor no se ve desde el repositorio.
 

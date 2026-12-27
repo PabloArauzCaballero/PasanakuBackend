@@ -185,3 +185,25 @@ j_cuentas() { grep -qE 'ERROR|SIN ARCHIVO' "$1" && { echo "PARAR: falta alguna c
 j_cuentas_nuevas() { grep -q ERROR "$1" && { echo "PARAR: el guion de cuentas dio error"; return; }; [ "$(grep -c '^archivo ' "$1")" = 2 ] && echo SEGUIR || echo "PARAR: falta la cuenta de notificaciones o la de alarmas"; }
 j_dos() { local n; n=$(grep -xE '[0-9]+' "$1" | tail -1); [ "${n:-0}" -ge 2 ] && echo SEGUIR || echo "AVISAR: hay ${n:-0} personas y hacen falta 2 distintas"; }
 j_precalentamiento() { grep -q 'listo en el intento' "$1" && echo SEGUIR || echo "AVISAR: no quedo listo; mirar el freno 2"; }
+j_vacias() { # todas las consultas tienen que volver sin filas
+  local n; n=$(filas_de "$1" | awk '{s+=$1; v=1} END {print v ? s+0 : "x"}'); [ "$n" != x ] || { echo "PARAR: no se pudo leer"; return; }
+  [ "$n" = 0 ] && echo SEGUIR || echo "PARAR: $n filas; se miran en el servidor y se avisa"
+}
+# La ultima fila del diagnostico del tarifario: resultado | tarifarios_que_rigen | faltan | cobran | para_confirmar
+tarifario() { # archivo · antes|despues
+  local r rigen faltan cobran codigo otras
+  r=$(grep -E '^ *(SEGUIR|PARAR) *\|' "$1" | tail -1 | tr -d ' '); [ -n "$r" ] || { echo "PARAR: no se pudo leer"; return; }
+  IFS='|' read -r _ rigen faltan cobran codigo <<< "$r"
+  [ "$rigen" = 1 ] || { echo "PARAR: tiene que haber un tarifario general vigente y hay ${rigen:-ninguno}"; return; }
+  otras=$(awk -F'|' '{gsub(/ /, "")} $1=="FRENA" && !($2=="1" && $4=="COMPRA_A_ALIADO") {n++} END {print n+0}' "$1")
+  if [ "$faltan" != 0 ]; then
+    { [ "$2" = antes ] && [ "$otras" = 0 ] && grep -qE '^ *FRENA' "$1"; } || { echo "PARAR: hay operaciones sin tarifa; se publica una version nueva del tarifario antes de seguir"; return; }
+  fi
+  if [ "$cobran" != 0 ] && [ "$codigo" != "${TARIFA_CONFIRMADA:-}" ]; then
+    [ "$2" = antes ] && { echo "PARAR: hay $cobran tarifas que cobran; una persona las mira y repite con TARIFA_CONFIRMADA=$codigo"; return; }
+    echo "AVISAR: hay $cobran tarifas que cobran, sin confirmar; codigo $codigo"; return
+  fi
+  [ "$faltan" = 0 ] && echo SEGUIR || echo "AVISAR: falta la tarifa de COMPRA_A_ALIADO; la cargan los datos iniciales y se mira al desplegar"
+}
+j_tarifario_antes() { tarifario "$1" antes; }
+j_tarifario_despues() { tarifario "$1" despues; }

@@ -1,4 +1,6 @@
-# Pase a TEST: qué hacer el domingo 27
+# Pase a TEST: qué hacer el día del pase
+
+> **Todavía sin código final: no correr el paso 1 hasta que la orquestadora mande la hoja nueva.** El paso 1 de abajo es el del plan anterior.
 
 **De 08:00 a 10:00 se prepara, y TEST sigue andando. De 10:00 a 16:00 se hace el pase, y TEST está cerrado.** Hora de Bolivia. No hace falta saber programar: se copia un comando, se espera y se leen las últimas líneas.
 
@@ -34,10 +36,10 @@ El paso 1 termina con: `codigo del pase: cb3a47fbf · guia: 657a7c267b1cc1f9d5cf
 
 | Paso | Copiar o hacer | Si sale bien |
 |---|---|---|
-| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas de los servicios |
-| 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
+| 2 | `bash pase/pase.sh cuentas` | `SEGUIR`. Pausó el despliegue automático y creó las cuentas de los servicios y del almacén de archivos |
+| 3 | En Coolify, aplicación `aportaya-api`: mirar que «Auto Deploy» esté **apagado**, cargar la lista [«Qué cargar»](./VARIABLES.md#qué-cargar-para-este-pase) y guardar. **No redesplegar.** Las claves se miran con `less secretos/ARCHIVO`; se sale con `q`. Las ocho del almacén están en `secretos/almacen-test.env` | Todo lo de la lista quedó cargado. El paso 5 lo revisa |
 | 4 | `bash pase/pase.sh correo` y escribir una dirección propia | `SEGUIR`, **y** llegó el correo |
-| 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir |
+| 5 | `bash pase/pase.sh preparar` | `SEGUIR`. Revisó todo y ensayó el cambio en una copia. Mandar el resumen a la orquestadora. Si dice que falta algo de Coolify, cargarlo y repetir. Si pide confirmar tarifas que cobran, mandarlo a la orquestadora: ella dice el comando con `TARIFA_CONFIRMADA=` |
 | 6 | `bash pase/pase.sh canales` | `SEGUIR` |
 | 7 | Mandar el [aviso 1](./AVISO-A-QUIENES-PRUEBAN.md) a quienes prueban, si no salió todavía, y confirmar a las personas de abajo | Todas contestaron |
 

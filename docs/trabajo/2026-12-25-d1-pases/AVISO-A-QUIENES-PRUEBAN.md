@@ -1,16 +1,18 @@
-# Avisos a quienes prueban TEST (pase único del domingo 27/12)
+# Avisos a quienes prueban TEST (pase único)
+
+Antes de mandar, poner el día donde dice `[DÍA]`.
 
 La parte de los retiros la aprobó la orquestadora.
 
-## 1. Antes de cerrar (lo antes posible; a más tardar, el domingo a las 08:00)
+## 1. Antes de cerrar (lo antes posible; a más tardar, el día del pase a las 08:00)
 
-> **El domingo 27, de 10:00 a 16:00, AportaYa de prueba va a estar cerrado** porque instalamos una versión nueva. Puede volver antes: te avisamos.
+> **El [DÍA], de 10:00 a 16:00, AportaYa de prueba va a estar cerrado** porque instalamos una versión nueva. Puede volver antes: te avisamos.
 >
 > **No instales la app nueva hasta que te digamos que ya abrió**, aunque la veas publicada antes.
 >
 > Terminá antes de las 09:30 lo que tengas a medias. Si algo sale mal y hay que volver a la versión anterior, se pierde lo que cargues después de esa hora.
 
-## 2. El domingo, cuando TEST volvió
+## 2. El día del pase, cuando TEST volvió
 
 Se manda recién con todas las comprobaciones bien.
 
@@ -44,6 +46,7 @@ Se manda recién con todas las comprobaciones bien.
 
 > El backoffice de prueba tiene versión nueva. **Cerrá la sesión y volvé a entrar**: con la sesión de antes, algunas pantallas te van a rechazar. Vas a necesitar tu autenticador. Si entrás a una pantalla que no es de tu cargo, volvés al Tablero sin explicación: es lo esperado.
 >
+> - **Retiros de negocios:** están apagados en TEST. No se prueban.
 > - **Tesorería** ya no concilia la custodia: ahora lo hace **Contabilidad**.
 > - **Soporte:** si un ticket se vence, ahora le llega un aviso a quien lo atiende.
 > - **Negocios:** el poder y los documentos sueltos de un negocio los abre solo **Cumplimiento**, escribiendo el motivo.

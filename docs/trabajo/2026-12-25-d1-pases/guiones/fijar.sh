@@ -13,8 +13,7 @@ if [ $# -gt 0 ]; then
   echo "$1" > guiones/PASE
 fi
 PASE=$(cat guiones/PASE)
-guardar() { git diff --quiet -- "$1" || git commit -q -m "docs(pase): $2 [skip ci]" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>${CLAUDE_SESSION:+
-Claude-Session: $CLAUDE_SESSION}" -- "$1"; }
+guardar() { git diff --quiet -- "$1" || git commit -q -m "docs(pase): $2 [skip ci]" ${ATRIBUCION:+-m "$ATRIBUCION"} -- "$1"; } # ATRIBUCION: las lineas que pida el entorno de quien fija
 guardar guiones/PASE "codigo del pase ${PASE:0:9}"
 # Si despues de lo fijado solo cambiaron instalar.sh, la hoja o los reportes, lo que se instala es lo mismo y no se mueve.
 INSTALA=(GUIA-DEL-PASE.md guiones/PASE guiones/pase.sh guiones/juicios.sh guiones/extraer.py consultas ensayo/probar-correo.py)
@@ -26,6 +25,7 @@ I=$(git log -1 --format=%H -- guiones/instalar.sh)
 [ "$(grep -cE '^I=[0-9a-f]{40}; ' HOJA-CORTA.md)" = 1 ] || no "la hoja corta no tiene su linea «I=»"
 sed -i -E "s/^I=[0-9a-f]{40}; /I=$I; /; s/^(El paso 1 termina con: \`codigo del pase: )[0-9a-f]{9} · guia: [0-9a-f]{40}/\1${PASE:0:9} · guia: $G/" HOJA-CORTA.md
 grep -qE "^I=$I; " HOJA-CORTA.md && grep -qF "El paso 1 termina con: \`codigo del pase: ${PASE:0:9} · guia: $G\`" HOJA-CORTA.md || { git checkout -q -- HOJA-CORTA.md; no "la hoja corta no quedo con los codigos nuevos: revisar sus lineas «I=» y «El paso 1 termina con»"; }
+sed -i '/^> \*\*Todavía sin código final/,+0d' HOJA-CORTA.md
 guardar HOJA-CORTA.md "la hoja corta fija instalar.sh ${I:0:9}"
 echo "codigo del pase: $PASE"; echo "guiones:         $G"; echo "instalar.sh:     $I"; echo "hoja corta:      $(git log -1 --format=%H -- HOJA-CORTA.md)"
 echo "SEGUIR: ahora, subirlo con: git push origin HEAD"

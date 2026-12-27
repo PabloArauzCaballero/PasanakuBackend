@@ -4,7 +4,7 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 
 **Hasta que termine el pase, en TEST:** no fusionar nada en `test`, no redesplegar desde Coolify salvo donde se pide, no suspender cuentas, no cerrar días, y no aprobar reembolsos de cuotas pagadas por QR.
 
-## Antes de cerrar (domingo, de 08:00 a 10:00)
+## Antes de cerrar (el día del pase, de 08:00 a 10:00)
 
 | Comando | Qué hace | Si dice `PARAR` |
 |---|---|---|
@@ -16,7 +16,7 @@ La hoja para trabajar es [HOJA-CORTA.md](./HOJA-CORTA.md). Acá está qué hace 
 
 `AVISAR` no frena: se manda igual a la orquestadora. Lo que dice «tiene importes» se mira solo en el servidor.
 
-## Con TEST cerrado (domingo, desde las 10:00)
+## Con TEST cerrado (el día del pase, desde las 10:00)
 
 | Comando | Qué hace | Si dice `PARAR` |
 |---|---|---|

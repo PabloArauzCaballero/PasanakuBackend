@@ -78,11 +78,18 @@ viejo) marca "A. codigo y esquema viejos, con datos"; usar viejo; cuentas "$VIEJ
   pg sh -c 'cd /sql-viejo && psql -v ON_ERROR_STOP=1 -qd pasanaku -f 61_dev/sembrar_dev.sql' > "$SAL/semillas.log" 2>&1 || marca "semillas de desarrollo: error"
   pg psql -qd pasanaku -c "ALTER DATABASE pasanaku RESET app.entorno"
   arrancar "$VIEJO"; estado "$VIEJO" viejo; ejercitar "$VIEJO" viejo ;;
-pase) cuentas "$NUEVO"; INI=$(date +%s); marca "B. PASE. Se cierra la entrada (gateway abajo): empieza el corte"
+pase) cuentas "$NUEVO"
+  # Una cuenta del almacen por servicio, con el guion real contra el MinIO del ensayo. Se hace antes del corte, como en el pase.
+  if [ -f "$NUEVO/despliegue/host/cuentas-del-almacen.sh" ]; then
+    for o in crear comprobar; do ALMACEN_CONTENEDOR=aportaya-d3-infra-minio-1 bash "$NUEVO/despliegue/host/cuentas-del-almacen.sh" $o "$ENVF" > "$SAL/almacen-$o.log" 2>&1; marca "almacen, $o: $(tail -1 "$SAL/almacen-$o.log")"; done
+  fi
+  INI=$(date +%s); marca "B. PASE. Se cierra la entrada (gateway abajo): empieza el corte"
   docker stop aportaya-d3-gateway-1 >/dev/null
   t=$(date +%s%N); pg pg_dump -Fc -d pasanaku -f /tmp/pase.dump; marca "   respaldo: $(( ($(date +%s%N)-t)/1000000 )) ms, $(pg stat -c %s /tmp/pase.dump) bytes"
   usar nuevo; t=$(date +%s); app "$NUEVO" up --no-deps esquema > "$SAL/esquema-pase.log" 2>&1; marca "   trabajo de esquema: $(( $(date +%s)-t ))s; $(grep -c 'esquema: listo' "$SAL/esquema-pase.log") listo"
   t=$(date +%s); app "$VIEJO" stop -t 30 $SERVICIOS >/dev/null 2>&1; marca "   servicios viejos detenidos: $(( $(date +%s)-t ))s"
+  # Con notificaciones detenido, una sola vez: los pedidos viejos de revision de cuentas no se avisan (guia, paso 5-C).
+  docker exec -e KAFKA_HEAP_OPTS=-Xmx64m aportaya-d3-infra-kafka-1 kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic aportaya.entregas.cuenta_destino_revision_pedida --reset-offsets --to-latest --execute > "$SAL/salto-avisos.log" 2>&1; marca "   aviso de cuentas salteado: $(grep -c cuenta_destino_revision_pedida "$SAL/salto-avisos.log") particion(es)"
   arrancar "$NUEVO"; marca "   CORTE TOTAL sin contar construccion de imagenes: $(( $(date +%s)-INI ))s"
   estado "$NUEVO" nuevo; ejercitar "$NUEVO" nuevo ;;
 vuelta) INI=$(date +%s); marca "C. VUELTA ATRAS: respaldo restaurado y codigo viejo"

@@ -1,9 +1,10 @@
-# Con turnos de ingreso (#1143), identidad no arranca con los 512 MB del ensayo: se le da lo que tiene el compose real.
+# Con turnos de ingreso (#1143), identidad no arranca con los 512 MB del ensayo: se le da el tope del compose real. Sin -Xmx:
+# el heap sale de JDK_JAVA_OPTIONS de cada compose (45 % antes, 35 % desde la quinta tanda), igual que en TEST.
 services:
   identidad:
     mem_limit: 1024m
     environment:
-      JAVA_TOOL_OPTIONS: "-Xmx460m"
+      JAVA_TOOL_OPTIONS: "-Xss512k"
     deploy:
       resources:
         limits:

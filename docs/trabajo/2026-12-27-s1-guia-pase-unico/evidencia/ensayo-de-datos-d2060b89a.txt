@@ -1,0 +1,17 @@
+[17:23:08] 1. base de 2cb096d08: esquema, semillas minimas y de desarrollo
+[17:23:14]    tablas: 537; filas: 2358
+[17:23:14] 2. respaldo y restauracion probada
+[17:23:18]    respaldo 545 ms, restauracion 2710 ms; tablas distintas: 0
+[17:23:18] 3. trabajo de esquema de d2060b89a, primera pasada
+[17:23:40]    20889 ms; esquema: listo
+[17:23:40]    pierden filas: 0; cambian contenido: 1; ganan filas: 12; columnas borradas: 0
+[17:23:40] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[17:24:02]    tablas que cambian en la segunda: 0
+[17:24:02] 5. deriva contra una base limpia de d2060b89a
+[17:24:07]    objetos: 13788; lineas de deriva: 0
+[17:24:07] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[17:24:07] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 2cb096d08 encima
+[17:24:29]    3136 ms; tablas distintas contra el punto de partida: 0
+[17:24:29] fin
