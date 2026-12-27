@@ -838,6 +838,28 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "TICKETS_ABIERTOS",
+          "version": "v1",
+          "familia": "OPERACION",
+          "dueno_familia": "Soporte",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Tickets de soporte sin resolver al cierre del período, reconstruidos desde su historial",
+          "fuente": "conversaciones.ticket_atencion + evento_ticket",
+          "minimo_casos": 0,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "PRIMERA_RESPUESTA_TICKET",
+          "version": "v1",
+          "familia": "OPERACION",
+          "dueno_familia": "Soporte",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Horas de reloj promedio entre la apertura y la primera respuesta de un operador, de los tickets respondidos en el período",
+          "fuente": "conversaciones.ticket_atencion",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "IDENTIDADES_POR_REVISAR",
           "version": "v1",
           "familia": "OPERACION",

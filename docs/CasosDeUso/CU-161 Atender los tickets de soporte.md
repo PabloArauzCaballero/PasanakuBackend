@@ -153,6 +153,14 @@ Entonces la bandeja lo muestra vencido
 Dado un ticket atendido
 Cuando soporte escribe y cuando escribe la persona
 Entonces solo lo de soporte le avisa a la persona, sin el texto
+
+Dado tickets resueltos, reabiertos, cerrados y sin responder en un mes
+Cuando se calculan los tickets abiertos de ese mes
+Entonces cuenta los que al cierre seguían sin resolver según su historial
+
+Dado tickets con y sin respuesta de un operador
+Cuando se calcula el tiempo de primera respuesta del mes
+Entonces promedia solo los respondidos en el mes y dice cuántas personas hay detrás
 ```
 
 ## Ver también
