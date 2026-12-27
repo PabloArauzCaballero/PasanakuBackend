@@ -34,21 +34,19 @@ export const textosDeCuentas = {
   estados: { PENDIENTE: 'Por confirmar', EN_ESPERA: 'En espera', VIGENTE: 'Vigente', REEMPLAZADA: 'Reemplazada', DESCARTADA: 'Descartada' } as const,
 } as const
 
-const ruta = (gateway: string, terceroId: string) => `${gateway}/erp/terceros/${terceroId}/cuentas`
-
 export function cuentasDeProveedor(terceroId: () => string) {
   const gateway = inject(GATEWAY)
-  return httpResource<{ items: CuentaDeProveedor[] }>(() => ruta(gateway, terceroId()))
+  return httpResource<{ items: CuentaDeProveedor[] }>(() => `${gateway}/erp/terceros/${terceroId()}/cuentas`)
 }
 
 export function crearPropuestaDeCuenta(): (terceroId: string, cuenta: NuevaCuenta) => Observable<unknown> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (terceroId, cuenta) => http.post(ruta(gateway, terceroId), cuenta, { context: contextoConClave() })
+  return (terceroId, cuenta) => http.post(`${gateway}/erp/terceros/${terceroId}/cuentas`, cuenta, { context: contextoConClave() })
 }
 
 export function crearResolucionDeCuenta(): (terceroId: string, cuentaId: string, resultado: 'CONFIRMADA' | 'DESCARTADA') => Observable<unknown> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (terceroId, cuentaId, resultado) => http.post(`${ruta(gateway, terceroId)}/${cuentaId}/resolucion`, { resultado }, { context: contextoConClave() })
+  return (terceroId, cuentaId, resultado) => http.post(`${gateway}/erp/terceros/${terceroId}/cuentas/${cuentaId}/resolucion`, { resultado }, { context: contextoConClave() })
 }

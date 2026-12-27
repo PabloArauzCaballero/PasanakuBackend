@@ -1,6 +1,4 @@
-./gradlew :servicios:{kyc,identidad,publicidad,auditoria}:check (con integrationTest, webTest y contractTest) :plataforma:comun-{dominio,web}:check
-BUILD SUCCESSFUL in 5m 37s
-
+Sobre la unión con el ERP y la quinta tanda (check, integrationTest, webTest y contractTest):
 kyc test tests 26 fallas 0 omitidas 0
 kyc webTest tests 116 fallas 0 omitidas 0
 kyc integrationTest tests 89 fallas 0 omitidas 0
@@ -16,17 +14,24 @@ publicidad webTest tests 234 fallas 0 omitidas 0
 publicidad integrationTest tests 601 fallas 0 omitidas 0
 publicidad contractTest tests 31 fallas 0 omitidas 0
 publicidad testBarrido tests 2 fallas 0 omitidas 0
+nucleo-financiero test tests 317 fallas 0 omitidas 0
+nucleo-financiero webTest tests 247 fallas 0 omitidas 0
+nucleo-financiero integrationTest tests 1449 fallas 0 omitidas 0
+nucleo-financiero testBarrido tests 4 fallas 0 omitidas 0
+erp test tests 36 fallas 0 omitidas 0
+erp webTest tests 75 fallas 0 omitidas 0
+erp integrationTest tests 379 fallas 0 omitidas 0
+erp testBarrido tests 2 fallas 0 omitidas 0
 auditoria test tests 140 fallas 0 omitidas 0
 auditoria webTest tests 167 fallas 0 omitidas 0
 auditoria integrationTest tests 209 fallas 0 omitidas 0
 auditoria contractTest tests 1 fallas 0 omitidas 0
 auditoria testBarrido tests 2 fallas 0 omitidas 0
-comun-dominio test tests 235 fallas 0 omitidas 0
-comun-web test tests 146 fallas 0 omitidas 0
-comun-web webTest tests 123 fallas 0 omitidas 0
-comun-web testBarrido tests 3 fallas 0 omitidas 0
 
-@aportaya/simulado test:front: 824 passed
+simulado:       Tests  838 passed (838)
+backoffice: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2524 passed (2525)
+  en rojo: tareas-por-rol.spec.ts, las tres operaciones de la segunda aprobación de compras, sin cargo asignado
 
 scripts/verificar_boveda.py: salida 0
 scripts/verificar_carriles.py: salida 0

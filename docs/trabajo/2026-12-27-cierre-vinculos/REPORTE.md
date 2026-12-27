@@ -5,6 +5,8 @@
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-erp-20261227`, compartida con el ERP y unida a la quinta tanda (`d2060b89a`)
 - De las 11 tareas asignadas quedaron **7 hechas y 4 bloqueadas**. El plan suma una de apoyo: guardar las huellas del documento.
 - Peldaño: `VERIFIED`. Además de las suites, el recorrido corrió con `identidad`, `kyc`, `publicidad` y `nucleo-financiero` reales, y con cada uno de los tres primeros caído.
+- **En rojo:** una prueba del backoffice, `tareas-por-rol.spec.ts`. Ningún cargo puede dar la segunda aprobación de una compra ni fijar su tope: el permiso está sin asignar
+  a propósito y **el dueño decide qué cargo lo recibe**. Es del ERP, no de los vínculos. Todo lo demás está en verde.
 - Lo revisa otra persona.
 
 ## Completado
@@ -65,7 +67,9 @@ Riesgo residual: un documento cargado antes de esta versión no tiene huella; a 
 - El plan pedía 403 en núcleo; su contrato responde 422 `AP-CU11-24`, y así quedó escrito.
 - No se unieron las ramas de proveedores y de cribado: chocan en 130 y 100 archivos, varios del código que frena salidas de dinero, y la de proveedores pide
   partirse en siete entregas y no fusionarse entera.
-- La prueba de humo no contaba las tablas de solo agregar del ERP: ahora espera 98.
+- La prueba de humo no contaba las tablas de solo agregar del ERP: ahora espera 101.
+- En la unión fallaban pruebas del ERP y se arreglaron acá: se acababan los años de prueba (22 casos), un archivo llegó a 300 líneas y se partió, y el arranque
+  esperaba 48 rutas y son 51. En el backoffice, la dirección de las cuentas de proveedor se escribe en el pedido, como en el resto, para que el control la reconozca.
 - La ruta es `POST /kyc/documentos/comparacion`, con la persona en el cuerpo, como las otras internas de `kyc`.
 - `CU145VinculoConElNegocioTest` esperaba que un representante dejara de contar a los 12 meses. Ahora espera que cuente siempre: es lo que decide la condición 190, y
   es más estricto.
