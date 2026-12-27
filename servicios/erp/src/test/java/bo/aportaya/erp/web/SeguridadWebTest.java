@@ -39,6 +39,15 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU103FacturaDeProveedor cu103FacturaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104CobrarCuenta;
 
     @MockitoBean
@@ -49,6 +58,12 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;

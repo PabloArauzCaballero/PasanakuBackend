@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaConflicto;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaEnProceso;
 import bo.aportaya.plataforma.web.idempotencia.OperacionRepetida;
+import bo.aportaya.plataforma.web.seguridad.SesionRestringida;
 import bo.aportaya.plataforma.web.traza.Traza;
 import jakarta.validation.ConstraintViolationException;
 import java.util.LinkedHashMap;
@@ -123,8 +124,7 @@ public class ManejadorGlobalDeErrores {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorApi> sinPermiso(AccessDeniedException e) {
         // Sin detalles: decir por que se niega ya es contar que el recurso existe.
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ErrorApi.de("AP-SEG-01", "No tenes acceso a este recurso.", Traza.actual()));
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(SesionRestringida.errorDe(e));
     }
 
     /** Demasiadas consultas del mismo actor: 429 con cuanto esperar. Sin eco de lo que preguntaba. */
@@ -154,7 +154,7 @@ public class ManejadorGlobalDeErrores {
      */
     @ExceptionHandler({DataAccessException.class, org.jooq.exception.DataAccessException.class})
     public ResponseEntity<ErrorApi> restriccionDeLaBase(RuntimeException e) {
-        String mensajeCrudo = raiz(e).getMessage();
+        String mensajeCrudo = CausasDeLaFalla.raiz(e).getMessage();
         String restriccion = RastroSeguro.restriccionDe(mensajeCrudo);
         String sqlState = FallaDeLaBase.sqlState(e).orElse("-");
         var regla = traduccion.traducir(mensajeCrudo);
@@ -168,21 +168,22 @@ public class ManejadorGlobalDeErrores {
                     // WARN y no INFO: una restriccion sin regla es un caso que el caso de
                     // uso no valido antes de escribir. El cliente recibe un codigo estable;
                     // el equipo tiene que poder encontrarlo para curarlo.
-                    BITACORA.warn(
-                            "rechazo de la base sin regla en el catalogo: codigo={} sqlstate={} restriccion={}",
-                            falla.codigo(),
-                            sqlState,
-                            restriccion);
+                    if (!RechazoDeDisparador.anotado(sqlState, mensajeCrudo, e)) {
+                        BITACORA.warn(
+                                "rechazo de la base sin regla en el catalogo: codigo={} sqlstate={} restriccion={}",
+                                falla.codigo(),
+                                sqlState,
+                                restriccion);
+                    }
                     return ResponseEntity.status(falla.estado())
                             .body(ErrorApi.de(falla.codigo(), falla.mensaje(), Traza.actual()));
                 })
                 .orElseGet(() -> {
-                    // Ni el mensaje del driver ni la excepcion entera: ahi viaja el valor que violo
-                    // la restriccion. Se deja el nombre de la restriccion y el rastro (RastroSeguro).
+                    // Ni el mensaje del driver ni la excepcion entera: ahi viaja el valor que la violo.
                     BITACORA.error(
                             "falla de la base sin SQLSTATE catalogado: sqlstate={} restriccion={} trazaId={} causa={}",
                             sqlState,
-                            RastroSeguro.restriccionDe(mensajeCrudo),
+                            restriccion,
                             Traza.actual(),
                             RastroSeguro.de(e));
                     return sinPrevision();
@@ -278,6 +279,9 @@ public class ManejadorGlobalDeErrores {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorApi> falloNoPrevisto(Exception e) {
+        if (CausasDeLaFalla.seFueElCliente(e)) {
+            return null; // no hay a quien contestarle y no es una falla nuestra
+        }
         BITACORA.error("fallo no previsto trazaId={} causa={}", Traza.actual(), RastroSeguro.de(e));
         return sinPrevision();
     }
@@ -286,13 +290,5 @@ public class ManejadorGlobalDeErrores {
     private ResponseEntity<ErrorApi> sinPrevision() {
         return ResponseEntity.internalServerError()
                 .body(ErrorApi.de("AP-INT-01", "No pudimos completar la operacion. Volve a intentar.", Traza.actual()));
-    }
-
-    private Throwable raiz(Throwable e) {
-        Throwable actual = e;
-        while (actual.getCause() != null && actual.getCause() != actual) {
-            actual = actual.getCause();
-        }
-        return actual;
     }
 }

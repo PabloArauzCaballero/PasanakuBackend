@@ -163,7 +163,7 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
       (
         nombre: 'Ícono',
         widget: () => BotonIcono(
-          icono: Icons.qr_code_scanner,
+          icono: IconosDeMarca.escanearQr,
           etiqueta: 'Escanear QR',
           onPressed: () {},
         ),
@@ -171,7 +171,7 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
       (
         nombre: 'Flotante',
         widget: () => BotonFlotante(
-          icono: Icons.add,
+          icono: IconosDeMarca.agregar,
           etiqueta: 'Recargar',
           onPressed: () {},
         ),
@@ -297,13 +297,13 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
           children: [
             ChipElegible(
               texto: 'Por pagar',
-              icono: Icons.schedule,
+              icono: IconosDeMarca.reloj,
               seleccionado: true,
               onTap: () {},
             ),
             ChipElegible(
               texto: 'Vencidas',
-              icono: Icons.warning_amber,
+              icono: IconosDeMarca.estadoAviso,
               onTap: () {},
             ),
             ChipElegible(texto: 'La Ramada', onCerrar: () {}),
@@ -493,15 +493,15 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
         nombre: 'Chips de filtro',
         widget: () => ChipsDeFiltro<String>(
           opciones: const [
-            (clave: 'todo', texto: 'Todo', icono: Icons.all_inclusive),
-            (clave: 'aportes', texto: 'Aportes', icono: Icons.groups_outlined),
-            (clave: 'recargas', texto: 'Recargas', icono: Icons.qr_code_2),
-            (clave: 'retiros', texto: 'Retiros', icono: Icons.outbox_outlined),
+            (clave: 'todo', texto: 'Todo', icono: IconosDeMarca.sinLimite),
+            (clave: 'aportes', texto: 'Aportes', icono: IconosDeMarca.grupos),
+            (clave: 'recargas', texto: 'Recargas', icono: IconosDeMarca.qr),
             (
-              clave: 'entregas',
-              texto: 'Entregas',
-              icono: Icons.card_giftcard_outlined,
+              clave: 'retiros',
+              texto: 'Retiros',
+              icono: IconosDeMarca.salidaAlBanco,
             ),
+            (clave: 'entregas', texto: 'Entregas', icono: IconosDeMarca.bono),
           ],
           valor: 'aportes',
           onChanged: (_) {},
@@ -536,14 +536,14 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
         nombre: 'Acciones rápidas',
         widget: () => AccionesRapidas(
           acciones: [
-            (texto: 'Recargar', icono: Icons.add, onTap: () {}),
-            (texto: 'Retirar', icono: Icons.outbox_outlined, onTap: () {}),
+            (texto: 'Recargar', icono: IconosDeMarca.agregar, onTap: () {}),
             (
-              texto: 'Vales',
-              icono: Icons.confirmation_number_outlined,
+              texto: 'Retirar',
+              icono: IconosDeMarca.salidaAlBanco,
               onTap: () {},
             ),
-            (texto: 'Aportes', icono: Icons.groups_outlined, onTap: () {}),
+            (texto: 'Vales', icono: IconosDeMarca.comprobante, onTap: () {}),
+            (texto: 'Aportes', icono: IconosDeMarca.grupos, onTap: () {}),
           ],
         ),
       ),
@@ -1006,26 +1006,26 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
           destinos: const [
             (
               texto: 'Inicio',
-              icono: Icons.home_outlined,
-              iconoActivo: Icons.home,
+              icono: IconosDeMarca.inicio,
+              iconoActivo: IconosDeMarca.inicio,
               novedades: 0,
             ),
             (
               texto: 'Grupos',
-              icono: Icons.groups_outlined,
-              iconoActivo: Icons.groups,
+              icono: IconosDeMarca.grupos,
+              iconoActivo: IconosDeMarca.grupos,
               novedades: 2,
             ),
             (
               texto: 'Movimientos',
-              icono: Icons.receipt_long_outlined,
-              iconoActivo: Icons.receipt_long,
+              icono: IconosDeMarca.comprobante,
+              iconoActivo: IconosDeMarca.comprobante,
               novedades: 0,
             ),
             (
               texto: 'Perfil',
-              icono: Icons.person_outline,
-              iconoActivo: Icons.person,
+              icono: IconosDeMarca.persona,
+              iconoActivo: IconosDeMarca.persona,
               novedades: 0,
             ),
           ],
@@ -1054,7 +1054,7 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
         widget: () => SizedBox(
           height: Espacio.s7 * 14,
           child: PantallaDeOnboarding(
-            ilustracion: const Icon(Icons.groups, size: Espacio.s7 * 2),
+            ilustracion: const Icon(IconosDeMarca.grupos, size: Espacio.s7 * 2),
             titulo: 'El pasanaku de siempre, sin el cuaderno',
             texto:
                 'Los mismos turnos, sin que nadie tenga que juntar ni guardar.',

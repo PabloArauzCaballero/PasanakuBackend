@@ -3,6 +3,10 @@
 /// quien la generó (`grupos.yaml`, `traspasarCupo`).
 abstract final class TextosDelTraspaso {
   static const titulo = 'Traspasar mi cupo';
+  static const noDisponible = 'Todavía no está disponible';
+  static const noDisponibleDetalle =
+      'Cuando se pueda pasar un cupo a otra persona, lo vas a hacer desde acá. Tu '
+      'lugar y tu turno no cambiaron.';
   static const accesoDetalle =
       'Pasale tu lugar a otra persona del grupo. Tu turno queda con el cupo.';
 

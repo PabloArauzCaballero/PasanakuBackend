@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS publicidad.beneficiario_final_socio (
   expuesto_politicamente             BOOLEAN DEFAULT FALSE NOT NULL,
   cribado_id                         UUID,
   resultado_cribado                  VARCHAR(25),
+  listas_simuladas                   BOOLEAN,
   declarado_por                      UUID NOT NULL,
   declarado_en                       TIMESTAMPTZ NOT NULL,
   sustituido_en                      TIMESTAMPTZ,

@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Oferta;
 import bo.aportaya.publicidad.infraestructura.ComprasAMediasRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -28,16 +29,19 @@ final class AltaDeCompra {
     private final SucursalesRepositorio sucursales;
     private final ComprasAMediasRepositorio aMedias = new ComprasAMediasRepositorio();
     private final int diasDeRetencion;
+    private final Duration consultarTras;
 
     AltaDeCompra(
             CU139ComprarAAliado cu,
             CompraAAliadoRepositorio compras,
             SucursalesRepositorio sucursales,
-            int diasDeRetencion) {
+            int diasDeRetencion,
+            Duration consultarTras) {
         this.cu = cu;
         this.compras = compras;
         this.sucursales = sucursales;
         this.diasDeRetencion = diasDeRetencion;
+        this.consultarTras = consultarTras;
     }
 
     Compra registrarOReanudar(DSLContext dsl, EntradaCompra e, String clave, ContextoSesion ctx) {
@@ -55,6 +59,10 @@ final class AltaDeCompra {
             }
             if (!p.moneda().equals(e.moneda()) || p.monto().compareTo(e.montoEsperado()) != 0) {
                 throw CU139ComprarAAliado.otraOperacion();
+            }
+            if ("PENDIENTE_RETENCION".equals(p.estado())) {
+                // Este pedido va a estar en vuelo: preguntarle a nucleo ahora podria contestar que no hay nada.
+                aMedias.postergar(dsl, p.id(), p.intentosDeCierre(), cu.ahora().plus(consultarTras));
             }
             return p;
         }
@@ -79,7 +87,7 @@ final class AltaDeCompra {
                 Optional.empty(),
                 Optional.empty(),
                 0);
-        compras.registrar(dsl, compra);
+        compras.registrar(dsl, compra, oferta.piezaId());
         return compra;
     }
 
@@ -97,7 +105,7 @@ final class AltaDeCompra {
         var ahora = cu.ahora();
         var oferta = vendible(dsl, e, ahora);
         // Si otro envio identico la reabrio primero, este sigue con esa y no toma otra unidad.
-        if (aMedias.reabrir(dsl, p.id(), oferta.precio(), ahora)) {
+        if (aMedias.reabrir(dsl, p.id(), oferta.piezaId(), oferta.precio(), ahora)) {
             reservar(dsl, oferta);
         }
         return compras.ver(dsl, p.id()).orElseThrow();

@@ -1,0 +1,15 @@
+# #1117 · sin el cambio
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80PedidosConRolReal*"
+3 casos, 1 falla: laBajaDeTodasValeParaCualquierCategoria — [COMERCIAL] Expecting value to be true but was false
+
+# #1117 · con el cambio
+$ ./gradlew :servicios:notificaciones:{test,webTest,contractTest,integrationTest}
+BUILD SUCCESSFUL in 9m 37s
+salida 0
+test 217 · webTest 109 · contractTest 1 · integrationTest 404 · fallas 0 · salteadas 0
+$ python3 scripts/verificar_rol_real.py
+notificaciones       operaciones= 47 con_rol_real= 47 huecos=  0 conexiones_sueltas= 0
+TOTAL operaciones=768 con_rol_real=708 huecos=60
+
+# #1117 · la prueba nueva, con dev unida y los nombres finales
+servicios/notificaciones integrationTest casos 3 fallas 0 salteadas 0 · spotlessCheck en verde

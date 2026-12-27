@@ -48,6 +48,7 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
                         Reloj.delSistema()),
                 new AsientoRepositorio(),
                 new CuentaContableRepositorio(),
+                new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }
 

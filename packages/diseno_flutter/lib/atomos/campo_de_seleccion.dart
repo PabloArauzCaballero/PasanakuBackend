@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import 'hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 import 'decoracion_de_campo.dart';
@@ -179,7 +181,7 @@ class _CampoQueAbreLaHoja<T> extends StatelessWidget {
               exito: campo.exito,
               habilitado: campo.habilitado,
               icono: campo.icono,
-              sufijo: Icon(Icons.unfold_more_rounded, color: t.text3),
+              sufijo: Icon(IconosDeMarca.desplegar, color: t.text3),
             ),
             child: Text(
               vacio ? (campo.textoVacio ?? 'Elegí una opción') : nombre,

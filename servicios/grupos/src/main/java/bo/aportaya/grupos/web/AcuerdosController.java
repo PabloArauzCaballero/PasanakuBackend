@@ -124,6 +124,21 @@ public class AcuerdosController implements AcuerdosApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaAcuerdo> cancelarAcuerdo(UUID acuerdoId, UUID idempotencyKey) {
+        var ctx = sesion.actual();
+        Traza.marcarCasoDeUso("CU-63", acuerdoId.toString());
+        UUID grupoId = consultas
+                .grupoDelAcuerdo(acuerdoId, ctx)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
+
+        var respuesta = new SalidaAcuerdo();
+        respuesta.setAcuerdoId(acuerdoId);
+        respuesta.setEstado(cu63.cancelar(acuerdoId, consultas.administraElGrupo(grupoId, ctx), ctx));
+        return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
     public ResponseEntity<List<AcuerdoDelGrupo>> listarAcuerdos(
             UUID grupoId, String tipo, String estado, UUID referenciaAfectadaId) {
         var ctx = sesion.actual();

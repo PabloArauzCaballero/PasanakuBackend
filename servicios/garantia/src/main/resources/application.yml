@@ -72,6 +72,10 @@ aportaya:
         telefono: ${GARANTIA_SERVICIO_TELEFONO:}
         clave: ${GARANTIA_SERVICIO_CLAVE}
         factor-totp-semilla: ${GARANTIA_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-66 y CU-67: APAGADO. Prendido, «ejecutar» no le cambia el titular al cupo y «cerrar» no le paga a nadie. No
+      # prenderlo antes de que esas dos piezas existan (InterruptorDeReemplazoYDisolucion).
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
     expediente-automatico:
       # La clave completa es aportaya.garantia.expediente-automatico.habilitado: hasta EJEC-19d el bloque colgaba de
       # `aportaya:` (sin `garantia`) y la variable de entorno nunca encendia el consumidor.
@@ -81,6 +85,9 @@ aportaya:
       # abrir nada. El grupo de consumo lee desde el principio del topico (ver REPORTE de EJEC-19b). Apagable con
       # EXPEDIENTE_AUTOMATICO_HABILITADO=false.
       habilitado: ${EXPEDIENTE_AUTOMATICO_HABILITADO:true}
+      # R-GAR-31: los avisos que no se pudieron resolver al llegar (aportes caido, un pago en curso, gracia que corre).
+      cron: "0 */5 * * * *"
+      tanda: 50
   incumplimiento:
     # Lo que tiene el participante para presentar su descargo antes de que la declaracion quede firme. Es debido
     # proceso, no un parametro tecnico. En dias HABILES y desde que consta que el aviso se guardo (R-GAR-21): decision

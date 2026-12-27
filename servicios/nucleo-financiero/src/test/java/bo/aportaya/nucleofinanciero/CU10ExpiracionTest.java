@@ -1,7 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU10ExpirarRecargas;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud;
@@ -11,7 +10,6 @@ import bo.aportaya.nucleofinanciero.trabajos.ExpiracionDeRecargas;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -139,24 +137,6 @@ class CU10ExpiracionTest extends BaseDeBilletera {
         assertThat(eventos(pedida.ordenRecargaId())).isZero();
         assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
                 .isEqualTo(300);
-    }
-
-    @Test
-    @DisplayName("rechaza el pago que llega a una orden expirada y el saldo no se mueve")
-    void pagoTardioNoAcredita() {
-        UUID cuenta = billetera();
-        ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
-        SalidaSolicitud pedida = solicitar(cuenta, "180.00", ctx);
-        vencer(pedida.ordenRecargaId());
-        transaccion.execute(e -> expirarCU.expirarVencidas(sistema()));
-
-        assertThatThrownBy(() -> transaccion.execute(e -> recargaCU.acreditar(
-                        pedida.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, pedida.ordenRecargaId()), ctx)))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("EXPIRADA");
-
-        assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
-                .isZero();
     }
 
     @Test

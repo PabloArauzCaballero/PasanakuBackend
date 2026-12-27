@@ -17,7 +17,6 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-69 · Invitar a un contacto.
  *
- * <p>Si el destinatario esta suprimido **no se envia nada y se responde como si
- * hubiera salido bien**. Decir «esa persona pidio no recibir mensajes» ya cuenta algo
- * de ella a quien no tiene por que saberlo, y quien invita no necesita esa
- * informacion para nada.
+ * <p>Si el destinatario esta suprimido **no se pide enviarle nada y se responde lo mismo
+ * que a cualquier numero**: la invitacion existe y su enlace lo comparte quien invita. Decir «esa
+ * persona pidio no recibir mensajes» ya cuenta algo de ella a quien no tiene por que saberlo.
  *
  * <p>La aceptacion de un solo uso y la creacion de la participacion viven juntas
  * en {@link CU69Enlace}.
@@ -72,8 +70,7 @@ public class CU69Invitar {
                             || !java.util.Objects.equals(
                                     entrada.nombreSugerido(), anterior.get("nombre_sugerido", String.class)))
                         throw new ErrorDeNegocio(CodigoError.de(69, 6), "La clave corresponde a otra invitacion.");
-                    return new Resultado(
-                            Optional.of(anterior.get("id", UUID.class)), "Invitacion disponible para compartir.");
+                    return new Resultado(anterior.get("id", UUID.class), "Invitacion disponible para compartir.");
                 }
             }
             // Iniciado el grupo no se invita a nadie mas (2026-10-30). La etapa del invitado NO se mira aca: se aplica
@@ -93,18 +90,12 @@ public class CU69Invitar {
             }
             var impedimento = InvitacionAdmisible.impedimento(
                     invitaciones.hayCuposLibres(dsl, entrada.grupoId()),
-                    entrada.destinatarioSuprimido(),
-                    entrada.yaEsParticipante(),
                     0,
                     entrada.topeDeReenvios(),
                     invitaciones.emisorHabilitado(dsl, entrada.grupoId(), ctx.usuarioId()));
 
             if (impedimento.isPresent()) {
                 var motivo = impedimento.get();
-                if (motivo.seRespondeComoExito()) {
-                    // Nada se envia y nada se escribe, pero la respuesta no lo delata.
-                    return new Resultado(Optional.empty(), motivo.mensaje());
-                }
                 throw new ErrorDeNegocio(CodigoError.de(69, motivo.numero()), motivo.mensaje());
             }
 
@@ -122,16 +113,19 @@ public class CU69Invitar {
                     ahora,
                     entrada.expiraEn());
 
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "grupos.invitacion_enviada",
-                            "invitacion",
-                            invitacion,
-                            Map.of("grupoId", entrada.grupoId().toString()),
-                            UUID.fromString(ctx.traza().id())));
+            // A quien pidio no recibir no se le pide enviar nada. La respuesta no lo delata.
+            if (!entrada.destinatarioSuprimido()) {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "grupos.invitacion_enviada",
+                                "invitacion",
+                                invitacion,
+                                Map.of("grupoId", entrada.grupoId().toString()),
+                                UUID.fromString(ctx.traza().id())));
+            }
 
-            return new Resultado(Optional.of(invitacion), "Invitacion disponible para compartir.");
+            return new Resultado(invitacion, "Invitacion disponible para compartir.");
         });
     }
 
@@ -220,7 +214,6 @@ public class CU69Invitar {
             String nombreSugerido,
             String canal,
             boolean destinatarioSuprimido,
-            boolean yaEsParticipante,
             int topeDeReenvios,
             UUID tokenId,
             OffsetDateTime expiraEn) {}
@@ -235,12 +228,26 @@ public class CU69Invitar {
     @Transactional(readOnly = true)
     public void comprobarEmisor(UUID grupoId, ContextoSesion ctx) {
         datos.conContexto(interno(ctx), dsl -> {
-            if (!invitaciones.emisorHabilitado(dsl, grupoId, ctx.usuarioId()))
-                throw new ErrorDeNegocio(CodigoError.de(69, 7), "No podes invitar a este grupo.");
+            exigirQueAdministre(dsl, grupoId, ctx);
             // Antes de pedirle el enlace a identidad: un grupo iniciado no deja un token emitido sin invitacion.
             GrupoAbierto.exigir(dsl, grupoId);
             return null;
         });
+    }
+
+    /** Para revocar: administra ese grupo, aunque ya se haya iniciado. */
+    @Transactional(readOnly = true)
+    public void comprobarAdministrador(UUID grupoId, ContextoSesion ctx) {
+        datos.conContexto(interno(ctx), dsl -> {
+            exigirQueAdministre(dsl, grupoId, ctx);
+            return null;
+        });
+    }
+
+    private void exigirQueAdministre(org.jooq.DSLContext dsl, UUID grupoId, ContextoSesion ctx) {
+        if (!invitaciones.emisorHabilitado(dsl, grupoId, ctx.usuarioId())) {
+            throw new ErrorDeNegocio(CodigoError.de(69, 7), "No podes invitar a este grupo.");
+        }
     }
 
     /** Proceso interno acotado: la fila de participante está reservada por RLS incluso para su dueño. */
@@ -248,5 +255,5 @@ public class CU69Invitar {
         return ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
     }
 
-    public record Resultado(Optional<UUID> invitacionId, String mensaje) {}
+    public record Resultado(UUID invitacionId, String mensaje) {}
 }

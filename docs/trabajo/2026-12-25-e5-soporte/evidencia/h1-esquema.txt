@@ -1,0 +1,10 @@
+aplicar.sql corrida 1 EXIT=0
+aplicar.sql corrida 2 EXIT=0
+verificaciones EXIT=0
+humo EXIT=0 OK=159 FALLA=1
+sembrar corrida 1 EXIT=0
+permisos TICKET_ATENDER: SOPORTE,SUPPORT_AGENT
+sembrar corrida 2 EXIT=0
+permisos TICKET_ATENDER: SOPORTE,SUPPORT_AGENT
+humo tras actualizar el conteo, sobre la base YA sembrada: OK=133 FALLA=27 (corrida inválida: la prueba exige una base recién aplicada)
+humo en base limpia (aplicar.sql + prueba_humo.sql): OK=160 FALLA=0

@@ -127,7 +127,7 @@ class CumplimientoControllerWebTest {
         void elAprobadorNoVieneDelCuerpo() throws Exception {
             for (String campo : new String[] {"aprobadaPor", "segundaRevisionPor"}) {
                 mvc.perform(post("/cumplimiento/usuarios/{id}/diligencia", USUARIO)
-                                .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                                .with(Sesiones.como("DILIGENCIA_ELEVAR"))
                                 .header("Idempotency-Key", CLAVE)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"nivelDestino\":\"ESTANDAR\",\"documentos\":[],\"" + campo
@@ -148,7 +148,7 @@ class CumplimientoControllerWebTest {
             when(cu02Segunda.ejecutar(any(), any()))
                     .thenReturn(new CU02ElevarDiligencia.SalidaDiligencia(USUARIO, "COMPLETA", List.of(), List.of()));
             mvc.perform(post(ruta, USUARIO)
-                            .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                            .with(Sesiones.como("DILIGENCIA_CONFIRMAR"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.estado").value("COMPLETA"));
@@ -168,7 +168,7 @@ class CumplimientoControllerWebTest {
 
             mvc.perform(
                             post("/cumplimiento/usuarios/{id}/diligencia", USUARIO)
-                                    .with(Sesiones.como("ANALISTA_CUMPLIMIENTO"))
+                                    .with(Sesiones.como("DILIGENCIA_ELEVAR"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(

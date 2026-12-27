@@ -106,11 +106,17 @@ class MovimientosDeLaBilletera {
     ResponseEntity<SalidaTransferencia> transferir(
             UUID claveIdempotencia, EntradaTransferencia cuerpo, ContextoSesion ctx) {
         var destino = cuerpo.getDestino();
-        UUID cuentaDestino = resolver(destino.getTipo().getValue(), destino.getValor(), ctx);
+        String clave = claveIdempotencia.toString();
+        // Con la clave ya usada la plata ya salio: se devuelve su comprobante sin volver a resolver el nombre, que hoy
+        // puede ser
+        // de otra persona, de dos, o no saberse.
+        UUID cuentaDestino = transferencias
+                .destinoDeLaHecha(clave, ctx)
+                .orElseGet(() -> elDeUnaNueva(clave, destino.getTipo().getValue(), destino.getValor(), ctx));
 
         var salida = transferencias.ejecutar(
                 new CU12TransferirSaldo.EntradaTransferencia(
-                        claveIdempotencia.toString(),
+                        clave,
                         cuerpo.getCuentaOrigenId(),
                         cuentaDestino,
                         MapeoDeBilletera.dinero(cuerpo.getMonto()),
@@ -118,6 +124,7 @@ class MovimientosDeLaBilletera {
                         Optional.empty(),
                         Optional.ofNullable(cuerpo.getObligacionId())),
                 Optional.ofNullable(cuerpo.getEvidenciaMfa()),
+                Boolean.TRUE.equals(cuerpo.getEsOtro()),
                 ctx);
 
         var respuesta = new SalidaTransferencia();
@@ -131,16 +138,33 @@ class MovimientosDeLaBilletera {
     /** A quien va, antes de confirmarla. Se resuelve igual que al transferir: si el alias cambia de duenio, no coincide. */
     ResponseEntity<DestinoPorConfirmar> destinoDeTransferencia(
             EntradaDestinoDeTransferencia cuerpo, ContextoSesion ctx) {
-        var destino = transferencias.destino(resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx), ctx);
+        var resuelto = resolver(cuerpo.getTipo().getValue(), cuerpo.getValor(), ctx);
+        var destino = transferencias.destino(resuelto.cuenta(), ctx);
         var respuesta = new DestinoPorConfirmar();
         respuesta.setDestinoDeConfirmacion(destino.destinoDeConfirmacion());
         respuesta.setDestinatario(destino.destinatario());
+        respuesta.setNombreEnElGrupo(resuelto.nombreEnElGrupo().orElse(null));
+        respuesta.setGrupoNombre(resuelto.grupo().orElse(null));
         return ResponseEntity.ok(respuesta);
     }
 
-    private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
-        return destinos.cuenta(tipo, valor, ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+    /** Un «no hay destino» es final para la app: antes se espera a la que se este haciendo ahora con la misma clave. */
+    private UUID elDeUnaNueva(String clave, String tipo, String valor, ContextoSesion ctx) {
+        try {
+            return resolver(tipo, valor, ctx).cuenta();
+        } catch (ErrorDeNegocio sinDestino) {
+            return transferencias.destinoDeLaQueTermina(clave, ctx).orElseThrow(() -> sinDestino);
+        }
+    }
+
+    private ResolverDestino.Resuelto resolver(String tipo, String valor, ContextoSesion ctx) {
+        return destinos.resolver(tipo, valor, ctx)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(12, 2),
+                        "ALIAS".equals(tipo)
+                                ? "No encontramos a una sola persona con ese nombre en tus grupos. No se mando nada: revisalo o"
+                                        + " pedile su QR."
+                                : "Ese destino no existe."));
     }
 
     /**

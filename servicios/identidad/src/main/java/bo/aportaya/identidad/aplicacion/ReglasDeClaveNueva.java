@@ -40,7 +40,12 @@ final class ReglasDeClaveNueva {
                     case REUTILIZADA ->
                         new ErrorDeNegocio(CodigoError.de(9, 3), "Ya usaste esa clave antes. Elegi una nueva.");
                 })
-                .orElse(null);
+                .orElseGet(() -> credenciales
+                        .vigenteDe(dsl, usuario)
+                        .filter(hash -> hasheador.coincide(claveNueva.toCharArray(), hash))
+                        .map(hash ->
+                                new ErrorDeNegocio(CodigoError.de(9, 3), "Ya usaste esa clave antes. Elegi una nueva."))
+                        .orElse(null));
     }
 
     static String motivoDelCorte(AlcanceDeCuenta alcance) {

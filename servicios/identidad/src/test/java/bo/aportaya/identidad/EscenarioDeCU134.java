@@ -13,7 +13,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +23,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -37,6 +37,7 @@ abstract class EscenarioDeCU134 {
     static final String EVIDENCIA = "evidencia-step-up-de-prueba";
 
     static DSLContext dsl;
+    static DSLContext siembra;
     static TransactionTemplate transaccion;
     static FixturaDeIdentidad fixtura;
     static CU134ConsultarParticipante consulta;
@@ -44,20 +45,19 @@ abstract class EscenarioDeCU134 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
         Datos datos = new Datos(dsl);
         EvidenciaDeStepUp stepUp = (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
         var repo = new MedidasDeCuentaRepositorio();
-        consulta =
-                new CU134ConsultarParticipante(datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema());
+        consulta = new CU134ConsultarParticipante(
+                datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema(), Avisos.deIdentidad(), 120, 30);
         medidas = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_medida_cuenta
                     (version, plazo_descargo_dias_habiles, plazo_apelacion_dias_habiles,
@@ -118,17 +118,17 @@ abstract class EscenarioDeCU134 {
     }
 
     static String estadoDe(UUID usuario) {
-        return dsl.fetchValue("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchValue("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                 .toString();
     }
 
     static String telefonoDe(UUID usuario) {
-        return dsl.fetchValue("SELECT telefono_e164 FROM identidad.usuario WHERE id = ?", usuario)
+        return siembra.fetchValue("SELECT telefono_e164 FROM identidad.usuario WHERE id = ?", usuario)
                 .toString();
     }
 
     static int filasDeDinero() {
-        return dsl.fetchSingle(
+        return siembra.fetchSingle(
                         """
                         SELECT (SELECT count(*) FROM aportes.obligacion_aporte)
                              + (SELECT count(*) FROM entregas.entrega_fondo)
@@ -140,7 +140,7 @@ abstract class EscenarioDeCU134 {
     static String rechazaLaBase(String sql, Object... valores) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql, valores);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql, valores);
                 estado.setRollbackOnly();
                 return null;
             });

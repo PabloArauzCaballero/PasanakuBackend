@@ -48,7 +48,7 @@ const VISTAS = ['tablas', 'esquemas'] as const
           @if (resumen(); as r) { <ap-vista-esquemas [esquemas]="r.esquemas" /> }
         </ap-estado-de-pantalla>
       } @else {
-        <ap-barra-de-filtros [etiquetaDeBusqueda]="t.busqueda" [ayudaDeBusqueda]="t.ayudaDeBusqueda" [busqueda]="filtros().q" [selectores]="selectores()" [textoLimpiar]="t.limpiar" (busquedaChange)="filtrar('q', $event)" (selectorChange)="filtrar($event.nombre, $event.valor)" (limpiar)="limpiarTodo()" />
+        <ap-barra-de-filtros [recordarAlVolver]="true" [etiquetaDeBusqueda]="t.busqueda" [ayudaDeBusqueda]="t.ayudaDeBusqueda" [busqueda]="filtros().q" [selectores]="selectores()" [textoLimpiar]="t.limpiar" (busquedaChange)="filtrar('q', $event)" (selectorChange)="filtrar($event.nombre, $event.valor)" (limpiar)="limpiarTodo()" />
         <ap-estado-de-pantalla [recurso]="pagina" [mensajeVacio]="t.vacio" explicacionVacio="No hay tablas que mostrar. Quitá la búsqueda o elegí otro esquema; si el catálogo está vacío, pedí que lo actualicen." [etiquetaDeCarga]="t.cargando" (reintentar)="pagina.reload()">
           @if (datos(); as p) {
             @if (p.total === 0) {

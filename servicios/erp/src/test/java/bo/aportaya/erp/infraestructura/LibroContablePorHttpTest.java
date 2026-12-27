@@ -187,4 +187,23 @@ class LibroContablePorHttpTest {
         }
         assertThat(adaptador.estadoDelCircuito()).isEqualTo(OPEN);
     }
+
+    @Test
+    @DisplayName("cuentas de gasto · correcto, sin ninguna, y mal formado o caido, que es «no se pudo saber»")
+    void cuentasDeGasto() throws Exception {
+        String una =
+                "{\"cuentas\":[{\"id\":\"" + CUENTA + "\",\"codigo\":\"5.3.02\",\"nombre\":\"Gastos generales\"}]}";
+        assertThat(contra(200, una, 0, SERVICIO).cuentasDeGasto("BOB").orElseThrow())
+                .containsExactly(
+                        new bo.aportaya.erp.dominio.LibroContable.CuentaDeGasto(CUENTA, "5.3.02", "Gastos generales"));
+        assertThat(consulta.get()).isEqualTo("moneda=BOB");
+        assertThat(contra(200, "{\"cuentas\":[]}", 0, SERVICIO).cuentasDeGasto("BOB"))
+                .contains(List.of());
+        assertThat(contra(200, una.replace("Gastos generales", " "), 0, SERVICIO)
+                        .cuentasDeGasto("BOB"))
+                .isEmpty();
+        assertThat(contra(200, "{}", 0, SERVICIO).cuentasDeGasto("BOB")).isEmpty();
+        assertThat(contra(500, "", 0, SERVICIO).cuentasDeGasto("BOB")).isEmpty();
+        assertThat(contra(200, una, 1000, SERVICIO).cuentasDeGasto("BOB")).isEmpty();
+    }
 }

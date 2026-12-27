@@ -81,6 +81,9 @@ class MisComprasWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 
     @MockitoBean
@@ -144,7 +147,9 @@ class MisComprasWebTest {
                 Optional.empty(),
                 Optional.empty(),
                 false,
-                Optional.empty());
+                Optional.empty(),
+                Optional.of(OffsetDateTime.of(2026, 12, 20, 10, 0, 0, 0, ZoneOffset.UTC)),
+                puedeCalificar ? Optional.of("ALMACEN") : Optional.empty());
     }
 
     @Test
@@ -160,6 +165,8 @@ class MisComprasWebTest {
                 .andExpect(jsonPath("$.items[0].compraId").value(COMPRA.toString()))
                 .andExpect(jsonPath("$.items[0].monto.monto").value("120.00"))
                 .andExpect(jsonPath("$.items[0].monto.moneda").value("BOB"))
+                .andExpect(jsonPath("$.items[0].categoriaCodigo").value("ALMACEN"))
+                .andExpect(jsonPath("$.items[1].categoriaCodigo").doesNotExist())
                 .andExpect(jsonPath("$.items[0].socio.nombre").value("Café de Prueba S.R.L."))
                 .andExpect(jsonPath("$.items[0].puedeCalificar").value(true))
                 .andExpect(jsonPath("$.items[1].resenaId").value(RESENA.toString()))

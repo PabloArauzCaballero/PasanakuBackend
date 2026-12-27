@@ -1,6 +1,7 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/organismos/tarjeta_de_invitacion.dart';
@@ -57,6 +58,7 @@ class VistaEnlaceDelGrupo extends StatelessWidget {
       children: [
         if (e == null)
           EstadoVacio(
+            icono: IconosDeMarca.compartir,
             titulo: trabajando ? null : TextosEnlaceDelGrupo.sinEnlaceTitulo,
             mensaje: trabajando
                 ? TextosEnlaceDelGrupo.preparando

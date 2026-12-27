@@ -48,10 +48,10 @@ const FILAS_POR_PAGINA = [10, 20, 50]
       <ap-barra-de-filtros
         [etiquetaDeBusqueda]="t.busqueda"
         [ayudaDeBusqueda]="t.ayudaBusqueda"
-        [busqueda]="filtros().q"
+        [busqueda]="busqueda()"
         [selectores]="selectores()"
         [textoLimpiar]="t.limpiarFiltros"
-        (busquedaChange)="filtrar('q', $event)"
+        (busquedaChange)="buscar($event)"
         (selectorChange)="filtrar($event.nombre, $event.valor)"
         (limpiar)="limpiarTodo()"
       />
@@ -112,9 +112,12 @@ export class EntradaDeAdmision {
     inject(ExplicadorDeVista).fijar(textosAdmisiones.bandejaProposito)
   }
 
+  /** Busca por el nombre del postulante: vive en memoria y se pierde al salir. Nunca en la dirección (regla 90.2.2). */
+  protected readonly busqueda = signal('')
+
   protected readonly filtros = computed(() => {
     const q = this.consulta()
-    return { q: q?.get('q') ?? '', estado: q?.get('estado') ?? '' }
+    return { estado: q?.get('estado') ?? '' }
   })
 
   protected readonly paginaActual = computed(() => Number(this.consulta()?.get('pagina') ?? 1) || 1)
@@ -134,7 +137,7 @@ export class EntradaDeAdmision {
     const activo = this.recursoActivo()
     const items = activo.hasValue() ? (activo.value() ?? []) : []
     const f = this.filtros()
-    const termino = f.q.trim().toLowerCase()
+    const termino = this.busqueda().trim().toLowerCase()
     // «Escalada» no es un estado de la base: ya vino filtrada del servidor, no se vuelve a comparar contra `estado`.
     const filtroEstado = this.enEscaladas() ? '' : f.estado.trim().toUpperCase()
 
@@ -172,8 +175,14 @@ export class EntradaDeAdmision {
     void this.router.navigate([], { relativeTo: this.ruta, queryParams: cambios, queryParamsHandling: 'merge' })
   }
 
+  protected buscar(texto: string): void {
+    this.busqueda.set(texto)
+    this.filtrar('pagina', '')
+  }
+
   protected limpiarTodo(): void {
-    void this.router.navigate([], { relativeTo: this.ruta, queryParams: { q: null, estado: null, pagina: null }, queryParamsHandling: 'merge' })
+    this.busqueda.set('')
+    void this.router.navigate([], { relativeTo: this.ruta, queryParams: { estado: null, pagina: null }, queryParamsHandling: 'merge' })
   }
 
   protected abrir(): void {

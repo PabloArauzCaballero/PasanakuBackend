@@ -1,0 +1,44 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "El pago a un negocio por una compra en la tienda, reversado (CU-14). Publicidad lo consume para que la compra no siga figurando como cobrada. Productor: CU14ReversarTransaccion por su outbox (EventosDelReverso). Consumidor: ConsumidorDeReversosKafka, probado por CU139PagoRevertidoTest desde este archivo.",
+ "topico": "aportaya.nucleo_financiero.transaccion_reversada",
+ "tipo": "nucleo_financiero.transaccion_reversada",
+ "agregado": "reverso_transaccion",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "transaccionOriginalId": "uuid de la transacción que se revierte",
+  "transaccionReversoId": "uuid de la transacción REVERSO",
+  "tipo": "tipo del reverso: ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD (ck_reverso_transaccion_tipo)",
+  "origenTipo": "origen de la transacción revertida; el pago a un negocio es COMPRA_A_ALIADO",
+  "origenId": "uuid del origen; para COMPRA_A_ALIADO, la RETENCIÓN de la compra",
+  "monto": "importe revertido, cadena decimal con dos decimales (aditivo)",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
+ },
+ "camposOpcionales": {
+  "asientoContraId": "uuid del contra-asiento en el mayor; ausente si la transacción original no tenía asiento (aditivo)"
+ },
+ "consumidorExige": [
+  "origenTipo",
+  "origenId"
+ ],
+ "ejemplo": {
+  "transaccionOriginalId": "f0000000-0000-4000-8000-000000000001",
+  "transaccionReversoId": "f0000000-0000-4000-8000-000000000002",
+  "tipo": "ERROR_OPERATIVO",
+  "origenTipo": "COMPRA_A_ALIADO",
+  "origenId": "f0000000-0000-4000-8000-000000000003",
+  "monto": "120.00",
+  "moneda": "BOB",
+  "asientoContraId": "f0000000-0000-4000-8000-000000000004"
+ },
+ "garantias": [
+  "la compra queda marcada UNA vez, llegue el aviso antes o después de conocerse el pago",
+  "el estado y el stock de la compra no cambian",
+  "un reverso de otro origen no toca ninguna compra"
+ ]
+}

@@ -1,0 +1,17 @@
+# H3 · Ciclo por HTTP contra notificaciones real, repetido con el registro sellado (sesiones reales de identidad; la evidencia la firma un DOBLE)
+SMS_LOCAL activo antes: t · accion: APAGAR
+sin token                                                      -> 401 
+evidencia de otro recurso                                      -> 422 AP-CU83-16
+Ana propone                                                    -> 201 PENDIENTE
+Ana repite el mismo pedido (misma clave)                       -> 201 PENDIENTE
+  mismo id: True · activo sigue: t
+Ana quiere aprobar lo suyo                                     -> 409 AP-CU83-13
+Beto aprueba                                                   -> 200 APLICADO
+  activo ahora: f
+Beto aprueba otra vez                                          -> 409 AP-CU83-14
+operacion.encendido: [False]
+Beto propone volver atras                                      -> 201 PENDIENTE
+Ana aprueba                                                    -> 200 APLICADO
+  activo al final: t
+ENCENDER|APLICADO|t|t
+APAGAR|APLICADO|t|t

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * PR11-Sesion.Frontend, H3.S4 — kill-test #2 del carril: "F5 sobre `/operacion/reclamos`
@@ -14,7 +15,7 @@ import { expect, test } from '@playwright/test'
  * (`renovarSesion`, ADR-010). Se sigue interceptando para fijar cada respuesta del caso
  * (200/401/500) en vez de depender del ejemplo que sirva el mock.
  */
-const REFRESCO_OK = { acceso: 't-refrescado', permisos: ['ver:operacion'], rol: 'oficial' }
+const REFRESCO_OK = { acceso: 't-refrescado', permisos: permisosDeCargo('TESORERIA'), rol: 'TESORERIA' }
 
 test.describe('restaurar sesión al recargar', () => {
   test('F5 sobre una ruta protegida con cookie válida vuelve a esa ruta, no al login', async ({ page }) => {

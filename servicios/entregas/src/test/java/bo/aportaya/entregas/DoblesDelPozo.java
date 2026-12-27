@@ -66,9 +66,16 @@ final class DoblesDelPozo {
     static final class Aportes implements RecaudoDelPozo {
 
         private Optional<Recaudo> respuesta = Optional.empty();
+        private boolean sinObligaciones;
         final AtomicInteger consultas = new AtomicInteger();
 
+        /** Contesta que todavia no hay obligaciones en el periodo (AP-CU21-05). */
+        void sinObligaciones() {
+            this.sinObligaciones = true;
+        }
+
         void responde(Recaudo recaudo) {
+            this.sinObligaciones = false;
             this.respuesta = Optional.of(recaudo);
         }
 
@@ -79,6 +86,9 @@ final class DoblesDelPozo {
         @Override
         public Optional<Recaudo> consultar(UUID periodoId) {
             consultas.incrementAndGet();
+            if (sinObligaciones) {
+                throw new PeriodoSinObligaciones(periodoId);
+            }
             return respuesta;
         }
     }

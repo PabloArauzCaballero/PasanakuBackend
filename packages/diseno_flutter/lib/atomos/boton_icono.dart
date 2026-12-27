@@ -11,6 +11,7 @@ class BotonIcono extends StatelessWidget {
     required this.icono,
     required this.etiqueta,
     required this.onPressed,
+    this.principal = false,
   });
 
   final IconData icono;
@@ -18,6 +19,9 @@ class BotonIcono extends StatelessWidget {
   /// Lo que dice el lector: un botón de ícono sin etiqueta no existe para nadie.
   final String etiqueta;
   final VoidCallback? onPressed;
+
+  /// La acción principal de su barra (enviar un mensaje): verde lleno, como `Boton` primario.
+  final bool principal;
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +32,12 @@ class BotonIcono extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icono, size: Espacio.s5 - Espacio.s1 / 2),
         tooltip: etiqueta,
-        color: t.text,
+        color: principal ? t.sobreVerdeSolido : t.text,
         disabledColor: t.text3,
         style: IconButton.styleFrom(
-          backgroundColor: t.surface,
+          backgroundColor: principal && onPressed != null
+              ? t.verdeSolido
+              : t.surface,
           shape: CircleBorder(
             side: Theme.of(context).brightness == Brightness.dark
                 ? BorderSide(color: t.border, width: Borde.fino)

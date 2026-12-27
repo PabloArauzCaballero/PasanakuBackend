@@ -67,6 +67,7 @@ normas: [ASFI gobierno corporativo, control interno, protección de datos]
 | 4a | Un indicador falla su meta sin explicación cargada | Aparece como pendiente del dueño en la sesión del comité |
 | 5a | Muestra por debajo del mínimo de casos | Se suprime el valor con la leyenda correspondiente (`R-SEG-03`) |
 | — | Indicador nuevo sin historia | Se muestra sin variación, no con cero: no hay comparación posible todavía |
+| — | El período anterior falta, usa otra versión de la definición o no llega a su mínimo de casos | Se muestra sin variación. Un día, un mes y un año no se comparan entre sí |
 | — | Dato corregido después de publicado | Se recalcula el período afectado y **queda registrado que se corrigió**, con la fecha |
 | — | Pedido de un indicador a medida | Va por [[CU-58 Definir, programar y exportar un reporte]]; el tablero no se llena de excepciones |
 
@@ -177,6 +178,30 @@ Entonces el valor se suprime y se informa el motivo
 Dado un cambio en la definición de un indicador
 Cuando se recalcula la serie
 Entonces la serie anterior sigue disponible y el corte queda señalado
+
+Dado un mes anterior por debajo del mínimo
+Cuando se publica el mes actual
+Entonces ese punto no sale en la serie ni se deja deducir por la variación
+
+Dado un indicador oculto
+Cuando se publica
+Entonces tampoco se dice cuántos casos eran
+
+Dado un indicador con foto diaria y mensual
+Cuando se publica el mes
+Entonces la serie trae meses y la variación compara contra el mes anterior, no contra un día
+
+Dado un período anterior sin foto
+Cuando se publica el actual
+Entonces no hay variación: el valor de dos períodos atrás no es «el período anterior»
+
+Dado un cambio de fórmula
+Cuando se publica el primer período con la nueva
+Entonces no hay variación contra la vieja y cada punto dice su versión
+
+Dado un período recalculado con la fórmula nueva
+Cuando se pide la serie
+Entonces sale un solo punto de ese período, el de la versión del valor publicado
 ```
 
 ## Ver también

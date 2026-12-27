@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -20,7 +20,7 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,18 +36,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CU08StepUpConRolRealTest {
 
     private static DSLContext dsl;
+    private static DSLContext siembra;
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
     private static ReglasDeGobierno reglas;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
         var consumidas = new EvidenciaStepUpConsumidaRepositorio(dsl);
         EvidenciaDeStepUp firmaDoble = (actor, evidencia, acto, recurso) -> consumidas.consumir(
                 UUID.fromString(evidencia),
@@ -66,7 +66,8 @@ class CU08StepUpConRolRealTest {
 
         exigirComoServicio(operador, jti);
 
-        assertThat(dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
+        assertThat(siembra.fetchValue(
+                        "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti))
                 .isEqualTo(1);
     }
 
@@ -84,7 +85,7 @@ class CU08StepUpConRolRealTest {
 
     private static void exigirComoServicio(UUID operador, UUID jti) {
         transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             reglas.exigirStepUp(
                     ContextoSesion.de(
                             operador, "BACKOFFICE", new Traza(UUID.randomUUID().toString())),

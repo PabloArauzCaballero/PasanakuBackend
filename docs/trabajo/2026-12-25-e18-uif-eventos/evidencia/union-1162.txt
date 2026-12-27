@@ -1,0 +1,19 @@
+Union sobre e49283b03 (#1162), 2026-12-25
+$ ./gradlew cumplimiento, nucleo-financiero, auditoria (test, integrationTest, webTest, contractTest, testBarrido; e2eTest de cumplimiento), contratos de erp, notificaciones, aportes y garantia, comun-pruebas -> 0 fallas
+cumplimiento:test pruebas=61 fallas=0
+cumplimiento:integrationTest pruebas=479 fallas=0
+cumplimiento:webTest pruebas=146 fallas=0
+cumplimiento:contractTest pruebas=6 fallas=0
+nucleo-financiero:test pruebas=175 fallas=0
+nucleo-financiero:integrationTest pruebas=1075 fallas=0
+nucleo-financiero:webTest pruebas=202 fallas=0
+nucleo-financiero:contractTest pruebas=19 fallas=0
+auditoria:test pruebas=93 fallas=0
+auditoria:integrationTest pruebas=122 fallas=0
+auditoria:webTest pruebas=101 fallas=0
+$ aplicar.sql y sembrar.sql dos veces -> mismo conteo (1349) · prueba_humo.sql -> 173 OK, 0 FALLA
+$ todos los scripts/verificar_*.py -> 0
+$ backoffice: lint TODO OK · test:front 1937 passed · a11y rc=0 · visual-operaciones-uif 30 passed
+
+La primera corrida encontro dos pruebas propias que sembraban devoluciones sin su movimiento original (R-BIL-51 las rechaza): se
+corrigio la siembra de la prueba, no la regla.

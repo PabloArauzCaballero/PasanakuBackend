@@ -90,6 +90,21 @@ public abstract class LecturasDeMedidasRepositorio {
                 .map(LecturasDeMedidasRepositorio::expediente);
     }
 
+    /** Si es SU expediente y ya lo sabe. La condicion va en la consulta: lo ajeno y lo que todavia no se le aviso no salen. */
+    public boolean esDeLaTitular(DSLContext dsl, UUID id, UUID usuarioId) {
+        return dsl.fetchExists(
+                EXPEDIENTE_MEDIDA_CUENTA,
+                EXPEDIENTE_MEDIDA_CUENTA
+                        .ID
+                        .eq(id)
+                        .and(EXPEDIENTE_MEDIDA_CUENTA.USUARIO_ID.eq(usuarioId))
+                        .and(EXPEDIENTE_MEDIDA_CUENTA
+                                .CAUTELAR
+                                .isTrue()
+                                .or(EXPEDIENTE_MEDIDA_CUENTA.FIRME_EN.isNotNull())
+                                .or(EXPEDIENTE_MEDIDA_CUENTA.NOTIFICADA_EN.isNotNull())));
+    }
+
     /** Bloquea la fila para la transicion: dos decisiones simultaneas no pasan las dos. */
     public Optional<Expediente> paraActualizar(DSLContext dsl, UUID id) {
         return dsl.selectFrom(EXPEDIENTE_MEDIDA_CUENTA)

@@ -25,6 +25,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
     await responder(f, primera, OK)
     expect(filasDe<CierreDiarioEnLista>(f)).toEqual(OK.items)
     expect(texto(f)).toContain('· sin moneda')
+    expect(texto(f)).toContain('Todavía no se compara el recaudo con el extracto del banco')
     expect(boton(f, 'Eliminar')).toBeUndefined()
     boton(f, 'Siguiente')!.click()
     const segunda = listado()
@@ -34,12 +35,12 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
   })
 
   it('aceptado: Contabilidad abre el formulario desde «Cerrar un día» (con los prerrequisitos) y un cierre vuelve a pedir el historial', async () => {
-    const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER', 'CONTABILIDAD'])
+    const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER', 'CIERRE_DIARIO_EJECUTAR'])
     await responder(f, listado(), OK)
     expect(f.nativeElement.querySelector('ap-formulario-de-cierre')).toBeNull()
     boton(f, 'Cerrar un día')!.click()
     await asentar(f)
-    expect(texto(f)).toContain('Solo se cierra un día ya terminado en La Paz')
+    expect(texto(f)).toContain('Los días se cierran en orden')
     const formulario = f.debugElement.query((d) => d.componentInstance instanceof FormularioDeCierre).componentInstance as FormularioDeCierre
     formulario.cerrado.emit({} as SalidaCierreDiario)
     await responder(f, listado(), OK)
@@ -56,7 +57,7 @@ describe('PantallaDeCierres · [UI contra HTTP simulado] CU-51', () => {
     expect(filasDe<CierreDiarioEnLista>(f)).toEqual(FILA.cuadrado ? [OBSERVADO] : [FILA, OBSERVADO])
   })
 
-  it('límite: sin el rol CONTABILIDAD no hay botón ni formulario (lo explica) y la lista vacía se explica', async () => {
+  it('límite: sin CIERRE_DIARIO_EJECUTAR no hay botón ni formulario (lo explica) y la lista vacía se explica', async () => {
     const f = await montar(PantallaDeCierres, ['AUDITORIA_LEER'])
     await responder(f, listado(), PAGINA_VACIA_DESC)
     expect(boton(f, 'Cerrar un día')).toBeUndefined()

@@ -23,7 +23,8 @@ public interface ProveedorDeDesembolso {
 
     /**
      * Lo que el proveedor afirma. {@code eventoId} identifica el aviso para deduplicarlo; {@code monto} es lo que dice
-     * haber pagado (con su moneda, regla 91.1.2).
+     * haber pagado (con su moneda, regla 91.1.2). Con {@link Tipo#DEVOLUCION} la plata de la orden VOLVIO: {@code monto} es lo
+     * que volvio, {@code referencia} la de la devolucion y {@code codigoError} por que.
      */
     record AvisoDelProveedor(
             String eventoId,
@@ -32,7 +33,13 @@ public interface ProveedorDeDesembolso {
             String referencia,
             String codigoError,
             String mensaje,
-            Dinero monto) {}
+            Dinero monto,
+            Tipo tipo) {}
+
+    enum Tipo {
+        PAGO,
+        DEVOLUCION
+    }
 
     final class AvisoIlegible extends Exception {
         public AvisoIlegible(String motivo) {

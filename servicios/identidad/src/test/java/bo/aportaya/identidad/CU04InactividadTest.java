@@ -26,7 +26,7 @@ class CU04InactividadTest extends BaseDeCU04 {
 
     @BeforeEach
     void armarRefresco() {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -59,7 +59,7 @@ class CU04InactividadTest extends BaseDeCU04 {
     }
 
     private void inactivaDesde(UUID sesion, String intervalo) {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.sesion SET ultima_actividad_en = now() - ?::interval WHERE id = ?",
                 intervalo,
                 sesion);
@@ -68,7 +68,7 @@ class CU04InactividadTest extends BaseDeCU04 {
     private String emitir(UUID usuario, UUID sesion) {
         return transaccion
                 .execute(e -> {
-                    dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+                    siembra.execute(SEARCH_PATH_DEL_SERVICIO);
                     return refresco.emitir(
                             usuario,
                             sesion,
@@ -81,14 +81,14 @@ class CU04InactividadTest extends BaseDeCU04 {
 
     private RenovarSesion.Renovacion renovar(String token) {
         return transaccion.execute(e -> {
-            dsl.execute(SEARCH_PATH_DEL_SERVICIO);
+            siembra.execute(SEARCH_PATH_DEL_SERVICIO);
             return refresco.renovar(
                     token, "127.0.0.1", "prueba", UUID.randomUUID().toString());
         });
     }
 
     private String motivoDe(UUID sesion) {
-        Object motivo = dsl.fetchValue("SELECT motivo_revocacion FROM identidad.sesion WHERE id = ?", sesion);
+        Object motivo = siembra.fetchValue("SELECT motivo_revocacion FROM identidad.sesion WHERE id = ?", sesion);
         return motivo == null ? null : motivo.toString();
     }
 
@@ -116,7 +116,7 @@ class CU04InactividadTest extends BaseDeCU04 {
 
         assertThat(renovar(token).renovada()).isTrue();
         assertThat(motivoDe(sesion[0])).isNull();
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT ultima_actividad_en > now() - interval '1 minute' FROM identidad.sesion WHERE id = ?",
                         sesion[0]))
                 .isEqualTo(true);

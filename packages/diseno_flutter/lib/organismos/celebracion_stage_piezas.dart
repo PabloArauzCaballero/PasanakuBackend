@@ -77,7 +77,7 @@ class _ContadorDePuntos extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.auto_awesome,
+            IconosDeMarca.mejorar,
             color: celebracion.tier.colorPrimario,
             size: 18,
           ),

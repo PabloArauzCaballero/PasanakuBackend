@@ -18,7 +18,7 @@ const ROLES_PERMITIDOS = ['PLATAFORMA', 'SEGURIDAD'] as const
  * así que el rol de catálogo se lee de `permisos`, donde identidad agrega el código de cada
  * rol vigente (`EmitirAcceso`). Sin esto, toda pantalla de Sistemas redirigía a Operación.
  */
-const ROLES_DE_CATALOGO = ['ADMIN_PLATAFORMA', 'RESPONSABLE_SEGURIDAD'] as const
+const ROLES_DE_CATALOGO = ['ADMIN_PLATAFORMA', 'RESPONSABLE_SEGURIDAD', 'SYSTEMS_ADMIN'] as const
 
 export const soloRolesDeSistemas: CanMatchFn = (_ruta, segmentos) => {
   const sesion = inject(Sesion)

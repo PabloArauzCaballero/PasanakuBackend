@@ -75,6 +75,17 @@ class RelevoConfiguracionTest {
     }
 
     @Test
+    @DisplayName("166: el proceso de apartar un aviso existe solo cuando se lo pide, con su accion y su aviso")
+    void apartadoSoloSiSePide() {
+        contexto.run(ctx -> assertThat(ctx).doesNotHaveBean(ApartadoPorArranque.class));
+        var pedido = contexto.withPropertyValues(
+                "aportaya.outbox.apartado.accion=PROPONER", "aportaya.outbox.habilitado=false");
+        pedido.withPropertyValues("aportaya.outbox.apartado.evento=c0570d1a-0000-4000-8000-000000000001")
+                .run(ctx -> assertThat(ctx).hasSingleBean(ApartadoPorArranque.class));
+        pedido.run(ctx -> assertThat(ctx).as("sin decir cual, no arranca").hasFailed());
+    }
+
+    @Test
     @DisplayName("hay un LockProvider sobre <esquema>.shedlock")
     void hayLockProvider() {
         contexto.run(ctx -> assertThat(ctx).hasSingleBean(LockProvider.class));

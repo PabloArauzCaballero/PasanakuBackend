@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
 
     private static int rastro(UUID consultor, UUID afectado) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("comun.registro_acceso_datos"),
                 DSL.field("usuario_consultor_id")
                         .eq(consultor)
@@ -26,13 +26,13 @@ class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
     private static UUID operadorDeSoporte() {
         UUID operador = persona();
         UUID rol = fixtura.rolGlobal("GU_RASTRO_" + UUID.randomUUID().toString().substring(0, 8));
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.permiso (codigo, descripcion, recurso, accion, nivel_riesgo)
                 VALUES ('PARTICIPANTES_LEER', 'Leer participantes (CU-134)', 'usuario', 'LEER', 'MEDIO')
                 ON CONFLICT (codigo) DO NOTHING
                 """);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol_permiso (rol_id, permiso_id)
                 SELECT ?, id FROM identidad.permiso WHERE codigo = 'PARTICIPANTES_LEER'
@@ -57,7 +57,7 @@ class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
 
         assertThat(vista).isPresent();
         assertThat(rastro(lector, titular)).isEqualTo(1);
-        assertThat(String.valueOf(dsl.fetchValue(
+        assertThat(String.valueOf(siembra.fetchValue(
                         "SELECT ip_origen::text FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                         lector)))
                 .startsWith("10.0.0.8");

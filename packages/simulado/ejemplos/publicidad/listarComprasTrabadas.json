@@ -1,0 +1,62 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarComprasTrabadas",
+  "metodo": "get",
+  "ruta": "/publicidad/compras/trabadas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "cfd48620-7987-420e-8653-b42e495bb82e",
+            "socioId": "eef1a9ff-a9d0-4fc9-8721-e63698c1f9c8",
+            "negocio": "negocio",
+            "paso": "PAGAR_AL_NEGOCIO",
+            "desde": "2026-01-15T10:30:00Z",
+            "intentos": 0,
+            "ultimoError": "ultimoError",
+            "seReintentaSola": true,
+            "proximoIntentoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "cfd48620-7987-420e-8653-b42e495bb82e",
+            "socioId": "eef1a9ff-a9d0-4fc9-8721-e63698c1f9c8",
+            "negocio": "negocio",
+            "paso": "PAGAR_AL_NEGOCIO",
+            "desde": "2026-01-15T10:30:00Z",
+            "intentos": 0,
+            "ultimoError": "ultimoError",
+            "seReintentaSola": true,
+            "proximoIntentoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU139-01",
+        "mensaje": "Precio cambio",
+        "detalle": {},
+        "trazaId": "traza-listarComprasTrabadas-rechazo"
+      }
+    }
+  }
+}

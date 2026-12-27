@@ -89,6 +89,9 @@ class UsuariosFotoDePerfilWebTest {
     private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
+    @MockitoBean
     private OperadorQueOrigina operadorQueOrigina;
 
     @MockitoBean
@@ -189,5 +192,24 @@ class UsuariosFotoDePerfilWebTest {
                 .andExpect(jsonPath("$.nombreCompleto").value("Ana Maria Mendoza"))
                 .andExpect(jsonPath("$.tieneFotoDePerfil").value(true))
                 .andExpect(jsonPath("$.telefono").value("+59170000077"));
+    }
+
+    @Test
+    @DisplayName(
+            "tipo de respuesta: pedir JSON da el archivo igual, y un rechazo sale en JSON aunque solo se acepte el archivo")
+    void tipoDeRespuesta() throws Exception {
+        when(fotoDePerfil.ver(any()))
+                .thenReturn(
+                        Optional.of(new ContenidoAlmacenado(new ByteArrayInputStream(FOTO), FOTO.length, "image/jpeg")))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(1, 1), "No se puede."));
+
+        mvc.perform(get(RUTA).header("Accept", "application/json").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/jpeg"));
+        mvc.perform(get(RUTA).header("Accept", "image/jpeg").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU01-01"));
     }
 }

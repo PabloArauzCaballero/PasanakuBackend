@@ -2,20 +2,32 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
+import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
+import bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir;
+import bo.aportaya.entregas.dominio.CuentaPorDecidir;
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorConfirmar;
+import bo.aportaya.entregas.web.generado.modelo.CuentaPorVerificar;
 import bo.aportaya.entregas.web.generado.modelo.Dinero;
+import bo.aportaya.entregas.web.generado.modelo.EntregaDetenida;
 import bo.aportaya.entregas.web.generado.modelo.EntregaEnLista;
 import bo.aportaya.entregas.web.generado.modelo.EstadoDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.FondeoDeLaEntrega;
+import bo.aportaya.entregas.web.generado.modelo.LigaduraDeCuentaDestino;
 import bo.aportaya.entregas.web.generado.modelo.LineaDeDeduccion;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.MiCobroCuentaDestino;
 import bo.aportaya.entregas.web.generado.modelo.MiCobroEntrega;
 import bo.aportaya.entregas.web.generado.modelo.OrdenVivaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregasDetenidas;
+import bo.aportaya.entregas.web.generado.modelo.RechazoQueSeRevisa;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 /** El puente entre el {@code Dinero} del contrato y el del dominio. */
 final class MapeoDeEntregas {
@@ -28,6 +40,27 @@ final class MapeoDeEntregas {
                 Moneda.valueOf(valor.getMoneda().getValue()));
     }
 
+    static CuentaPorVerificar cuenta(RevisarCuentaPorDecidir.Vista vista) {
+        CuentaPorDecidir c = vista.cuenta();
+        var salida = new CuentaPorVerificar();
+        salida.setCuentaId(c.id());
+        salida.setNumeroEnmascarado(c.numeroEnmascarado());
+        salida.setEntidadFinanciera(TextoSinDatosPersonales.de(c.entidad())); // la escribio la persona
+        salida.setTipoCuenta(CuentaPorVerificar.TipoCuentaEnum.fromValue(c.tipo()));
+        salida.setMoneda(CuentaPorVerificar.MonedaEnum.fromValue(c.moneda()));
+        salida.setEstado(CuentaPorVerificar.EstadoEnum.fromValue(c.estado()));
+        salida.setHuella(c.huella());
+        vista.rechazo().ifPresent(r -> {
+            var previo = new RechazoQueSeRevisa();
+            previo.setMotivo(r.motivo());
+            previo.setEntidadFinanciera(r.entidad());
+            previo.setTipoCuenta(r.tipo());
+            previo.setMoneda(r.moneda());
+            salida.setRechazoPrevio(previo);
+        });
+        return salida;
+    }
+
     static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero valor) {
         var salida = new Dinero();
         salida.setMonto(valor.monto().setScale(2, RoundingMode.UNNECESSARY).toPlainString());
@@ -38,6 +71,32 @@ final class MapeoDeEntregas {
     /** Un importe de la base con su moneda (columna al lado, regla 91.1.2); nulo si no hay. */
     static Dinero dinero(BigDecimal monto, String moneda) {
         return monto == null ? null : dinero(bo.aportaya.plataforma.dominio.Dinero.de(monto, Moneda.valueOf(moneda)));
+    }
+
+    static PaginaDeEntregasDetenidas detenidas(List<bo.aportaya.entregas.dominio.EntregaDetenida> filas, int limite) {
+        var salida = new PaginaDeEntregasDetenidas();
+        salida.setItems(filas.stream()
+                .map(d -> {
+                    boolean fallida = "FALLIDA".equals(d.estado());
+                    var x = new EntregaDetenida();
+                    x.setPeriodoId(d.periodoId());
+                    x.setGrupoId(d.grupoId());
+                    x.setSituacion(
+                            fallida ? EntregaDetenida.SituacionEnum.FALLIDA : EntregaDetenida.SituacionEnum.ATASCADA);
+                    x.setMotivo(d.motivo());
+                    x.setIntentos(d.intentos());
+                    x.setDesde(d.desde());
+                    x.setProximoIntentoEn(fallida ? null : d.proximoIntentoEn());
+                    x.setRetomaPedidaPor(d.pedidaPor());
+                    x.setRetomaPedidaEn(d.pedidaEn());
+                    x.setMotivoDeLaRetoma(d.motivoDeLaRetoma());
+                    return x;
+                })
+                .toList());
+        if (filas.size() == limite) {
+            salida.setProximo(filas.get(limite - 1).periodoId());
+        }
+        return salida;
     }
 
     static VistaDeEntrega vista(ConsultarEntregas.Vista v) {
@@ -173,6 +232,23 @@ final class MapeoDeEntregas {
         respuesta.setCubiertoMutual(dinero(c.cubiertoMutual()));
         respuesta.setPendiente(dinero(c.pendiente()));
         respuesta.setEsNuevo(false);
+        return respuesta;
+    }
+
+    /** CU-18 · que cuenta se va a confirmar y con que ligadura. */
+    static CuentaPorConfirmar porConfirmar(CuentaDestinoConfirmada.PorConfirmar acto) {
+        var ligadura = new LigaduraDeCuentaDestino();
+        ligadura.setCuentaBilleteraId(acto.ligadura().usuarioId());
+        ligadura.setInstrumentoDestinoId(acto.ligadura().destinoId());
+        ligadura.setMonto(LigaduraDeCuenta.MONTO);
+        ligadura.setMoneda(acto.ligadura().moneda());
+        ligadura.setClaveIdempotencia(acto.ligadura().clave());
+        var respuesta = new CuentaPorConfirmar();
+        respuesta.setNumeroEnmascarado(acto.numeroEnmascarado());
+        respuesta.setEntidadFinanciera(acto.entidad());
+        respuesta.setHayQueConfirmar(acto.hayQueConfirmar());
+        respuesta.setProposito(LigaduraDeCuenta.PROPOSITO);
+        respuesta.setLigadura(ligadura);
         return respuesta;
     }
 }

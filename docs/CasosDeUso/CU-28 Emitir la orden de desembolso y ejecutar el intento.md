@@ -89,7 +89,7 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 
 - **Cuenta destino que deja de estar apta con la orden en vuelo (R10-18, `R-DES-07`).** Antes de acreditar o de
   reintentar se vuelve a mirar la cuenta: si ya no está apta, la orden queda `RETENIDA` (no se acredita ni se
-  reintenta; incidencia del sistema). Un operador distinto de quien la emitió, con su segundo factor, la anula
+  reintenta; incidencia del sistema). Un operador distinto de quien la emitió y de quien cobra la entrega, con su segundo factor, la anula
   (`POST /desembolsos/{ordenId}/anulacion` → `CANCELADA`) y la entrega admite otra orden. No se anula una `RETENIDA`
   con pago informado (AP-CU28-16): se resuelve por la incidencia.
 - **Anular una orden que llegó al proveedor (R10-23, nunca dos pagos).** Si la `RETENIDA` tiene un intento abierto
@@ -97,6 +97,18 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
   referencia; no contesta o no se sabe → `ANULACION_PENDIENTE` (sigue viva: la entrega no admite otra orden); rechaza →
   vuelve a `RETENIDA` con incidencia CRITICA (AP-CU28-21). La base no deja pasar a `CANCELADA` una orden con intento
   abierto sin esa referencia.
+
+- **El banco devuelve la plata (`R-DES-10`).** Llega por el mismo aviso firmado, con tipo `DEVOLUCION`. La orden queda
+  `DEVUELTA_POR_BANCO`, que es final; la entrega vuelve a `AUTORIZADA`, sin fecha ni monto pagado, y se paga con otra orden, a otra cuenta si el motivo es de la cuenta (`AP-CU28-29`). Quién la ordena está por decidir: la ruta manual está retirada (410) y el pago automático usa una sola orden por período. Salen el
+  contra-asiento (`entregas.entrega_reversada`), el aviso para el turno (`entregas.turno_devuelto`) y el de la persona (`entregas.desembolso_devuelto`).
+  El pago y su devolución van por temas distintos y pueden llegar en cualquier orden: `desembolso_acreditado` y `entrega_reversada` llevan `numeroDePago`
+  (1 el primero, 2 el que sale después de una devolución), para que un pago nuevo no se tome por uno repetido.
+  Si llega antes que la confirmación, nunca se dio por entregada: sale solo el aviso de la persona. Una devolución repetida no hace nada. Una parcial, con otra referencia o sobre una orden
+  anulada o rechazada no mueve nada: abre una incidencia CRITICA.
+  Tampoco una con la referencia que ya usó otra orden o de más de 80 caracteres: se mira antes de marcar.
+- **El proveedor aclara un pago del que no se sabía.** «No ejecutada» (los códigos de `ReintentoDeDesembolso.NO_EJECUTADA`) cierra el último intento
+  sin desenlace, uno por aviso, también con la orden `ACREDITADA` o `RETENIDA`; el aviso repetido no cierra otro. Después se recalcula `R-DES-10`: si
+  una devolución por conciliar ya cubre todo, se aplica. Que siga sin saberse no suma otro pago posible a una orden detenida.
 
 ## Postcondiciones
 
@@ -152,6 +164,8 @@ export const ErroresCU28 = {
   EMISION_RETIRADA:       'AP-CU28-25',
   TURNO_SIN_TITULAR:      'AP-CU28-26',
   DUENO_NO_CONFIRMADO:    'AP-CU28-27',
+  BENEFICIARIO_NO_DECIDE: 'AP-CU28-28',
+  CUENTA_DEVUELTA_POR_EL_BANCO: 'AP-CU28-29',
 } as const
 ```
 
@@ -174,6 +188,7 @@ export const ErroresCU28 = {
 | `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
 | `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
 | `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
+| `BENEFICIARIO_NO_DECIDE` | Quien cobra la entrega no anula su orden de desembolso (R-DES-07, condición 105) |
 | `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
 | `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |
 | `STEP_UP_ANULACION_INVALIDO` | `evidenciaMfa` de anulación inválida, ya usada o atada a otro recurso que la orden |
@@ -184,6 +199,7 @@ export const ErroresCU28 = {
 | `EMISION_RETIRADA` | `POST /desembolsos` (410): con el pozo fondeado la orden la emite el sistema |
 | `TURNO_SIN_TITULAR` | El dueño del turno ya no está en el grupo: no se le paga la bolsa, aunque la entrega ya estuviera autorizada |
 | `DUENO_NO_CONFIRMADO` | `grupos` no respondió, o nombra a otra persona que la copia local todavía no conoce: se reintenta |
+| `CUENTA_DEVUELTA_POR_EL_BANCO` | El banco ya devolvió esta entrega porque esa cuenta no la puede recibir (cerrada, inexistente, de otro titular, de otra moneda o inactiva): hace falta otra cuenta del beneficiario |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -298,6 +314,10 @@ Dada una orden RETENIDA sin pago informado
 Cuando otro operador, distinto de quien la emitió, la anula con su segundo factor
 Entonces la orden queda CANCELADA y su incidencia resuelta
 Y la entrega vuelve a admitir una orden hacia una cuenta apta
+
+Dada una orden RETENIDA sin pago informado
+Cuando la anula quien cobra la entrega
+Entonces se rechaza con AP-CU28-28 y la orden sigue RETENIDA
 
 Dada una orden enviada al proveedor
 Cuando el proveedor contesta TIMEOUT
@@ -447,6 +467,115 @@ Entonces se rechaza sin efecto
 Dado un aviso firmado con monto o moneda distintos de los de la orden
 Cuando el receptor lo recibe
 Entonces no se acredita lo que vino y la orden no queda ACREDITADA
+
+# La entrega pagada dice cuando y cuanto se pago (304)
+Dada una entrega con descuentos y su orden emitida
+Cuando el proveedor confirma el pago
+Entonces la entrega guarda el neto pagado y la fecha de la orden acreditada, no la bolsa
+
+Dada una orden retenida
+Cuando el pago se confirma tarde
+Entonces la entrega tambien guarda su fecha y su monto
+
+Dada una orden emitida
+Cuando el proveedor informa un pago por otro monto
+Entonces no se acredita y la entrega sigue sin fecha ni monto
+
+Dadas entregas pagadas antes sin fecha ni monto
+Cuando se aplica la correccion de datos, una y otra vez
+Entonces se completan desde su orden acreditada, sin pisar ni inventar
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve la plata
+Entonces la orden queda DEVUELTA_POR_BANCO, la entrega vuelve a estar por pagar y sale el contra-asiento exacto
+
+Dada una entrega devuelta porque la cuenta está cerrada
+Cuando se paga de nuevo
+Entonces no se puede a la misma cuenta (AP-CU28-29), sí a otra, y se confirma una segunda vez
+
+Dada una entrega ya confirmada
+Cuando el banco devuelve un importe distinto del pagado
+Entonces no se mueve nada y queda una sola incidencia crítica
+
+Dada una entrega ya confirmada
+Cuando el banco la devuelve por un motivo que no conocemos
+Entonces se guarda como OTRO y se puede pagar de nuevo a la misma cuenta
+
+Dada una orden devuelta por el banco
+Cuando el proveedor informa otro pago de esa orden
+Entonces queda una incidencia crítica y no se emite otra orden hasta conciliarla
+
+Dada una orden con más de un intento sin desenlace conocido
+Cuando el banco devuelve la plata de uno
+Entonces la entrega no se libera y la orden queda RETENIDA para conciliar
+
+Dada una orden que el banco había rechazado
+Cuando llega una devolución de esa orden
+Entonces la orden no cambia y queda una incidencia crítica
+
+Dados unos pagos y unas devoluciones
+Cuando llegan en cualquier orden
+Entonces la entrega se libera solo si cada pago hecho o posible tiene su devolución
+
+Dada una entrega confirmada con otro intento sin desenlace
+Cuando el banco devuelve el pago
+Entonces no se libera y queda una sola incidencia crítica
+
+Dada una orden retenida con un pago informado y otro intento sin desenlace
+Cuando el banco devuelve ese pago
+Entonces sigue RETENIDA con sus incidencias abiertas
+
+Dado un intento sin respuesta
+Cuando el proveedor confirma tarde ese pago
+Entonces se cierra ESE intento y la devolución que sigue se aplica
+
+Dada una orden agotada sin desenlace que el banco devolvió
+Cuando llega la confirmación tardía
+Entonces no se da por entregada: puede ser la plata que volvió
+
+Dado un pago de otro importe
+Cuando llegan 0, 1 o 2 devoluciones, repetidas y en cualquier orden
+Entonces la entrega no se paga otra vez y su incidencia sigue abierta hasta que la cierra una persona
+
+Dada una devolución repetida o de otro importe
+Cuando hay dos pagos
+Entonces cuenta una sola vez, o ninguna, y no se libera
+
+Dada una devolución ya usada por una orden
+Cuando el banco la informa para otra
+Entonces no cuenta: la otra no se libera y queda para conciliar
+
+Dada una devolución por otro importe
+Cuando llega un pago por otro importe con la misma referencia y después una devolución entera
+Entonces el pago queda anotado y la entrega no se paga otra vez
+
+Dado un pago ya anotado por su importe
+Cuando llega con la misma referencia y otro importe
+Entonces es otro hecho: queda para conciliar y ninguna devolución lo compensa
+
+Dada una entrega confirmada con otro intento sin desenlace y una devolución por conciliar
+Cuando el proveedor aclara que ese intento no se ejecutó
+Entonces la devolución se aplica una sola vez y la entrega se puede pagar de nuevo
+
+Dada una orden retenida sin saber si se pagó y una devolución por conciliar
+Cuando el proveedor aclara el otro intento
+Entonces la devolución se aplica y nada se da por entregado
+
+Dada una orden en vuelo con un intento sin desenlace
+Cuando el proveedor aclara que no se ejecutó
+Entonces se cierra ese intento, sin inventar otro, y la orden queda rechazada
+
+Dada una orden retenida sin saber si se pagó
+Cuando el proveedor vuelve a decir que no sabe
+Entonces no suma otro pago posible, y una devolución entera alcanza
+
+Dada una referencia de devolución que otra orden ya usó
+Cuando el banco la informa para una orden sin pagos
+Entonces queda un solo caso para conciliar y ninguna de las dos cambia
+
+Dada una referencia de más de 80 caracteres
+Cuando el banco devuelve un pago
+Entonces no se mueve nada, no cuenta como devolución y queda un caso por referencia
 ```
 
 ## Ver también

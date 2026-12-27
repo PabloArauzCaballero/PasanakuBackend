@@ -185,7 +185,8 @@ class FondeoDeLaBilletera {
                                 cuerpo.getInstrumentoDestinoId(),
                                 false,
                                 false,
-                                costo.cotizacionId()),
+                                costo.cotizacionId(),
+                                Boolean.TRUE.equals(cuerpo.getEsOtro())),
                         evidencia,
                         ctx);
 

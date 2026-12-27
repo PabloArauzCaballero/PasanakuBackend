@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.socios;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -24,10 +25,12 @@ import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.LimitesDelPaquete;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
+import bo.aportaya.publicidad.socios.aplicacion.VinculosConElNegocio;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.BitacoraDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
@@ -77,6 +80,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     DocumentosDelExpediente documentos;
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
+    VinculosConElNegocio vinculos;
     CambiarAccesoDelUsuario cambios;
     CargarExpediente cargar;
     CribarExpediente cribar;
@@ -97,7 +101,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
                 "INTERMEDIO",
-                new java.math.BigDecimal("20"));
+                new java.math.BigDecimal("20"),
+                true);
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
         // La categoria HOGAR de la semilla 27 (aplicar.sql no siembra): la misma fila, idempotente.
@@ -131,7 +136,13 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
                 tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
-        cu175 = new CU175PaquetesDeSocio(tx, roles, paquetesRepo, new BitacoraDelSocio(), Reloj.delSistema());
+        cu175 = new CU175PaquetesDeSocio(
+                tx,
+                roles,
+                paquetesRepo,
+                new BitacoraDelSocio(),
+                new DifusionDeMiembrosRepositorio(),
+                Reloj.delSistema());
         cu143 = new CU143AltaDeSocioConKyb(
                 tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
@@ -145,6 +156,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new BitacoraDelSocio(),
                 Reloj.delSistema());
         SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
+        vinculos = new VinculosConElNegocio(tx, usuariosRepo, Reloj.delSistema());
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
@@ -154,12 +166,20 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new ProductosDelSocioRepositorio(),
                 new ImportacionesRepositorio(),
                 expedientesRepo,
+                new LimitesDelPaquete(paquetesRepo),
                 almacen,
                 Reloj.delSistema());
         cu150 = new CU150AnaliticaDelSocio(
                 tx, roles, new OpinionesDelSocioRepositorio(), new RespuestaDeResenaTransitoria(), Reloj.delSistema());
         cu144 = new CU144CargarCatalogo(
-                tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
+                tx,
+                roles,
+                new ImportacionesRepositorio(),
+                expedientesRepo,
+                new ProductosDelSocioRepositorio(),
+                new LimitesDelPaquete(paquetesRepo),
+                almacen,
+                Reloj.delSistema());
     }
 
     // ------------------------------------------------------------------ fixtura sintetica
@@ -185,7 +205,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 .ficha()
                 .socioId();
         for (String tipo : List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE")) {
-            documentos.subir(socio, tipo, pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+            documentos.subir(
+                    socio, tipo, ArchivoPorLeer.de(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
         }
         UUID representante = usuario();
         identidad.niveles.put(representante, "INTERMEDIO");
@@ -259,5 +280,9 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         return cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(usuario()))
                 .ficha()
                 .socioId();
+    }
+
+    static ArchivoPorLeer porLeer(byte[] datos) {
+        return ArchivoPorLeer.de(datos);
     }
 }

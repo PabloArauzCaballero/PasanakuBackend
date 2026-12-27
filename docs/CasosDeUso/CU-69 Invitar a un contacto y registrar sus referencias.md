@@ -23,7 +23,8 @@ normas: [Protección de datos, ASFI Consumidor Financiero, antifraude]
 
 ## Precondiciones
 
-1. Quien invita es participante activo del grupo, o su organizador.
+1. Quien invita o revoca administra **ese** grupo: quien lo creó, o quien quedó a cargo. No hace falta un rol especial.
+   Un participante que no lo administra no invita por número (2026-12-26, condición 302; la confirma el dueño).
 2. El grupo tiene cupos libres o está en conformación.
 3. Existe [[politica_token]] con vencimiento y usos para el token de invitación.
 
@@ -57,8 +58,8 @@ normas: [Protección de datos, ASFI Consumidor Financiero, antifraude]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | El teléfono ya es usuario y participa del grupo | No se envía nada; se informa a quien invita, sin revelar más |
-| 2a | El invitado está en lista de supresión | No se envía (`R-NOT-03`); a quien invita se le dice que no fue posible, sin explicar por qué |
+| 1a | El teléfono ya es usuario y participa del grupo | A quien invita se le responde lo mismo que con cualquier número. Es la propia persona, al abrir el enlace con su sesión, quien ve que ya es participante (`YA_ES_PARTICIPANTE`), y el enlace no se consume |
+| 2a | El invitado está en lista de supresión | No se pide ningún envío (`R-NOT-03`). La invitación se crea y a quien invita se le responde lo mismo que con cualquier número |
 | 4a | Se supera el tope de reenvíos | La invitación no se puede reenviar; queda `EXPIRADA` al vencer |
 | 5a | El token vencido o ya usado | Se ofrece pedir una invitación nueva; **el token no se reactiva** |
 | 5b | El invitado acepta y el cupo ya no está | Pasa a lista de espera del grupo, avisándole con claridad qué significa |
@@ -66,6 +67,8 @@ normas: [Protección de datos, ASFI Consumidor Financiero, antifraude]
 | 6b | La referencia pide no ser contactada | Se elimina el vínculo y su teléfono va a [[lista_supresion]] |
 | — | Varias invitaciones al mismo teléfono desde grupos distintos | Se aplica el tope por destinatario y día (`R-NOT-02`), no por grupo |
 | 2b | `identidad` rechaza emitir el enlace (canal que la política de token vigente no permite, tope diario) | La respuesta es ese mismo rechazo (422 con su `AP-CU69-xx`), nunca un 500 «volvé a intentar»: reintentar no lo arregla |
+| 2d | Quien invita llegó a su tope de invitaciones por número (`max_emisiones_por_dia` de `INVITACION_GRUPO`: 20 en 24 horas) | 422 `AP-CU69-08` con cualquier número, sin crear nada. La app lo explica, conserva lo escrito y ofrece el enlace del grupo |
+| 2e | `notificaciones` no responde si el número está suprimido | 503 `AP-CU69-20`: no se crea ni se envía nada y se puede reintentar |
 | 2c | La invitación no llega a existir (ya hay otra vigente) tras emitir el enlace | El enlace recién emitido se revoca; si no se pudo revocar queda registro, sin datos personales |
 | 5c | El canje no puede completarse localmente (postulación pendiente, sin cupos, KYC o restricción, invitación revocada o vencida) | Se rechaza **antes** de consumir el enlace: el token no se quema y el emisor puede revocar o reemitir |
 | — | Invitación usada para captar clientes masivamente | El patrón se detecta y se limita: el canal de invitación es entre conocidos, no un canal comercial |
@@ -161,13 +164,13 @@ export const ErroresCU69 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `SIN_CUPOS_LIBRES` | El grupo está completo y no admite lista de espera |
-| `DESTINATARIO_SUPRIMIDO` | El teléfono está en [[lista_supresion]]; se responde sin revelar el motivo |
-| `YA_ES_PARTICIPANTE` | Ya participa del grupo |
+| `DESTINATARIO_SUPRIMIDO` | Sin uso al invitar: a un teléfono en [[lista_supresion]] se le responde como a cualquier otro. El código queda reservado |
+| `YA_ES_PARTICIPANTE` | Quien canjea la invitación o usa el enlace del grupo ya participa, aunque el grupo esté lleno o revise cada ingreso. Al invitar no se devuelve: diría quién integra el grupo |
 | `TOPE_REENVIOS` | Se agotaron los reenvíos permitidos |
 | `TOKEN_INVALIDO` | Vencido o ya consumido; se ofrece pedir otro |
 | `REFERENCIA_DUPLICADA` | El mismo teléfono ya figura como referencia del usuario |
-| `EMISOR_NO_HABILITADO` | Quien invita no es participante activo ni organizador del grupo |
-| `LIMITE_DIARIO_DE_INVITACIONES` | `identidad` alcanzó el tope diario de invitaciones del emisor |
+| `EMISOR_NO_HABILITADO` | Quien invita o revoca no administra ese grupo |
+| `LIMITE_DIARIO_DE_INVITACIONES` | Quien invita llegó al tope de `politica_token` (20 en 24 horas, contadas en `identidad` bajo candado por persona). Cuenta igual para cualquier número |
 | `INVITACION_VIGENTE_EXISTENTE` | Ese teléfono ya tiene una invitación vigente: revocarla antes de emitir otra |
 | `ADMISION_HUMANA_OBLIGATORIA` | Con el interruptor de admisión humana encendido, la aceptación directa se cierra |
 | `ENLACE_INVALIDO` | El enlace del grupo venció, fue anulado o no existe |
@@ -314,6 +317,10 @@ Entonces se rechaza con TOKEN_INVALIDO
 Dado un teléfono en lista de supresión
 Cuando se lo intenta invitar
 Entonces no se envía nada y se responde sin revelar el motivo
+
+Dado quien ya integra el grupo con una invitación vigente a su número
+Cuando la canjea
+Entonces recibe 422 AP-CU69-03 a esa persona, y el enlace no se consume
 
 Dada una referencia personal registrada
 Cuando la referencia no responde la verificación

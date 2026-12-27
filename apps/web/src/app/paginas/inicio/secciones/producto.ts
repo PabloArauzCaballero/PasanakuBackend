@@ -73,6 +73,6 @@ export class Producto {
     { icono: 'mensaje', titulo: 'Te avisamos a tiempo', texto: 'Recordatorio antes del vencimiento y confirmación cuando el aporte entra, en la app o por correo. Vos elegís qué te llega.' },
     { icono: 'candado', titulo: 'Custodia separada', texto: 'El dinero de los participantes no se mezcla con el de la plataforma. Si lo guardado no alcanza para cubrir los saldos, no sale ningún retiro nuevo hasta resolverlo.', custodia: true },
     { icono: 'escudoCheck', titulo: 'Si alguien no paga', texto: 'La entrega de ese turno espera hasta que se complete lo que falta: AportaYa no pone la plata. A quien debe se le reclama la deuda, y tiene derecho a explicarse antes de cualquier sanción.' },
-    { icono: 'engranaje', titulo: 'Organizador automático', texto: 'Los cobros y los recordatorios los hace el sistema. Si preferís un organizador de carne y hueso, no cobra comisión.' },
+    { icono: 'engranaje', titulo: 'Organizador automático', texto: 'El sistema lleva la cuenta de los pagos y manda los recordatorios. Si preferís un organizador de carne y hueso, no cobra comisión.' },
   ]
 }

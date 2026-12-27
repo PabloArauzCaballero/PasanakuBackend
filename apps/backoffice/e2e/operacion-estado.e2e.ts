@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { capturar, todas } from './apoyo/capturas-f2'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * PR7 §H4.S1.M1 — `operacion/estado` migrada de `TablaDeDatosVirtualizada` al organismo
@@ -24,7 +25,7 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
  */
 test.describe('operacion/estado — tabla canónica', () => {
   test.beforeEach(async ({ page }) => {
-    await iniciarSesionDePrueba(page, ['BILLETERA_VER_TERCEROS'])
+    await iniciarSesionDePrueba(page, permisosDeCargo('TESORERIA'))
     await navegarSinRecargar(page, '/operacion/estado')
     // `navegarSinRecargar` no espera el render: a diferencia de un `expect(...).toBeVisible()`,
     // `.count()` (usado más abajo) no reintenta solo, así que sin este `await` explícito una
@@ -64,6 +65,15 @@ test('sin el permiso de operación, la ruta redirige a /tablero (canMatch real)'
   await expect(page).toHaveURL(/\/tablero$/)
 })
 
+// El servidor pide TABLERO_SISTEMAS_VER o AUDITORIA_LEER. Soporte entra a Operación pero no tiene ninguno de los dos.
+test('Soporte abre Operación y no el estado de los servicios', async ({ page }) => {
+  await iniciarSesionDePrueba(page, permisosDeCargo('SOPORTE'))
+  await navegarSinRecargar(page, '/operacion/reclamos')
+  await expect(page).toHaveURL(/\/operacion\/reclamos$/)
+  await navegarSinRecargar(page, '/operacion/estado')
+  await expect(page).toHaveURL(/\/tablero$/)
+})
+
 /**
  * 2026-10-17 · la salud ya no es la constante «arriba»: la pantalla consulta `GET /indicadores/operacion/servicios`.
  * **La respuesta de auditoria es un DOBLE declarado** (la pila real se ejercita aparte): esto prueba que la pantalla
@@ -94,7 +104,7 @@ test.describe('operacion/estado — salud consultada', () => {
   const fila = (page: Page, servicio: string) => page.locator('table tbody tr').filter({ has: page.getByRole('cell', { name: servicio, exact: true }) })
 
   test('con datos: cada servicio dice lo que contestó, con la hora de la consulta', async ({ page }) => {
-    await conSalud(page, { cuerpo: SALUD }, ['BILLETERA_VER_TERCEROS', 'TABLERO_SISTEMAS_VER'])
+    await conSalud(page, { cuerpo: SALUD }, permisosDeCargo('ADMIN_PLATAFORMA'))
     await expect(page.getByText('Salud consultada a las 11:04:05')).toBeVisible()
     await expect(fila(page, 'identidad')).toContainText('arriba')
     await expect(fila(page, 'erp')).toContainText('con problemas')
@@ -112,7 +122,7 @@ test.describe('operacion/estado — salud consultada', () => {
   })
 
   test('sin permiso (403): lo dice y ninguna fila inventa «arriba»', async ({ page }) => {
-    await conSalud(page, { estado: 403 }, ['BILLETERA_VER_TERCEROS'])
+    await conSalud(page, { estado: 403 }, permisosDeCargo('TESORERIA'))
     await expect(page.getByText(/Tu rol no puede ver la salud/)).toBeVisible()
     await expect(page.locator('table tbody')).not.toContainText('arriba')
     await capturar(page, 'estado', 'salud-sin-permiso', 'movil', 'light')
@@ -120,7 +130,7 @@ test.describe('operacion/estado — salud consultada', () => {
   })
 
   test('error (500): «sin dato», sin el detalle interno, y se puede volver a consultar', async ({ page }) => {
-    await conSalud(page, { estado: 500 }, ['BILLETERA_VER_TERCEROS', 'TABLERO_SISTEMAS_VER'])
+    await conSalud(page, { estado: 500 }, permisosDeCargo('ADMIN_PLATAFORMA'))
     await expect(page.getByText(/No se pudo consultar la salud/)).toBeVisible()
     await expect(page.getByText('detalle interno')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Volver a consultar' })).toBeVisible()
@@ -129,7 +139,7 @@ test.describe('operacion/estado — salud consultada', () => {
   })
 
   test('consultando: lo dice mientras espera, sin «arriba»', async ({ page }) => {
-    await conSalud(page, { colgar: true }, ['BILLETERA_VER_TERCEROS', 'TABLERO_SISTEMAS_VER'])
+    await conSalud(page, { colgar: true }, permisosDeCargo('ADMIN_PLATAFORMA'))
     await expect(page.getByText('Preguntando a cada servicio si está arriba…')).toBeVisible()
     await expect(page.locator('table tbody')).not.toContainText('arriba')
     await capturar(page, 'estado', 'salud-consultando', 'movil', 'light')

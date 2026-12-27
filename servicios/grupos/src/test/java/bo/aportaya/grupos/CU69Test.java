@@ -23,10 +23,10 @@ class CU69Test extends BaseDeCU69 {
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
 
-        Resultado resultado = invitar(grupo, emisor, "+59176000001", false, false);
+        Resultado resultado = invitar(grupo, emisor, "+59176000001", false);
 
-        assertThat(resultado.invitacionId()).isPresent();
-        assertThat(estadoDe(resultado.invitacionId().orElseThrow())).isEqualTo("ENVIADA");
+        assertThat(resultado.invitacionId()).isNotNull();
+        assertThat(estadoDe(resultado.invitacionId())).isEqualTo("ENVIADA");
         // El mensaje dice quien invita, a que grupo y cuanto; y nada mas.
         String texto =
                 new MensajeDeInvitacion("Ana", "Pasanaku de la cuadra", Dinero.de("500.00", BOB), "MENSUAL").texto();
@@ -40,9 +40,7 @@ class CU69Test extends BaseDeCU69 {
     void criterio2() {
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
-        UUID invitacion = invitar(grupo, emisor, "+59176000002", false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion = invitar(grupo, emisor, "+59176000002", false).invitacionId();
         UUID invitado = fixtura.usuario();
         UUID token = tokenDe(invitacion);
         String hash = transaccion.execute(
@@ -83,9 +81,8 @@ class CU69Test extends BaseDeCU69 {
     @Test
     void reglamentoDistintoNoConsumeInvitacionNiOcupaCupo() {
         UUID grupo = grupoConCupoLibre();
-        UUID invitacion = invitar(grupo, participanteActivo(grupo), "+59176000013", false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion =
+                invitar(grupo, participanteActivo(grupo), "+59176000013", false).invitacionId();
         UUID token = tokenDe(invitacion);
         UUID invitado = fixtura.usuario();
 
@@ -109,12 +106,22 @@ class CU69Test extends BaseDeCU69 {
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
 
-        Resultado resultado = invitar(grupo, emisor, "+59176000003", true, false);
+        Resultado resultado = invitar(grupo, emisor, "+59176000003", true);
 
-        // No se envia nada, y la respuesta NO revela el motivo.
-        assertThat(resultado.invitacionId()).isEmpty();
-        assertThat(resultado.mensaje()).doesNotContain("suprim");
-        assertThat(invitacionesDe(grupo)).isZero();
+        Resultado comun = invitar(grupo, emisor, "+59176000004", false);
+
+        // La respuesta es la de cualquier numero: la invitacion existe y la comparte quien invita...
+        assertThat(resultado.mensaje()).isEqualTo(comun.mensaje());
+        assertThat(estadoDe(resultado.invitacionId())).isEqualTo("ENVIADA");
+        // ...pero AportaYa no pide mandarle nada a quien pidio no recibir.
+        assertThat(pedidosDeEnvio(resultado)).isZero();
+        assertThat(pedidosDeEnvio(comun)).isEqualTo(1);
+    }
+
+    private int pedidosDeEnvio(Resultado resultado) {
+        return contar(
+                "SELECT count(*) FROM grupos.evento_dominio WHERE tipo = 'grupos.invitacion_enviada' AND agregado_id = ?",
+                resultado.invitacionId());
     }
 
     @Test
@@ -130,20 +137,18 @@ class CU69Test extends BaseDeCU69 {
     @DisplayName("rechaza por R-NOT-01")
     void rechazaRNOT01() {
         // El tope de reenvios: insistir tres veces es recordar, insistir diez es acoso.
-        assertThat(InvitacionAdmisible.impedimento(true, false, false, 3, 3, true))
+        assertThat(InvitacionAdmisible.impedimento(true, 3, 3, true))
                 .contains(InvitacionAdmisible.Motivo.TOPE_REENVIOS);
-        assertThat(InvitacionAdmisible.impedimento(true, false, false, 2, 3, true))
-                .isEmpty();
+        assertThat(InvitacionAdmisible.impedimento(true, 2, 3, true)).isEmpty();
     }
 
     @Test
     @DisplayName("rechaza por R-NOT-02")
     void rechazaRNOT02() {
-        // La supresion se respeta ANTES de escribir nada, y se responde como exito.
-        assertThat(InvitacionAdmisible.impedimento(true, true, false, 0, 3, true))
-                .contains(InvitacionAdmisible.Motivo.DESTINATARIO_SUPRIMIDO);
-        assertThat(InvitacionAdmisible.Motivo.DESTINATARIO_SUPRIMIDO.seRespondeComoExito())
-                .isTrue();
+        // El tope por destinatario es de cada envio: a quien pidio no recibir no se le pide ninguno.
+        UUID grupo = grupoConCupoLibre();
+        assertThat(pedidosDeEnvio(invitar(grupo, participanteActivo(grupo), "+59176000005", true)))
+                .isZero();
     }
 
     @Test
@@ -168,7 +173,7 @@ class CU69Test extends BaseDeCU69 {
     @DisplayName("rechaza por R-GRP-15")
     void rechazaRGRP15() {
         // Sin cupos libres no se invita: el grupo lleno no es una sala de espera.
-        assertThat(InvitacionAdmisible.impedimento(false, false, false, 0, 3, true))
+        assertThat(InvitacionAdmisible.impedimento(false, 0, 3, true))
                 .contains(InvitacionAdmisible.Motivo.SIN_CUPOS_LIBRES);
     }
 
@@ -232,9 +237,7 @@ class CU69Test extends BaseDeCU69 {
         // SELECT previo. La segunda actualiza cero filas.
         UUID grupo = grupoConCupoLibre();
         UUID emisor = participanteActivo(grupo);
-        UUID invitacion = invitar(grupo, emisor, "+59176000012", false, false)
-                .invitacionId()
-                .orElseThrow();
+        UUID invitacion = invitar(grupo, emisor, "+59176000012", false).invitacionId();
         UUID invitado = fixtura.usuario();
         UUID token = tokenDe(invitacion);
         String hash = transaccion.execute(
@@ -267,7 +270,7 @@ class CU69Test extends BaseDeCU69 {
         UUID emisor = participanteActivo(grupo);
         int libresAntes = cuposLibresDe(grupo);
 
-        invitar(grupo, emisor, "+59176000013", false, false);
+        invitar(grupo, emisor, "+59176000013", false);
 
         // Invitar no reserva nada: el cupo se ocupa al aceptar y ser emparejado.
         assertThat(cuposLibresDe(grupo)).isEqualTo(libresAntes);

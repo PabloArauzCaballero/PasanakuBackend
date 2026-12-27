@@ -27,6 +27,7 @@ class AccesoAlAporte extends ConsumerWidget {
     super.key,
     required this.participanteId,
     this.conReintentoPropio = true,
+    this.yaVencio = false,
   });
   final String participanteId;
 
@@ -34,6 +35,10 @@ class AccesoAlAporte extends ConsumerWidget {
   /// pedir la cuota (en «mi estado», cuando cayó la lectura del estado): dos botones
   /// iguales para lo mismo confunden. El botón apagado sigue mostrando el motivo.
   final bool conReintentoPropio;
+
+  /// El servidor ya dijo que la primera cuota venció, aunque su estado todavía sea el del plazo
+  /// de gracia: el botón no puede decir «vence el» con una fecha que pasó.
+  final bool yaVencio;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,7 +50,10 @@ class AccesoAlAporte extends ConsumerWidget {
         ? const _Apagado(TextosDelAporte.buscando)
         : switch (abiertas) {
             AsyncData(value: final l) when l.isEmpty => const SizedBox.shrink(),
-            AsyncData(value: final l) => _Pagar(l.first),
+            AsyncData(value: final l) => _Pagar(
+              l.first,
+              vencida: yaVencio || l.first.vencida,
+            ),
             AsyncError(:final error) => _Apagado(
               switch (error) {
                 LecturaDeCuotaNoDisponible() => TextosDelAporte.sinLectura,
@@ -110,8 +118,9 @@ class _Apagado extends StatelessWidget {
 }
 
 class _Pagar extends StatelessWidget {
-  const _Pagar(this.o);
+  const _Pagar(this.o, {required this.vencida});
   final ObligacionAbierta o;
+  final bool vencida;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +136,7 @@ class _Pagar extends StatelessWidget {
         Boton(
           key: const ValueKey('aportar-cuota'),
           // P-22: una cuota vencida (o reversada después de vencer) no dice «vence».
-          texto: o.vencida
+          texto: vencida
               ? TextosDelAporte.aportarVencida(importe, vence)
               : TextosDelAporte.aportarProxima(importe, vence),
           variante: BotonVariante.urgencia,
@@ -137,7 +146,7 @@ class _Pagar extends StatelessWidget {
         ),
         const SizedBox(height: Espacio.s2),
         Text(
-          o.vencida
+          vencida
               ? TextosDelAporte.vencidaSigue
               : TextosDelAporte.siNoPagas(vence),
           style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),

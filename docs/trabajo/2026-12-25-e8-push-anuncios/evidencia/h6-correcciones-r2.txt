@@ -1,0 +1,21 @@
+Tres correcciones de la revision de R2 en #1202, sobre la rama con 16d7ae1b8 unida. Sin fallas ni pruebas salteadas.
+
+P2-1 Quien no puede pagar otra vista en el mes deja su lugar. La entrega, la ficha y «Hoy: X de Y anuncios» cuentan igual. Al recuperar
+     saldo vuelve a esperar turno: no quedan mas anuncios que el cupo.
+     CU113EnLaAppTest: dos socios y un lugar; y con lo justo para una vista mas, todavia lo ocupa.
+P2-2 La imagen de un anuncio se guarda sin metadatos (ImagenSinMetadatos, la misma pieza que las fotos de productos).
+     CU183ImagenDePiezaTest: un JPG con Exif y datos despues del final; ni lo guardado ni lo entregado los conservan.
+P2-3 El doble del gateway contesta «Lo que te toca». Las 12 imagenes de referencia pasan SIN regenerarlas: salen iguales a las que habia.
+     Comparadas a la vista, 3 anchos y 2 temas.
+
+$ gradlew :servicios:publicidad:{test,integrationTest,webTest}       172 + 554 + 221
+$ gradlew :servicios:notificaciones:{test,integrationTest,webTest}   214 + 399 + 106
+$ gradlew testClasses spotlessApply                                  BUILD SUCCESSFUL
+$ ng test --watch=false (sin la fuente Inter)                        2544 pruebas
+$ playwright test anunci campan moderac (sin la fuente Inter)        43 passed
+$ flutter test (comportamiento / a11y / goldens)                     2563 / 36 / 546
+$ prueba_humo.sql en una base nueva                                  193 OK de 193
+$ esquema_sobre_base_existente.sh, con la punta de dev y la de test  OK
+
+Las 4 unitarias menos de publicidad son las de ImagenSinMetadatos, que pasaron a comun-dominio.
+No corrido: recorridos contra servicios reales ni las suites de los demas servicios de Java (solo compilan).

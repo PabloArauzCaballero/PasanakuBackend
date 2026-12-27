@@ -22,6 +22,9 @@
 #   AP-CU111-02  ESPACIO_PUBLICITARIO_INACTIVO · el espacio esta apagado; no se enciende
 #   AP-CU111-03  CUENTA_PUBLICITARIA_NO_ACTIVA · la cuenta no admite gasto nuevo
 #   AP-CU111-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
+#   AP-CU111-05  MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte
+#   AP-CU111-06  APROBADOR_ES_QUIEN_LA_CREO  · R-PUB-43: quien crea la campana no la aprueba
+#   AP-CU111-07  CAMPANA_SIN_AUTOR           · R-PUB-43: no guardo quien la creo; no se aprueba ni se reanuda, se duplica
 #
 # CU-112 · Moderar una pieza creativa
 #   AP-CU112-01  PIEZA_YA_REVISADA           · una pieza se revisa una vez
@@ -29,17 +32,27 @@
 #   AP-CU112-03  MODERADOR_ES_EL_ANUNCIANTE  · R-PUB-05: quien sube no se autoaprueba
 #   AP-CU112-04  FILTRO_DE_LISTADO_INVALIDO · estado de moderacion que no existe o cursor a medias
 #   AP-CU112-05  DUENO_NO_VERIFICABLE        · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)
+#   AP-CU112-06  PIEZA_CAMBIO_AL_REVISARLA   · 409: el contenido no es el que leyo quien modera; se vuelve a leer
 #
 # CU-113 · Entregar un anuncio y medir su desempeno
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
 #                                              de cliente: viaja con 200 y anuncioId nulo
 #   AP-CU113-02  ESPACIO_SIN_CUPO            · el espacio esta en su capacidad maxima
-#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo supera el presupuesto restante de la campana (422)
+#   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo de una impresion supera lo que le queda a la campana (422)
+#   AP-CU113-04  LIMITE_MENSUAL_ALCANZADO    · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)
 #
 # CU-114 · Liquidar y facturar el gasto publicitario
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
 #   AP-CU114-02  PERIODO_YA_LIQUIDADO        · un periodo por cuenta (R-PUB-06)
 #   AP-CU114-03  EMISION_FISCAL_FALLIDA      · el SIN rechazo o no respondio el comprobante
+#   AP-CU114-04  PERIODO_SIN_CERRAR          · el mes no termino: lo que se consuma despues no se cobraria
+#   AP-CU114-05  PERIODO_INVALIDO            · el mes no existe (2026-13)
+#   AP-CU114-06  CONSUMO_EN_OTRA_MONEDA      · dos monedas no se suman ni se convierten
+#   AP-CU114-07  CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura
+#   AP-CU114-08  COMPROBANTE_YA_USADO        · un comprobante respalda una sola factura (R-PUB-41)
+#   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
+#   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
+#   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -89,6 +102,7 @@
 #     `factura_publicidad` es append-only, tampoco se pueden completar despues: los dos
 #     identificadores ENTRAN como dato de la liquidacion. Por eso AP-CU114-03 lo
 #     devuelve quien orquesta la corrida, no esta operacion.
+#     2026-12-25: la cuenta por cobrar ya no entra: la abre erp al consumir el evento.
 #   · Por lo mismo, `factura_publicidad.estado` no avanza nunca: nace GENERADA (sin
 #     comprobante) o FACTURADA (con el), y COBRADA es inalcanzable.
 #   · CU-110 declara una unica salida con `terceroComercialId`; el alta del socio, su
@@ -101,10 +115,39 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 5.6.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.5.0 (2026-12-26) · condicion 116 (CU-143): `abrirDocumentoReservadoDeSocio` es nueva y `DocumentoDeSocio` suma `reservado`.
+    `descargarDocumentoDeSocio` ya no entrega al operador el poder ni los sueltos (403 AP-CU143-15): los abre Cumplimiento.
+    Servidor y backoffice se despliegan juntos: es el unico consumidor.
+
+
+    5.4.0 (2026-12-26) · une 5.2.0, ADITIVO (vinculo de una persona con su negocio y `categoriaCodigo` del producto), con 5.3.0.
+
+    5.3.0 (2026-12-26) · E8 · CU-183 y CU-113 (ADR-087), ADITIVO: alta de anuncios en palabras para el backoffice (lugares,
+    publicos, imagen propia y tamano aproximado del publico) y el anuncio que ve la app, marcado como publicidad y sin su
+    costo. `aprobarCampana` y `reanudarAnuncio` rechazan una campana sin autor registrado (AP-CU111-07);
+    `listarCampanas` las filtra con `sinAutor`. Quien anuncia no reanuda lo que pauso la plataforma (AP-CU183-08). Ningun
+    campo existente cambia.
+
+
+    4.2.0 (2026-12-25) · E14 · NADA CONSUMIDO QUEDA SIN COBRAR (CU-114). COMPATIBLE: solo agrega. `listarLiquidacionesPendientes`
+    dice que meses terminados no cierran, y `consumoDelPeriodo` suma `aFacturar`, `liquidado` y `cuentaFrenada`. Lo consumido
+    despues de liquidar un mes entra en la factura siguiente. Una cuenta facturada de mas no se liquida (AP-CU114-11).
+
+    5.0.0 (2026-12-25) · condicion 126, INCOMPATIBLE (reglas 96.4.1 y 98.1.3): `moderarPiezaCreativa` exige `versionLeida`, la
+    `version` que ahora trae cada pieza de `listarPiezasCreativas`; si la pieza cambio responde 409 AP-CU112-06. Servidor y
+    backoffice se despliegan juntos: es el unico consumidor.
+
+
+    4.1.0 (2026-12-25) · E8 · LIQUIDAR LA PUBLICIDAD (CU-114). COMPATIBLE EN FORMA: ningun campo cambia. `liquidarPeriodo` solo
+    acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
+    valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
+    moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -407,8 +450,8 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o no esta aprobada' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)' }
+        '406': { description: 'AP-VAL-04, el pedido no acepta imagenes' }
 
   /publicidad/piezas-creativas/{piezaId}/contenido:
     get:
@@ -423,8 +466,7 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o no tiene un archivo propio' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o no tiene un archivo propio; o AP-CU147-08, el almacen no la entrego' }
         '403': { description: 'Sin permiso de moderacion' }
         '401': { description: 'Sin sesion' }
 
@@ -781,6 +823,33 @@ paths:
         '401':
           description: Sin sesion
 
+  /publicidad/compras/trabadas:
+    get:
+      operationId: listarComprasTrabadas         # CU-139 (4.1.0)
+      summary: Las compras con dinero apartado que alguien tiene que mirar
+      description: >-
+        Para Tesoreria y Soporte (`BILLETERA_VER_TERCEROS`). Son las mismas que cuenta la alarma: entregas sin pagar y
+        cancelaciones sin devolver desde hace mas de 10 minutos, pagos rechazados, compras sin respuesta y compras cerradas con su saldo sin devolver. De la mas antigua a la
+        mas nueva. Sin datos de quien compro.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de compras trabadas; vacia si no hay ninguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeComprasTrabadas' }
+        '400':
+          description: AP-VAL-02 · limite o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin BILLETERA_VER_TERCEROS
+        '401':
+          description: Sin sesion
+
   /publicidad/compras/{compraId}/resena:
     post:
       operationId: calificarCompra               # CU-141 (1.3.0)
@@ -1031,6 +1100,7 @@ paths:
             maxItems: 6
           style: form
           explode: false
+        - { name: sinAutor, in: query, required: false, schema: { type: boolean, default: false }, description: Solo las que no guardaron quien las creo. No se aprueban ni se reanudan }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
         - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
@@ -1164,7 +1234,8 @@ paths:
       summary: CU-112 · Un moderador aprueba o rechaza la pieza
       description: >-
         Exige PUBLICIDAD_MODERAR. Quien subio la pieza no la modera (R-PUB-05), y un
-        rechazo exige motivo.
+        rechazo exige motivo. La decision lleva la version que se leyo en listarPiezasCreativas: si el contenido cambio
+        despues, no se registra nada y hay que leerlo de nuevo.
       parameters:
         - $ref: '#/components/parameters/PiezaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1179,6 +1250,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRevision' }
+        '409':
+          description: AP-CU112-06, la pieza cambio despues de leerla
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /publicidad/anuncios:
@@ -1237,7 +1313,9 @@ paths:
     post:
       operationId: registrarClic
       summary: CU-113 · Registra el clic sobre una impresion
-      description: Interno del motor de entrega. En CPC, es el clic el que cuesta.
+      description: >-
+        Interno del motor de entrega. En CPC, es el clic el que cuesta. Si no entra en lo que queda del dia, de la
+        campana o del mes, o si la vista ya tuvo un clic cobrado, se registra con costo cero.
       parameters:
         - $ref: '#/components/parameters/ImpresionId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1296,14 +1374,42 @@ paths:
             Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /publicidad/liquidaciones-pendientes:
+    get:
+      operationId: listarLiquidacionesPendientes      # CU-114
+      summary: CU-114 · Meses terminados cuyo consumo y factura no coinciden
+      description: >-
+        Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo
+        despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia
+        linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se
+        liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDePeriodo, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+        - { name: despuesDeCuenta, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado (vacia si todo esta facturado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeLiquidacionesPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU114-10 CURSOR_DE_PENDIENTES_INVALIDO
+        '403':
+          description: Sin el permiso de la operacion
+        '401':
+          description: Sin sesion
+
   /publicidad/cuentas/{cuentaId}/liquidaciones:
     post:
       operationId: liquidarPeriodo
       summary: CU-114 · Factura el gasto publicitario del mes
       description: >-
-        Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en
-        otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace
-        con ellos o no los tiene nunca.
+        Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante
+        fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace
+        con el o no lo tiene nunca. La cuenta por cobrar la abre erp. Lo que se consumio en un mes ya
+        liquidado despues de facturarlo entra en esta factura, en su propia linea.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1319,6 +1425,273 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  # =====================================================================================================
+  # ADR-087 · ANUNCIOS (2.1.0, aditivo). Prefijo propio `/anuncios`: la herramienta de quien no es de sistemas
+  # (CU-183) y lo que ve la app (CU-113). Lugares y publicos van en palabras; el costo NUNCA viaja a la app.
+  # =====================================================================================================
+  /anuncios/lugares:
+    get:
+      operationId: listarLugaresDeAnuncio            # CU-183
+      summary: CU-183 · Donde puede salir un anuncio, en palabras
+      description: >-
+        Solo los lugares que la app muestra de verdad. Pagar, retirar, confirmar y la billetera no son lugares de
+        anuncio (ADR-087). Exige PUBLICIDAD_CAMPANA_GESTIONAR, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
+      responses:
+        '200':
+          description: Los lugares
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeLugares' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/publicos:
+    get:
+      operationId: listarPublicosDeAnuncio           # CU-183
+      summary: CU-183 · A quien se le puede mostrar, en palabras
+      description: >-
+        Solo los publicos que el servicio sabe comprobar. Los que usan el historial de compras aparecen cuando
+        `aportaya.publicidad.publicos-por-compras` esta encendido.
+      responses:
+        '200':
+          description: Los publicos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePublicosDeAnuncio' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/imagenes:
+    get:
+      operationId: listarImagenesDeAnuncio           # CU-183
+      summary: CU-183 · Las imagenes de un anunciante, con su revision
+      parameters:
+        - { name: anuncianteId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: De la mas nueva a la mas vieja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeImagenes' }
+        '403': { description: Sin permiso o el anunciante no es suyo }
+        '401': { description: Sin sesion }
+    post:
+      operationId: subirImagenDeAnuncio              # CU-183
+      summary: CU-183 · Sube la imagen de un anuncio, que nace pendiente de revision
+      description: >-
+        JPG o PNG de hasta 2 MB y de 600 a 4096 pixeles por lado mayor. El tipo se decide por el contenido, nunca por la
+        extension ni el Content-Type (ADR-034). La misma Idempotency-Key devuelve la misma imagen.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [anuncianteId, titulo, archivo]
+              properties:
+                anuncianteId: { type: string, format: uuid }
+                titulo: { type: string, minLength: 1, maxLength: 60 }
+                texto: { type: string, maxLength: 120 }
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardada, en cola de revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImagenDeAnuncio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-01 IMAGEN_NO_ADMITIDA
+        '503': { description: 'AP-CU183-07 · el almacen de archivos no responde; no se guardo nada' }
+        '403': { description: Sin permiso o el anunciante no es suyo }
+        '401': { description: Sin sesion }
+
+  /anuncios/imagenes/{piezaId}/contenido:
+    get:
+      operationId: verImagenDeAnuncio                # CU-183
+      summary: CU-183 · La imagen, para revisarla o previsualizarla
+      parameters:
+        - $ref: '#/components/parameters/PiezaId'
+      responses:
+        '200':
+          description: La imagen
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '404': { description: No existe o no se subio como archivo }
+        '503': { description: El almacen de archivos no responde }
+        '403': { description: Sin permiso o la imagen no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas:
+    get:
+      operationId: listarAnuncios                    # CU-183
+      summary: CU-183 · Los anuncios con su desempeno, el que empieza mas tarde primero
+      description: >-
+        Una fila por campana con un anuncio. Con cero vistas el desempeno es SIN_MEDICION y no trae porcentaje. Exige
+        PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAnuncios' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+    post:
+      operationId: crearAnuncio                      # CU-183
+      summary: CU-183 · Arma el anuncio entero y lo manda a revision
+      description: >-
+        Campana, conjunto y anuncio en una sola transaccion, con una imagen ya APROBADA. La misma Idempotency-Key
+        devuelve el mismo anuncio: no reserva el presupuesto dos veces. Otra persona lo aprueba en
+        `/publicidad/campanas/{campanaId}/aprobacion`.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnuncioCompleto' }
+      responses:
+        '201':
+          description: EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-06 CLAVE_DE_OTRO_ANUNCIO
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-02 IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS · AP-CU175-06 NO_INCLUIDO
+        '403': { description: Sin permiso o la cuenta no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}:
+    get:
+      operationId: verAnuncio                        # CU-183
+      summary: CU-183 · Un anuncio con su desempeno
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+      responses:
+        '200':
+          description: El anuncio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-04 ANUNCIO_INEXISTENTE
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}/pausa:
+    post:
+      operationId: pausarAnuncio                     # CU-183
+      summary: CU-183 · Deja de mostrarlo ya mismo
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: PAUSADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-05 ESTADO_NO_PERMITE
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}/reanudacion:
+    post:
+      operationId: reanudarAnuncio                   # CU-183
+      summary: CU-183 · Lo vuelve a mostrar
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: ACTIVA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { description: 'Lo puso en pausa la plataforma (AP-CU183-08)', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/lugares/{lugar}/vistas:
+    post:
+      operationId: mostrarAnuncio                    # CU-113
+      summary: CU-113 · El anuncio que le toca a esta persona en este lugar
+      description: >-
+        Lo pide la app cuando el lugar esta a la vista. Registra la vista y la cobra a quien anuncia. 204 cuando no hay
+        ninguno: es un resultado normal. La misma Idempotency-Key devuelve la misma vista. Exige PARTICIPANTE; la
+        persona sale de la sesion, nunca del cuerpo.
+      parameters:
+        - name: lugar
+          in: path
+          required: true
+          schema: { type: string, enum: [INICIO, GRUPOS] }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: plataforma, in: query, required: false, schema: { type: string, enum: [ANDROID, IPHONE] } }
+      responses:
+        '200':
+          description: El anuncio, siempre marcado como publicidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioParaMostrar' }
+        '204': { description: No hay anuncio para mostrar }
+        '404': { description: Ese lugar no muestra anuncios }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/vistas/{impresionId}/imagen:
+    get:
+      operationId: verImagenDeLaVista                # CU-113
+      summary: CU-113 · La imagen del anuncio que esta persona esta viendo
+      parameters:
+        - $ref: '#/components/parameters/ImpresionId'
+      responses:
+        '200':
+          description: La imagen
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '404': { description: No existe o la vista es de otra persona }
+        '503': { description: El almacen de archivos no responde }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/vistas/{impresionId}/toque:
+    post:
+      operationId: tocarAnuncio                      # CU-113
+      summary: CU-113 · La persona toco el anuncio
+      description: Uno por vista, aunque llegue repetido o con otra clave. Solo sobre una vista propia.
+      parameters:
+        - $ref: '#/components/parameters/ImpresionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '204': { description: Registrado }
+        '404': { description: No existe o la vista es de otra persona }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU113-05 ANUNCIO_SIN_DESTINO
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
 
   # =====================================================================================================
   # MKT OLA 2 · SOCIOS (1.4.0, aditivo). Prefijo propio `/socios` (modelo.PREFIJOS) para que el servidor
@@ -1339,6 +1712,7 @@ paths:
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
+  #   AP-CU143-15  DOCUMENTO_RESERVADO            · puede traer la cedula de una persona: lo abre Cumplimiento, con motivo
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1382,6 +1756,8 @@ paths:
   #   AP-CU147-03  CATEGORIA_DESCONOCIDA          · codigo de categoria inexistente o inactivo
   #   AP-CU147-04  ROL_INSUFICIENTE               · ATENCION no gestiona productos
   #   AP-CU147-05  IMAGEN_NO_ADMITIDA             · tipo real fuera de JPEG/PNG/WebP, o > 5 MB
+  #   AP-CU147-08  FOTO_NO_DISPONIBLE             · 404 sin cache: la foto existe y el almacen no la entrego (4.1.0)
+  #   AP-CU147-09  FOTO_NO_GUARDADA               · 503: el almacen no recibio la foto; no cambia nada (4.1.0)
   #
   # CU-150 · Ver la analitica y el sentimiento del socio
   #   AP-CU150-01  RANGO_INVALIDO                 · desde > hasta, o mas de 366 dias
@@ -1629,8 +2005,11 @@ paths:
   /socios/expedientes/{socioId}/documentos/{documentoId}/contenido:
     get:
       operationId: descargarDocumentoDeSocio       # CU-143 (1.4.0)
-      summary: El contenido de un documento del expediente, solo para el operador (lectura auditada)
-      description: Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
+      summary: El contenido de un documento del negocio, para el operador (lectura auditada)
+      description: >-
+        Solo NIT y MATRICULA_SEPREC. El poder y los sueltos pueden traer la cedula de una persona (`reservado`): 403
+        AP-CU143-15, tambien para Cumplimiento, que los abre con motivo por `abrirDocumentoReservadoDeSocio`. Deja rastro
+        de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1642,7 +2021,38 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/png: { schema: { type: string, format: binary } }
         '404': { description: No existe o no es de ese socio }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403':
+          description: Sin PUBLICIDAD_ANUNCIANTES · AP-CU143-15 DOCUMENTO_RESERVADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
+  /socios/expedientes/{socioId}/documentos/{documentoId}/apertura:
+    post:
+      operationId: abrirDocumentoReservadoDeSocio  # CU-143 (5.5.0)
+      summary: Cumplimiento abre un documento del expediente, con motivo
+      description: >-
+        Exige `DOCUMENTO_IDENTIDAD_VER`, que tienen solo los cargos de Cumplimiento. El motivo va en el cuerpo y queda en el
+        registro de accesos con quien, cuando y que documento. No cambia nada del expediente.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: documentoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAperturaDeDocumento' }
+      responses:
+        '200':
+          description: El archivo
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '400': { description: 'AP-VAL-01 · falta el motivo' }
+        '404': { description: No existe o no es de ese socio }
+        '403': { description: Sin DOCUMENTO_IDENTIDAD_VER }
         '401': { description: 'Sin sesion' }
 
   /socios/expedientes/{socioId}/representante-legal:
@@ -1915,10 +2325,15 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: El socio no existe o la persona no lo representa }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO (no entran todas las filas) · AP-CU175-06 NO_INCLUIDO (la importacion o una categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '413': { description: Planilla o ZIP por encima del limite }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU144-01 PLANILLA_ILEGIBLE · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
+          # AP-CU144-01 PLANILLA_ILEGIBLE (detalle.motivo CODIFICACION si el CSV no es UTF-8) · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
         '403':
           description: Sin permiso · AP-CU147-04 ROL_INSUFICIENTE (ATENCION)
           content:
@@ -1965,7 +2380,7 @@ paths:
               schema: { $ref: '#/components/schemas/ImportacionDeCatalogo' }
         '404': { description: No existe o la persona no representa al socio }
         '409':
-          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA
+          description: AP-CU144-02 IMPORTACION_CON_ERRORES · AP-CU144-03 IMPORTACION_CERRADA · AP-CU175-05 y 06, si el paquete cambio
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2229,6 +2644,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o la persona no lo representa' }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO · AP-CU175-06 NO_INCLUIDO (la categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU147-03 CATEGORIA_DESCONOCIDA · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
@@ -2263,7 +2683,7 @@ paths:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o es de otro socio' }
         '409':
-          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)'
+          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO) · AP-CU175-06 NO_INCLUIDO (la categoria nueva)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2597,8 +3017,7 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
-        '404': { description: 'No existe o es de otro socio' }
-        '503': { description: 'El almacen no respondio' }
+        '404': { description: 'No existe o es de otro socio; o AP-CU147-08, el almacen no la entrego' }
         '403': { description: 'AP-CU147-04 ROL_INSUFICIENTE' }
         '401': { description: 'Sin sesion' }
 
@@ -2609,7 +3028,8 @@ paths:
       description: >-
         Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de
         `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por
-        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION.
+        defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION. Quien trabaja en algunas
+        sucursales recibe los numeros de las compras de esas; las que no dicen sucursal las cuenta solo quien las tiene todas.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: desde, in: query, required: false, schema: { type: string, format: date } }
@@ -2733,6 +3153,30 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Representacion' }
         '404': { description: No lo representa (o el socio no existe) }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
+  /socios/interno/{socioId}/vinculos/{usuarioId}:
+    get:
+      operationId: consultarVinculoConElNegocio         # CU-145 (4.2.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si el usuario es o fue parte del negocio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`. Nucleo la usa para que nadie del negocio firme la liberacion de su retiro. Verdadero si
+        hoy tiene un vinculo activo con cualquier rol o es su representante legal, o si dejo de ser parte hace menos de `meses`.
+        Una baja sin fecha conocida cuenta como vinculado. Quien nunca fue parte recibe 200 con `false`; un negocio que no existe,
+        404. No incluye a los beneficiarios finales, que se conocen por documento. No dice el rol ni las fechas.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: meses, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 12 } }
+      responses:
+        '200':
+          description: Si es o fue parte del negocio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VinculoConElNegocio' }
+        '400': { description: '`meses` fuera de 1 a 60' }
+        '404': { description: El negocio no existe }
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
@@ -2899,6 +3343,128 @@ components:
       required: true
       schema: { type: string, format: uuid }
   schemas:
+    ListaDeLugares:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LugarDeAnuncio' } }
+    LugarDeAnuncio:
+      type: object
+      required: [codigo, nombre, descripcion, capacidad, ocupados]
+      properties:
+        codigo: { type: string, enum: [INICIO, GRUPOS] }
+        nombre: { type: string }
+        descripcion: { type: string }
+        capacidad: { type: integer, description: Cuantos anuncios se turnan a la vez }
+        ocupados: { type: integer, description: Cuantos se estan turnando ahora }
+    ListaDePublicosDeAnuncio:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PublicoDeAnuncio' } }
+    PublicoDeAnuncio:
+      type: object
+      required: [codigo, nombre]
+      properties:
+        codigo: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS] }
+        nombre: { type: string }
+        personasAproximadas:
+          type: integer
+          description: >-
+            Personas distintas de ese publico que vieron algun anuncio en la app en los ultimos 30 dias, redondeado hacia
+            abajo a dos cifras. Ausente si no se mide (por tipo de telefono) o si son menos de 20: no se afirma un tamano
+            que no se conoce, ni se describe a un grupo tan chico.
+    ListaDeImagenes:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ImagenDeAnuncio' } }
+    ImagenDeAnuncio:
+      type: object
+      required: [piezaCreativaId, titulo, estadoModeracion, creadaEn]
+      properties:
+        piezaCreativaId: { type: string, format: uuid }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        estadoModeracion: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        motivo: { type: [string, 'null'], description: Por que se rechazo }
+        creadaEn: { type: string, format: date-time }
+    EntradaAnuncioCompleto:
+      type: object
+      additionalProperties: false
+      required: [cuentaPublicitariaId, piezaCreativaId, nombre, lugar, publico, fechaInicio, fechaFin, moneda, presupuestoTotal, presupuestoDiario, cobro, precio, topePorPersonaDia]
+      properties:
+        cuentaPublicitariaId: { type: string, format: uuid }
+        piezaCreativaId: { type: string, format: uuid }
+        nombre: { type: string, minLength: 1, maxLength: 120 }
+        lugar: { type: string, enum: [INICIO, GRUPOS] }
+        publico: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS] }
+        fechaInicio: { type: string, format: date-time }
+        fechaFin: { type: string, format: date-time }
+        moneda: { type: string, enum: [BOB, USD] }
+        presupuestoTotal: { type: string, pattern: '^[0-9]{1,12}\.[0-9]{2}$' }
+        presupuestoDiario: { type: string, pattern: '^[0-9]{1,10}\.[0-9]{2}$' }
+        cobro: { type: string, enum: [POR_MIL_VISTAS, POR_TOQUE] }
+        precio: { type: string, pattern: '^[0-9]{1,8}\.[0-9]{2}$', description: Lo que cuestan mil vistas o un toque }
+        topePorPersonaDia: { type: integer, minimum: 1, maximum: 20 }
+    PaginaDeAnuncios:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AnuncioCompleto' } }
+        proximoAntesDe: { type: [string, 'null'], format: date-time }
+        proximoAntesDeId: { type: [string, 'null'], format: uuid }
+    AnuncioCompleto:
+      type: object
+      required: [campanaId, cuentaPublicitariaId, sinAutor, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, pausadoPorLaPlataforma, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
+      properties:
+        campanaId: { type: string, format: uuid }
+        cuentaPublicitariaId: { type: string, format: uuid }
+        sinAutor: { type: boolean, description: 'No guardo quien la creo: no se aprueba ni se reanuda, se duplica (R-PUB-43)' }
+        nombre: { type: string }
+        anunciante: { type: string, description: Razon social con que se le factura }
+        piezaCreativaId: { type: string, format: uuid }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        lugar: { type: string, enum: [INICIO, GRUPOS] }
+        nombreDelLugar: { type: string }
+        nombreDelPublico: { type: string }
+        publico: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS], description: Ausente si el criterio guardado no es uno de estos }
+        estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
+        pausadoPorLaPlataforma: { type: boolean, description: 'Esta en pausa y no la puso quien anuncia: solo la plataforma lo vuelve a mostrar' }
+        noSalePor:
+          type: string
+          enum: [EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR]
+          description: Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice.
+        fechaInicio: { type: string, format: date-time }
+        fechaFin: { type: [string, 'null'], format: date-time }
+        presupuestoTotal: { $ref: '#/components/schemas/Dinero' }
+        presupuestoDiario: { $ref: '#/components/schemas/Dinero' }
+        cobro: { type: string, enum: [POR_MIL_VISTAS, POR_TOQUE] }
+        precio: { $ref: '#/components/schemas/Dinero' }
+        topePorPersonaDia: { type: [integer, 'null'] }
+        desempeno: { $ref: '#/components/schemas/DesempenoDeAnuncio' }
+    DesempenoDeAnuncio:
+      type: object
+      required: [medicion, vistas, personas, admiteToques, toques, gastado]
+      properties:
+        medicion: { type: string, enum: [CON_DATOS, SIN_MEDICION] }
+        vistas: { type: integer, format: int64 }
+        personas: { type: integer, format: int64, description: Personas distintas que lo vieron }
+        admiteToques: { type: boolean, description: False si el anunciante no tiene pagina en la tienda a donde llevar }
+        toques: { type: integer, format: int64 }
+        porcentajeDeToques: { type: [string, 'null'], description: 'Toques sobre vistas, con dos decimales; null sin vistas o si no admite toques' }
+        gastado: { type: string, description: 'Suma de vistas y toques, con cuatro decimales, en la moneda del anuncio' }
+    AnuncioParaMostrar:
+      type: object
+      required: [impresionId, anunciante, titulo]
+      properties:
+        impresionId: { type: string, format: uuid }
+        anunciante: { type: string }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        socioId: { type: [string, 'null'], format: uuid, description: La pagina de la tienda que abre al tocarlo; null si no abre nada }
+
     Monto:
       type: string
       pattern: '^-?\d+\.\d{2}$'
@@ -3038,8 +3604,12 @@ components:
     EntradaRevision:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [versionLeida, decision]
       properties:
+        versionLeida:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: La `version` de la pieza que se tuvo en pantalla (listarPiezasCreativas).
         decision: { type: string, enum: [APROBADA, RECHAZADA] }
         motivo:
           type: [string, 'null']
@@ -3113,11 +3683,44 @@ components:
     SalidaConsumo:
       type: object
       additionalProperties: false
-      required: [cuentaPublicitariaId, periodo, total]
+      required: [cuentaPublicitariaId, periodo, total, aFacturar, liquidado, cuentaFrenada]
       properties:
         cuentaPublicitariaId: { type: string, format: uuid }
         periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
         total: { $ref: '#/components/schemas/Monto' }
+        aFacturar:
+          $ref: '#/components/schemas/Monto'
+          description: >-
+            Lo que cobraria la factura de este mes si se liquidara ahora: su consumo mas lo que entro en meses ya
+            liquidados despues de facturarlos. Cero si el mes ya esta liquidado.
+        liquidado: { type: boolean, description: Ya hay una factura de este mes }
+        cuentaFrenada: { type: boolean, description: Algun mes de la cuenta cobro de mas y no se liquida ninguno hasta corregirlo (AP-CU114-11) }
+    PaginaDeLiquidacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LiquidacionPendiente' }
+        proximoPeriodo: { type: [string, 'null'], pattern: '^\d{4}-\d{2}$' }
+        proximaCuenta: { type: [string, 'null'], format: uuid }
+    LiquidacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [cuentaPublicitariaId, razonSocialFacturacion, periodo, consumo, facturado, pendiente, facturadoDeMas, moneda, liquidado]
+      properties:
+        cuentaPublicitariaId: { type: string, format: uuid }
+        razonSocialFacturacion: { type: string }
+        periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
+        consumo: { $ref: '#/components/schemas/Monto' }
+        facturado: { $ref: '#/components/schemas/Monto' }
+        pendiente: { $ref: '#/components/schemas/Monto' }
+        facturadoDeMas:
+          $ref: '#/components/schemas/Monto'
+          description: Lo que ese mes cobro de mas. Con un importe aca, la cuenta no se liquida (AP-CU114-11).
+        moneda: { type: string, enum: [BOB, USD] }
+        liquidado: { type: boolean, description: Verdadero si el consumo entro despues de liquidar el mes }
     EntradaLiquidacion:
       type: object
       additionalProperties: false
@@ -3129,11 +3732,14 @@ components:
           format: uuid
           description: >-
             El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace
-            GENERADA y no puede avanzar: la tabla es append-only.
+            GENERADA y no puede avanzar: la tabla es append-only. Respalda una sola factura (422 AP-CU114-08) y tiene
+            que ser por el mismo importe y moneda, sin anular ni rechazar (422 AP-CU114-09).
         cuentaPorCobrarId:
           type: [string, 'null']
           format: uuid
-          description: La cuenta por cobrar, ya abierta por modulo 13 (CU-104).
+          description: >-
+            No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422
+            AP-CU114-07.
     SalidaLiquidacion:
       type: object
       additionalProperties: false
@@ -3143,7 +3749,10 @@ components:
         montoTotal: { $ref: '#/components/schemas/Monto' }
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
-        cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+        cuentaPorCobrarId:
+          type: [string, 'null']
+          format: uuid
+          description: Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura).
     EntradaCompra:
       type: object
       additionalProperties: false
@@ -3568,12 +4177,41 @@ components:
         resenaId: { type: [string, 'null'], format: uuid }
         venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando el saldo queda apartado' }
         entregadaEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · cuando se confirmo la entrega' }
+        pagoRevertidoEn: { type: [string, 'null'], format: date-time, description: '4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso' }
+        categoriaCodigo: { type: [string, 'null'], maxLength: 40, description: '5.2.0 · codigo de la categoria del producto (`listarCategoriasDeLaTienda`). Null si no tiene' }
         puedeRetirar: { type: boolean, description: '4.0.0 · si corresponde ofrecer «Mostrar codigo»; el servidor re-verifica' }
         sucursal:
           description: '4.0.0 · donde se retira; null si no se eligio.'
           oneOf:
             - { $ref: '#/components/schemas/Sucursal' }
             - { type: 'null' }
+    PaginaDeComprasTrabadas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CompraTrabada' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    CompraTrabada:
+      type: object
+      additionalProperties: false
+      required: [compraId, socioId, negocio, paso, desde, intentos, seReintentaSola]
+      properties:
+        compraId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        negocio: { type: string, description: Razon social }
+        paso:
+          type: string
+          enum: [PAGAR_AL_NEGOCIO, DEVOLVER_AL_CLIENTE, SABER_SI_SE_APARTO]
+          description: Lo que falta terminar
+        desde: { type: string, format: date-time, description: 'Desde cuando espera. La antiguedad la calcula quien la muestra.' }
+        intentos: { type: integer, minimum: 0 }
+        ultimoError:
+          type: [string, 'null']
+          maxLength: 20
+          description: 'El codigo de nucleo (AP-CU13-11 = tarifas no contesto), HTTP_NNN, SIN_RESPUESTA o INESPERADO. Null si todavia no se reintento.'
+        seReintentaSola: { type: boolean, description: 'false: nucleo lo rechazo por una regla y nada lo va a reintentar; lo resuelve una persona.' }
+        proximoIntentoEn: { type: [string, 'null'], format: date-time }
     PaginaDeMisCompras:
       type: object
       additionalProperties: false
@@ -3629,7 +4267,7 @@ components:
     CampanaEnLista:
       type: object
       additionalProperties: false
-      required: [campanaId, cuentaPublicitariaId, anuncianteId, nombre, objetivo, presupuestoTotal, presupuestoConsumido, fechaInicio, estado]
+      required: [campanaId, cuentaPublicitariaId, anuncianteId, nombre, objetivo, presupuestoTotal, presupuestoConsumido, fechaInicio, estado, sinAutor]
       properties:
         campanaId: { type: string, format: uuid }
         cuentaPublicitariaId: { type: string, format: uuid }
@@ -3642,6 +4280,7 @@ components:
         fechaFin: { type: [string, 'null'], format: date-time }
         estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
         aprobadaPor: { type: [string, 'null'], format: uuid }
+        sinAutor: { type: boolean, description: No guardo quien la creo }
     PaginaDePiezas:
       type: object
       additionalProperties: false
@@ -3653,7 +4292,7 @@ components:
     PiezaEnLista:
       type: object
       additionalProperties: false
-      required: [piezaCreativaId, anuncianteId, titulo, urlRecurso, tipoRecurso, estadoModeracion, creadaEn]
+      required: [piezaCreativaId, anuncianteId, titulo, urlRecurso, tipoRecurso, version, estadoModeracion, creadaEn]
       properties:
         piezaCreativaId: { type: string, format: uuid }
         anuncianteId: { type: string, format: uuid }
@@ -3661,6 +4300,7 @@ components:
         texto: { type: [string, 'null'] }
         urlRecurso: { type: string }
         tipoRecurso: { type: string, enum: [IMAGEN, VIDEO] }
+        version: { type: string, description: 'Huella del titulo, el texto y el recurso; se devuelve al moderar.' }
         estadoModeracion: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
         creadaEn: { type: string, format: date-time }
     Error:
@@ -3691,13 +4331,13 @@ components:
       additionalProperties: false
       required: [version]
       properties:
-        version: { type: integer, minimum: 0, description: La que trajo la ultima lectura }
+        version: { type: integer, minimum: 0, maximum: 2147483647, description: La que trajo la ultima lectura }
     EntradaEdicionDeExpediente:
       type: object
       additionalProperties: false
       required: [version, razonSocial, nit, matriculaSeprec, domicilioLegal, emailContacto]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, minLength: 5, maxLength: 15, pattern: '^\d{5,15}$' }
         matriculaSeprec: { type: string, minLength: 3, maxLength: 30 }
@@ -3723,7 +4363,7 @@ components:
       additionalProperties: false
       required: [version, beneficiarios]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         beneficiarios: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/EntradaBeneficiarioFinal' } }
     BeneficiarioFinal:
       type: object
@@ -3758,7 +4398,7 @@ components:
       additionalProperties: false
       required: [version, nombre, descripcion, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias, estado]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         nombre: { type: string, minLength: 2, maxLength: 60 }
         descripcion: { type: string, minLength: 2, maxLength: 300 }
         maxProductos: { type: [integer, 'null'], minimum: 1, maximum: 1000000 }
@@ -3872,7 +4512,7 @@ components:
     DocumentoDeSocio:
       type: object
       additionalProperties: false
-      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn]
+      required: [documentoId, tipo, tipoContenido, tamanoBytes, huellaSha256, estado, creadoEn, reservado]
       properties:
         documentoId: { type: string, format: uuid }
         tipo: { type: string, enum: [NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO] }
@@ -3881,6 +4521,13 @@ components:
         huellaSha256: { type: string, pattern: '^[0-9a-f]{64}$' }
         estado: { type: string, enum: [VIGENTE, REEMPLAZADO] }
         creadoEn: { type: string, format: date-time }
+        reservado: { type: boolean, description: 'Puede traer datos de una persona: se ve que esta y su estado; lo abre solo Cumplimiento, con motivo' }
+    EntradaAperturaDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 200 }
     ExpedienteDeSocio:
       type: object
       additionalProperties: false
@@ -3938,6 +4585,7 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
@@ -3972,7 +4620,7 @@ components:
       required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
-        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
+        version: { type: integer, minimum: 0, maximum: 2147483647, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
         motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
     ErrorDeCelda:
       type: object
@@ -4098,7 +4746,7 @@ components:
       additionalProperties: false
       required: [rol, version]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         rol: { $ref: '#/components/schemas/PlantillaDeAcceso' }
         permisos: { type: array, maxItems: 40, uniqueItems: true, items: { $ref: '#/components/schemas/PermisoDelSocio' }, description: Solo con A_MEDIDA }
         todasLasSucursales: { type: boolean, default: true }
@@ -4173,6 +4821,7 @@ components:
         creadaEn: { type: string, format: date-time }
         entregadaEn: { type: [string, 'null'], format: date-time }
         venceEn: { type: [string, 'null'], format: date-time, description: '4.0.0 · hasta cuando se puede confirmar la entrega' }
+        pagoRevertidoEn: { type: [string, 'null'], format: date-time, description: '4.1.0 · cuando se reverso el pago; el estado no cambia. Null si no se reverso' }
         sucursal: { type: [string, 'null'], description: '4.0.0 · nombre de la sucursal elegida para retirar' }
     PaginaDeVentasDelSocio:
       type: object
@@ -4237,6 +4886,14 @@ components:
         usuarioId: { type: string, format: uuid }
         rol: { $ref: '#/components/schemas/RolDelSocio' }
         estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+    VinculoConElNegocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, vinculado]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        vinculado: { type: boolean }
   responses:
     BilleteraNoDisponible:
       description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma

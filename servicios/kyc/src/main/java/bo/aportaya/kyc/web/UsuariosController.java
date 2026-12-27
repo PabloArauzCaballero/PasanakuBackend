@@ -94,11 +94,11 @@ public class UsuariosController implements UsuariosApi {
     public ResponseEntity<ArchivoDelExpediente> subirDocumento(
             UUID usuarioId, UUID idempotencyKey, String cara, MultipartFile archivo, String tokenDeAltaPresentado) {
         titular.exigir(usuarioId, tokenDeAltaPresentado);
-        try {
+        try (var datos = archivo.getInputStream()) { // se cierra tambien ante un rechazo
             var guardado = fotos.ejecutar(
                     usuarioId,
                     CU02GuardarFotoDelExpediente.Cara.valueOf(cara),
-                    archivo.getInputStream(),
+                    datos,
                     archivo.getSize(),
                     archivo.getOriginalFilename(),
                     Traza.actual());

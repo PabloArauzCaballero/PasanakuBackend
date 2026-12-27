@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -48,7 +49,8 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 /**
  * El armado del chat contra PostgreSQL REAL (Testcontainers, esquema de {@code sql/}), con las piezas construidas a
  * mano. Publicidad es el DOBLE DECLARADO {@link SociosDeEnsayo}; los miembros del socio, la REPLICA real
- * {@code miembro_socio_chat} sembrada por la prueba (la Ola 2 todavia no publica su evento, L1-A6). Datos SINTETICOS.
+ * {@code miembro_socio_chat} sembrada por la prueba; la que la llena con el evento es {@link CU155MiembrosPorEventoTest}. Datos
+ * SINTETICOS.
  */
 abstract class BaseDelChat {
 
@@ -167,12 +169,12 @@ abstract class BaseDelChat {
                 estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Chat', 'Prueba', ?,
                 DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())""",
                 id,
-                "CHT-" + id.toString().substring(0, 8),
+                "CHT-" + SufijoUnico.nuevo(),
                 "+591" + TELEFONO.incrementAndGet());
         return id;
     }
 
-    /** Siembra la replica de miembros como lo haria el evento de la Ola 2. */
+    /** Siembra la replica de miembros como lo hace el evento de publicidad. */
     void miembro(UUID socio, UUID usuario, RolDeSocio rol, boolean activo) {
         dslFixtura.execute(
                 """

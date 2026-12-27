@@ -179,6 +179,10 @@ Dada una compra sin la confirmación con segundo factor
 Cuando llega a núcleo, que es quien sabe si la exige
 Entonces publicidad pasa su respuesta
 
+Dada una compra ya pagada al negocio
+Cuando su pago se reversa
+Entonces el negocio y quien compró la ven revertida, y el stock no vuelve
+
 Dada una sucursal inactiva o de otro negocio
 Cuando alguien compra para retirar ahí
 Entonces recibe AP-CU139-11 y no se reserva stock ni saldo
@@ -187,4 +191,5 @@ Entonces recibe AP-CU139-11 y no se reserva stock ni saldo
 ## Ver también
 
 [[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]] · [[CU-141 Calificar y reseñar una compra]] ·
-[[CU-167 Entregar una compra con un código de un solo uso]] · [[CU-168 Administrar las sucursales del socio]]
+[[CU-167 Entregar una compra con un código de un solo uso]] · [[CU-168 Administrar las sucursales del socio]] ·
+[[CU-176 Reclamar una compra entregada sin confirmar]]

@@ -1,0 +1,79 @@
+Cuentas del almacen de archivos (#1100) · 2026-12-27
+MinIO real: bitnamilegacy/minio:2025.7.23 (RELEASE.2025-07-23T15-54-02Z). La imagen del servidor (2025-09-07) no se pudo descargar.
+
+$ IMAGEN_MINIO=bitnamilegacy/minio:2025.7.23-debian-12-r3 despliegue/host/pruebas/probar_cuentas_del_almacen.sh
+== antes de crearlas
+  ok     comprobar sin haber creado: PARAR
+== crear, dos veces
+  ok     crea las cuatro
+  ok     el archivo solo lo lee su duenio
+  ok     deja ocho variables
+  ok     la segunda vez no falla
+  ok     y no cambia ninguna clave
+  ok     comprobar: SEGUIR
+  ok     no muestra claves
+== lo que ya estaba guardado se sigue leyendo, por los dos lados
+  ok     identidad lee perfil/u1/foto-1.jpg
+  ok     kyc lee identidad/u1/anverso-1.jpg
+  ok     conversaciones lee chat/c1/imagen-1.jpg
+  ok     publicidad lee socios/s1/documentos/d1
+  ok     publicidad lee socios/s1/productos/p1
+  ok     publicidad lee socios/s1/catalogo/k1
+  ok     publicidad lee publicidad/anuncios/a1
+  ok     la cuenta principal sigue leyendo: lo que corre no se corta
+  ok     un enlace armado antes sigue sirviendo
+== y lo nuevo tambien lo lee la version anterior, por si hay que volver
+  ok     la principal lee lo que guardo la cuenta nueva
+== nadie alcanza lo ajeno, ni borra lo suyo
+  ok     identidad no lee un documento de identidad
+  ok     conversaciones no lee un documento de identidad
+  ok     publicidad no lee un documento de identidad
+  ok     kyc no lee un adjunto
+  ok     kyc no borra el suyo
+  ok     ni lo borra version por version
+  ok     conversaciones marca de baja el suyo
+  ok     kyc no marca
+== un permiso de mas se nota
+  ok     crear se niega
+  ok     comprobar dice a donde llega
+  ok     sin el permiso de mas vuelve a SEGUIR
+pruebas: 29, fallas: 0
+
+Con las carpetas del PR original, sin `publicidad/`, la misma prueba:
+  FALLA  publicidad lee publicidad/anuncios/a1
+  pruebas: 29, fallas: 1
+y la prueba de codigo CarpetasDelAlmacenTest: Expecting ["paginas-de-enlaces", "socios"] to contain ["publicidad", "socios"] · FAILED
+
+Subida grande con la cuenta acotada de publicidad (50.000.000 bytes, el tope de un catalogo): guardada entera.
+
+Con el codigo de los servicios contra el mismo MinIO real (corrida puntual, no versionada): 6 pruebas, 0 rojas
+  - las cuatro cuentas pasan el control de arranque; la principal y una clave equivocada, no
+  - kyc, identidad y conversaciones guardan, leen, listan y arman enlaces en lo suyo; ninguna otra cuenta lee ese archivo
+  - solo conversaciones marca de baja
+  - publicidad guarda y lee en publicidad/anuncios y en socios/…/{documentos,productos,catalogo}; un archivo que no esta se sigue
+    distinguiendo de un almacen caido
+
+$ bash despliegue/host/pruebas/probar_reconstruir.sh <dir>
+fallos: 0
+
+$ python3 scripts/test_generar_compose.py
+Ran 26 tests · OK
+
+Fusion de ensayo con claude/s6-archivos-20261226 (c7240c12b), sin subir: sin conflictos.
+  Archivos que tocan los dos: despliegue/TEST.md, docker-compose.coolify.yml, scripts/generar_compose.py y application.yml de
+  identidad, kyc y publicidad. Unidos: el generador no diverge, los YAML no repiten claves, test_generar_compose 26 OK.
+
+El servicio entero, arrancado sin perfil de prueba (se comporta como produccion) contra el MinIO real (corrida puntual):
+  kyc con su cuenta: arranca y responde sus sondas
+  publicidad con su cuenta: arranca
+  publicidad con la cuenta principal: no arranca, «alcanza carpetas ajenas: todas, chat, comprobante, identidad, perfil, reporte»
+  kyc con una cuenta que no existe: no arranca, «El almacen de archivos rechaza la cuenta de este servicio»
+
+$ ./gradlew --continue :plataforma:comun-archivos:check spotlessCheck y las pruebas *Arranque* de los cuatro servicios
+BUILD SUCCESSFUL in 2m 15s
+
+$ ./gradlew --continue :servicios:{kyc,publicidad,conversaciones}:{test,webTest,contractTest,integrationTest,check}
+BUILD SUCCESSFUL in 10m 23s
+servicios/kyc: 232 pruebas, 0 rojas, 0 salteadas
+servicios/publicidad: 1035 pruebas, 0 rojas, 0 salteadas
+servicios/conversaciones: 428 pruebas, 0 rojas, 0 salteadas

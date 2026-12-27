@@ -58,7 +58,7 @@ describe('PantallaDePeriodo · período vigente (GET /erp/periodos/vigente)', ()
 
   it('los accesos a otras pantallas salen solo con permiso; activos y estados van al período de hoy', async () => {
     const fixture = await montar(http, {
-      permisos: ['CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'CONTABILIDAD_ERP_REPORTES'],
+      permisos: ['CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'CONTABILIDAD_ERP_ESTADOS_GENERAR'],
       vigente: vigente(10, 'e-2026'),
       periodos: periodos('e-2026', [mes(10, 'ABIERTO')]),
     })

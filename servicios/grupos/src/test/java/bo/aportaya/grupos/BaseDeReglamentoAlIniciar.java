@@ -2,6 +2,7 @@ package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,7 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
     @BeforeEach
     void prepararFirmaYDetalle() {
         firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
-        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
     }
 
     /** Un grupo de 10 con 8 ocupados que firmaron la version 1 (su aceptacion existe), listo para iniciar. */

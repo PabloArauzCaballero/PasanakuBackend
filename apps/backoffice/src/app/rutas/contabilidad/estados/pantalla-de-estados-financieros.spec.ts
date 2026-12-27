@@ -67,6 +67,7 @@ describe('PantallaDeEstadosFinancieros · el hash es el del backend', () => {
     const fixture = montar()
     generar(fixture)
     expect(fixture.nativeElement.textContent).toContain(GENERADO.hashContenido)
+    expect(fixture.nativeElement.textContent).toContain(GENERADO.provisorio ? 'Provisorio' : 'Definitivo')
   })
 
   it('la descarga entrega el archivo al navegador con el hash del backend en el nombre', () => {
@@ -82,7 +83,7 @@ describe('PantallaDeEstadosFinancieros · el hash es el del backend', () => {
     expect(fixture.nativeElement.textContent).not.toContain('no corresponde al estado financiero generado')
     expect(guardados).toHaveLength(1)
     expect(guardados[0]).toContain(GENERADO.hashContenido.slice(0, 8))
-    expect(guardados[0]).toMatch(/^balance-general-marzo-2026-.+\.pdf$/)
+    expect(guardados[0]).toMatch(/^balance-general-marzo-2026-.+\.json$/)
     expect(fixture.nativeElement.textContent).toContain('Documento descargado')
   })
 

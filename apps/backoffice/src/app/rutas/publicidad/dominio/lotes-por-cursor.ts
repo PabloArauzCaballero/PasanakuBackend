@@ -1,12 +1,13 @@
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, type HttpParams } from '@angular/common/http'
 import { PendingTasks, computed, effect, inject, signal, untracked } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import type { CargaDeListado } from '@aportaya/ui/listado/listado'
 import type { Listado } from '@aportaya/ui/listado/crear-listado'
 import { mensajeDe, type ErrorTraducido } from '../../../nucleo/errores'
 import { GATEWAY } from '../../../nucleo/gateway'
+import type { PaginaPorCursor, PedidoPorCursor } from '../../../nucleo/tabla/cursor'
 import { textosPublicidad } from '../textos'
-import { aPaginaPorCursor, parametrosDeListado, type CursorPublicidad, type FiltroAParametros, type PaginaPublicidad } from './contrato-publicidad'
+import { aPaginaPorCursor, parametrosDeListado, sinFiltro, type CursorPublicidad, type FiltroAParametros, type PaginaPublicidad } from './contrato-publicidad'
 
 /** El tope del contrato (`limite` 1–100): cada lote trae lo máximo que el servidor acepta, nunca «todo». */
 export const TAMANO_DE_LOTE = 100
@@ -21,9 +22,15 @@ export const TAMANO_DE_LOTE = 100
  * El filtro de estado sí lo acepta el contrato: cambiarlo (`recargar`) vuelve a pedir desde el primer lote, porque un
  * cursor solo vale para la consulta que lo produjo. Una respuesta atrasada de una consulta vieja se descarta.
  */
+/** Cómo nombra el cursor un contrato que no es `publicidad.yaml` (`/campanas-push` usa `antesDe` + `antesDeId`). */
+export type DialectoDeCursor<T> = {
+  parametros: (pedido: PedidoPorCursor<CursorPublicidad>) => HttpParams
+  aPagina: (cruda: unknown) => PaginaPorCursor<T, CursorPublicidad>
+}
+
 export type LotesDePublicidad<T> = ReturnType<typeof lotesPorCursor<T>>
 
-export function lotesPorCursor<T>(ruta: string, filtro: FiltroAParametros) {
+export function lotesPorCursor<T>(ruta: string, filtro: FiltroAParametros = sinFiltro, dialecto?: DialectoDeCursor<T>) {
   const http = inject(HttpClient)
   const url = `${inject(GATEWAY)}${ruta}`
   const tareas = inject(PendingTasks)
@@ -36,7 +43,9 @@ export function lotesPorCursor<T>(ruta: string, filtro: FiltroAParametros) {
   let consulta = 0
 
   async function pedir(cursor: CursorPublicidad | null): Promise<{ items: T[]; siguiente: CursorPublicidad | null }> {
-    const params = parametrosDeListado({ limite: TAMANO_DE_LOTE, cursor, filtros }, filtro)
+    const pedido = { limite: TAMANO_DE_LOTE, cursor, filtros }
+    if (dialecto) return dialecto.aPagina(await firstValueFrom(http.get<unknown>(url, { params: dialecto.parametros(pedido) })))
+    const params = parametrosDeListado(pedido, filtro)
     return aPaginaPorCursor(await firstValueFrom(http.get<PaginaPublicidad<T>>(url, { params })))
   }
 
@@ -109,14 +118,14 @@ export function traducirError(e: unknown): ErrorTraducido {
 }
 
 /**
- * Ata el selector `nombre` del listado (el de estado) a la consulta del servidor: cada vez que la persona elige otro
+ * Ata los selectores `nombres` del listado (el de estado, si no se dice) a la consulta del servidor: cada vez que la persona elige otro
  * valor, se vuelve a pedir el primer lote con ese filtro. El primer disparo del efecto es la carga inicial. El selector
  * sigue filtrando también lo cargado, así que nunca se ve una fila de otro estado mientras llega el lote nuevo.
  */
-export function filtroEnElServidor<T>(listado: Listado<T>, lotes: Pick<LotesDePublicidad<T>, 'recargar'>, nombre = 'estado'): void {
-  const elegido = computed(() => listado.selectores().find((s) => s.nombre === nombre)?.valor ?? '')
+export function filtroEnElServidor<T>(listado: Listado<T>, lotes: Pick<LotesDePublicidad<T>, 'recargar'>, nombres: readonly string[] = ['estado']): void {
+  const elegidos = computed(() => JSON.stringify(Object.fromEntries(listado.selectores().filter((s) => nombres.includes(s.nombre) && s.valor).map((s) => [s.nombre, s.valor]))))
   effect(() => {
-    const valor = elegido()
-    untracked(() => lotes.recargar(valor ? { [nombre]: valor } : {}))
+    const filtros = JSON.parse(elegidos()) as Record<string, string>
+    untracked(() => lotes.recargar(filtros))
   })
 }

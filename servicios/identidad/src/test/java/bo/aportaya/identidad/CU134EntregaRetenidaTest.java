@@ -61,7 +61,7 @@ class CU134EntregaRetenidaTest extends EscenarioDeCU134 {
         assertThat(retiene(participante)).isEmpty();
         // Idempotente: liberar otra vez no emite un segundo evento.
         liberar(id, EVIDENCIA, operador);
-        assertThat(dsl.fetchCount(
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.evento_dominio"),
                         DSL.field("tipo")
                                 .eq("identidad.medida_cuenta_entrega_liberada")
@@ -107,15 +107,15 @@ class CU134EntregaRetenidaTest extends EscenarioDeCU134 {
         UUID id = expedienteDecidido(persona(), persona(), participante);
         var sistema = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.expediente_medida_cuenta SET fecha_limite_apelacion = now() - interval '1 second' WHERE id = ?",
                 id);
         transaccion.execute(e -> medidas.vencer(sistema));
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.expediente_medida_cuenta SET vigente_hasta = now() - interval '1 second' WHERE id = ?",
                 id);
         transaccion.execute(e -> medidas.vencer(sistema));
-        String estado = dsl.fetchValue("SELECT estado FROM identidad.expediente_medida_cuenta WHERE id = ?", id)
+        String estado = siembra.fetchValue("SELECT estado FROM identidad.expediente_medida_cuenta WHERE id = ?", id)
                 .toString();
         assertThat(estado).isEqualTo("CUMPLIDA");
         return id;

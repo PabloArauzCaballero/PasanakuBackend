@@ -1,0 +1,17 @@
+==> P1: PASS — [real; buzon y S3 contra doble] alta 5d4886e3… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo 7f691a9f… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> P5·apertura: PASS — periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 pagos ACREDITADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422]
+==> P4b·verificacion publica: PASS — verifica=true, ordenCoincide=true
+==> P4b: PASS — el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05
+==> P6·cuenta: PASS — registro 201, verificacion 200 PENDIENTE, disponible=False (enfriamiento); invalido cuenta ajena -> 422 AP-CU18-01
+==> P6: PASS — manuales retiradas (410): fondear 410 AP-CU22-24, refondear 410 AP-CU22-25, autorizar 410 AP-CU22-23, ejecutar 410 AP-CU22-11, emitir 410 AP-CU28-25; entrega del turno ENTREGADA con 1 orden(es) [CONTRA el ACH_INTERBANCARIA SIMULADO, no contra un banco]
+==> Cuadre: PASS — descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00
+==> P8·nadie cobra el turno sin dueño: PASS — recaudado COMPLETO; TURNO_SIN_TITULAR; entregas y ordenes [['0', '0']]
+==> P8·alguien se va: PASS — retiro 201 ACREEDORA, su cuota ANULADO sin mora (0), sin devolucion anunciada al irse (0); turno 2 ENTREGADA con bolsa 200.00; periodo y turno [['CERRADO', 'ANULADO']]; entregas del turno 0; grupo FINALIZADO
+==> P8·reparto: PASS — [('COMPLETA_BOLSA', '100.00', 'PAGADO'), ('DEVOLUCION', '100.00', 'PAGADO')]; 2 asientos; queda en el grupo 0.00; lista ajena 403; mientras esperaba veia [('ESPERA_AL_CIERRE', '100.00', True)]
+RESULTADO: coincide con lo esperado (fallos conocidos: )
+  cuota de quien se fue: ANULADO, avisos de mora=0; bolsa del turno 2=200.00
+  reparto=[('COMPLETA_BOLSA', '100.00', 'PAGADO'), ('DEVOLUCION', '100.00', 'PAGADO')]; asientos=[['180', '100.00', '100.00'], ['181', '100.00', '100.00']]; queda en el grupo=0.00

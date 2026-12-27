@@ -1,0 +1,29 @@
+{
+  "productor": "grupos",
+  "consumidor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11). El evento ya existia y nadie lo escuchaba; el productor no cambia.",
+  "descripcion": "Alguien se retiro del grupo (CU-65): aportes anula las cuotas que vencian desde ese dia. Las vencidas antes se siguen debiendo.",
+  "topico": "aportaya.grupos.participante_retirado",
+  "tipo": "grupos.participante_retirado",
+  "agregado": "participante",
+  "clave": "uuid del participante (el agregado): es de donde aportes lo lee",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "solicitudId": "uuid de la solicitud de retiro (no lo lee aportes)",
+    "posicion": "ACREEDORA | NEUTRA (no lo lee aportes)"
+  },
+  "consumidorExige": [],
+  "ejemplo": {
+    "solicitudId": "a2000000-0000-4000-8000-000000000001",
+    "posicion": "ACREEDORA"
+  },
+  "garantias": [
+    "grupos publica el aviso en la misma transaccion que saca a la persona (outbox)",
+    "puede llegar mas de una vez, o despues de la apertura de un periodo que todavia la incluia: en los dos casos la cuota queda anulada una sola vez"
+  ]
+}

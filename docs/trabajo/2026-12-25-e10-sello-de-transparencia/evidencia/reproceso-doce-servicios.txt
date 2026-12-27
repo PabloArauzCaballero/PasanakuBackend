@@ -1,0 +1,70 @@
+# reprocesar-cola-muerta.sh, ejecutado como en el documento. 17 servicios en local. Los mensajes son ilegibles a propósito: se republican y vuelven a caer.
+# Salida 3 = quedaron mensajes en el tope, de corridas anteriores de esta misma prueba.
+
+$ bash despliegue/host/reprocesar-cola-muerta.sh entregas aportaya.aportes.periodo_recaudado
+reprocesar: aportaya.aportes.periodo_recaudado.DLT con la imagen y la configuracion de aportaya-entregas
+reproceso de cola muerta terminado: 7 republicado(s), 0 estacionado(s) en aportaya.aportes.periodo_recaudado.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh garantia aportaya.aportes.cuota_en_mora
+reprocesar: aportaya.aportes.cuota_en_mora.DLT con la imagen y la configuracion de aportaya-garantia
+reproceso de cola muerta terminado: 3 republicado(s), 0 estacionado(s) en aportaya.aportes.cuota_en_mora.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh grupos aportaya.organizador.habilitacion_revocada
+reprocesar: aportaya.organizador.habilitacion_revocada.DLT con la imagen y la configuracion de aportaya-grupos
+reproceso de cola muerta terminado: 1 republicado(s), 0 estacionado(s) en aportaya.organizador.habilitacion_revocada.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh identidad aportaya.kyc.verificacion_resuelta
+reprocesar: aportaya.kyc.verificacion_resuelta.DLT con la imagen y la configuracion de aportaya-identidad
+reproceso de cola muerta terminado: 3 republicado(s), 0 estacionado(s) en aportaya.kyc.verificacion_resuelta.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh notificaciones aportaya.aportes.aporte_cobrado
+reprocesar: aportaya.aportes.aporte_cobrado.DLT con la imagen y la configuracion de aportaya-notificaciones
+reproceso de cola muerta terminado: 7 republicado(s), 8 estacionado(s) en aportaya.aportes.aporte_cobrado.DLT
+salida 3
+$ bash despliegue/host/reprocesar-cola-muerta.sh nucleo-financiero aportaya.aportes.aporte_cobrado
+reprocesar: aportaya.aportes.aporte_cobrado.DLT con la imagen y la configuracion de aportaya-nucleo-financiero
+reproceso de cola muerta terminado: 7 republicado(s), 8 estacionado(s) en aportaya.aportes.aporte_cobrado.DLT
+salida 3
+$ bash despliegue/host/reprocesar-cola-muerta.sh publicidad aportaya.cumplimiento.cribado_resuelto
+reprocesar: aportaya.cumplimiento.cribado_resuelto.DLT con la imagen y la configuracion de aportaya-publicidad
+reproceso de cola muerta terminado: 3 republicado(s), 0 estacionado(s) en aportaya.cumplimiento.cribado_resuelto.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh tarifas aportaya.grupos.grupo_creado
+reprocesar: aportaya.grupos.grupo_creado.DLT con la imagen y la configuracion de aportaya-tarifas
+reproceso de cola muerta terminado: 7 republicado(s), 0 estacionado(s) en aportaya.grupos.grupo_creado.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh transparencia aportaya.garantia.disolucion_cerrada
+reprocesar: aportaya.garantia.disolucion_cerrada.DLT con la imagen y la configuracion de aportaya-transparencia
+reproceso de cola muerta terminado: 1 republicado(s), 0 estacionado(s) en aportaya.garantia.disolucion_cerrada.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh auditoria aportaya.aportes.indicador_calculado
+reprocesar: aportaya.aportes.indicador_calculado.DLT con la imagen y la configuracion de aportaya-auditoria
+reproceso de cola muerta terminado: 3 republicado(s), 0 estacionado(s) en aportaya.aportes.indicador_calculado.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh aportes aportaya.grupos.grupo_iniciado
+reprocesar: aportaya.grupos.grupo_iniciado.DLT con la imagen y la configuracion de aportaya-aportes
+reproceso de cola muerta terminado: 7 republicado(s), 0 estacionado(s) en aportaya.grupos.grupo_iniciado.DLT
+salida 0
+$ bash despliegue/host/reprocesar-cola-muerta.sh conversaciones aportaya.conversaciones.evento_publicado
+reprocesar: aportaya.conversaciones.evento_publicado.DLT con la imagen y la configuracion de aportaya-conversaciones
+reproceso de cola muerta terminado: 2 republicado(s), 0 estacionado(s) en aportaya.conversaciones.evento_publicado.DLT
+salida 0
+
+# Errores de quien opera
+$ bash despliegue/host/reprocesar-cola-muerta.sh nadie aportaya.garantia.disolucion_cerrada
+reprocesar: no hay ningun contenedor de 'nadie' corriendo
+salida 2
+
+$ bash despliegue/host/reprocesar-cola-muerta.sh transparencia otro.topico
+reprocesar: 'otro.topico' no es un topico de la casa (aportaya.<esquema>.<hecho>)
+salida 2
+
+$ bash despliegue/host/reprocesar-cola-muerta.sh transparencia aportaya.garantia.disolucion_cerrada.DLT
+reprocesar: aportaya.garantia.disolucion_cerrada.DLT con la imagen y la configuracion de transparencia-inventado0123456789abcd-130455
+reproceso de cola muerta terminado: 0 republicado(s), 0 estacionado(s) en aportaya.garantia.disolucion_cerrada.DLT
+salida 0
+
+# Claves de servicio en la lista de procesos o en las salidas: 0
+
+# El comando anterior (docker compose run … SERVER_PORT=-1), sin nada agregado:
+garantia, publicidad, transparencia: salida 1, falta <SERVICIO>_SERVICIO_CLAVE. Los demás: salida 0.

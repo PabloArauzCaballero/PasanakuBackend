@@ -37,7 +37,7 @@ class PrecalentamientoDelAltaTest {
         verify(afuera, times(1)).tarifarioVigente("GENERAL");
         verify(afuera, times(1)).licenciaHabilita("GRUPO_PASANAKU");
         verify(afuera, times(1)).nivelDeKyc(any());
-        verify(afuera, times(1)).contactoSuprimido(any(), org.mockito.ArgumentMatchers.eq("INVITACION_GRUPO"));
+        verify(afuera, times(1)).contactoSuprimido(any(), org.mockito.ArgumentMatchers.eq("INVITACION_GRUPO"), any());
         verify(alta, never()).ejecutar(any(), any());
     }
 

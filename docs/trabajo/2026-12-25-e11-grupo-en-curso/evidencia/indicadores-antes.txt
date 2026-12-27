@@ -1,0 +1,6 @@
+$ integrationTest --tests *CU69CicloRolReal*   (ANTES de corregir los indicadores)
+CU69CicloRolRealTest > cuadre: un grupo iniciado figura empezado en su detalle, y sus personas y su plata entran en los tableros FAILED
+4 tests completed, 1 failed
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 45s
+usuarios activos después de iniciar un grupo de 3: expected: 3L but was: 0L

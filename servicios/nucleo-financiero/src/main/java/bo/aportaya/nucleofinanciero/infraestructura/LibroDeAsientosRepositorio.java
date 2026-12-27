@@ -2,6 +2,9 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro;
 import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro.Linea;
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro.Operacion;
+import bo.aportaya.nucleofinanciero.dominio.AsientoDelLibro.Situacion;
+import bo.aportaya.nucleofinanciero.dominio.ClaseDeOperacion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -22,6 +25,25 @@ import org.springframework.stereotype.Component;
 public class LibroDeAsientosRepositorio {
 
     private static final String ESQUEMA = "nucleo_financiero";
+
+    /** Lo contrario de lo que exige la base: menos de dos lineas, dos monedas, o debe distinto de haber. */
+    private static final String NO_CUADRA =
+            """
+            (SELECT count(*) < 2 OR count(DISTINCT mc.moneda) > 1
+                    OR COALESCE(sum(mc.debe), 0) <> COALESCE(sum(mc.haber), 0)
+               FROM nucleo_financiero.movimiento_contable mc WHERE mc.asiento_id = a.id)
+            """;
+
+    /**
+     * El movimiento de billetera de un asiento: el que nacio enlazado a el y, si no hay, el que el asiento nombra como origen
+     * (los que llegan por evento). Un contra-asiento enlazado muestra el reverso, no la operacion original.
+     */
+    private static final String MOVIMIENTO_DEL_ASIENTO =
+            """
+            LATERAL (SELECT t.id, t.tipo, t.origen_id FROM nucleo_financiero.transaccion_billetera t
+                      WHERE t.asiento_contable_id = a.id OR t.id = a.origen_id
+                      ORDER BY (t.asiento_contable_id IS NOT DISTINCT FROM a.id) DESC, t.secuencia LIMIT 1) op
+            """;
 
     /** Una pagina por {@code numero} descendente: es unico, asi que dos paginas no repiten ni saltean. */
     public List<AsientoDelLibro> asientos(DSLContext dsl, Filtro f, int limite) {
@@ -51,6 +73,23 @@ public class LibroDeAsientosRepositorio {
                     .where(DSL.field("m.asiento_id", UUID.class).eq(DSL.field("a.id", UUID.class)))
                     .and(DSL.field("c.codigo", String.class).eq(f.cuentaCodigo().get()))));
         }
+        if (f.moneda().isPresent()) {
+            condicion = condicion.and(
+                    """
+                    EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_contable mm
+                             WHERE mm.asiento_id = a.id AND mm.moneda = ?)
+                    """,
+                    f.moneda().get());
+        }
+        if (f.situacion().isPresent()) {
+            condicion = condicion.and(en(f.situacion().get()));
+        }
+        if (f.tipoDeMovimiento().isPresent()) {
+            condicion = condicion.and("op.tipo = ?", f.tipoDeMovimiento().get());
+        }
+        if (f.soloLosQueNoCuadran()) {
+            condicion = condicion.and(NO_CUADRA);
+        }
         if (f.antesDeNumero().isPresent()) {
             condicion = condicion.and(numero.lt(f.antesDeNumero().get()));
         }
@@ -59,6 +98,16 @@ public class LibroDeAsientosRepositorio {
 
     public Optional<AsientoDelLibro> asiento(DSLContext dsl, UUID id) {
         return leer(dsl, DSL.field("a.id", UUID.class).eq(id), 1).stream().findFirst();
+    }
+
+    private static String en(Situacion situacion) {
+        String corregido =
+                "EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable rr WHERE rr.asiento_reversa_id = a.id)";
+        return switch (situacion) {
+            case REVERSA -> "a.asiento_reversa_id IS NOT NULL";
+            case REVERSADO -> "a.asiento_reversa_id IS NULL AND " + corregido;
+            case VIGENTE -> "a.asiento_reversa_id IS NULL AND NOT " + corregido;
+        };
     }
 
     private static List<AsientoDelLibro> leer(DSLContext dsl, Condition condicion, int limite) {
@@ -76,8 +125,13 @@ public class LibroDeAsientosRepositorio {
                                         "(SELECT r.id FROM nucleo_financiero.asiento_contable r"
                                                 + " WHERE r.asiento_reversa_id = a.id LIMIT 1)",
                                         UUID.class)
-                                .as("reversado_por"))
+                                .as("reversado_por"),
+                        DSL.field("op.id", UUID.class).as("transaccion_id"),
+                        DSL.field("op.tipo", String.class).as("tipo_de_movimiento"),
+                        DSL.field("op.origen_id", UUID.class).as("operacion_id"))
                 .from(DSL.table(DSL.name(ESQUEMA, "asiento_contable")).as("a"))
+                .leftJoin(DSL.table(MOVIMIENTO_DEL_ASIENTO))
+                .on(DSL.trueCondition())
                 .where(condicion)
                 .orderBy(DSL.field("a.numero", Long.class).desc())
                 .limit(limite)
@@ -91,7 +145,29 @@ public class LibroDeAsientosRepositorio {
                         Optional.ofNullable(f.get("grupo_id", UUID.class)),
                         f.get("estado", String.class),
                         Optional.ofNullable(f.get("reversa_de", UUID.class)),
-                        Optional.ofNullable(f.get("reversado_por", UUID.class))));
+                        Optional.ofNullable(f.get("reversado_por", UUID.class)),
+                        operacion(
+                                f.get("origen_tipo", String.class),
+                                f.get("origen_id", UUID.class),
+                                f.get("transaccion_id", UUID.class),
+                                f.get("tipo_de_movimiento", String.class),
+                                f.get("operacion_id", UUID.class))));
+    }
+
+    /** Vacia si el asiento no nacio de una operacion que se pueda abrir (cobertura, comision, ajuste): no se inventa una. */
+    private static Optional<Operacion> operacion(
+            String origenTipo, UUID origenId, UUID transaccionId, String tipo, UUID operacionId) {
+        if (transaccionId != null) {
+            var clase = ClaseDeOperacion.delMovimiento(tipo);
+            return Optional.of(new Operacion(
+                    clase,
+                    clase == ClaseDeOperacion.MOVIMIENTO ? transaccionId : operacionId,
+                    Optional.of(transaccionId),
+                    Optional.of(tipo)));
+        }
+        return "ENTREGA".equals(origenTipo)
+                ? Optional.of(new Operacion(ClaseDeOperacion.ENTREGA, origenId, Optional.empty(), Optional.empty()))
+                : Optional.empty();
     }
 
     /** Las lineas de esos asientos, en una sola consulta; el debe antes que el haber. */
@@ -122,6 +198,14 @@ public class LibroDeAsientosRepositorio {
                                 r.get("moneda", String.class).strip()));
     }
 
+    /** El numero con el que contabilidad nombra a cada uno de esos asientos. */
+    public Map<UUID, Long> numerosDe(DSLContext dsl, Collection<UUID> asientos) {
+        return dsl.select(DSL.field("a.id", UUID.class), DSL.field("a.numero", Long.class))
+                .from(DSL.table(DSL.name(ESQUEMA, "asiento_contable")).as("a"))
+                .where(DSL.field("a.id", UUID.class).in(asientos))
+                .fetchMap(r -> r.value1(), r -> r.value2());
+    }
+
     /** Las personas cuya plata movieron esas operaciones de billetera: a quien se le deja el rastro de la lectura. */
     public List<UUID> personasDe(DSLContext dsl, Collection<UUID> operaciones) {
         return dsl.selectDistinct(DSL.field("c.usuario_id", UUID.class))
@@ -133,28 +217,35 @@ public class LibroDeAsientosRepositorio {
                 .fetch(0, UUID.class);
     }
 
-    /** Quien leyo, de quien, cuando, desde donde y cuantos asientos. Nunca los importes. */
+    /** Quien leyo o exporto, de quien, cuando, desde donde y cuantos asientos. Nunca los importes. */
     public void registrarLectura(
             DSLContext dsl,
             UUID consultor,
             Collection<UUID> afectados,
-            String motivo,
+            Rastro rastro,
             int cantidad,
             String ip,
             OffsetDateTime ahora) {
-        for (UUID afectado : afectados) {
-            dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
-                    .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), consultor)
-                    .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), afectado)
-                    .set(DSL.field(DSL.name("tipo_dato"), String.class), "HISTORIAL_PAGOS")
-                    .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
-                    .set(DSL.field(DSL.name("justificacion"), String.class), motivo)
-                    .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), cantidad)
-                    .set(
-                            DSL.field(DSL.name("ip_origen"), String.class),
-                            DSL.field("cast({0} as inet)", String.class, DSL.val(ip)))
-                    .set(DSL.field(DSL.name("fecha_hora"), OffsetDateTime.class), ahora)
-                    .execute();
+        dsl.execute(
+                """
+                INSERT INTO comun.registro_acceso_datos
+                    (usuario_consultor_id, usuario_afectado_id, tipo_dato, operacion, justificacion, cantidad_registros,
+                     ip_origen, fecha_hora)
+                SELECT ?::uuid, afectado, 'HISTORIAL_PAGOS', ?, ?, ?::int, ?::inet, ?::timestamptz
+                  FROM unnest(?::uuid[]) AS afectado
+                """,
+                consultor,
+                rastro.exportacion() ? "EXPORTACION" : "LECTURA",
+                rastro.motivo(),
+                cantidad,
+                ip,
+                ahora,
+                afectados.toArray(UUID[]::new));
+    }
+
+    public record Rastro(String motivo, boolean exportacion) {
+        public static Rastro lectura(String motivo) {
+            return new Rastro(motivo, false);
         }
     }
 
@@ -165,5 +256,9 @@ public class LibroDeAsientosRepositorio {
             Optional<OffsetDateTime> desde,
             Optional<OffsetDateTime> antesDe,
             Optional<String> cuentaCodigo,
+            Optional<String> moneda,
+            Optional<Situacion> situacion,
+            Optional<String> tipoDeMovimiento,
+            boolean soloLosQueNoCuadran,
             Optional<Long> antesDeNumero) {}
 }

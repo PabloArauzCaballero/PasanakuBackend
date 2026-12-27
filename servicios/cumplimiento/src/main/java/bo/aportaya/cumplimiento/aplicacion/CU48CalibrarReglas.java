@@ -177,14 +177,6 @@ public class CU48CalibrarReglas {
             if (!monitoreo.cerrar(dsl, entrada.alertaId(), estado, entrada.fundamento(), null, ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(48, 5), "Esa alerta ya fue cerrada.");
             }
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.alerta_triada",
-                            "alerta_monitoreo_lft",
-                            entrada.alertaId(),
-                            Map.of("conclusion", entrada.conclusion(), "estado", estado),
-                            UUID.fromString(ctx.traza().id())));
             return null;
         });
     }

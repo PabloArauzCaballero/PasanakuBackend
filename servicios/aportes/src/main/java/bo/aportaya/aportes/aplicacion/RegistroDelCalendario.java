@@ -81,19 +81,27 @@ public class RegistroDelCalendario {
             for (var cupo : p.cupos().stream()
                     .sorted(java.util.Comparator.comparing(CalendarioDelPeriodo.Cupo::cupoId))
                     .toList()) {
-                calendario
-                        .crear(
-                                dsl,
-                                new CalendarioDeObligacionesRepositorio.Nueva(
-                                        p.grupoId(),
-                                        p.periodoId(),
-                                        cupo.cupoId(),
-                                        cupo.participanteId(),
-                                        politica,
-                                        cupo.montoEsperado(),
-                                        fechas.fechaDeLiquidacion(),
-                                        fechas.finDeGracia()))
-                        .ifPresent(nuevas::add);
+                var creada = calendario.crear(
+                        dsl,
+                        new CalendarioDeObligacionesRepositorio.Nueva(
+                                p.grupoId(),
+                                p.periodoId(),
+                                cupo.cupoId(),
+                                cupo.participanteId(),
+                                cupo.usuarioId(),
+                                politica,
+                                cupo.montoEsperado(),
+                                fechas.fechaDeLiquidacion(),
+                                fechas.finDeGracia()));
+                creada.ifPresent(nuevas::add);
+                if (creada.isEmpty() && cupo.usuarioId().isPresent()) {
+                    calendario.anotarDeQuienEs(
+                            dsl,
+                            p.periodoId(),
+                            cupo.cupoId(),
+                            cupo.participanteId(),
+                            cupo.usuarioId().get());
+                }
             }
 
             List<Fila> filas = calendario.delPeriodo(dsl, p.periodoId());

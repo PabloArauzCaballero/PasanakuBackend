@@ -2,7 +2,7 @@
   "descripcion": "Gobierno, licencia y atención al consumidor financiero.",
   "entorno": "minimo",
   "nota": "La licencia se siembra EN_TRAMITE a propósito: es el estado real mientras no exista resolución de ASFI. Con ese estado fn_lic_servicio_habilitado() devuelve false y ningún servicio financiero se habilita (R-LIC-01). No es un defecto: es la regla funcionando.",
-  "al_otorgarse_la_licencia": "UPDATE licencia_regulatoria SET estado='OTORGADA', numero_resolucion='ASFI/xxx/AAAA', fecha_otorgamiento=current_date, alcance_autorizado='[\"BILLETERA\",\"RECARGA\",\"RETIRO\",\"TRANSFERENCIA_P2P\",\"GRUPO_PASANAKU\"]'::jsonb WHERE tipo='LICENCIA_FUNCIONAMIENTO';",
+  "al_otorgarse_la_licencia": "UPDATE licencia_regulatoria SET estado='OTORGADA', numero_resolucion='ASFI/xxx/AAAA', fecha_otorgamiento=(now() AT TIME ZONE 'America/La_Paz')::date, alcance_autorizado='[\"BILLETERA\",\"RECARGA\",\"RETIRO\",\"TRANSFERENCIA_P2P\",\"GRUPO_PASANAKU\"]'::jsonb WHERE tipo='LICENCIA_FUNCIONAMIENTO';",
   "bloques": [
     {
       "tabla": "licencia_regulatoria",
@@ -15,7 +15,7 @@
           "categoria_actividad": "PAGOS_Y_PLATAFORMAS_DE_PAGO",
           "estado": "EN_TRAMITE",
           "fecha_solicitud": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
           "alcance_autorizado": [],
           "garantia_seriedad": null
@@ -142,7 +142,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         },
         {
@@ -158,7 +158,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         },
         {
@@ -174,7 +174,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         },
         {
@@ -189,7 +189,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         },
         {
@@ -203,7 +203,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         },
         {
@@ -219,7 +219,7 @@
           },
           "base_normativa": "Instructivo EIF — enfoque basado en riesgo",
           "vigente_desde": {
-            "$sql": "current_date"
+            "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           }
         }
       ]

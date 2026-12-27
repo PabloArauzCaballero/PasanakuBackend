@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
  * alternativa a FCM para iOS si Pablo elige APNs directo (L2-A3). El JWT se renueva cada 50 min (Apple lo rechaza pasada
  * una hora). La clave de idempotencia va como {@code apns-collapse-id}: un reintento reemplaza al aviso anterior.
  *
- * <p>Respuestas: 200 → entregado; 410 ({@code Unregistered}) o 400 {@code BadDeviceToken} → token invalido; el resto →
- * no disponible. NO VERIFICADO contra APNs real (A4): solo contra un doble HTTP local en {@code chat/}.
+ * <p>Respuestas: 200 → entregado; 410 ({@code Unregistered}) o 400 {@code BadDeviceToken} → token invalido; el resto,
+ * segun {@link FallaDePush}. Un aviso con vencimiento lleva {@code apns-expiration}. NO VERIFICADO contra APNs real (A4): solo contra un doble HTTP local en {@code chat/}.
  */
 public class ProveedorDePushApns implements ProveedorDePush {
 
@@ -64,17 +64,16 @@ public class ProveedorDePushApns implements ProveedorDePush {
     @Override
     public Entrega entregar(String token, String claveIdempotencia, AvisoPush aviso) {
         try {
-            HttpResponse<String> r = http.send(
-                    HttpRequest.newBuilder(URI.create(
-                                    urlBase + "/3/device/" + URLEncoder.encode(token, StandardCharsets.UTF_8)))
-                            .timeout(tiempoMaximo)
-                            .header("authorization", "bearer " + jwt())
-                            .header("apns-topic", tema)
-                            .header("apns-push-type", "alert")
-                            .header("apns-collapse-id", ProveedorDePushFcm.recortar(claveIdempotencia))
-                            .POST(HttpRequest.BodyPublishers.ofString(cuerpo(aviso)))
-                            .build(),
-                    HttpResponse.BodyHandlers.ofString());
+            var pedido = HttpRequest.newBuilder(
+                            URI.create(urlBase + "/3/device/" + URLEncoder.encode(token, StandardCharsets.UTF_8)))
+                    .timeout(tiempoMaximo)
+                    .header("authorization", "bearer " + jwt())
+                    .header("apns-topic", tema)
+                    .header("apns-push-type", "alert")
+                    .header("apns-collapse-id", ProveedorDePushFcm.recortar(claveIdempotencia))
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpo(aviso)));
+            aviso.vence().ifPresent(hora -> pedido.header("apns-expiration", Long.toString(hora.getEpochSecond())));
+            HttpResponse<String> r = http.send(pedido.build(), HttpResponse.BodyHandlers.ofString());
             if (r.statusCode() == 200) {
                 return Entrega.entregado(r.headers().firstValue("apns-id").orElse(null));
             }
@@ -82,13 +81,13 @@ public class ProveedorDePushApns implements ProveedorDePush {
                 return Entrega.tokenInvalido();
             }
             LOG.info("APNs no acepto el push: HTTP {}", r.statusCode());
-            return Entrega.noDisponible();
+            return FallaDePush.porEstado(r.statusCode());
         } catch (IOException | RuntimeException caido) {
             LOG.info("APNs no respondio: {}", caido.getClass().getSimpleName());
-            return Entrega.noDisponible();
+            return FallaDePush.porExcepcion(caido);
         } catch (InterruptedException interrumpido) {
             Thread.currentThread().interrupt();
-            return Entrega.noDisponible();
+            return Entrega.sinRespuesta();
         }
     }
 

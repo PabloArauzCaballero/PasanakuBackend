@@ -22,6 +22,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CU21PagoAutomaticoApagadoTest extends BaseDeObligacionesDelParticipante {
 
     private void corridaDelDia() {
+        conElTrabajo(PagoAutomaticoDiario::correr);
+    }
+
+    private void conElTrabajo(java.util.function.Consumer<PagoAutomaticoDiario> que) {
         var apagar = new ApagarPagosAutomaticos(
                 datosDelServicio,
                 new PagoAutomaticoRepositorio(),
@@ -30,7 +34,7 @@ class CU21PagoAutomaticoApagadoTest extends BaseDeObligacionesDelParticipante {
                 Reloj.delSistema());
         // El cobro no se arma: sin conexion no se lo llama, y si se lo llamara esto fallaria.
         var diario = new PagoAutomaticoDiario(null, apagar, new DatosAjenosNoDisponibles());
-        new TransactionTemplate(transaccionesDelServicio).executeWithoutResult(t -> diario.correr());
+        new TransactionTemplate(transaccionesDelServicio).executeWithoutResult(t -> que.accept(diario));
     }
 
     private void encendido(UUID participante) {
@@ -49,6 +53,20 @@ class CU21PagoAutomaticoApagadoTest extends BaseDeObligacionesDelParticipante {
         return contar(
                 "SELECT count(*)::int FROM aportes.preferencia_pago_automatico WHERE activo AND participante_id = ?",
                 participante);
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre · al arrancar apagado lo apaga y avisa enseguida, sin esperar a la corrida; la corrida no avisa de nuevo")
+    void alArrancar() {
+        UUID participante = caso().primera().participanteId();
+        encendido(participante);
+
+        conElTrabajo(PagoAutomaticoDiario::alArrancar);
+
+        assertThat(encendidas(participante)).isZero();
+        corridaDelDia();
+        assertThat(avisos(participante)).isEqualTo(1);
     }
 
     @Test

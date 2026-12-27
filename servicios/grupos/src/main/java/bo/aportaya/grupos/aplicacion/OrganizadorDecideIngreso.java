@@ -1,5 +1,6 @@
 package bo.aportaya.grupos.aplicacion;
 
+import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -198,16 +199,25 @@ final class OrganizadorDecideIngreso {
      * Decide el organizador del grupo o backoffice. Backoffice entra por esta puerta cuando la admision humana no es
      * obligatoria: sin propuesta del organizador no hay expediente que resolver ({@code ck_decision_ingreso_propuesta}),
      * y sin esto la solicitud quedaba sin nadie que pudiera decidirla desde el backoffice. Nadie decide su propia
-     * solicitud, tenga el rol que tenga.
+     * solicitud, tenga el rol que tenga, y backoffice no decide sobre un grupo en el que participa u organiza.
      */
     private static void exigirQuienDecide(DSLContext dsl, UUID grupoId, UUID solicitante, ContextoSesion ctx) {
         if (solicitante.equals(ctx.usuarioId())) {
             throw new ErrorDeNegocio(CodigoError.de(68, 8), "Esa solicitud no existe.");
         }
         if ("ADMIN_PLATAFORMA".equals(ctx.rol()) || "BACKOFFICE".equals(ctx.rol())) {
+            exigirAjenoAlGrupo(dsl, grupoId, ctx.usuarioId());
             return;
         }
         exigirOrganizador(dsl, grupoId, ctx.usuarioId());
+    }
+
+    /** Quien resuelve por la plataforma no es parte del grupo: no elige con quien comparte su propia plata. */
+    static void exigirAjenoAlGrupo(DSLContext dsl, UUID grupoId, UUID usuarioId) {
+        if (AdmisionRepositorio.perteneceAlGrupo(dsl, grupoId, usuarioId)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(68, 17), "Participás en este grupo: tiene que resolverla otra persona.");
+        }
     }
 
     /** Solo el organizador del grupo decide: el permiso global no alcanza (BOLA). */

@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
+import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { CaraDelExpediente, type ExpedienteEnRevision } from 'clientes/angular/kyc'
-import { crearPedirContenido } from '../dominio/cu02-expedientes'
+import { Sesion } from '../../../nucleo/sesion'
+import { crearPedirContenido, motivosDeLectura, type MotivoDeLectura } from '../dominio/cu02-expedientes'
 import { caraEnPalabras } from '../dominio/cu02-presentacion'
 import { textosCumplimiento } from '../textos'
 
@@ -27,13 +30,20 @@ import { textosCumplimiento } from '../textos'
 @Component({
   selector: 'ap-tira-de-fotos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton],
+  imports: [Alerta, Boton, GrupoRadio],
   template: `
-    <p class="fotos">
-      <ap-boton variante="fantasma" [icono]="abierto() ? 'ojoCerrado' : 'imagen'" [deshabilitado]="expediente().fotos.length === 0" (pulsado)="alternar()">
-        {{ abierto() ? t.ocultarFotos : t.verFotos }}
-      </ap-boton>
-    </p>
+    @if (!puedeVer()) {
+      <ap-alerta tono="info">{{ t.sinDocumentoPorCargo }}</ap-alerta>
+    } @else {
+      @if (opciones().length > 1 && !abierto()) {
+        <ap-grupo-radio [etiqueta]="t.paraQue" [opciones]="opciones()" [(elegido)]="elegido" />
+      }
+      <p class="fotos">
+        <ap-boton variante="fantasma" [icono]="abierto() ? 'ojoCerrado' : 'imagen'" [deshabilitado]="expediente().fotos.length === 0 || !motivo()" (pulsado)="alternar()">
+          {{ abierto() ? t.ocultarFotos : t.verFotos }}
+        </ap-boton>
+      </p>
+    }
 
     @if (abierto()) {
       <div class="tira">
@@ -82,6 +92,17 @@ export class TiraDeFotos {
   protected readonly fallo = signal<Partial<Record<CaraDelExpediente, boolean>>>({})
   protected readonly nombre = caraEnPalabras
 
+  private readonly sesion = inject(Sesion)
+  /** Solo para explicar: quién ve el documento lo decide el servidor en cada foto. */
+  protected readonly puedeVer = computed(() => this.sesion.puede('DOCUMENTO_IDENTIDAD_VER'))
+  protected readonly opciones = computed(() => motivosDeLectura(this.expediente()).map((valor) => ({ valor, texto: this.t.motivos[valor] })))
+  protected readonly elegido = signal<string | null>(null)
+  /** Con una sola razón posible (el alta que espera decisión) no se pregunta. */
+  protected readonly motivo = computed(() => {
+    const posibles = motivosDeLectura(this.expediente())
+    return posibles.length === 1 ? posibles[0] : posibles.find((m) => m === this.elegido())
+  })
+
   private readonly pedirContenido = crearPedirContenido()
 
   constructor() {
@@ -117,8 +138,10 @@ export class TiraDeFotos {
   }
 
   protected pedir(cara: CaraDelExpediente): void {
+    const motivo: MotivoDeLectura | undefined = this.motivo()
+    if (!motivo) return
     this.fallo.update((actual) => ({ ...actual, [cara]: false }))
-    this.pedirContenido(this.expediente().verificacionId, cara).subscribe({
+    this.pedirContenido(this.expediente().verificacionId, cara, motivo).subscribe({
       next: (bytes) => this.url.update((actual) => ({ ...actual, [cara]: URL.createObjectURL(bytes) })),
       error: () => this.fallo.update((actual) => ({ ...actual, [cara]: true })),
     })

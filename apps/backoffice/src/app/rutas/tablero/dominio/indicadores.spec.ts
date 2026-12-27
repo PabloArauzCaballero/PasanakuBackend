@@ -60,15 +60,23 @@ describe('tarjetas · null no es cero', () => {
   it('correcto: un importe va con su moneda y la variación en palabras', () => {
     const [t] = tarjetas(
       salida(indicador('SALDO_CARGADO', { variacionPeriodoAnterior: '12.50' })),
-      ESPERADOS_FINANCIERO.slice(0, 1),
+      ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'),
     )
     // NUMERIC(16,4) → dos decimales exactos para `ap-monto`: solo se recortan ceros.
     expect(t).toMatchObject({ estado: 'valor', valor: '1500.00', moneda: 'BOB', casos: 6 })
     expect(t!.variacion).toBe('12,5 % más que el período anterior')
   })
 
+  it('límite: lo que tiene que dar cero dice si falta, si sobra o si cuadra; los demás importes, nada', () => {
+    const que = (codigo: string, valor: string) => tarjetas(salida(indicador(codigo, { valor })), [{ codigo, nombre: codigo, grupo: 'g' }])[0]!.diferencia
+    expect(que('DIFERENCIA_DE_CUSTODIA', '-0.0100')).toBe('falta')
+    expect(que('DIFERENCIA_DE_CUSTODIA', '100.0000')).toBe('sobra')
+    expect(que('DIFERENCIA_CON_LO_EN_CAMINO', '0.0000')).toBe('cuadra')
+    expect(que('SALDO_CARGADO', '-100.0000')).toBeUndefined()
+  })
+
   it('límite: un código que no llegó se muestra «sin datos», nunca como cero', () => {
-    const [t] = tarjetas(salida(), ESPERADOS_FINANCIERO.slice(0, 1))
+    const [t] = tarjetas(salida(), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ codigo: 'SALDO_CARGADO', estado: 'sinDatos' })
     expect(t!.valor).toBeUndefined()
   })
@@ -76,9 +84,9 @@ describe('tarjetas · null no es cero', () => {
   it('límite: suprimido por privacidad no trae valor y dice el mínimo de casos', () => {
     const [t] = tarjetas(
       salida(indicador('SALDO_CARGADO', { suprimidoPorPrivacidad: true, valor: undefined, minimoCasos: 5 })),
-      ESPERADOS_FINANCIERO.slice(0, 1),
+      ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'),
     )
-    expect(t).toMatchObject({ estado: 'suprimido', minimoCasos: 5 })
+    expect(t).toMatchObject({ estado: 'suprimido', minimoCasos: 5, oculto: 'POCAS_PERSONAS' })
     expect(t!.valor).toBeUndefined()
   })
 
@@ -106,7 +114,7 @@ describe('montoExacto · dos decimales sin redondear', () => {
   })
 
   it('límite: un importe sin exactitud de dos decimales se muestra como texto con su moneda, nunca redondeado', () => {
-    const [t] = tarjetas(salida(indicador('SALDO_CARGADO', { valor: '10.1234' })), ESPERADOS_FINANCIERO.slice(0, 1))
+    const [t] = tarjetas(salida(indicador('SALDO_CARGADO', { valor: '10.1234' })), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ estado: 'valor', texto: '10,1234 BOB' })
     expect(t!.moneda).toBeUndefined()
   })
@@ -171,5 +179,21 @@ describe('recursoTablero · una consulta a GET /indicadores con el período eleg
     expect(req.request.params.get('periodosDeSerie')).toBe('12')
     req.flush(salida())
     http.verify()
+  })
+
+  describe('monedas, motivos y correcciones (ADR-098)', () => {
+    const base = { nombre: 'Saldo cargado', familia: 'FINANZAS', duenoFamilia: 'Tesorería', definicionVersion: 'v2', suprimidoPorPrivacidad: false, calculadoEn: '2026-12-01T06:00:00Z' } as const
+    const salida = (extra: object) => ({ periodo: '2026-11', dimension: 'GLOBAL', provisorio: false, indicadores: [], ...extra }) as unknown as SalidaTablero
+    const esperado = [{ codigo: 'SALDO_CARGADO', nombre: 'Saldo cargado', grupo: 'Dinero entrante' }]
+
+    it('correcto: un importe en dos monedas son dos tarjetas, sin sumar', () => {
+      const t = tarjetas(salida({ indicadores: [{ ...base, codigo: 'SALDO_CARGADO', unidad: 'BOB', valor: '10.0000' }, { ...base, codigo: 'SALDO_CARGADO', unidad: 'USD', valor: '3.0000', corregido: true }] }), esperado)
+      expect(t.map((k) => [k.moneda, k.valor, k.corregido])).toEqual([['BOB', '10.00', undefined], ['USD', '3.00', true]])
+    })
+
+    it('límite: sin valor lleva el motivo del servicio; si no lo dijo, queda sin motivo', () => {
+      expect(tarjetas(salida({ sinValor: [{ codigo: 'SALDO_CARGADO', motivo: 'SIN_HISTORIA', calculadoEn: base.calculadoEn }] }), esperado)[0]).toMatchObject({ estado: 'sinDatos', motivo: 'SIN_HISTORIA' })
+      expect(tarjetas(salida({}), esperado)[0]?.motivo).toBeUndefined()
+    })
   })
 })

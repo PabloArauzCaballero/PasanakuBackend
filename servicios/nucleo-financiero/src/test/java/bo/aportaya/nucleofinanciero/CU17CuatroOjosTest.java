@@ -59,7 +59,8 @@ class CU17CuatroOjosTest extends BaseDeBilletera {
         ContextoSesion registra = contextoDe(oficial);
         SalidaBloqueo b = bloquear(cuenta, "2000.00", registra);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), registra)))
+        assertThatThrownBy(() -> transaccion.execute(t -> bloqueoCU.levantar(
+                        b.bloqueoId(), bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO, registra)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("otra persona");
         assertThat(retenido(cuenta)).isEqualTo(2000);
@@ -79,7 +80,8 @@ class CU17CuatroOjosTest extends BaseDeBilletera {
         SalidaBloqueo b = bloquear(cuenta, "2000.00", registra);
         assertThat(retenido(cuenta)).isEqualTo(2000);
 
-        transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), levanta));
+        transaccion.execute(
+                t -> bloqueoCU.levantar(b.bloqueoId(), bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO, levanta));
 
         assertThat(retenido(cuenta)).isZero();
         assertThat(contar(

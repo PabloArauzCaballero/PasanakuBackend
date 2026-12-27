@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -138,7 +139,8 @@ abstract class BaseDeBilletera {
                 new LibroDeBilletera(),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                FixturaDeEspejo.actual().transferencia());
         reversoCU = new CU14ReversarTransaccion(
                 new Datos(dsl),
                 new ReversoRepositorio(),
@@ -160,14 +162,23 @@ abstract class BaseDeBilletera {
                                 new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
                                 new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema()),
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),
                 new ExtractoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto(
+                        new Datos(dsl),
+                        new CuentaBilleteraRepositorio(),
+                        new bo.aportaya.nucleofinanciero.infraestructura.ExtractoDelLibroRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema(),
+                        366,
+                        50_000));
         bloqueoCU = new CU17BloquearPorAutoridad(
                 new Datos(dsl),
                 new BloqueoRepositorio(),
@@ -188,7 +199,6 @@ abstract class BaseDeBilletera {
                 new Datos(dsl),
                 new CierreDiarioRepositorio(),
                 conciliaciones,
-                new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }
@@ -253,11 +263,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 
@@ -270,11 +276,7 @@ abstract class BaseDeBilletera {
             });
             return "";
         } catch (RuntimeException e) {
-            Throwable raiz = e;
-            while (raiz.getCause() != null && raiz.getCause() != raiz) {
-                raiz = raiz.getCause();
-            }
-            return String.valueOf(raiz.getMessage());
+            return raizDe(e);
         }
     }
 
@@ -287,9 +289,9 @@ abstract class BaseDeBilletera {
      * runner del CI recien encendido tiene ONCE digitos y pedirle el caracter 14 se va
      * del final. En una laptop con dias de encendida tiene dieciseis y nunca fallo, que
      * es exactamente la clase de prueba que rompe el CI y a nadie le falla en su
-     * maquina. Un UUID mide siempre lo mismo.
+     * maquina. Este mide siempre lo mismo y no se repite en la corrida.
      */
     protected String codigoCorto() {
-        return UUID.randomUUID().toString().substring(0, 6);
+        return SufijoUnico.nuevo();
     }
 }

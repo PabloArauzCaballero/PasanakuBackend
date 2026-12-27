@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -18,7 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
 
     private static int evidencias(UUID expediente) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.evidencia_medida_cuenta"),
                 DSL.field("expediente_medida_cuenta_id").eq(expediente));
     }
@@ -38,7 +39,8 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
 
         assertThatThrownBy(() ->
                         transaccion.execute(e -> medidas.descargo(expediente, "Intento ajeno", List.of(), como(ajena))))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class, e -> assertThat(e.getMessage()).isEqualTo("No existe ese expediente."));
         assertThat(evidencias(expediente))
                 .as("el descargo ajeno no deja evidencia")
                 .isEqualTo(antes);
@@ -49,14 +51,15 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         assertThat(evidencias(expediente)).isEqualTo(antes + 1);
         decidir(responsable, expediente, "CONFIRMADA");
         assertThatThrownBy(() -> transaccion.execute(e -> medidas.apelar(expediente, "Apelo por otra", como(ajena))))
-                .isInstanceOf(AccessDeniedException.class);
-        assertThat(dsl.fetchCount(
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class, e -> assertThat(e.getMessage()).isEqualTo("No existe ese expediente."));
+        assertThat(siembra.fetchCount(
                         DSL.table("identidad.apelacion_medida_cuenta"),
                         DSL.field("expediente_medida_cuenta_id").eq(expediente)))
                 .as("la apelacion ajena no existe")
                 .isZero();
 
-        // Limite: la persona afectada SI puede apelar (la negativa no es un 403 para todos).
+        // Limite: la persona afectada SI puede apelar (la negativa no es para todos).
         var apelada = transaccion.execute(e -> medidas.apelar(expediente, "Apelo mi medida", como(titular)));
         assertThat(apelada).isNotNull();
     }
@@ -70,6 +73,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, titular, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false)
                 .expediente()
                 .id();
+        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
 
         assertThatThrownBy(() -> transaccion.execute(e -> medidas.consultar(expediente, como(ajena), "10.0.0.8")))
                 .isInstanceOf(AccessDeniedException.class);

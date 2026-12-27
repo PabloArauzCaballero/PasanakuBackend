@@ -58,7 +58,7 @@ class CorreoDeContactoRepositorioTest extends BaseDeAccesoDeOperador {
         UUID usuario = confirmarSuCorreo("+59176198003");
         correrTodo(contacto);
 
-        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", usuario + "@nuevo.example", usuario);
+        siembra.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", usuario + "@nuevo.example", usuario);
         sincronizar(contacto, usuario);
 
         assertThat(publicados(usuario)).isEqualTo(2);
@@ -138,7 +138,7 @@ class CorreoDeContactoRepositorioTest extends BaseDeAccesoDeOperador {
     }
 
     private String carga(UUID usuario, String campo) {
-        return (String) dsl.fetchValue(
+        return (String) siembra.fetchValue(
                 "SELECT payload->>? FROM identidad.evento_dominio WHERE agregado_id = ? AND tipo = ? ORDER BY (payload->>'vigenteDesde')::timestamptz DESC LIMIT 1",
                 campo,
                 usuario,

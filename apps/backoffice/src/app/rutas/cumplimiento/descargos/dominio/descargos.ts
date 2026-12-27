@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
-import { firstValueFrom, type Observable } from 'rxjs'
+import { firstValueFrom, map, type Observable } from 'rxjs'
 import type {
   EntradaResolucionDescargo,
   PaginaDeDescargosPendientes,
@@ -76,6 +76,19 @@ export function referenciasDelDescargo(evidenciasJson: string): string[] {
 
 export type RechazoDeResolucion = { mensaje: string; campo?: CampoDeResolucion }
 
+/** Las palabras del formulario de decisión. */
+type Palabra = 'titulo' | 'consecuencia' | 'decision' | 'aceptar' | 'rechazar' | 'motivo' | 'motivoAyuda' | 'confirmar' | 'enviando' | 'reintentar' | 'cancelar'
+type SegunLaDecision = { readonly aceptado: string; readonly rechazado: string }
+export type TextosDeResolucion = Readonly<Record<Palabra, string>> & { readonly pregunta: SegunLaDecision; readonly alConfirmar: SegunLaDecision }
+/** Una decisión de aceptar o rechazar con motivo: qué se dice, a quién se envía y cómo se explica cada rechazo. */
+export type Tramite = {
+  readonly textos: TextosDeResolucion
+  readonly errores: { readonly decision: string; readonly resolucion: string; readonly sinPermiso: string; readonly sinConfirmar: string }
+  /** Emite lo que hay que decir cuando la decisión quedó guardada. */
+  readonly resolver: (expedienteId: string, decision: DecisionDeDescargo, motivo: string) => Observable<string>
+  readonly rechazo: (e: ErrorTraducido) => RechazoDeResolucion
+}
+
 const E = textosDescargos.errores
 /** El rechazo del servidor en palabras de la pantalla, nunca el texto crudo; un 400 es del único texto libre (regla 95.3). */
 export function rechazoDeResolucion(e: ErrorTraducido): RechazoDeResolucion {
@@ -84,4 +97,14 @@ export function rechazoDeResolucion(e: ErrorTraducido): RechazoDeResolucion {
   if (e.estado === 403) return { mensaje: E.sinPermiso }
   if (e.estado === 400) return { mensaje: E.resolucionServidor, campo: 'resolucion' }
   return { mensaje: e.sinConexion || e.tiempoAgotado ? E.sinConfirmar : E.generico }
+}
+
+export function crearTramiteDeDescargo(): Tramite {
+  const resolver = crearResolverDescargo()
+  return {
+    textos: textosDescargos.resolver,
+    errores: E,
+    resolver: (id, decision, motivo) => resolver(id, cuerpoDeResolucion(decision, motivo)).pipe(map((s) => textosDescargos.resolver.hecho[s.estadoDelDescargo])),
+    rechazo: rechazoDeResolucion,
+  }
 }

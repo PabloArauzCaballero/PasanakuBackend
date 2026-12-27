@@ -48,3 +48,16 @@ for (const v of VIEWPORTS) {
     })
   }
 }
+
+/** El texto de los módulos trae rutas largas. Con otra fuente, más ancha que Inter, estiraban la página. */
+for (const ancho of [390, 320]) {
+  test(`la guía entra en ${ancho} px aunque no esté la fuente Inter`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 844 })
+    await iniciarSesionDePrueba(page, ['ver:ayuda'])
+    await page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' }).click()
+    await expect(page.locator('#proc-tablero')).toBeFocused()
+    await page.addStyleTag({ content: 'ap-pantalla-guia-de-procedimientos * { font-family: monospace !important }' })
+    const anchoDePagina = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(anchoDePagina, 'sin desplazamiento horizontal').toBeLessThanOrEqual(0)
+  })
+}

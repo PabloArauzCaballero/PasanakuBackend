@@ -7,6 +7,7 @@ import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -119,7 +120,7 @@ public class ConsultarBitacora {
         e.setValorAnterior(parsearJson(r.valorAnteriorJson()));
         e.setValorNuevo(parsearJson(r.valorNuevoJson()));
         e.setCamposModificados(r.camposModificados());
-        e.setMotivo(r.motivo());
+        e.setMotivo(TextoSinDatosPersonales.de(r.motivo()));
         e.setHashAnterior(r.hashAnterior());
         return e;
     }
@@ -129,9 +130,9 @@ public class ConsultarBitacora {
             return null;
         }
         try {
-            return mapper.readValue(json, Object.class);
+            return mapper.convertValue(ValoresSinDatosPersonales.de(mapper.readTree(json)), Object.class);
         } catch (Exception ex) {
-            return json;
+            return TextoSinDatosPersonales.de(json);
         }
     }
 }

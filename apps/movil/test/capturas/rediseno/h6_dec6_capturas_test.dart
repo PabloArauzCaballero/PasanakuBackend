@@ -44,6 +44,7 @@ Map<String, dynamic> _i(
 };
 
 Map<String, dynamic> _detalle() => {
+  'traspasoDisponible': true,
   'grupoId': _g,
   'nombre': 'Vecinos del barrio',
   'estado': 'CONFORMADO',

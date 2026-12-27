@@ -11,6 +11,9 @@
 SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 BEGIN;
 
+-- La siembra completa la version 1 del tarifario, que ya rige: R-TAR-02 se lo permite solo a ella y solo al dueno de las tablas.
+SET LOCAL aportaya.semilla = 'si';
+
 \ir 01-plan-de-cuentas.sql
 \ir 02-politicas.sql
 \ir 03-limites-operativos.sql
@@ -41,5 +44,7 @@ BEGIN;
 \ir 28-terminos-sentimiento.sql
 \ir 31-plantillas-del-chat.sql
 \ir 35-catalogos-operativos.sql
+\ir 36-politica-de-campanas-push.sql
+\ir 37-publicos-de-anuncios.sql
 
 COMMIT;

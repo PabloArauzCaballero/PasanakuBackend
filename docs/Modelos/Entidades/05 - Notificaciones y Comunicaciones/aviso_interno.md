@@ -6,7 +6,7 @@ tabla: aviso_interno
 clase: AvisoInterno
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 9
+columnas: 10
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -29,6 +29,15 @@ append_only: false
 | `enlace` | VARCHAR(300) | — | sí | NULL |
 | `leido_en` | TIMESTAMPTZ | IDX | sí | NULL, IDX |
 | `creado_en` | TIMESTAMPTZ | IDX | no | IDX |
+| `clave_idempotencia` | VARCHAR(100) | UQ | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `uq_aviso_interno_clave` | UNIQUE | `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

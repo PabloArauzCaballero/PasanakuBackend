@@ -10,11 +10,13 @@ import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RastroDeClaveOlvidada;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.PersonaQueRecuperaRepositorio;
@@ -64,6 +66,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     protected CU09PedirClaveOlvidada pedir;
     protected CU09ConfirmarClaveOlvidada confirmar;
     protected CU04StepUp stepUp;
+    protected bo.aportaya.identidad.dominio.puertos.DesafioDeFactor factor;
     protected CU04Autenticar ingreso;
 
     /** Cada transaccion del caso de uso empieza como el servicio; las semillas y las comprobaciones, como el dueno. */
@@ -75,7 +78,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         @Override
         public <T> T execute(TransactionCallback<T> acto) {
             return super.execute(estado -> {
-                dsl.execute("SET LOCAL ROLE svc_identidad");
+                siembra.execute("SET LOCAL ROLE svc_identidad");
                 return acto.doInTransaction(estado);
             });
         }
@@ -86,11 +89,11 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     @BeforeEach
     void armarRecuperacion() {
         hora.set(Instant.now().truncatedTo(ChronoUnit.MICROS));
-        sembrarPolitica(dsl);
+        sembrarPolitica(siembra);
         correo = new CorreoEnMemoria();
         armar(Runnable::run);
         var accesos = new AccesoRepositorio();
-        var factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
+        factor = Mockito.mock(bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.class);
         Mockito.when(factor.emitir(Mockito.any(), Mockito.any())).thenAnswer(i -> UUID.randomUUID());
         stepUp = new CU04StepUp(
                 new Datos(dsl),
@@ -117,6 +120,13 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 PiezasDeOperador.acceso());
     }
 
+    /** El reparto que usa la prueba; por omision, sin limite a la vista. */
+    protected RepartoDeCorreos reparto = PiezasDeOperador.DE_SOBRA;
+
+    protected CupoDeCorreosEnBase cupo(Datos datos) {
+        return PiezasDeOperador.cupo(datos, transaccion.getTransactionManager(), reloj, reparto);
+    }
+
     protected void armar(Executor ejecutor) {
         servicio = new ComoServicio(transaccion.getTransactionManager());
         var datos = new Datos(dsl);
@@ -132,7 +142,8 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 correos(),
                 personas,
                 codigos,
-                new EnvioDeClaveOlvidada(correo, codigos, datos, servicio, reloj, ejecutor),
+                new EnvioDeClaveOlvidada(correo, codigos, cupo(datos), datos, servicio, reloj, ejecutor),
+                cupo(datos),
                 reloj,
                 ERRORES_POR_DIA,
                 0);
@@ -148,6 +159,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 new RastroDeClaveOlvidada(new Outbox("identidad")),
                 Ids.seguros(),
                 reloj,
+                new bo.aportaya.identidad.dominio.TurnosDeCalculo(17, 1, 1_000, Duration.ofMinutes(1)),
                 8,
                 5,
                 ESPERA,
@@ -161,7 +173,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
 
     /** Los mismos valores que {@code 13-politicas-de-token}. */
     static void sembrarPolitica(DSLContext dsl) {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.politica_token
                     (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora,
@@ -190,7 +202,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     /** Un dispositivo con una sesion ya terminada: lo que queda de un ingreso correcto anterior. */
     protected void yaIngresoDesde(UUID persona, String huella) {
         UUID dispositivo = fixtura.dispositivoConfiable(persona, huella);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.sesion (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en,
                                               ip_origen, revocada_en, motivo_revocacion)
@@ -251,12 +263,12 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
     }
 
     protected String estadoDelPedido(UUID pedido) {
-        return dsl.fetchOptional("SELECT estado FROM identidad.token_verificacion WHERE id = ?", pedido)
+        return siembra.fetchOptional("SELECT estado FROM identidad.token_verificacion WHERE id = ?", pedido)
                 .map(f -> f.get(0, String.class))
                 .orElse(null);
     }
 
     protected int cuantos(String sql, Object... valores) {
-        return ((Number) dsl.fetchValue(sql, valores)).intValue();
+        return ((Number) siembra.fetchValue(sql, valores)).intValue();
     }
 }

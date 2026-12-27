@@ -29,6 +29,11 @@ describe('Sugerencias (CU-150)', () => {
     expect(pedido(ctrl, 'GET', RUTA).request.urlWithParams).not.toContain('estado=')
   })
 
+  it('dice que son de todo el negocio: la analítica puede contar solo algunas sucursales', async () => {
+    const { el } = await montar()
+    expect(el.textContent).toContain('Son de todo el negocio, no de una sucursal.')
+  })
+
   it('cargando → esqueleto; datos: tipo en palabras, estado con texto e ícono (no solo color)', async () => {
     const { el: cargando } = await montar(null)
     expect(cargando.querySelector('ap-esqueleto')).not.toBeNull()

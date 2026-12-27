@@ -43,7 +43,7 @@ class CU04Test extends BaseDeCU04 {
     void cuentaPendientePuedeIniciarSesionSinAutoaprobarse() {
         String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
                 usuario);
         ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-pendiente"));
@@ -53,7 +53,7 @@ class CU04Test extends BaseDeCU04 {
                 .isTrue();
         assertThat(sesionesDe(usuario)).isEqualTo(1);
         assertThat(dispositivoConfiable(usuario, "huella-pendiente")).isFalse();
-        assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+        assertThat(siembra.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
                         .get("estado", String.class))
                 .isEqualTo("PENDIENTE_VERIFICACION");
     }
@@ -96,9 +96,10 @@ class CU04Test extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado cinco intentos fallidos consecutivos · Cuando ocurre el sexto · Entonces existe un bloqueo_cuenta vigente para ese usuario")
+            "Dado un operador con cinco intentos fallidos consecutivos · Cuando ocurre el sexto · Entonces existe un bloqueo_cuenta vigente para ese usuario")
     void criterio3() {
         UUID usuario = participanteConCredencial("+59171000003");
+        fixtura.asignarRol(usuario, fixtura.rolGlobal("OP3"));
         fixtura.intentosFallidos(usuario, 5);
 
         ResultadoDeAutenticacion resultado = autenticar(entrada("+59171000003", "clave-equivocada", "huella-3"));

@@ -50,6 +50,8 @@ export const textosVerificaciones = {
     expediente: { titulo: 'El expediente', descripcion: 'En qué punto está la verificación y desde cuándo.' },
     rotulos: {
       nombre: 'Nombre completo',
+      nacimiento: 'Fecha de nacimiento',
+      edad: 'Edad hoy',
       telefono: 'Teléfono',
       correo: 'Correo',
       usuarioId: 'Identificador de la cuenta',
@@ -69,6 +71,8 @@ export const textosVerificaciones = {
       carpeta: 'Carpeta en el archivo',
     },
     ausente: {
+      nacimiento: 'No consta. Pedísela a la persona antes de decidir.',
+      sinPermiso: 'No tenés permiso para verla. La ve alguien de Cumplimiento.',
       correo: 'No registrado. Las cuentas abiertas antes de que el alta pidiera correo no lo tienen.',
       documento: 'La persona todavía no cargó su documento.',
       lugar: 'No aplica: el tipo de documento no lleva extensión de departamento.',
@@ -92,6 +96,7 @@ export const textosVerificaciones = {
     },
     decision: {
       titulo: 'La decisión',
+      menor: { titulo: 'La persona es menor de edad', texto: 'Según la fecha que declaró, no tiene 18 años. Comparala con el documento y, si es correcta, no apruebes: abrí un caso para Cumplimiento.' },
       pendiente: 'Este expediente espera una decisión. Aprobar exige las cinco fotos y el documento vigente; rechazar exige un motivo escrito, que verá la persona.',
       impedimentos: 'Por qué no se puede aprobar todavía',
       sinImpedimentos: 'Nada impide aprobar: están las cinco fotos y el documento está vigente según el servidor. Igual, mirá las fotos antes.',

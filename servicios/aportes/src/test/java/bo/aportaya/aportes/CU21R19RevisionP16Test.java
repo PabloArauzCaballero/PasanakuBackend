@@ -178,7 +178,9 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
 
         assertThatThrownBy(() -> transaccion.execute(t -> {
                     dsl.execute("SET LOCAL ROLE svc_aportes");
-                    return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), rompe).procesar(e);
+                    return new CU21AbrirCuotaDelPeriodo(
+                                    new Datos(dsl), consumidos, generador(), rompe, retirados(el(HOY)))
+                            .procesar(e);
                 }))
                 .hasMessageContaining("fallo inyectado");
 

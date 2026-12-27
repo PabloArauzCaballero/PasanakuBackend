@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.AfterEach;
@@ -93,6 +94,37 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
     }
 
     @Test
+    @DisplayName(
+            "cuadre: la que el banco devolvió en D+5 vuelve a estar pendiente ese día, y tarda hasta el pago que valió")
+    void devueltaPorElBanco() {
+        LocalDate d = diaLejano();
+        long enD4 = leer(x -> repositorio.pendientes(x, d.plusDays(4))).cuantas();
+        long enD5 = leer(x -> repositorio.pendientes(x, d.plusDays(5))).cuantas();
+        long enD9 = leer(x -> repositorio.pendientes(x, d.plusDays(9))).cuantas();
+        UUID e = entrega(d, "ENTREGADA");
+        entregada(e, d.plusDays(3));
+        dslFixtura.execute(
+                """
+                INSERT INTO entregas.historial_estado_entrega
+                    (id, entrega_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                VALUES (gen_random_uuid(), ?, 'ENTREGADA', 'AUTORIZADA', 'El banco la devolvio', CAST(? AS timestamptz))
+                """,
+                e,
+                d.plusDays(5) + " 12:00:00-04");
+        entregada(e, d.plusDays(9));
+
+        assertThat(leer(x -> repositorio.pendientes(x, d.plusDays(4))).cuantas())
+                .isEqualTo(enD4);
+        assertThat(leer(x -> repositorio.pendientes(x, d.plusDays(5))).cuantas())
+                .isEqualTo(enD5 + 1);
+        assertThat(leer(x -> repositorio.pendientes(x, d.plusDays(9))).cuantas())
+                .isEqualTo(enD9);
+        assertThat(leer(x -> repositorio.tiempoHastaDesembolso(x, d.plusDays(9), d.plusDays(9)))
+                        .dias())
+                .isEqualByComparingTo("9.00");
+    }
+
+    @Test
     @DisplayName("límite: cero pendientes se publica (cero real); el tiempo sin entregas en el período no tiene valor")
     void ceroRealYSinDatos() {
         var calculados =
@@ -112,5 +144,37 @@ class CUIndicadoresDeEntregasTest extends BaseDeEntregas {
         entrega(d, "ANULADA");
 
         assertThat(leer(x -> repositorio.pendientes(x, d)).cuantas()).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName(
+            "privacidad: dos entregas a la misma persona en grupos distintos cuentan una; sin titular conocido, ninguna")
+    void personas() {
+        LocalDate d = diaLejano();
+        UUID una = entrega(d, "PROGRAMADA");
+        UUID otra = entrega(d, "PROGRAMADA");
+        UUID sinTitular = entrega(d, "PROGRAMADA");
+        for (UUID e : List.of(una, otra, sinTitular)) {
+            entregada(e, d);
+        }
+        assertThat(leer(x -> repositorio.personas(x, d, d)).total()).isEqualTo(3);
+
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id =
+                       (SELECT t.titular_usuario_id FROM entregas.turno_del_grupo t
+                          JOIN entregas.entrega_fondo e ON e.turno_id = t.turno_id WHERE e.id = ?)
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                una,
+                otra);
+        dslFixtura.execute(
+                """
+                UPDATE entregas.turno_del_grupo SET titular_usuario_id = NULL
+                 WHERE turno_id = (SELECT turno_id FROM entregas.entrega_fondo WHERE id = ?)
+                """,
+                sinTitular);
+
+        assertThat(leer(x -> repositorio.personas(x, d, d)).total()).isEqualTo(1);
     }
 }

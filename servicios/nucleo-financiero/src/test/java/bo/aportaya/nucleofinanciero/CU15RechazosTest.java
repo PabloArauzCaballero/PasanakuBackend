@@ -6,8 +6,6 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +32,7 @@ class CU15RechazosTest extends BaseDeBilletera {
     }
 
     private LocalDate hoy() {
-        return OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+        return bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
     }
 
     private UUID cuentaConSaldo(String saldo) {
@@ -61,6 +59,32 @@ class CU15RechazosTest extends BaseDeBilletera {
                         """
                                 .formatted(cuentaConSaldo("100.00"))))
                 .contains("ck_extracto_cuadra");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-21")
+    void rechazaRCTB21() {
+        // Una emision dice todo lo suyo o nada: con codigo y sin quien lo pidio no prueba a quien se le entrego.
+        UUID cuenta = cuentaConSaldo("100.00");
+        UUID titular = fixtura.titular(cuenta);
+        String emision =
+                """
+                INSERT INTO nucleo_financiero.estado_cuenta_billetera
+                    (cuenta_billetera_id, periodo_desde, periodo_hasta, saldo_final, saldo_inicial, hash_archivo,
+                     entregado_en, formato, moneda, solicitado_por, huella_codigo)
+                VALUES ('%s', current_date, current_date, 1, 1, repeat('e', 64), now(), %s, %s, %s, '%s')
+                """;
+        String huella = "ab".repeat(32);
+        String quien = "'" + titular + "'";
+
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "NULL", "'BOB'", quien, huella)))
+                .contains("ck_extracto_emision_completa");
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "NULL", quien, huella)))
+                .contains("ck_extracto_emision_completa");
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", "NULL", huella)))
+                .contains("ck_extracto_emision_completa");
+        assertThat(rechazaLaBase(emision.formatted(cuenta, "'PDF'", "'BOB'", quien, "no-es-una-huella")))
+                .contains("ck_extracto_emision_completa");
     }
 
     @Test

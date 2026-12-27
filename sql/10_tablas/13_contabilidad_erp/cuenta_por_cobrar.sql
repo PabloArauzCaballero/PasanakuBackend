@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS erp.cuenta_por_cobrar (
   saldo_pendiente                    NUMERIC(14,2),
   fecha_vencimiento                  DATE NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
+  abierta_por                        UUID,
   CONSTRAINT pk_cuenta_por_cobrar PRIMARY KEY (id),
   CONSTRAINT ck_cuenta_por_cobrar_origen_tipo CHECK (origen_tipo IN ('FACTURA_PUBLICIDAD', 'OTRO', 'VENTA_SERVICIO')),
   CONSTRAINT ck_cuenta_por_cobrar_monto CHECK (monto > 0),

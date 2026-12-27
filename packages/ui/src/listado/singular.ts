@@ -3,6 +3,7 @@
  * pierde la «s» final; los que cambian más («conciliaciones» → «conciliación», «órdenes» → «orden») van en la tabla.
  */
 const IRREGULARES: Readonly<Record<string, string>> = {
+  anulaciones: 'anulación',
   conciliaciones: 'conciliación',
   ejecuciones: 'ejecución',
   migraciones: 'migración',

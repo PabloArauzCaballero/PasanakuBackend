@@ -49,7 +49,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
      * participante no lo ve aunque sea titular de un cupo, porque enumera a todos los titulares.
      */
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("OBLIGACIONES_GENERAR")
     public ResponseEntity<CalendarioDeAportes> consultarCalendarioDeAportes(UUID periodoId) {
         Traza.marcarCasoDeUso("CU-21", periodoId.toString());
         var calendario = consultas
@@ -146,13 +146,13 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
     }
 
     /**
-     * Dos poblaciones: el organizador del grupo ({@code GRUPO_ADMINISTRAR}) y backoffice ({@code ADMIN_PLATAFORMA}),
+     * Dos poblaciones: el organizador del grupo ({@code GRUPO_ADMINISTRAR}) y backoffice ({@code SOLICITUD_INGRESO_RESOLVER}),
      * que sin propuesta del organizador no tiene expediente que resolver. El caso de uso vuelve a decidir sobre el
      * RECURSO: un organizador de otro grupo o el propio solicitante siguen recibiendo la negativa.
      */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA", "PARTICIPANTE"})
+    @PermisoAlternativo({"SOLICITUD_INGRESO_RESOLVER", "PARTICIPANTE"})
     public ResponseEntity<SalidaDecisionDeIngreso> decidirSolicitudDeIngreso(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionDeIngreso cuerpo) {
         Traza.marcarCasoDeUso("CU-68", solicitudId.toString());

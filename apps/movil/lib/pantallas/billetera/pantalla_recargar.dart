@@ -1,14 +1,9 @@
-import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/atomos/monto.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -61,15 +56,13 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
               const CabeceraDeSeccion(titulo: TextosBilletera.recargar),
               Expanded(
                 child: orden != null
-                    ? orden.cobroQr != null
-                          ? CobroDeRecarga(
-                              orden: orden,
-                              cuentaId: widget.cuentaId,
-                              generarOtro: () => ref
-                                ..invalidate(recargarSaldoProvider)
-                                ..invalidate(cotizarRecargaProvider),
-                            )
-                          : Center(child: _Confirmacion(orden: orden))
+                    ? CobroDeRecarga(
+                        orden: orden,
+                        cuentaId: widget.cuentaId,
+                        generarOtro: () => ref
+                          ..invalidate(recargarSaldoProvider)
+                          ..invalidate(cotizarRecargaProvider),
+                      )
                     // UX-M-14: con texto > 1,3× el botón entra al desplazamiento.
                     : CuerpoConPie(
                         cuerpo: [
@@ -161,36 +154,6 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
       monto: monto,
       cotizada: cotizada,
       principal: principal,
-    );
-  }
-}
-
-class _Confirmacion extends StatelessWidget {
-  const _Confirmacion({required this.orden});
-  final SalidaRecarga orden;
-
-  /// La plata no está en la cuenta hasta que el banco confirma (regla 91.3): el trámite lo
-  /// dice y no muestra una etapa «Acreditada» como cumplida.
-  @override
-  Widget build(BuildContext context) {
-    return EstadoDeTramite(
-      icono: IconosDeMarca.enEspera,
-      tono: Tono.info,
-      titulo: TextosBilletera.recargaPendiente,
-      detalle: TextosBilletera.recargaPendienteDetalle,
-      // Lo que el servidor dice que se va a acreditar (puede descontar el costo del proveedor).
-      extra: Monto(
-        monto: orden.acreditara.monto,
-        moneda: orden.acreditara.moneda.value,
-        etiqueta: TextosBilletera.montoAAcreditar,
-        estilo: Tipo.cifraGrande.copyWith(color: Tokens.of(context).text),
-      ),
-      pasos: const [
-        TextosBilletera.pasoPedida,
-        TextosBilletera.pasoConfirmaElBanco,
-        TextosBilletera.pasoAcreditada,
-      ],
-      pasoActual: 1,
     );
   }
 }

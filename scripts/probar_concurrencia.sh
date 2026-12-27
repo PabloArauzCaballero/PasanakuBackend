@@ -48,7 +48,10 @@ saldo=$(psql_ -At -c "SELECT saldo_disponible FROM cuenta_billetera WHERE id='$C
 libro=$(psql_ -At -c "SELECT COALESCE(SUM(CASE WHEN sentido='CREDITO' THEN monto ELSE -monto END),0)
                         FROM movimiento_billetera WHERE cuenta_billetera_id='$CUENTA';")
 echo "saldo en la cuenta: $saldo · saldo según el libro: $libro (esperado: 30.00)"
-if [ "$saldo" != "$libro" ]; then
+if [ "$libro" != "30.00" ]; then
+  echo "FALLA · no entraron los dos debitos: el solapamiento no se probo"
+  fallas=$((fallas + 1))
+elif [ "$saldo" != "$libro" ]; then
   echo "FALLA · P0-1 se perdió un movimiento del saldo (carrera de lectura sin bloqueo)"
   fallas=$((fallas + 1))
 else

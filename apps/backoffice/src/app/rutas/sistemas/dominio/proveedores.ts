@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import type { ProveedorDePagoResumen } from 'clientes/angular/aportes'
-import type { ProveedorDeMensajeriaResumen } from 'clientes/angular/notificaciones'
+import type { CambioDeProveedor, OperacionDeProveedores, ProveedorDeMensajeriaResumen } from 'clientes/angular/notificaciones'
 import type { CostoDeProveedor } from 'clientes/angular/tarifas'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { Proveedor, PuertoProveedores } from './puertos'
@@ -38,7 +38,7 @@ export function filasDeProveedores(
   const activo = (a: boolean) => (a ? 'Activo' : 'Inactivo')
   return [
     ...pagos.flatMap((p) => {
-      const base = { nombre: `${p.nombre} (${p.codigo})`, categoria: `Pagos · ${TIPO[p.tipo] ?? p.tipo}`, activo: activo(p.activo), periodo }
+      const base = { nombre: `${p.nombre} (${p.codigo})`, categoria: `Pagos · ${TIPO[p.tipo] ?? p.tipo}`, activo: activo(p.activo), periodo, prioridad: p.prioridad }
       const suyos = porProveedor.get(p.id) ?? []
       if (!suyos.length) return [{ id: p.id, ...base, costoRealUltimoPeriodo: '', moneda: '' }]
       return suyos.map((c) => ({ id: `${p.id}:${c.moneda}`, ...base, costoRealUltimoPeriodo: c.costoTotal, moneda: c.moneda }))
@@ -51,6 +51,8 @@ export function filasDeProveedores(
       periodo,
       costoRealUltimoPeriodo: '',
       moneda: '',
+      prioridad: m.prioridad,
+      mensajeria: { codigo: m.codigo, canales: m.canales.split(',').map((c) => c.trim()), salud: m.saludPorcentaje },
     })),
   ]
 }
@@ -72,5 +74,7 @@ export function puertoProveedores(ahora: () => Date = () => new Date()): PuertoP
       ])
       return filasDeProveedores(pagos, mensajeria, costos, periodo)
     },
+    operacion: () => firstValueFrom(http.get<OperacionDeProveedores>(`${gateway}/notificaciones/proveedores/operacion`)),
+    cambios: () => firstValueFrom(http.get<CambioDeProveedor[]>(`${gateway}/notificaciones/proveedores/cambios?limite=20`)),
   }
 }

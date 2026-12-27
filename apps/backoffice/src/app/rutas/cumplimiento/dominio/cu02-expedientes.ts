@@ -4,7 +4,6 @@ import type { Observable } from 'rxjs'
 import {
   ExpedienteEnRevisionEstadoEnum,
   type DecisionDeVerificacion,
-  type EnlaceDeFoto,
   type ExpedienteEnRevision,
 } from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
@@ -120,16 +119,15 @@ export function coincideConBusqueda(e: ExpedienteEnRevision, busqueda: string): 
 export const carpetaDelExpediente = (usuarioId: string): string => `identidad/${usuarioId}/`
 
 /**
- * El enlace de una foto. Se pide de a una y **al mirarla**, no al listar: cada foto
- * de una cédula es un dato personal sensible, y cada lectura queda registrada. El
- * enlace vive diez minutos.
+ * Para qué se abre una foto: queda en la bitácora de lectura. «Revisión del alta» solo vale mientras el expediente espera
+ * decisión (`AP-CU01-14`); sobre uno resuelto hay que decir otra cosa.
  */
-export function crearPedirFoto(): (verificacionId: string, cara: string) => Observable<EnlaceDeFoto> {
-  const http = inject(HttpClient)
-  const gateway = inject(GATEWAY)
-  return (verificacionId: string, cara: string) =>
-    http.get<EnlaceDeFoto>(`${gateway}/identidad/verificaciones/${verificacionId}/fotos/${cara}`)
-}
+export type MotivoDeLectura = 'REVISION_DEL_ALTA' | 'RECLAMO_DEL_TITULAR' | 'PEDIDO_DE_AUTORIDAD' | 'REVISION_DE_CUMPLIMIENTO'
+
+export const motivosDeLectura = (e: ExpedienteEnRevision): readonly MotivoDeLectura[] =>
+  esperaDecision(e)
+    ? ['REVISION_DEL_ALTA']
+    : ['RECLAMO_DEL_TITULAR', 'PEDIDO_DE_AUTORIDAD', 'REVISION_DE_CUMPLIMIENTO']
 
 /**
  * Los **bytes** de una foto, no un enlace.
@@ -142,11 +140,12 @@ export function crearPedirFoto(): (verificacionId: string, cara: string) => Obse
  * Se pide como `blob` por `HttpClient` para que el interceptor le ponga el token: un
  * `<img src>` no manda cabeceras, y este binario exige permiso.
  */
-export function crearPedirContenido(): (verificacionId: string, cara: string) => Observable<Blob> {
+export function crearPedirContenido(): (verificacionId: string, cara: string, motivo: MotivoDeLectura) => Observable<Blob> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (verificacionId: string, cara: string) =>
+  return (verificacionId, cara, motivo) =>
     http.get(`${gateway}/identidad/verificaciones/${verificacionId}/fotos/${cara}/contenido`, {
+      params: { motivo },
       responseType: 'blob',
     })
 }

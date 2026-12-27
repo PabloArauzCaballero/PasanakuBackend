@@ -11,7 +11,6 @@ import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,7 +29,7 @@ class CU135GobernarRolesTest extends BaseDeGobiernoCU08 {
                 new RolesPersonalizadosRepositorio(),
                 accesos,
                 DOBLE_DE_STEP_UP,
-                new Outbox("identidad"),
+                Avisos.deIdentidad(),
                 Reloj.delSistema());
     }
 
@@ -53,7 +52,7 @@ class CU135GobernarRolesTest extends BaseDeGobiernoCU08 {
 
     private static UUID rolDeSistema() {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
                 VALUES (?, ?, 'sistema', 'GLOBAL', true)
@@ -192,7 +191,7 @@ class CU135GobernarRolesTest extends BaseDeGobiernoCU08 {
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU135-10"));
 
-            dsl.execute(
+            semilla.execute(
                     """
                     UPDATE identidad.asignacion_rol
                        SET revocada_en = now(), motivo_revocacion = 'prueba'

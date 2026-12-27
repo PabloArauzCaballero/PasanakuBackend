@@ -141,7 +141,18 @@ public record Indicador(
         // Redondeo declarado: HALF_EVEN, dos decimales en porcentaje y cuatro en razon. Es presentacion, no dinero.
         BigDecimal valor = d.unidad() == Unidad.PORCENTAJE
                 ? m.numerador().movePointRight(2).divide(m.denominador(), 2, RoundingMode.HALF_EVEN)
-                : m.numerador().divide(m.denominador(), 4, RoundingMode.HALF_EVEN);
+                : razon(m.numerador(), m.denominador());
         return new Resuelto(valor, null);
+    }
+
+    /** Uno quiere decir que alcanza justo: si falta o sobra un centavo, se dice 0,9999 o 1,0001 y no 1. */
+    private static BigDecimal razon(BigDecimal numerador, BigDecimal denominador) {
+        BigDecimal cerca = numerador.divide(denominador, 4, RoundingMode.HALF_EVEN);
+        if (cerca.compareTo(BigDecimal.ONE) != 0) {
+            return cerca;
+        }
+        // Lejos del uno: para abajo si no llega, para arriba si se pasa. Exacto, los dos dan uno.
+        boolean noLlega = numerador.abs().compareTo(denominador.abs()) < 0;
+        return numerador.divide(denominador, 4, noLlega ? RoundingMode.DOWN : RoundingMode.UP);
     }
 }

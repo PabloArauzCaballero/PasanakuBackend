@@ -1,0 +1,28 @@
+{
+ "productor": "erp",
+ "consumidor": "nucleo-financiero",
+ "version": 1,
+ "descripcion": "ADR-096 y CU-210. erp informa que un documento ya informado se anulo, por el total y confirmado por otra persona; nucleo-financiero registra UN contra-asiento del asiento de (origenTipo, origenId, hecho). Si la anulacion llega antes que el original, espera. No se emite si el original nunca se informo. La clave del mensaje es origenId.",
+ "topico": "aportaya.erp.hecho_contable_anulado",
+ "tipo": "erp.hecho_contable_anulado",
+ "agregado": "comprobante_erp",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "hecho",
+  "origenTipo",
+  "origenId",
+  "anulacionId",
+  "fecha"
+ ],
+ "ejemplo": {
+  "hecho": "PAGO_REGISTRADO",
+  "origenTipo": "PAGO_PROVEEDOR",
+  "origenId": "e1400000-0000-4000-8000-0000000000a1",
+  "anulacionId": "e1400000-0000-4000-8000-0000000000a2",
+  "fecha": "2026-12-25"
+ }
+}

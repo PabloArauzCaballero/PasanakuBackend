@@ -1,0 +1,1 @@
+name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest" tests="7" failures="0" name="vm" name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasDeDineroContratoTest" tests="1" failures="0" name="vm" name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasPorMetricasContratoTest" tests="2" failures="0" name="vm"

@@ -89,7 +89,7 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
         assertThat(rechazoDe(() -> comoServicio(() -> invitaciones.iniciarFactor(permiso, origen()))))
                 .isEqualTo("AP-CU09-04");
 
-        dsl.execute("UPDATE identidad.factor_mfa SET activo = false WHERE usuario_id = ?", usuario);
+        siembra.execute("UPDATE identidad.factor_mfa SET activo = false WHERE usuario_id = ?", usuario);
         int enviados = codigos.enviados.size();
         assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-06");
         assertThat(codigos.enviados).hasSize(enviados);
@@ -147,7 +147,7 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
                         .renovada())
                 .isFalse();
 
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 second' WHERE usuario_id = ? AND proposito = 'ENROLAMIENTO_FACTOR'",
                 usuario);
         assertThat(rechazoDe(() -> comoServicio(() -> invitaciones.iniciarFactor(permiso, origen()))))
@@ -160,7 +160,7 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
     void conLaClaveRecienRecuperadaEspera() {
         UUID usuario = operadorSinAutenticador("+59176194008");
         UUID aprobador = operadorConClaveInutilizable("+59176194009");
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.solicitud_recuperacion_acceso (id, usuario_id, alcance, estado, motivo, solicitada_en,
                   decidida_por, decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)
@@ -174,7 +174,7 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
         }
         assertThat(codigos.enviados).isEmpty();
 
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.solicitud_recuperacion_acceso SET completada_en = now() - interval '73 hours' WHERE usuario_id = ?",
                 usuario);
         assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-14");
@@ -185,10 +185,11 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
             "Dado una cuenta de socio sin autenticador · Cuando ingresa · Entonces no recibe el permiso del personal interno")
     void elSocioNoEntraPorAca() {
         UUID usuario = operadorSinAutenticador("+59176194007");
-        dsl.execute("DELETE FROM identidad.asignacion_rol WHERE usuario_id = ?", usuario);
-        dsl.execute(
+        siembra.execute("DELETE FROM identidad.asignacion_rol WHERE usuario_id = ?", usuario);
+        siembra.execute(
                 "INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema) VALUES (gen_random_uuid(), 'ANUNCIANTE', 'Anunciante', 'GLOBAL', true) ON CONFLICT (codigo) DO NOTHING");
-        fixtura.asignarRol(usuario, (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'ANUNCIANTE'"));
+        fixtura.asignarRol(
+                usuario, (UUID) siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'ANUNCIANTE'"));
         assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-06");
         assertThat(codigos.enviados).isEmpty();
     }

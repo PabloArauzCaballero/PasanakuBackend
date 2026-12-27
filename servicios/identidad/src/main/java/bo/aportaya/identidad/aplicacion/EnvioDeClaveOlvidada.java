@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -35,6 +36,7 @@ public class EnvioDeClaveOlvidada {
 
     private final CorreoDeVerificacion correo;
     private final ClaveOlvidadaRepositorio codigos;
+    private final CupoDeCorreos cupo;
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
@@ -44,12 +46,14 @@ public class EnvioDeClaveOlvidada {
     public EnvioDeClaveOlvidada(
             CorreoDeVerificacion correo,
             ClaveOlvidadaRepositorio codigos,
+            CupoDeCorreos cupo,
             Datos datos,
             TransactionTemplate transaccion,
             Reloj reloj) {
         this(
                 correo,
                 codigos,
+                cupo,
                 datos,
                 transaccion,
                 reloj,
@@ -63,12 +67,14 @@ public class EnvioDeClaveOlvidada {
     public EnvioDeClaveOlvidada(
             CorreoDeVerificacion correo,
             ClaveOlvidadaRepositorio codigos,
+            CupoDeCorreos cupo,
             Datos datos,
             TransactionTemplate transaccion,
             Reloj reloj,
             Executor ejecutor) {
         this.correo = correo;
         this.codigos = codigos;
+        this.cupo = cupo;
         this.datos = datos;
         this.transaccion = transaccion;
         this.reloj = reloj;
@@ -80,6 +86,7 @@ public class EnvioDeClaveOlvidada {
             ejecutor.execute(() -> enviar(envio));
         } catch (RejectedExecutionException llena) {
             BITACORA.warn("cola de correos de recuperacion llena; el pedido {} se descarta", envio.pedidoId());
+            cupo.devolver(envio.reserva(), llena);
             descartar(envio);
         }
     }
@@ -93,6 +100,7 @@ public class EnvioDeClaveOlvidada {
                     "el correo del pedido {} no salio ({})",
                     envio.pedidoId(),
                     fallo.getClass().getSimpleName());
+            cupo.devolver(envio.reserva(), fallo);
             descartar(envio);
             return;
         }

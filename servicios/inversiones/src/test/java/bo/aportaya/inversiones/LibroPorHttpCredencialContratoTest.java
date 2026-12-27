@@ -35,7 +35,7 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
 
     @Test
     @DisplayName(
-            "correcto · debitar la inversion y acreditar el rescate van con la credencial de SERVICIO, aunque haya una sesion de persona, y liberar con la sesion")
+            "correcto · liberar lo apartado, debitar la inversion y acreditar el rescate van con la credencial de SERVICIO, aunque haya una sesion de persona")
     void debitarYAcreditarConIdentidadDeServicio() {
         UUID retencion = UUID.randomUUID();
         responder(200, "{\"transaccionId\":\"" + UUID.randomUUID() + "\"}");
@@ -50,8 +50,8 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
         assertThat(recibidas.get(0).autorizacion()).isEqualTo("Bearer " + CREDENCIAL);
         assertThat(recibidas.get(1).autorizacion()).isEqualTo("Bearer " + CREDENCIAL);
         assertThat(recibidas.get(2).autorizacion())
-                .as("liberar es del titular: viaja su token, no la credencial de servicio")
-                .isEqualTo("Bearer token-de-la-persona");
+                .as("la persona no suelta lo que el aliado puede estar por confirmar")
+                .isEqualTo("Bearer " + CREDENCIAL);
     }
 
     @Test

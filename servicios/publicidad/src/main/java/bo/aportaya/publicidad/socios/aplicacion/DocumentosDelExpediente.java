@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -9,6 +10,7 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
@@ -29,7 +31,8 @@ import org.springframework.stereotype.Service;
  * nunca por la extension: lo que no es PDF, JPEG ni PNG → 422 AP-CU143-03 y nada se guarda; > 10 MB → 413. El objeto se
  * sube al almacen ANTES de la transaccion (si el almacen no responde: 503 AP-CU143-08, nada en la base); la fila y el
  * reemplazo del VIGENTE anterior (R-PUB-13) van juntos en una transaccion. La misma clave devuelve el mismo documento.
- * La descarga es solo del operador y deja rastro de lectura en la misma transaccion (regla 90.2.7).
+ * La lectura deja rastro en la misma transaccion (regla 90.2.7): los del negocio los baja el operador; el poder y los sueltos
+ * pueden traer una cedula y los abre solo Cumplimiento, con motivo.
  */
 @Service
 public class DocumentosDelExpediente {
@@ -63,9 +66,20 @@ public class DocumentosDelExpediente {
         this.reloj = reloj;
     }
 
-    public record Contenido(byte[] datos, String tipoContenido) {}
+    public record Contenido(AlmacenDelSocio.Abierto abierto, String tipoContenido) {
+        public Contenido(byte[] datos, String tipoContenido) {
+            this(AlmacenDelSocio.Abierto.de(datos), tipoContenido);
+        }
 
-    public Documento subir(UUID socioId, String tipo, byte[] datos, String clave, ContextoSesion ctx) {
+        /** El documento entero, para quien lo mira por dentro. Se puede pedir una sola vez. */
+        public byte[] datos() {
+            return abierto.todo();
+        }
+    }
+
+    private record Guardado(String claveObjeto, String tipo, int bytes, String huella) {}
+
+    public Documento subir(UUID socioId, String tipo, ArchivoPorLeer archivo, String clave, ContextoSesion ctx) {
         if (tipo == null || !TIPOS.contains(tipo)) {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Tipo de documento desconocido.", Map.of("campo", "tipo"));
         }
@@ -80,24 +94,15 @@ public class DocumentosDelExpediente {
             }
             return p.documento();
         }
-        if (datos == null || datos.length == 0) {
+        if (archivo.vacio()) {
             throw noAdmitido();
         }
-        if (datos.length > TAMANO_MAXIMO) {
+        if (archivo.pesaMasDe(TAMANO_MAXIMO)) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "El archivo supera los 10 MB.", Map.of("campo", "archivo"));
         }
-        String real = TipoRealDeArchivo.de(datos)
-                .filter(ADMITIDOS::contains)
-                .orElseThrow(DocumentosDelExpediente::noAdmitido);
-        String claveObjeto;
-        try {
-            claveObjeto = almacen.guardar("socios/" + socioId + "/documentos", datos, real);
-        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
-        }
+        Guardado guardado = archivo.leer(datos -> guardar(socioId, datos));
         UUID id =
                 UUID.nameUUIDFromBytes(("documento-socio:" + clave).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        String huella = sha256(datos);
         try {
             tx.en(ctx, dsl -> {
                 abierto(expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
@@ -107,10 +112,10 @@ public class DocumentosDelExpediente {
                         id,
                         socioId,
                         tipo,
-                        claveObjeto,
-                        real,
-                        datos.length,
-                        huella,
+                        guardado.claveObjeto(),
+                        guardado.tipo(),
+                        guardado.bytes(),
+                        guardado.huella(),
                         ctx.usuarioId(),
                         clave,
                         ahora());
@@ -134,18 +139,47 @@ public class DocumentosDelExpediente {
                 .orElseThrow(ErrorDeSocio::noEncontrado);
     }
 
+    private Guardado guardar(UUID socioId, byte[] datos) {
+        String real = TipoRealDeArchivo.de(datos)
+                .filter(ADMITIDOS::contains)
+                .orElseThrow(DocumentosDelExpediente::noAdmitido);
+        try {
+            String claveObjeto = almacen.guardar("socios/" + socioId + "/documentos", datos, real);
+            return new Guardado(claveObjeto, real, datos.length, sha256(datos));
+        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
+            throw CU143AltaDeSocioConKyb.dependenciaCaida();
+        }
+    }
+
+    /** Los del negocio (NIT, matricula). Uno que puede traer la cedula de una persona, 403: ver {@link #abrirReservado}. */
     public Contenido descargar(UUID socioId, UUID documentoId, String ip, ContextoSesion ctx) {
+        return leer(socioId, documentoId, null, ip, ctx);
+    }
+
+    /** Cumplimiento abre cualquiera, con el motivo escrito en el registro de accesos (regla 90.2.7). */
+    public Contenido abrirReservado(
+            UUID socioId, UUID documentoId, MotivoDeApertura motivo, String ip, ContextoSesion ctx) {
+        return leer(socioId, documentoId, motivo.texto(), ip, ctx);
+    }
+
+    private Contenido leer(UUID socioId, UUID documentoId, String motivo, String ip, ContextoSesion ctx) {
         var guardado = tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var g = documentos.deSocio(dsl, socioId, documentoId).orElseThrow(ErrorDeSocio::noEncontrado);
+            if (motivo == null && g.documento().reservado()) {
+                throw new ErrorDeSocio(
+                        403, "AP-CU143-15", "Ese documento puede traer datos de una persona: lo abre Cumplimiento.");
+            }
             UUID afectado = f.representanteLegalId() != null ? f.representanteLegalId() : g.subidoPor();
-            documentos.registrarLectura(dsl, ctx.usuarioId(), afectado, ip, documentoId, ahora());
+            documentos.registrarLectura(dsl, ctx.usuarioId(), afectado, ip, documentoId, motivo, ahora());
             return g;
         });
         try {
             return new Contenido(
-                    almacen.leer(guardado.documento().claveObjeto()),
+                    almacen.abrir(guardado.documento().claveObjeto()),
                     guardado.documento().tipoContenido());
+        } catch (AlmacenDelSocio.ArchivoInexistente falta) {
+            throw ErrorDeSocio.noEncontrado();
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }

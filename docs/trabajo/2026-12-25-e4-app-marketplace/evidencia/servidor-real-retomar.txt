@@ -1,0 +1,20 @@
+Recorrido en Chromium contra #977 en 08dfbeee3 + E1 39b6c06ed + #991 885cf72e8, con la hoja de E2 (2026-12-25).
+Servicios reales en local, datos sintéticos. El almacén seguro es de prueba y sobrevive a recargar la página, que es como se imita
+cerrar y abrir la app. estado|cantidad · saldo|disponible|retenido
+
+-- la respuesta se corta DESPUÉS de comprar, se cierra la app, se vuelve y se compra lo mismo
+antes:           600.00|600.00|0.00
+tras el fallo:   RETENIDA|1 · 600.00|555.00|45.00
+201 518f99cb (respuesta cortada)
+201 518f99cb compraId 8cb220dd… RETENIDA      <- misma clave, confirmación nueva: la misma compra
+al final:        RETENIDA|1 · 600.00|555.00|45.00
+
+-- nucleo apagado al comprar, se cierra la app, «Mis compras» > «Sin terminar» > «Intentar de nuevo»
+tras el fallo:   PENDIENTE_RETENCION|1 · RETENIDA|1 · 600.00|555.00|45.00
+201 55eb1452 compraId 5ff8a58e… RETENIDA      <- la pendiente, terminada
+al final:        5ff8a58e…|RETENIDA · 8cb220dd…|RETENIDA   (dos compras: esta y la anterior; ninguna de más)
+La primera corrida de este caso se cortó antes de confirmar; se retomó con otra sesión, lo que además prueba que la clave sobrevive.
+
+-- hallazgo del servidor, sin cargar las fotos en el almacén de prueba
+GET /publicidad/imagenes/{id} 503 x3 -> kong: «publicidad.upstream … unhealthy HTTP increment (3/3)» -> UNHEALTHY
+y entonces GET /publicidad/socios/{id}/sucursales -> 503, AP-BOR-02 en cada llamada a publicidad.

@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * El contrato HTTP de {@code POST /qr/simulador/avisos-de-pago}: forma, 400, 401, 403 y 422. El endpoint no opera sobre un
  * recurso de una persona (la orden es del doble, no de un usuario), asi que la matriz negativa es sin token y roles que no
- * son ADMIN_PLATAFORMA — incluidos los que si operan dinero. Que la ruta NO existe fuera de local/test lo prueba
+ * son PAGO_SIMULAR — incluidos los que si operan dinero. Que la ruta NO existe fuera de local/test lo prueba
  * {@code PasarelaSimuladaPerfilTest}.
  */
 @PruebaWeb(PasarelaSimuladaController.class)
@@ -51,7 +51,7 @@ class AvisoSimuladoWebTest {
     private bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela simulacion;
 
     @Test
-    @DisplayName("correcto · ADMIN_PLATAFORMA: PROCESADO con webhookId y pagoId")
+    @DisplayName("correcto · PAGO_SIMULAR: PROCESADO con webhookId y pagoId")
     void procesado() throws Exception {
         when(avisos.emitir(eq("SIM-0123456789ABCDEF"), any()))
                 .thenReturn(new Resultado(Resultado.Estado.PROCESADO, WEBHOOK, PAGO, null));
@@ -59,7 +59,7 @@ class AvisoSimuladoWebTest {
         mvc.perform(post(RUTA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("PAGO_SIMULAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("PROCESADO"))
                 .andExpect(jsonPath("$.webhookId").value(WEBHOOK.toString()))
@@ -78,7 +78,7 @@ class AvisoSimuladoWebTest {
             mvc.perform(post(RUTA)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(CUERPO)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("PAGO_SIMULAR")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.estado").value(esperado));
         }
@@ -86,7 +86,7 @@ class AvisoSimuladoWebTest {
 
     @Test
     @DisplayName(
-            "invalido · sin sesion 401; roles que no son ADMIN_PLATAFORMA 403 (tambien los que operan dinero); sin tocar el caso de uso")
+            "invalido · sin sesion 401; roles que no son PAGO_SIMULAR 403 (tambien los que operan dinero); sin tocar el caso de uso")
     void autorizacionNegativa() throws Exception {
         mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON).content(CUERPO))
                 .andExpect(status().isUnauthorized());
@@ -119,7 +119,7 @@ class AvisoSimuladoWebTest {
             mvc.perform(post(RUTA)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(cuerpo)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                            .with(Sesiones.como("PAGO_SIMULAR")))
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(avisos);
@@ -134,7 +134,7 @@ class AvisoSimuladoWebTest {
         mvc.perform(post(RUTA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO)
-                        .with(Sesiones.como("ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("PAGO_SIMULAR")))
                 .andExpect(status().isUnprocessableEntity());
     }
 }

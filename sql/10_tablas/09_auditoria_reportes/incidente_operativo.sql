@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS auditoria.incidente_operativo (
   resuelto_en                        TIMESTAMPTZ,
   causa_raiz                         TEXT,
   acciones_correctivas               TEXT,
+  origen_evento                      VARCHAR(80),
+  origen_id                          UUID,
   CONSTRAINT pk_incidente_operativo PRIMARY KEY (id),
   CONSTRAINT ck_incidente_operativo_severidad CHECK (severidad IN ('SEV1', 'SEV2', 'SEV3')),
   CONSTRAINT ck_incidente_operativo_estado CHECK (estado IN ('DETECTADO', 'MITIGADO', 'POST_MORTEM', 'RESUELTO'))

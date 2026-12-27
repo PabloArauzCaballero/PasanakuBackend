@@ -68,6 +68,8 @@ abstract final class TextosDeRetiro {
   static const noEncontradoDetalle =
       'Puede que ya no exista o que no sea tuyo. Tus retiros están en Retirar.';
 
+  static const noSePidioOtro = 'No pedimos otro retiro';
+
   static const recientes = 'Tus últimos retiros';
   static const recientesNoLeidos = 'No pudimos leer tus retiros.';
 }

@@ -1,0 +1,15 @@
+Decima tanda, 2026-12-25 · union de TEST, sobre #1162 (e49283b03)
+-h23 af371d9d6 + -h13 a539adb2c (trae -h9 y -h11)
+
+Servidor (30459ef87; despues solo cambiaron documentos): 10.418 pruebas, 0 fallas, 0 salteadas.
+  integracion 5603 · web 2300 · unitarias 2240 · contrato 211 · barrido 56 · sagas 8
+  ./gradlew check, y despues contractTest integrationTest jacocoTestCoverageVerification: BUILD SUCCESSFUL en 27m 22s
+  La primera corrida de check dio rojo en la cobertura de aportes y nucleo-financiero: check no corre integracion y midio datos viejos.
+Frente (644fd0352): backoffice 2043 · simulado 692 · ui 257 · portal 156 · web 129 · chat 81 · dominio 63 · tokens 52 · tutoriales 9; 0 fallas
+  lint y typecheck: verdes, menos app y diseno_flutter, que necesitan Flutter (no esta en esta maquina)
+Esquema: desde test (e0e600dbc) y desde e49283b03, aplicado dos veces: 0 diferencias contra una base nueva.
+Permisos por cargo: la union es exactamente la suma de sus tres partes. Contra la base: 74 mas, 0 menos.
+Condicion 78: 0 tareas que nadie pueda terminar. Quedan 6 de SUPER_ADMIN (esperan decision) y 73 sin pantalla.
+
+En una corrida anterior InterruptoresEstrictosTest paso de 5 s con la maquina ocupada por el frente. A solas y en la corrida completa siguiente, verde.
+No es de esta union: aplicar, humo y sembrar sobre la MISMA base falla en 36-politica-de-campanas-push.sql (R-NOT-10); pasa igual en 7f2521afc.

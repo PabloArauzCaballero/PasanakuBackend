@@ -29,6 +29,15 @@
           "resolucion": "resolucion",
           "resueltoEn": "2026-01-15T10:30:00Z"
         },
+        "apelacion": {
+          "estado": "PRESENTADA",
+          "argumento": "El banco demoró el abono; en el extracto figura el débito antes del vencimiento.",
+          "presentadaEn": "2026-01-20T10:30:00Z",
+          "resolverAntesDe": "2026-01-25T10:30:00Z",
+          "resolucion": null,
+          "resueltaEn": null,
+          "impedimento": null
+        },
         "evidencias": [
           {
             "evidenciaId": "2a6ae639-aa89-4ffd-80e3-39c4d4f4c636",
@@ -66,6 +75,7 @@
           "resolucion": "resolucion",
           "resueltoEn": "2026-01-15T10:30:00Z"
         },
+        "apelacion": null,
         "evidencias": []
       }
     },
@@ -94,6 +104,7 @@
           "resolucion": "resolucion",
           "resueltoEn": "2026-01-15T10:30:00Z"
         },
+        "apelacion": null,
         "evidencias": [
           {
             "evidenciaId": "2a6ae639-aa89-4ffd-80e3-39c4d4f4c636",

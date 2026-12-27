@@ -1,0 +1,40 @@
+{
+ "productor": "publicidad",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "Cambió la cuenta que recibe la plata de un negocio: aviso de seguridad a cada persona que maneja su caja, también a quien hizo el cambio. Productor: ConsumidorDeCuentasDeNegocioKafka por su outbox, probado por CU149AvisoDeCuentaCambiadaTest. Consumidor: ConsumidorDeMovimientosKafka (E12).",
+ "topico": "aportaya.publicidad.cuenta_de_negocio_cambiada",
+ "tipo": "publicidad.cuenta_de_negocio_cambiada",
+ "agregado": "socio_comercial",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "instrumentoId": "uuid de la cuenta registrada",
+  "socioId": "uuid del negocio",
+  "destinatariosDelNegocio": "uuid de usuario, de 1 a 20, sin repetidos; con más personas salen varios eventos",
+  "motivo": "ALTA | CAMBIO",
+  "ocurridoEn": "cuándo se registró en núcleo, ISO-8601 con zona"
+ },
+ "camposOpcionales": {},
+ "consumidorExige": [
+  "destinatariosDelNegocio",
+  "ocurridoEn"
+ ],
+ "ejemplo": {
+  "instrumentoId": "f1000000-0000-4000-8000-000000000002",
+  "socioId": "f1000000-0000-4000-8000-000000000001",
+  "destinatariosDelNegocio": [
+   "f1000000-0000-4000-8000-000000000003",
+   "f1000000-0000-4000-8000-000000000004"
+  ],
+  "motivo": "CAMBIO",
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ },
+ "garantias": [
+  "ni el número de cuenta ni el titular viajan en el evento",
+  "el mismo aviso de núcleo repetido no avisa otra vez; registrar otra vez la cuenta, sí",
+  "sin nadie a quien avisar no se publica: queda en la métrica aportaya.publicidad.cuenta_de_negocio.sin_destinatario"
+ ]
+}

@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -47,11 +46,7 @@ class CU44Test extends BaseDeCumplimiento {
     @BeforeEach
     void escenario() {
         decisionCU = new CU44DecidirComoRevisor(
-                new Datos(dsl),
-                new CasoLftRepositorio(),
-                new MonitoreoLftRepositorio(),
-                new Outbox("cumplimiento"),
-                Reloj.delSistema());
+                new Datos(dsl), new CasoLftRepositorio(), new MonitoreoLftRepositorio(), Reloj.delSistema());
         titular = fixtura.usuario();
         analista = fixtura.usuario();
         revisor = fixtura.usuario();
@@ -138,14 +133,13 @@ class CU44Test extends BaseDeCumplimiento {
                 .isEqualTo(1);
         // Deber de reserva: ni una notificacion al titular. El evento lo dice explicito
         // para que ningun consumidor lo intente.
-        assertThat(contar(
-                        """
+        assertThat(
+                        contar(
+                                """
                         SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.caso_decidido' AND agregado_id = ?
-                           AND payload->>'notificarAlTitular' = 'false'
-                        """,
-                        caso.casoId()))
-                .isEqualTo(1);
+                         WHERE tipo IN ('cumplimiento.caso_decidido', 'cumplimiento.caso_lft_abierto')
+                        """))
+                .isZero();
         // Y el payload no lleva al titular: la reserva alcanza a la bandeja de eventos.
         assertThat(
                         contar(

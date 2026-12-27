@@ -1,0 +1,82 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "anotarTicket",
+  "metodo": "post",
+  "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/notas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "ea3f7a5d-e10d-4ce1-8b32-36bccb4cc73e",
+        "texto": "texto",
+        "autor": {
+          "operadorId": "ac2975de-f7a2-4cc8-8b8b-7916a3cb82a6",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "esMia": true,
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "ea3f7a5d-e10d-4ce1-8b32-36bccb4cc73e",
+        "texto": "texto",
+        "autor": {
+          "operadorId": "ac2975de-f7a2-4cc8-8b8b-7916a3cb82a6",
+          "alias": "alias",
+          "soyYo": false
+        },
+        "esMia": false,
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "notaId": "ea3f7a5d-e10d-4ce1-8b32-36bccb4cc73e",
+        "texto": "texto",
+        "autor": {
+          "operadorId": "ac2975de-f7a2-4cc8-8b8b-7916a3cb82a6",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "esMia": true,
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "notaId": "ea3f7a5d-e10d-4ce1-8b32-36bccb4cc73e",
+        "texto": "texto",
+        "autor": {
+          "operadorId": "ac2975de-f7a2-4cc8-8b8b-7916a3cb82a6",
+          "alias": "alias",
+          "soyYo": true
+        },
+        "esMia": true,
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-anotarTicket-rechazo"
+      }
+    }
+  }
+}

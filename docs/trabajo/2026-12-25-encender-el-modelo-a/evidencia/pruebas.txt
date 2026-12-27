@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:garantia:{spotlessCheck,test,webTest,contractTest,testBarrido,integrationTest,jacocoTestCoverageVerification} --continue
+BUILD SUCCESSFUL in 2m 53s
+
+$ (con un oyente inventado de garantia.devolucion_calculada en entregas) :servicios:garantia:contractTest --tests '*ModeloACompleto*'
+ModeloACompletoContratoTest > los eventos sin oyente son los que el modelo A publica y ningun servicio escucha FAILED
+BUILD FAILED in 4s
+
+Mensaje de GuardiaDelModeloA:
+El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: CriterioDeResiduo, SaldoDelFondoEnElMayor. Reglas que nadie llama:
+AporteAlFondoDelModeloA, CierreDelCicloDelFondo, CoberturaAutomatica, RecargoPorMoraAutomatico, RecuperacionDeLaDeudaConElFondo, SolvenciaPeriodicaDeLosFondos.
+Eventos sin oyente: garantia.cobertura_sin_saldo, garantia.devolucion_calculada, garantia.fondo_en_alerta. Ponelo en false. Todo lo que falta:
+docs/operacion/modelo-a-como-encender.md

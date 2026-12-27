@@ -1,0 +1,64 @@
+# H2 · Alarmas: evaluador real cada 60 s, login real en identidad y aviso real en notificaciones (incidentes inyectados)
+2026-12-25T00:59:06.978047192Z alarmas: 8 reglas cada 60 s
+2026-12-25T01:07:07.986950885Z [ALR-03] cola_detenida: DISPARADA (1)
+2026-12-25T01:08:08.300948073Z [ALR-06] proveedor_fallando: DISPARADA (1)
+2026-12-25T01:08:08.807640018Z [ALR-07] servicio_sin_senal: DISPARADA (3)
+2026-12-25T01:09:08.277281409Z [ALR-07] servicio_sin_senal: RESUELTA
+2026-12-25T01:09:08.402010058Z [ALR-08] mensajes_en_cola_muerta: DISPARADA (12)
+2026-12-25T01:12:04.074293785Z alarmas: 8 reglas cada 60 s
+2026-12-25T01:12:52.879522202Z alarmas: 8 reglas cada 60 s
+2026-12-25T01:12:54.088057293Z [ALR-05] servicio_con_errores: DISPARADA (1)
+2026-12-25T01:22:54.302613660Z [ALR-05] servicio_con_errores: RESUELTA
+2026-12-25T01:36:54.096218780Z [ALR-08] mensajes_en_cola_muerta: RESUELTA
+2026-12-25T01:37:53.991587385Z [ALR-06] proveedor_fallando: RESUELTA
+2026-12-25T01:37:54.030301561Z [ALR-08] mensajes_en_cola_muerta: DISPARADA (12)
+2026-12-25T01:37:55.321300873Z alarmas: 8 reglas cada 60 s
+2026-12-25T01:42:56.530606796Z [ALR-06] proveedor_fallando: DISPARADA (1)
+
+# 01:35:48 reinicio de notificaciones con el medidor viejo: nace en 0 y ALR-08 se da por RESUELTA con mensajes pendientes (defecto propio, corregido)
+# 01:39:18 reinicio con el corregido: la serie sigue 24,24,24 sin ceros y no hay RESUELTA
+
+# Lo que rol_alarmas NO puede (R-SEG)
+$ SELECT count(*) FROM aportes.obligacion_aporte WHERE saldo_pendiente>0
+0
+$ SELECT count(*) FROM identidad.usuario
+ERROR:  permission denied for table usuario
+$ SELECT * FROM aportes.obligacion_aporte LIMIT 1
+ERROR:  permission denied for table obligacion_aporte
+$ SELECT payload FROM erp.evento_dominio LIMIT 1
+ERROR:  permission denied for table evento_dominio
+$ UPDATE erp.evento_dominio SET estado='PUBLICADO'
+ERROR:  cannot execute UPDATE in a read-only transaction
+
+# Avisos emitidos por alarma
+Alarma: cola detenida|2
+Alarma: mensajes en cola muerta|4
+Alarma: proveedor fallando|4
+Alarma: servicio con errores|2
+Alarma: servicio sin senal|2
+Resuelta: mensajes en cola muerta|2
+Resuelta: proveedor fallando|2
+Resuelta: servicio con errores|2
+Resuelta: servicio sin senal|2
+
+# Después de la revisión de R3 (alarmas con histéresis, lista esperada de servicios y recordatorios). Corren 5 de 17 servicios
+2026-12-25T02:13:03.443872459Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:05.629796111Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:45.435063819Z alarmas: 8 reglas cada 60 s
+2026-12-25T02:14:45.435102514Z estado anterior ilegible o de otra version: se empieza de cero
+2026-12-25T02:15:46.344181481Z [ALR-03] cola_detenida: DISPARADA (3)
+2026-12-25T02:15:47.641143854Z [ALR-07] servicio_sin_senal: DISPARADA (12)
+2026-12-25T02:15:47.686372271Z [ALR-08] mensajes_en_cola_muerta: DISPARADA (36)
+Avisos de esos minutos (uno por rol):
+Alarma: cola detenida|2
+Alarma: mensajes en cola muerta|2
+Alarma: servicio sin senal|2
+
+# promtool test rules sobre la consulta de ALR-07: caída de 24 h (sigue en 2), servicio que nunca informó, todos sanos, reinicio de 5 min
+  SUCCESS
+
+
+# test_avisos.py
+Ran 18 tests in 1.556s
+
+OK

@@ -81,7 +81,7 @@ public class CU80DespacharNotificacion {
         if (paso.salida() != null) {
             return paso.salida();
         }
-        VentanaDeEnvio.Decision cuando = ventana.decidir(ahora, paso.obligatorio());
+        VentanaDeEnvio.Decision cuando = ventana.decidir(ahora, paso.saleYa());
         var registro = notificaciones.registrar(
                 dsl,
                 entrada.destinatarioId(),
@@ -178,7 +178,7 @@ public class CU80DespacharNotificacion {
                 salidas.add(paso.salida());
                 continue;
             }
-            VentanaDeEnvio.Decision cuando = ventana.decidir(ahora, paso.obligatorio());
+            VentanaDeEnvio.Decision cuando = ventana.decidir(ahora, paso.saleYa());
             if (notificaciones.pasar(
                     dsl,
                     id,

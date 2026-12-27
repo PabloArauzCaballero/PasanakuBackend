@@ -140,14 +140,22 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
     }
 
     @Test
-    @DisplayName("inválido: otro 4xx → RECHAZADA (definitivo); 4xx ilegible → RECHAZADA")
+    @DisplayName(
+            "inválido: solo un código de caso de uso es un rechazo definitivo; un 4xx que no lo trae no dice nada de la compra")
     void rechazos() throws IOException {
         assertThat(contra(422, error("AP-CU13-05"), SERVICIO)
                         .pagar(RETENCION, "k")
                         .resultado())
                 .isEqualTo(Resultado.RECHAZADA);
-        assertThat(contra(403, "no es json", SERVICIO).pagar(RETENCION, "k").resultado())
-                .isEqualTo(Resultado.RECHAZADA);
+        // El gateway durante un despliegue, un permiso que falta o un pedido mal formado: la retencion anterior puede
+        // existir.
+        for (var ajeno : java.util.List.of("no es json", "", error("OTRO"), error("AP-VAL-02"), error("AP-SEG-02"))) {
+            for (int estado : new int[] {400, 403, 404, 422}) {
+                assertThat(contra(estado, ajeno, SERVICIO).pagar(RETENCION, "k").resultado())
+                        .as(estado + " " + ajeno)
+                        .isEqualTo(Resultado.NO_DISPONIBLE);
+            }
+        }
     }
 
     @Test
@@ -166,6 +174,25 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
     }
 
     @Test
+    @DisplayName(
+            "el motivo que queda para Operaciones es el código de núcleo o el estado HTTP, nunca lo que diga el cuerpo")
+    void conQueCodigo() throws IOException {
+        assertThat(contra(422, error("AP-CU13-11"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("AP-CU13-11");
+        assertThat(contra(422, error("Persona Real, +591"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("HTTP_422");
+        assertThat(contra(503, "", SERVICIO).pagar(RETENCION, "k").codigo()).isEqualTo("HTTP_503");
+        assertThat(contra(200, "{\"otra\":\"cosa\"}", SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .codigo())
+                .isEqualTo("SIN_RESPUESTA");
+    }
+
+    @Test
     @DisplayName("caída: nucleo apagado (nadie escucha el puerto) → NO_DISPONIBLE en las cuatro operaciones")
     void nucleoApagado() throws IOException {
         var b = contra(200, "{}", SERVICIO);
@@ -177,5 +204,31 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
         assertThat(apagado.pagar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(apagado.liberar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(b).isNotNull();
+    }
+
+    @Test
+    @DisplayName("inválido: un 401 o un 403 a la credencial de servicio suma en su alarma; un rechazo de negocio, no")
+    void credencialRechazada() throws IOException {
+        var alarma = METRICAS.get("aportaya.publicidad.billetera.credencial_rechazada");
+        contra(200, "{}", SERVICIO);
+        double antes = alarma.counter().count();
+        contra(401, "", SERVICIO).pagar(RETENCION, "k");
+        contra(403, error("AP-CU13-09"), SERVICIO).consultar(RETENCION);
+        contra(422, error("AP-CU13-05"), SERVICIO).liberar(RETENCION, "k");
+        assertThat(alarma.counter().count() - antes).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName(
+            "límite: núcleo cortó por tiempo (503 AP-CU00-03 y 04) es duda al apartar, pagar y devolver, nunca un rechazo")
+    void plazoVencidoEnNucleo() throws IOException {
+        for (String codigo : java.util.List.of("AP-CU00-03", "AP-CU00-04")) {
+            var nucleo = contra(503, error(codigo), SERVICIO);
+            assertThat(nucleo.pagar(RETENCION, "k").resultado()).as(codigo).isEqualTo(Resultado.NO_DISPONIBLE);
+            assertThat(nucleo.liberar(RETENCION, "k").resultado()).as(codigo).isEqualTo(Resultado.NO_DISPONIBLE);
+            assertThat(nucleo.retener(apartado(BigDecimal.TEN), "k").resultado())
+                    .as(codigo)
+                    .isEqualTo(Resultado.NO_DISPONIBLE);
+        }
     }
 }

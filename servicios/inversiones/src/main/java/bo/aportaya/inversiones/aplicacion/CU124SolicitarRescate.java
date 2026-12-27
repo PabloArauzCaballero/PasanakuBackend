@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -62,6 +63,7 @@ public class CU124SolicitarRescate {
     private final CalendarioHabil calendario;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final boolean habilitados;
 
     public CU124SolicitarRescate(
             Datos datos,
@@ -73,7 +75,8 @@ public class CU124SolicitarRescate {
             AliadoDeInversion aliado,
             CalendarioHabil calendario,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.inversiones.rescates.habilitados:true}") boolean habilitados) {
         this.datos = datos;
         this.tx = tx;
         this.posiciones = posiciones;
@@ -84,6 +87,7 @@ public class CU124SolicitarRescate {
         this.calendario = calendario;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.habilitados = habilitados;
     }
 
     public record EntradaRescate(UUID posicionId, Optional<BigDecimal> cuotas, String clave) {}
@@ -115,6 +119,10 @@ public class CU124SolicitarRescate {
             }
             Posicion p = posiciones.porId(dsl, previo.get().posicionId()).orElseThrow();
             return new Creacion(previo.get(), p, false);
+        }
+        // Solo frena rescates NUEVOS, antes de escribir nada: repetir uno que ya existe responde como siempre.
+        if (!habilitados) {
+            throw Errores.de(124, 8, "Tu inversion sigue intacta. Por ahora todavia no se puede rescatar.");
         }
         Posicion p = posiciones
                 .porIdBloqueando(dsl, e.posicionId())

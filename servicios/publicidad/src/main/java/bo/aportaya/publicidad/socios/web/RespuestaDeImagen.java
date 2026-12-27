@@ -3,7 +3,7 @@ package bo.aportaya.publicidad.socios.web;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import java.time.Duration;
 import java.util.Optional;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -34,7 +34,8 @@ public final class RespuestaDeImagen {
                         .header("X-Content-Type-Options", "nosniff")
                         .header("Content-Security-Policy", "default-src 'none'; sandbox")
                         .header("Content-Disposition", "inline")
-                        .body((Resource) new ByteArrayResource(i.datos())))
+                        .contentLength(i.abierto().bytes())
+                        .body((Resource) new InputStreamResource(i.abierto().datos())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

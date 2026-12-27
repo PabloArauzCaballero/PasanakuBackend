@@ -94,7 +94,7 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
 
         assertThat(activoDe(usuario)).isEqualTo(nuevo.factorId());
         assertThat(activos(usuario)).isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", viejo))
+        assertThat(siembra.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", viejo))
                 .isEqualTo(false);
     }
 
@@ -131,7 +131,7 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial(telefonoUnico());
         UUID aprobador = participanteConCredencial(telefonoUnico());
         String semilla = enrolarYConfirmar(usuario);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.solicitud_recuperacion_acceso (usuario_id, alcance, estado, motivo, decidida_por,
                     decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)
@@ -165,7 +165,7 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         }
         assertThat(tieneBloqueoVigente(usuario)).isTrue();
         assertThat(factoresDe(usuario)).isEqualTo(antes);
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(*)::int FROM identidad.intento_autenticacion WHERE usuario_id=? AND identificador_usado='ROTACION_TOTP'",
                         usuario))
                 .isEqualTo(5);
@@ -203,7 +203,7 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
     }
 
     private UUID activoDe(UUID usuario) {
-        return dsl.fetchValue(
+        return siembra.fetchValue(
                                 """
                 SELECT id FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo
                     AND confirmado_en IS NOT NULL ORDER BY es_principal DESC, confirmado_en DESC LIMIT 1
@@ -215,7 +215,7 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
     }
 
     private int activos(UUID usuario) {
-        return dsl.fetchValue(
+        return siembra.fetchValue(
                                 "SELECT count(*) FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo",
                                 usuario)
                         instanceof Number n

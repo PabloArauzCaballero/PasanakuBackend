@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.declaracion_origen_fondos (
   moneda                             CHAR(3) NOT NULL,
   origen                             VARCHAR(20) NOT NULL,
   descripcion                        VARCHAR(300) NOT NULL,
+  destino                            VARCHAR(300),
   documento_respaldo_url             VARCHAR(255),
   hash_documento                     VARCHAR(64),
   estado                             VARCHAR(15) NOT NULL,

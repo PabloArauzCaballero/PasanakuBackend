@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.SalidaReverso;
+import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -21,8 +22,19 @@ final class Reversos {
             EntradaReverso entrada,
             ContextoSesion solicita,
             UUID autoriza) {
-        var solicitud = transaccion.execute(x -> cu14.solicitar(entrada, solicita));
-        return transaccion.execute(x -> cu14.autorizar(solicitud.solicitudId(), otraPersona(solicita, autoriza)));
+        var solicitud = transaccion.execute(
+                x -> cu14.solicitar(entrada, ajenos(cu14, entrada.transaccionOriginalId(), solicita), solicita));
+        var quienAutoriza = otraPersona(solicita, autoriza);
+        return transaccion.execute(x -> cu14.autorizar(
+                solicitud.solicitudId(), ajenos(cu14, entrada.transaccionOriginalId(), quienAutoriza), quienAutoriza));
+    }
+
+    /**
+     * Los negocios y grupos de la transaccion, dados por comprobados: DOBLE declarado de publicidad y grupos (regla 65). El
+     * camino real, con sus respuestas, lo prueba {@code CU14BeneficiarioNoDecideTest}.
+     */
+    static Ajenos ajenos(CU14ReversarTransaccion cu14, UUID transaccionId, ContextoSesion ctx) {
+        return cu14.porComprobar(transaccionId, ctx);
     }
 
     static ContextoSesion otraPersona(ContextoSesion de, UUID usuario) {

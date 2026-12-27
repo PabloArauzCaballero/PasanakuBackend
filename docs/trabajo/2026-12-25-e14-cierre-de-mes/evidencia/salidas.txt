@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:erp:integrationTest --tests '*CU100AsientoEnCurso*'   (sin FOR SHARE en la base)
+expected: 877.00 but was: 100.00 · 3 pruebas, 1 falla
+$ el mismo comando, con FOR SHARE
+BUILD SUCCESSFUL · 3 pruebas, 0 fallas
+
+$ ./gradlew :servicios:erp:{spotlessCheck,test,webTest,integrationTest} :servicios:nucleo-financiero:integrationTest
+BUILD SUCCESSFUL
+erp test: 7 pruebas, 0 fallas, 0 salteadas
+erp webTest: 52 pruebas, 0 fallas, 0 salteadas
+erp integrationTest: 137 pruebas, 0 fallas, 0 salteadas
+nucleo-financiero integrationTest: 747 pruebas, 0 fallas, 0 salteadas
+
+$ psql -f sql/50_verificacion/prueba_humo.sql
+162 OK, 0 FALLA
+$ yarn ng test (contabilidad y nucleo)
+498 passed

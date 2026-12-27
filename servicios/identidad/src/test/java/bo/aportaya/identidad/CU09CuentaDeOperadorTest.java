@@ -30,7 +30,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         assertThat(resultado.exito()).isTrue();
         assertThat(hasheador.coincide("una-clave-larga-del-operador-1".toCharArray(), hashDe(operador)))
                 .isTrue();
-        assertThat(dsl.fetchOne(
+        assertThat(siembra.fetchOne(
                                 "SELECT requiere_cambio FROM identidad.credencial_acceso WHERE usuario_id = ?",
                                 operador)
                         .get(0, Boolean.class))
@@ -51,7 +51,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         UUID operador = operadorConClaveInutilizable("+59176100002");
         emitir(operador, AlcanceDeCuenta.ALTA);
         String vencido = correo.ultimoToken();
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET expira_en = now() - interval '1 minute' WHERE usuario_id = ?",
                 operador);
 
@@ -62,7 +62,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         UUID tercero = operadorConClaveInutilizable("+59176100004");
         emitir(tercero, AlcanceDeCuenta.ALTA);
         String usado = correo.ultimoToken();
-        dsl.execute(
+        siembra.execute(
                 """
                 UPDATE identidad.token_verificacion SET estado = 'CONSUMIDO', consumido_en = now()
                 WHERE usuario_id = ?
@@ -86,7 +86,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
     void criterio12() {
         UUID operador = operadorConClaveInutilizable("+59176100008");
         String claveActual = "la-clave-actual-del-operador-8";
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.credencial_acceso SET hash_contrasena = ? WHERE usuario_id = ?",
                 hasheador.hashear(claveActual.toCharArray()),
                 operador);
@@ -115,7 +115,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
     void criterio13() {
         UUID operador = operadorConClaveInutilizable("+59176100013");
         String actual = "la-clave-actual-del-operador-13";
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.credencial_acceso SET hash_contrasena = ? WHERE usuario_id = ?",
                 hasheador.hashear(actual.toCharArray()),
                 operador);
@@ -123,14 +123,14 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         UUID sesion = fixtura.sesionAbierta(operador);
         fixtura.sesionAbierta(operador);
 
-        var salida = transaccion.execute(
-                e -> cambioDeClave.cambiar(actual, "la-clave-nueva-del-operador-13", sesion, comoOperador(operador)));
+        var salida = transaccion.execute(e ->
+                cambioDeClave.cambiar(actual, "la-clave-nueva-del-operador-13", sesion, comoOperador(operador), DESDE));
 
         assertThat(salida.cierraLaSesionActual()).isTrue();
         assertThat(sesionesVivasDe(operador)).isZero();
         assertThat(hasheador.coincide("la-clave-nueva-del-operador-13".toCharArray(), hashDe(operador)))
                 .isTrue();
-        assertThat(dsl.fetchOne(
+        assertThat(siembra.fetchOne(
                                 "SELECT debe_cambiar_contrasena FROM identidad.usuario_interno WHERE usuario_id = ?",
                                 operador)
                         .get(0, Boolean.class))
@@ -146,7 +146,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         try {
             transaccion.execute(e -> cambioDeClave.cambiar(
-                    "no-es-la-clave-actual", "la-clave-nueva-del-operador-14", sesion, comoOperador(operador)));
+                    "no-es-la-clave-actual", "la-clave-nueva-del-operador-14", sesion, comoOperador(operador), DESDE));
             throw new AssertionError("la clave actual equivocada no debio pasar");
         } catch (ErrorDeNegocio rechazo) {
             assertThat(rechazo.codigo().valor()).isEqualTo("AP-CU09-01");
@@ -171,7 +171,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
         assertThat(estadoDelUltimoToken(operador))
                 .as("sigue vivo: enviado y sin consumir")
                 .isEqualTo("ENVIADO");
-        assertThat(dsl.fetchOne(
+        assertThat(siembra.fetchOne(
                                 "SELECT intentos_fallidos FROM identidad.token_verificacion WHERE usuario_id = ?",
                                 operador)
                         .get(0, Integer.class))

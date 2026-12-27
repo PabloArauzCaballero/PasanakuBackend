@@ -29,7 +29,7 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 2. La app envía `enviarMensaje` con `idCliente` (UUID generado antes del primer intento), `tipo` y su contenido: `texto`, `adjuntoId` (+ `texto` opcional como pie) o `ubicacion` (`latitud`, `longitud` con 5 decimales como cadena, `etiqueta` opcional).
 3. Con la conversación bloqueada (`FOR UPDATE`), el sistema busca `(autor, idCliente)`: si existe, devuelve ese mensaje (200). Si no, incrementa `ultima_secuencia` y `ultima_version`, inserta el `mensaje_chat`, ata el adjunto, inserta el `evento_conversacion` `MENSAJE_NUEVO` y el outbox, todo en una transacción (201).
 4. `listarMensajes` pagina por secuencia (`antesDeSecuencia` / `despuesDeSecuencia`), oculta los borrados para la persona y devuelve los borrados para todos como «Mensaje eliminado».
-5. `verAdjunto` devuelve una URL temporal de 5 minutos, solo a los participantes, y deja rastro de lectura.
+5. `verContenidoDeAdjunto` entrega la foto o el audio, solo a los participantes, y deja rastro de lectura. `verAdjunto` (URL temporal de 5 minutos, solo sirve dentro de la red interna) convive hasta que los clientes la dejen.
 
 ## Flujos alternativos
 
@@ -37,7 +37,7 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 | :-: | --- | --- |
 | 2a | La conversación está bloqueada por cualquiera de los lados | 409 `AP-CU152-01` |
 | 2b | El contenido no coincide con el tipo (texto vacío, ubicación fuera de rango, adjunto en un TEXTO) | 422 `AP-CU152-02` |
-| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU152-03` |
+| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A (iPhone o Android)/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU152-03` |
 | 3a | El mismo `idCliente` ya identifica un mensaje de la persona en otra conversación | 422 `AP-CU152-04` |
 | 3b | Superó 30 mensajes o 10 adjuntos por minuto | 429 `AP-CU152-05` con `Retry-After` |
 | 2c | El adjunto no existe, ya está atado, es de otra conversación o lo subió otra persona | 409 `AP-CU152-06` |
@@ -53,7 +53,7 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 
 ## Contrato · `openapi/conversaciones.yaml` 0.1.0
 
-Operaciones (todas `PARTICIPANTE`): `enviarMensaje` (`POST /conversaciones/{conversacionId}/mensajes`), `listarMensajes` (`GET …/mensajes`), `subirAdjunto` (`POST …/adjuntos`, multipart) y `verAdjunto` (`GET …/adjuntos/{adjuntoId}`).
+Operaciones (todas `PARTICIPANTE`): `enviarMensaje` (`POST /conversaciones/{conversacionId}/mensajes`), `listarMensajes` (`GET …/mensajes`), `subirAdjunto` (`POST …/adjuntos`, multipart) y `verAdjunto`, `verContenidoDeAdjunto` (`GET …/adjuntos/{adjuntoId}`).
 
 ```ts
 export const EntradaCU152 = z.discriminatedUnion('tipo', [

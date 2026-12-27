@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.transaccion_billetera (
   origen_tipo                        VARCHAR(30) NOT NULL,
   origen_id                          UUID NOT NULL,
   orden_inversion_id                 UUID,
+  participante_id                    UUID,
   canal                              VARCHAR(15) NOT NULL,
   ip_origen                          INET,
   clave_idempotencia                 VARCHAR(100) NOT NULL,

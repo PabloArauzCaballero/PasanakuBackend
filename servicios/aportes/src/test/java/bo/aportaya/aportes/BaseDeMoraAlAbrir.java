@@ -43,7 +43,8 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
     CU21AbrirCuotaDelPeriodo.Salida procesar(PeriodoAbierto e, Reloj reloj) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
-            return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(reloj)).procesar(e);
+            return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(reloj), retirados(reloj))
+                    .procesar(e);
         });
     }
 

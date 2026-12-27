@@ -76,7 +76,8 @@ normas: [Regla 90.1.11 (enlace de propósito único con vencimiento), Regla 90.2
 
 Publicidad 1.4.0: `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDelSocio`,
 `cambiarRolDeUsuarioDelSocio`, `revocarUsuarioDelSocio`, `consultarRepresentacion`
-(`SERVICIO_NUCLEO_FINANCIERO`). Identidad 1.3.0, prefijo `/usuarios-de-socio`:
+(`SERVICIO_NUCLEO_FINANCIERO`). Publicidad 4.2.0 suma `consultarVinculoConElNegocio`, para el mismo servicio: si alguien
+es o fue parte del negocio en los últimos meses. Identidad 1.3.0, prefijo `/usuarios-de-socio`:
 `invitarUsuarioDeSocio`, `revocarAccesoDeSocio` (`SERVICIO_PUBLICIDAD`). E7: publicidad 3.0.0 suma
 `reenviarInvitacionDelSocio` y exige `version` al cambiar el acceso; identidad 2.7.0 suma
 `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`.
@@ -147,6 +148,7 @@ export const ErroresCU145 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
+| `publicidad.miembro_de_socio_actualizado` (outbox, a los segundos de cada cambio de rol, permiso, estado o paquete) | conversaciones arma quién atiende los chats de cada negocio (ADR-070) | Trabajo `DifusionDeMiembros` |
 | `publicidad.usuario_del_socio_invitado` / `_revocado` (outbox) | Correo de invitación (identidad, después del commit) | `PUBLICIDAD_ANUNCIANTES` o `PORTAL_SOCIO` + `ADMIN` · `SERVICIO_PUBLICIDAD` |
 
 ## Interfaz
@@ -158,7 +160,7 @@ export const ErroresCU145 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-32` (tope de usuarios) · `R-PUB-33` (un permiso y una
+`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de acceso sube la versión) · `R-PUB-32` (tope de usuarios) · `R-PUB-33` (un permiso y una
 sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
 
 ## Evidencia que deja
@@ -204,6 +206,10 @@ Entonces puede exactamente lo que le dieron y lo demás es 403
 Dada una persona que trabaja en dos negocios
 Cuando la revocan de uno
 Entonces conserva el otro, con los permisos que tenía en ese
+
+Dado un vínculo que cambió de rol y después se revocó
+Cuando corre la difusión, aunque corra dos veces
+Entonces sale un solo aviso con el estado vigente y su versión
 ```
 
 ## Ver también

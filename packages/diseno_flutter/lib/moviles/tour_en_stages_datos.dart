@@ -8,7 +8,7 @@ const List<EtapaDelTour> _etapasPorDefecto = [
     subtitulo: 'Tu dinero aportado es reputación ganada',
     descripcion:
         'En cada ronda, cada boliviano que colocas en la mesa se traduce en un punto directo de reputación. Cumplir tus compromisos suma puntos auditados y eleva tu jerarquía en la comunidad.',
-    icono: Icons.savings_outlined,
+    icono: IconosDeMarca.ahorro,
     colorAcento: Paleta.ok,
     destacados: [
       '1 punto por cada Bs aportado en la mesa',
@@ -22,7 +22,7 @@ const List<EtapaDelTour> _etapasPorDefecto = [
     subtitulo: 'La máxima confianza sin garantías asfixiantes',
     descripcion:
         'Mantener cero impagos y puntualidad impecable te otorga la calificación A1. Es tu pasaporte financiero: te abre la puerta a grupos de mayor capital y prioridad para elegir turnos.',
-    icono: Icons.shield_outlined,
+    icono: IconosDeMarca.escudo,
     colorAcento: Paleta.info,
     destacados: [
       'Calificación objetiva basada en hechos fácticos',
@@ -36,7 +36,7 @@ const List<EtapaDelTour> _etapasPorDefecto = [
     subtitulo: 'Reconocimiento tangible a tu trayectoria',
     descripcion:
         'Alcanza hitos como Pagador Puntual, Sin Mora 12 Meses y Mesa de Honor. Cada logro desbloquea trofeos exclusivos tipo GymSheet que acreditan tu veteranía comunitaria.',
-    icono: Icons.emoji_events_outlined,
+    icono: IconosDeMarca.trofeo,
     colorAcento: Paleta.warn,
     destacados: [
       'Trofeos permanentes con celebraciones animadas',
@@ -50,7 +50,7 @@ const List<EtapaDelTour> _etapasPorDefecto = [
     subtitulo: 'Auditoría estricta con confidencialidad absoluta',
     descripcion:
         'Conoce con quién compartes la mesa: consulta ciclos terminados, aportes totales y días de demora de cada integrante, mientras teléfonos y correos quedan blindados bajo estricto enmascaramiento.',
-    icono: Icons.lock_person_outlined,
+    icono: IconosDeMarca.personaProtegida,
     colorAcento: Paleta.pii,
     destacados: [
       'Teléfono y correo protegidos y enmascarados',

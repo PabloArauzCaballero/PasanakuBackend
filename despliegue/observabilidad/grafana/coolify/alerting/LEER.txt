@@ -1,0 +1,1 @@
+# Vacia a proposito: sin ella Grafana anota un error al arrancar.

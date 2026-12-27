@@ -57,10 +57,10 @@ describe('gobierno de accesos · llamadas del contrato de B (doble declarado)', 
   })
 
   it('correcto: revocar POST /usuarios-internos/asignaciones/{id}/revocacion y baja POST /usuarios-internos/{id}/baja', () => {
-    revocarAsignacionDeRol(http, GW, ASIGNACION, { motivoRevocacion: 'Cambió de área', cerrarSesiones: false, evidenciaMfa: EVIDENCIA }).subscribe()
+    revocarAsignacionDeRol(http, GW, ASIGNACION, { motivoRevocacion: 'Cambió de área', evidenciaMfa: EVIDENCIA }).subscribe()
     const rev = backend.expectOne(`${GW}/usuarios-internos/asignaciones/${ASIGNACION}/revocacion`)
     expect(rev.request.method).toBe('POST')
-    expect(rev.request.body).toEqual({ motivoRevocacion: 'Cambió de área', cerrarSesiones: false, evidenciaMfa: EVIDENCIA })
+    expect(rev.request.body).toEqual({ motivoRevocacion: 'Cambió de área', evidenciaMfa: EVIDENCIA })
     rev.flush({ asignacionId: ASIGNACION, usuarioId: ID, revocadaEn: '2026-11-25T10:00:00Z', sesionesCerradas: 0, yaEstabaRevocada: false })
     darDeBajaUsuarioInterno(http, GW, ID, { motivo: 'Renuncia presentada', evidenciaMfa: EVIDENCIA }).subscribe()
     const baja = backend.expectOne(`${GW}/usuarios-internos/${ID}/baja`)

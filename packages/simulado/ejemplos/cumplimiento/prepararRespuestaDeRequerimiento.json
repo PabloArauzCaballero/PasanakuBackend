@@ -1,0 +1,50 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "prepararRespuestaDeRequerimiento",
+  "metodo": "post",
+  "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "b6db85ba-e028-4492-86f3-312897043a4c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "b6db85ba-e028-4492-86f3-312897043a4c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "requerimientoId": "b6db85ba-e028-4492-86f3-312897043a4c"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "requerimientoId": "b6db85ba-e028-4492-86f3-312897043a4c"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU45-01",
+        "mensaje": "Oficio duplicado",
+        "detalle": {},
+        "trazaId": "traza-prepararRespuestaDeRequerimiento-rechazo"
+      }
+    }
+  }
+}

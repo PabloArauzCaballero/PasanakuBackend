@@ -4,6 +4,7 @@ import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.EntradaRegistro;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario.SalidaRegistro;
 import bo.aportaya.identidad.dominio.AperturaDeCuenta;
 import bo.aportaya.identidad.dominio.CanalDeVerificacion;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
@@ -116,6 +117,7 @@ public class AperturaDelAlta {
     /** La apertura: lo que se le responde a la persona y si fue un alta de verdad o el SENUELO (F1.L4.M13). */
     public record Apertura(SalidaRegistro salida, boolean senuelo) {}
 
+    @ConTurno
     @Transactional
     public Apertura abrir(EntradaRegistro entrada, ContextoSesion ctx, Choques previos) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);

@@ -101,6 +101,7 @@ class EntregasYSucursalesWebTest {
                 OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC),
                 null,
                 null,
+                null,
                 null);
         when(entregas.confirmar(eq(SOCIO), eq(ID), eq("1234 5678"), eq(CLAVE), any()))
                 .thenReturn(venta)

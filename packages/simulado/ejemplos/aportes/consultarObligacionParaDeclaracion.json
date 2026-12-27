@@ -15,7 +15,9 @@
         "saldoPendiente": "saldoPendiente",
         "moneda": "BOB",
         "diasMora": 0,
-        "estado": "estado"
+        "estado": "EN_MORA",
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "vacio": {
@@ -29,7 +31,9 @@
         "saldoPendiente": "saldoPendiente",
         "moneda": "BOB",
         "diasMora": 0,
-        "estado": "estado"
+        "estado": "EN_MORA",
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "adverso": {
@@ -43,7 +47,9 @@
         "saldoPendiente": "saldoPendiente",
         "moneda": "BOB",
         "diasMora": 0,
-        "estado": "estado"
+        "estado": "EN_MORA",
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "rechazo": {

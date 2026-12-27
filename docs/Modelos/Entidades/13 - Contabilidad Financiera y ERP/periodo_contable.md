@@ -7,7 +7,7 @@ clase: PeriodoContable
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 6
+columnas: 7
 fk_salientes: 1
 fk_entrantes: 5
 append_only: false
@@ -27,6 +27,7 @@ append_only: false
 | `fecha_inicio` | DATE | — | no | — |
 | `fecha_fin` | DATE | — | no | — |
 | `estado` | VARCHAR(10) | IDX | no | CK, IDX |
+| `cierre_en_curso` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 

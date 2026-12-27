@@ -128,7 +128,7 @@ public class CuentaController extends RutasDeClaveOlvidada {
     public ResponseEntity<SalidaCambioDeClave> cambiarClave(EntradaCambioDeClave cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-09", "cambiar-clave");
         var salida = cambioDeClave.cambiar(
-                cuerpo.getClaveActual(), cuerpo.getClaveNueva(), sesion.idDeLaSesion(), sesion.actual());
+                cuerpo.getClaveActual(), cuerpo.getClaveNueva(), sesion.idDeLaSesion(), sesion.actual(), origen());
         if (salida.cierraLaSesionActual() && cookie.leer(peticion).isPresent()) {
             respuesta.addHeader(HttpHeaders.SET_COOKIE, cookie.borrar());
         }

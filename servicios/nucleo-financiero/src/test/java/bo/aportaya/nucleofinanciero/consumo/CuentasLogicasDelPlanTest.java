@@ -66,6 +66,55 @@ class CuentasLogicasDelPlanTest {
         assertThat(defectos(configuracion, plan())).isEmpty();
     }
 
+    /** Lo que la empresa no puede tocar segun R-CTB-24: la plata de la gente y lo que explica cuanta tiene que haber. */
+    private static final Pattern DE_LA_GENTE = Pattern.compile("(1\\.1\\.0[123]|2\\.1|2\\.2|2\\.3\\.02)(\\..*)?");
+
+    private static final Pattern DE_LA_EMPRESA = Pattern.compile("(1\\.1\\.04|2\\.3\\.01)(\\..*)?");
+
+    @Test
+    @DisplayName(
+            "limite · R-CTB-24: toda cuenta de disponibilidades y de pasivo dice de quien es la plata; una nueva obliga a decidirlo")
+    void nadieQuedaSinClasificar() throws IOException {
+        assertThat(sinClasificar(plan())).isEmpty();
+
+        var conUnaNueva = new HashMap<>(plan());
+        conUnaNueva.put("1.1.05", true);
+        conUnaNueva.put("2.4.01", true);
+        assertThat(sinClasificar(conUnaNueva)).containsExactlyInAnyOrder("1.1.05", "2.4.01");
+
+        assertThat(leer(RAIZ.resolve("sql/40_reglas/restricciones.sql")))
+                .as("es la misma separacion que hace cumplir la base")
+                .contains(
+                        "'^(1\\.1\\.0[123]|1\\.2\\.0[12]|2\\.1|2\\.2|2\\.3\\.02|4\\.1)(\\.|$)'",
+                        "'^1\\.1\\.04(\\.|$)'");
+    }
+
+    private static List<String> sinClasificar(Map<String, Boolean> plan) {
+        return plan.entrySet().stream()
+                .filter(Map.Entry::getValue)
+                .map(Map.Entry::getKey)
+                .filter(c -> c.startsWith("1.1.") || c.startsWith("2."))
+                .filter(c -> !DE_LA_GENTE.matcher(c).matches()
+                        && !DE_LA_EMPRESA.matcher(c).matches())
+                .toList();
+    }
+
+    /**
+     * Una cuenta contable es de una sola moneda (R-CTB-10), y la custodia se controla por codigo: 1.1.01, 1.1.02 y las 2.x son de
+     * bolivianos. El dia que haya cuentas en dolares tendran otro codigo y ni el tablero (IndicadoresDeTesoreria) ni la alarma las
+     * miraran. Si esto falla, sumalas alla antes de tocar esta prueba.
+     */
+    @Test
+    @DisplayName("limite · ninguna cuenta del plan ni del mapeo es en dolares: el control de custodia no las veria")
+    void sinCuentasEnDolares() throws IOException {
+        assertThat(leer(RAIZ.resolve("sql/60_semillas/01-plan-de-cuentas.sql"))).doesNotContain("USD");
+        assertThat(MAPEO.matcher(leer(Path.of("src/main/resources/application.yml")))
+                        .results()
+                        .filter(m -> "USD".equals(m.group(2)))
+                        .map(m -> m.group(1) + " -> " + m.group(3)))
+                .isEmpty();
+    }
+
     @Test
     @DisplayName("invalido · un titulo y una cuenta inexistente se detectan")
     void detectaTituloEInexistente() throws IOException {

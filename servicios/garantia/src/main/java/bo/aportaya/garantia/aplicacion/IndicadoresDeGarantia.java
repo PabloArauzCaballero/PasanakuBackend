@@ -49,22 +49,25 @@ public class IndicadoresDeGarantia implements CalculadorDeIndicadores {
         var fondos = repositorio.saldoDeLosFondos(dsl, hasta);
 
         return List.of(
-                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo),
-                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo),
-                recuperacion(cubiertoAcumulado, recuperadoAcumulado),
-                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado));
+                dinero("IMPAGOS_CUBIERTOS", "Impagos cubiertos", cubiertoEnPeriodo)
+                        .con(repositorio.personasCubiertas(dsl, desde, hasta)),
+                dinero("PENDIENTES_COBRADOS_RECUPERADO", "Recuperado de lo cubierto", recuperadoEnPeriodo)
+                        .con(repositorio.personasQueDevolvieron(dsl, desde, hasta)),
+                recuperacion(cubiertoAcumulado, recuperadoAcumulado).soloParaElLibro(),
+                cobertura(fondos, cubiertoAcumulado, recuperadoAcumulado).soloParaElLibro());
     }
 
+    /** Lo reversado sale de la suma, asi que recalcular el periodo da su valor verdadero y corrige lo publicado. */
     private static Calculado dinero(String codigo, String nombre, List<Suma> sumas) {
         var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
         if (sumas.isEmpty()) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.SIN_DATOS), nombre);
         }
         if (sumas.size() > 1) {
-            return new Calculado(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, Motivo.NO_IMPLEMENTADO), nombre);
         }
         Suma s = sumas.get(0);
-        return new Calculado(
+        return Calculado.reconstruible(
                 Indicador.publicar(definicion, Medicion.de(Dinero.de(s.total(), s.moneda()), s.casos()), null), nombre);
     }
 

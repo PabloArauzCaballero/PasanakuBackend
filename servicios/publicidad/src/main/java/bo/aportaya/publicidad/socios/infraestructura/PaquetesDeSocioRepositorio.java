@@ -36,6 +36,14 @@ public class PaquetesDeSocioRepositorio {
                 .map(PaquetesDeSocioRepositorio::paquete);
     }
 
+    /**
+     * Nadie edita el paquete mientras se lo habilita a un negocio. Sin esto, la edicion no veia ese negocio y la habilitacion
+     * no veia la edicion: nadie volvia a avisar quien atiende el chat.
+     */
+    public void sostener(DSLContext dsl, UUID id) {
+        dsl.fetch("SELECT id FROM publicidad.paquete_socio WHERE id = ?::uuid FOR SHARE", id);
+    }
+
     public Optional<PaqueteDeSocio> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(PAQUETE + " WHERE p.id = ?::uuid", id).map(PaquetesDeSocioRepositorio::paquete);
     }
@@ -141,8 +149,16 @@ public class PaquetesDeSocioRepositorio {
                         f.get("usuarios", Integer.class))));
     }
 
-    /** Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). */
+    /**
+     * Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). Siempre el socio
+     * ANTES que la asignacion, como al habilitar un paquete ({@link #estadoDelSocioBloqueado}): al reves, el alta pedia el
+     * socio despues, por la clave foranea, y las dos operaciones se esperaban entre si. Como sistema: si la politica de filas
+     * ocultara el socio, no se bloquearia nada.
+     */
     public void bloquearVigente(DSLContext dsl, UUID socioId) {
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.fetch("SELECT id FROM publicidad.socio_comercial WHERE id = ?::uuid FOR KEY SHARE", socioId));
         dsl.fetch(
                 """
                 SELECT id FROM publicidad.paquete_asignado_socio

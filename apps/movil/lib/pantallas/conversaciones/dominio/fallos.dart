@@ -29,6 +29,8 @@ enum MotivoDelFallo {
   bloqueoDelOtroLado,
   versionFueraDelFeed,
   socioNoVerificable,
+  esTuPropioNegocio,
+  productoNoDisponible,
   servicioNoDisponible,
   desconocido;
 
@@ -41,6 +43,8 @@ enum MotivoDelFallo {
 }
 
 const Map<String, MotivoDelFallo> _porCodigo = {
+  'AP-CU151-01': MotivoDelFallo.esTuPropioNegocio,
+  'AP-CU151-02': MotivoDelFallo.productoNoDisponible,
   'AP-CU151-03': MotivoDelFallo.socioNoVerificable,
   'AP-CU152-01': MotivoDelFallo.bloqueada,
   'AP-CU152-02': MotivoDelFallo.contenidoIncoherente,

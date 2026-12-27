@@ -1,0 +1,59 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarOperacionesDeUnaPersona",
+  "metodo": "get",
+  "ruta": "/billetera/personas/{titularId}/operaciones-confirmadas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "operaciones": [
+          {
+            "transaccionId": "11096971-aea4-4c2b-8fad-955abfae659c",
+            "secuencia": 1,
+            "tipo": "tipo",
+            "titularId": "cc53fd41-4d10-4933-8143-e47219641674",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "operaciones": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "operaciones": [
+          {
+            "transaccionId": "11096971-aea4-4c2b-8fad-955abfae659c",
+            "secuencia": 1,
+            "tipo": "tipo",
+            "titularId": "cc53fd41-4d10-4933-8143-e47219641674",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ocurridaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU41-04",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarOperacionesDeUnaPersona-rechazo"
+      }
+    }
+  }
+}

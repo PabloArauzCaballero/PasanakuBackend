@@ -12,11 +12,13 @@ CREATE TABLE IF NOT EXISTS publicidad.conjunto_anuncios (
   moneda                             CHAR(3) NOT NULL,
   puja_maxima                        NUMERIC(10,2) NOT NULL,
   modelo_puja                        VARCHAR(10) NOT NULL,
+  tope_por_persona_dia               SMALLINT,
   estado                             VARCHAR(15) NOT NULL,
   CONSTRAINT pk_conjunto_anuncios PRIMARY KEY (id),
   CONSTRAINT ck_conjunto_anuncios_presupuesto_diario CHECK (presupuesto_diario > 0),
   CONSTRAINT ck_conjunto_anuncios_puja_maxima CHECK (puja_maxima > 0),
   CONSTRAINT ck_conjunto_anuncios_modelo_puja CHECK (modelo_puja IN ('CPC', 'CPM')),
+  CONSTRAINT ck_conjunto_anuncios_tope_por_persona_dia CHECK (tope_por_persona_dia > 0),
   CONSTRAINT ck_conjunto_anuncios_estado CHECK (estado IN ('ACTIVO', 'AGOTADO', 'FINALIZADO', 'PAUSADO'))
 );
 

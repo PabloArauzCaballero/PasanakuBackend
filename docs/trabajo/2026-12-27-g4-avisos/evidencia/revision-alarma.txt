@@ -1,0 +1,23 @@
+# ALR-67 · cada cambio de la regla que el ensayo atrapa (minutos con otra respuesta)
+== sin no_informado
+time: 1h50m exp: {} 2E+00 got: {} 1E+00 
+time: 23h20m exp: {} 2E+00 got: {} 1E+00
+== sin la gracia de 26 horas
+time: 3 exp: {} 1E+00 got: {} 2E+00 
+time: 3 exp: {} 1E+00 got: {} 2E+00 
+time: 4 exp: {} 1E+00 got: {} 2E+00
+== la resta de antes, que un reinicio callaba
+time: 10h20m exp: {} 2E+00 got: {} 1E+00 
+time: 15h exp: {} 2E+00 got: {} 1E+00 
+time: 21h40m exp: {} 2E+00 got: {} 1E+00
+== la regla
+OK · ALR-67 · corre todos los dias y no falta nada
+OK · ALR-67 · falla una noche: suena, y calla despues de la buena
+OK · ALR-67 · quedaron documentos sin informar dos noches seguidas
+OK · ALR-67 · informado y sin asiento: de eso avisa ALR-59, aca calla
+OK · ALR-67 · dejo de correr despues del primer dia
+OK · ALR-67 · un reinicio pone cero despues de una corrida buena
+OK · ALR-67 · un documento fallo al informarse, y nada mas
+OK · ALR-67 · falla, y erp se reinicia entre dos noches: sigue sonando hasta la siguiente
+OK · ALR-67 · recien desplegado: en cero y sin corrida todavia, 26 horas de gracia
+OK · ALR-67 · erp sin esta version

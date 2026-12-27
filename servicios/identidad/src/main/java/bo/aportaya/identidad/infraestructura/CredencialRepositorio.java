@@ -27,6 +27,14 @@ public class CredencialRepositorio {
                 .fetch(HISTORIAL_CREDENCIAL.HASH_CONTRASENA);
     }
 
+    /** La que vale hoy: todavia no esta en el historial, entra recien al reemplazarla. */
+    public Optional<String> vigenteDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(CREDENCIAL_ACCESO.HASH_CONTRASENA)
+                .from(CREDENCIAL_ACCESO)
+                .where(CREDENCIAL_ACCESO.USUARIO_ID.eq(usuarioId))
+                .fetchOptional(CREDENCIAL_ACCESO.HASH_CONTRASENA);
+    }
+
     /** La clave anterior pasa al historial: probar que no se reutilizo exige guardarla. */
     public void archivar(DSLContext dsl, UUID usuarioId, String hashAnterior, OffsetDateTime ahora) {
         dsl.insertInto(HISTORIAL_CREDENCIAL)
@@ -64,10 +72,7 @@ public class CredencialRepositorio {
             String hashNuevo,
             bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial.Parametros kdf,
             OffsetDateTime ahora) {
-        var anterior = dsl.select(CREDENCIAL_ACCESO.HASH_CONTRASENA)
-                .from(CREDENCIAL_ACCESO)
-                .where(CREDENCIAL_ACCESO.USUARIO_ID.eq(usuarioId))
-                .fetchOptional(CREDENCIAL_ACCESO.HASH_CONTRASENA);
+        var anterior = vigenteDe(dsl, usuarioId);
         if (anterior.isPresent()) {
             archivar(dsl, usuarioId, anterior.get(), ahora);
             reemplazar(dsl, usuarioId, hashNuevo, ahora);
@@ -87,6 +92,7 @@ public class CredencialRepositorio {
 
     public int cerrarSesiones(
             DSLContext dsl, UUID usuarioId, Optional<UUID> exceptoEsta, String motivo, OffsetDateTime ahora) {
+        CandadoDePersona.tomar(dsl, usuarioId);
         var condicion = SESION.USUARIO_ID.eq(usuarioId).and(SESION.REVOCADA_EN.isNull());
         if (exceptoEsta.isPresent()) {
             condicion = condicion.and(SESION.ID.ne(exceptoEsta.get()));

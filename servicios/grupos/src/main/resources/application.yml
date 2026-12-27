@@ -72,9 +72,16 @@ aportaya:
     # Cumplimiento. Se controla en el servidor (AP-CU20-09); 0 = pausa de altas sin tocar lo ya comprometido.
     max-grupos-vivos: ${PILOTO_MAX_GRUPOS:10}
   grupos:
+    trabajos:
+      reparto-del-cierre:
+        # Vacio = no se vuelve a mandar nada. Con fecha, hora y zona, los avisos del cierre con entregas devueltas anteriores a ese
+        # momento salen otra vez: una sola, por el candado del trabajo, y repetirlos no mueve plata. Ver AvisoDelRepartoDelCierre.
+        reemitir-desde: ${GRUPOS_REPARTO_REEMITIR_DESDE:}
     # Fraccion, no porcentaje: quorum_decisiones es numeric(4,3). Del catalogo
     # cuando exista; por ahora configuracion, nunca una constante en el codigo.
     quorum-por-omision: 0.600
+    # R-GRP-24: hasta cuanto puede fijar un grupo el tope de su recargo por mora, en su moneda. La base sostiene el mismo.
+    tope-recargo-mora-maximo: "100.00"
     admision:
       # DECISION PENDIENTE (negocio y cumplimiento): toda entrada al grupo pasa por admision humana de backoffice?
       # true (produccion): las dos puertas heredadas de TEST (aceptar por enlace = participante ACTIVO, y la decision
@@ -114,6 +121,12 @@ aportaya:
         telefono: ${GRUPOS_SERVICIO_TELEFONO:}
         clave: ${GRUPOS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${GRUPOS_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-63: votar una disolucion. APAGADO hasta que disolver le pague a cada integrante (InterruptoresDeGrupos).
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
+    traspaso-de-cupo:
+      # CU-64: ceder el cupo a otro integrante. APAGADO hasta recorrerlo contra los servicios que le pagan al nuevo titular.
+      habilitado: ${TRASPASO_DE_CUPO_HABILITADO:false}
     precalentamiento:
       # Al arrancar, recorre una vez las lecturas de crear un grupo para que no las pague la primera persona (504 en TEST,
       # 2026-12-25). Apagado por omision; lo enciende el despliegue. Insiste porque los demas servicios arrancan despues:

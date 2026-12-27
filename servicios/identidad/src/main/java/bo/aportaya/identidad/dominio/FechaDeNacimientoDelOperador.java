@@ -11,17 +11,18 @@ import java.time.LocalDate;
  */
 public final class FechaDeNacimientoDelOperador {
     /** A9: el personal interno es mayor de edad. */
-    public static final int EDAD_MINIMA = 18;
+    public static final int EDAD_MINIMA = DatosDeLaPersona.MAYORIA_DE_EDAD;
 
     private FechaDeNacimientoDelOperador() {}
 
-    /** AP-CU08-13 (ausente o futura) y AP-CU08-14 (menor de {@link #EDAD_MINIMA} anos). */
+    /** AP-CU08-13 (ausente, futura o de hace mas de 120 anos) y AP-CU08-14 (menor de {@link #EDAD_MINIMA} anos). */
     public static void exigirReal(LocalDate fecha, LocalDate hoy) {
-        if (fecha == null || fecha.isAfter(hoy)) {
+        var revision = DatosDeLaPersona.revisar(fecha, hoy, EDAD_MINIMA);
+        if (revision == DatosDeLaPersona.Fecha.FALTA_O_FUTURA || revision == DatosDeLaPersona.Fecha.DEMASIADO_ANTIGUA) {
             throw new ErrorDeNegocio(
                     CodigoError.de(8, 13), "La fecha de nacimiento tiene que ser real: no puede faltar ni ser futura.");
         }
-        if (fecha.isAfter(hoy.minusYears(EDAD_MINIMA))) {
+        if (revision == DatosDeLaPersona.Fecha.MENOR) {
             throw new ErrorDeNegocio(
                     CodigoError.de(8, 14), "El personal interno tiene que ser mayor de " + EDAD_MINIMA + " anos.");
         }

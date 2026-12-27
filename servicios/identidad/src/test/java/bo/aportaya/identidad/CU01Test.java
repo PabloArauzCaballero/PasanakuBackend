@@ -202,7 +202,7 @@ class CU01Test extends BaseDeCU01 {
         assertThat(org.jooq
                         .impl
                         .DSL
-                        .using(dsl.configuration())
+                        .using(siembra.configuration())
                         .fetchCount(
                                 org.jooq.impl.DSL.table("identidad.usuario"),
                                 org.jooq.impl.DSL.field("telefono_e164").eq("+59177000008")))

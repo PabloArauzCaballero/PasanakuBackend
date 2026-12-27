@@ -13,6 +13,9 @@ void main() {
     'AP-CU01-03',
     'AP-CU01-06',
     'AP-CU01-07',
+    'AP-CU01-17',
+    'AP-CU01-18',
+    'AP-CU01-19',
   ]) {
     test('$codigo tiene texto propio', () {
       expect(mensajeDe(codigo, estado: 422), isNot(generico));

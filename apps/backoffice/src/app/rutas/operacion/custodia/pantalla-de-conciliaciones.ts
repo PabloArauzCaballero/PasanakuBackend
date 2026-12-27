@@ -39,7 +39,7 @@ const EXPORTABLES: ColumnaExportable<ConciliacionEnLista>[] = [
 ]
 
 /**
- * CU-50 · historial de conciliaciones de custodia (AUDITORIA_LEER) y, para Tesorería, el registro de una nueva.
+ * CU-50 · historial de conciliaciones de custodia (AUDITORIA_LEER) y, para quien puede conciliar, el registro de una nueva.
  * Una conciliación registrada no se edita ni se elimina (es la prueba del encaje de ese día): la fila no tiene acciones.
  */
 @Component({
@@ -48,13 +48,13 @@ const EXPORTABLES: ColumnaExportable<ConciliacionEnLista>[] = [
   imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, Icono, Monto, ListadoPorCursorVista, FormularioDeConciliacion],
   template: `
     <section class="pantalla">
-      <ap-cabecera-de-pagina eyebrow="Tesorería" [titulo]="t.titulo" [descripcion]="t.proposito">
+      <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito">
         @if (puedeConciliar() && !formularioAbierto()) {
           <ap-boton acciones variante="primario" icono="mas" (pulsado)="formularioAbierto.set(true)">{{ t.formulario.abrir }}</ap-boton>
         }
       </ap-cabecera-de-pagina>
       @if (!puedeConciliar()) {
-        <ap-alerta tono="info">{{ t.formulario.soloTesoreria }}</ap-alerta>
+        <ap-alerta tono="info">{{ t.formulario.soloContabilidad }}</ap-alerta>
       } @else if (formularioAbierto()) {
         <section class="tarjeta" [attr.aria-label]="t.formulario.titulo">
           <ap-formulario-de-conciliacion (registrada)="l.recargar()" />
@@ -99,7 +99,7 @@ export class PantallaDeConciliaciones {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly identidad = (r: ConciliacionEnLista) => r.conciliacionId
-  protected readonly puedeConciliar = computed(() => this.sesion.puede('TESORERIA'))
+  protected readonly puedeConciliar = computed(() => this.sesion.puede('CUSTODIA_CONCILIAR'))
   protected readonly formularioAbierto = signal(false)
   protected readonly esCero = esCero
   protected readonly dia = formatearDia

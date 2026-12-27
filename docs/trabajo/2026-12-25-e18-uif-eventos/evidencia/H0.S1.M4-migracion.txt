@@ -1,0 +1,18 @@
+# Base con el esquema de dev y operaciones ya confirmadas; se aplica el sql/ de esta rama encima, dos veces.
+psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   -> salida 0
+psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   -> salida 0
+# Operaciones posteriores (cuentas y personas sinteticas, USD). Las tres se completan:
+       tipo        | monto_total 
+-------------------+-------------
+ RECARGA           |      900.00
+ RECARGA           |      150.00
+ TRANSFERENCIA_P2P |      500.00
+ TRANSFERENCIA_P2P |      500.00
+(4 rows)
+
+ formulario |   concepto_operacion    | monto_acumulado_ventana |                       motivo_exencion                       
+------------+-------------------------+-------------------------+-------------------------------------------------------------
+ PCC-01     | CARGA_BILLETERA         |                 1050.00 | Declaracion de origen y destino pendiente (art. 52 par. II)
+ ROG-03     | TRANSFERENCIA_BILLETERA |                 1000.00 | 
+(2 rows)
+

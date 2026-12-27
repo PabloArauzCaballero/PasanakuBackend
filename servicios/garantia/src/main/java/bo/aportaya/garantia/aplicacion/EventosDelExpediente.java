@@ -18,35 +18,8 @@ final class EventosDelExpediente {
 
     private EventosDelExpediente() {}
 
-    static EventoDominio declarado(
-            UUID expedienteId,
-            CU25DeclararIncumplimiento.EntradaDeclaracion entrada,
-            OffsetDateTime limiteProvisorio,
-            int diasDeDescargo,
-            int reincidencia,
-            ContextoSesion ctx) {
-        return new EventoDominio(
-                "garantia.incumplimiento_declarado",
-                "registro_incumplimiento",
-                expedienteId,
-                Map.ofEntries(
-                        Map.entry("expedienteId", expedienteId.toString()),
-                        Map.entry("codigoExpediente", entrada.codigoExpediente()),
-                        Map.entry("usuarioId", entrada.usuarioId().toString()),
-                        Map.entry("grupoId", entrada.grupoId().toString()),
-                        Map.entry("tipo", entrada.tipo()),
-                        Map.entry("severidad", entrada.severidad()),
-                        Map.entry("monto", entrada.montoInvolucrado().toString()),
-                        Map.entry("moneda", entrada.montoInvolucrado().moneda().name()),
-                        // Provisoria: la que vale corre desde que el aviso se guardo.
-                        Map.entry("puedeDescargarHasta", limiteProvisorio.toString()),
-                        Map.entry("diasHabilesDeDescargo", Integer.toString(diasDeDescargo)),
-                        Map.entry("reincidencia", Integer.toString(reincidencia))),
-                correlacion(ctx));
-    }
-
-    /** El mismo hecho, vuelto a publicar porque no consta que la persona se haya enterado. */
-    static EventoDominio declaradoDeNuevo(Expediente e, int diasDeDescargo, ContextoSesion ctx) {
+    /** Lo que se le imputa, para que se entere y corra su plazo. Se repite si no consta que se haya enterado. */
+    static EventoDominio declarado(Expediente e, int diasDeDescargo, ContextoSesion ctx) {
         return new EventoDominio(
                 "garantia.incumplimiento_declarado",
                 "registro_incumplimiento",

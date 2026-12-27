@@ -4,6 +4,7 @@ import bo.aportaya.garantia.dominio.CierreDelCiclo;
 import bo.aportaya.garantia.dominio.puertos.CriterioDeResiduo;
 import bo.aportaya.garantia.dominio.puertos.SaldoDelFondoEnElMayor;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
+import bo.aportaya.garantia.infraestructura.DevolucionSinSaldoRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -110,6 +111,12 @@ public class CierreDelCicloDelFondo {
                     }
                     if (fondo.moneda() != moneda) {
                         throw new ErrorDeNegocio(CodigoError.de(31, 5), "La moneda pedida no es la del fondo.");
+                    }
+                    // R-GAR-20 · repartido el fondo, ya no queda de donde cubrir lo que no se pudo descontar.
+                    if (new DevolucionSinSaldoRepositorio().abiertas(dsl, fondoId) > 0) {
+                        throw new ErrorDeNegocio(
+                                CodigoError.de(31, 6),
+                                "El fondo tiene devoluciones que no pudo descontar: Tesoreria las resuelve antes del cierre.");
                     }
                     var aportes = fondos.aportantes(dsl, fondoId, moneda).stream()
                             .map(a -> {

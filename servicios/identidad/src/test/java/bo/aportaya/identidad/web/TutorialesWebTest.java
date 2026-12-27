@@ -39,7 +39,8 @@ import org.springframework.test.web.servlet.MockMvc;
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
             bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
-            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class
+            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 class TutorialesWebTest {
 
@@ -53,6 +54,9 @@ class TutorialesWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
 
     @MockitoBean
     private ProgresoDeTutoriales progreso;
@@ -150,6 +154,23 @@ class TutorialesWebTest {
                         .content(CUERPO.replace("{", "{\"usuarioId\":\"" + UUID.randomUUID() + "\",")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(progreso);
+    }
+
+    @Test
+    @DisplayName(
+            "los cargos del personal sin datos personales (rol de sesion OPERADOR) tambien guardan su propio avance")
+    void elPersonalSinDatosPersonales() throws Exception {
+        when(progreso.guardar(any(), any())).thenReturn(fila());
+
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
+        mvc.perform(put(BASE + "/" + tutorial())
+                        .with(Sesiones.como("OPERADOR"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO))
+                .andExpect(status().isOk());
+        mvc.perform(delete(BASE + "/" + tutorial()).with(Sesiones.como("OPERADOR")))
+                .andExpect(status().isNoContent());
     }
 
     @Test

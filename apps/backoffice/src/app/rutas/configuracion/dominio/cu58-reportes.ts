@@ -32,8 +32,6 @@ export const cargadorDeEjecuciones = (): CargadorDePagina<EjecucionDeReporteEnLi
 export type ParametroEsperado = NonNullable<DefinicionDeReporteEnLista['parametrosEsperados']>[number]
 export type { EntradaReporte, SalidaReporte }
 
-/** Los formatos que admite `ck_exportacion_reporte_formato` (contrato `EntradaReporte.formato`). Vacío: sin exportar. */
-export const FORMATOS: readonly string[] = ['CSV', 'JSON', 'PDF', 'XLSX']
 /** `justificacion` del contrato: 10..300, obligatoria si la definición tiene datos sensibles (`ck_acceso_justificacion`). */
 export const JUSTIFICACION_MINIMA = 10
 export const JUSTIFICACION_MAXIMA = 300

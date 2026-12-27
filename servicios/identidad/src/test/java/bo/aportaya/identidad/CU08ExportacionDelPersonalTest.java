@@ -31,7 +31,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
 
     private static <T> T comoServicio(java.util.function.Supplier<T> trabajo) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return trabajo.get();
         });
     }
@@ -58,7 +58,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
         assertThat(lineas[0]).isEqualTo("codigoPublico,nombres,apellidos,departamento,cargo,estado,roles");
         assertThat(lineas).hasSize(4);
         assertThat(csv).doesNotContain("@");
-        long filas = ((Number) dsl.fetchValue(
+        long filas = ((Number) siembra.fetchValue(
                         "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND justificacion LIKE 'CU-08: exportacion%'",
                         administrador.usuarioId()))
                 .longValue();
@@ -76,7 +76,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
                 () -> exportador().exportar(null, "NO_EXISTE_" + codigoDeRol(), null, administrador, "10.0.0.8"));
 
         assertThat(csv).isEqualTo("codigoPublico,nombres,apellidos,departamento,cargo,estado,roles\n");
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 administrador.usuarioId()))
                         .longValue())
@@ -102,7 +102,7 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
 
         assertThatThrownBy(() -> comoServicio(() -> exportador().exportar(null, codigo, null, administrador, null)))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 administrador.usuarioId()))
                         .longValue())

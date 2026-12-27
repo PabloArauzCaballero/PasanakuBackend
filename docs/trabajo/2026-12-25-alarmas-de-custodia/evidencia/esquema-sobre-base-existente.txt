@@ -1,0 +1,19 @@
+Con scripts/ci/esquema_sobre_base_existente.sh de T1 (claude/t1-permisos-reales-20261225-h5), sobre bases con datos de desarrollo:
+=== h15 desde 971a29d0a02a3051173635d83de6d2bc942072c3
+  2089 filas en 449 tablas
+OK · una base de 971a29d0a se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+=== h15 desde origin/test
+  2088 filas en 448 tablas
+OK · una base de origin/te se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+=== h17 desde 9dba9bd296b1d22e995f7515d6c341c593c0e223
+  2094 filas en 449 tablas
+OK · una base de 9dba9bd29 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+=== h17 desde origin/test
+  2088 filas en 448 tablas
+OK · una base de origin/te se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+=== h22 desde 9dba9bd296b1d22e995f7515d6c341c593c0e223
+  2094 filas en 449 tablas
+OK · una base de 9dba9bd29 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
+=== h22 desde origin/test
+  2088 filas en 448 tablas
+OK · una base de origin/te se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.

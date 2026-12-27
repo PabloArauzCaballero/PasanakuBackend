@@ -1,4 +1,4 @@
-# Rutas que existen SOLO en `local` y `test` (H3.S2.M6 y H3.S2.M7). Es la UNICA declaracion de la lista:
+# Rutas que el borde sirve SOLO en `local` y `test` (H3.S2.M6 y H3.S2.M7; y las del ERP que todavia no se habilitan). Es la UNICA declaracion de la lista:
 #   * scripts/generar_gateway.py la lee: en produccion (kong.desplegado.yml) ninguna route que reenvia a un service
 #     las alcanza, y una route del borde, sin service, las corta con 404 (`gateway--<nombre>-fuera-de-produccion`);
 #   * inyectar.lua (guardia de arranque, viaja en la imagen junto a este archivo) no deja arrancar a Kong fuera de
@@ -47,3 +47,30 @@ rutas:
       - /api/v1/Cuentas-Bancarias/C/Verificacion-De-Prueba
       - /api/v1/cuentas-bancarias//C/verificacion-de-prueba
       - /api/v1/cuentas-bancarias%2FC%2Fverificacion-de-prueba
+  # Condicion 24 del pase (2026-12-25): el ERP todavia no esta habilitado para mover plata real. Pagar una factura de
+  # proveedor y registrar un cobro quedan cerrados en el borde de produccion; el resto del ERP no cambia. No son rutas
+  # de prueba: se quitan de esta lista cuando el ERP quede habilitado, con decision registrada.
+  - nombre: erp-pagar-factura
+    servicio: erp
+    camino: /erp/facturas-de-proveedor/{facturaId}/pagos
+    marca: facturas-de-proveedor
+    sondas:
+      - /api/v1/erp/facturas-de-proveedor/F/pagos
+      - /api/v1/erp/facturas-de-proveedor/7d1c2e4a-0000-4000-8000-00000000abcd/pagos
+      - /api/v1/erp/facturas-de-proveedor/F/pagos/
+      - /api/v1/erp/facturas-de-proveedor/F/pagos/x
+      - /api/v1/ERP/Facturas-De-Proveedor/F/Pagos
+      - /api/v1/erp//facturas-de-proveedor/F/pagos
+      - /api/v1/erp%2Ffacturas-de-proveedor%2FF%2Fpagos
+  - nombre: erp-registrar-cobro
+    servicio: erp
+    camino: /erp/cuentas-por-cobrar/{cuentaId}/cobros
+    marca: cuentas-por-cobrar
+    sondas:
+      - /api/v1/erp/cuentas-por-cobrar/C/cobros
+      - /api/v1/erp/cuentas-por-cobrar/7d1c2e4a-0000-4000-8000-00000000abcd/cobros
+      - /api/v1/erp/cuentas-por-cobrar/C/cobros/
+      - /api/v1/erp/cuentas-por-cobrar/C/cobros/x
+      - /api/v1/ERP/Cuentas-Por-Cobrar/C/Cobros
+      - /api/v1/erp//cuentas-por-cobrar/C/cobros
+      - /api/v1/erp%2Fcuentas-por-cobrar%2FC%2Fcobros

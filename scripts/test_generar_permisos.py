@@ -40,6 +40,12 @@ for linea in g._grants_de_borrado():
     if linea.startswith(("GRANT", "REVOKE")):
         exige(linea in PERMISOS, f"falta en 03_permisos.sql: {linea}")
 
+# 1b. SOLO_LECTURA (ADR-095): el servicio dueno no escribe el catalogo que lo controla.
+for linea in g._revocaciones_de_escritura():
+    if linea.startswith("REVOKE"):
+        exige(linea in PERMISOS, f"falta en 03_permisos.sql: {linea}")
+exige("par_incompatible" in g.SOLO_LECTURA, "par_incompatible deberia estar en SOLO_LECTURA")
+
 # 2. NO_BORRABLES y APPEND_ONLY nunca reciben GRANT DELETE; las NO_BORRABLES llevan su REVOKE explicito.
 for tabla in sorted(g.NO_BORRABLES):
     esquema = g.TABLA_ESQUEMA[tabla]

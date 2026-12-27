@@ -54,6 +54,8 @@ final class EventosDelReverso {
         carga.put("origenId", original.origenId().toString());
         carga.put("monto", original.montoTotal().monto().setScale(2).toPlainString());
         carga.put("moneda", original.montoTotal().moneda().name());
+        // Cual de los pagos de la cuota se devolvio: puede haber dos del mismo importe.
+        original.pagoId().ifPresent(id -> carga.put("pagoId", id.toString()));
         contraAsiento.ifPresent(id -> carga.put("asientoContraId", id.toString()));
         return new EventoDominio(
                 "nucleo_financiero.transaccion_reversada",

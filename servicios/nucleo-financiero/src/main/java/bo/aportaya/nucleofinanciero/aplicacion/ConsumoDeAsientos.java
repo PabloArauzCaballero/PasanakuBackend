@@ -127,6 +127,13 @@ public class ConsumoDeAsientos {
                 var reversa = cu24.reversar(dsl, original, "evento " + evento.tipo(), ctx);
                 return new Salida(Resultado.REVERSADO, Optional.of(reversa.asientoId()));
             }
+            if (origen == OrigenAsiento.COMISION) {
+                // Un devengo se asienta una vez, aunque alguien lo republique con otro id de evento.
+                asientos.bloquearOrigen(dsl, origen.name(), origenId);
+                if (!asientos.delOrigen(dsl, origen.name(), origenId).isEmpty()) {
+                    return new Salida(Resultado.DUPLICADO, Optional.empty());
+                }
+            }
             Optional<UUID> grupo = evento.carga().path("grupoId").isTextual()
                     ? Optional.of(uuidDe(evento.carga(), "grupoId"))
                     : Optional.empty();
@@ -170,14 +177,21 @@ public class ConsumoDeAsientos {
      * D21 · el evento trae el codigo del plan (tarifas no lee el plan, regla 98.1). Aca se verifica contra el plan REAL:
      * un codigo que no existe, o que es de otra moneda, rechaza el evento entero (AP-CU24-02) y no asienta nada.
      */
-    private String codigoDelEvento(org.jooq.DSLContext dsl, String codigo, String logica, Moneda moneda) {
+    private String codigoDelEvento(org.jooq.DSLContext dsl, String propuesto, String logica, Moneda moneda) {
+        // Los devengos publicados antes del 2026-12-25 traen el titulo 4.1, que la base rechaza (R-CTB-02). Un titulo
+        // se
+        // cambia por la cuenta mapeada solo si es su madre: esos mensajes se reprocesan, y un titulo ajeno se rechaza.
+        String codigo = logicas.codigoDe(logica, moneda)
+                .filter(mapeada -> plan.esMadreDe(dsl, propuesto, mapeada))
+                .orElse(propuesto);
         boolean valido = plan.porCodigo(dsl, codigo)
-                .filter(c -> moneda.name().equals(c.moneda()))
-                .isPresent();
+                        .filter(c -> moneda.name().equals(c.moneda()))
+                        .isPresent()
+                && !plan.esTitulo(dsl, codigo);
         if (!valido) {
             throw new ErrorDeNegocio(
                     CodigoError.de(24, 2),
-                    "El codigo «%s» de la cuenta «%s» no existe en el plan de cuentas para %s."
+                    "El codigo «%s» de la cuenta «%s» no existe en el plan de cuentas para %s, o es un titulo que no admite movimientos."
                             .formatted(codigo, logica, moneda),
                     Map.of("cuentaLogica", logica, "cuentaCodigo", codigo, "moneda", moneda.name()));
         }

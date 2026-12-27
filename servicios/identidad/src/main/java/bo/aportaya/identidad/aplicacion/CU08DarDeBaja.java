@@ -7,7 +7,6 @@ import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -42,13 +41,13 @@ public class CU08DarDeBaja {
             AccesosRepositorio accesos,
             GobiernoDeAccesosRepositorio gobierno,
             ReglasDeGobierno reglas,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.gobierno = gobierno;
         this.reglas = reglas;
         this.retiro = new RetiroDeAccesos(accesos, gobierno);
-        this.bitacora = new BitacoraDeAccesos(outbox, gobierno);
+        this.bitacora = new BitacoraDeAccesos(aviso);
         this.reloj = reloj;
     }
 

@@ -10,7 +10,7 @@ import java.util.UUID;
  * Las filas que {@link ConsultarListadosDeErp} entrega a la web (carril A · A6). Viven en esta capa
  * porque la web no ve {@code infraestructura}; los importes ya son {@link Dinero} con su moneda.
  *
- * <p>Respuesta minima: ni el documento del tercero, ni su contacto, ni la descripcion libre de la orden.
+ * <p>Respuesta minima: ni el documento completo del tercero, ni su contacto, ni la descripcion libre de la orden.
  */
 public final class FilasDeErp {
 
@@ -31,6 +31,14 @@ public final class FilasDeErp {
             Dinero presupuestado,
             Dinero ejecutado) {}
 
+    public record Proveedor(
+            UUID terceroId,
+            String razonSocial,
+            Optional<String> documentoFinal,
+            String estado,
+            boolean sinAutor,
+            OffsetDateTime creadoEn) {}
+
     public record Orden(
             UUID ordenCompraId,
             String numero,
@@ -40,7 +48,9 @@ public final class FilasDeErp {
             Optional<String> centroCostoNombre,
             String estado,
             Dinero monto,
-            OffsetDateTime creadaEn) {}
+            OffsetDateTime creadaEn,
+            Dinero porFacturar,
+            boolean creadaPorLaSesion) {}
 
     public record Factura(
             UUID facturaProveedorId,
@@ -55,7 +65,13 @@ public final class FilasDeErp {
             Dinero pagado,
             Dinero saldoPendiente,
             boolean aprobadaPorLaSesion,
-            Optional<UUID> asientoContableId) {}
+            boolean cargadaPorLaSesion,
+            boolean pedidaPorLaSesion,
+            boolean sinAutor,
+            boolean anulacionPendiente,
+            Optional<UUID> asientoContableId,
+            boolean sinAsignar,
+            boolean anulacionSinAsentar) {}
 
     public record CuentaPorCobrar(
             UUID cuentaPorCobrarId,
@@ -67,7 +83,12 @@ public final class FilasDeErp {
             String estado,
             Dinero monto,
             Dinero cobrado,
-            Dinero saldoPendiente) {}
+            Dinero saldoPendiente,
+            boolean anulacionPendiente,
+            boolean abiertaPorLaSesion,
+            boolean sinAutor,
+            int sinAsentar,
+            boolean anulacionSinAsentar) {}
 
     public record Activo(
             UUID activoFijoId,

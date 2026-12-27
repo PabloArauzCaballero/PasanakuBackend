@@ -48,7 +48,8 @@ Map<String, dynamic> _integrante(
   'turno': turno,
 };
 
-Map<String, dynamic> _detalle() => {
+Map<String, dynamic> _detalle({bool disponible = true}) => {
+  'traspasoDisponible': disponible,
   'grupoId': _g,
   'nombre': 'Vecinos del barrio',
   'estado': 'CONFORMADO',
@@ -84,6 +85,7 @@ typedef _Envio = ({String? clave, Object? cuerpo});
 Future<(DioAdapter, List<_Envio>)> _montar(
   WidgetTester t, {
   List<Map<String, dynamic>>? votaciones,
+  bool disponible = true,
 }) async {
   // El mock HTTP resuelve por ruta: un onPost('/acuerdos') pisaria al GET de la votacion.
   // El POST de pedir la votacion se responde aca, despues de anotarlo.
@@ -115,7 +117,10 @@ Future<(DioAdapter, List<_Envio>)> _montar(
       },
     ),
   );
-  adaptador.onGet('/grupos/$_g/detalle', (s) => s.reply(200, _detalle()));
+  adaptador.onGet(
+    '/grupos/$_g/detalle',
+    (s) => s.reply(200, _detalle(disponible: disponible)),
+  );
   adaptador.onGet(
     '/acuerdos',
     (s) => s.reply(200, votaciones ?? [_votacion('APROBADO')]),
@@ -384,4 +389,15 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'apagado: quien llega por un enlace lee por qué y no hay acción',
+    (t) async {
+      final (_, envios) = await _montar(t, disponible: false);
+      expect(find.text('Todavía no está disponible'), findsOneWidget);
+      expect(find.text('Ana'), findsNothing);
+      expect(find.byKey(const ValueKey('accion-del-traspaso')), findsNothing);
+      expect(envios, isEmpty);
+    },
+  );
 }

@@ -68,6 +68,9 @@ class UsuariosVerificacionCorreoWebTest {
     private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
+    @MockitoBean
     private OperadorQueOrigina operadorQueOrigina;
 
     @MockitoBean
@@ -95,6 +98,32 @@ class UsuariosVerificacionCorreoWebTest {
                 .andExpect(jsonPath("$.verificacionId").value(verificacion.toString()))
                 .andExpect(jsonPath("$.destinoEnmascarado").value("pa***@example.com"))
                 .andExpect(jsonPath("$.codigo").doesNotExist());
+    }
+
+    @Test
+    @DisplayName(
+            "la red que se cuenta es la que certifica el gateway; llegando directo desde afuera, la cabecera no vale")
+    void laRedReal() throws Exception {
+        when(solicitarCorreo.ejecutar(any(), any(), any(), any(), any()))
+                .thenReturn(new SolicitarVerificacionCorreo.Resultado(
+                        UUID.randomUUID(), "pa***@example.com", OffsetDateTime.parse("2026-10-07T20:10:00Z")));
+        for (String directa : new String[] {"10.0.1.5", "203.0.113.99"}) {
+            mvc.perform(post("/usuarios/verificaciones/correo")
+                            .header("Idempotency-Key", UUID.randomUUID())
+                            .header("X-Real-IP", "198.51.100.4")
+                            .header("X-Forwarded-For", "192.0.2.66")
+                            .with(peticion -> {
+                                peticion.setRemoteAddr(directa);
+                                return peticion;
+                            })
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"correo\":\"pablo@example.com\"}"))
+                    .andExpect(status().isAccepted());
+        }
+        var ips = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.Mockito.verify(solicitarCorreo, org.mockito.Mockito.times(2))
+                .ejecutar(any(), any(), ips.capture(), any(), any());
+        org.assertj.core.api.Assertions.assertThat(ips.getAllValues()).containsExactly("198.51.100.4", "203.0.113.99");
     }
 
     @Test

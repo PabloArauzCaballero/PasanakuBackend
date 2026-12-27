@@ -1,0 +1,22 @@
+Identidad con el rol real del servicio (#1110) · 2026-12-27
+
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:contractTest :servicios:identidad:integrationTest :servicios:identidad:check --continue
+BUILD SUCCESSFUL in 12m 9s
+1366 pruebas, 0 rojas, 0 salteadas
+
+Pruebas escritas en el modulo (@Test y @ParameterizedTest): 1202 en la base, 1208 ahora. Ninguna @Disabled.
+
+$ python3 scripts/verificar_rol_real.py
+identidad  operaciones=92 con_rol_real=92 huecos=0 conexiones_sueltas=0
+
+Primera corrida sobre la base actual: 712 pruebas de integracion, 11 rojas. Las once preparaban datos o tomaban un
+candado con la conexion equivocada. Se corrigio la preparacion; no se quito ni se aflojo ninguna comprobacion.
+
+Las pruebas fallan sin el rol real. Se le quito al codigo la sesion de sistema en dos casos de uso (InvitacionesDeCuenta y
+CerrarSesion) y se corrieron CU04 y CU09:
+  con las pruebas de la base:   220 pruebas, 0 rojas   (no lo veian)
+  con las de este cambio:       221 pruebas, 9 rojas
+Con EmitirTokenDeInvitacion e InvitacionesDeSocio, sobre CU69 y socios:
+  con las pruebas de la base:   36 pruebas, 24 rojas
+  con las de este cambio:       36 pruebas, 32 rojas
+El codigo se restauro despues de cada corrida.

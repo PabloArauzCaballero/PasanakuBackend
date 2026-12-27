@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * CU-144 · la planilla del catalogo: las columnas del contrato (en su orden), la plantilla y el lector, en CSV (RFC 4180,
- * UTF-8, comas, comillas dobles) y XLSX (OOXML: la primera hoja, celdas compartidas o en linea). Sin dependencias
+ * UTF-8, comas o punto y coma, comillas dobles) y XLSX (OOXML: la primera hoja, celdas compartidas o en linea). Sin dependencias
  * nuevas: un XLSX es un ZIP con XML, y se lee con StAX SIN DTD ni entidades externas (XXE) y con topes de tamano
  * descomprimido (bomba ZIP). Todo valor se lee como TEXTO, tal cual: la validacion es de {@link ValidadorDeFila}.
  * Las lineas que empiezan con {@code #} son comentarios (la fila de ejemplo de la plantilla) y no cuentan.
@@ -40,8 +40,20 @@ public final class PlanillaDeCatalogo {
     public static class PlanillaInvalida extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
+        private final boolean porCodificacion;
+
         public PlanillaInvalida(String mensaje) {
+            this(mensaje, false);
+        }
+
+        PlanillaInvalida(String mensaje, boolean porCodificacion) {
             super(mensaje);
+            this.porCodificacion = porCodificacion;
+        }
+
+        /** Se arregla guardando el archivo de otra forma, no tocando los encabezados: la pantalla lo dice distinto. */
+        public boolean porCodificacion() {
+            return porCodificacion;
         }
     }
 
@@ -111,6 +123,7 @@ public final class PlanillaDeCatalogo {
         if (texto.startsWith("﻿")) {
             texto = texto.substring(1);
         }
+        char separador = separadorDe(texto);
         List<List<String>> filas = new ArrayList<>();
         List<String> actual = new ArrayList<>();
         StringBuilder celda = new StringBuilder();
@@ -128,7 +141,7 @@ public final class PlanillaDeCatalogo {
                 }
             } else if (c == '"') {
                 entreComillas = true;
-            } else if (c == ',') {
+            } else if (c == separador) {
                 actual.add(celda.toString());
                 celda.setLength(0);
             } else if (c == '\n' || c == '\r') {
@@ -150,7 +163,33 @@ public final class PlanillaDeCatalogo {
             actual.add(celda.toString());
             filas.add(actual);
         }
+        int precio = COLUMNAS.indexOf("precio");
+        filas.stream()
+                .skip(1)
+                .filter(f -> f.size() > precio)
+                .forEach(f -> f.set(precio, precio(f.get(precio), separador)));
         return filas;
+    }
+
+    /**
+     * Una planilla guarda 45.50 como 45.5 y 1240.00 como 1240: se completan los centavos, igual que en el XLSX. Con punto y
+     * coma el decimal puede venir con coma (45,5). Lo que no sea exactamente eso queda como vino y el validador lo marca: un
+     * separador de miles («1.240» o «1.240,00») nunca se adivina.
+     */
+    private static String precio(String valor, char separador) {
+        String v = valor.trim();
+        if (separador == ';' && v.matches("\\d{1,12},\\d{1,2}")) {
+            v = v.replace(',', '.');
+        }
+        return v.matches("\\d{1,12}(\\.\\d{1,2})?")
+                ? new BigDecimal(v).setScale(2, RoundingMode.UNNECESSARY).toPlainString()
+                : valor;
+    }
+
+    /** Excel en espanol guarda con punto y coma: lo dice el encabezado, donde ningun nombre lleva coma ni punto y coma. */
+    private static char separadorDe(String texto) {
+        String encabezado = texto.lines().findFirst().orElse("");
+        return encabezado.indexOf(';') >= 0 && encabezado.indexOf(',') < 0 ? ';' : ',';
     }
 
     /**
@@ -168,7 +207,7 @@ public final class PlanillaDeCatalogo {
                     .decode(ByteBuffer.wrap(datos))
                     .toString();
         } catch (CharacterCodingException noEsUtf8) {
-            throw new PlanillaInvalida("El CSV no esta en UTF-8.");
+            throw new PlanillaInvalida("El CSV no esta en UTF-8.", true);
         }
         for (int i = 0; i < texto.length(); i++) {
             char c = texto.charAt(i);

@@ -1164,8 +1164,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO orden_desembolso (entrega_id, proveedor_id, cuenta_destino_id, monto, moneda, estado, referencia_proveedor, glosa, clave_idempotencia, creada_en, acreditada_en) VALUES
-      ((SELECT e.id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V08-01' AND pe.numero = 1), (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), (SELECT id FROM cuenta_bancaria_beneficiario WHERE numero_enmascarado = '****4001-V08'), 2989.5, 'BOB', 'DEVUELTA_POR_BANCO', 'ACH-V08-000001', 'Entrega período 1 grupo GRP-V08-01', 'v08-desembolso-entrega-p1', (now() - interval '215 days') - interval '31 days', NULL)
+    INSERT INTO orden_desembolso (entrega_id, proveedor_id, cuenta_destino_id, monto, moneda, estado, referencia_proveedor, glosa, clave_idempotencia, creada_en, acreditada_en, devuelta_en, devolucion_ref, motivo_devolucion) VALUES
+      ((SELECT e.id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V08-01' AND pe.numero = 1), (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), (SELECT id FROM cuenta_bancaria_beneficiario WHERE numero_enmascarado = '****4001-V08'), 2989.5, 'BOB', 'DEVUELTA_POR_BANCO', 'ACH-V08-000001', 'Entrega período 1 grupo GRP-V08-01', 'v08-desembolso-entrega-p1', (now() - interval '215 days') - interval '31 days', NULL, (now() - interval '215 days') - interval '30 days', 'DEV-V08-000001', 'CUENTA_INACTIVA')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

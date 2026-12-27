@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -67,7 +68,7 @@ final class FixturaDeIdentidad {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "AY-" + id.toString().substring(0, 8),
+                "AY-" + SufijoUnico.nuevo(),
                 telefono);
         return id;
     }

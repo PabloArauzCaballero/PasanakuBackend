@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.aviso_a_superusuarios_solicitado",
+  "description": "Carga de aportaya.identidad.aviso_a_superusuarios_solicitado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AvisarASuperusuarios.java",
+  "type": "object",
+  "properties": {
+    "alarmas": {},
+    "destinatarios": {},
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "alarmas",
+    "destinatarios",
+    "version"
+  ],
+  "additionalProperties": false
+}

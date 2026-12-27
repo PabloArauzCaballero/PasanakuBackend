@@ -1,0 +1,23 @@
+Seis cambios revertidos a la vez (consulta a aportes, moneda del expediente, maximo del tope, tope en el evento, politica del grupo, anotar pendiente): las pruebas nuevas quedan en rojo.
+GrupoPerfectoPendienteResilienciaTest > concurrencia: dos vueltas a la vez otorgan una sola vez FAILED
+GrupoPerfectoPendienteResilienciaTest > correcto: mientras el descargo sigue abierto espera; a favor de la persona, otorga una vez y avisa a garantia FAILED
+GrupoPerfectoPendienteResilienciaTest > correcto: si el atraso queda firme, se descarta sin otorgar ni avisar a garantia FAILED
+GrupoPerfectoPendienteResilienciaTest > invalido: si los duenos no responden por un grupo, ese sigue pendiente y los demas se resuelven igual FAILED
+4 tests completed, 4 failed
+CU21TopeDelGrupoTest > rechaza: sin politica general no se pierde en silencio el tope que fijo el grupo FAILED
+CU21TopeDelGrupoTest > reintento: la politica del grupo toma dias y tasa de la general, la cuota apunta a ella y repetir el inicio no la cambia FAILED
+CU21TopeDelGrupoTest > Dado un grupo en dolares con la cuota vencida · Cuando corre el recargo diario · Entonces paga hasta su tope en dolares, o hasta el general leido en dolares FAILED
+CU21TopeDelGrupoTest > Dados dos grupos con topes distintos y la misma cuota vencida · Cuando corre el recargo diario · Entonces cada uno paga hasta su propio tope, a la tasa de siempre FAILED
+9 tests completed, 4 failed
+CU25AbrirYConfirmarTest > cuadre: lo que debe un grupo en dolares se guarda, se avisa y se muestra en dolares FAILED
+CU25AbrirYConfirmarTest > compensa: si el pago entra entre la pregunta y la apertura, el expediente queda anulado y no es reincidencia FAILED
+CU25AbrirYConfirmarTest > reintento: si aportes se cae después de abrir, la revisión queda pendiente y el reintento la termina FAILED
+CU20TopeDelRecargoTest > rechaza: 100,01, cero, negativo u otra moneda es AP-CU20-11 y no se crea nada > BOB 100.01 FAILED
+CU69TopeDelRecargoAlIniciarTest > cuadre: el tope viaja como cadena de dos decimales y sigue en la version del reglamento que publica el inicio FAILED
+CU69TopeDelRecargoAlIniciarTest > rechaza: antes de arrancar el tope se puede cambiar; con el grupo en marcha, no FAILED
+15 tests completed, 3 failed
+CU25PagoMientrasSeAbreTest > concurrencia: quien pago antes de la confirmacion no recibe ni ve nada; quien paga despues, un solo aviso > el pago entra antes de abrir FAILED
+CU25PagoMientrasSeAbreTest > concurrencia: quien pago antes de la confirmacion no recibe ni ve nada; quien paga despues, un solo aviso > el pago entra entre abrir y confirmar FAILED
+CU25PagoMientrasSeAbreTest > concurrencia: si empieza a pagar con el expediente recien abierto, se espera el debito y se anula sin aviso FAILED
+10 tests completed, 6 failed
+BUILD FAILED in 1m 46s

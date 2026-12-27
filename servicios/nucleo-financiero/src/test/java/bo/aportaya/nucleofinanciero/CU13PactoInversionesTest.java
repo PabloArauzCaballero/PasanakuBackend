@@ -64,6 +64,8 @@ class CU13PactoInversionesTest extends BaseDeInversiones {
         registro.add("aportaya.jwt.jwks-uri", identidades::urlDelJwks);
         registro.add("aportaya.servicios.aportes", identidades::urlDeAportes);
         registro.add("aportaya.servicios.grupos", identidades::urlDeGrupos);
+        registro.add("CUENTA_LOGICA_SALDO_USUARIOS_BOB", () -> FixturaDeEspejo.actual()
+                .codigoSaldoUsuarios());
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
         // SINTETICO (decision C, 2026-12-10): el saldo maximo real lo da Pablo y todavia no lo dio (regla 97.5.4).

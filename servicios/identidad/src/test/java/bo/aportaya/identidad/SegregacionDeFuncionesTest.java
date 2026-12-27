@@ -36,7 +36,8 @@ class SegregacionDeFuncionesTest {
             new Par("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_MODERAR"),
             new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_APROBAR_CAMPANA"),
             new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_MODERAR"),
-            new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"));
+            new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"),
+            new Par("PUSH_CAMPANA_GESTIONAR", "PUSH_CAMPANA_APROBAR"));
 
     private static final Path SEMILLA = Path.of("infra", "seeders", "minimos", "10-roles-y-permisos.json");
 
@@ -49,7 +50,8 @@ class SegregacionDeFuncionesTest {
         "PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_MODERAR",
         "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_APROBAR_CAMPANA",
         "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_MODERAR",
-        "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR"
+        "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR",
+        "PUSH_CAMPANA_GESTIONAR, PUSH_CAMPANA_APROBAR"
     })
     void cadaParDecididoSeDetecta(String uno, String otro) {
         assertThat(SegregacionDeFunciones.viola(Set.of(uno, otro, "AUDITORIA_LEER"), PARES))
@@ -136,6 +138,29 @@ class SegregacionDeFuncionesTest {
         }
     }
 
+    /**
+     * Lo unico que un rol equivalente NO hereda, permiso por permiso (ADR-095, 2026-12-25). Son rutas que antes pedian el codigo
+     * del otro rol: heredarlas seria dar un acceso que hoy no tiene. Falla si falta otro permiso y tambien si uno de estos sobra.
+     */
+    private static final Map<String, Set<String>> EXCEPCIONES_A_D6 = Map.of(
+            // Hasta que se responda que permisos conservan los superadministradores (D-1 y D-2).
+            "SUPER_ADMIN",
+            Set.of(
+                    "ORGANIZADOR_SANCION_APLICAR",
+                    "ORGANIZADOR_APELACION_RESOLVER",
+                    "AUTOMATIZACION_REGLA_DEFINIR",
+                    "AUTOMATIZACION_REGLA_ACTIVAR",
+                    "OBLIGACIONES_GENERAR",
+                    "PROVEEDOR_PAGO_REGISTRAR",
+                    "PAGO_SIMULAR",
+                    "INVERSIONES_PROCESAR",
+                    "INVERSIONES_SINCRONIZAR",
+                    "GRUPO_ADMINISTRADOR_SUSTITUIR"));
+
+    /** Lo unico que un rol equivalente tiene de MAS (condicion 280): SUPER_ADMIN conserva la lectura del libro. Falla si sobra otro. */
+    private static final Map<String, Set<String>> ADICIONES_A_D6 =
+            Map.of("SUPER_ADMIN", Set.of("CONTABILIDAD_LIBRO_LEER"));
+
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({
         "SUPER_ADMIN, ADMIN_PLATAFORMA",
@@ -150,9 +175,14 @@ class SegregacionDeFuncionesTest {
         Map<String, Set<String>> roles = permisosPorRol();
 
         assertThat(roles.get(equivalente)).isNotEmpty();
-        assertThat(roles.get(nuevo))
-                .as("permisos de %s", nuevo)
-                .containsExactlyInAnyOrderElementsOf(roles.get(equivalente));
+        Set<String> excepciones = EXCEPCIONES_A_D6.getOrDefault(nuevo, Set.of());
+        assertThat(roles.get(equivalente)).containsAll(excepciones);
+        Set<String> heredados = new TreeSet<>(roles.get(equivalente));
+        heredados.removeAll(excepciones);
+        Set<String> adiciones = ADICIONES_A_D6.getOrDefault(nuevo, Set.of());
+        assertThat(adiciones).noneMatch(roles.get(equivalente)::contains);
+        heredados.addAll(adiciones);
+        assertThat(roles.get(nuevo)).as("permisos de %s", nuevo).containsExactlyInAnyOrderElementsOf(heredados);
     }
 
     @Test

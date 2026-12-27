@@ -65,8 +65,8 @@ class CU08Test extends BaseDeCU08 {
         SalidaAsignacion salida = asignarComo(administrador, operador, rol, "GLOBAL", Optional.empty());
         fixtura.sesionAbierta(operador);
 
-        transaccion.execute(e ->
-                revocar.ejecutar(salida.asignacionId(), "cambio de funcion", true, comoAdministrador(administrador)));
+        transaccion.execute(
+                e -> revocar.ejecutar(salida.asignacionId(), "cambio de funcion", comoAdministrador(administrador)));
 
         assertThat(revocadaEn(salida.asignacionId())).isNotNull();
         assertThat(motivoDe(salida.asignacionId())).isEqualTo("cambio de funcion");
@@ -140,11 +140,9 @@ class CU08Test extends BaseDeCU08 {
         UUID rol = rolConPermiso("CON1", "SOPORTE_CERRAR", "soporte", "CERRAR");
         SalidaAsignacion salida = asignarComo(administrador, operador, rol, "GLOBAL", Optional.empty());
 
-        transaccion.execute(
-                e -> revocar.ejecutar(salida.asignacionId(), "primera", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(salida.asignacionId(), "primera", comoAdministrador(administrador)));
         OffsetDateTime primera = revocadaEn(salida.asignacionId());
-        transaccion.execute(
-                e -> revocar.ejecutar(salida.asignacionId(), "segunda", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(salida.asignacionId(), "segunda", comoAdministrador(administrador)));
 
         assertThat(revocadaEn(salida.asignacionId())).isEqualTo(primera);
         assertThat(motivoDe(salida.asignacionId())).isEqualTo("primera");
@@ -196,13 +194,13 @@ class CU08Test extends BaseDeCU08 {
 
     private OffsetDateTime revocadaEn(UUID asignacionId) {
         return (OffsetDateTime)
-                dsl.fetchOne("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
+                siembra.fetchOne("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
                         .get(0);
     }
 
     private String motivoDe(UUID asignacionId) {
         return (String)
-                dsl.fetchOne("SELECT motivo_revocacion FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
+                siembra.fetchOne("SELECT motivo_revocacion FROM identidad.asignacion_rol WHERE id = ?", asignacionId)
                         .get(0);
     }
 }

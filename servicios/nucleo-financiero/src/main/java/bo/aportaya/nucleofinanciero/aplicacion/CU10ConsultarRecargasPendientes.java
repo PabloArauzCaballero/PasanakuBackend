@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RecargasPorPreguntarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -26,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * CU-10 · la consulta automatica al banco de las recargas pendientes (U2, H3.S2.M1).
  *
  * <p>Cada orden se resuelve en SU PROPIA transaccion: se reclama con {@code FOR UPDATE SKIP LOCKED}
- * ({@link OrdenRecargaRepositorio#reclamarPendiente}), se le pregunta al banco y, si el banco confirma el importe
+ * ({@link RecargasPorPreguntarRepositorio#reclamarPendiente}), se le pregunta al banco y, si el banco confirma el importe
  * exacto, se acredita con el mismo camino que usa tesoreria ({@link RecargasConProveedor#confirmar}) y el contexto de
  * Sistema. Dos replicas corriendo a la vez nunca toman la misma orden, y si una carrera con tesoreria o con la
  * propia titular las cruzara, el {@code UPDATE} condicionado y {@code uq_tx_idem} dejan un solo movimiento.
@@ -49,7 +49,7 @@ public class CU10ConsultarRecargasPendientes {
 
     private final TransactionTemplate transaccion;
     private final Datos datos;
-    private final OrdenRecargaRepositorio ordenes;
+    private final RecargasPorPreguntarRepositorio ordenes;
     private final RecargasConProveedor recargas;
     private final Reloj reloj;
     private final Duration cadencia;
@@ -58,7 +58,7 @@ public class CU10ConsultarRecargasPendientes {
     public CU10ConsultarRecargasPendientes(
             PlatformTransactionManager manager,
             Datos datos,
-            OrdenRecargaRepositorio ordenes,
+            RecargasPorPreguntarRepositorio ordenes,
             RecargasConProveedor recargas,
             Reloj reloj,
             @Value("${aportaya.recarga.consulta.cadencia-ms:10000}") long cadenciaMs) {

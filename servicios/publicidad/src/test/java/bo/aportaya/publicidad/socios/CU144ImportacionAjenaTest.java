@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,7 @@ class CU144ImportacionAjenaTest extends BaseDeSocios {
         UUID admin = vinculado(socio, "ADMIN");
         var cargada = cu144.cargar(
                 socio,
-                CU144CargarCatalogoTest.tresFilas(),
+                ArchivoPorLeer.de(CU144CargarCatalogoTest.tresFilas()),
                 null,
                 UUID.randomUUID().toString(),
                 portal(admin),

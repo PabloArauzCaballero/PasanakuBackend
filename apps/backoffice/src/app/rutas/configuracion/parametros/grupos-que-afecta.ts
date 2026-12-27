@@ -12,7 +12,7 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
 
 /**
  * «Qué grupos afecta» un cambio de parámetros (F3.S8.M4). Contrato real de `grupos` (`GET /grupos/backoffice`, solo
- * lectura, `ADMIN_PLATAFORMA` o `AUDITORIA_LEER`): los parámetros se congelan al iniciar el grupo, así que un cambio
+ * lectura, `AUDITORIA_LEER`): los parámetros se congelan al iniciar el grupo, así que un cambio
  * rige solo para los grupos por iniciar. Resuelve los cuatro estados más «sin permiso»: quien administra parámetros
  * (`TARIFARIO_ADMINISTRAR`) no necesariamente puede leer grupos, y entonces lo dice en vez de quedar mudo.
  */

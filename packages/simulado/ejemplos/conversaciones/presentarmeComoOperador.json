@@ -1,0 +1,58 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "presentarmeComoOperador",
+  "metodo": "put",
+  "ruta": "/conversaciones/soporte/atencion/operadores/yo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "operadorId": "a379f842-04b4-4904-87cd-5146a82ea146",
+        "alias": "alias",
+        "soyYo": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "operadorId": "a379f842-04b4-4904-87cd-5146a82ea146",
+        "alias": "alias",
+        "soyYo": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "operadorId": "a379f842-04b4-4904-87cd-5146a82ea146",
+        "alias": "alias",
+        "soyYo": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "operadorId": "a379f842-04b4-4904-87cd-5146a82ea146",
+        "alias": "alias",
+        "soyYo": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU161-01",
+        "mensaje": "Ticket ya tomado",
+        "detalle": {},
+        "trazaId": "traza-presentarmeComoOperador-rechazo"
+      }
+    }
+  }
+}

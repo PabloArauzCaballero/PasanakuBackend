@@ -1,0 +1,106 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "pausarCampanaPush",
+  "metodo": "post",
+  "ruta": "/campanas-push/{campanaId}/pausa",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "2f9e467c-28f0-487c-876e-de00588edef8",
+        "nombre": "nombre",
+        "titulo": "titulo",
+        "cuerpo": "cuerpo",
+        "ruta": "ruta",
+        "publico": "TODOS",
+        "objetivo": "INFORMAR",
+        "programadaPara": "2026-01-15T10:30:00Z",
+        "estado": "BORRADOR",
+        "edicion": 1,
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "creadaPorMi": true,
+        "motivoRechazo": "motivoRechazo",
+        "empezoEn": "2026-01-15T10:30:00Z",
+        "terminoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "2f9e467c-28f0-487c-876e-de00588edef8",
+        "nombre": "nombre",
+        "titulo": "titulo",
+        "cuerpo": "cuerpo",
+        "ruta": "ruta",
+        "publico": "TODOS",
+        "objetivo": "INFORMAR",
+        "programadaPara": "2026-01-15T10:30:00Z",
+        "estado": "BORRADOR",
+        "edicion": 0,
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "creadaPorMi": false,
+        "motivoRechazo": "motivoRechazo",
+        "empezoEn": "2026-01-15T10:30:00Z",
+        "terminoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "campanaId": "2f9e467c-28f0-487c-876e-de00588edef8",
+        "nombre": "nombre",
+        "titulo": "titulo",
+        "cuerpo": "cuerpo",
+        "ruta": "ruta",
+        "publico": "TODOS",
+        "objetivo": "INFORMAR",
+        "programadaPara": "2026-01-15T10:30:00Z",
+        "estado": "BORRADOR",
+        "edicion": 1,
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "creadaPorMi": true,
+        "motivoRechazo": "motivoRechazo",
+        "empezoEn": "2026-01-15T10:30:00Z",
+        "terminoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "campanaId": "2f9e467c-28f0-487c-876e-de00588edef8",
+        "nombre": "nombre",
+        "titulo": "titulo",
+        "cuerpo": "cuerpo",
+        "ruta": "ruta",
+        "publico": "TODOS",
+        "objetivo": "INFORMAR",
+        "programadaPara": "2026-01-15T10:30:00Z",
+        "estado": "BORRADOR",
+        "edicion": 1,
+        "creadaEn": "2026-01-15T10:30:00Z",
+        "creadaPorMi": true,
+        "motivoRechazo": "motivoRechazo",
+        "empezoEn": "2026-01-15T10:30:00Z",
+        "terminoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU180-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU180-01.",
+        "detalle": {},
+        "trazaId": "traza-pausarCampanaPush-rechazo"
+      }
+    }
+  }
+}

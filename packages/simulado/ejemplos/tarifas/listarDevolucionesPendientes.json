@@ -1,0 +1,73 @@
+{
+  "servicio": "tarifas",
+  "operacion": "listarDevolucionesPendientes",
+  "metodo": "get",
+  "ruta": "/comisiones/devoluciones/pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "devolucionId": "9c646d60-09e5-4594-8581-f8f4a64a02f4",
+            "devengoId": "d772c12a-aa87-49e8-8df5-08c281fa8b12",
+            "motivo": "ENTREGA_ANULADA",
+            "detalle": "detalle",
+            "forma": "ABONO_BILLETERA",
+            "solicitadaPor": "df273a43-7011-47fb-8f36-edb84f39123e",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "cobrado": "4.44",
+            "yaDevuelto": "4.44",
+            "queda": "4.44",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "023ec0d0-ce10-4ece-8c2e-5e1ed04f5f9e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "023ec0d0-ce10-4ece-8c2e-5e1ed04f5f9e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "devolucionId": "9c646d60-09e5-4594-8581-f8f4a64a02f4",
+            "devengoId": "d772c12a-aa87-49e8-8df5-08c281fa8b12",
+            "motivo": "ENTREGA_ANULADA",
+            "detalle": "detalle",
+            "forma": "ABONO_BILLETERA",
+            "solicitadaPor": "df273a43-7011-47fb-8f36-edb84f39123e",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "cobrado": "4.44",
+            "yaDevuelto": "4.44",
+            "queda": "4.44",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "023ec0d0-ce10-4ece-8c2e-5e1ed04f5f9e"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU33-01",
+        "mensaje": "Excede lo cobrado",
+        "detalle": {},
+        "trazaId": "traza-listarDevolucionesPendientes-rechazo"
+      }
+    }
+  }
+}

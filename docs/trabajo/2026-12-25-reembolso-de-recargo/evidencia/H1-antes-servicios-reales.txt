@@ -1,0 +1,7 @@
+billetera del fondo / fondo en garantia, al empezar: 50.00 50.00
+la persona paga el recargo -> 201 
+cobrado el recargo de 25: 75.00 75.00
+La persona pide reembolsar 25.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 25.00 (billetera del fondo / fondo en garantia): 50.00 75.00
+NO COINCIDEN: garantia cree tener 25.00 de mas

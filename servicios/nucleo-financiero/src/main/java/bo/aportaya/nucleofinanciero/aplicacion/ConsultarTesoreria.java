@@ -26,7 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarTesoreria {
 
-    private static final List<String> ESTADOS_REVERSO = List.of("SOLICITADO", "AUTORIZADO", "EJECUTADO", "RECHAZADO");
+    private static final List<String> ESTADOS_REVERSO =
+            List.of("SOLICITADO", "AUTORIZADO", "EJECUTADO", "RECHAZADO", "PENDIENTE_DE_RESTITUCION");
 
     private final Datos datos;
     private final TesoreriaRepositorio tesoreria;

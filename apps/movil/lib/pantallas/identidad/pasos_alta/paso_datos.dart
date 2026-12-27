@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../dominio/errores.dart' show CampoDeErrorApi;
 import '../dominio/estado_alta.dart';
 import '../dominio/validaciones.dart';
 import '../textos.dart';
@@ -66,8 +67,17 @@ class _PasoDatosState extends ConsumerState<PasoDatos> {
   }
 
   Map<String, String?> get _errores {
+    // Lo que rechazó el servidor queda en su campo hasta que la persona lo cambia.
+    final alta = ref.read(altaProvider);
+    final rechazado = switch (alta.campoError) {
+      CampoDeErrorApi.nombres => 'primerNombre',
+      CampoDeErrorApi.apellidos => 'apellidoPaterno',
+      CampoDeErrorApi.fechaNacimiento => 'fecha',
+      _ => null,
+    };
     String? error(String campo, String? Function() validar) =>
-        _intentado || _tocados.contains(campo) ? validar() : null;
+        (_intentado || _tocados.contains(campo) ? validar() : null) ??
+        (campo == rechazado && !_tocados.contains(campo) ? alta.error : null);
     return {
       'primerNombre': error(
         'primerNombre',

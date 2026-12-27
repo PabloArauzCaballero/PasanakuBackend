@@ -1,0 +1,25 @@
+### 116 · los documentos
+PASS  Publicidad abre el alta de «Panaderia Sintetica Recorrido SRL» -> 201 
+PASS  sube NIT -> 201 
+PASS  NIT: reservado False
+PASS  sube PODER_REPRESENTANTE -> 201 
+PASS  PODER_REPRESENTANTE: reservado True
+PASS  Publicidad baja el NIT -> 200 
+PASS  Publicidad no baja el poder -> 403 AP-CU143-15
+PASS  Publicidad tampoco lo abre con motivo -> 403 AP-SEG-01
+PASS  sin sesión, nada -> 401 
+PASS  Cumplimiento sin motivo -> 400 AP-VAL-01
+PASS  Cumplimiento ve la ficha -> 200 
+PASS  Cumplimiento abre el poder con motivo -> 200 
+PASS  la apertura quedó registrada con su motivo 1
+### 216 · las listas simuladas
+PASS  designa al representante -> 200 
+PASS  se pide el control -> 200 
+PASS  Publicidad lee que fue simulado SIN_COINCIDENCIA
+PASS  Cumplimiento lee que fue simulado SIN_COINCIDENCIA
+PASS  cumplimiento guardó la marca true
+PASS  Publicidad abre el alta de «Empresa Sintetica Sin Fuente SRL» -> 201 
+PASS  designa al representante -> 200 
+PASS  con la fuente caída no hay resultado -> 503 AP-CU143-08
+
+21 de 21 PASS · fallas: ninguna

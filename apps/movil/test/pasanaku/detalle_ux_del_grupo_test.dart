@@ -219,6 +219,8 @@ void main() {
       );
       expect(find.byKey(const ValueKey('orden-de-cobro')), findsOneWidget);
       expect(_primarios(t), isEmpty);
+      expect(find.text('En curso'), findsOneWidget);
+      expect(find.textContaining('listo para empezar'), findsNothing);
     });
   });
 

@@ -33,9 +33,41 @@ public final class RegistroDeMedida {
             OffsetDateTime vigenteHasta,
             OffsetDateTime prescribeEn,
             OffsetDateTime firmeEn,
-            OffsetDateTime cerradaEn) {}
+            OffsetDateTime cerradaEn) {
 
-    public record Hito(String estadoAnterior, String estado, String motivo, OffsetDateTime ocurridoEn) {}
+        /** Sin el motivo ni el fundamento, que son notas de trabajo, ni quien propuso o decidio. */
+        public Expediente paraLaTitular() {
+            return new Expediente(
+                    id,
+                    usuarioId,
+                    politicaId,
+                    causal,
+                    medida,
+                    cautelar,
+                    null,
+                    estado,
+                    estadoCuentaPrevio,
+                    null,
+                    propuestaEn,
+                    notificadaEn,
+                    fechaLimiteDescargo,
+                    null,
+                    resultadoDecision,
+                    null,
+                    fechaLimiteApelacion,
+                    vigenteHasta,
+                    prescribeEn,
+                    firmeEn,
+                    cerradaEn);
+        }
+    }
+
+    public record Hito(String estadoAnterior, String estado, String motivo, OffsetDateTime ocurridoEn) {
+
+        public Hito sinMotivo() {
+            return new Hito(estadoAnterior, estado, null, ocurridoEn);
+        }
+    }
 
     public record Apelacion(UUID id, String estado, OffsetDateTime fechaLimiteResolucion) {}
 }

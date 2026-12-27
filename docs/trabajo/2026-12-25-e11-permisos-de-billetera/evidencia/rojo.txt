@@ -1,0 +1,7 @@
+Antes de corregir: por HTTP, sesión PARTICIPANTE y rol svc_nucleo_financiero
+$ integrationTest --tests '*CU13CU15CU16RolReal*' → 4 pruebas, 4 fallos
+  CU-16 pedir el cierre propio             esperado 201, fue 500 AP-INT-01
+  CU-16 con saldo retenido                 esperado AP-CU16-03, fue AP-INT-01: el control no vio la retención y falló al escribir
+  CU-15 extracto propio                    esperado 200, fue 422 AP-CU15-01 «No hay cierre diario»
+  CU-13 liberar la retención propia        esperado 200, fue 422 AP-CU13-03 «Esa retencion no existe»
+  CU-13 retener el saldo propio            anda (la escritura ya entra como sistema)

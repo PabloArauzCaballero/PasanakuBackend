@@ -1,0 +1,17 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [4.029 seconds] - 2026-12-26T16:23:49.010Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/w-316/apps/backoffice
+
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  16:23:49
+   Duration  1.67s (transform 311ms, setup 224ms, import 366ms, tests 646ms, environment 339ms)
+

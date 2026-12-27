@@ -5,7 +5,7 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM licencia_regulatoria) THEN
   INSERT INTO licencia_regulatoria (organismo, tipo, categoria_actividad, estado, fecha_solicitud, alcance_autorizado, garantia_seriedad) VALUES
-    ('ASFI', 'CERTIFICADO_ADECUACION', 'PAGOS_Y_PLATAFORMAS_DE_PAGO', 'EN_TRAMITE', current_date, '[]'::jsonb, NULL);
+    ('ASFI', 'CERTIFICADO_ADECUACION', 'PAGOS_Y_PLATAFORMAS_DE_PAGO', 'EN_TRAMITE', (now() AT TIME ZONE 'America/La_Paz')::date, '[]'::jsonb, NULL);
   END IF;
 END $$;
 
@@ -25,12 +25,12 @@ INSERT INTO punto_reclamo (codigo, tipo, descripcion, horario, activo) VALUES
 ON CONFLICT (codigo) DO NOTHING;
 
 INSERT INTO matriz_riesgo_lft (version, dimension, factor, ponderacion, escala, base_normativa, vigente_desde) VALUES
-  (1, 'CLIENTE', 'Condición de persona expuesta políticamente', 25, '{"NO": 0, "ALLEGADO": 15, "FAMILIAR": 20, "NACIONAL": 25, "EXTRANJERO": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date),
-  (1, 'CLIENTE', 'Actividad económica declarada', 20, '{"ASALARIADO": 5, "COMERCIO_MINORISTA": 10, "CAMBISTA": 25, "NO_DECLARADA": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date),
-  (1, 'CLIENTE', 'Nivel de debida diligencia alcanzado', 15, '{"REFORZADA": 5, "AMPLIADA": 8, "ESTANDAR": 12, "SIMPLIFICADA": 15}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date),
-  (1, 'PRODUCTO', 'Producto contratado', 15, '{"GRUPO_PASANAKU": 10, "BILLETERA": 15, "TRANSFERENCIA_P2P": 20}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date),
-  (1, 'CANAL', 'Canal de vinculación', 10, '{"PRESENCIAL": 5, "APP": 15}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date),
-  (1, 'ZONA_GEOGRAFICA', 'Zona de residencia u operación', 15, '{"URBANA": 5, "RURAL": 8, "FRONTERA": 20, "ZONA_DE_RIESGO": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', current_date)
+  (1, 'CLIENTE', 'Condición de persona expuesta políticamente', 25, '{"NO": 0, "ALLEGADO": 15, "FAMILIAR": 20, "NACIONAL": 25, "EXTRANJERO": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date),
+  (1, 'CLIENTE', 'Actividad económica declarada', 20, '{"ASALARIADO": 5, "COMERCIO_MINORISTA": 10, "CAMBISTA": 25, "NO_DECLARADA": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date),
+  (1, 'CLIENTE', 'Nivel de debida diligencia alcanzado', 15, '{"REFORZADA": 5, "AMPLIADA": 8, "ESTANDAR": 12, "SIMPLIFICADA": 15}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date),
+  (1, 'PRODUCTO', 'Producto contratado', 15, '{"GRUPO_PASANAKU": 10, "BILLETERA": 15, "TRANSFERENCIA_P2P": 20}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date),
+  (1, 'CANAL', 'Canal de vinculación', 10, '{"PRESENCIAL": 5, "APP": 15}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date),
+  (1, 'ZONA_GEOGRAFICA', 'Zona de residencia u operación', 15, '{"URBANA": 5, "RURAL": 8, "FRONTERA": 20, "ZONA_DE_RIESGO": 25}'::jsonb, 'Instructivo EIF — enfoque basado en riesgo', (now() AT TIME ZONE 'America/La_Paz')::date)
 ON CONFLICT (version, dimension, factor) DO NOTHING;
 
 -- Tipologías parametrizables: cargar una nueva es un INSERT

@@ -6,8 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.Resultado;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.TransaccionReversada;
-import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,83 +21,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * R8-27 (REV-8, sexta pasada) · nunca sale dos veces la misma plata. Un reembolso SOLICITADO deja la reversa CU-14 en
- * NO_REVERTIBLE (decision vigente: queda para una persona), pero la plata YA volvio a la billetera en {@code nucleo}: la
- * aprobacion posterior del reembolso tiene que rechazarse en su escritura. Incluye los ataques A1, A2 y A4 de la revisora
- * (fuente: {@code evidencia/CURev8SextaPasadaTest.java.txt} de REV-8) como regresion. Dos transacciones reales contra
- * Postgres, intercaladas con latches y espera por condicion en {@code pg_locks}.
+ * Los ataques A1, A2 y A4 de REV-8 (sexta pasada) como regresion: reversas repetidas a la vez y lo que queda en la bitacora. Dos
+ * transacciones reales contra Postgres, intercaladas con latches y espera por condicion en {@code pg_locks}. Lo que pasa con los
+ * reembolsos de ese pago esta en {@link CU19ReversaDelPagoTest}.
  */
 class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
 
     private static final Duration TOPE = Duration.ofSeconds(30);
-
-    @Test
-    @DisplayName("rechaza · A3 secuencial: reembolso SOLICITADO -> reversa NO_REVERTIBLE (la plata ya volvio en nucleo)"
-            + " -> aprobar se rechaza con AP-CU19-01 sin ejecutar, sin evento y sin tocar la cuota")
-    void aprobarDespuesDeReversaNoAplicada() {
-        Caso c = pagado("500.00", 10);
-        var solicitud = solicitar(c, "100.00");
-        var r = reverso(c.obligacion(), "500.00");
-        assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
-        assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
-
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario()))))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("volvio a la billetera");
-
-        assertThat(historialDe(solicitud.reembolsoId())).isZero();
-        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()))
-                .isZero();
-        assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
-        assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza · un segundo reembolso pedido DESPUES de la reversa no aplicada tampoco se ejecuta; la marca es"
-                    + " una sola por pago aunque la reversa llegue dos veces con otro evento")
-    void segundoReembolsoTampoco() {
-        Caso c = pagado("500.00", 10);
-        solicitar(c, "100.00");
-        var r = reverso(c.obligacion(), "500.00");
-        assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
-        assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "500.00"))
-                        .resultado())
-                .isEqualTo(Resultado.NO_REVERTIBLE);
-        var otro = solicitar(c, "50.00");
-
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> reembolsoCU.aprobar(otro.reembolsoId(), contextoDe(fixtura.usuario()))))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("volvio a la billetera");
-        assertThat(historialDe(otro.reembolsoId())).isZero();
-        assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?",
-                        c.pago(),
-                        "aportes.transacciones-reversadas.pago-no-aplicado"))
-                .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName(
-            "compensa · sin reversa no aplicada el reembolso de otro pago se sigue ejecutando: la marca es por pago,"
-                    + " no por obligacion ni global")
-    void otroPagoSigueReembolsable() {
-        Caso conReversa = pagado("500.00", 10);
-        solicitar(conReversa, "100.00");
-        assertThat(revertir(reverso(conReversa.obligacion(), "500.00")).resultado())
-                .isEqualTo(Resultado.NO_REVERTIBLE);
-        Caso sano = pagado("500.00", 10);
-        var solicitud = solicitar(sano, "100.00");
-
-        var e = transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
-
-        assertThat(e.estado()).isEqualTo("EJECUTADO");
-        assertThat(pagadoDe(sano.obligacion())).isEqualByComparingTo("400.00");
-        assertThat(eventos("aportes.reembolso_ejecutado", solicitud.reembolsoId()))
-                .isEqualTo(1);
-    }
 
     @Test
     @DisplayName(
@@ -186,12 +114,6 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
                 .isInstanceOf(AssertionError.class);
     }
 
-    private bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.SalidaSolicitud solicitar(Caso c, String monto) {
-        return transaccion.execute(t -> reembolsoCU.solicitar(
-                new EntradaReembolso(c.pago(), bob(monto), "DUPLICADO", "r827-" + UUID.randomUUID()),
-                contextoDe(fixtura.usuario())));
-    }
-
     /** La primera reversa queda abierta con el candado hasta que la segunda espera en {@code pg_locks} o termina. */
     private List<Resultado> enParalelo(TransaccionReversada r1, TransaccionReversada r2) throws Exception {
         var segunda = new AtomicReference<CompletableFuture<CU14RevertirAporte.Salida>>();
@@ -210,10 +132,6 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
         return List.of(
                 a.get(TOPE.toSeconds(), TimeUnit.SECONDS).resultado(),
                 segunda.get().get(TOPE.toSeconds(), TimeUnit.SECONDS).resultado());
-    }
-
-    private int historialDe(UUID reembolso) {
-        return contar("SELECT count(*)::int FROM aportes.historial_estado_reembolso WHERE reembolso_id = ?", reembolso);
     }
 
     private int filasNoAplicadas(UUID original) {

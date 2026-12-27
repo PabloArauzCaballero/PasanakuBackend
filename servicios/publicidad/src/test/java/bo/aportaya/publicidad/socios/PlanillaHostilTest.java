@@ -26,6 +26,11 @@ import org.junit.jupiter.api.Test;
 class PlanillaHostilTest {
 
     static final String CABECERA = String.join(",", PlanillaDeCatalogo.COLUMNAS);
+
+    static java.util.function.Supplier<java.io.InputStream> flujo(byte[] datos) {
+        return () -> new java.io.ByteArrayInputStream(datos);
+    }
+
     static final LocalDate HOY = LocalDate.of(2026, 12, 5);
 
     // ------------------------------------------------------------------ hallazgo 2 · bomba ZIP
@@ -36,8 +41,21 @@ class PlanillaHostilTest {
     void bombaEnElZipDeImagenes() throws Exception {
         byte[] bomba = zipDeCeros("a.jpg", 260);
         assertThat(bomba.length).isLessThan(2 * 1024 * 1024);
-        assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), bomba, Set.of("HOGAR"), HOY))
+        assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), flujo(bomba), Set.of("HOGAR"), HOY))
                 .isInstanceOf(PlanillaInvalida.class);
+    }
+
+    @Test
+    @DisplayName("límite: las imágenes juntas llegan hasta 60 MB descomprimidas; con más, 422 (127)")
+    void topeDescomprimido() throws Exception {
+        assertThat(VistaPreviaDeCatalogo.preparar(csvValido(), flujo(zipDeCeros("a.jpg", 59)), Set.of("HOGAR"), HOY)
+                        .filas())
+                .isNotEmpty();
+        byte[] pasado = zipDeCeros("a.jpg", 61);
+        assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), flujo(pasado), Set.of("HOGAR"), HOY))
+                .isInstanceOf(PlanillaInvalida.class);
+        assertThat(VistaPreviaDeCatalogo.descomprimidoMaximo(true)).isGreaterThanOrEqualTo(60L * 1024 * 1024);
+        assertThat(VistaPreviaDeCatalogo.descomprimidoMaximo(false)).isLessThan(60L * 1024 * 1024);
     }
 
     @Test
@@ -62,12 +80,37 @@ class PlanillaHostilTest {
             muchas.put("v" + i + ".txt", new byte[] {'x'});
         }
         byte[] zip = zip(muchas);
-        assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), zip, Set.of("HOGAR"), HOY))
+        assertThatThrownBy(() -> VistaPreviaDeCatalogo.preparar(csvValido(), flujo(zip), Set.of("HOGAR"), HOY))
                 .isInstanceOf(PlanillaInvalida.class);
-        var preparada =
-                VistaPreviaDeCatalogo.preparar(csvValido(), zip(Map.of("a.jpg", ceros(6))), Set.of("HOGAR"), HOY);
+        var preparada = VistaPreviaDeCatalogo.preparar(
+                csvValido(), flujo(zip(Map.of("a.jpg", ceros(6)))), Set.of("HOGAR"), HOY);
         assertThat(preparada.filas().get(0).errores())
                 .anySatisfy(e -> assertThat(e.toString()).contains("imagen"));
+    }
+
+    @Test
+    @DisplayName(
+            "límite: dos imágenes con el mismo nombre: vale la última, y cada una sale una sola vez y limpia (127)")
+    void mismoNombre() throws Exception {
+        byte[] primera = FotoConMetadatos.jpeg(false);
+        byte[] ultima = BaseDeSocios.png();
+        Map<String, byte[]> dos = new LinkedHashMap<>();
+        dos.put("uno/a.jpg", primera);
+        dos.put("dos/a.jpg", ultima);
+        dos.put("nota.txt", new byte[] {'x'});
+        var imagenes = VistaPreviaDeCatalogo.preparar(csvValido(), flujo(zip(dos)), Set.of("HOGAR"), HOY)
+                .imagenes();
+        Map<String, byte[]> salieron = new LinkedHashMap<>();
+        imagenes.cadaUna(
+                (nombre, datos) -> assertThat(salieron.put(nombre, datos)).isNull());
+        assertThat(salieron).containsOnlyKeys("a.jpg");
+        assertThat(imagenes.tipos()).containsEntry("a.jpg", "image/png").containsEntry("nota.txt", null);
+        var guardado = new java.io.ByteArrayOutputStream();
+        imagenes.escribirZip(guardado);
+        assertThat(VistaPreviaDeCatalogo.preparar(csvValido(), flujo(guardado.toByteArray()), Set.of("HOGAR"), HOY)
+                        .imagenes()
+                        .tipos())
+                .containsOnlyKeys("a.jpg");
     }
 
     // ------------------------------------------------------------------ hallazgo 7 · NUL y UTF-8
@@ -90,7 +133,10 @@ class PlanillaHostilTest {
     void noEsUtf8() {
         byte[] datos = (CABECERA + "\nCafé,,45.00,,3,HOGAR,a.jpg,\n")
                 .getBytes(java.nio.charset.Charset.forName("windows-1252"));
-        assertThatThrownBy(() -> PlanillaDeCatalogo.leer(datos, "CSV")).isInstanceOf(PlanillaInvalida.class);
+        assertThatThrownBy(() -> PlanillaDeCatalogo.leer(datos, "CSV"))
+                .isInstanceOfSatisfying(PlanillaInvalida.class, mala -> assertThat(mala.porCodificacion())
+                        .as("la pantalla pide guardarlo de otra forma")
+                        .isTrue());
         // El tabulador sigue siendo texto admitido.
         assertThat(PlanillaDeCatalogo.leer(
                         (CABECERA + "\nTaza\tgrande,,45.00,,3,HOGAR,a.jpg,\n").getBytes(StandardCharsets.UTF_8), "CSV"))
@@ -213,7 +259,7 @@ class PlanillaHostilTest {
         byte[] bomba = MedidasDeImagenTest.pngQueDice(50_000, 50_000);
         var preparada = VistaPreviaDeCatalogo.preparar(
                 BaseDeSocios.csv("Taza de prueba,Ceramica,45.00,10,3,HOGAR,a.png,"),
-                BaseDeSocios.zip(java.util.Map.of("a.png", bomba)),
+                flujo(BaseDeSocios.zip(java.util.Map.of("a.png", bomba))),
                 java.util.Set.of("HOGAR"),
                 java.time.LocalDate.of(2026, 12, 25));
         org.assertj.core.api.Assertions.assertThat(preparada.conError()).isEqualTo(1);

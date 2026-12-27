@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, type WritableSignal } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -7,18 +7,18 @@ import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
-import type { RequerimientoEnLista, SalidaRequerimientoDeAutoridad } from 'clientes/angular/cumplimiento'
+import type { RequerimientoEnLista } from 'clientes/angular/cumplimiento'
 import { Sesion } from '../../../nucleo/sesion'
 import { tieneAlguno } from '../compartido/acceso'
 import { crearBandeja } from '../compartido/bandeja-por-cursor'
 import { opcionesDe } from '../compartido/campos'
 import { ListadoDeBandeja } from '../compartido/listado-de-bandeja'
 import { MarcoDeCumplimiento } from '../compartido/marco'
-import type { Recibo } from '../dominio/cu43-reportes'
-import { cargadorDeRequerimientos, sePuedeResponder } from '../dominio/cu45-requerimientos'
+import { avisoDePlazo, cargadorDeRequerimientos, esperaAprobacion, estaAbierto } from '../dominio/cu45-requerimientos'
 import { textosUif } from '../textos-uif'
+import { AprobarRespuesta } from './aprobar-respuesta'
+import { PrepararRespuesta } from './preparar-respuesta'
 import { RegistrarRequerimiento } from './registrar-requerimiento'
-import { ResponderRequerimiento } from './responder-requerimiento'
 
 const T = textosUif.requerimientos
 const COLUMNAS: Columna<RequerimientoEnLista>[] = [
@@ -30,7 +30,7 @@ const COLUMNAS: Columna<RequerimientoEnLista>[] = [
   { clave: 'conBloqueoDeSaldo', titulo: T.columnas.conBloqueoDeSaldo },
 ]
 const autoridad = (r: RequerimientoEnLista) => textosUif.autoridades[r.autoridad] ?? r.autoridad
-const estado = (r: RequerimientoEnLista) => textosUif.estadosDeRequerimiento[r.estado] ?? r.estado
+const estado = (r: RequerimientoEnLista) => esperaAprobacion(r) ? T.esperaAprobacion : textosUif.estadosDeRequerimiento[r.estado] ?? r.estado
 const bloqueo = (r: RequerimientoEnLista) => (r.conBloqueoDeSaldo ? T.conBloqueo : T.sinBloqueo)
 const EXPORTABLES: ColumnaExportable<RequerimientoEnLista>[] = [
   { clave: 'numeroOficio', titulo: T.columnas.numeroOficio },
@@ -43,14 +43,14 @@ const EXPORTABLES: ColumnaExportable<RequerimientoEnLista>[] = [
 
 /**
  * CU-45 · la cola de requerimientos de autoridad (`listarRequerimientosDeAutoridad`), paginada por cursor en el
- * servidor. Lectura con OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER; registrar y responder solo el rol OFICIAL_CUMPLIMIENTO.
- * La fila no muestra a la persona alcanzada (respuesta mínima). Acción de fila: «Responder» mientras no esté respondido
- * ni archivado. Un oficio registrado es expediente: no se edita ni se elimina.
+ * servidor. Registrar y preparar piden REQUERIMIENTO_AUTORIDAD_GESTIONAR; aprobar, REQUERIMIENTO_AUTORIDAD_APROBAR y ser otra persona.
+ * La fila no muestra a la persona alcanzada (respuesta mínima). Las acciones de fila están mientras no esté respondido
+ * ni archivado, y el plazo avisa desde tres días antes. Un oficio registrado es expediente: no se edita ni se elimina.
  */
 @Component({
   selector: 'ap-bandeja-de-requerimientos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarcoDeCumplimiento, ListadoDeBandeja, AccionesDeFila, Boton, ChipEstado, Alerta, Icono, RegistrarRequerimiento, ResponderRequerimiento],
+  imports: [MarcoDeCumplimiento, ListadoDeBandeja, AccionesDeFila, Boton, ChipEstado, Alerta, Icono, RegistrarRequerimiento, PrepararRespuesta, AprobarRespuesta],
   template: `
     <ap-marco-de-cumplimiento [titulo]="t.titulo" [proposito]="t.proposito" icono="balanza">
       @if (puedeOperar()) { <ap-boton acciones variante="primario" icono="mas" (pulsado)="registrando.set(true)">{{ t.registrar }}</ap-boton> }
@@ -60,17 +60,20 @@ const EXPORTABLES: ColumnaExportable<RequerimientoEnLista>[] = [
           @switch (columna.clave) {
             @case ('autoridad') { {{ autoridad(r) }} }
             @case ('fechaRecepcion') { {{ fecha(r.fechaRecepcion) }} }
-            @case ('plazoRespuesta') { {{ fecha(r.plazoRespuesta) }} }
+            @case ('plazoRespuesta') { {{ fecha(r.plazoRespuesta) }} @if (avisoDePlazo(r); as aviso) { <ap-chip-estado [tono]="aviso.tono">{{ aviso.texto }}</ap-chip-estado> } }
             @case ('estado') { {{ estado(r) }} }
             @case ('conBloqueoDeSaldo') { <ap-chip-estado [tono]="r.conBloqueoDeSaldo ? 'aviso' : 'neutro'">{{ bloqueo(r) }}</ap-chip-estado> }
             @default { {{ r[columna.clave] }} }
           }
         </ng-template>
-        @if (puedeOperar()) {
+        @if (puedeOperar() || puedeAprobar()) {
           <ng-template #acciones let-r>
             <ap-acciones-de-fila [fila]="'oficio ' + r.numeroOficio">
-              @if (sePuedeResponder(r)) {
-                <button type="button" apAccionDeFila [attr.aria-label]="t.responder + ' el oficio ' + r.numeroOficio" (click)="responder(r)"><ap-icono nombre="mensaje" tamano="s4" /><span>{{ t.responder }}</span></button>
+              @if (puedeAprobar() && esperaAprobacion(r)) {
+                <button type="button" apAccionDeFila [attr.aria-label]="t.aprobar + ' la respuesta al oficio ' + r.numeroOficio" (click)="abrir(r, aprobando)"><ap-icono nombre="aprobar" tamano="s4" /><span>{{ t.aprobar }}</span></button>
+              }
+              @if (puedeOperar() && estaAbierto(r)) {
+                <button type="button" apAccionDeFila [attr.aria-label]="textoDePreparar(r) + ' al oficio ' + r.numeroOficio" (click)="abrir(r, preparando)"><ap-icono nombre="mensaje" tamano="s4" /><span>{{ textoDePreparar(r) }}</span></button>
               }
             </ap-acciones-de-fila>
           </ng-template>
@@ -78,8 +81,11 @@ const EXPORTABLES: ColumnaExportable<RequerimientoEnLista>[] = [
       </ap-listado-de-bandeja>
     </ap-marco-de-cumplimiento>
     @if (puedeOperar()) {
-      <ap-registrar-requerimiento [(abierto)]="registrando" (registro)="alTerminar($event, true)" />
-      <ap-responder-requerimiento [(abierto)]="respondiendo" [requerimiento]="elegido()" (respondio)="alTerminar($event, false)" />
+      <ap-registrar-requerimiento [(abierto)]="registrando" (registro)="alTerminar(textos.registro.recibo($event.yaExistia))" />
+      <ap-preparar-respuesta [(abierto)]="preparando" [requerimiento]="elegido()" (preparo)="alTerminar(textos.respuesta.recibo($event.yaExistia))" />
+    }
+    @if (puedeAprobar()) {
+      <ap-aprobar-respuesta [(abierto)]="aprobando" [requerimiento]="elegido()" (aprobo)="alTerminar(textos.aprobacion.recibo($event.yaExistia))" />
     }
   `,
 })
@@ -98,22 +104,27 @@ export class BandejaDeRequerimientos {
   })
   protected readonly identidad = (r: RequerimientoEnLista) => r.requerimientoId
   protected readonly fecha = (iso: string) => formatearFecha(iso)
-  protected readonly sePuedeResponder = sePuedeResponder
+  protected readonly textos = textosUif
+  protected readonly estaAbierto = estaAbierto
+  protected readonly esperaAprobacion = esperaAprobacion
+  protected readonly avisoDePlazo = (r: RequerimientoEnLista) => avisoDePlazo(r)
+  protected readonly textoDePreparar = (r: RequerimientoEnLista) => (esperaAprobacion(r) ? T.cambiar : T.preparar)
 
-  /** `registrar` y `responder` exigen el ROL OFICIAL_CUMPLIMIENTO (cumplimiento.yaml), no un permiso. */
-  protected readonly puedeOperar = computed(() => tieneAlguno(this.sesion, ['OFICIAL_CUMPLIMIENTO']))
+  protected readonly puedeOperar = computed(() => tieneAlguno(this.sesion, ['REQUERIMIENTO_AUTORIDAD_GESTIONAR']))
+  protected readonly puedeAprobar = computed(() => tieneAlguno(this.sesion, ['REQUERIMIENTO_AUTORIDAD_APROBAR']))
   protected readonly registrando = signal(false)
-  protected readonly respondiendo = signal(false)
+  protected readonly preparando = signal(false)
+  protected readonly aprobando = signal(false)
   protected readonly elegido = signal<RequerimientoEnLista | null>(null)
   protected readonly recibo = signal<string | null>(null)
 
-  protected responder(r: RequerimientoEnLista): void {
+  protected abrir(r: RequerimientoEnLista, dialogo: WritableSignal<boolean>): void {
     this.elegido.set(r)
-    this.respondiendo.set(true)
+    dialogo.set(true)
   }
 
-  protected alTerminar({ yaExistia }: Recibo<SalidaRequerimientoDeAutoridad>, esRegistro: boolean): void {
-    this.recibo.set(esRegistro ? textosUif.registro.recibo(yaExistia) : textosUif.respuesta.recibo(yaExistia))
+  protected alTerminar(recibo: string): void {
+    this.recibo.set(recibo)
     void this.bandeja.recargar()
   }
 }

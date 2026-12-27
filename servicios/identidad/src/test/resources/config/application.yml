@@ -6,3 +6,7 @@ aportaya:
     url-portal-socios: https://portal-socios.ejemplo.invalid
     # L4: idem para el backoffice (EmisorDeInvitaciones falla cerrado sin el fuera de local).
     url-backoffice: https://backoffice.ejemplo.invalid
+    recuperacion:
+      # Los contextos completos quedan vivos y comparten la base con las demas pruebas: este trabajo programado emitia la
+      # solicitud que CU196RecuperacionTest estaba por emitir a mano. La prueba que lo necesite, que lo encienda.
+      emision-habilitada: false

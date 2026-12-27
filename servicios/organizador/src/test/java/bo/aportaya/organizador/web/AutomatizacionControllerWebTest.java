@@ -14,6 +14,7 @@ import bo.aportaya.organizador.aplicacion.CU95DefinirAutomatizacion;
 import bo.aportaya.organizador.aplicacion.CU96EjecutarTarea;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -30,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * <p>Una regla de automatización mueve plata sin que nadie apriete un botón, y por eso
  * el contrato tiene dos cerrojos que esta clase fija.
  *
- * <p><b>Definir y activar una regla son de ADMIN_PLATAFORMA; programar y ejecutar tareas
+ * <p><b>Definir y activar una regla son dos permisos de ADMIN_PLATAFORMA; programar y ejecutar tareas
  * son del ORGANIZADOR.</b> Quien opera el día a día no puede además reescribir la regla
  * que lo controla.
  *
@@ -76,7 +77,7 @@ class AutomatizacionControllerWebTest {
                     .thenReturn(new CU95DefinirAutomatizacion.SalidaRegla(REGLA, "MORA_DIA_5", false, true));
 
             mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("AUTOMATIZACION_REGLA_DEFINIR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(REGLA_NUEVA))
                     .andExpect(status().isCreated())
@@ -95,7 +96,7 @@ class AutomatizacionControllerWebTest {
                     .thenReturn(new CU95DefinirAutomatizacion.SalidaRegla(REGLA, "MORA_DIA_5", false, true));
 
             mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("AUTOMATIZACION_REGLA_DEFINIR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(REGLA_NUEVA))
                     .andExpect(status().isCreated());
@@ -120,7 +121,7 @@ class AutomatizacionControllerWebTest {
             // El catalogo de acciones es cerrado a proposito: una regla no ejecuta
             // codigo arbitrario, elige de una lista.
             mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("AUTOMATIZACION_REGLA_DEFINIR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(REGLA_NUEVA.replace("APLICAR_MORA", "EJECUTAR_SQL")))
                     .andExpect(status().isBadRequest());
@@ -131,7 +132,7 @@ class AutomatizacionControllerWebTest {
         @DisplayName("CU-95 · 400: un disparador que el contrato no enumera")
         void disparadorFueraDelContrato() throws Exception {
             mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("AUTOMATIZACION_REGLA_DEFINIR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(REGLA_NUEVA.replace("\"disparador\":\"CRON\"", "\"disparador\":\"WEBHOOK\"")))
                     .andExpect(status().isBadRequest());
@@ -139,16 +140,21 @@ class AutomatizacionControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-95 · un ORGANIZADOR no define ni activa reglas: solo las ejecuta")
-        void elOrganizadorNoEscribeLasReglas() throws Exception {
-            mvc.perform(post("/automatizacion/reglas")
-                            .with(Sesiones.como("ORGANIZADOR"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(REGLA_NUEVA))
-                    .andExpect(status().isForbidden());
-
-            mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA).with(Sesiones.como("ORGANIZADOR")))
-                    .andExpect(status().isForbidden());
+        @DisplayName(
+                "CU-95 · sin su permiso, 403: el ORGANIZADOR, el codigo de rol suelto y quien tiene solo el otro permiso")
+        void sinElPermisoNoHayReglas() throws Exception {
+            for (String ajeno : List.of("ORGANIZADOR", "ADMIN_PLATAFORMA", "AUTOMATIZACION_REGLA_ACTIVAR")) {
+                mvc.perform(post("/automatizacion/reglas")
+                                .with(Sesiones.como(ajeno))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(REGLA_NUEVA))
+                        .andExpect(status().isForbidden());
+            }
+            for (String ajeno : List.of("ORGANIZADOR", "ADMIN_PLATAFORMA", "AUTOMATIZACION_REGLA_DEFINIR")) {
+                mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA)
+                                .with(Sesiones.como(ajeno)))
+                        .andExpect(status().isForbidden());
+            }
 
             verifyNoInteractions(cu95);
         }
@@ -159,7 +165,8 @@ class AutomatizacionControllerWebTest {
             when(cu95.activar(eq(REGLA), any()))
                     .thenReturn(new CU95DefinirAutomatizacion.SalidaRegla(REGLA, "MORA_DIA_5", true, true));
 
-            mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA).with(Sesiones.como("ADMIN_PLATAFORMA")))
+            mvc.perform(post("/automatizacion/reglas/{id}/activacion", REGLA)
+                            .with(Sesiones.como("AUTOMATIZACION_REGLA_ACTIVAR")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.activa").value(true));
         }

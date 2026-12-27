@@ -6,17 +6,20 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnuncio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaConversion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEntrega;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaLiquidacion;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeLiquidacionesPendientes;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnuncio;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaClic;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaConsumo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaConversion;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaEntrega;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaLiquidacion;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +39,7 @@ abstract class RutasDeLaEntregaYLaLiquidacion extends RutasDeComprasAAliados {
     private CU113EntregarAnuncio cu113;
     private CU114LiquidarPublicidad cu114;
     private PropiedadDeAnunciante propiedadDeEntrega;
+    private ConsultarLiquidacionesPendientes liquidacionesPendientes;
 
     /** Por setter: el constructor de {@link PublicidadController} no cambia. */
     @Autowired
@@ -43,11 +47,13 @@ abstract class RutasDeLaEntregaYLaLiquidacion extends RutasDeComprasAAliados {
             SesionDeLaPeticion sesion,
             CU113EntregarAnuncio cu113,
             CU114LiquidarPublicidad cu114,
-            PropiedadDeAnunciante propiedad) {
+            PropiedadDeAnunciante propiedad,
+            ConsultarLiquidacionesPendientes pendientes) {
         this.sesionDeEntrega = sesion;
         this.cu113 = cu113;
         this.cu114 = cu114;
         this.propiedadDeEntrega = propiedad;
+        this.liquidacionesPendientes = pendientes;
     }
 
     // ------------------------------------------------------------------ CU-113 --
@@ -138,8 +144,20 @@ abstract class RutasDeLaEntregaYLaLiquidacion extends RutasDeComprasAAliados {
         Traza.marcarCasoDeUso("CU-114", periodo);
         propiedadDeEntrega.exigirCuenta(cuentaId, sesionDeEntrega.actual(), sesionDeEntrega.permisos());
 
-        var total = cu114.consumoDelPeriodo(cuentaId, periodo, sesionDeEntrega.actual());
-        return ResponseEntity.ok(MapeoDePublicidad.consumo(cuentaId, periodo, total));
+        var consumido = cu114.consumoDelPeriodo(cuentaId, periodo, sesionDeEntrega.actual());
+        return ResponseEntity.ok(MapeoDePublicidad.consumo(cuentaId, periodo, consumido));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_LIQUIDAR")
+    public ResponseEntity<PaginaDeLiquidacionesPendientes> listarLiquidacionesPendientes(
+            Integer limite, String despuesDePeriodo, UUID despuesDeCuenta) {
+        Traza.marcarCasoDeUso("CU-114", "pendientes");
+        return ResponseEntity.ok(MapeoDePublicidad.pendientes(liquidacionesPendientes.pendientes(
+                limite,
+                Optional.ofNullable(despuesDePeriodo),
+                Optional.ofNullable(despuesDeCuenta),
+                sesionDeEntrega.actual())));
     }
 
     @Override

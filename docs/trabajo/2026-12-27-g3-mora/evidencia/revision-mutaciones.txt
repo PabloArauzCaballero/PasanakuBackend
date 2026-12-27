@@ -1,0 +1,14 @@
+Cada cambio revertido por separado; CU25AvisoRepetidoYSinConfirmarTest, 5 pruebas.
+
+== recibir: WHERE v.estado = 'YA_NO_SE_DEBE' -> WHERE true
+CU25AvisoRepetidoYSinConfirmarTest > evento duplicado: con el expediente ya avisado, otro mensaje no abre otro ni avisa dos veces FAILED
+CU25AvisoRepetidoYSinConfirmarTest > evento duplicado: otro aviso de la misma cuota no reinicia uno abierto ni uno confirmado > [1] estado=PENDIENTE FAILED
+CU25AvisoRepetidoYSinConfirmarTest > evento duplicado: otro aviso de la misma cuota no reinicia uno abierto ni uno confirmado > [2] estado=POR_CONFIRMAR FAILED
+CU25AvisoRepetidoYSinConfirmarTest > evento duplicado: otro aviso de la misma cuota no reinicia uno abierto ni uno confirmado > [3] estado=AVISADO FAILED
+5 tests completed, 4 failed
+
+== AvisarDeNuevo.pendiente: sin el control sinConfirmar
+CU25AvisoRepetidoYSinConfirmarTest > rechaza avisar sin confirmar: al recuperar la cuenta no sale nada; cuando se confirma, sale un solo aviso FAILED
+5 tests completed, 1 failed
+
+== con el codigo de la rama: 5 pruebas, 0 rojos

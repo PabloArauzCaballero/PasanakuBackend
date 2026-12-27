@@ -2,6 +2,8 @@ package bo.aportaya.publicidad;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.publicidad.aplicacion.AvisosDeCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
@@ -14,11 +16,17 @@ import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +36,8 @@ import org.junit.jupiter.api.BeforeEach;
  * DECLARADO {@link DobleDeNucleo} del contrato {@code BilleteraDeCompras} (regla 65). Datos SINTETICOS.
  */
 abstract class BaseDeCompras extends BaseDeLaTienda {
+
+    static final ObjectMapper JSON = new ObjectMapper();
 
     /** SINTETICO: solo de estas pruebas. */
     static final String SECRETO = "secreto-sintetico-de-las-pruebas-de-entrega";
@@ -55,7 +65,13 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                 new CU167EntregarConCodigo(new CodigosDeEntregaRepositorio(), SECRETO, Duration.ofMinutes(10), 5),
                 new SucursalesRepositorio(),
                 new AutorizacionDeEntrega(new RolesDelSocio(new VinculosDelSocioRepositorio())),
-                new EsperaDeReintentos(Duration.ofMinutes(1), Duration.ofMinutes(30), 3),
+                new EsperaDeReintentos(
+                        Duration.ofMinutes(1),
+                        Duration.ofMinutes(30),
+                        3,
+                        Duration.ofMinutes(10),
+                        Duration.ofMinutes(2)),
+                avisos(),
                 transaccion.getTransactionManager(),
                 () -> Instant.now().plus(adelanto),
                 7);
@@ -76,6 +92,30 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
     }
 
     // ------------------------------------------------------------------ apoyo
+
+    /** Lo que se publico de esa compra, en el orden de su {@code version}. */
+    List<JsonNode> avisosDe(UUID compra) throws IOException {
+        List<JsonNode> todos = new ArrayList<>();
+        for (var f : dslFixtura.fetch(
+                """
+                SELECT payload::text FROM publicidad.evento_dominio
+                 WHERE tipo = 'publicidad.compra_actualizada' AND agregado_id = ?
+                """,
+                compra)) {
+            todos.add(JSON.readTree(f.get(0, String.class)));
+        }
+        todos.sort(Comparator.comparingInt(e -> e.path("version").asInt()));
+        return todos;
+    }
+
+    List<String> hechosDe(UUID compra) throws IOException {
+        return avisosDe(compra).stream().map(e -> e.path("hecho").asText()).toList();
+    }
+
+    AvisosDeCompra avisos() {
+        return new AvisosDeCompra(new VinculosDelSocioRepositorio(), new Outbox("publicidad"), () -> Instant.now()
+                .plus(adelanto));
+    }
 
     Vista comprar(String clave, UUID publicacion, String monto) {
         return cu139.comprar(
@@ -121,6 +161,12 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
         return dslFixtura
                 .fetchOne("SELECT estado FROM publicidad.compra_a_aliado WHERE id = ?", compraId)
                 .get(0, String.class);
+    }
+
+    UUID idPorClave(String clave) {
+        return dslFixtura
+                .fetchOne("SELECT id FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave)
+                .get(0, UUID.class);
     }
 
     String estadoPorClave(String clave) {

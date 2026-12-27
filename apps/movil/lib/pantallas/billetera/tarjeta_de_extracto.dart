@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'textos.dart';
+import 'textos_del_extracto.dart';
 
 /// El extracto generado como un comprobante: el período arriba, el saldo al cierre como cifra
 /// protagonista y la cantidad de movimientos debajo. Solo lo que el servidor devuelve.
@@ -17,12 +18,16 @@ class TarjetaDeExtracto extends StatelessWidget {
     required this.saldoFinal,
     required this.moneda,
     this.cantidadMovimientos,
+    this.diasSinCerrar = false,
   });
   final DateTime desde;
   final DateTime hasta;
   final String saldoFinal;
   final String moneda;
   final int? cantidadMovimientos;
+
+  /// Hay días del período sin cierre de Contabilidad: el PDF lo dice y la pantalla también.
+  final bool diasSinCerrar;
 
   /// «1 sep 2026 – 30 sep 2026».
   static String textoDelPeriodo(DateTime desde, DateTime hasta) =>
@@ -68,6 +73,13 @@ class TarjetaDeExtracto extends StatelessWidget {
               estilo: Tipo.cifraGrande.copyWith(color: t.text),
             ),
           ),
+          if (diasSinCerrar) ...[
+            const SizedBox(height: Espacio.s2),
+            Text(
+              TextosDelExtracto.diasSinCerrar,
+              style: Tipo.cuerpoChico.copyWith(color: t.text2),
+            ),
+          ],
           if (cantidadMovimientos != null) ...[
             const SizedBox(height: Espacio.s4),
             Divider(height: 1, color: t.border),

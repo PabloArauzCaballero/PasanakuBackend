@@ -135,9 +135,11 @@ class CU17Test extends BaseDeBilletera {
 
         // F1.L1.M10 · R-BIL-32: lo levanta otra persona que la que lo registro.
         ContextoSesion otra = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), otra));
+        transaccion.execute(
+                t -> bloqueoCU.levantar(b.bloqueoId(), bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO, otra));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), otra)))
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        bloqueoCU.levantar(b.bloqueoId(), bo.aportaya.nucleofinanciero.dominio.Ajenos.NINGUNO, otra)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no esta vigente");
     }

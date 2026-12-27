@@ -34,7 +34,7 @@ const celda = (p: PruebaDeContinuidadEnLista, clave: string): Celda => {
 
 /**
  * CU-56 · pruebas de continuidad (`listarPruebasDeContinuidad`). Lectura con RESPONSABLE_RIESGOS o AUDITORIA_LEER;
- * registrar (`registrarPruebaDeContinuidad`) solo el rol RESPONSABLE_RIESGOS. Una prueba registrada es evidencia ante
+ * registrar (`registrarPruebaDeContinuidad`) exige RIESGO_OPERATIVO_REGISTRAR. Una prueba registrada es evidencia ante
  * el regulador: no se edita ni se elimina (el contrato no tiene esas operaciones).
  */
 @Component({
@@ -56,7 +56,7 @@ export class PantallaDeContinuidad {
   protected readonly celda = celda
   protected readonly bandeja = crearBandeja<PruebaDeContinuidadEnLista>({ cargador: cargadorDePruebas(), camposDeBusqueda: camposDeCelda(COLUMNAS, celda) })
   protected readonly identidad = (p: PruebaDeContinuidadEnLista) => p.pruebaId
-  protected readonly puedeRegistrar = computed(() => tieneAlguno(this.sesion, ['RESPONSABLE_RIESGOS']))
+  protected readonly puedeRegistrar = computed(() => tieneAlguno(this.sesion, ['RIESGO_OPERATIVO_REGISTRAR']))
   protected readonly registrando = signal(false)
   protected readonly recibo = signal<string | null>(null)
 

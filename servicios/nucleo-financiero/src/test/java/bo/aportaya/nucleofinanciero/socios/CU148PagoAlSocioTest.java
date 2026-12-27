@@ -246,6 +246,8 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
     void cuadre() {
         UUID retencion = retenerCompra(persona, cuenta, "45.00", UUID.randomUUID(), Optional.of(socio));
         pagar("pago-" + retencion, retencion);
+        // Otras pruebas dejan en esta misma base billeteras de negocios a las que no les declararon la cuenta.
+        bo.aportaya.nucleofinanciero.PlanDePrueba.deAliados(dslFixtura);
         String consulta =
                 """
                 SELECT c.cuenta_contable_id,

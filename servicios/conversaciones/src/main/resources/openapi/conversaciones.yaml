@@ -66,17 +66,57 @@
 #   AP-CU158-01  NO_SE_DENUNCIA_EL_PROPIO    · no se denuncia un mensaje propio NI el de quien esta de tu mismo lado (solo denuncia quien lo recibio)
 #   AP-CU158-02  MENSAJE_YA_DENUNCIADO       · una denuncia por persona y mensaje
 #   AP-CU158-03  DENUNCIA_YA_RESUELTA        · la denuncia ya tiene decision
+#
+# CU-160 · Pedir ayuda y conversar con soporte (ADR-075)
+#   AP-CU160-01  DEMASIADOS_TICKETS_ABIERTOS · llego al maximo de tickets sin cerrar (409)
+#   AP-CU160-02  MENSAJE_VACIO               · sin texto ni adjunto (422)
+#   AP-CU160-03  TICKET_CERRADO              · el ticket ya termino (409)
+#   AP-CU160-04  LIMITE_DE_ENVIO             · demasiados envios por minuto (429, Retry-After)
+#   AP-CU160-05  ADJUNTO_NO_ADMITIDO         · no es una foto admitida o pesa demasiado (422)
+#   AP-CU160-06  ADJUNTO_NO_DISPONIBLE       · ya se uso, es de otro ticket o de otra persona (409)
+#   AP-CU160-07  ALMACEN_NO_DISPONIBLE       · el almacen de archivos no respondio (503)
+#   AP-CU160-08  ID_CLIENTE_YA_USADO         · el idCliente ya nombra algo en otro ticket (422)
+#   AP-CU160-09  CASOS_DEL_DIA               · con la cuenta suspendida, llego al maximo de casos en 24 horas (429, Retry-After)
+#   AP-SEG-02    CUENTA_SUSPENDIDA           · con la cuenta suspendida, la operacion no esta en su lista o esta apagada (403)
+#
+# CU-161 · Atender los tickets de soporte (ADR-075). Toda ruta /conversaciones/soporte/atencion exige
+# TICKET_ATENDER; un ticket que abrio el propio operador responde 404.
+#   AP-CU161-01  TICKET_YA_TOMADO            · otro operador lo tomo antes (409)
+#   AP-CU161-02  TICKET_DE_OTRO_OPERADOR     · lo atiende otra persona (409)
+#   AP-CU161-03  TRANSICION_NO_ADMITIDA      · el estado actual no admite ese cambio (409)
+#   AP-CU161-04  OPERADOR_NO_DISPONIBLE      · no uso la bandeja hace poco o es la persona del ticket (422)
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.1.0
+  version: 0.5.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
 
 
+    0.5.0 (2026-12-26) · LA OPERACION ADJUNTA A UN TICKET (CU-160), aditivo: `TicketEnAtencion` suma `referenciaVerificada`, si el
+    dueno de la operacion confirmo que es de quien abrio el ticket. La persona no la recibe.
+
+
+    0.4.0 (2026-12-25) · FOTOS Y AUDIOS DEL CHAT POR EL SERVICIO (CU-152), aditivo: `verContenidoDeAdjunto` entrega los bytes a
+    quien participa de la conversacion. Es lo que ya pide la app. La foto y el audio llegan sin la
+    ubicacion ni los datos del telefono (condicion 285). `verAdjunto` contesta 503 si el archivo guardado los lleva: su enlace
+    entrega el original.
+
+
+    0.3.0 (2026-12-25) · CUENTA SUSPENDIDA (CU-134, CU-160), aditivo y detras de un interruptor. Con la cuenta suspendida se puede
+    consultar el horario, abrir, listar, ver, leer, contestar, marcar leido, ver una foto y pedir el boleto de soporte. Lo demas
+    responde 403 AP-SEG-02; si es `listarMisTickets` la que lo responde, el soporte esta apagado para esas cuentas. Hay un maximo
+    de casos en 24 horas (429 AP-CU160-09); contestar no cuenta. `TicketEnAtencion` suma `cuentaSuspendida`, solo para quien
+    atiende: la persona no la recibe, y el motivo no viaja.
+
+
     0.1.0 (2026-12-05) · MARKETPLACE OLA 3, primer contrato (orquestadora). Las operaciones existen y
     responden 501 hasta que los lotes L1 y L2 las implementen; el contrato no cambia por eso.
+
+
+    0.2.0 (2026-12-25) · MOTOR DE SOPORTE (ADR-075, CU-160 y CU-161): tickets entre una persona y el equipo de
+    soporte. Solo agrega rutas bajo /conversaciones/soporte; nada del chat cliente-socio cambia.
 
 servers:
   - url: /api/v1
@@ -298,6 +338,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UrlTemporal' }
+        '404':
+          description: No existe, no es de esa conversacion, esta de baja o la persona no participa
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin rol de participante ni PORTAL_SOCIO (el lado SOCIO entra con PORTAL_SOCIO; el acceso por objeto sigue en el servicio)
+        '401':
+          description: Sin sesion
+
+  /conversaciones/{conversacionId}/adjuntos/{adjuntoId}/contenido:
+    get:
+      operationId: verContenidoDeAdjunto           # CU-152
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna, y la URL de `verAdjunto` no abre en un
+        telefono ni en un navegador. Mismo acceso que `verAdjunto`, comprobado en cada pedido. Content-Type es el tipo
+        detectado al subir (foto o audio), sin la ubicacion ni los datos del telefono; viaja Content-Length y nada se guarda en cache. `verAdjunto` convive hasta que
+        la app y el portal usen esta operacion.
+      parameters:
+        - $ref: '#/components/parameters/ConversacionId'
+        - $ref: '#/components/parameters/AdjuntoId'
+      responses:
+        '200':
+          description: La foto o el audio
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
         '404':
           description: No existe, no es de esa conversacion, esta de baja o la persona no participa
         '503':
@@ -801,8 +868,751 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/soporte/horario:
+    get:
+      operationId: consultarAtencion  # CU-160
+      summary: Horario de atencion y tiempo de primera respuesta vigentes
+      responses:
+        '200':
+          description: Horario vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtencionDeSoporte' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets:
+    post:
+      operationId: abrirTicket  # CU-160
+      summary: Abre un ticket; idempotente por idCliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTicket' }
+      responses:
+        '201':
+          description: Abierto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '200':
+          description: Reintento del mismo idCliente; es el mismo ticket
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '409':
+          description: AP-CU160-01 DEMASIADOS_TICKETS_ABIERTOS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarMisTickets  # CU-160
+      summary: Los tickets de la persona, el movido mas recientemente primero
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTickets' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}:
+    get:
+      operationId: verMiTicket  # CU-160
+      summary: Un ticket propio
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: El ticket
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}/mensajes:
+    post:
+      operationId: escribirEnMiTicket  # CU-160
+      summary: Escribe en el hilo; idempotente por idCliente
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMensajeDeTicket' }
+      responses:
+        '201':
+          description: Enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDeTicket' }
+        '200':
+          description: Reintento del mismo idCliente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDeTicket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU160-03 TICKET_CERRADO · AP-CU160-06 ADJUNTO_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarMensajesDeMiTicket  # CU-160
+      summary: Mensajes del hilo por secuencia (nunca notas internas)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - { name: antesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 1 } }
+        - { name: despuesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 0 } }
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Pagina en orden de secuencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMensajesDeTicket' }
+        '400':
+          description: AP-VAL-02 · antes y despues juntos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}/adjuntos:
+    post:
+      operationId: subirAdjuntoAMiTicket  # CU-160
+      summary: Sube una foto (JPEG, PNG o WebP) para un mensaje posterior
+      description: El tipo se decide por los primeros bytes; se guarda con clave opaca (ADR-034).
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardada, PENDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdjuntoDeTicket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU160-03 TICKET_CERRADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}:
+    get:
+      operationId: verAdjuntoDeMiTicket  # CU-160
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en
+        un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al
+        subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/AdjuntoId'
+      responses:
+        '200':
+          description: La foto
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}/lectura:
+    post:
+      operationId: marcarLeidoMiTicket  # CU-160
+      summary: Avanza la lectura de ese lado (nunca retrocede)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLectura' }
+      responses:
+        '204':
+          description: Leido
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tickets/{ticketId}/cierre:
+    post:
+      operationId: cerrarMiTicket  # CU-160
+      summary: La persona da por terminado su ticket (idempotente)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Cerrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/tiempo-real/boletos:
+    post:
+      operationId: emitirBoletoDeSoporte  # CU-160
+      summary: Boleto de un uso para el WebSocket, con ambito de soporte
+      description: El socket solo avisa (marco novedad_soporte); el contenido se lee por REST.
+      responses:
+        '201':
+          description: Boleto emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoletoDeTiempoReal' }
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets:
+    get:
+      operationId: listarBandejaDeSoporte  # CU-161
+      summary: La bandeja, ordenada por lo que vence antes
+      parameters:
+        - name: estados
+          in: query
+          required: false
+          description: Sin el parametro, los que no estan cerrados.
+          schema: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/EstadoDeTicket' } }
+        - { name: prioridad, in: query, required: false, schema: { $ref: '#/components/schemas/PrioridadDeTicket' } }
+        - { name: categoria, in: query, required: false, schema: { $ref: '#/components/schemas/CategoriaDeTicket' } }
+        - name: asignacion
+          in: query
+          required: false
+          description: Sin el parametro, todos.
+          schema: { $ref: '#/components/schemas/AsignacionDeTicket' }
+        - { name: soloVencidos, in: query, required: false, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeBandeja' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}:
+    get:
+      operationId: verTicketEnAtencion  # CU-161
+      summary: La ficha del ticket para quien atiende
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: La ficha
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/mensajes:
+    post:
+      operationId: responderTicket  # CU-161
+      summary: Escribe en el hilo; idempotente por idCliente
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMensajeDeTicket' }
+      responses:
+        '201':
+          description: Enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDeTicket' }
+        '200':
+          description: Reintento del mismo idCliente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeDeTicket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU160-03 TICKET_CERRADO · AP-CU160-06 ADJUNTO_NO_DISPONIBLE · AP-CU161-02 TICKET_DE_OTRO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarMensajesEnAtencion  # CU-161
+      summary: Mensajes del hilo por secuencia (nunca notas internas)
+      description: Cada lectura queda en registro_acceso_datos (regla 90.2.7).
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - { name: antesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 1 } }
+        - { name: despuesDeSecuencia, in: query, required: false, schema: { type: integer, format: int64, minimum: 0 } }
+        - $ref: '#/components/parameters/Limite'
+      responses:
+        '200':
+          description: Pagina en orden de secuencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMensajesDeTicket' }
+        '400':
+          description: AP-VAL-02 · antes y despues juntos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos:
+    post:
+      operationId: subirAdjuntoEnAtencion  # CU-161
+      summary: Sube una foto (JPEG, PNG o WebP) para un mensaje posterior
+      description: El tipo se decide por los primeros bytes; se guarda con clave opaca (ADR-034).
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardada, PENDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdjuntoDeTicket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU160-03 TICKET_CERRADO · AP-CU161-02 TICKET_DE_OTRO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}:
+    get:
+      operationId: verAdjuntoEnAtencion  # CU-161
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en
+        un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al
+        subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/AdjuntoId'
+      responses:
+        '200':
+          description: La foto
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '503':
+          $ref: '#/components/responses/DependenciaNoDisponible'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/lectura:
+    post:
+      operationId: marcarLeidoEnAtencion  # CU-161
+      summary: Avanza la lectura de ese lado (nunca retrocede)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLectura' }
+      responses:
+        '204':
+          description: Leido
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/toma:
+    post:
+      operationId: tomarTicket  # CU-161
+      summary: Toma un ticket sin asignar (idempotente para quien ya lo tiene)
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      responses:
+        '200':
+          description: Tomado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU161-01 TICKET_YA_TOMADO · AP-CU161-03 TRANSICION_NO_ADMITIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/reasignacion:
+    post:
+      operationId: reasignarTicket  # CU-161
+      summary: Pasa el ticket a otro operador, con motivo
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReasignacion' }
+      responses:
+        '200':
+          description: Reasignado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU161-03 TRANSICION_NO_ADMITIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/prioridad:
+    post:
+      operationId: cambiarPrioridadDeTicket  # CU-161
+      summary: Cambia la prioridad y corre los vencimientos, con motivo
+      description: >-
+        Los vencimientos se mueven por la diferencia entre los dos plazos: lo ya consumido, el tiempo en pausa y el plazo
+        nuevo de una reapertura se conservan.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPrioridad' }
+      responses:
+        '200':
+          description: Cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU161-03 TRANSICION_NO_ADMITIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/estado:
+    post:
+      operationId: cambiarEstadoDeTicket  # CU-161
+      summary: Espera a la persona, retoma, resuelve o cierra
+      description: >-
+        El mensaje va al hilo de la persona. RESUELTO lo exige siempre; ESPERANDO_PERSONA lo exige si lo ultimo del hilo
+        lo escribio la persona (sin una respuesta, el plazo no se pausa). Si falta, 422 AP-CU160-02. Repetir el estado
+        vigente no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEstado' }
+      responses:
+        '200':
+          description: Cambiado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '409':
+          description: AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/notas:
+    get:
+      operationId: listarNotasDeTicket  # CU-161
+      summary: Notas internas; la persona no tiene ninguna ruta que las devuelva
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Notas en orden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeNotas' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+    post:
+      operationId: anotarTicket  # CU-161
+      summary: Agrega una nota interna; idempotente por idCliente
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaNota' }
+      responses:
+        '201':
+          description: Anotada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeTicket' }
+        '200':
+          description: Reintento del mismo idCliente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotaDeTicket' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/historial:
+    get:
+      operationId: listarHistorialDeTicket  # CU-161
+      summary: Quien hizo que y cuando, lo ultimo primero
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeHistorial' }
+        '400':
+          description: AP-VAL-02 · filtro o cursor invalido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/operadores:
+    get:
+      operationId: listarOperadoresDeSoporte  # CU-161
+      summary: Operadores con actividad reciente, para reasignar
+      responses:
+        '200':
+          description: Operadores
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeOperadores' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/operadores/yo:
+    put:
+      operationId: presentarmeComoOperador  # CU-161
+      summary: El alias con el que me ven mis companeros (la persona no lo ve)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaOperador' }
+      responses:
+        '200':
+          description: Vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tiempo-real/boletos:
+    post:
+      operationId: emitirBoletoDeAtencion  # CU-161
+      summary: Boleto de un uso para el WebSocket, con ambito de soporte
+      description: El socket solo avisa (marco novedad_soporte); el contenido se lee por REST.
+      responses:
+        '201':
+          description: Boleto emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoletoDeTiempoReal' }
+        '429':
+          $ref: '#/components/responses/LimiteDeEnvio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
 components:
   parameters:
+    TicketId:
+      name: ticketId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ConversacionId:
       name: conversacionId
       in: path
@@ -845,6 +1655,241 @@ components:
       description: Cursor opaco devuelto como `proximoCursor`, atado al orden y a los filtros con que se emitio.
       schema: { type: string, maxLength: 200 }
   schemas:
+    CategoriaDeTicket:
+      type: string
+      enum: [ACCESO, SEGURIDAD, PAGOS, GRUPO, BILLETERA, TIENDA, CUENTA, OTRO]
+    PrioridadDeTicket:
+      type: string
+      enum: [BAJA, MEDIA, ALTA, URGENTE]
+    AsignacionDeTicket:
+      type: string
+      enum: [TODOS, MIOS, SIN_ASIGNAR]
+    EstadoDeTicket:
+      type: string
+      enum: [ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO]
+    ReferenciaDeTicket:
+      type: object
+      additionalProperties: false
+      required: [tipo, id]
+      description: >-
+        La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si
+        no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`.
+      properties:
+        tipo: { type: string, enum: [MOVIMIENTO, GRUPO, COMPRA] }
+        id: { type: string, format: uuid }
+    EntradaTicket:
+      type: object
+      additionalProperties: false
+      required: [idCliente, categoria, asunto, descripcion]
+      properties:
+        idCliente: { type: string, format: uuid }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        asunto: { type: string, minLength: 3, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 4000 }
+        referencia: { $ref: '#/components/schemas/ReferenciaDeTicket' }
+    Ticket:
+      type: object
+      additionalProperties: false
+      required: [ticketId, codigo, categoria, asunto, estado, ultimaSecuencia, noLeidos, abiertoEn, ultimoMovimientoEn]
+      description: El ticket como lo ve su persona. Sin prioridad, sin responsable y sin version interna (ADR-075).
+      properties:
+        ticketId: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 12 }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        asunto: { type: string, maxLength: 120 }
+        estado: { $ref: '#/components/schemas/EstadoDeTicket' }
+        referencia: { $ref: '#/components/schemas/ReferenciaDeTicket' }
+        ultimaSecuencia: { type: integer, format: int64, minimum: 0 }
+        noLeidos: { type: integer, format: int64, minimum: 0 }
+        abiertoEn: { type: string, format: date-time }
+        ultimoMovimientoEn: { type: string, format: date-time }
+        resueltoEn: { type: string, format: date-time }
+        cerradoEn: { type: string, format: date-time }
+    PaginaDeTickets:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Ticket' } }
+        proximoCursor: { type: string, maxLength: 200 }
+    EntradaMensajeDeTicket:
+      type: object
+      additionalProperties: false
+      required: [idCliente]
+      description: Texto, adjunto o los dos; ninguno es AP-CU160-02.
+      properties:
+        idCliente: { type: string, format: uuid }
+        texto: { type: string, minLength: 1, maxLength: 4000 }
+        adjuntoId: { type: string, format: uuid }
+    LadoDeTicket:
+      type: string
+      enum: [PERSONA, SOPORTE]
+    MensajeDeTicket:
+      type: object
+      additionalProperties: false
+      required: [mensajeId, ticketId, secuencia, lado, esMio, enviadoEn]
+      properties:
+        mensajeId: { type: string, format: uuid }
+        ticketId: { type: string, format: uuid }
+        secuencia: { type: integer, format: int64, minimum: 1 }
+        lado: { $ref: '#/components/schemas/LadoDeTicket' }
+        esMio: { type: boolean }
+        idCliente: { type: string, format: uuid, description: Solo en los mensajes propios }
+        texto: { type: string, maxLength: 4000 }
+        adjunto: { $ref: '#/components/schemas/AdjuntoDeTicket' }
+        enviadoEn: { type: string, format: date-time }
+    PaginaDeMensajesDeTicket:
+      type: object
+      additionalProperties: false
+      required: [elementos, hayAnteriores, hayPosteriores]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/MensajeDeTicket' } }
+        hayAnteriores: { type: boolean }
+        hayPosteriores: { type: boolean }
+    AdjuntoDeTicket:
+      type: object
+      additionalProperties: false
+      required: [adjuntoId, tipoDetectado, bytes]
+      properties:
+        adjuntoId: { type: string, format: uuid }
+        tipoDetectado: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        bytes: { type: integer, format: int64, minimum: 1 }
+    AtencionDeSoporte:
+      type: object
+      additionalProperties: false
+      required: [dias, desde, hasta, zonaHoraria, abiertoAhora, primeraRespuestaMinutos]
+      properties:
+        dias: { type: array, minItems: 1, maxItems: 7, items: { type: string, enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO] } }
+        desde: { type: string, pattern: '^\d{2}:\d{2}$' }
+        hasta: { type: string, pattern: '^\d{2}:\d{2}$' }
+        zonaHoraria: { type: string, maxLength: 40 }
+        abiertoAhora: { type: boolean }
+        primeraRespuestaMinutos: { type: integer, minimum: 1, description: El tiempo mas largo entre prioridades, en horario de atencion }
+    TicketEnAtencion:
+      type: object
+      additionalProperties: false
+      required: [ticketId, codigo, personaId, categoria, asunto, prioridad, estado, asignadoAMi, ultimaSecuencia, version, noLeidos, abiertoEn, ultimoMovimientoEn, vencePrimeraRespuestaEn, venceResolucionEn, vencido, cuentaSuspendida]
+      properties:
+        ticketId: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 12 }
+        personaId: { type: string, format: uuid, description: Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        asunto: { type: string, maxLength: 120 }
+        prioridad: { $ref: '#/components/schemas/PrioridadDeTicket' }
+        estado: { $ref: '#/components/schemas/EstadoDeTicket' }
+        asignadoAMi: { type: boolean }
+        operador: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        referencia: { $ref: '#/components/schemas/ReferenciaDeTicket' }
+        ultimaSecuencia: { type: integer, format: int64, minimum: 0 }
+        version: { type: integer, format: int64, minimum: 0 }
+        noLeidos: { type: integer, format: int64, minimum: 0 }
+        abiertoEn: { type: string, format: date-time }
+        ultimoMovimientoEn: { type: string, format: date-time }
+        vencePrimeraRespuestaEn: { type: string, format: date-time }
+        primeraRespuestaEn: { type: string, format: date-time }
+        venceResolucionEn: { type: string, format: date-time }
+        proximoVencimientoEn: { type: string, format: date-time, description: Ausente en pausa, resuelto o cerrado }
+        vencido: { type: boolean }
+        cuentaSuspendida: { type: boolean, description: La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo }
+        referenciaVerificada:
+          type: boolean
+          description: >-
+            Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no
+            «es de otra persona».
+        resueltoEn: { type: string, format: date-time }
+        cerradoEn: { type: string, format: date-time }
+    PaginaDeBandeja:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/TicketEnAtencion' } }
+        proximoCursor: { type: string, maxLength: 200 }
+    EntradaReasignacion:
+      type: object
+      additionalProperties: false
+      required: [operadorId, motivo]
+      properties:
+        operadorId: { type: string, format: uuid }
+        motivo: { type: string, minLength: 3, maxLength: 300 }
+    EntradaPrioridad:
+      type: object
+      additionalProperties: false
+      required: [prioridad, motivo]
+      properties:
+        prioridad: { $ref: '#/components/schemas/PrioridadDeTicket' }
+        motivo: { type: string, minLength: 3, maxLength: 300 }
+    EntradaEstado:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO] }
+        mensaje: { type: string, minLength: 1, maxLength: 4000, description: Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona }
+    EntradaNota:
+      type: object
+      additionalProperties: false
+      required: [idCliente, texto]
+      properties:
+        idCliente: { type: string, format: uuid }
+        texto: { type: string, minLength: 1, maxLength: 2000 }
+    NotaDeTicket:
+      type: object
+      additionalProperties: false
+      required: [notaId, texto, autor, esMia, creadaEn]
+      properties:
+        notaId: { type: string, format: uuid }
+        texto: { type: string, maxLength: 2000 }
+        autor: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        esMia: { type: boolean }
+        creadaEn: { type: string, format: date-time }
+    PaginaDeNotas:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/NotaDeTicket' } }
+        proximoCursor: { type: string, maxLength: 200 }
+    EventoDeTicket:
+      type: object
+      additionalProperties: false
+      required: [version, tipo, ocurridoEn]
+      properties:
+        version: { type: integer, format: int64, minimum: 1 }
+        tipo: { type: string, enum: [ABIERTO, MENSAJE, TOMADO, REASIGNADO, PRIORIDAD, ESTADO, NOTA] }
+        actor: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        porLaPersona: { type: boolean }
+        de: { type: string, maxLength: 60 }
+        a: { type: string, maxLength: 60 }
+        motivo: { type: string, maxLength: 300 }
+        ocurridoEn: { type: string, format: date-time }
+    PaginaDeHistorial:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/EventoDeTicket' } }
+        proximoCursor: { type: string, maxLength: 200 }
+    OperadorDeSoporte:
+      type: object
+      additionalProperties: false
+      required: [operadorId, alias, soyYo]
+      properties:
+        operadorId: { type: string, format: uuid }
+        alias: { type: string, maxLength: 40 }
+        soyYo: { type: boolean }
+    ListaDeOperadores:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/OperadorDeSoporte' } }
+    EntradaOperador:
+      type: object
+      additionalProperties: false
+      required: [alias]
+      properties:
+        alias: { type: string, minLength: 2, maxLength: 40 }
     EntradaIniciarConversacion:
       type: object
       additionalProperties: false
@@ -1165,7 +2210,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     LimiteDeEnvio:
-      description: AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After
+      description: AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After
       headers:
         Retry-After:
           schema: { type: integer, minimum: 1 }

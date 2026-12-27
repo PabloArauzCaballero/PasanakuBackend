@@ -16,10 +16,9 @@ import { textosContabilidad } from '../textos'
 const t = textosContabilidad.presupuesto
 const periodo = (p: PartidaPresupuestaria) => nombreDelPeriodo(p.anio, p.mes)
 
+/** El presupuesto y el período van debajo del centro de costo: en su propia columna, en tablet, la desviación quedaba cortada. */
 const COLUMNAS: Columna<PartidaPresupuestaria>[] = [
   { clave: 'centroCostoNombre', titulo: 'Centro de costo' },
-  { clave: 'presupuestoNombre', titulo: 'Presupuesto' },
-  { clave: 'fechaInicioPeriodo', titulo: 'Período' },
   { clave: 'montoPresupuestado', titulo: 'Presupuestado', numerica: true },
   { clave: 'montoEjecutado', titulo: 'Ejecutado', numerica: true },
   { clave: 'partidaId', titulo: 'Desviación', numerica: true },
@@ -74,9 +73,8 @@ const EXPORTABLES = [
                 @if (sobre(p)) { <span class="marca">{{ t.sobreEjecutado }}</span> }
               </span>
             }
-            @case ('fechaInicioPeriodo') { {{ periodo(p) }} }
             @case ('estado') { <ap-chip-estado [tono]="p.estado === 'APROBADO' ? 'ok' : 'neutro'">{{ etiqueta(p) }}</ap-chip-estado> }
-            @default { <span class="texto">{{ p[columna.clave] }}</span> }
+            @default { <span class="texto">{{ p.centroCostoNombre }}<span class="detalle">{{ p.presupuestoNombre }} · {{ periodo(p) }}</span></span> }
           }
         </ng-template>
       </ap-tabla-por-cursor>
@@ -84,7 +82,8 @@ const EXPORTABLES = [
   `,
   styles: `
     /* Los textos largos se parten en la celda: así la tabla entra en su marco y la columna fija de acciones no tapa un importe. */
-    .texto { display: inline-block; min-width: 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .texto { display: inline-block; flex: 1 1 8rem; min-width: 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .detalle { display: block; color: var(--text-2); font: var(--t-ayuda); }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s3); }
     .desviacion { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); justify-content: flex-end; }

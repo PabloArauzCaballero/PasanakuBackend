@@ -57,6 +57,9 @@ class CuentasBancariasControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
@@ -76,6 +79,9 @@ class CuentasBancariasControllerWebTest {
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
 
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
+
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/cuentas-bancarias")
                 .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -92,7 +98,8 @@ class CuentasBancariasControllerWebTest {
         void caminoFeliz() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
             when(confirmadas.registrar(any(), any(), any()))
-                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true));
+                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(
+                            CUENTA, "****3456", "PENDIENTE", true, "Banco"));
 
             String cuerpo = registrar(CUERPO)
                     .andExpect(status().isCreated())
@@ -116,7 +123,7 @@ class CuentasBancariasControllerWebTest {
             var visto = new java.util.concurrent.atomic.AtomicReference<java.util.Map<String, String>>();
             when(confirmadas.registrar(any(), any(), any())).thenAnswer(invocacion -> {
                 visto.set(org.slf4j.MDC.getCopyOfContextMap());
-                return new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true);
+                return new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true, "Banco");
             });
 
             registrar(CUERPO).andExpect(status().isCreated());
@@ -136,7 +143,8 @@ class CuentasBancariasControllerWebTest {
         void reintento() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
             when(confirmadas.registrar(any(), any(), any()))
-                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", false));
+                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(
+                            CUENTA, "****3456", "PENDIENTE", false, "Banco"));
 
             registrar(CUERPO)
                     .andExpect(status().isOk())
@@ -169,7 +177,8 @@ class CuentasBancariasControllerWebTest {
         void loQueLlegaAlCasoDeUso() throws Exception {
             when(titular.esElMismo(any(), any(), any())).thenReturn(true);
             when(confirmadas.registrar(any(), any(), any()))
-                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true));
+                    .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(
+                            CUENTA, "****3456", "PENDIENTE", true, "Banco"));
 
             registrar(CUERPO).andExpect(status().isCreated());
 

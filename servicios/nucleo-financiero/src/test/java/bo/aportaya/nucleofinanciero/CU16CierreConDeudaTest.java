@@ -35,22 +35,14 @@ class CU16CierreConDeudaTest extends BaseDeBilletera {
     private final AtomicReference<String> estadoDeAportes = new AtomicReference<>();
     private final AtomicInteger codigoDeAportes = new AtomicInteger(200);
     private HechosPorHttp hechos;
-    private UUID participante;
 
     @BeforeEach
     void iniciar() throws IOException {
-        participante = UUID.randomUUID();
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
-            String ruta = exchange.getRequestURI().getPath();
-            boolean deGrupos = ruta.equals("/grupos/participaciones");
-            String cuerpo = deGrupos
-                    ? "[{\"grupoId\":\"%s\",\"participanteId\":\"%s\",\"estado\":\"ACTIVO\"}]"
-                            .formatted(UUID.randomUUID(), participante)
-                    : estadoDeAportes.get();
-            byte[] raw = cuerpo.getBytes(StandardCharsets.UTF_8);
+            byte[] raw = estadoDeAportes.get().getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(deGrupos ? 200 : codigoDeAportes.get(), raw.length);
+            exchange.sendResponseHeaders(codigoDeAportes.get(), raw.length);
             try (var salida = exchange.getResponseBody()) {
                 salida.write(raw);
             }
@@ -90,8 +82,8 @@ class CU16CierreConDeudaTest extends BaseDeBilletera {
     }
 
     private static String pagos(int abiertas, String deuda) {
-        return "{\"alDia\":%s,\"totalAportado\":\"0.00\",\"deudaVigente\":\"%s\",\"porAportar\":\"0.00\",\"obligacionesAbiertas\":%d,\"moneda\":\"BOB\"}"
-                .formatted(abiertas == 0, deuda, abiertas);
+        return "{\"obligacionesAbiertas\":%d,\"porMoneda\":[{\"moneda\":\"BOB\",\"deudaVigente\":\"%s\",\"porAportar\":\"0.00\"}]}"
+                .formatted(abiertas, deuda);
     }
 
     @Test

@@ -1,0 +1,77 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "verMiTicket",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "98a877d3-338b-4335-8b23-34e6cc33bb08",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "54ad639d-bd95-46a1-8938-e53c1242ea3e"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "98a877d3-338b-4335-8b23-34e6cc33bb08",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "54ad639d-bd95-46a1-8938-e53c1242ea3e"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "98a877d3-338b-4335-8b23-34e6cc33bb08",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "54ad639d-bd95-46a1-8938-e53c1242ea3e"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-verMiTicket-rechazo"
+      }
+    }
+  }
+}

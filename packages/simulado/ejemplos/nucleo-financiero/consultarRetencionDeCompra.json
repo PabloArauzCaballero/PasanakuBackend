@@ -1,0 +1,46 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarRetencionDeCompra",
+  "metodo": "get",
+  "ruta": "/billetera/retenciones-de-compra/{compraId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "25fe43a1-f3c4-42ff-863a-915e19c316a0",
+        "retencion": {
+          "retencionId": "cde7712d-9038-4fa5-8ddf-8e885e2070d2",
+          "estado": "VIGENTE",
+          "expiraEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "25fe43a1-f3c4-42ff-863a-915e19c316a0",
+        "retencion": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "25fe43a1-f3c4-42ff-863a-915e19c316a0",
+        "retencion": {
+          "retencionId": "cde7712d-9038-4fa5-8ddf-8e885e2070d2",
+          "estado": "LIBERADA",
+          "expiraEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU13-12",
+        "mensaje": "Segundo factor requerido",
+        "detalle": {},
+        "trazaId": "traza-consultarRetencionDeCompra-rechazo"
+      }
+    }
+  }
+}

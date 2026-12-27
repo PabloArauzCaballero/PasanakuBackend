@@ -177,6 +177,9 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       paso: switch (r.campoError) {
         CampoDeErrorApi.contrasena => PasoAlta.cuenta,
         CampoDeErrorApi.fechaExpiracion => PasoAlta.documento,
+        CampoDeErrorApi.nombres ||
+        CampoDeErrorApi.apellidos ||
+        CampoDeErrorApi.fechaNacimiento => PasoAlta.datos,
         null => state.paso,
       },
       error: r.error,

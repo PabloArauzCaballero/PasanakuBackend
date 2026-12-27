@@ -1,0 +1,82 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarTableros",
+  "metodo": "get",
+  "ruta": "/indicadores/tableros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "ca8ac879-2959-4c5d-83d3-a424f3e434d6",
+            "nombre": "nombre",
+            "granularidad": "DIA",
+            "propio": true,
+            "tarjetas": [
+              {
+                "codigo": "codigo",
+                "forma": "CIFRA",
+                "sinPermiso": true
+              }
+            ],
+            "areas": [
+              "FINANCIERO"
+            ],
+            "version": 1,
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "ca8ac879-2959-4c5d-83d3-a424f3e434d6",
+            "nombre": "nombre",
+            "granularidad": "DIA",
+            "propio": true,
+            "tarjetas": [
+              {
+                "codigo": "codigo",
+                "forma": "CIFRA",
+                "sinPermiso": true
+              }
+            ],
+            "areas": [
+              "FINANCIERO"
+            ],
+            "version": 1,
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU240-05",
+        "mensaje": "Ajeno",
+        "detalle": {},
+        "trazaId": "traza-listarTableros-rechazo"
+      }
+    }
+  }
+}

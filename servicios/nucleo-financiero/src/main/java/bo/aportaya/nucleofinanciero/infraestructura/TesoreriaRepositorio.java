@@ -162,11 +162,15 @@ public class TesoreriaRepositorio {
         return dsl.fetch(
                         """
                 SELECT r.id, r.transaccion_original_id, r.transaccion_reverso_id, r.autorizada_por, r.tipo, r.motivo,
-                       r.monto_reversado, t.moneda, r.estado, r.solicitada_en, r.ejecutada_en
-                  FROM nucleo_financiero.reverso_transaccion r
+                       r.monto_reversado, t.moneda, r.estado_real AS estado, r.solicitada_en,
+                       CASE WHEN r.estado_real = 'EJECUTADO' THEN r.ejecutada_en END AS ejecutada_en
+                  -- AP-CU14-03: autorizado sin transaccion de reverso = la plata ya se habia gastado y no se movio nada.
+                  FROM (SELECT x.*, CASE WHEN x.estado = 'EJECUTADO' AND x.transaccion_reverso_id IS NULL
+                                         THEN 'PENDIENTE_DE_RESTITUCION' ELSE x.estado END AS estado_real
+                          FROM nucleo_financiero.reverso_transaccion x) r
                   -- EJEC-7: la moneda del monto es la de la transaccion original del mayor (NOT NULL, FK NOT NULL).
                   JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_original_id
-                 WHERE r.estado = ANY(?::varchar[])"""
+                 WHERE r.estado_real = ANY(?::varchar[])"""
                                 + cursor
                                 + " ORDER BY r.solicitada_en DESC, r.id DESC LIMIT ?",
                         parametros.toArray())

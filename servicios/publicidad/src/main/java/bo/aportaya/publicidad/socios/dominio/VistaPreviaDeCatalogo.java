@@ -1,15 +1,15 @@
 package bo.aportaya.publicidad.socios.dominio;
 
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * CU-144 paso 3 · la vista previa de una carga, sin base ni almacen: el formato REAL de la planilla (CSV o XLSX por sus
@@ -19,64 +19,35 @@ import java.util.Set;
  */
 public final class VistaPreviaDeCatalogo {
 
-    static final int IMAGEN_MAXIMA = 5 * 1024 * 1024;
-    static final long IMAGENES_DESCOMPRIMIDAS_MAXIMO = 200L * 1024 * 1024;
-    static final int ENTRADAS_MAXIMAS = 1000;
-    private static final Set<String> IMAGENES =
-            Set.of(TipoRealDeArchivo.JPEG, TipoRealDeArchivo.PNG, TipoRealDeArchivo.WEBP);
-
     private VistaPreviaDeCatalogo() {}
 
-    /** {@code tipos}: nombre dentro del ZIP → tipo real, o null si no es una imagen admitida. */
-    public record Preparada(
-            String formato, List<Fila> filas, int conError, Map<String, byte[]> imagenes, Map<String, String> tipos) {}
+    public record Preparada(String formato, List<Fila> filas, int conError, ImagenesDelZip imagenes) {}
 
-    public static Preparada preparar(byte[] planilla, byte[] zip, Set<String> categorias, LocalDate hoy) {
+    /** @param zip abre el ZIP de imagenes desde el principio cada vez, o null si no se mando */
+    public static Preparada preparar(
+            byte[] planilla, Supplier<InputStream> zip, Set<String> categorias, LocalDate hoy) {
         String formato = TipoRealDeArchivo.de(planilla)
                 .map(t -> TipoRealDeArchivo.ZIP.equals(t) ? "XLSX" : TipoRealDeArchivo.CSV.equals(t) ? "CSV" : null)
                 .orElseThrow(() -> new PlanillaDeCatalogo.PlanillaInvalida("La planilla no es CSV ni XLSX."));
         List<Map<String, String>> leidas = PlanillaDeCatalogo.leer(planilla, formato);
-        Map<String, byte[]> imagenes = new HashMap<>();
-        Map<String, String> tipos = new HashMap<>();
-        // Cada imagen se guarda sin sus metadatos (CU-147).
-        // La que no se limpia, no se abre o declara demasiados pixeles se rechaza, igual que al subirla de a una.
-        (zip == null || zip.length == 0 ? Map.<String, byte[]>of() : imagenesDelZip(zip)).forEach((n, b) -> {
-            String tipo = TipoRealDeArchivo.de(b).filter(IMAGENES::contains).orElse(null);
-            var limpia = Optional.ofNullable(tipo)
-                    .flatMap(t -> ImagenSinMetadatos.de(b, t).filter(i -> MedidasDeImagen.admite(i, t)));
-            imagenes.put(n, limpia.orElse(b));
-            tipos.put(n, limpia.isPresent() ? tipo : null);
-        });
+        var imagenes = ImagenesDelZip.de(zip);
         List<Fila> filas = new ArrayList<>();
         Set<String> titulos = new HashSet<>();
         int conError = 0;
         for (int i = 0; i < leidas.size(); i++) {
             var datos = leidas.get(i);
-            var errores = ValidadorDeFila.validar(datos, categorias, tipos, titulos, hoy);
+            var errores = ValidadorDeFila.validar(datos, categorias, imagenes.tipos(), titulos, hoy);
             if (datos.get("titulo") != null) {
                 titulos.add(datos.get("titulo").toLowerCase(Locale.ROOT));
             }
             conError += errores.isEmpty() ? 0 : 1;
             filas.add(new Fila(i + 1, errores.isEmpty() ? "VALIDA" : "CON_ERROR", datos, null, errores, null));
         }
-        return new Preparada(formato, filas, conError, imagenes, tipos);
+        return new Preparada(formato, filas, conError, imagenes);
     }
 
-    /**
-     * Nombre → bytes de cada imagen del ZIP. Todo lo inflado cuenta contra el tope total (tambien lo descartado), con un
-     * tope de entradas (R0-641 #2); una imagen de mas de 5 MB queda vacia: IMAGEN_NO_ADMITIDA en su celda.
-     */
-    static Map<String, byte[]> imagenesDelZip(byte[] zip) {
-        if (TipoRealDeArchivo.de(zip).filter(TipoRealDeArchivo.ZIP::equals).isEmpty()) {
-            throw new PlanillaDeCatalogo.PlanillaInvalida("El archivo de imagenes no es un ZIP.");
-        }
-        Map<String, byte[]> salida = new HashMap<>();
-        ZipAcotado.recorrer(
-                zip,
-                new ZipAcotado.Topes(IMAGENES_DESCOMPRIMIDAS_MAXIMO, IMAGEN_MAXIMA, ENTRADAS_MAXIMAS),
-                e -> true,
-                (e, b) -> salida.put(
-                        e.getName().substring(e.getName().lastIndexOf('/') + 1), b == null ? new byte[0] : b));
-        return salida;
+    /** Lo que puede ocupar una carga ya descomprimida, que no se sabe por lo que pesa el archivo: es lo que se reserva. */
+    public static long descomprimidoMaximo(boolean conImagenes) {
+        return LibroXlsx.XML_MAXIMO + (conImagenes ? ImagenesDelZip.DESCOMPRIMIDAS_MAXIMO : 0);
     }
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../atomos/avatar.dart';
 import '../../atomos/hundido_al_tocar.dart';
+import '../../atomos/tinte.dart';
 import '../../tokens/tokens.dart';
 
 /// Una conversación en la lista «Mensajes»: avatar, nombre, último mensaje, hora y
@@ -19,6 +22,7 @@ class FilaDeChat extends StatelessWidget {
     this.bloqueada = false,
     this.imagen,
     this.onTap,
+    this.tinte,
   });
 
   final String nombre;
@@ -29,6 +33,9 @@ class FilaDeChat extends StatelessWidget {
   final bool bloqueada;
   final ImageProvider? imagen;
   final VoidCallback? onTap;
+
+  /// El tono del negocio (`tinteDe` de su id).
+  final Tinte? tinte;
 
   String get _sinLeer => switch (noLeidos) {
     0 => '',
@@ -68,7 +75,7 @@ class FilaDeChat extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Avatar(nombre: nombre, imagen: imagen),
+                  Avatar(nombre: nombre, imagen: imagen, tinte: tinte),
                   const SizedBox(width: Espacio.s3),
                   Expanded(
                     child: Column(
@@ -138,13 +145,10 @@ class _Lateral extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (bloqueada) Icon(Icons.block, size: Espacio.s4, color: t.text3),
+            if (bloqueada)
+              Icon(IconosDeMarca.rechazado, size: Espacio.s4, color: t.text3),
             if (silenciada)
-              Icon(
-                Icons.notifications_off_outlined,
-                size: Espacio.s4,
-                color: t.text3,
-              ),
+              Icon(IconosDeMarca.silenciado, size: Espacio.s4, color: t.text3),
             if (noLeidos > 0) ...[
               const SizedBox(width: Espacio.s1),
               DecoratedBox(

@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -53,7 +54,7 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
         fixtura.aportarAlFondo(fondo, e.participanteId(), saldoDelFondo, saldoDelFondo);
         var registro = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
-                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        "EXP-" + SufijoUnico.nuevo(),
                         usuario,
                         e.participanteId(),
                         e.grupoId(),

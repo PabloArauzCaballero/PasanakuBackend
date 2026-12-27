@@ -136,7 +136,9 @@ if [ "$ESCENARIO" = actualizacion ]; then
   PSQL_ADMIN -tA -c "$CONTEOS" > "$D3_DIR/conteos-despues.txt"
   perdidas="$(join -t= -j1 <(sort "$D3_DIR/conteos-antes.txt") <(sort "$D3_DIR/conteos-despues.txt") | awk -F= '$3<$2' | wc -l)"
   log "actualizacion: tablas que PERDIERON filas tras aplicar el esquema nuevo: $perdidas"
-  bash "$RAIZ/despliegue/ensayos/arranque/comparar_esquemas.sh" | tee "$EVID/esquema-deriva-$ETQ.txt" | tail -40
+  [ "$perdidas" = 0 ] || RC=32
+  bash "$RAIZ/despliegue/ensayos/arranque/comparar_esquemas.sh" 2>&1 | tee "$EVID/esquema-deriva-$ETQ.txt" | tail -40
+  [ "${PIPESTATUS[0]}" = 0 ] || { log "esquema: la base actualizada NO quedo igual que una nueva"; RC=31; }
   log "esquema: SEGUNDA corrida (idempotencia: no debe agregar columnas ni cambiar restricciones)"
   app up --no-deps esquema 2>&1 | grep -E "esquema:   \+|expandidas|actualizadas|exited with|ERROR|DETAIL|HINT|esquema: listo" | sed 's/^esquema-1  | //'
 fi

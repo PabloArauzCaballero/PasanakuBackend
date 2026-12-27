@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
+import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.infraestructura.BloqueoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -16,6 +17,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -137,8 +139,15 @@ public class CU17BloquearPorAutoridad {
     }
 
     /** Levantar: la misma autoridad lo ordena, y recien ahi vuelve el saldo. */
+    /** El negocio o el grupo de la billetera bloqueada: a su dueno se le pregunta antes de abrir la transaccion. */
+    @Transactional(readOnly = true)
+    public Ajenos porComprobar(UUID bloqueoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> Ajenos.de(bloqueos.titulares(dsl, bloqueoId)));
+    }
+
+    /** {@code comprobados}: los que {@link InteresEnLaBilletera} comprobo que no son de quien levanta. */
     @Transactional
-    public SalidaLevantamiento levantar(UUID bloqueoId, ContextoSesion ctx) {
+    public SalidaLevantamiento levantar(UUID bloqueoId, Ajenos comprobados, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -150,6 +159,8 @@ public class CU17BloquearPorAutoridad {
                         CodigoError.de(17, 4),
                         "Quien registro el bloqueo no puede levantarlo: lo levanta otra persona.");
             }
+            // R-BIL-46: el titular de la billetera tampoco levanta su propio bloqueo.
+            SinInteres.EN_EL_BLOQUEO.exigir(bloqueos.titulares(dsl, bloqueoId), comprobados, Set.of(ctx.usuarioId()));
             if (!bloqueos.levantar(dsl, bloqueoId, ctx.usuarioId(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(17, 5), "Ese bloqueo no esta vigente.");
             }

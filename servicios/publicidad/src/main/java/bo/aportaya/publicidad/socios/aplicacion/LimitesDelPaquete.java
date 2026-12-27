@@ -5,6 +5,7 @@ import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio.Capacidad;
 import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio.Tope;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.IntSupplier;
@@ -35,17 +36,38 @@ public class LimitesDelPaquete {
         exigirCupo(dsl, socioId, tope, actuales, "AP-CU175-05");
     }
 
+    /**
+     * La planilla entera o nada (CU-144): el paquete incluye la importacion, tiene lugar para {@code cuantos} productos mas y
+     * admite sus categorias. Se pregunta al cargarla, para no revisar en vano, y otra vez al confirmarla.
+     */
+    public void exigirImportacion(
+            DSLContext dsl, UUID socioId, int cuantos, Collection<String> categorias, IntSupplier actuales) {
+        exigirIncluido(dsl, socioId, Capacidad.IMPORTACION);
+        exigirCupo(dsl, socioId, Tope.PRODUCTOS, cuantos, actuales, "AP-CU175-05");
+        categorias.stream().distinct().sorted().forEach(c -> exigirCategoria(dsl, socioId, c));
+    }
+
     void exigirCupo(DSLContext dsl, UUID socioId, Tope tope, IntSupplier actuales, String codigo) {
+        exigirCupo(dsl, socioId, tope, 1, actuales, codigo);
+    }
+
+    private void exigirCupo(DSLContext dsl, UUID socioId, Tope tope, int cuantos, IntSupplier actuales, String codigo) {
         paquetes.bloquearVigente(dsl, socioId);
         paquetes.vigente(dsl, socioId).map(PaqueteDeSocio.Vigente::paquete).ifPresent(p -> {
-            if (!p.admiteOtro(tope, actuales.getAsInt())) {
+            int usados = actuales.getAsInt();
+            if (cuantos > 0 && !p.admiteOtro(tope, usados + cuantos - 1)) {
                 throw new ErrorDeSocio(
                         409,
                         codigo,
                         "El paquete del negocio no admite mas. Hay que cambiarlo o liberar un lugar.",
-                        Map.of("tope", tope.name(), "maximo", p.tope(tope)));
+                        Map.of("tope", tope.name(), "maximo", p.tope(tope), "usados", usados, "pedidos", cuantos));
             }
         });
+    }
+
+    /** Antes de mirar si una clave ya se uso: con dos envios iguales a la vez, el segundo espera y encuentra lo del primero. */
+    public void ordenarAltas(DSLContext dsl, UUID socioId) {
+        paquetes.bloquearVigente(dsl, socioId);
     }
 
     /** 409 AP-CU175-06 si el paquete no incluye esa capacidad. */

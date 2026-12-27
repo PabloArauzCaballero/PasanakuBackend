@@ -40,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
  * bloqueada (R10-29: la clave se vuelve a mirar despues del {@code FOR UPDATE}). La misma clave sobre otra cuenta
  * (AP-CU18-14), o de otro operador o con otra decision (AP-CU18-16, R10-30), se rechaza sin efecto. Una cuenta
  * VERIFICADA, o RECHAZADA sin revision pedida, no se vuelve a decidir (409 AP-CU18-12).
+ *
+ * <p>Se decide lo que se vio: la huella de {@link RevisarCuentaPorDecidir} se compara con la fila bloqueada (409 AP-CU18-20).
  */
 @Service
 public class CU18VerificarPorOperador {
@@ -105,6 +107,7 @@ public class CU18VerificarPorOperador {
                     "Explica que revisaste para decidir (entre " + MOTIVO_MINIMO + " y " + MOTIVO_MAXIMO
                             + " caracteres), sin el numero de la cuenta.");
         }
+        RevisarCuentaPorDecidir.exigirRevisada(entrada.huellaRevisada());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var previa = verificaciones.porClave(dsl, clave);
@@ -117,26 +120,10 @@ public class CU18VerificarPorOperador {
             if (ganadoraDelLock.isPresent()) {
                 return reintento(ganadoraDelLock.get(), cuentaId, entrada, ctx);
             }
-            if (cuenta.titularId().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(18, 10), "No decidis sobre tu propia cuenta: la decide otro operador.");
-            }
-            UUID revisaA = null;
-            if (EN_REVISION.equals(cuenta.estado())) {
-                // P-25b: la decision revisada es la que la cuenta tiene como referencia (la ultima RECHAZADA).
-                var revisada = cuenta.verificacionRef() == null
-                        ? java.util.Optional.<Decision>empty()
-                        : verificaciones.porId(dsl, UUID.fromString(cuenta.verificacionRef()));
-                if (revisada.isEmpty() || !"RECHAZADA".equals(revisada.get().decision())) {
-                    throw new YaDecidida(cuentaId, cuenta.estado());
-                }
-                if (revisada.get().verificadaPor().equals(ctx.usuarioId())) {
-                    throw new MismoOperadorQueRechazo();
-                }
-                revisaA = revisada.get().id();
-            } else if (!"PENDIENTE".equals(cuenta.estado())) {
-                throw new YaDecidida(cuentaId, cuenta.estado());
-            }
+            // P-25b: la decision revisada es la ultima RECHAZADA de la cuenta.
+            var revisada = CuentaDecidible.exigir(verificaciones, dsl, cuenta, ctx.usuarioId());
+            UUID revisaA = revisada.map(Decision::id).orElse(null);
+            RevisarCuentaPorDecidir.exigirLaMisma(cuenta, entrada.huellaRevisada());
             var valida = stepUp.exigirSinMonto(
                     ctx, cuentaId, entrada.evidenciaMfa(), ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO);
             if (verificaciones.jtiUsado(dsl, valida.jti())) {
@@ -154,7 +141,12 @@ public class CU18VerificarPorOperador {
                     ahora,
                     verificada ? ahora.plus(enfriamiento.vigente()) : null,
                     revisaA);
-            if (!verificaciones.guardar(dsl, decision)) {
+            String estadoAnterior = cuenta.estado();
+            if (revisaA == null && EN_REVISION.equals(estadoAnterior)) {
+                verificaciones.volverAPendiente(dsl, cuentaId); // no hay decision que revisar: esta es la primera
+                estadoAnterior = "PENDIENTE";
+            }
+            if (!verificaciones.guardar(dsl, decision, cuenta)) {
                 // Otro pedido gano la carrera entre la lectura y la escritura: la clave, la cuenta, la revision o el
                 // jti.
                 var ganadora = verificaciones.porClave(dsl, clave);
@@ -169,7 +161,7 @@ public class CU18VerificarPorOperador {
                 }
                 throw ExigenciaDeStepUp.yaUsada(ExigenciaDeStepUp.Acto.VERIFICAR_CUENTA_DESTINO);
             }
-            if (!verificaciones.aplicar(dsl, decision, cuenta.estado())) {
+            if (!verificaciones.aplicar(dsl, decision, estadoAnterior)) {
                 throw new YaDecidida(cuentaId, "decidida");
             }
             verificaciones.bitacora(
@@ -224,7 +216,7 @@ public class CU18VerificarPorOperador {
         return Salida.de(previa, false);
     }
 
-    public record Entrada(String decision, String motivo, String evidenciaMfa) {}
+    public record Entrada(String decision, String motivo, String evidenciaMfa, String huellaRevisada) {}
 
     public record Salida(
             UUID cuentaId, UUID verificacionId, String estado, OffsetDateTime disponibleDesde, boolean esNueva) {

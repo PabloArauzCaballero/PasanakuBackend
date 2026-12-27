@@ -37,6 +37,7 @@ void _doble(dynamic adaptador) {
         publicacion(
           3,
           titulo: 'Licuadora sintética',
+          categoria: 'HOGAR',
           monto: '1250.00',
           socio: socioB,
           promedio: '3.5',

@@ -73,6 +73,7 @@ normas: [Rechazo de doble disponibilidad, Idempotencia de dinero]
 | :-: | --- | --- |
 | 1a | Misma clave, mismo pedido | Devuelve el **mismo** rescate; no vuelve a escribirle al aliado |
 | 1b | Misma clave, otro contenido | `AP-CU124-05` |
+| — | El interruptor de rescates nuevos está apagado (viene prendido, [[ADR-094 El rescate de una inversión devuelve capital propio]]) | `AP-CU124-08`; no queda ningún rescate y la inversión sigue igual. Repetir uno que ya existe responde como siempre |
 | 2a | Posición ajena o inexistente · posición ya cerrada | `AP-CU124-06` · `AP-CU124-03` |
 | 3a | DPF que **no** admite cancelación anticipada, antes del vencimiento | `AP-CU124-01` y no queda ningún rescate |
 | 3b | DPF que sí la admite | Tipo `ANTICIPADO`; se liquida con la penalización y el impuesto del contrato |
@@ -120,6 +121,7 @@ export const ErroresCU124 = {
   IDEMPOTENCIA_CONTENIDO_DISTINTO: 'AP-CU124-05',
   POSICION_INEXISTENTE: 'AP-CU124-06',
   RESCATE_INEXISTENTE: 'AP-CU124-07',
+  RESCATES_CERRADOS: 'AP-CU124-08',
 } as const
 ```
 
@@ -131,6 +133,7 @@ export const ErroresCU124 = {
 | `CUOTAS_INVALIDAS` | Cuotas en cero, con más de seis decimales, o un DPF rescatado por cuotas |
 | `IDEMPOTENCIA_CONTENIDO_DISTINTO` | La clave ya se usó con otro pedido de rescate |
 | `POSICION_INEXISTENTE` | La posición no existe o es de otra persona |
+| `RESCATES_CERRADOS` | Los rescates nuevos están apagados |
 | `RESCATE_INEXISTENTE` | El rescate no existe o es de otra persona (lo emite la sincronización de [[CU-125 Liquidar el rescate y acreditar al titular]]) |
 
 ## Descomposición atómica

@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.web;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -62,7 +61,7 @@ class RutasDeAccesosWebTest {
                     .formatted(ROL, EVIDENCIA);
     private static final String CUERPO_REVOCAR =
             """
-            {"motivoRevocacion":"Cambio de funcion aprobado","cerrarSesiones":true,"evidenciaMfa":"%s"}
+            {"motivoRevocacion":"Cambio de funcion aprobado","cerrarSesiones":false,"evidenciaMfa":"%s"}
             """
                     .formatted(EVIDENCIA);
     private static final String CUERPO_BAJA =
@@ -175,10 +174,10 @@ class RutasDeAccesosWebTest {
     }
 
     @Test
-    @DisplayName("revocar: 200 con sesiones cerradas, y yaEstabaRevocada en el reintento")
+    @DisplayName("revocar: 200 con sesiones cerradas aunque pidan no cerrarlas, y yaEstabaRevocada en el reintento")
     void revocar() throws Exception {
         OffsetDateTime revocada = OffsetDateTime.parse("2026-11-24T12:00:00Z");
-        when(gobierno.revocar(eq(ASIGNACION), any(), anyBoolean(), any(), any()))
+        when(gobierno.revocar(eq(ASIGNACION), any(), any(), any()))
                 .thenReturn(new ResultadoDeRevocacion(ASIGNACION, OPERADOR, revocada, 2, false))
                 .thenReturn(new ResultadoDeRevocacion(ASIGNACION, OPERADOR, revocada, 0, true));
 
@@ -190,14 +189,13 @@ class RutasDeAccesosWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sesionesCerradas").value(0))
                 .andExpect(jsonPath("$.yaEstabaRevocada").value(true));
-        verify(gobierno, times(2))
-                .revocar(eq(ASIGNACION), eq("Cambio de funcion aprobado"), eq(true), eq(EVIDENCIA), any());
+        verify(gobierno, times(2)).revocar(eq(ASIGNACION), eq("Cambio de funcion aprobado"), eq(EVIDENCIA), any());
     }
 
     @Test
     @DisplayName("revocar: 422 AP-CU08-06 si dejaria la plataforma sin administrador de accesos")
     void revocarUltimoAdministrador() throws Exception {
-        when(gobierno.revocar(any(), any(), anyBoolean(), any(), any()))
+        when(gobierno.revocar(any(), any(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(8, 6), "Sin administrador."));
 
         mvc.perform(revocar(Sesiones.como("ADMIN_PLATAFORMA", "ACCESOS_ADMINISTRAR")))

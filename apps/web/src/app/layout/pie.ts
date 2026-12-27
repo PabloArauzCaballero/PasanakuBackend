@@ -47,6 +47,7 @@ export class Pie {
       { ruta: '/transparencia', texto: 'Transparencia verificable' },
       { ruta: '/seguridad', texto: 'Seguridad' },
       { ruta: '/plazos', texto: 'Plazos' },
+      { ruta: '/comprobar-extracto', texto: 'Comprobar un extracto' },
       { ruta: '/reclamos', texto: 'Reclamos' },
     ] },
     { titulo: 'Legal', enlaces: [

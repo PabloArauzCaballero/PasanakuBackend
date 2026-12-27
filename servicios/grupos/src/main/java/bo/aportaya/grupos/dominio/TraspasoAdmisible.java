@@ -81,7 +81,9 @@ public final class TraspasoAdmisible {
         ENTRANTE_SIN_KYC(3, "Quien entra necesita elevar su nivel de verificacion."),
         ENTRANTE_SIN_REPUTACION(4, "Quien entra no llega a la reputacion que pide el grupo."),
         ACUERDO_REQUERIDO(5, "Este grupo exige que el traspaso se vote."),
-        NO_ES_TITULAR(6, "Solo quien tiene el cupo puede traspasarlo.");
+        NO_ES_TITULAR(6, "Solo quien tiene el cupo puede traspasarlo."),
+        /** 7 es IDENTIDAD_NO_DISPONIBLE (503), que no nace aca. */
+        NO_DISPONIBLE(8, "Todavía no está disponible traspasar un cupo. No cambió nada.");
 
         private final int numero;
         private final String mensaje;

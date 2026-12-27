@@ -1,0 +1,67 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRetirosPendientes",
+  "metodo": "get",
+  "ruta": "/contabilidad/retiros-pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "34aed33c-616e-4454-85c0-0768961da790",
+            "de": "PERSONA",
+            "estado": "AUTORIZADA",
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "horasEsperando": 0,
+            "noAntesDe": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "fb27c6a8-fc4e-4386-8769-352ef776ba2e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "fb27c6a8-fc4e-4386-8769-352ef776ba2e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "34aed33c-616e-4454-85c0-0768961da790",
+            "de": "PERSONA",
+            "estado": "AUTORIZADA",
+            "neto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "horasEsperando": 0,
+            "noAntesDe": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "fb27c6a8-fc4e-4386-8769-352ef776ba2e"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU11-20",
+        "mensaje": "Cursor no valido",
+        "detalle": {},
+        "trazaId": "traza-listarRetirosPendientes-rechazo"
+      }
+    }
+  }
+}

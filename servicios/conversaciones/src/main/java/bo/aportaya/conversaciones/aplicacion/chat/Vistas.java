@@ -89,5 +89,8 @@ public final class Vistas {
 
     public record PaginaDeDenuncias(List<VistaDenunciaParaModerar> elementos, String proximoCursor) {}
 
+    /** Los bytes de un adjunto; el tipo es el que se detecto al subirlo, no el que diga el almacen. */
+    public record Contenido(java.io.InputStream datos, long bytes, String tipo) {}
+
     public record UrlDeAdjunto(String url, OffsetDateTime venceEn) {}
 }

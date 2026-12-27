@@ -1,0 +1,20 @@
+[0] generar_ddl.py
+[0] generar_semillas.py
+[0] catalogo_de_datos.py --escribir
+[0] catalogo_de_servicios.py --escribir
+[0] verificar_boveda.py
+[0] verificar_seguridad.py (tras quitar el azar de una prueba)
+[0] verificar_criterios.py
+[0] verificar_carriles.py
+[0] verificar_matriz_negativa.py
+[0] verificar_narrativas.py
+[0] verificar_contratos_limites.py
+[0] inventario_endpoints.py --check
+[0] validar_flujos.py
+[1] test_listar_topicos.py: las mismas 3 fallas que en dev (d3d7f9ca5), en archivos de conversaciones y notificaciones
+FALLA · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/tiempo_real/ConsumidorDeEventosPublicadosKafka.java: @KafkaListener sin topico ni patron legible
+FALLA · servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeMensajesDeChatKafka.java: @KafkaListener sin topico ni patron legible
+FALLA · servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDeAccesoKafka.java: @KafkaListener sin topico ni patron legible
+3 FALLAS
+[0] test_catalogo_de_servicios.py
+[0] generar_compose.py --coolify

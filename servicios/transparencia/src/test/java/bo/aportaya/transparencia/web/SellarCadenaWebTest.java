@@ -1,7 +1,10 @@
 package bo.aportaya.transparencia.web;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -89,5 +92,37 @@ class SellarCadenaWebTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu72);
+    }
+
+    @Test
+    @DisplayName("CU-72 · a mano, un hecho del mayor sin su asientoId es 422 AP-CU72-12; con él, o un ACUERDO, pasa")
+    void unHechoDelMayorLlevaSuAsiento() throws Exception {
+        String sinAsiento =
+                """
+                {"grupoId":"%1$s","motivo":"HITO","desde":"2026-12-01T00:00:00Z","hasta":"2026-12-02T00:00:00Z",
+                 "excepcionesDeConciliacionAbiertas":0,"hechos":[{"tipoEntidad":"PAGO","entidadId":"%1$s",
+                 "ocurridoEn":"2026-12-01T10:00:00Z","campos":{"monto":"1.00"}}]}"""
+                        .formatted(CLAVE);
+        sellarAMano(sinAsiento)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU72-12"));
+        sellarAMano(sinAsiento.replace("\"monto\":\"1.00\"", "\"asientoId\":\"el de Ana\""))
+                .andExpect(status().isUnprocessableEntity());
+        verifyNoInteractions(cu72);
+
+        when(cu72.sellar(any(), any()))
+                .thenReturn(new CU72SellarBloque.SalidaBloque(
+                        java.util.UUID.randomUUID(), 2, "0".repeat(64), "a".repeat(64), "b".repeat(64), 1));
+        sellarAMano(sinAsiento.replace("\"monto\":\"1.00\"", "\"asientoId\":\"" + CLAVE + "\""))
+                .andExpect(status().isCreated());
+        sellarAMano(sinAsiento.replace("PAGO", "ACUERDO")).andExpect(status().isCreated());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions sellarAMano(String cuerpo) throws Exception {
+        return mvc.perform(post("/reputacion/bloques")
+                .with(Sesiones.como("SYSTEMS_ADMIN", "CADENA_SELLAR"))
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo));
     }
 }

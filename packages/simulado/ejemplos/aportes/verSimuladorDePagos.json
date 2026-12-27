@@ -1,0 +1,35 @@
+{
+  "servicio": "aportes",
+  "operacion": "verSimuladorDePagos",
+  "metodo": "get",
+  "ruta": "/aportes/simulador-de-pagos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU100-11",
+        "mensaje": "La operación fue rechazada por la regla AP-CU100-11.",
+        "detalle": {},
+        "trazaId": "traza-verSimuladorDePagos-rechazo"
+      }
+    }
+  }
+}

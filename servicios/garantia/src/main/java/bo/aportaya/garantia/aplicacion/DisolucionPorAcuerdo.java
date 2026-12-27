@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
  * (regla 91.1.5) por {@link CU67DisolverConCifrasDeSusDuenos}, que falla cerrado si alguno no responde y deja que el
  * mensaje se reintente.
  *
+ * <p>Con el interruptor apagado ({@link InterruptorDeReemplazoYDisolucion}) el acuerdo no se da por atendido: se
+ * rechaza con {@code AP-CU67-07} y el mensaje queda en la cola muerta. Descartarlo perderia lo que el grupo voto.
+ *
  * <p>Idempotente sin tabla propia: CU-67 admite UNA disolucion por grupo y el reintento o el duplicado devuelven
  * {@code YA_INICIADA} sin escribir nada.
  */

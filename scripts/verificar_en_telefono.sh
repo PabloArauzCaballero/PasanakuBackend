@@ -103,4 +103,6 @@ with open(os.path.join(evid, "_RESUMEN.txt"), "w") as f:
 print(open(os.path.join(evid, "_RESUMEN.txt")).read())
 PY
 echo "Evidencia en: $evid  ·  Capturas (fuera del repo) en: $capturas"
-grep -q FAIL "$evid/_RESUMEN.txt" && exit 1 || exit 0
+# Sin resumen, o sin ninguna fila que haya pasado, no se probo nada: no es un verde.
+if ! grep -q '^PASS ' "$evid/_RESUMEN.txt"; then echo "no se probo ninguna fila" >&2; exit 5; fi
+! grep -q '^FAIL ' "$evid/_RESUMEN.txt"

@@ -49,9 +49,16 @@ class SolicitarVerificacionCorreoTest {
                 "pe***@example.invalid",
                 OffsetDateTime.ofInstant(AHORA, ZoneOffset.UTC).plusMinutes(10));
         when(repositorio.preparar(anyString(), any(), anyString(), anyString(), any(), any()))
-                .thenReturn(new VerificacionCorreoRepositorio.Preparada(salida, codigos.nuevo(), true));
+                .thenReturn(new VerificacionCorreoRepositorio.Preparada(salida, codigos.nuevo(), true, null));
         return new SolicitarVerificacionCorreo(
-                repositorio, correo, reloj, transaccion, codigos, mock(AvisarAlDuenioDelCorreo.class), 0L);
+                repositorio,
+                correo,
+                reloj,
+                transaccion,
+                codigos,
+                mock(AvisarAlDuenioDelCorreo.class),
+                new bo.aportaya.identidad.CupoLibre(),
+                0L);
     }
 
     private static ContextoSesion contexto() {

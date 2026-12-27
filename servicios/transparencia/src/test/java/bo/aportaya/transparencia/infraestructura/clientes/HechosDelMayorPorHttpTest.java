@@ -5,25 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpServer;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
 
 /**
  * F4.L5.M52 · la mitad CONSUMIDORA de los pactos {@code transparencia-nucleo-financiero-hechos-del-grupo} y
@@ -32,106 +19,7 @@ import org.springframework.web.client.RestClient;
  * que no es una respuesta valida es VACIO: CU-72 no sella. Las mitades productoras estan en
  * {@code HechosDelGrupoPactoWebTest} (nucleo-financiero) y {@code ExcepcionesDelGrupoPactoWebTest} (aportes).
  */
-class HechosDelMayorPorHttpTest {
-
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static final CredencialDeServicio SERVICIO = CredencialDeServicio.fija("token-de-servicio-transparencia");
-    private static final OffsetDateTime DESDE = OffsetDateTime.parse("2026-12-01T00:00:00Z");
-    private static final OffsetDateTime HASTA = OffsetDateTime.parse("2026-12-31T00:00:00Z");
-    private static final UUID CON_ASIENTOS = UUID.fromString("f7200000-0000-4000-8000-000000000001");
-    private static final UUID SIN_ASIENTOS = UUID.fromString("f7200000-0000-4000-8000-000000000002");
-
-    /** Un dueno doblado: lo que responde, cuanto tarda y lo que vio llegar. */
-    private static final class Duenio {
-        HttpServer servidor;
-        volatile int estado = 200;
-        volatile String cuerpo = "{}";
-        volatile long demoraMs = 0;
-        final AtomicReference<String> autorizacion = new AtomicReference<>();
-        final AtomicReference<String> consulta = new AtomicReference<>();
-        final AtomicInteger peticiones = new AtomicInteger();
-
-        void arrancar() throws IOException {
-            servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-            servidor.createContext("/", intercambio -> {
-                peticiones.incrementAndGet();
-                autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
-                consulta.set(intercambio.getRequestURI().getRawQuery());
-                try {
-                    Thread.sleep(demoraMs);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-                byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
-                intercambio.getResponseHeaders().add("Content-Type", "application/json");
-                intercambio.sendResponseHeaders(estado, bytes.length == 0 ? -1 : bytes.length);
-                if (bytes.length > 0) {
-                    intercambio.getResponseBody().write(bytes);
-                }
-                intercambio.close();
-            });
-            servidor.start();
-        }
-
-        String url() {
-            return "http://127.0.0.1:" + servidor.getAddress().getPort();
-        }
-
-        void apagar() {
-            if (servidor != null) {
-                servidor.stop(0);
-                servidor = null;
-            }
-        }
-    }
-
-    private final Duenio mayor = new Duenio();
-    private final Duenio aportes = new Duenio();
-
-    @AfterEach
-    void apagar() {
-        mayor.apagar();
-        aportes.apagar();
-    }
-
-    private static JsonNode pacto(String nombre) throws IOException {
-        Path p = Path.of("").toAbsolutePath();
-        String ruta = "contratos/pactos/" + nombre + ".json";
-        while (p != null && !Files.isRegularFile(p.resolve(ruta))) {
-            p = p.getParent();
-        }
-        assertThat(p).as("el pacto " + nombre + " existe").isNotNull();
-        return JSON.readTree(Files.readString(p.resolve(ruta), StandardCharsets.UTF_8));
-    }
-
-    private static String ejemplo(String pacto, String interaccion) throws IOException {
-        for (JsonNode i : pacto(pacto).path("interacciones")) {
-            if (interaccion.equals(i.path("id").asText())) {
-                return i.at("/respuesta/ejemplo").toString();
-            }
-        }
-        throw new IllegalStateException("el pacto " + pacto + " no tiene " + interaccion);
-    }
-
-    private HechosDelMayorPorHttp adaptador(CredencialDeServicio credencial, ConfiguracionDeCircuito circuito)
-            throws IOException {
-        mayor.apagar();
-        aportes.apagar();
-        mayor.arrancar();
-        aportes.arrancar();
-        return construir(credencial, circuito);
-    }
-
-    private HechosDelMayorPorHttp construir(CredencialDeServicio credencial, ConfiguracionDeCircuito circuito) {
-        var fabrica = new SimpleClientHttpRequestFactory();
-        fabrica.setConnectTimeout(500);
-        fabrica.setReadTimeout(400);
-        return new HechosDelMayorPorHttp(
-                RestClient.builder().requestFactory(fabrica), mayor.url(), aportes.url(), circuito, credencial);
-    }
-
-    private static final String NOMBRE_HECHOS = "transparencia-nucleo-financiero-hechos-del-grupo";
-    private static final String NOMBRE_EXCEPCIONES = "transparencia-aportes-excepciones-del-grupo";
+class HechosDelMayorPorHttpTest extends BaseDeHechosDelMayorPorHttp {
 
     @Test
     @DisplayName(
@@ -178,14 +66,14 @@ class HechosDelMayorPorHttpTest {
 
     @Test
     @DisplayName(
-            "INVALIDO · 403, 404, 500, JSON roto, otro grupo, otro periodo, hecho mal formado, abiertas negativas → vacio")
+            "INVALIDO · 401, 404, 429, 500, JSON roto, otro grupo, otro periodo, hecho mal formado, abiertas negativas → vacio")
     void invalidos() throws Exception {
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
         String hechos = ejemplo(NOMBRE_HECHOS, "con-asientos");
         String excepciones = ejemplo(NOMBRE_EXCEPCIONES, "con-excepciones");
         aportes.cuerpo = excepciones;
 
-        for (int estado : new int[] {403, 404, 500}) {
+        for (int estado : new int[] {401, 404, 429, 500}) {
             mayor.estado = estado;
             mayor.cuerpo = "{}";
             assertThat(a.de(CON_ASIENTOS, DESDE, HASTA)).as("mayor " + estado).isEmpty();

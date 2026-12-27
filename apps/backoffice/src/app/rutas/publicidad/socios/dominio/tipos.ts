@@ -21,6 +21,8 @@ export type DocumentoDeSocio = {
   huellaSha256: string
   estado: 'VIGENTE' | 'REEMPLAZADO'
   creadoEn: string
+  /** Puede traer datos de una persona: lo abre solo Cumplimiento, con motivo. */
+  reservado: boolean
 }
 
 export type ResultadoDeCribado = 'SIN_COINCIDENCIA' | 'COINCIDENCIA_POTENCIAL' | 'CONFIRMADA' | 'DESCARTADA'
@@ -74,6 +76,8 @@ export type ExpedienteDeSocio = {
   documentos: DocumentoDeSocio[]
   representanteLegal?: { usuarioId: string; nombre: string; kycAprobado: boolean } | null
   cribado?: { cribadoId: string; resultado: ResultadoDeCribado } | null
+  /** Algún control en listas se hizo contra registros inventados (TEST). */
+  listasSimuladas?: boolean
   cuentaBancaria?: { enmascarado: string; estadoVerificacion: EstadoDeVerificacion } | null
   faltantes: Faltante[]
   motivoDecision?: string | null

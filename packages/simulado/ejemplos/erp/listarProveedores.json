@@ -1,0 +1,59 @@
+{
+  "servicio": "erp",
+  "operacion": "listarProveedores",
+  "metodo": "get",
+  "ruta": "/erp/proveedores",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "terceroId": "85935813-1be6-49dd-8e75-71cea17981f0",
+            "razonSocial": "razonSocial",
+            "documentoFinal": "documentoFinal",
+            "estado": "ACTIVO",
+            "sinAutor": true,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "dc528e45-ff60-4c05-8332-e240dbb2fa4a"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "dc528e45-ff60-4c05-8332-e240dbb2fa4a"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "terceroId": "85935813-1be6-49dd-8e75-71cea17981f0",
+            "razonSocial": "razonSocial",
+            "documentoFinal": "documentoFinal",
+            "estado": "ACTIVO",
+            "sinAutor": true,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "dc528e45-ff60-4c05-8332-e240dbb2fa4a"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU102-04",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarProveedores-rechazo"
+      }
+    }
+  }
+}

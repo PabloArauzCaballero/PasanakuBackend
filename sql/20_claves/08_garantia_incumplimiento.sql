@@ -94,6 +94,11 @@ ALTER TABLE garantia.apelacion_sancion
   ADD CONSTRAINT fk_apelacion_sancion_sancion_id
   FOREIGN KEY (sancion_id) REFERENCES garantia.sancion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.aviso_de_mora DROP CONSTRAINT IF EXISTS fk_aviso_de_mora_registro_id;
+ALTER TABLE garantia.aviso_de_mora
+  ADD CONSTRAINT fk_aviso_de_mora_registro_id
+  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.candidato_reemplazo DROP CONSTRAINT IF EXISTS fk_candidato_reemplazo_reemplazo_id;
 ALTER TABLE garantia.candidato_reemplazo
   ADD CONSTRAINT fk_candidato_reemplazo_reemplazo_id
@@ -208,6 +213,11 @@ ALTER TABLE garantia.devolucion_fondo DROP CONSTRAINT IF EXISTS fk_devolucion_fo
 ALTER TABLE garantia.devolucion_fondo
   ADD CONSTRAINT fk_devolucion_fondo_participante_id
   FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.devolucion_sin_saldo DROP CONSTRAINT IF EXISTS fk_devolucion_sin_saldo_fondo_id;
+ALTER TABLE garantia.devolucion_sin_saldo
+  ADD CONSTRAINT fk_devolucion_sin_saldo_fondo_id
+  FOREIGN KEY (fondo_id) REFERENCES garantia.fondo_garantia (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE garantia.disolucion_anticipada DROP CONSTRAINT IF EXISTS fk_disolucion_anticipada_acuerdo_grupo_id;
 ALTER TABLE garantia.disolucion_anticipada
@@ -388,6 +398,11 @@ ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_regist
 ALTER TABLE garantia.registro_incumplimiento
   ADD CONSTRAINT fk_registro_incumplimiento_periodo_id
   FOREIGN KEY (periodo_id) REFERENCES grupos.periodo (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_registro_incumplimiento_reemplaza_a_id;
+ALTER TABLE garantia.registro_incumplimiento
+  ADD CONSTRAINT fk_registro_incumplimiento_reemplaza_a_id
+  FOREIGN KEY (reemplaza_a_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_registro_incumplimiento_reportado_por;
 ALTER TABLE garantia.registro_incumplimiento

@@ -37,7 +37,7 @@ describe('ColaDeModeracion · CU-112', () => {
     await esperar(f)
     await confirmar('Aprobar pieza', f)
     const req = http.expectOne(REVISION)
-    expect(req.request.body).toEqual({ decision: 'APROBADA' })
+    expect(req.request.body).toEqual({ versionLeida: 'a'.repeat(64), decision: 'APROBADA' })
     expect(f.nativeElement.querySelector('ap-tabla-de-datos')?.textContent).not.toContain('Aprobada')
     req.flush({ piezaCreativaId: 'p-1', estadoModeracion: 'APROBADA' }, { status: 201, statusText: 'Created' })
     await esperar(f)
@@ -98,6 +98,38 @@ describe('ColaDeModeracion · CU-112', () => {
     expect(document.body.textContent).toContain('Quien subió esta pieza no puede moderarla')
     expect(document.body.textContent).not.toContain('interno')
     expect(boton(f.nativeElement, 'Aprobar pieza Banner de aniversario')).toBeDefined()
+  })
+
+  it('error · 409 AP-CU112-06 (cambió mientras se revisaba): avisa, trae lo nuevo, no reenvía sola y conserva el motivo', async () => {
+    const http = configurar(['PUBLICIDAD_MODERAR'])
+    const f = await montar(ColaDeModeracion)
+    http.expectOne(URL).flush(pagina([pieza()]))
+    await esperar(f)
+    boton(f.nativeElement, 'Rechazar pieza Banner de aniversario')!.click()
+    await esperar(f)
+    const campo = document.querySelector('ap-dialogo-de-moderacion input') as HTMLInputElement
+    campo.value = 'No se lee el precio'
+    campo.dispatchEvent(new Event('input'))
+    await esperar(f)
+    await confirmar('Rechazar pieza', f)
+    http.expectOne(REVISION).flush({ codigo: 'AP-CU112-06', mensaje: 'interno', trazaId: 'tz-6' }, { status: 409, statusText: 'x' })
+    await esperar(f)
+    http.expectOne(URL).flush(pagina([pieza({ titulo: 'Banner corregido', version: 'b'.repeat(64) })]))
+    await esperar(f)
+    expect(texto(f)).toContain('La pieza cambió mientras la revisabas y no se guardó tu decisión')
+    expect(texto(f)).toContain('Banner corregido')
+    expect(document.querySelector('dialog[open], [role="dialog"]')).toBeNull()
+    expect(http.match(REVISION)).toHaveLength(0)
+
+    boton(f.nativeElement, 'Rechazar pieza Banner corregido')!.click()
+    await esperar(f)
+    expect((document.querySelector('ap-dialogo-de-moderacion input') as HTMLInputElement).value).toBe('No se lee el precio')
+    await confirmar('Rechazar pieza', f)
+    const segunda = http.expectOne(REVISION)
+    expect(segunda.request.body).toEqual({ versionLeida: 'b'.repeat(64), decision: 'RECHAZADA', motivo: 'No se lee el precio' })
+    segunda.flush({ revisionId: 'r-1', estadoModeracion: 'RECHAZADA' }, { status: 201, statusText: 'Created' })
+    await esperar(f)
+    expect(texto(f)).not.toContain('La pieza cambió mientras')
   })
 
   it('error · 403 en la cola: alerta traducida y «Volver a intentar» repite el pedido', async () => {

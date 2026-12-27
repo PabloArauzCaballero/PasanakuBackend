@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje;
@@ -19,6 +20,8 @@ import bo.aportaya.transparencia.aplicacion.ListarEtapas;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -71,7 +74,7 @@ class ReputacionPermisosWebTest {
     private ConsultarPuntaje puntajes;
 
     @Test
-    @DisplayName("CU-70 · compensar un evento de reputación es de SOPORTE: un participante recibe 403")
+    @DisplayName("CU-70 · compensar un evento de reputación exige REPUTACION_CORREGIR: un participante recibe 403")
     void compensarEsDeSoporte() throws Exception {
         mvc.perform(post("/reputacion/eventos/{id}/compensacion", USUARIO)
                         .with(Sesiones.como("PARTICIPANTE"))
@@ -82,7 +85,7 @@ class ReputacionPermisosWebTest {
     }
 
     @Test
-    @DisplayName("CU-74 · revocar la insignia de otra persona es de SOPORTE: un participante recibe 403")
+    @DisplayName("CU-74 · revocar la insignia de otra persona exige REPUTACION_CORREGIR: un participante recibe 403")
     void revocarInsigniaEsDeSoporte() throws Exception {
         mvc.perform(post("/reputacion/insignias/{id}/revocacion", USUARIO)
                         .with(Sesiones.como("PARTICIPANTE"))
@@ -112,5 +115,33 @@ class ReputacionPermisosWebTest {
                         .content("{}"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu97);
+    }
+
+    @ParameterizedTest(name = "{0}: {1}")
+    @DisplayName("con los permisos sembrados, un cargo y su equivalente llegan a lo mismo, y los demas reciben 403")
+    @CsvSource({
+        "SOPORTE, true, false",
+        "SUPPORT_AGENT, true, false",
+        "ANALISTA_CUMPLIMIENTO, false, true",
+        "COMPLIANCE_ANALYST, false, true",
+        "TESORERIA, false, false",
+    })
+    void porCargo(String cargo, boolean corrige, boolean resuelveRiesgo) throws Exception {
+        // Un cuerpo vacio no pasa del contrato: 400 dice que el permiso alcanzo, 403 que no.
+        for (String ruta :
+                new String[] {"/reputacion/eventos/{id}/compensacion", "/reputacion/insignias/{id}/revocacion"}) {
+            probar(cargo, ruta, corrige);
+        }
+        for (String ruta : new String[] {"/reputacion/riesgo/evaluacion", "/reputacion/riesgo/alertas/{id}/cierre"}) {
+            probar(cargo, ruta, resuelveRiesgo);
+        }
+    }
+
+    private void probar(String cargo, String ruta, boolean entra) throws Exception {
+        mvc.perform((ruta.contains("{id}") ? post(ruta, USUARIO) : post(ruta))
+                        .with(SesionDeCargo.de(cargo))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(entra ? status().isBadRequest() : status().isForbidden());
     }
 }

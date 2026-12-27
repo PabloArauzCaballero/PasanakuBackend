@@ -31,10 +31,10 @@ class CU08CodigosDeRolVigentesTest extends BaseDeCU08 {
         asignarComo(administrador, operador, rolVigente);
         SalidaAsignacion revocada = asignarComo(administrador, operador, rolRevocado);
         fixtura.sesionAbierta(operador);
-        transaccion.execute(
-                e -> revocar.ejecutar(revocada.asignacionId(), "prueba", true, comoAdministrador(administrador)));
+        transaccion.execute(e -> revocar.ejecutar(revocada.asignacionId(), "prueba", comoAdministrador(administrador)));
 
-        var codigos = transaccion.execute(e -> accesos.codigosDeRolesVigentes(dsl, operador, OffsetDateTime.now()));
+        var codigos = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, administrador, d -> accesos.codigosDeRolesVigentes(d, operador, OffsetDateTime.now())));
 
         assertThat(codigos).contains("CODVIG1").doesNotContain("CODREV1");
     }
@@ -44,7 +44,8 @@ class CU08CodigosDeRolVigentesTest extends BaseDeCU08 {
     void sinRolesNoHayCodigos() {
         UUID nadie = fixtura.usuario("+59172100003");
 
-        var codigos = transaccion.execute(e -> accesos.codigosDeRolesVigentes(dsl, nadie, OffsetDateTime.now()));
+        var codigos = transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
+                dsl, nadie, d -> accesos.codigosDeRolesVigentes(d, nadie, OffsetDateTime.now())));
 
         assertThat(codigos).isEmpty();
     }

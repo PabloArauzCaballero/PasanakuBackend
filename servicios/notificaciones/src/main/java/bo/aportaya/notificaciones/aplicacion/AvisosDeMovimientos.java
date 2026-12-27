@@ -32,15 +32,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class AvisosDeMovimientos {
 
     static final String CONSUMIDOR = "notificaciones.movimientos";
-    private static final String VENTA_NUEVA = "VENTA_NUEVA";
     private static final String ENTREGA_EN_ESPERA = "ENTREGA_EN_ESPERA";
     /** La marca, por periodo, de que el pago ya se pidio. */
     private static final String PAGO_YA_PEDIDO = "notificaciones.pago-de-la-entrega";
 
     private static final String ENTREGA_DESTRABADA = "ENTREGA_DESTRABADA";
-    /** Quien compro siempre recibe uno de estos cuando la compra deja de estar por entregarse. */
-    private static final List<String> FINALES_DE_UNA_COMPRA =
-            List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA");
+    /** Avisos que dejan de ser ciertos si antes salio alguno de estos del mismo hecho. */
+    private static final Map<String, List<String>> SUPERADOS_POR = Map.of(
+            "VENTA_NUEVA", List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA"),
+            "PAGO_SIN_APLICAR", List.of("PAGO_APLICADO_DESPUES", "PAGO_DEVUELTO"));
 
     private final Datos datos;
     private final Consumidos consumidos;
@@ -96,7 +96,7 @@ public class AvisosDeMovimientos {
 
     /**
      * «Tenes una venta por entregar» que llega tarde (un reintento) no puede salir si esa compra ya se entrego, se cancelo o
-     * vencio: el negocio entregaria algo que nadie le paga. Los demas avisos valen en cualquier orden.
+     * vencio: el negocio entregaria algo que nadie le paga. Tampoco «lo estamos resolviendo» de un pago ya resuelto. Los demas avisos valen en cualquier orden.
      */
     private boolean superado(DSLContext dsl, Movimiento movimiento) {
         if (movimiento.avisos().stream().allMatch(a -> ENTREGA_DESTRABADA.equals(a.tipo()))) {
@@ -108,8 +108,10 @@ public class AvisosDeMovimientos {
         if (movimiento.avisos().stream().allMatch(a -> ENTREGA_EN_ESPERA.equals(a.tipo()))) {
             return previos.anotado(dsl, movimiento.agregadoId(), PAGO_YA_PEDIDO);
         }
-        return movimiento.avisos().stream().allMatch(a -> VENTA_NUEVA.equals(a.tipo()))
-                && previos.hayAlguno(dsl, movimiento.agregadoId(), FINALES_DE_UNA_COMPRA);
+        return SUPERADOS_POR.entrySet().stream()
+                .anyMatch(e ->
+                        movimiento.avisos().stream().allMatch(a -> e.getKey().equals(a.tipo()))
+                                && previos.hayAlguno(dsl, movimiento.agregadoId(), e.getValue()));
     }
 
     public enum Resultado {

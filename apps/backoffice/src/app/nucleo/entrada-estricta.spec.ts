@@ -84,7 +84,7 @@ describe('entrada estricta · los cuerpos de la capa de dominio cumplen el contr
     // `autorizadoPor` y, con `additionalProperties: false`, el servidor responde 400 si el cuerpo lo trae. Dos mitades: el cuerpo que arma el
     // cliente cumple el contrato, y un cuerpo con `autorizadoPor` NO lo cumple (la prueba falla si alguien lo reintroduce en cualquiera de los lados).
     const pagar = TestBed.runInInjectionContext(() => crearPagoDeFactura())
-    const c = await cuerpoDe('/erp/facturas-de-proveedor/f1/pagos', () => firstValueFrom(pagar('f1', { monto: '100.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA' })))
+    const c = await cuerpoDe('/erp/facturas-de-proveedor/f1/pagos', () => firstValueFrom(pagar('f1', { monto: '100.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA', numeroComprobante: 'TRF-1' })))
     const ruta = '/erp/facturas-de-proveedor/{facturaId}/pagos'
     expect(errores('erp', 'post', ruta, c)).toEqual([])
     expect(Object.keys(c as object)).not.toContain('autorizadoPor')

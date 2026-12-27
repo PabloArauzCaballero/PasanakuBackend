@@ -1,3 +1,4 @@
+import '../../../../dominio/operacion_a_confirmar.dart';
 import 'mi_cobro.dart';
 
 /// Tipos de cuenta que acepta `EntradaRegistroCuenta.tipoCuenta` (entregas.yaml).
@@ -37,12 +38,43 @@ class DisponibilidadDeCuenta {
   final String motivo;
 }
 
+/// Lo que hay que confirmar con el código antes de tocar la cuenta donde se cobra. La
+/// [operacion] la arma el servidor y se copia sin interpretarla (entregas 6.0.0).
+class CuentaPorConfirmar {
+  const CuentaPorConfirmar({
+    required this.numeroEnmascarado,
+    required this.hayQueConfirmar,
+    required this.operacion,
+    this.entidadFinanciera,
+  });
+  final String numeroEnmascarado;
+
+  /// El banco según el servidor: el de la cuenta que ya estaba, no el que se acaba de escribir.
+  final String? entidadFinanciera;
+
+  /// `false`: ya está hecho (por ejemplo, se perdió la respuesta); no se pide código.
+  final bool hayQueConfirmar;
+  final OperacionAConfirmar operacion;
+}
+
 /// El puerto de «Cobrar mi turno», todo sobre `entregas.yaml` 2.4.0: la lectura
 /// `consultarMiCobro`, el alta de la cuenta y su disponibilidad. La verificación de la cuenta
 /// NO está acá: la hace AportaYa con el banco, nunca la persona desde la app (R3-04).
 abstract interface class PuertoDelCobro {
   Future<MiCobro> miCobro(String grupoId);
-  Future<CuentaDestino> registrarCuenta(DatosDeCuenta datos);
+
+  /// No guarda nada: dice qué cuenta es y qué hay que confirmar.
+  Future<CuentaPorConfirmar> prepararCuenta(DatosDeCuenta datos);
+
+  /// La misma cuenta dos veces es una sola: el servidor devuelve la que ya tiene.
+  Future<CuentaDestino> registrarCuenta(
+    DatosDeCuenta datos, {
+    String? evidenciaMfa,
+  });
+
+  /// Lo mismo para cobrar en una cuenta que ya estaba registrada.
+  Future<CuentaPorConfirmar> prepararPrincipal(String cuentaId);
+  Future<void> designarPrincipal(String cuentaId, {String? evidenciaMfa});
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId);
 
   /// CORR-A H2 · la cuenta de cobro de la persona, sin pasar por un grupo

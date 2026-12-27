@@ -1,0 +1,69 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarReembolsosPendientes",
+  "metodo": "get",
+  "ruta": "/pagos/reembolsos/pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "84b6002d-c055-4fcb-84e3-7fe6450b7ff8",
+            "pagoId": "4cd1f772-38a8-440e-8479-037c857aeb80",
+            "motivo": "DISPUTA",
+            "solicitadoPor": "e7f4464a-63b5-4012-8441-e6584ba9e65c",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "montoDelPago": "4.44",
+            "otrosReembolsos": "4.44",
+            "queda": "4.44",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "482dfc5b-7c31-4307-841c-5f5cc45f9f62"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "482dfc5b-7c31-4307-841c-5f5cc45f9f62"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "84b6002d-c055-4fcb-84e3-7fe6450b7ff8",
+            "pagoId": "4cd1f772-38a8-440e-8479-037c857aeb80",
+            "motivo": "DISPUTA",
+            "solicitadoPor": "e7f4464a-63b5-4012-8441-e6584ba9e65c",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "montoDelPago": "4.44",
+            "otrosReembolsos": "4.44",
+            "queda": "4.44",
+            "impedimento": "LA_PEDISTE"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "482dfc5b-7c31-4307-841c-5f5cc45f9f62"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU19-01",
+        "mensaje": "Pago no reembolsable",
+        "detalle": {},
+        "trazaId": "traza-listarReembolsosPendientes-rechazo"
+      }
+    }
+  }
+}

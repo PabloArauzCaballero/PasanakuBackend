@@ -1,0 +1,23 @@
+Novena tanda, 2026-12-25 · -h33 7d98c8e87
+
+Corte de un acceso ya emitido. Reales: identidad, notificaciones, PostgreSQL y Kafka; operadores sinteticos con clave y segundo factor.
+Columnas: lo que contestaba cada servicio antes, el estado HTTP del acto y los segundos desde que contesta hasta el primer 401. None: no llego a 401.
+
+revocar un acceso 1 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.123, 'identidad': 0.125}
+revocar un acceso 2 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.083, 'identidad': 0.083}
+revocar un acceso 3 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.083, 'identidad': 0.085}
+revocar un acceso 4 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.071, 'identidad': 0.073}
+revocar un acceso 5 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.072, 'identidad': 0.073}
+revocar un acceso 6 {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': 0.08, 'identidad': 0.071}
+quitarle un permiso al cargo {'notificaciones': 200, 'identidad': 404} 200 {'notificaciones': 0.2, 'identidad': 0.1}
+vigencia del token (s) 840
+con Kafka detenido, 20 s {'notificaciones': 403, 'identidad': 404} 200 {'notificaciones': None, 'identidad': None}
+desde que Kafka vuelve: 0.06 s
+
+Lectura: identidad mira las sesiones cerradas cada 0,25 s y las publica; 0,2 s fue lo mas que tardo (dos corridas, 13 revocaciones y un permiso quitado).
+Con Kafka detenido el acceso sigue valiendo hasta vencer: 840 s, mas 60 s de tolerancia del reloj = 15 minutos como maximo. No se renueva: identidad niega el refresco.
+Los dos casos piden cerrarSesiones=false y se cierran igual.
+
+Pruebas: grupos 468/155/242/10/2 · notificaciones 211/131/63/2 · aportes 402/126/169/6/4 · comun-pruebas 74/11 · backoffice 1995 · simulado 641 · visual-segunda-persona 12, capturas miradas
+Siembra minima y de desarrollo dos veces sobre base nueva: rc=0. Humo: 0 FALLA. Esquema desde test: 0 diferencias; desde dev: 2, reaccion_chat.
+Defecto encontrado: de -h26 a -h32 la siembra de desarrollo y TEST fallaba al encender el proveedor simulado (R-TAR-31). Corregido en -h33.

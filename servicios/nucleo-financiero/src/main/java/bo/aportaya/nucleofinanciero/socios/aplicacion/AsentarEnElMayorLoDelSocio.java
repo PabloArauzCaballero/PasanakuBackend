@@ -43,7 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       obligacion con aliados, 2.3.02 del plan MINIMO por decision de Pablo, 2026-12-06) rechaza el evento SIN
  *       marcarlo, para que el reproceso lo asiente cuando la cuenta exista. No se inventa un codigo (regla 97.5.4).
  *   <li><b>Alcance</b>: solo transacciones donde interviene una cuenta {@code SOCIO_COMERCIAL}; las demas ({@code
- *       retiro_pagado} de una persona, pago a un aliado sin socio) se marcan consumidas sin asiento: su asiento no es de L2.
+ *       retiro_pagado} de una persona, pago a un aliado sin socio) se marcan consumidas sin asiento: el suyo nace con el movimiento.
  * </ul>
  */
 @Service

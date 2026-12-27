@@ -64,6 +64,7 @@ Conversacion conversacionCon({
   String nombre = 'Ferretería Sintética',
   int noLeidos = 0,
   String id = conversacionSintetica,
+  String? socioId,
 }) {
   final j = Map<String, Object?>.of(cuerpo('verConversacion'))
     ..['conversacionId'] = id
@@ -72,6 +73,7 @@ Conversacion conversacionCon({
     ..['bloqueadaPorMi'] = bloqueada
     ..['bloqueadaPorElOtroLado'] = bloqueadaPorElSocio
     ..['noLeidos'] = noLeidos;
+  if (socioId != null) j['socioId'] = socioId;
   return conversacionDesde(j);
 }
 

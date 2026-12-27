@@ -27,13 +27,13 @@ import java.util.UUID;
 public record AsientoDeComision(UUID devengoId, Dinero total, Dinero impuesto) {
 
     /**
-     * D21 · cada cuenta lleva su codigo del plan (decision de Pablo): D 1.2.01 cuentas por cobrar de comisiones, H 4.1
-     * ingreso, H 2.2.01 impuesto por pagar. Es una constante de la DECISION, no una lectura del plan (regla 98.1): quien
+     * D21 · cada cuenta lleva su codigo del plan (decision de Pablo): D 1.2.01 cuentas por cobrar de comisiones, H 4.1.01
+     * ingreso (la 4.1 de la decision es un titulo y la base no le admite movimientos, R-CTB-02), H 2.2.01 impuesto por pagar. Es una constante de la DECISION, no una lectura del plan (regla 98.1): quien
      * registra, {@code nucleo-financiero}, verifica que el codigo exista en SU plan antes de asentar.
      */
     public enum Cuenta {
         COMISIONES_POR_COBRAR("1.2.01"),
-        INGRESO_COMISIONES("4.1"),
+        INGRESO_COMISIONES("4.1.01"),
         IMPUESTO_POR_PAGAR("2.2.01");
 
         private final String codigo;

@@ -27,6 +27,25 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU22-27 · AP-CU22-28 · AP-CU22-29: retomar una entrega fallida (6.2.0). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.NoFallida.class)
+    ResponseEntity<ErrorApi> noFallida(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.NoFallida e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.EnConflicto.class)
+    ResponseEntity<ErrorApi> retomaEnConflicto(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.EnConflicto e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.MismaPersona.class)
+    ResponseEntity<ErrorApi> mismaPersona(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.MismaPersona e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     /** AP-CU22-19 · B-34: quien consulta su cobro no integra el grupo. */
     @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante.class)
     ResponseEntity<ErrorApi> noEsIntegrante(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante e) {
@@ -95,12 +114,13 @@ class ConflictosDeEntregas {
 
     /**
      * AP-CU18-12 / AP-CU18-14 / AP-CU18-16 · P-25: la cuenta ya fue decidida, la clave se uso en otra cuenta, o en otro
-     * pedido (R10-30).
+     * pedido (R10-30). AP-CU18-20: la cuenta no es la que se miro.
      */
     @ExceptionHandler({
         bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.YaDecidida.class,
         bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtraCuenta.class,
-        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtroPedido.class
+        bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador.ClaveDeOtroPedido.class,
+        bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir.CuentaCambiada.class
     })
     ResponseEntity<ErrorApi> verificacionEnConflicto(bo.aportaya.plataforma.dominio.ErrorDeNegocio e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

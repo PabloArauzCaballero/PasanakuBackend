@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../tokens/tokens.dart';
 
 /// El estado de un mensaje propio, **en palabras** (regla 95.4.6): el ícono acompaña,
 /// no reemplaza al texto.
 enum EstadoDeEnvio {
-  enviando('Enviando', Icons.schedule),
-  enviado('Enviado', Icons.check),
-  entregado('Entregado', Icons.done_all),
-  visto('Visto', Icons.done_all),
-  noSeEnvio('No se envió', Icons.error_outline);
+  enviando('Enviando', IconosDeMarca.reloj),
+  enviado('Enviado', IconosDeMarca.tilde),
+  entregado('Entregado', IconosDeMarca.entregado),
+  visto('Visto', IconosDeMarca.entregado),
+  noSeEnvio('No se envió', IconosDeMarca.falloDeCarga);
 
   const EstadoDeEnvio(this.texto, this.icono);
   final String texto;
@@ -31,13 +33,13 @@ class PieDeBurbuja extends StatelessWidget {
     final color = switch (e) {
       EstadoDeEnvio.noSeEnvio => t.errTexto,
       EstadoDeEnvio.visto => t.infoTexto,
-      _ => t.text3,
+      _ => t.text2,
     };
     // Wrap y no Row: con letra x2 la hora y el estado no entran en una línea.
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(hora, style: estilo?.copyWith(color: t.text3)),
+        Text(hora, style: estilo?.copyWith(color: t.text2)),
         if (e != null) ...[
           const SizedBox(width: Espacio.s1),
           Icon(e.icono, size: Espacio.s3 + Espacio.s1 / 2, color: color),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/progreso.dart';
 import '../moleculas/tarjeta.dart';
 import '../tokens/tokens.dart';
@@ -32,7 +34,7 @@ class TarjetaDeRacha extends StatelessWidget {
           Row(
             children: [
               Icon(
-                rota ? Icons.refresh : Icons.local_fire_department,
+                rota ? IconosDeMarca.reintentar : IconosDeMarca.racha,
                 color: rota ? t.text3 : t.accentTexto,
               ),
               const SizedBox(width: Espacio.s2),

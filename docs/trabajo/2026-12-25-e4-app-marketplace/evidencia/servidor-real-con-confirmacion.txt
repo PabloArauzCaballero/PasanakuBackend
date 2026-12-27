@@ -1,0 +1,159 @@
+Parte 2 de la app (código Dart, sin pantallas) contra servicios reales. Copia local descartable: E3 3b9c6bf41 + E1 39b6c06ed + #991: 8a72b3b56 en las tres compras sin comisión, b029a5846 en las dos con comisión.
+5 de 17 servicios; S3 es un doble; datos sintéticos. A las dos cuentas se les puso un TOTP conocido; ningún cambio de código ni de permisos del servidor.
+La unión de E1 y E3 tuvo dos conflictos (scripts/modelo.py e identidad.yaml), resueltos a mano solo en esa copia.
+
+== compra completa
+OPERADOR ['ANUNCIANTE', 'PORTAL_SOCIO', 'PUBLICIDAD_CAMPANA_GESTIONAR']
+· listar: OK Juego de ollas de demostración 460.50 fotos=1 guardada=false | Teléfono de demostración 1250.00 fotos=1 guardada=false | Auriculares de demostración 320.00 fotos=1 guardada=false | Bolsa de verduras de demostración 40.00 fotos=1 guardada=false | Canasta familiar de demostración 85.00 fotos=1 guardada=false | Taza de demostración 45.00 fotos=1 guardada=false
+· botón Guardados visible: true
+· ficha: OK Taza de demostración fotos=1 cercania=null
+· guardar: OK 
+· lista de guardados: OK (Taza de demostración disponible=true)
+· quitar guardado: OK 0
+· hasta 10 km de La Paz: OK (Canasta familiar de demostración 1 km, Bolsa de verduras de demostración 1 km, Taza de demostración 2 km, Auriculares de demostración 8 km, Teléfono de demostración 8 km)
+· hasta 10 km de Santa Cruz: OK (Juego de ollas de demostración 1 km)
+· sucursales: OK (Sopocachi · La Paz · mapa=true · tramos=11)
+· saldo antes: OK disponible 600.00 · retenido 0.00
+· arrepentirse: OK valor=null
+· código de seis dígitos equivocado: ERROR 422 AP-CU04-04 «Ese código no sirve: revisalo o pedí uno nuevo.»
+· evidencia inventada: ERROR 422 AP-CU13-13 «Tu confirmación venció o ya no vale para esta compra. No se apartó nada de tu saldo: tocá «Comprar» y confirmá de nuevo.»
+· saldo sin compras hechas: OK disponible 600.00 · retenido 0.00
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 555.00 · retenido 45.00
+· mis compras: RETENIDA vence=2027-01-01 03:15:50.210452Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 03:25:50.437060Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 200 PAGADA
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 03:15:50.567639Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 555.00 · retenido 0.00
+00:02 +1: All tests passed!
+
+== tarifas apagado al confirmar la entrega, y encendido después
+· arrepentirse: OK valor=null
+· código de seis dígitos equivocado: ERROR 422 AP-CU04-04 «Ese código no sirve: revisalo o pedí uno nuevo.»
+· evidencia inventada: ERROR 422 AP-CU13-13 «Tu confirmación venció o ya no vale para esta compra. No se apartó nada de tu saldo: tocá «Comprar» y confirmá de nuevo.»
+· saldo sin compras hechas: OK disponible 555.00 · retenido 0.00
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 510.00 · retenido 45.00
+· mis compras: RETENIDA vence=2027-01-01 03:16:08.988116Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 03:26:09.157165Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 503 AP-CU139-09
+· saldo con tarifas caído: OK disponible 510.00 · retenido 45.00
+· la app, con tarifas caído: ENTREGA_CONFIRMADA entregada=true
+· se recuperó sola a los ~96 s
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 03:16:11.450902Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 510.00 · retenido 0.00
+01:43 +1: All tests passed!
+
+== compra forzada a PAGO_FALLIDO, como quedaban antes del arreglo
+· arrepentirse: OK valor=null
+· código de seis dígitos equivocado: ERROR 422 AP-CU04-04 «Ese código no sirve: revisalo o pedí uno nuevo.»
+· evidencia inventada: ERROR 422 AP-CU13-13 «Tu confirmación venció o ya no vale para esta compra. No se apartó nada de tu saldo: tocá «Comprar» y confirmá de nuevo.»
+· saldo sin compras hechas: OK disponible 510.00 · retenido 0.00
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 465.00 · retenido 45.00
+· mis compras: RETENIDA vence=2027-01-01 03:18:11.438758Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 03:28:11.608445Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 503 AP-CU139-09
+· saldo con tarifas caído: OK disponible 465.00 · retenido 45.00
+· forzada a PAGO_FALLIDO: UPDATE 1 
+· la app, con tarifas caído: PAGO_FALLIDO entregada=false
+· se recuperó sola a los ~96 s
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 03:18:13.904133Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 465.00 · retenido 0.00
+01:41 +1: All tests passed!
+
+== asientos de las tres compras pagadas (número | cuenta | debe | haber)
+26 | 2.1.01 Dinero electrónico por pagar — usuarios | 45.00 | 0.00 | BOB | Pago al socio, transaccion 1baa04e3-b19a-4689-b48b-44be32082253
+26 | 2.3.02 Cuentas por pagar — socios comerciales | 0.00 | 45.00 | BOB | Pago al socio, transaccion 1baa04e3-b19a-4689-b48b-44be32082253
+27 | 2.1.01 Dinero electrónico por pagar — usuarios | 45.00 | 0.00 | BOB | Pago al socio, transaccion f3137966-a202-4b13-bb95-6de1ffe29463
+27 | 2.3.02 Cuentas por pagar — socios comerciales | 0.00 | 45.00 | BOB | Pago al socio, transaccion f3137966-a202-4b13-bb95-6de1ffe29463
+28 | 2.1.01 Dinero electrónico por pagar — usuarios | 45.00 | 0.00 | BOB | Pago al socio, transaccion ba31ec3c-33ad-4c7d-b031-f106ffcfe033
+28 | 2.3.02 Cuentas por pagar — socios comerciales | 0.00 | 45.00 | BOB | Pago al socio, transaccion ba31ec3c-33ad-4c7d-b031-f106ffcfe033
+== suma debe | haber
+135.00 | 135.00
+== asientos por transacción de compra
+3 | 3
+== movimientos del libro de billetera
+COMPRA_A_ALIADO | DEBITO | 45.00 | USUARIO
+COMPRA_A_ALIADO | CREDITO | 45.00 | SOCIO_COMERCIAL
+COMPRA_A_ALIADO | DEBITO | 45.00 | USUARIO
+COMPRA_A_ALIADO | CREDITO | 45.00 | SOCIO_COMERCIAL
+COMPRA_A_ALIADO | DEBITO | 45.00 | USUARIO
+COMPRA_A_ALIADO | CREDITO | 45.00 | SOCIO_COMERCIAL
+== asientos descuadrados en todo el mayor
+0
+== compras
+PAGADA | 3 | 135.00
+== persona
+total 465.00 = 465.00 + 0.00
+== comercio
+total 135.00 = 135.00 + 0.00
+
+== sin evidencia
+POST /publicidad/compras sin evidenciaMfa -> 422 AP-CU139-10 (el contrato 4.0.0 dice AP-CU13-12); no aparta saldo
+
+== con una comisión SINTÉTICA de 3,33 % (comision-sintetica.sql); base nueva
+· saldo antes: OK disponible 600.00 · retenido 0.00
+· arrepentirse: OK valor=null
+· código de seis dígitos equivocado: ERROR 422 AP-CU04-04 «Ese código no sirve: revisalo o pedí uno nuevo.»
+· evidencia inventada: ERROR 422 AP-CU13-13 «Tu confirmación venció o ya no vale para esta compra. No se apartó nada de tu saldo: tocá «Comprar» y confirmá de nuevo.»
+· saldo sin compras hechas: OK disponible 600.00 · retenido 0.00
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 555.00 · retenido 45.00
+· mis compras: RETENIDA vence=2027-01-01 03:30:10.728324Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 03:40:11.035952Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 200 PAGADA
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 03:30:11.141909Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 555.00 · retenido 0.00
+00:03 +1: All tests passed!
+
+-- tarifas apagado y compra forzada a PAGO_FALLIDO
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 510.00 · retenido 45.00
+· mis compras: RETENIDA vence=2027-01-01 03:30:34.982190Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 03:40:35.156013Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 503 AP-CU139-09
+· saldo con tarifas caído: OK disponible 510.00 · retenido 45.00
+· forzada a PAGO_FALLIDO: UPDATE 1 
+· la app, con tarifas caído: PAGO_FALLIDO entregada=false
+· se recuperó sola a los ~66 s
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 03:30:37.417535Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 510.00 · retenido 0.00
+01:13 +1: All tests passed!
+
+== asientos de compras (número | cuenta | debe | haber)
+26 | 2.1.01 Dinero electrónico por pagar — usuarios | 45.00 | 0.00 | BOB
+26 | 2.3.02 Cuentas por pagar — socios comerciales | 0.00 | 43.50 | BOB
+26 | 4.1.01 Ingresos por comisión de servicio | 0.00 | 1.50 | BOB
+27 | 2.1.01 Dinero electrónico por pagar — usuarios | 45.00 | 0.00 | BOB
+27 | 2.3.02 Cuentas por pagar — socios comerciales | 0.00 | 43.50 | BOB
+27 | 4.1.01 Ingresos por comisión de servicio | 0.00 | 1.50 | BOB
+== suma debe | haber
+90.00 | 90.00
+== cotizaciones por compra
+3ebef163-bb06-46c3-b17b-59568ca4b73a | 1
+855257de-c1ee-4e4a-815a-8537d912b9fc | 1
+086f7dd9-d2c3-465f-a4c8-328563c7d232 | 1
+== descuadrados en el mayor
+0
+== comercio
+87.00
+== persona
+510.00 = 510.00 + 0.00
+Redondeo: 45,00 x 3,33 % = 1,4985 -> 1,50 (MAS_CERCANO); el resto, 43,50, va al comercio.
+Con E3 e8db63cd6 (anterior) la compra en PAGO_FALLIDO NO se recuperaba en 4 minutos: hace falta 3b9c6bf41.

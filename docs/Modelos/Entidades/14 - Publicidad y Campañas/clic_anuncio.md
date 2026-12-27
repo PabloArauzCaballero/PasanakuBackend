@@ -7,7 +7,7 @@ tabla: clic_anuncio
 clase: ClicAnuncio
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 2
 fk_entrantes: 1
 append_only: true
@@ -28,6 +28,7 @@ append_only: true
 | `costo` | DECIMAL(10,4) | — | no | — |
 | `moneda` | CHAR(3) | — | no | — |
 | `clave_idempotencia` | VARCHAR(100) | UQ | sí | NULL |
+| `vista_cobrada` | UUID | UQ | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -35,6 +36,7 @@ append_only: true
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `uq_clic_anuncio_vista_cobrada` | UNIQUE | `vista_cobrada` |
 | `uq_clic_clave` | UNIQUE | `clave_idempotencia` |
 
 ## Claves foráneas salientes

@@ -107,6 +107,7 @@ package "Definicion del Grupo" {
     - reputacionMinima: Decimal
     - diasGracia: Integer
     - aplicaRecargoMora: Boolean
+    - topeRecargoMora: Decimal <<en la moneda del grupo; null = el de la politica general>>
     - usaFondoGarantia: Boolean
     - porcentajeFondoGarantia: Decimal
     - quorumDecisiones: Decimal <<ej. 0.66>>
@@ -485,7 +486,7 @@ package "Gobernanza del Grupo" {
     - votosAFavor: Integer
     - votosEnContra: Integer
     - abstenciones: Integer
-    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO>>
+    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO | CANCELADO>>
     - referenciaAfectadaId: UUID
     - abiertoEn: DateTime
     - cierraEn: DateTime
@@ -643,6 +644,7 @@ entity "grupo" as grupo {
   reputacion_minima : DECIMAL(6,2)
   dias_gracia : SMALLINT
   aplica_recargo_mora : BOOLEAN
+  tope_recargo_mora : DECIMAL(14,2) <<NULL>>
   usa_fondo_garantia : BOOLEAN
   porcentaje_fondo_garantia : DECIMAL(5,2)
   quorum_decisiones : DECIMAL(4,3)
@@ -764,6 +766,9 @@ entity "solicitud_retiro" as retiro {
   requiere_reemplazo : BOOLEAN
   liquidacion_calculada : DECIMAL(14,2)
   moneda : CHAR(3) <<NULL>>
+  deuda_al_irse : DECIMAL(14,2) <<NULL>>
+  ya_habia_cobrado : BOOLEAN <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "solicitud_ingreso" as soling {
@@ -880,6 +885,9 @@ entity "turno" as turno {
   monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3) <<NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
+  entrega_id : UUID <<NULL, polimorfica>>
+  cobrado_por : UUID <<NULL, polimorfica>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sorteo_turnos" as sorteo {

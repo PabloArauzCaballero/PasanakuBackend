@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http'
-import { Injectable, computed, inject, signal } from '@angular/core'
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
 import { codigoDe, mensajeDe } from './errores'
 import type { Adjunto, Conversacion, EntradaMensaje, EventoDeConversacion, Mensaje, PaginaDeEventos, PaginaDeMensajes, PreferenciasDeConversacion, Reaccion, Resultado, Silencio } from './modelo'
@@ -22,8 +22,22 @@ export class ConversacionDatos {
   private readonly gateway = inject(GATEWAY_DE_CHAT)
 
   readonly conversacionId = signal<string | null>(null)
-  /** Adjunto → URL temporal (5 min) ya resuelta para mostrarlo. */
+  /** Adjunto → dirección `blob:` de sus bytes, que entrega el servicio (el almacén no es público). Se liberan al cerrar. */
   readonly urls = signal<Readonly<Record<string, string>>>({})
+  /** Adjuntos que no llegaron: la burbuja lo dice en vez de quedarse «cargando». */
+  readonly sinLlegar = signal<ReadonlySet<string>>(new Set())
+  private readonly enCamino = new Set<string>()
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.soltarAdjuntos())
+  }
+
+  private soltarAdjuntos(): void {
+    for (const url of Object.values(this.urls())) URL.revokeObjectURL(url)
+    this.urls.set({})
+    this.sinLlegar.set(new Set())
+    this.enCamino.clear()
+  }
 
   private ruta(sufijo = ''): string {
     return `${this.gateway}/conversaciones/${encodeURIComponent(this.conversacionId() ?? '')}${sufijo}`
@@ -52,10 +66,11 @@ export class ConversacionDatos {
 
   abrir(conversacionId: string | null): void {
     this.conversacionId.set(conversacionId)
-    this.urls.set({})
+    this.soltarAdjuntos()
   }
 
   recargar(): void {
+    this.sinLlegar.set(new Set())
     this.conversacion.reload()
     this.pagina.reload()
   }
@@ -73,10 +88,16 @@ export class ConversacionDatos {
     return this.mutar(() => this.http.post<Adjunto>(this.ruta('/adjuntos'), datos))
   }
 
-  async urlDe(adjuntoId: string): Promise<void> {
-    if (this.urls()[adjuntoId]) return
-    const r = await this.mutar(() => this.http.get<{ url: string }>(this.ruta(`/adjuntos/${encodeURIComponent(adjuntoId)}`)))
-    if (r.ok) this.urls.update((u) => ({ ...u, [adjuntoId]: r.valor.url }))
+  /** Cada adjunto se pide una sola vez por conversación abierta: son megas, y cada lectura deja rastro. */
+  async traerAdjunto(adjuntoId: string): Promise<void> {
+    if (this.urls()[adjuntoId] || this.sinLlegar().has(adjuntoId) || this.enCamino.has(adjuntoId)) return
+    this.enCamino.add(adjuntoId)
+    const de = this.conversacionId()
+    const r = await this.mutar(() => this.http.get(this.ruta(`/adjuntos/${encodeURIComponent(adjuntoId)}/contenido`), { responseType: 'blob' }))
+    if (this.conversacionId() !== de) return // se abrió otra: lo que llegó ya no es de esta
+    this.enCamino.delete(adjuntoId)
+    if (r.ok) this.urls.update((u) => ({ ...u, [adjuntoId]: URL.createObjectURL(r.valor) }))
+    else this.sinLlegar.update((s) => new Set(s).add(adjuntoId))
   }
 
   async reaccionar(mensajeId: string, reaccion: Reaccion | null): Promise<Resultado<Mensaje | null>> {

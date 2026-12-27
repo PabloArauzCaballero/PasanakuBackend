@@ -1,0 +1,30 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU192*' --tests '*CU193*' --tests '*CU24LibroDeAsientos*'
+BUILD SUCCESSFUL · PostgreSQL 16 real, rol svc_nucleo_financiero
+
+CU192ControlTest pruebas 7 fallos 0 errores 0 salteadas 0
+  PASS Dada una recarga aplicada sin asiento · Cuando se controla el período · Entonces aparece como faltante con su importe y su moneda · Y las que tienen asiento no aparecen
+  PASS Dada una devolución del fondo a dos personas con un solo asiento · Cuando se controla el período · Entonces ninguno de los dos movimientos figura como faltante
+  PASS Dados asientos de distinta moneda y tipo de operación · Cuando se filtra por moneda y por tipo · Entonces sale solo lo pedido
+  PASS Dados más movimientos sin asiento que los que entran en una página · Cuando se recorren las páginas · Entonces salen todos sin repetir ni saltear
+  PASS Dados un asiento descuadrado, uno sin líneas y uno con dos monedas · Cuando se controla el período · Entonces aparecen los tres y no el que cuadra · Y el libro los lista sin fallar y sin sumar monedas distintas
+  PASS rechaza · un período al revés o de más de 366 días: AP-CU192-01 en las tres consultas del control
+  PASS Dado un asiento corregido por su contra-asiento · Cuando se filtra por situación · Entonces el original sale como reversado y el otro como reversa · Y cada uno nombra al otro
+CU192OperacionTest pruebas 7 fallos 0 errores 0 salteadas 0
+  PASS Dado un retiro pagado · Cuando contabilidad abre la operación · Entonces ve su movimiento y el asiento enlazado · Y desde ese asiento vuelve a la misma operación
+  PASS rechaza · el libro no se puede escribir con el rol del servicio: es append-only
+  PASS Dada una compra cuyo asiento llegó después por evento · Cuando contabilidad abre la operación · Entonces ve el asiento aunque el movimiento no lo tenga enlazado
+  PASS Dada una entrega asentada y otra que no · Cuando se cruzan con el libro · Entonces cada una dice si tiene su asiento
+  PASS Dada una operación que el libro no conoce · Cuando contabilidad la abre · Entonces responde que no hay movimiento, sin inventar un asiento
+  PASS Dada una transferencia entre personas · Cuando contabilidad abre la operación · Entonces dice que ese tipo todavía no genera asiento
+  PASS rls · un operador cuyo rol no ve billeteras ajenas deja el rastro de la persona, no el suyo
+CU193ExportarTest pruebas 5 fallos 0 errores 0 salteadas 0
+  PASS rechaza · leer el libro no alcanza para exportarlo (R-SEG-02): 403 y sin rastro
+  PASS Dado un filtro del libro · Cuando se exporta · Entonces el archivo trae las mismas líneas y los totales por moneda coinciden con el mayor · Y queda una exportación registrada por cada persona alcanzada
+  PASS Dado un detalle que empieza como una fórmula · Cuando se exporta · Entonces la planilla lo lee como texto
+  PASS rechaza · más de 5000 asientos: AP-CU193-01, sin archivo y sin rastro de una exportación que no ocurrió
+  PASS Dado un filtro que no trae nada · Cuando se exporta · Entonces el archivo sale con cero asientos
+CU24LibroDeAsientosTest pruebas 4 fallos 0 errores 0 salteadas 0
+  PASS Dada una operación asentada · Cuando un auditor la busca por su origen · Entonces ve el asiento con sus líneas y sus totales iguales · Y queda registrado a quién se leyó
+  PASS rechaza · quien no es de Auditoría ni de Contabilidad: 403 y sin rastro
+  PASS Dado un asiento de las 23:30 de Bolivia · Cuando se filtra por ese día · Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen · Y un rango al revés se rechaza con AP-CU24-08
+  PASS Dados más asientos de una cuenta que los que entran en una página · Cuando se recorren las páginas · Entonces salen todos, del último al primero, sin repetir ni saltear

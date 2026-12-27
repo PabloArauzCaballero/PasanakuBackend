@@ -1,0 +1,102 @@
+{
+  "servicio": "auditoria",
+  "operacion": "tomarTablero",
+  "metodo": "put",
+  "ruta": "/indicadores/tableros/{tableroId}/dueno",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "a9ccfb56-de1f-46ec-87d3-bdba87ec4242",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": true,
+        "tarjetas": [
+          {
+            "codigo": "codigo",
+            "forma": "CIFRA",
+            "sinPermiso": true
+          }
+        ],
+        "areas": [
+          "FINANCIERO"
+        ],
+        "version": 1,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "a9ccfb56-de1f-46ec-87d3-bdba87ec4242",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": false,
+        "tarjetas": [],
+        "areas": [],
+        "version": 0,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "a9ccfb56-de1f-46ec-87d3-bdba87ec4242",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": true,
+        "tarjetas": [
+          {
+            "codigo": "codigo",
+            "forma": "CIFRA",
+            "sinPermiso": true
+          }
+        ],
+        "areas": [
+          "FINANCIERO"
+        ],
+        "version": 1,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "a9ccfb56-de1f-46ec-87d3-bdba87ec4242",
+        "nombre": "nombre",
+        "granularidad": "DIA",
+        "propio": true,
+        "tarjetas": [
+          {
+            "codigo": "codigo",
+            "forma": "CIFRA",
+            "sinPermiso": true
+          }
+        ],
+        "areas": [
+          "FINANCIERO"
+        ],
+        "version": 1,
+        "actualizadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU240-04",
+        "mensaje": "Demasiados tableros",
+        "detalle": {},
+        "trazaId": "traza-tomarTablero-rechazo"
+      }
+    }
+  }
+}

@@ -155,21 +155,27 @@ void main() {
       expect(find.text('Pedir unirme'), findsNothing);
     });
 
-    testWidgets('inválido: una regla del grupo sin texto propio no se muestra '
-        'como «algo salió mal de nuestro lado»', (tester) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador.onPost(
-        _consultar,
-        (s) => s.reply(200, _detalle()),
-        data: Matchers.any,
-      );
-      _rechazo(adaptador, _solicitudes, 422, 'AP-CU68-03');
-      await montar(tester, dio);
-      await tester.tap(find.text('Pedir unirme'));
-      await asentar(tester);
-      expect(find.textContaining('no acepta tu pedido'), findsOneWidget);
-      expect(find.textContaining('Algo salió mal'), findsNothing);
-    });
+    for (final (codigo, texto) in [
+      ('AP-CU68-99', 'no acepta tu pedido'),
+      ('AP-CU68-03', 'pide una etapa de confianza más alta'),
+      ('AP-CU68-04', 'Ya no quedan cupos libres'),
+    ]) {
+      testWidgets('inválido: una regla del grupo ($codigo) no se muestra '
+          'como «algo salió mal de nuestro lado»', (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          _consultar,
+          (s) => s.reply(200, _detalle()),
+          data: Matchers.any,
+        );
+        _rechazo(adaptador, _solicitudes, 422, codigo);
+        await montar(tester, dio);
+        await tester.tap(find.text('Pedir unirme'));
+        await asentar(tester);
+        expect(find.textContaining(texto), findsOneWidget);
+        expect(find.textContaining('Algo salió mal'), findsNothing);
+      });
+    }
   });
 
   group('UX-M-13 · lo que la invitación dice y lo que no', () {

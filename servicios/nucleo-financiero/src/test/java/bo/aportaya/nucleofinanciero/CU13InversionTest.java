@@ -251,7 +251,7 @@ class CU13InversionTest extends BaseDeInversiones {
                         debito.transaccionId(),
                         "ERROR_OPERATIVO",
                         "La orden de inversion se anulo antes de comprar la posicion"),
-                contextoDe(usuario),
+                contextoDe(fixtura.usuario()),
                 tesorero);
 
         assertThat(reverso.generaObligacionDeRestitucion()).isFalse();

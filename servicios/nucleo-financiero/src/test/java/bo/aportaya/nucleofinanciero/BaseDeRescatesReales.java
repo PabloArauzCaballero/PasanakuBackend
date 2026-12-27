@@ -54,6 +54,8 @@ abstract class BaseDeRescatesReales extends BaseDeBilletera {
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
+        registro.add("CUENTA_LOGICA_SALDO_USUARIOS_BOB", () -> FixturaDeEspejo.actual()
+                .codigoSaldoUsuarios());
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
         registro.add("SALDO_MAXIMO_BILLETERA_BOB", () -> "1000000.00");

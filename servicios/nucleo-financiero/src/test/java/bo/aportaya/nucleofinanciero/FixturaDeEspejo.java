@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsientoDeTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
@@ -8,6 +9,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -21,7 +23,8 @@ record FixturaDeEspejo(
         AsientoEspejoDeRecarga asiento,
         bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida salida,
         String codigoCustodia,
-        String codigoSaldoUsuarios) {
+        String codigoSaldoUsuarios,
+        String codigoPorAplicar) {
 
     private static FixturaDeEspejo actual;
 
@@ -31,11 +34,14 @@ record FixturaDeEspejo(
     }
 
     static FixturaDeEspejo armar(DSLContext dsl, FixturaDeNucleoFinanciero contable, UUID puente) {
-        String sufijo = puente.toString().substring(0, 8);
+        String sufijo = SufijoUnico.nuevo();
         String custodia = "RC-1-" + sufijo;
         String saldos = "RC-2-" + sufijo;
         UUID cuentaCustodia = contable.cuentaDeMovimiento(custodia, "ACTIVO", "DEUDORA");
         contable.cuentaDeMovimiento(saldos, "PASIVO", "ACREEDORA");
+        String porAplicar = "RC-3-" + sufijo;
+        contable.cuentaDeMovimiento(porAplicar, "PASIVO", "ACREEDORA");
+        contable.cuentaDeMovimiento("RC-5-" + sufijo, "PASIVO", "ACREEDORA");
         dsl.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
                 cuentaCustodia,
@@ -57,8 +63,10 @@ record FixturaDeEspejo(
                 cu24,
                 new CuentaBilleteraRepositorio(),
                 new CuentaContableRepositorio(),
-                (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
-                        ? Optional.of(saldos)
+                (logica, moneda) -> moneda == Moneda.BOB
+                        ? Optional.ofNullable(
+                                java.util.Map.of("SALDO_USUARIOS", saldos, "PAGOS_POR_APLICAR", porAplicar)
+                                        .get(logica))
                         : Optional.empty());
         var salida = new bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida(
                 cu24,
@@ -67,7 +75,16 @@ record FixturaDeEspejo(
                 (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
                         ? Optional.of(saldos)
                         : Optional.empty());
-        actual = new FixturaDeEspejo(cu24, asiento, salida, custodia, saldos);
+        actual = new FixturaDeEspejo(cu24, asiento, salida, custodia, saldos, porAplicar);
         return actual;
+    }
+
+    /** CU-12 · el asiento de la transferencia. */
+    AsientoDeTransferencia transferencia() {
+        return new AsientoDeTransferencia(
+                cu24,
+                (logica, moneda) -> "SALDO_USUARIOS".equals(logica) && moneda == Moneda.BOB
+                        ? Optional.of(codigoSaldoUsuarios)
+                        : Optional.empty());
     }
 }

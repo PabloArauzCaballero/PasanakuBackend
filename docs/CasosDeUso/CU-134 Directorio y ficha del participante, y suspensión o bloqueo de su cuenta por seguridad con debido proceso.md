@@ -83,7 +83,9 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
    abreviado («Juan P.»), `estado`, `nivel_kyc`, fecha de registro y marcas booleanas
    (tiene restricción vigente, tiene bloqueo vigente, tiene medida de seguridad en curso).
    Cada búsqueda escribe en [[registro_acceso_datos]] una fila por persona devuelta, con
-   `operacion='BUSQUEDA'` y la justificación; sin resultados no se leyó el dato de nadie. El término buscado viaja en el cuerpo, nunca en
+   `operacion='BUSQUEDA'` y la justificación; sin resultados también queda una, con
+   `cantidad_registros = 0`, el propio operador como afectado y sin lo que se buscó. Cada persona tiene un tope por hora: 120
+   búsquedas y, de ellas, 30 por teléfono (configurables); al pasarlo responde 429. El término buscado viaja en el cuerpo, nunca en
    la URL (regla 90.2.2).
 2. **Abrir la ficha.** Devuelve los datos **mínimos y enmascarados**:
    - identidad: nombre completo, código público, `estado`, `nivel_kyc`, fecha de registro,
@@ -101,7 +103,8 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
    transacción** que lee (si no se puede registrar, no se muestra).
 3. **Revelar un dato** (teléfono o correo; el documento solo se muestra por tipo y últimos dígitos) exige el permiso `DATOS_SENSIBLES_LEER`
    (existe en la semilla), **segundo factor en el momento** (`R-SEG-12`) y una justificación
-   propia. Se revela **un campo por vez**, deja su propia fila en [[registro_acceso_datos]]
+   propia. Se revela **un campo por vez**, avisa por correo a Sistemas, Seguridad y Cumplimiento sin decir
+   qué dato ni de quién, deja su propia fila en [[registro_acceso_datos]]
    y el valor no se guarda en el navegador ni en logs.
 4. **Ver datos financieros** (saldo, movimientos, cuentas bancarias) no es parte de la
    ficha: lo hace quien tenga `BILLETERA_VER_TERCEROS` en sus pantallas propias, con su
@@ -491,6 +494,39 @@ Entonces no se escribe nada en la bitácora de escritura
 Dado un operador con una justificación insuficiente
 Cuando abre la ficha de un participante
 Entonces no se devuelve la ficha ni queda rastro
+
+# Accesos y segregación de funciones (ADR-095)
+Dada una busqueda sin resultados
+Cuando termina
+Entonces deja su rastro, sin el telefono que se busco
+
+Dado el tope por telefono alcanzado
+Cuando se busca otro telefono
+Entonces se rechaza, y buscar sin telefono sigue andando
+
+Dada una busqueda frenada por el tope
+Cuando se la registra
+Entonces queda su rastro, sin el telefono
+
+Dado que no hay ningun superusuario activo
+Cuando se revela un dato
+Entonces el hecho ocurre y la alarma lo cuenta
+
+Dado que no hay ningun superusuario activo y la metrica falla
+Cuando se revela un dato
+Entonces el hecho ocurre igual
+
+Dado el tope general alcanzado
+Cuando se busca de cualquier forma
+Entonces se rechaza
+
+Dado un dato revelado
+Cuando se confirma
+Entonces se avisa a Sistemas y Seguridad, sin el dato ni la persona
+
+Dado un operador
+Cuando otro lo lista, abre su ficha o lo busca por el correo
+Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra
 ```
 
 ## Decisiones aprobadas
@@ -507,7 +543,7 @@ principal del trabajo de gobierno de usuarios.
 | D-3 | Plazos | Viven en [[politica_medida_cuenta]], política de plataforma propia de `identidad` (no en `politica_sancion`, que es de `garantia`: regla 98.1): **descargo 5 días hábiles, apelación 5 días hábiles, prescripción del expediente 12 meses, duración máxima de la suspensión 90 días**. Valor de plataforma aprobado por Pablo el 2026-11-24, **sin fuente normativa**; editable sin tocar código |
 | D-4 | Expediente | Tablas nuevas en `identidad`: [[expediente_medida_cuenta]], [[evidencia_medida_cuenta]] y [[historial_estado_medida_cuenta]] (append-only) y [[apelacion_medida_cuenta]] |
 | D-5 | Quién actúa | Permisos nuevos `PARTICIPANTES_MEDIDA_PROPONER`, `PARTICIPANTES_MEDIDA_DECIDIR` y `PARTICIPANTES_APELACION_RESOLVER`, asignados de inicio a `FRAUD_ANALYST`, `RESPONSABLE_SEGURIDAD` y el comité de gobierno respectivamente; tres personas distintas por expediente |
-| D-6 | Defensa con cuenta suspendida | Modo restringido: con `SUSPENDIDO` entra solo a ver la medida, presentar descargo y apelación, pagar y reclamar. Con cuenta comprometida, canal verificado alternativo |
+| D-6 | Defensa con cuenta suspendida | Modo restringido: con `SUSPENDIDO` entra solo a ver la medida, presentar descargo y apelación, pagar y reclamar. Su extracto lo pide a Soporte, y el mensaje no dice por qué; que lo baje por su cuenta queda detrás de `CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO`, apagado hasta que el usuario lo decida. Con cuenta comprometida, canal verificado alternativo |
 | D-7 | Sin cautelar | La suspensión rige recién al quedar firme |
 | D-8 | Reputación | Solo una medida firme por `FRAUDE_CON_EVIDENCIA` o `ABUSO_CONTRA_PARTICIPANTES` produce evento de reputación |
 | D-9 | Base legal | Contrato de adhesión + seguridad de la información + prevención del fraude ([[Cumplimiento]] §5) |

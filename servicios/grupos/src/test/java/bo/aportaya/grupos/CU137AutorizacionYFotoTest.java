@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -90,7 +91,8 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
 
         var detalle = transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
-            return new ConsultarDetalleDelGrupo(new Datos(dsl)).consultar(grupo, participante(u.get(2)));
+            return new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"))
+                    .consultar(grupo, participante(u.get(2)));
         });
 
         assertThat(contar("SELECT count(*) FROM grupos.turno WHERE grupo_id = ?", grupo))
@@ -158,7 +160,7 @@ class CU137AutorizacionYFotoTest extends BaseDeCU137 {
                 "UPDATE grupos.cupo SET participante_id = ? WHERE grupo_id = ? AND numero = 4",
                 participanteNuevo,
                 grupo);
-        var consulta = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        var consulta = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
 
         var delNuevo = transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");

@@ -16,20 +16,25 @@ class CU45ColaTest extends EscenarioDeColas {
 
     private UUID oficio(OffsetDateTime recibido, String estado) {
         UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO cumplimiento.requerimiento_autoridad
-                    (id, autoridad, numero_oficio, fecha_recepcion, plazo_respuesta, alcance, documento_url,
-                     hash_documento, estado)
-                VALUES (?, 'ASFI', ?, ?::timestamptz, ?::timestamptz, 'alcance sintetico de prueba',
-                        'https://oficios.bo/x', ?, ?)
-                """,
-                id,
-                "OF-" + id.toString().substring(0, 8),
-                recibido,
-                recibido.plusDays(5),
-                "b".repeat(64),
-                estado);
+        // Un oficio de antes de R-UIF-15: sin quien lo registro, y puede estar respondido con una sola firma.
+        dslFixtura.transaction(antes -> {
+            antes.dsl().execute("SET LOCAL session_replication_role = replica");
+            antes.dsl()
+                    .execute(
+                            """
+                    INSERT INTO cumplimiento.requerimiento_autoridad
+                        (id, autoridad, numero_oficio, fecha_recepcion, plazo_respuesta, alcance, documento_url,
+                         hash_documento, estado)
+                    VALUES (?, 'ASFI', ?, ?::timestamptz, ?::timestamptz, 'alcance sintetico de prueba',
+                            'https://oficios.bo/x', ?, ?)
+                    """,
+                            id,
+                            "OF-" + id.toString().substring(0, 8),
+                            recibido,
+                            recibido.plusDays(5),
+                            "b".repeat(64),
+                            estado);
+        });
         return borrarAlTerminar("requerimiento_autoridad", id);
     }
 

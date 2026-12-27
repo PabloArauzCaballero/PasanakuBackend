@@ -1,0 +1,31 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (postgres:16 nueva, dos veces seguidas)
+corrida 1: rc=0
+corrida 2: rc=0
+
+$ psql -f sql/50_verificacion/prueba_humo.sql
+    193 OK
+OK    · R-AUD-01 las 92 tablas append-only están selladas
+
+$ psql -f sql/60_semillas/sembrar.sql, dos veces
+corrida 1: rc=0
+corrida 2: rc=0
+
+                       Table "aportes.corrida_pago_automatico"
+     Column     |           Type           | Collation | Nullable |      Default      
+----------------+--------------------------+-----------+----------+-------------------
+ id             | uuid                     |           | not null | gen_random_uuid()
+ dia            | date                     |           | not null | 
+ corrida_en     | timestamp with time zone |           | not null | 
+ terminada      | boolean                  |           | not null | false
+ pedidas        | integer                  |           | not null | 
+ no_corresponde | integer                  |           | not null | 
+ sin_datos      | integer                  |           | not null | 
+ fallidas       | integer                  |           | not null | 
+Indexes:
+    "pk_corrida_pago_automatico" PRIMARY KEY, btree (id)
+    "ix_corrida_pago_automatico_dia" btree (dia)
+Triggers:
+    tg_corrida_pago_automatico_append_only BEFORE DELETE OR UPDATE ON aportes.corrida_pago_automatico FOR EACH ROW EXECUTE FUNCTION aportes.fn_aud_bloquear_mutacion()
+
+permisos de svc_aportes: INSERT, SELECT
+La tabla no apunta a ninguna otra: no hay huérfanos posibles. El código sale de esta misma base (jOOQ), así que una columna de menos no compila.

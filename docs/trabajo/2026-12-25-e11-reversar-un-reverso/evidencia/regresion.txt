@@ -1,0 +1,25 @@
+# 2026-12-25 18:26 UTC · unida con -h14 sobre 1cb2f064f, y ampliada a todo reverso
+aportes             contractTest 6 · integrationTest 419 · test 132 · testBarrido 4 · webTest 154    = 715, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 1035 · test 175 · testBarrido 4 · webTest 196  = 1426, 0 fallos, 0 salteadas
+testClasses y testBarrido de todos los servicios: OK. verificar_*: OK. Humo: 163 OK, 0 FALLA.
+Esquema desde test e74ddb1b6 y desde dev b5a47bbe8: 0 diferencias.
+Con un reverso ya deshecho adentro (sobre da2b271b9, despues 15d872bfd, despues esta punta dos veces): salida 0, el caso viejo sigue ahi,
+y queda solo el disparador nuevo.
+
+--- la primera version, 15d872bfd ---
+# 2026-12-25 16:41 UTC, suites completas con PostgreSQL real
+aportes             contractTest 6 · integrationTest 403 · test 132 · testBarrido 4 · webTest 154    = 699, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 960 · test 175 · testBarrido 4 · webTest 195   = 1350, 0 fallos, 0 salteadas
+verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+
+# Quien llama a CU-14
+$ git grep -ln "/reversos" 175ac9ab8 -- 'servicios/*/src/main' 'packages/*/src' contratos
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml
+Ningun servicio lo llama: solo un operador, por HTTP y con dos personas.
+
+# Esquema (R-BIL-53)
+Desde test e74ddb1b6: 0 diferencias. Desde dev b5a47bbe8: 1, el DELETE de reaccion_chat que esta en dev y no en esta rama. Humo sin FALLA.
+Sobre la base de -h14 con un reverso de cuota ya deshecho adentro: aplica dos veces, salida 0; el caso viejo sigue ahi y el disparador existe.
+reversos-de-cuotas-deshechos.sql: 1 y Bs 100.00 con ese caso; 0 sin el.

@@ -88,46 +88,40 @@ class CU12Test extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "Dado un aporte con obligacion_id · Cuando se acredita · Entonces obligacion_aporte.monto_pagado aumenta en el importe · Y existe un asiento_contable con SUM(debe) = SUM(haber)")
+            "Dada una transferencia que dice qué cuota paga · Cuando se envía · Entonces se rechaza · Y no se mueve saldo")
     void criterio2() {
-        // `obligacion_aporte` vive en el esquema de aportes: nucleo-financiero no lo
-        // escribe (invariante 11). Pide que se salde por evento, y eso es lo que se
-        // verifica — el resto lo prueba el consumidor, en su carril.
+        // Antes se aceptaba: la plata salia, se pedia saldar la cuota por un evento que nadie escuchaba, y seguia
+        // impaga.
         Par p = par("1000.00");
         UUID obligacion = obligaciones.obligacionDeAporte(p.ctx().usuarioId());
 
-        SalidaTransferencia salida = transferir(p, "300.00", "tr-2", Optional.of(obligacion));
+        assertThatThrownBy(() -> transferir(p, "300.00", "tr-2", Optional.of(obligacion)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU12-23"));
 
-        assertThat(salida.obligacionSaldada()).isTrue();
         assertThat(contar(
-                        "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                        "nucleo_financiero.obligacion_pagada",
-                        obligacion))
-                .isEqualTo(1);
-        // Y el movimiento cuadra, que es la mitad del criterio que si es de este lado.
-        assertThat(contar(
-                        """
-                        SELECT COALESCE(SUM(CASE WHEN sentido = 'CREDITO' THEN monto ELSE -monto END), 0)::int
-                          FROM nucleo_financiero.movimiento_billetera WHERE transaccion_id = ?
-                        """,
-                        salida.transaccionId()))
+                        "SELECT count(*)::int FROM nucleo_financiero.transferencia_p2p WHERE cuenta_billetera_origen_id = ?",
+                        p.origen()))
                 .isZero();
+        assertThat(contar("SELECT saldo_total::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", p.origen()))
+                .isEqualTo(1000);
     }
 
     @Test
     @DisplayName(
             "Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 días · Cuando ejecuta la que alcanza el umbral · Entonces existe un registro_operacion_relevante con formulario ROG-03")
     void criterio3() {
-        // El umbral y el formulario son de la norma UIF y los aplica la BASE, en la
-        // misma transaccion del hecho: el caso de uso escribe el movimiento y la
-        // regla lo detecta. Se verifica que la funcion existe y que la tabla es la
-        // que la norma nombra.
-        assertThat(contar("SELECT count(*)::int FROM pg_proc WHERE proname = ?", "fn_uif_registrar_operacion"))
-                .isEqualTo(1);
-        assertThat(contar(
-                        "SELECT count(*)::int FROM information_schema.tables WHERE table_name = ?",
-                        "registro_operacion_relevante"))
-                .isEqualTo(1);
+        // El umbral lo mide cumplimiento (CU-42) con el aviso del libro. De este lado: la transferencia que lo alcanza
+        // se
+        // ejecuta igual y deja un aviso que solo lleva el identificador de la transaccion.
+        AvisosDelLibro.conUmbral(dslFixtura, "ROG-03", "TRANSFERENCIA_BILLETERA", () -> {
+            Par p = par("9000.00");
+            transferir(p, "4000.00", "umbral-1", Optional.empty());
+            SalidaTransferencia salida = transferir(p, "4000.00", "umbral-2", Optional.empty());
+            assertThat(salida.saldoDespues()).isEqualByComparingTo(bob("1000.00"));
+            AvisosDelLibro.verificarUno(dslFixtura, salida.transaccionId());
+        });
     }
 
     @Test

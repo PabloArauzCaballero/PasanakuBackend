@@ -39,8 +39,9 @@ public class CalendarioDeAportesRepositorio {
         Moneda moneda = Moneda.valueOf(periodo.get("moneda", String.class).strip());
         var cupos = dsl.fetch(
                         """
-                        SELECT c.id, c.participante_id, c.fraccion
+                        SELECT c.id, c.participante_id, pa.usuario_id, c.fraccion
                           FROM grupos.cupo c
+                          LEFT JOIN grupos.participante pa ON pa.id = c.participante_id
                          WHERE c.grupo_id = ? AND c.estado = 'OCUPADO' AND c.participante_id IS NOT NULL
                          ORDER BY c.numero
                         """,
@@ -48,6 +49,7 @@ public class CalendarioDeAportesRepositorio {
                 .map(f -> new CalendarioDeAportes.Cupo(
                         f.get("id", UUID.class),
                         f.get("participante_id", UUID.class),
+                        Optional.ofNullable(f.get("usuario_id", UUID.class)),
                         // Aporte por fraccion del cupo; half-even a la escala del dinero (ambiguedad abierta
                         // para fracciones distintas de 1: ver evidencia/carril-B3).
                         Dinero.de(

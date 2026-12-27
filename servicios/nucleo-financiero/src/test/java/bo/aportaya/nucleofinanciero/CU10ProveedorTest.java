@@ -3,22 +3,13 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU10RechazarRecarga;
-import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
-import bo.aportaya.nucleofinanciero.aplicacion.RegistrarDiscrepancia;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.DiscrepanciaRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -45,45 +36,23 @@ class CU10ProveedorTest extends BaseDeBilletera {
         UUID usuario = fixtura.usuario();
         cuenta = fixtura.billetera(usuario, "ESTANDAR", BigDecimal.ZERO);
         titular = contextoDe(usuario);
-        var manager = transaccion.getTransactionManager();
-        var discrepancias = TransaccionalDePrueba.conTransaccion(
-                new RegistrarDiscrepancia(
-                        new Datos(dsl),
-                        new DiscrepanciaRepositorio(),
-                        new Outbox("nucleo_financiero"),
-                        Reloj.delSistema()),
-                manager);
-        var rechazos = TransaccionalDePrueba.conTransaccion(
-                new CU10RechazarRecarga(
-                        new Datos(dsl),
-                        new OrdenRecargaRepositorio(),
-                        new CuentaBilleteraRepositorio(),
-                        new Outbox("nucleo_financiero")),
-                manager);
-        flujo = new RecargasConProveedor(
-                TransaccionalDePrueba.conTransaccion(recargaCU, manager),
-                rechazos,
-                new ProveedorDeRecargas() {
-                    @Override
-                    public Optional<CobroQr> solicitar(UUID referencia, Dinero monto) {
-                        assertThat(TransactionSynchronizationManager.isActualTransactionActive())
-                                .isFalse();
-                        confirmaciones.putIfAbsent(
-                                referencia, new Confirmacion(referencia, UUID.randomUUID(), monto, "PENDIENTE", null));
-                        return Optional.empty();
-                    }
+        flujo = FlujosDePrueba.recargas(new ProveedorDeRecargas() {
+            @Override
+            public Optional<CobroQr> solicitar(UUID referencia, Dinero monto) {
+                assertThat(TransactionSynchronizationManager.isActualTransactionActive())
+                        .isFalse();
+                confirmaciones.putIfAbsent(
+                        referencia, new Confirmacion(referencia, UUID.randomUUID(), monto, "PENDIENTE", null));
+                return Optional.empty();
+            }
 
-                    @Override
-                    public Confirmacion consultar(UUID referencia) {
-                        assertThat(TransactionSynchronizationManager.isActualTransactionActive())
-                                .isFalse();
-                        return confirmaciones.get(referencia);
-                    }
-                },
-                new CotizarOperacion(new FlujosDePrueba.TarifaGratuita(), Reloj.delSistema(), false),
-                FlujosDePrueba.existentes(),
-                discrepancias,
-                FlujosDePrueba.qr());
+            @Override
+            public Confirmacion consultar(UUID referencia) {
+                assertThat(TransactionSynchronizationManager.isActualTransactionActive())
+                        .isFalse();
+                return confirmaciones.get(referencia);
+            }
+        });
     }
 
     @AfterEach

@@ -1,0 +1,70 @@
+{
+  "servicio": "erp",
+  "operacion": "listarAnulacionesPendientes",
+  "metodo": "get",
+  "ruta": "/erp/anulaciones-pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "anulacionId": "9f9742d6-5f3e-4bca-80a9-d91cfed5dea0",
+            "documentoTipo": "FACTURA",
+            "documentoId": "2941be20-018a-4404-88cb-3a242acc4224",
+            "numero": "numero",
+            "terceroRazonSocial": "terceroRazonSocial",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "caso": "caso",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "pedidaPorLaSesion": true
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "hayMas": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "anulacionId": "9f9742d6-5f3e-4bca-80a9-d91cfed5dea0",
+            "documentoTipo": "FACTURA",
+            "documentoId": "2941be20-018a-4404-88cb-3a242acc4224",
+            "numero": "numero",
+            "terceroRazonSocial": "terceroRazonSocial",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "caso": "caso",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "pedidaPorLaSesion": true
+          }
+        ],
+        "hayMas": true
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU210-09",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarAnulacionesPendientes-rechazo"
+      }
+    }
+  }
+}

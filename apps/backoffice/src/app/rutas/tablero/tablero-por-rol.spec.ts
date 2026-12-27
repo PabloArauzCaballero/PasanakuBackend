@@ -2,7 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum, type Indicador, type SalidaTablero } from 'clientes/angular/auditoria'
+import { provideRouter } from '@angular/router'
+import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum, type Indicador, type SalidaTablero, IndicadorMotivoOcultoEnum } from 'clientes/angular/auditoria'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../../nucleo/gateway'
 import { erroresInterceptor } from '../../nucleo/errores.interceptor'
@@ -43,6 +44,7 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
         provideHttpClient(withInterceptors([trazaInterceptor, erroresInterceptor])),
         provideHttpClientTesting(),
         { provide: GATEWAY, useValue: 'http://gw/api/v1' },
+        provideRouter([]),
       ],
     })
     http = TestBed.inject(HttpTestingController)
@@ -78,13 +80,36 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
     expect(html.querySelector('[data-indicador="SALDO_RETIRADO"] ap-tarjeta-kpi')).toBeNull()
   })
 
+  it('correcto: lo que no sale del libro lo dice en su tarjeta, y lo del libro no lleva la marca', async () => {
+    const fixture = await montar('financiero')
+    await responder(fixture, salida(indicador('SALDO_CARGADO'), indicador('DINERO_EN_MORA'), indicador('SALDO_INVERTIDO')))
+    const marcadas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-indicador]')].filter((e) => e.textContent!.includes('Dato operativo, no contable.'))
+    expect(marcadas.map((e) => e.getAttribute('data-indicador')).sort()).toEqual(['DINERO_EN_MORA', 'SALDO_INVERTIDO'])
+  })
+
   it('límite: un indicador suprimido por privacidad no muestra valor y dice el mínimo de casos', async () => {
     const fixture = await montar('financiero')
     await responder(fixture, salida(indicador('TASA_MORA', { valor: undefined, suprimidoPorPrivacidad: true, minimoCasos: 20 })))
 
     const tarjeta = (fixture.nativeElement as HTMLElement).querySelector('[data-indicador="TASA_MORA"]')!
     expect(tarjeta.textContent).toContain('Oculto por privacidad')
-    expect(tarjeta.textContent).toContain('menos de 20 casos')
+    expect(tarjeta.textContent).toContain('menos de 20 personas')
+  })
+
+  it.each([
+    [IndicadorMotivoOcultoEnum.UnaParteDomina, 'es de una sola persona'],
+    [IndicadorMotivoOcultoEnum.SoloLibro, 'Lo ven solo Tesorería'],
+    [IndicadorMotivoOcultoEnum.SoloPorMes, 'Se publica por mes, no por día'],
+    [IndicadorMotivoOcultoEnum.FaltanMeses, 'sus doce meses'],
+    [IndicadorMotivoOcultoEnum.TodaviaNo, 'una semana después del cierre'],
+    [IndicadorMotivoOcultoEnum.FueraDePlazo, 'Lo publicado no cambia después'],
+  ])('límite: oculto por %s explica ese motivo y no habla de pocas personas', async (motivoOculto, texto) => {
+    const fixture = await montar('financiero')
+    await responder(fixture, salida(indicador('TASA_MORA', { valor: undefined, suprimidoPorPrivacidad: true, motivoOculto, minimoCasos: 20 })))
+
+    const tarjeta = (fixture.nativeElement as HTMLElement).querySelector('[data-indicador="TASA_MORA"]')!
+    expect(tarjeta.textContent).toContain(texto)
+    expect(tarjeta.textContent).not.toContain('menos de 20')
   })
 
   it('límite: el comercial dibuja el embudo con el número de cada paso al lado de su barra', async () => {
@@ -103,11 +128,16 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
     expect(embudo.textContent).toContain('Sin datos')
   })
 
-  it('límite: sin ningún indicador en el período, el vacío orienta a elegir un período cerrado', async () => {
+  it('límite: sin ningún indicador en el período, el vacío orienta y deja ver el período anterior', async () => {
     const fixture = await montar('financiero')
-    await responder(fixture, salida())
+    const primero = (await responder(fixture, salida())).request.params.get('periodo')!
+    const html = fixture.nativeElement as HTMLElement
+    expect(html.textContent).toContain('Todavía no hay indicadores de este período')
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('elegí un período cerrado')
+    Array.from(html.querySelectorAll('button')).find((b) => b.textContent?.includes('Ver el período anterior'))!.click()
+    TestBed.inject(ApplicationRef).tick()
+    const segundo = http.expectOne((r) => r.url === URL).request.params.get('periodo')!
+    expect(segundo < primero).toBe(true)
   })
 
   it('inválido: un 403 del servidor se muestra como error accionable, no como tablero vacío', async () => {

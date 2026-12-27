@@ -4,6 +4,8 @@
   "description": "Carga de aportaya.aportes.aporte_compensado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CompensarAporte.java",
   "type": "object",
   "properties": {
+    "automatico": {},
+    "avisar": {},
     "estadoDeLaObligacion": {},
     "moneda": {
       "type": "string"
@@ -21,6 +23,8 @@
     "usuarioId": {}
   },
   "required": [
+    "automatico",
+    "avisar",
     "estadoDeLaObligacion",
     "moneda",
     "monto",

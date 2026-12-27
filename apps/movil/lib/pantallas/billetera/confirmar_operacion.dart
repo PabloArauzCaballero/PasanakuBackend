@@ -93,16 +93,20 @@ class _HojaDelCodigoState extends ConsumerState<_HojaDelCodigo> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${TextosDePago.para} ${widget.destinatario}',
+                op.proposito.muevePlata
+                    ? '${TextosDePago.para} ${widget.destinatario}'
+                    : widget.destinatario,
                 textAlign: TextAlign.center,
                 style: Tipo.cuerpoFuerte.copyWith(color: t.text),
               ),
-              const SizedBox(height: Espacio.s1),
-              Text(
-                formatearMonto(monto: op.monto, moneda: op.moneda),
-                textAlign: TextAlign.center,
-                style: Tipo.cifraGrande.copyWith(color: t.text),
-              ),
+              if (op.proposito.muevePlata) ...[
+                const SizedBox(height: Espacio.s1),
+                Text(
+                  formatearMonto(monto: op.monto, moneda: op.moneda),
+                  textAlign: TextAlign.center,
+                  style: Tipo.cifraGrande.copyWith(color: t.text),
+                ),
+              ],
               const SizedBox(height: Espacio.s4),
               PanelDelSegundoFactor(
                 estado: estado,

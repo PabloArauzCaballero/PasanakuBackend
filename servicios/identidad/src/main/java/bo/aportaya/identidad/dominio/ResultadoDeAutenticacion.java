@@ -122,6 +122,20 @@ public record ResultadoDeAutenticacion(
                 "Confirma el codigo que te enviamos para terminar de entrar.");
     }
 
+    /** CU-04 §2a: el mismo codigo de siempre, sin decir si la clave estaba bien ni si algo salio por correo. */
+    public static ResultadoDeAutenticacion hacenFaltaClaveYCodigo() {
+        return new ResultadoDeAutenticacion(
+                false,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                true,
+                false,
+                false,
+                Optional.of(CodigoError.de(4, 3)),
+                "Para cuidar la cuenta hace falta un codigo: esta en tu app de autenticacion o en el correo confirmado.");
+    }
+
     /** AP-CU04-10: igual que el factor requerido, pero el proveedor ya acepto el correo con el codigo. */
     public static ResultadoDeAutenticacion factorEnviadoPorCorreo(boolean dispositivoConfiable) {
         return new ResultadoDeAutenticacion(

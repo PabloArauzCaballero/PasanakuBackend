@@ -68,8 +68,9 @@ public class ConfiguracionDeCorreo {
             MeterRegistry metricas,
             @Value("${aportaya.notificaciones.correo.tope-diario}") int tope,
             @Value("${aportaya.notificaciones.correo.reservado-para-seguridad}") int reservado,
+            @Value("${aportaya.notificaciones.correo.para-alarmas}") int paraAlarmas,
             @Value("${aportaya.notificaciones.correo.aviso-por-ciento}") int avisoPorCiento) {
-        var cupo = new CupoDeCorreo(datos, transacciones, reloj, tope, reservado, avisoPorCiento);
+        var cupo = new CupoDeCorreo(datos, transacciones, reloj, tope, reservado, paraAlarmas, avisoPorCiento);
         metricas.gauge("aportaya.notificaciones.correo.enviados_24h", cupo, CupoDeCorreo::enviados);
         return cupo;
     }

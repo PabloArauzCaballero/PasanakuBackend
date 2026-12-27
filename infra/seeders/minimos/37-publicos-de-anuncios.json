@@ -1,0 +1,56 @@
+{
+  "descripcion": "Los públicos que se pueden elegir para un anuncio (ADR-087). Catálogo interno: cada criterio es uno que el servicio de publicidad sabe comprobar con datos propios.",
+  "entorno": "minimo",
+  "estado": "catalogo-interno",
+  "nota": "Los dos últimos usan el historial de compras: no se ofrecen hasta que Legal lo confirme (aportaya.publicidad.publicos-por-compras). Sin creado_por: los puso el sistema, no una persona. No hay ciudad ni edad porque publicidad no tiene ese dato.",
+  "bloques": [
+    {
+      "tabla": "segmento_audiencia",
+      "conflicto": [
+        "id"
+      ],
+      "filas": [
+        {
+          "id": "a1870000-0000-4000-8000-000000000001",
+          "nombre": "Todas las personas",
+          "criterios": {
+            "publico": "TODAS"
+          },
+          "reutilizable": true
+        },
+        {
+          "id": "a1870000-0000-4000-8000-000000000002",
+          "nombre": "Quienes usan un teléfono Android",
+          "criterios": {
+            "publico": "ANDROID"
+          },
+          "reutilizable": true
+        },
+        {
+          "id": "a1870000-0000-4000-8000-000000000003",
+          "nombre": "Quienes usan un iPhone",
+          "criterios": {
+            "publico": "IPHONE"
+          },
+          "reutilizable": true
+        },
+        {
+          "id": "a1870000-0000-4000-8000-000000000004",
+          "nombre": "Quienes ya compraron en la tienda de aliados",
+          "criterios": {
+            "publico": "COMPRO_EN_LA_TIENDA"
+          },
+          "reutilizable": true
+        },
+        {
+          "id": "a1870000-0000-4000-8000-000000000005",
+          "nombre": "Quienes todavía no compraron en la tienda de aliados",
+          "criterios": {
+            "publico": "SIN_COMPRAS"
+          },
+          "reutilizable": true
+        }
+      ]
+    }
+  ]
+}

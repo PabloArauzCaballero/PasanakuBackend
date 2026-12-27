@@ -34,7 +34,7 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
     void roles() {
         for (String rol :
                 List.of("SUPER_ADMIN", "SOPORTE", "TESORERIA", "PARTICIPANTE", "SERVICIO_KYC", "ANUNCIANTE")) {
-            dsl.execute(
+            siembra.execute(
                     "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) ON CONFLICT (codigo) DO NOTHING",
                     rol,
                     "Rol " + rol);
@@ -57,14 +57,14 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
                         "SELECT count(*) FROM identidad.credencial_acceso c JOIN identidad.usuario u ON u.id = c.usuario_id WHERE u.correo LIKE ?",
                         "%@" + dominio))
                 .isZero();
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         """
                         SELECT r.codigo FROM identidad.usuario u JOIN identidad.asignacion_rol a ON a.usuario_id = u.id
                         JOIN identidad.rol r ON r.id = a.rol_id WHERE u.correo = ?
                         """,
                         "persona+super_admin@" + dominio))
                 .isEqualTo("SUPER_ADMIN");
-        assertThatThrownBy(() -> dsl.execute(
+        assertThatThrownBy(() -> siembra.execute(
                         "UPDATE identidad.asignacion_rol SET otorgada_por = usuario_id WHERE usuario_id = (SELECT id FROM identidad.usuario WHERE correo = ?)",
                         "persona+super_admin@" + dominio))
                 .as("R-SEG-07: nadie se otorga su propio rol; lo otorga la cuenta de la siembra")
@@ -93,7 +93,7 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
 
         assertThat(sembrador(emisor).ejecutar(lista)).containsExactlyEntriesOf(Map.of(Resultado.YA_EXISTIA, 2));
         // Tampoco si la invitacion vencio: eso lo decide una persona desde la ficha.
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = now() - interval '4 days', expira_en = now() - interval '1 day' WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE correo LIKE ?)",
                 "%@" + dominio);
         assertThat(sembrador(emisor).ejecutar(lista)).containsExactlyEntriesOf(Map.of(Resultado.YA_EXISTIA, 2));
@@ -111,12 +111,13 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
                     throw new IllegalStateException("proveedor caido");
                 },
                 PiezasDeOperador.bitacora(),
+                new CupoLibre(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(new Datos(dsl), transaccion.getTransactionManager()),
                 false,
                 "https://backoffice.ejemplo.test");
         assertThat(sembrador(caido).ejecutar(lista)).containsExactlyEntriesOf(Map.of(Resultado.CORREO_NO_SALIO, 1));
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = now() - interval '6 minutes' WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE correo LIKE ?)",
                 "%@" + dominio);
 
@@ -163,7 +164,7 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
         @Override
         public TransactionStatus getTransaction(TransactionDefinition definicion) {
             TransactionStatus estado = base.getTransaction(definicion);
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return estado;
         }
 

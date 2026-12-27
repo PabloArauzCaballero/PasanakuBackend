@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/organismos/chat/burbuja_de_mensaje.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../dominio/cola_de_envio.dart';
@@ -29,13 +30,16 @@ Widget burbujaDeMensaje(
   required VoidCallback onAcciones,
   ContenidoDe? contenido,
 }) {
+  if (m.tipo == TipoMensaje.sistema) {
+    return _AvisoDelSistema(key: ValueKey(m.mensajeId), texto: m.texto ?? '');
+  }
   final retirado = switch (m.estado) {
     EstadoMensaje.retirado => ContenidoRetirado.retirado,
     EstadoMensaje.borradoParaTodos ||
     EstadoMensaje.purgado => ContenidoRetirado.eliminado,
     _ => null,
   };
-  final esTexto = m.tipo == TipoMensaje.texto || m.tipo == TipoMensaje.sistema;
+  final esTexto = m.tipo == TipoMensaje.texto;
   final armado = esTexto ? null : contenido?.call(m);
   return BurbujaDeMensaje(
     key: ValueKey(m.mensajeId),
@@ -50,6 +54,26 @@ Widget burbujaDeMensaje(
     estado: _envio(m),
     reacciones: reaccionesVisibles(m),
     onAcciones: retirado == null ? onAcciones : null,
+  );
+}
+
+/// Algo que anotó el servidor (desde qué producto se escribió). Al medio y sin burbuja: no lo dijo
+/// ninguno de los dos, así que tampoco tiene hora, estado de envío ni acciones.
+class _AvisoDelSistema extends StatelessWidget {
+  const _AvisoDelSistema({super.key, required this.texto});
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(
+      vertical: Espacio.s2,
+      horizontal: Espacio.s4,
+    ),
+    child: Text(
+      texto,
+      textAlign: TextAlign.center,
+      style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
+    ),
   );
 }
 

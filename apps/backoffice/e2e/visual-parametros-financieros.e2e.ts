@@ -263,7 +263,7 @@ test('parámetros — qué grupos afecta, sin permiso lo dice y el resto de la p
   await abrir(page, undefined, undefined, { status: 403, json: { codigo: 'X', mensaje: 'detalle interno' } })
   const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
   await expect(region.getByText('Tu rol no puede ver los grupos.')).toBeVisible()
-  await expect(region.getByText('ADMIN_PLATAFORMA o AUDITORIA_LEER')).toBeVisible()
+  await expect(region.getByText('necesita AUDITORIA_LEER')).toBeVisible()
   await expect(page.getByText('5.000000')).toBeVisible()
   await expect(page.getByText('detalle interno')).toHaveCount(0)
   await region.screenshot({ path: `${GRUPOS_VISTA}/sin-permiso.tablet.light.png`, animations: 'disabled' })

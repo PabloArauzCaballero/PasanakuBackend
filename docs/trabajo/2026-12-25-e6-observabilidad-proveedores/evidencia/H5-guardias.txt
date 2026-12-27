@@ -1,0 +1,30 @@
+ok    verificar_boveda
+ok    verificar_seguridad
+ok    verificar_carriles
+ok    verificar_criterios
+ok    verificar_matriz_negativa
+ok    verificar_narrativas
+ok    catalogo_de_servicios --verificar
+ok    generar_gateway --verificar
+ok    verificar_pruebas_web
+ok    validar_flujos
+ok    verificar_rutas_frontend --app backoffice
+ok    inventario_endpoints --check
+ok    verificar_contratos_limites
+ok    verificar_frontend backoffice
+ok    generar_ddl
+ok    generar_semillas
+ok    generar_postman
+ok    generar_catalogo_operaciones
+ok    generar_compose --coolify
+ok    generar_compose
+ok    auditoria/verificar_limites_compose
+ok    generar_k8s
+ok    catalogo_de_datos --escribir
+Ran 11 tests in 1.522s
+
+OK
+tableros: 4 al dia
+Ran 11 tests in 0.251s
+
+OK

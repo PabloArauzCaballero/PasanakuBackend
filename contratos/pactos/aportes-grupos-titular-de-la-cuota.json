@@ -1,0 +1,38 @@
+{
+  "consumidor": "aportes",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "CU-19, R-BIL-57. Antes de aprobar un reembolso, aportes pregunta de que usuario es el participante de esa cuota, con su identidad de servicio: quien aprueba no tiene por que ser participante, y el pago automatico no guarda quien pago. Es la misma operacion que usa garantia. Todo lo que no sea un 200 legible de ESE participante es «no se sabe» y no se aprueba. Consumidor: TitularDeLaCuotaPorHttpTest. Productor: TitularDelParticipanteWebTest. Ejemplos sinteticos.",
+  "identidades": {
+    "SERVICIO_APORTES": "Authorization: Bearer <token de servicio de aportes, emitido por identidad>; una persona recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "existe",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/participantes/d2190000-0000-4000-8000-000000000001/titular",
+        "identidad": "SERVICIO_APORTES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "participanteId": "d2190000-0000-4000-8000-000000000001",
+          "usuarioId": "d2190000-0000-4000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/participantes/d2190000-0000-4000-8000-000000000003/titular",
+        "identidad": "SERVICIO_APORTES"
+      },
+      "respuesta": {
+        "estado": 404,
+        "cuerpo": "vacio"
+      }
+    }
+  ]
+}

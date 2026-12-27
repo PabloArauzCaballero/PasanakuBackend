@@ -47,15 +47,21 @@ class AccesoAlTraspaso extends StatelessWidget {
         .firstOrNull;
     if (mio == null) return const SizedBox.shrink();
     final t = Tokens.of(context);
+    // Lo dice el servidor (`TRASPASO_DE_CUPO_HABILITADO`); si no lo dice, es que no.
+    final disponible = detalle.traspasoDisponible ?? false;
+    final texto = disponible
+        ? TextosDelTraspaso.accesoDetalle
+        : TextosDelTraspaso.noDisponible;
     return Padding(
       padding: const EdgeInsets.only(bottom: Espacio.s3),
       child: Tarjeta(
         key: const ValueKey('traspasar-mi-cupo'),
-        etiqueta:
-            '${TextosDelTraspaso.titulo}. ${TextosDelTraspaso.accesoDetalle}',
-        onTap: () => context.push(
-          '/pasanaku/grupos/${detalle.grupoId}/cupos/${mio.cupoId}/traspaso',
-        ),
+        etiqueta: '${TextosDelTraspaso.titulo}. $texto',
+        onTap: disponible
+            ? () => context.push(
+                '/pasanaku/grupos/${detalle.grupoId}/cupos/${mio.cupoId}/traspaso',
+              )
+            : null,
         child: Row(
           children: [
             Icon(IconosDeMarca.movimientos, color: t.brandTexto),
@@ -68,14 +74,11 @@ class AccesoAlTraspaso extends StatelessWidget {
                     TextosDelTraspaso.titulo,
                     style: Tipo.cuerpoFuerte.copyWith(color: t.text),
                   ),
-                  Text(
-                    TextosDelTraspaso.accesoDetalle,
-                    style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                  ),
+                  Text(texto, style: Tipo.cuerpoChico.copyWith(color: t.text2)),
                 ],
               ),
             ),
-            Icon(IconosDeMarca.seguir, color: t.text3),
+            if (disponible) Icon(IconosDeMarca.seguir, color: t.text3),
           ],
         ),
       ),

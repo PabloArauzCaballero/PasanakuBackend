@@ -117,6 +117,30 @@ public class ExpedienteKybRepositorio {
     }
 
     /**
+     * Antes de designar a otra persona: quien deja de ser representante legal queda con su fecha en el vinculo, porque por un
+     * tiempo sigue contando como parte del negocio (condicion 188). Si se designa a la misma, no hace nada.
+     */
+    public void dejarRastroDelAnterior(DSLContext dsl, UUID socioId, UUID usuarioId, UUID quien, OffsetDateTime ahora) {
+        Datos.comoSistema(
+                dsl,
+                () -> dsl.execute(
+                        """
+                        INSERT INTO publicidad.representante_socio_comercial AS r
+                            (socio_comercial_id, usuario_id, estado, registrado_por, creado_en, version, revocado_en)
+                        SELECT s.id, s.representante_legal_id, 'REVOCADO', ?::uuid, ?::timestamptz, 0, ?::timestamptz
+                          FROM publicidad.socio_comercial s
+                         WHERE s.id = ?::uuid AND s.representante_legal_id <> ?::uuid
+                        ON CONFLICT (socio_comercial_id, usuario_id) DO UPDATE
+                           SET revocado_en = GREATEST(r.revocado_en, EXCLUDED.revocado_en) WHERE r.estado = 'REVOCADO'
+                        """,
+                        quien,
+                        ahora,
+                        ahora,
+                        socioId,
+                        usuarioId));
+    }
+
+    /**
      * Designa al representante. Si CAMBIA, el cribado anterior cubria a otra persona: se invalida en el mismo UPDATE
      * ({@code cribado_id} y {@code resultado_cribado} a NULL) y el expediente vuelve a EN_REVISION, salvo que el operador
      * lo haya OBSERVADO con su motivo (R0-641 #1). Re-designar a la misma persona no toca el cribado.
@@ -130,6 +154,8 @@ public class ExpedienteKybRepositorio {
                                          ELSE e.cribado_id END,
                        resultado_cribado = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
                                                 ELSE e.resultado_cribado END,
+                       listas_simuladas = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
+                                               ELSE e.listas_simuladas END,
                        estado = CASE WHEN s.representante_legal_id IS NOT DISTINCT FROM ?::uuid THEN e.estado
                                      WHEN e.cribado_id IS NULL THEN e.estado
                                      WHEN e.estado = 'OBSERVADO' AND e.motivo_decision IS NOT NULL THEN e.estado
@@ -140,6 +166,7 @@ public class ExpedienteKybRepositorio {
                    AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
                 """,
                 kyc,
+                usuarioId,
                 usuarioId,
                 usuarioId,
                 usuarioId,
@@ -165,13 +192,14 @@ public class ExpedienteKybRepositorio {
             UUID representanteCribadoId,
             UUID cribadoId,
             String resultado,
+            boolean listasSimuladas,
             OffsetDateTime ahora) {
         String estado =
                 "SIN_COINCIDENCIA".equals(resultado) || "DESCARTADA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
         return dsl.execute(
                 """
                 UPDATE publicidad.expediente_kyb_socio
-                   SET cribado_id = ?::uuid, resultado_cribado = ?,
+                   SET cribado_id = ?::uuid, resultado_cribado = ?, listas_simuladas = ?,
                        estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
                        actualizado_en = ?::timestamptz
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
@@ -181,6 +209,7 @@ public class ExpedienteKybRepositorio {
                 """,
                 cribadoId,
                 resultado,
+                listasSimuladas,
                 estado,
                 ahora,
                 socioId,

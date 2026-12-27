@@ -57,6 +57,22 @@ public class ConfiguracionComunWeb {
         return new Idempotencia(esquema, reloj, vigencia);
     }
 
+    /** Cuantos pedidos con archivos se reciben a la vez (condicion 127): en todo servicio, tenga o no idempotencia. */
+    @Bean
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<
+                    bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion>
+            filtroDeRecepcion(
+                    @Value("${spring.servlet.multipart.max-request-size:10MB}")
+                            org.springframework.util.unit.DataSize pedidoMaximo,
+                    @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
+                            org.springframework.web.servlet.HandlerExceptionResolver errores) {
+        var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
+                new bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion(
+                        bo.aportaya.plataforma.dominio.CupoDeMemoria.deRecepcion(), pedidoMaximo.toBytes(), errores));
+        registro.setOrder(bo.aportaya.plataforma.web.subidas.FiltroDeRecepcion.ORDEN);
+        return registro;
+    }
+
     /**
      * {@code Idempotency-Key} persistida (F1.L5.M09): solo en los servicios que la prenden con
      * {@code aportaya.idempotencia.persistida=true} y que tienen {@code respuesta_idempotente} en su esquema.
@@ -71,6 +87,13 @@ public class ConfiguracionComunWeb {
                     bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
                     @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
                             org.springframework.web.servlet.HandlerExceptionResolver errores,
+                    // Por nombre: actuator trae otro mapa de rutas del mismo tipo.
+                    @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
+                            org.springframework.beans.factory.ObjectProvider<
+                                            org.springframework.web.servlet.mvc.method.annotation
+                                                    .RequestMappingHandlerMapping>
+                                    rutas,
+                    bo.aportaya.plataforma.web.seguridad.GuardiaDePermiso guardia,
                     @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan,
                     @Value("${aportaya.idempotencia.operaciones-retomables:}") java.util.Set<String> retomables,
                     @Value("${aportaya.idempotencia.en-proceso:PT1M}") Duration enProceso) {
@@ -82,7 +105,9 @@ public class ConfiguracionComunWeb {
                         sesion,
                         errores,
                         new bo.aportaya.plataforma.web.idempotencia.AjustesDeIdempotencia(
-                                autorizan, retomables, enProceso)));
+                                autorizan, retomables, enProceso),
+                        new bo.aportaya.plataforma.web.seguridad.PermisoAntesDeRecibir(
+                                () -> rutas.getObject(), guardia)));
         // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
         registro.setOrder(FiltroDeIdempotenciaPersistida.ORDEN);
         return registro;

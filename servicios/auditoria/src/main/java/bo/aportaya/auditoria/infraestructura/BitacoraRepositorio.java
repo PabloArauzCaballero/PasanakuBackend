@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import bo.aportaya.plataforma.dominio.TextoSinDatosPersonales;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -88,7 +89,7 @@ public class BitacoraRepositorio {
                         DSL.field("valor_anterior", JSONB.class),
                         valorAnteriorJson == null ? null : JSONB.valueOf(valorAnteriorJson))
                 .set(DSL.field("valor_nuevo", JSONB.class), JSONB.valueOf(valorNuevoJson))
-                .set(DSL.field("motivo", String.class), motivo)
+                .set(DSL.field("motivo", String.class), TextoSinDatosPersonales.de(motivo))
                 .set(DSL.field("fecha_hora", OffsetDateTime.class), ahora)
                 .execute();
     }

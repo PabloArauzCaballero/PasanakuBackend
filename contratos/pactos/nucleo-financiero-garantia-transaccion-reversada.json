@@ -20,6 +20,7 @@
   "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)"
  },
  "camposOpcionales": {
+  "pagoId": "uuid del pago de aportes que se devolvio; presente cuando la original era el aporte de una cuota (E11, aditivo)",
   "asientoContraId": "uuid del contra-asiento en el mayor; ausente si la transacción original no tenía asiento (aditivo)"
  },
  "consumidorExige": [

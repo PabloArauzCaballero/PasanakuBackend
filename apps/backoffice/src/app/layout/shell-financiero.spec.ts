@@ -95,6 +95,16 @@ describe('ShellFinanciero · salir y rol legible', () => {
     expect(el.querySelectorAll('ap-menu-de-usuario [role="menuitem"] ap-icono, ap-menu-de-usuario [role="menuitem"] ap-icono-de-seccion')).toHaveLength(4)
   })
 
+  it('la campana de avisos aparece solo con un permiso que el servidor acepta para leerlos', () => {
+    expect(montar().querySelector('ap-campana-de-notificaciones')).toBeNull()
+    sesion.abrir('token', ['ver:tablero', 'RECLAMO_ATENDER'], 'OPERADOR')
+    expect(montar().querySelector('ap-campana-de-notificaciones')).toBeNull()
+    for (const permiso of ['AUDITORIA_LEER', 'TICKET_ATENDER']) {
+      sesion.abrir('token', ['ver:tablero', permiso], 'OPERADOR')
+      expect(montar().querySelector('ap-campana-de-notificaciones'), permiso).not.toBeNull()
+    }
+  })
+
   it('rolLegible convierte el código en texto para personas', () => {
     expect(rolLegible('OFICIAL_CUMPLIMIENTO')).toBe('Oficial cumplimiento')
     expect(rolLegible('COMERCIAL')).toBe('Comercial')

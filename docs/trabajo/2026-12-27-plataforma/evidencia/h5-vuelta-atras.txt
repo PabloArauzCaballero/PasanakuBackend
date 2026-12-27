@@ -1,0 +1,30 @@
+Vuelta atras con avisos apartados · 2026-12-27
+
+$ JAR=servicios/grupos/build/libs/grupos-1.0.0.jar bash despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh
+== el codigo nuevo, con un aviso trabado y otro del mismo caso que espera
+  ok     el esquema nuevo entra
+  ok     una persona lo propone
+  ok     la misma no puede confirmarlo
+  ok     otra lo confirma
+  ok     queda apartado
+  ok     la consulta de la guia lo lista
+== volver al codigo anterior SIN devolverlo antes
+  ok     el esquema anterior frena
+  ok     dice que no cambio nada
+  ok     y nombra la cola que lo frena
+  ok     los avisos quedan como estaban
+  ok     y la base sigue admitiendo apartados
+== devolverlo y volver
+  ok     VOLVER
+  ok     la consulta de la guia ya no lista ninguno
+  ok     esta otra vez en la espera
+  ok     con su fecha: sale primero
+  ok     el esquema anterior entra
+  ok     ya no admite apartados, como antes
+  ok     no se perdio ni cambio ningun aviso
+  ok     queda escrito quien lo aparto y quien lo devolvio
+== y volver a avanzar
+  ok     el esquema nuevo entra de nuevo
+  ok     vuelve a admitir apartados
+  ok     los avisos siguen iguales
+pruebas: 22, fallas: 0

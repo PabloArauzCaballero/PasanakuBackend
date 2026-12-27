@@ -9,15 +9,18 @@ import bo.aportaya.entregas.aplicacion.DesembolsoAutomatico.Resultado;
 import bo.aportaya.entregas.aplicacion.EntregaAutomatica;
 import bo.aportaya.entregas.aplicacion.EntregaAutomatica.PeriodoRecaudado;
 import bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica;
+import bo.aportaya.entregas.dominio.EsperaCreciente;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio;
+import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio.Saga;
 import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio;
 import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio.Turno;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +39,9 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
     protected static final String NOMBRE = "Maria Fernanda Quispe";
     protected static final String DOCUMENTO = "8123456";
 
+    /** La de application.yml. */
+    protected static final EsperaCreciente ESPERA = new EsperaCreciente(Duration.ofMinutes(5), Duration.ofHours(1), 6);
+
     protected AplicarTurnosAsignados turnosCU;
     protected EntregaAutomatica automatica;
     protected DesembolsoAutomatico desembolso;
@@ -53,7 +59,7 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
         // Spring abre la transaccion en @Transactional; aca se abre a mano alrededor de cada paso LOCAL.
         var pasos =
                 new PasosDeEntregaAutomatica(
-                        datos, new SagaDeEntregaAutomaticaRepositorio(), new TurnoDelGrupoRepositorio()) {
+                        datos, new SagaDeEntregaAutomaticaRepositorio(), new TurnoDelGrupoRepositorio(), ESPERA) {
                     @Override
                     public boolean avisar(UUID evento, UUID correlacion, UUID periodo, UUID grupo, String motivo) {
                         return transaccion.execute(t -> super.avisar(evento, correlacion, periodo, grupo, motivo));
@@ -67,6 +73,11 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                     @Override
                     public boolean cerrar(UUID periodo, String estado, int paso, String correlacion) {
                         return transaccion.execute(t -> super.cerrar(periodo, estado, paso, correlacion));
+                    }
+
+                    @Override
+                    public boolean fallar(UUID periodo, String motivo, String correlacion) {
+                        return transaccion.execute(t -> super.fallar(periodo, motivo, correlacion));
                     }
 
                     @Override
@@ -85,8 +96,23 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                     }
 
                     @Override
-                    public List<UUID> iniciadas(OffsetDateTime antesDe, int limite) {
-                        return transaccion.execute(t -> super.iniciadas(antesDe, limite));
+                    public boolean reintentar(Saga saga, String motivo, OffsetDateTime ahora) {
+                        return transaccion.execute(t -> super.reintentar(saga, motivo, ahora));
+                    }
+
+                    @Override
+                    public int atascadas() {
+                        return transaccion.execute(t -> super.atascadas());
+                    }
+
+                    @Override
+                    public int fallidas() {
+                        return transaccion.execute(t -> super.fallidas());
+                    }
+
+                    @Override
+                    public List<UUID> iniciadas(OffsetDateTime antesDe, OffsetDateTime ahora, int limite) {
+                        return transaccion.execute(t -> super.iniciadas(antesDe, ahora, limite));
                     }
                 };
         turnosCU = new AplicarTurnosAsignados(datos, new TurnoDelGrupoRepositorio(), Reloj.delSistema()) {
@@ -155,6 +181,20 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                         "SELECT estado FROM entregas.estado_saga WHERE tipo_saga = 'entrega-automatica' AND clave_negocio = ?",
                         c.e().periodoId().toString())
                 .toString();
+    }
+
+    /** Como si ya hubiera pasado el tiempo hasta el proximo intento. */
+    protected void pasaLaEspera(Caso c) {
+        dslFixtura.execute(
+                "UPDATE entregas.estado_saga SET datos = datos || jsonb_build_object('proximoEn', now() - interval '1 second') WHERE clave_negocio = ?",
+                c.e().periodoId().toString());
+    }
+
+    protected String datoDeLaSaga(Caso c, String clave) {
+        return texto(
+                "SELECT datos ->> ? FROM entregas.estado_saga WHERE clave_negocio = ?",
+                clave,
+                c.e().periodoId().toString());
     }
 
     /** La cuenta de cobro del beneficiario: registrada por el, VERIFICADA por el verificador (doble), con o sin enfriamiento. */

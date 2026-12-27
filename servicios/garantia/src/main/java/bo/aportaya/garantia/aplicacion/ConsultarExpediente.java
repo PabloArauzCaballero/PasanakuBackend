@@ -7,6 +7,7 @@ import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia.SinAviso;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
+import bo.aportaya.garantia.infraestructura.ReemplazoDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -42,6 +43,7 @@ public class ConsultarExpediente {
     private final int diasDeApelacion;
     private final CalendarioHabil calendario;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
+    private final ReemplazoDeExpedientes reemplazos = new ReemplazoDeExpedientes();
 
     public ConsultarExpediente(
             Datos datos,
@@ -101,10 +103,12 @@ public class ConsultarExpediente {
                                     d.presentadoEn(),
                                     d.resolucion(),
                                     d.resueltoEn())),
+                    lecturas.apelacionDe(dsl, e.id()).map(a -> UnaApelacion.de(a, ctx.usuarioId())),
                     lecturas.evidenciasDe(dsl, e.id()).stream()
                             .map(x -> new Evidencia(
                                     x.id(), x.tipo(), x.descripcion(), x.urlArchivo(), x.hashArchivo(), x.fechaHora()))
-                            .toList());
+                            .toList(),
+                    reemplazos.reemplazaA(dsl, e.id()));
         });
     }
 
@@ -139,6 +143,33 @@ public class ConsultarExpediente {
                     lecturas.contarDescargosPendientes(dsl));
         });
     }
+
+    /** H3.S6.M2 · las apelaciones que esperan resolucion. Con rastro por persona leida (D9), como la cola de descargos. */
+    @Transactional
+    public PaginaDeApelaciones apelaciones(int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var leidas = lecturas.apelacionesPendientes(dsl, limite, (pagina - 1) * limite);
+            leidas.stream()
+                    .map(a -> a.usuarioId())
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            TIPO_DE_DATO,
+                            "CU-25: cola de apelaciones pendientes (INCUMPLIMIENTO_RESOLVER)",
+                            ipOrigen,
+                            ahora));
+            return new PaginaDeApelaciones(
+                    leidas.stream()
+                            .map(a -> UnaApelacion.de(a, ctx.usuarioId()))
+                            .toList(),
+                    lecturas.contarApelacionesPendientes(dsl));
+        });
+    }
+
+    public record PaginaDeApelaciones(List<UnaApelacion> items, long total) {}
 
     /**
      * R-GAR-21 · los que ya cumplieron un dia habil sin que conste el aviso: no se ejecutan solos, los revisa una
@@ -206,7 +237,9 @@ public class ConsultarExpediente {
             OffsetDateTime notificadoEn,
             OffsetDateTime fechaLimiteSubsanacion,
             Optional<Descargo> descargo,
-            List<Evidencia> evidencias) {}
+            Optional<UnaApelacion> apelacion,
+            List<Evidencia> evidencias,
+            Optional<UUID> reemplazaA) {}
 
     public record Descargo(
             UUID id,

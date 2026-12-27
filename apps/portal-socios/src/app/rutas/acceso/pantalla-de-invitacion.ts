@@ -52,7 +52,7 @@ const TITULOS: Record<Estado, string> = { consultando: 'Revisando tu invitación
       }
     </ap-marco-de-acceso>
   `,
-  styles: `form { display: grid; gap: var(--s4); }`,
+  styles: `form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }`,
 })
 export class PantallaDeInvitacion {
   private readonly api = crearAcceso()

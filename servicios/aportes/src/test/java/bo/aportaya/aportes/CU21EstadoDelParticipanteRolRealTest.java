@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.infraestructura.EstadoDelParticipanteRepositorio;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -50,6 +51,38 @@ class CU21EstadoDelParticipanteRolRealTest extends BaseDeObligacionesDelParticip
                     assertThat(e.deudaVigente()).isEqualByComparingTo("0.00");
                     assertThat(e.obligacionesAbiertas()).isEqualTo(1);
                 });
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un pago mandado que todavía no se debitó · Cuando otro servicio pregunta cómo viene esa persona · Entonces dice que hay uno en proceso, y resuelto deja de decirlo")
+    void pagoSinDebitar() {
+        Caso c = caso();
+        assertThat(hayPagoEnProceso(c)).isFalse();
+        UUID pago = (UUID) dslFixtura.fetchValue(
+                """
+                INSERT INTO aportes.pago (obligacion_id, monto, moneda, canal, estado, fecha_hora_pago, referencia_proveedor,
+                                          clave_idempotencia)
+                VALUES (?, 500.00, 'BOB', 'BILLETERA_MOVIL', 'EN_PROCESO', now(), 'ref-' || gen_random_uuid(),
+                        gen_random_uuid()::text)
+                RETURNING id
+                """,
+                c.primera().id());
+        assertThat(hayPagoEnProceso(c)).isTrue();
+
+        dslFixtura.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (id, pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                VALUES (gen_random_uuid(), ?, 'EN_PROCESO', 'CONFIRMADO', 'prueba', now())
+                """,
+                pago);
+        assertThat(hayPagoEnProceso(c)).isFalse();
+    }
+
+    private boolean hayPagoEnProceso(Caso c) {
+        return estados.delUsuario(c.primera().participanteId(), como(c.usuario()))
+                .orElseThrow()
+                .pagoEnProceso();
     }
 
     @Test

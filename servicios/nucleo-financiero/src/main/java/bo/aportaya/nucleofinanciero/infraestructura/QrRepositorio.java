@@ -120,6 +120,16 @@ public class QrRepositorio {
                         .fetchOne(DSL.field("numero_cuenta", String.class))));
     }
 
+    /** Si la cuenta es de un grupo: su pozo o su fondo. Una transferencia no va ahi (AP-CU12-24). */
+    public boolean esDeGrupo(DSLContext dsl, UUID cuentaId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetchExists(DSL.selectOne()
+                        .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .and(DSL.field("grupo_id").isNotNull())));
+    }
+
     /** El negocio duenio de la cuenta que cobra, o vacio si es la billetera de una persona. */
     public Optional<UUID> negocioDe(DSLContext dsl, UUID cuentaId) {
         return Datos.comoSistema(

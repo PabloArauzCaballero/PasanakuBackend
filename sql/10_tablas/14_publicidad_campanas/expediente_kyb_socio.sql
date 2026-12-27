@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS publicidad.expediente_kyb_socio (
   estado                             VARCHAR(12) NOT NULL,
   cribado_id                         UUID,
   resultado_cribado                  VARCHAR(25),
+  listas_simuladas                   BOOLEAN,
   kyc_representante_aprobado         BOOLEAN DEFAULT FALSE NOT NULL,
   motivo_decision                    VARCHAR(500),
   abierto_por                        UUID NOT NULL,

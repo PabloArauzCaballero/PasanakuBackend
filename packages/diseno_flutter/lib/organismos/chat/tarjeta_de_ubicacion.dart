@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../atomos/iconos_de_marca.dart';
+
 import '../../tokens/tokens.dart';
 
 /// Una ubicación dentro de la burbuja: vista previa (el mapa lo inyecta quien la
@@ -49,7 +51,7 @@ class TarjetaDeUbicacion extends StatelessWidget {
           Text(e, style: texto.titleSmall?.copyWith(color: t.text)),
         Row(
           children: [
-            Icon(Icons.place_outlined, size: Espacio.s4, color: t.text2),
+            Icon(IconosDeMarca.ubicacion, size: Espacio.s4, color: t.text2),
             const SizedBox(width: Espacio.s1),
             Flexible(
               child: SelectableText(
@@ -81,7 +83,7 @@ class _Salida extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton.icon(
     onPressed: onTap,
-    icon: const Icon(Icons.open_in_new, size: Espacio.s4),
+    icon: const Icon(IconosDeMarca.abrirAfuera, size: Espacio.s4),
     label: Text(texto),
     style: TextButton.styleFrom(
       minimumSize: const Size(Tactil.minimo, Tactil.minimo),

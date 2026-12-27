@@ -62,6 +62,7 @@ class CU153DosReplicasTest extends BaseDeTiempoReal {
     @BeforeAll
     static void levantar() throws Exception {
         String servidores = BaseDePrueba.kafka().getBootstrapServers();
+        apartarEventosAjenos();
         Properties admin = new Properties();
         admin.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, servidores);
         try (AdminClient cliente = AdminClient.create(admin)) {

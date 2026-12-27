@@ -12,3 +12,6 @@ aportaya:
   retiro:
     reconciliacion:
       cron: "-"
+  retencion:
+    vencimiento:
+      cron: "-"            # lo enciende CU13VencenSolasTest, que cierra su contexto al terminar

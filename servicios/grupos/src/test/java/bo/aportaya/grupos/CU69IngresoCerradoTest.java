@@ -96,12 +96,11 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                         "Contacto",
                         "ENLACE",
                         false,
-                        false,
                         3,
                         fixtura.tokenDeInvitacion(),
                         OffsetDateTime.now().plusDays(7)),
                 de(organizador)));
-        invitacion = emitida.invitacionId().orElseThrow();
+        invitacion = emitida.invitacionId();
         codigoDelEnlace = transaccion
                 .execute(t -> enlacesDeGrupo.generar(grupo, de(organizador)))
                 .codigo();
@@ -252,7 +251,6 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
                         "+59176100002",
                         "Otro",
                         "ENLACE",
-                        false,
                         false,
                         3,
                         fixtura.tokenDeInvitacion(),

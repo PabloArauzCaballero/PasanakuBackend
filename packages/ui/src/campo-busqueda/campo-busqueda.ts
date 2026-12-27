@@ -10,7 +10,7 @@ import { Icono } from '../icono/icono'
     <label>
       <ap-icono nombre="buscar" tamano="s4" />
       <span class="oculto">{{ etiqueta() }}</span>
-      <input type="search" [value]="valor()" [placeholder]="etiqueta()" (input)="valor.set(entrada($event))" />
+      <input type="search" autocomplete="off" [value]="valor()" [placeholder]="etiqueta()" (input)="valor.set(entrada($event))" />
       @if (valor()) { <button type="button" aria-label="Borrar la búsqueda" (click)="valor.set('')"><ap-icono nombre="cerrar" tamano="s4" /></button> }
     </label>
   `,

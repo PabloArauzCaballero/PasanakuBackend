@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
 import bo.aportaya.identidad.infraestructura.GeneradorDeCodigoDeCorreo;
 import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -24,6 +25,7 @@ public class SolicitarVerificacionCorreo {
     private final TransactionTemplate transaccion;
     private final GeneradorDeCodigoDeCorreo codigos;
     private final AvisarAlDuenioDelCorreo avisoAlDuenio;
+    private final CupoDeCorreos cupo;
     private final PisoDeRespuesta piso;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -34,9 +36,10 @@ public class SolicitarVerificacionCorreo {
             TransactionTemplate transaccion,
             GeneradorDeCodigoDeCorreo codigos,
             AvisarAlDuenioDelCorreo avisoAlDuenio,
+            CupoDeCorreos cupo,
             @org.springframework.beans.factory.annotation.Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}")
                     long pisoMs) {
-        this(repositorio, correo, reloj, transaccion, codigos, avisoAlDuenio, new PisoDeRespuesta(pisoMs));
+        this(repositorio, correo, reloj, transaccion, codigos, avisoAlDuenio, cupo, new PisoDeRespuesta(pisoMs));
     }
 
     SolicitarVerificacionCorreo(
@@ -46,7 +49,9 @@ public class SolicitarVerificacionCorreo {
             TransactionTemplate transaccion,
             GeneradorDeCodigoDeCorreo codigos,
             AvisarAlDuenioDelCorreo avisoAlDuenio,
+            CupoDeCorreos cupo,
             PisoDeRespuesta piso) {
+        this.cupo = cupo;
         this.avisoAlDuenio = avisoAlDuenio;
         this.piso = piso;
         this.repositorio = repositorio;
@@ -92,6 +97,7 @@ public class SolicitarVerificacionCorreo {
                     s -> repositorio.marcarEnviada(preparada.salida().verificacionId(), ahora, ctx));
             return resultado(preparada.salida());
         } catch (RuntimeException fallo) {
+            cupo.devolver(preparada.reserva(), fallo);
             transaccion.executeWithoutResult(
                     s -> repositorio.invalidarPorFalloDeEnvio(preparada.salida().verificacionId(), ahora, ctx));
             throw new ErrorDeNegocio(CodigoError.de(1, 7), "No pudimos enviar el correo. Intenta nuevamente.");

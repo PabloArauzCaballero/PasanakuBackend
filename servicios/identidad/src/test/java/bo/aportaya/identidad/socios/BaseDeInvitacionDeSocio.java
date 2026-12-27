@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.socios;
 
+import bo.aportaya.identidad.Avisos;
 import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
@@ -25,8 +26,8 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.LocalDate;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -100,7 +101,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
+        var bitacora = new BitacoraDeCuenta(Avisos.deIdentidad());
         correo = new CorreoEnMemoria();
         var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
         personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());
@@ -146,7 +147,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "AY-" + id.toString().substring(0, 8),
+                "AY-" + SufijoUnico.nuevo(),
                 telefono,
                 correoDeLaPersona);
         // Toda cuenta de participante nace con credencial (CU-01, RegistroRepositorio): la fixtura tambien.

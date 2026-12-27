@@ -14,7 +14,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -50,7 +49,7 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
                 datos,
                 new RecuperacionesRepositorio(),
                 emisor,
-                new BitacoraDeCuenta(new Outbox("identidad")),
+                new BitacoraDeCuenta(Avisos.deIdentidad()),
                 new ReglasDeGobierno(firmaDoble, datos),
                 Reloj.delSistema(),
                 new CredencialRepositorio(),
@@ -116,12 +115,12 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
         UUID lector = operadorConClaveInutilizable("+59176199912");
 
         var salida = transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(lector), "10.0.0.8");
         });
 
         assertThat(salida.getItems()).extracting(s -> s.getUsuarioId()).contains(titular);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 lector,
                                 titular))
@@ -130,11 +129,11 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
 
         UUID otro = operadorConClaveInutilizable("+59176199913");
         assertThatThrownBy(() -> transaccion.execute(estado -> {
-                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    siembra.execute("SET LOCAL ROLE svc_identidad");
                     return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(otro), null);
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) siembra.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 otro))
                         .longValue())
@@ -143,13 +142,32 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
 
     private void aprobarComoServicio(UUID solicitud, UUID jti, ContextoSesion ctx) {
         transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return conConsumoReal.aprobar(solicitud, "Verificado en persona con documento", jti.toString(), ctx);
         });
     }
 
     private int consumidas(UUID jti) {
-        return (Integer)
-                dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
+        return (Integer) siembra.fetchValue(
+                "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
+    }
+
+    @Test
+    @DisplayName(
+            "rls: con el rol real, rechazar deja la solicitud RECHAZADA y quien pidio no rechaza lo suyo (AP-CU09-09)")
+    void rechazaConElRolReal() {
+        UUID titular = operadorConClaveInutilizable("+59176199921");
+        UUID solicitud = abrirSolicitud(titular);
+
+        assertThatThrownBy(() -> transaccion.execute(
+                        e -> conConsumoReal.rechazar(solicitud, "Me arrepenti", comoOperador(titular))))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU09-09"));
+        assertThat(estadoDeLaSolicitud(solicitud)).isEqualTo("PENDIENTE");
+
+        UUID revisor = operadorConClaveInutilizable("+59176199922");
+        transaccion.execute(e -> conConsumoReal.rechazar(solicitud, "No se pudo verificar", comoOperador(revisor)));
+        assertThat(estadoDeLaSolicitud(solicitud)).isEqualTo("RECHAZADA");
     }
 }

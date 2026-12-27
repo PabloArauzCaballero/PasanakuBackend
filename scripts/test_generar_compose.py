@@ -118,6 +118,18 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_el_contacto_en_grupo_nace_apagado(self):
+        for nombre, esperado in (("local", "false"), ("coolify", "${CONTACTO_EN_GRUPO_HABILITADO:-false}")):
+            with self.subTest(compose=nombre):
+                entornos = {(s, v): x for s, v, x in self._entornos(nombre)}
+                self.assertEqual(entornos[("identidad", "CONTACTO_EN_GRUPO_HABILITADO")], esperado)
+
+    def test_comprar_exige_la_segunda_confirmacion_por_omision(self):
+        for nombre, esperado in (("local", "true"), ("coolify", "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}")):
+            valores = {(s, v): x for s, v, x in self._entornos(nombre)}
+            with self.subTest(compose=nombre):
+                self.assertEqual(valores[("nucleo-financiero", "COMPRA_EXIGIR_SEGUNDO_FACTOR")], esperado)
+
     def test_push_de_notificaciones_apagado_y_sin_credenciales_por_omision(self):
         # ConfiguracionDePush (#642): interruptor y proveedor con default seguro; las credenciales de FCM sin valor
         # por omision (se cargan en Coolify). Sin esto el compose no las pasaba y el push real no se podia encender.
@@ -151,6 +163,25 @@ class ComposeGeneradoTest(unittest.TestCase):
                 self.assertIn(variable, (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8"))
         publicado = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
         self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
+
+    def test_grafana_y_alarmas_solo_en_lo_desplegado_cerrados_y_sin_secretos_por_omision(self):
+        # E6: Grafana sin anonimo, atado a la propia maquina, y sin clave no arranca; el evaluador entra a la base solo
+        # con su rol de lectura. Ningun secreto con valor por omision, y todos documentados en TEST.md.
+        texto = (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")
+        servicios = yaml.safe_load(texto)["services"]
+        grafana, alarmas = servicios["grafana"], servicios["alarmas"]
+        self.assertEqual(grafana["ports"], ["127.0.0.1:${GRAFANA_PUERTO_LOCAL:-3310}:3000"])
+        self.assertEqual(str(grafana["environment"]["GF_AUTH_ANONYMOUS_ENABLED"]).lower(), "false")
+        self.assertEqual(str(grafana["environment"]["GF_USERS_ALLOW_SIGN_UP"]).lower(), "false")
+        self.assertNotIn(":-", grafana["environment"]["GF_SECURITY_ADMIN_PASSWORD"])
+        self.assertNotIn("ports", alarmas)
+        self.assertEqual(alarmas["environment"]["PGUSER"], "rol_alarmas")
+        guia = (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8")
+        for variable in ("GRAFANA_ADMIN_PASSWORD", "ALARMAS_BD_CLAVE", "ALARMAS_SERVICIO_TELEFONO", "ALARMAS_SERVICIO_CLAVE",
+                         "ALARMAS_SERVICIO_TOTP_SEMILLA", "TABLEROS_URL"):
+            with self.subTest(variable=variable):
+                self.assertIn(variable, guia)
+                self.assertNotRegex(texto, r"\$\{" + variable + r":-(?!\}|http://localhost)")
 
 
 class CuentasDeServicioTest(unittest.TestCase):
@@ -198,6 +229,58 @@ class GuionDeCuentasDeServicioTest(unittest.TestCase):
         por_omision = re.search(r"^POR_OMISION=\(([^)]*)\)", guion, re.M).group(1).split()
         self.assertEqual({c[0] for c in cuentas if c[3] in pedidas} - set(por_omision), set())
         self.assertTrue(all(len(c[1]) <= 12 for c in cuentas))
+        # --comprobar pide un token por cada cuenta que el compose entrega: ni una menos, ni una que nadie recibe.
+        sin_variables = re.search(r"^SIN_VARIABLES=\(([^)]*)\)", guion, re.M).group(1).split()
+        self.assertEqual(set(sin_variables), {c[0] for c in cuentas if c[3] not in pedidas})
+
+
+class MemoriaDeIdentidadTest(unittest.TestCase):
+    def test_java_deja_lugar_para_el_calculo_de_las_claves(self):
+        # El calculo usa 64 MB por ingreso, fuera de Java. Tienen que entrar tantos como conexiones hay, mas lo que Java usa aparte.
+        servicio = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]["identidad"]
+        memoria = int(servicio["mem_limit"].removesuffix("m"))
+        porcentaje = int(servicio["environment"]["JDK_JAVA_OPTIONS"].removeprefix("-XX:MaxRAMPercentage="))
+        a_la_vez = int(servicio["environment"]["SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE"])
+        self.assertGreaterEqual(memoria * (100 - porcentaje) // 100, a_la_vez * 64 + 200)
+
+
+class GrafanaPublicoTest(unittest.TestCase):
+    """El Grafana que se puede publicar no comparte datos ni red con el stack: con el volumen del otro, entraria su cuenta."""
+
+    def test_no_comparte_volumen_ni_red_interna(self):
+        publico = yaml.safe_load((RAIZ / "despliegue/coolify/grafana.yml").read_text(encoding="utf-8"))
+        propios = {v["name"] for v in publico["volumes"].values()}
+        self.assertTrue(propios)
+        for ruta in ("docker-compose.coolify.yml", "despliegue/observabilidad/compose.yml", "despliegue/compose/base.yml"):
+            ajeno = yaml.safe_load((RAIZ / ruta).read_text(encoding="utf-8"))
+            nombres = {(v or {}).get("name") for v in (ajeno.get("volumes") or {}).values()}
+            self.assertFalse(propios & nombres, ruta)
+        self.assertNotIn("aportaya-interna", {(r or {}).get("name") for r in publico["networks"].values()})
+        self.assertNotIn("publica", publico["services"]["grafana"]["networks"])
+        for servicio in publico["services"].values():
+            self.assertNotIn("ports", servicio)
+
+
+class CuentasDelAlmacenTest(unittest.TestCase):
+    """Condicion 117: cada servicio entra al almacen de archivos con su cuenta, sin caer a la de otro."""
+
+    def test_correcto_cada_servicio_con_la_suya_y_la_principal_con_nadie(self):
+        servicios = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))["services"]
+        usan = {n: s["environment"] for n, s in servicios.items() if "ARCHIVOS_URL" in (s.get("environment") or {})}
+        self.assertEqual(sorted(usan), ["conversaciones", "identidad", "kyc", "publicidad"])
+        for nombre, ambiente in usan.items():
+            for que in ("USUARIO", "CLAVE"):
+                self.assertEqual(ambiente[f"ARCHIVOS_{que}"], "${" + f"{nombre.upper()}_ARCHIVOS_{que}" + "}")
+
+    def test_limite_un_nombre_con_guion_y_una_variable_que_no_es_de_cuenta(self):
+        self.assertEqual(gc.cuenta_del_almacen("nucleo-financiero", "ARCHIVOS_CLAVE"), "${NUCLEO_FINANCIERO_ARCHIVOS_CLAVE}")
+        self.assertIsNone(gc.cuenta_del_almacen("kyc", "ARCHIVOS_URL"))
+
+    def test_invalido_un_servicio_del_compose_que_el_guion_no_conoce(self):
+        guion = (RAIZ / "despliegue/host/cuentas-del-almacen.sh").read_text(encoding="utf-8")
+        conocidos = {c.split(":")[0] for c in re.search(r'^CUENTAS="([^"]*)"', guion, re.M).group(1).split()}
+        pedidos = set(re.findall(r"\$\{([A-Z_]+)_ARCHIVOS_CLAVE", (RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8")))
+        self.assertEqual({c.upper().replace("-", "_") for c in conocidos}, pedidos)
 
 
 class InfraDelHostTest(unittest.TestCase):

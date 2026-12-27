@@ -62,6 +62,9 @@ class RecibidoDelGrupoPactoWebTest {
     private ConsultarMiCobro miCobro;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RetomarEntregaFallida retomas;
+
+    @MockitoBean
     private ConsultarRecibidoDelGrupo recibido;
 
     private JsonNode pacto;

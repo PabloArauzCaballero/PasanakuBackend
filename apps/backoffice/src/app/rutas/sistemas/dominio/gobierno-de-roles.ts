@@ -16,7 +16,10 @@ export type EntradaDeEdicionDeRol = { nombre: string; descripcion?: string | nul
 export type EntradaConMotivo = { motivo: string; evidenciaMfa: string }
 export type SolicitudDeRol = {
   id: string
-  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR'
+  tipo: 'CREAR' | 'EDITAR' | 'RETIRAR' | 'ASIGNAR'
+  /** En `ASIGNAR`, quién recibiría el rol y hasta cuándo. */
+  usuarioId?: string | null
+  vigenteHasta?: string | null
   rolId?: string | null
   codigo: string
   nombre: string
@@ -24,7 +27,15 @@ export type SolicitudDeRol = {
   permisos: string[]
   motivo: string
   propuestaPor: string
+  /** Vacío si esa persona ya no es personal activo. */
+  propuestaPorNombre?: string | null
   propuestaEn: string
+  /** Pasada esta hora no se puede aprobar: se pide de nuevo. */
+  venceEn: string
+  /** Quiénes pasarían a tener los permisos. Si la lista cambia, el servidor rechaza la aprobación (AP-CU135-15). */
+  recibirian: { usuarioId: string; nombre?: string | null }[]
+  /** Los de riesgo alto o crítico que esas personas pasarían a tener. */
+  permisosDeRiesgo: string[]
 }
 
 export type CuentaDeServicio = {
@@ -48,6 +59,15 @@ export type SalidaDeRevocacion = { cuentaId: string; asignacionesRevocadas: numb
 
 /** Los niveles del catálogo que obligan a cuatro ojos (`permiso.nivel_riesgo`; A1 del plan del lote F). */
 export const RIESGO_DE_CUATRO_OJOS: readonly string[] = ['ALTO', 'CRITICO']
+
+/** Qué pasa al guardar un rol, dicho antes de confirmar. Quitar un permiso cierra las sesiones de quienes tienen el rol (CU-135). */
+export function efectoDeGuardarRol(deRiesgo: boolean, quitaPermisos: boolean): string {
+  const cuando = deRiesgo
+    ? 'Incluye permisos de riesgo alto o crítico: no se aplica ahora, queda pendiente hasta que otra persona lo apruebe.'
+    : 'El cambio se aplica al confirmar y queda en la auditoría.'
+  if (!quitaPermisos) return cuando
+  return `${cuando} Le quita permisos al rol: cuando se aplica, se cierran las sesiones de quienes lo tienen y tienen que volver a entrar. En general es inmediato; si hay un problema en la plataforma puede tardar hasta 15 minutos.`
+}
 
 export function solicitudesDeRol() {
   const gateway = inject(GATEWAY)

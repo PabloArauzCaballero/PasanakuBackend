@@ -67,7 +67,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
         UUID conClave = operadorSinAutenticador("+59176197004");
         assertThat(rechazoDe(() -> reenviar(invitacion, conClave))).isEqualTo("AP-CU08-17");
         UUID suspendido = recienDadoDeAlta("+59176197005");
-        dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
         assertThat(rechazoDe(() -> reenviar(invitacion, suspendido))).isEqualTo("AP-CU08-10");
         assertThat(correo.enlaces).isEmpty();
         UUID participante = fixtura.usuario("+59176197006");
@@ -81,9 +81,10 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
             "Dado un superadministrador invitado · Cuando acepta su invitación · Entonces su correo queda comprobado y entra con clave, correo y autenticador · Y si después le cambian el correo deja de valer")
     void elSuperadministradorInvitadoEntra() {
         UUID usuario = recienDadoDeAlta("+59176197007");
-        dsl.execute(
+        siembra.execute(
                 "INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema) VALUES (gen_random_uuid(), 'SUPER_ADMIN', 'Super', 'GLOBAL', true) ON CONFLICT (codigo) DO NOTHING");
-        fixtura.asignarRol(usuario, (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'"));
+        fixtura.asignarRol(
+                usuario, (UUID) siembra.fetchValue("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'"));
         emitirComoServicio(usuario, AlcanceDeCuenta.ALTA);
         String enlace = correo.ultimoToken();
         var inicio = comoServicio(() -> invitaciones.iniciarFactor(enlace, origen()));
@@ -98,13 +99,13 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
                         .sesionId())
                 .isPresent();
 
-        dsl.execute("UPDATE identidad.usuario SET correo = 'otro.super@ejemplo.test' WHERE id = ?", usuario);
+        siembra.execute("UPDATE identidad.usuario SET correo = 'otro.super@ejemplo.test' WHERE id = ?", usuario);
         assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-07");
     }
 
     private UUID recienDadoDeAlta(String telefono) {
         UUID usuario = operadorConClaveInutilizable(telefono);
-        dsl.execute("DELETE FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario);
+        siembra.execute("DELETE FROM identidad.credencial_acceso WHERE usuario_id = ?", usuario);
         return usuario;
     }
 
@@ -119,7 +120,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
     }
 
     private void pasanSeisMinutos(UUID usuario) {
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '6 minutes' WHERE usuario_id = ?",
                 usuario);
     }
@@ -132,6 +133,7 @@ class CU197InvitacionTest extends BaseDeAccesoDeOperador {
                     throw new IllegalStateException("proveedor caido");
                 },
                 PiezasDeOperador.bitacora(),
+                new CupoLibre(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,

@@ -47,7 +47,7 @@ public class CU101Presupuestar {
             UUID id;
             try {
                 id = presupuestos.crearPresupuesto(
-                        dsl, entrada.centroCostoId(), entrada.ejercicioFiscalId(), entrada.nombre());
+                        dsl, entrada.centroCostoId(), entrada.ejercicioFiscalId(), entrada.nombre(), ctx.usuarioId());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
                 throw new ErrorDeNegocio(
@@ -64,7 +64,8 @@ public class CU101Presupuestar {
                             partida.cuentaContableId(),
                             partida.periodoContableId(),
                             partida.monto(),
-                            entrada.moneda());
+                            entrada.moneda(),
+                            ctx.usuarioId());
                 } catch (org.jooq.exception.IntegrityConstraintViolationException
                         | org.springframework.dao.DataIntegrityViolationException e) {
                     // uq_partida_presupuesto_cuenta_periodo: la misma cuenta y el mismo
@@ -96,6 +97,8 @@ public class CU101Presupuestar {
     /**
      * Agrega una partida a un presupuesto que todavia se puede editar.
      *
+     * <p>Uno APROBADO tampoco: la partida nueva no la habria aprobado nadie (R-CTB-50).
+     *
      * <p>Un presupuesto CERRADO no recibe partidas nuevas: agregar despues del cierre
      * cambiaria la base contra la que ya se midio la ejecucion, y el area cuyo desvio se
      * discutio la semana pasada tendria de pronto otro numero.
@@ -107,9 +110,11 @@ public class CU101Presupuestar {
                     .estadoDelPresupuesto(dsl, presupuestoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(101, 1), "Ese presupuesto no existe."));
             // AP-CU101-03.
-            if ("CERRADO".equals(estado)) {
+            if (!"BORRADOR".equals(estado)) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(101, 3), "El presupuesto esta cerrado: no admite partidas nuevas.");
+                        CodigoError.de(101, 3),
+                        "El presupuesto ya esta " + estado.toLowerCase(java.util.Locale.ROOT)
+                                + ": no admite partidas nuevas.");
             }
             return presupuestos.agregarPartida(
                     dsl,
@@ -117,7 +122,8 @@ public class CU101Presupuestar {
                     partida.cuentaContableId(),
                     partida.periodoContableId(),
                     partida.monto(),
-                    moneda);
+                    moneda,
+                    ctx.usuarioId());
         });
     }
 
@@ -126,6 +132,19 @@ public class CU101Presupuestar {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            // AP-CU101-05 · R-CTB-50. Se comprueba aca para explicarlo; la base lo frena igual.
+            presupuestos.autoriaBloqueada(dsl, presupuestoId, ctx.usuarioId()).ifPresent(a -> {
+                if (a.autor() == null) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(101, 5),
+                            "El presupuesto no dice quien lo creo: antes lo tiene que reconfirmar otra persona.");
+                }
+                if (a.autor().equals(ctx.usuarioId()) || a.agregoPartidas()) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(101, 5),
+                            "Quien crea un presupuesto o le agrega partidas no lo aprueba: lo aprueba otra persona.");
+                }
+            });
             if (!presupuestos.aprobar(dsl, presupuestoId, ctx.usuarioId(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(101, 3), "Ese presupuesto ya no esta en borrador.");
             }

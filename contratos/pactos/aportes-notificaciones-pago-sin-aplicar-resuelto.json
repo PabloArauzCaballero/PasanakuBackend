@@ -1,0 +1,38 @@
+{
+  "productor": "aportes",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E6)",
+  "descripcion": "El pago que no se habia podido acreditar ya se resolvio.",
+  "topico": "aportaya.aportes.pago_sin_aplicar_resuelto",
+  "tipo": "aportes.pago_sin_aplicar_resuelto",
+  "agregado": "orden_cobro",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "ordenId": "uuid de la orden de cobro",
+    "usuarioId": "uuid de quien pago",
+    "resultado": "APLICADO: entro a la cuota. DEVUELTO: reservado, todavia no se publica",
+    "ocurridoEn": "ISO-8601 con zona"
+  },
+  "consumidorExige": [
+    "ordenId",
+    "usuarioId",
+    "resultado"
+  ],
+  "ejemplo": {
+    "ordenId": "e6000000-0000-4000-8000-000000000001",
+    "usuarioId": "e6000000-0000-4000-8000-000000000003",
+    "resultado": "APLICADO",
+    "ocurridoEn": "2026-12-25T12:05:00Z"
+  },
+  "garantias": [
+    "aportes lo publica en la misma transaccion que acredita la cuota (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador",
+    "puede llegar antes que aportes.pago_sin_aplicar: van por temas distintos",
+    "un aviso repetido que Tesoreria anula no lo publica: la persona no pago dos veces",
+    "DEVUELTO se publicara recien cuando la plata haya vuelto; a donde vuelve esta sin decidir"
+  ]
+}

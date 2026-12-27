@@ -102,6 +102,10 @@ DESTINOS = {
 # Lo que debe decir el campo "entorno" de cada archivo de la carpeta.
 ETIQUETA = {"minimos": "minimo", "dev": "dev", "volumen": "dev"}
 
+# El día de un catálogo es el de Bolivia: con `current_date`, sembrar entre las 20:00 y las 24:00 de La Paz dejaba
+# límites, impuestos y umbrales vigentes recién desde mañana (condición 281).
+HOY_LA_PAZ = "use {\"$sql\": \"(now() AT TIME ZONE 'America/La_Paz')::date\"}"
+
 # Tablas con datos de personas: `minimos/` no las toca nunca. Un catálogo que
 # necesita una persona está mal modelado, o es un dato de dev disfrazado.
 PROHIBIDAS_EN_MINIMOS = {
@@ -335,7 +339,10 @@ def validar(entorno, mods):
         if not ruta.exists():
             errores.append(f"{nombre}: declarado en el manifiesto pero no existe")
             continue
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        texto = ruta.read_text(encoding="utf-8")
+        if entorno == "minimos" and re.search(r'current_date|"\$fecha"', texto, re.IGNORECASE):
+            errores.append(f"{nombre}: usa el día del servidor (UTC), que de noche ya es mañana en Bolivia; {HOY_LA_PAZ}")
+        datos = json.loads(texto)
         for b in datos.get("bloques", []):
             if "tabla" not in b:
                 continue
@@ -492,6 +499,9 @@ def procesar(entorno):
                 "semillas de desarrollo se duplican al sembrar dos veces. Es una tabla "
                 "y una condición que identifican una fila de la propia demo.")
         L += [guarda_dev(manifiesto["marca"])]
+    if entorno == "minimos":
+        L += ["-- La siembra completa la version 1 del tarifario, que ya rige: R-TAR-02 se lo permite solo a ella y solo al dueno de las tablas.",
+              "SET LOCAL aportaya.semilla = 'si';", ""]
     L += [f"\\ir {a}" for a in archivos]
     L += ["", "COMMIT;", ""]
     (destino / orquestador).write_text("\n".join(L), encoding="utf-8")

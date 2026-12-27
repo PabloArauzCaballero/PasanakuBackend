@@ -25,36 +25,52 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 1. Existe el [[tercero_comercial]] emisor.
 2. Si hay [[orden_compra]] asociada, está en estado `APROBADA` o
    `RECIBIDA_PARCIAL`/`RECIBIDA_TOTAL`.
-3. El [[periodo_contable]] correspondiente a la fecha de emisión está `ABIERTO`.
+3. El [[periodo_contable]] de la fecha de emisión está `ABIERTO` o, si ya cerró, hay otro
+   abierto después. La factura conserva su fecha original y cuenta en ese mes abierto; el
+   cerrado no se reabre ni cambia. **Criterio provisional**, a confirmar con Contabilidad.
 
 ## Flujo principal
 
 1. Se registra la [[factura_proveedor]] con `numero_factura`, `monto`, `moneda`,
    `fecha_vencimiento` y estado `REGISTRADA`.
-2. Contabilidad aprueba: `estado = 'APROBADA'`, con `aprobada_por`. La tabla es
-   append-only, así que la aprobación es un dato del alta (`aprobar: true`) y el
-   aprobador es el sujeto autenticado (el token), nunca un dato del cuerpo: el
-   contrato no declara `aprobadaPor` y, si llega, se rechaza con 400.
-3. **En la misma transacción** que la aprobación se crea el [[asiento_contable]]
-   (`DEBE` gasto/activo, `HABER` cuentas por pagar) enlazado por
-   `factura_proveedor.asiento_contable_id` (ver
-   [[CU-24 Registrar el asiento contable de una operación]]).
+   El centro de costo y la cuenta de gasto son opcionales y se eligen de una lista
+   (`consultarOpcionesDeGasto`): los centros son del ERP y las cuentas las da el libro
+   (`listarCuentasDeGasto`). Si la orden ya trae centro, vale ese. Sin cuenta elegida, el
+   libro usa la cuenta general de gastos; si el libro no contesta, la factura se carga igual.
+2. **Otra persona** la aprueba (`aprobarFacturaDeProveedor`): queda una fila en
+   [[aprobacion_factura_proveedor]]. No puede ser quien la cargó, quien pidió su orden
+   ni quien dio de alta al proveedor (`R-CTB-15`). El aprobador es el sujeto autenticado
+   (el token), nunca un dato del cuerpo. Si no consta quién la cargó, pidió la orden o dio
+   de alta al proveedor, no se aprueba ni se paga hasta que alguien lo reconfirme
+   (`AP-CU103-11`, ver [[CU-102 Dar de alta un tercero comercial y su orden de compra]]).
+   Si el mes de la emisión ya cerró, se aprueba igual: el hecho cita la fecha original y el
+   libro lo asienta en el primer mes abierto, sin tocar lo sellado. Si no hay ninguno
+   abierto, `AP-CU103-12`.
+3. **En la misma transacción** que la aprobación se informa el hecho contable
+   (`erp.hecho_contable`: qué pasó, importes y moneda, sin cuentas). El
+   [[asiento_contable]] lo escribe `nucleo-financiero` y vuelve enlazado en
+   [[enlace_asiento_documento]] (ver
+   [[CU-24 Registrar el asiento contable de una operación]] y ADR-096). Mientras
+   tanto, la factura vale y se ve sin asiento.
 4. Tesorería registra el [[pago_a_proveedor]], con `autorizado_por` **distinto**
    de quien aprobó la factura (`R-SEG-04`). `autorizado_por` es el sujeto autenticado
-   (el token), nunca un dato del cuerpo de la petición. La forma de pago es una de
-   `TRANSFERENCIA`, `CHEQUE` o `EFECTIVO` (`ck_pago_a_proveedor_forma_pago`); `QR` no es
-   una forma de pago a proveedor.
+   (el token), nunca un dato del cuerpo de la petición. La forma de pago es
+   `TRANSFERENCIA` o `CHEQUE`, con el número de su comprobante, que no se repite
+   (`R-CTB-16`). No se paga en efectivo ni por QR. Tampoco paga quien cargó la factura o
+   dio de alta al proveedor.
    El pago lleva su `Idempotency-Key` (obligatoria): `R-CTB-11`.
-5. **En la misma transacción**: se actualiza `monto_pagado`/`saldo_pendiente` de
-   la factura, se genera el asiento del pago (`DEBE` cuentas por pagar, `HABER`
-   banco/caja), y si `saldo_pendiente = 0`, `estado = 'PAGADA'`.
+5. Lo pagado y el saldo se derivan de los pagos. **En la misma transacción** se
+   informa el hecho contable del pago, y si `saldo_pendiente = 0`, `estado = 'PAGADA'`.
 
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
+| 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces. La serie cuenta: «1-12» y «11-2» son dos facturas |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
+| 1b | La factura cita una orden y, con las anteriores, supera lo aprobado | Se rechaza y dice cuánto queda por facturar (`R-CTB-13`) |
+| 4d | El pago llega en otra moneda que la factura | Se rechaza (`R-CTB-12`): no hay conversión en un pago a proveedor |
 | — | Pago parcial de una factura | La factura queda `PAGADA_PARCIAL`; admite más de un `pago_a_proveedor` |
 | 4b | El mismo pago se repite con la misma `Idempotency-Key` (red, cliente o cola reintentan) | Responde lo mismo que el original, sin registrar otro pago ni otro evento (`R-CTB-11`) |
 | 4c | La misma `Idempotency-Key` llega con otro monto, otra forma de pago u otro autorizante | Se rechaza (`CLAVE_DE_IDEMPOTENCIA_REUTILIZADA`): responder con el pago viejo haría creer que el nuevo se hizo |
@@ -76,13 +92,14 @@ export const EntradaCU103 = z.object({
   fechaEmision: z.string().date(),
   fechaVencimiento: z.string().date(),
   monto: MontoSchema,
-  aprobar: z.boolean().optional(), // el aprobador es el token; `aprobadaPor` no existe
+  aprobar: z.literal(false).optional(), // en desuso: aprueba otra persona, en otra operación
 }).strict()
 
 export const EntradaPagoCU103 = z.object({
   monto: MontoSchema,
   moneda: z.enum(['BOB', 'USD']),
-  formaPago: z.enum(['TRANSFERENCIA', 'CHEQUE', 'EFECTIVO']), // sin QR
+  formaPago: z.enum(['TRANSFERENCIA', 'CHEQUE']),
+  numeroComprobante: z.string().max(40),
 }).strict() // + cabecera Idempotency-Key (UUID) obligatoria; `autorizadoPor` es el token
 
 export const SalidaCU103 = z.object({
@@ -98,17 +115,29 @@ export const ErroresCU103 = {
   MONTO_PAGO_MAYOR_AL_SALDO: 'AP-CU103-04',
   CLAVE_DE_IDEMPOTENCIA_REUTILIZADA: 'AP-CU103-05',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU103-06',
+  MONEDA_DISTINTA: 'AP-CU103-07',
+  APROBACION_NO_ADMITIDA: 'AP-CU103-08',
+  COMPROBANTE_NO_ADMITIDO: 'AP-CU103-09',
+  IMPORTE_NO_ADMITIDO: 'AP-CU103-10',
+  SIN_AUTOR_CONOCIDO: 'AP-CU103-11',
+  SIN_PERIODO_DONDE_ASENTAR: 'AP-CU103-12',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `PERIODO_CERRADO` | La fecha de emisión cae en un período ya cerrado |
+| `PERIODO_CERRADO` | Retirado: ya no se devuelve. La factura de un mes cerrado se carga en el mes abierto |
 | `MISMO_APROBADOR_Y_PAGADOR` | `pago_a_proveedor.autorizado_por` = `factura_proveedor.aprobada_por` |
 | `FACTURA_DUPLICADA` | Ya existe una factura con el mismo `numero_factura` para ese tercero (`UQ`) |
-| `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente` |
+| `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente`, o la factura excede lo que queda por facturar de su orden (`R-CTB-13`) |
 | `CLAVE_DE_IDEMPOTENCIA_REUTILIZADA` | La `Idempotency-Key` ya registró otro pago de esa factura (otro monto, forma o autorizante) |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `MONEDA_DISTINTA` | El pago no va en la moneda de la factura, o la factura no va en la de su orden (`R-CTB-12`) |
+| `APROBACION_NO_ADMITIDA` | Aprueba quien la cargó, pidió la orden o dio de alta al proveedor; ya no espera aprobación; o es anterior a guardar quién la cargó (`R-CTB-15`) |
+| `COMPROBANTE_NO_ADMITIDO` | Falta el número, ya respalda otro pago, o el pago es en efectivo (`R-CTB-16`) |
+| `IMPORTE_NO_ADMITIDO` | La factura no es en bolivianos, o su importe no es positivo con hasta dos decimales |
+| `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura, pidió su orden o dio de alta al proveedor |
+| `SIN_PERIODO_DONDE_ASENTAR` | El mes de la factura cerró y no hay otro abierto después |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
@@ -133,16 +162,21 @@ export const ErroresCU103 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: es gestión administrativa interna.
-- **Backoffice:** Cuentas por pagar con vencimiento destacado, acción de aprobar
+- **Backoffice:** La factura se carga desde su orden aprobada, con lo que le queda por facturar a la vista. Cuentas
+  por pagar con vencimiento destacado, acción de aprobar
   y de pagar separadas por permiso.
+
+  Si el ambiente todavía no registra pagos, el listado trae `pagoHabilitado: false`: la pantalla lo dice y no ofrece la acción.
+  Lo decide `aportaya.erp.dinero.habilitado`, que se enciende junto con las rutas del borde.
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` ·
+`R-CTB-15` · `R-CTB-16` · `R-CTB-51`
 
 ## Evidencia que deja
 
-[[tercero_comercial]] · [[orden_compra]] · [[factura_proveedor]] ·
+[[aprobacion_factura_proveedor]] · [[enlace_asiento_documento]] · [[tercero_comercial]] · [[orden_compra]] · [[factura_proveedor]] ·
 [[pago_a_proveedor]] · [[asiento_contable]]
 
 ## Criterios de aceptación
@@ -157,8 +191,20 @@ Cuando Ana intenta autorizar también el pago de esa misma factura
 Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR
 
 Dado un período contable cerrado
-Cuando se intenta registrar una factura con fecha de emisión dentro de ese período
-Entonces el sistema devuelve PERIODO_CERRADO
+Cuando se registra una factura con fecha de emisión dentro de ese período
+Entonces queda cargada con su fecha original, cuenta en el primer mes abierto y el período cerrado no cambia
+
+Dada una factura en BOB
+Cuando se aprueba
+Entonces informa un solo hecho contable, con su total, su moneda y sin cuentas
+
+Dada una factura cargada por Ana
+Cuando Ana intenta aprobarla
+Entonces el sistema devuelve APROBACION_NO_ADMITIDA y la factura sigue sin aprobar
+
+Dado una factura aprobada
+Cuando se paga cero
+Entonces se rechaza y no queda pago
 
 Dado un pago parcial ya registrado con una clave de idempotencia
 Cuando se repite el mismo pago con la misma clave
@@ -180,4 +226,4 @@ Entonces no se repiten y la pagada figura PAGADA con saldo cero
 
 ## Ver también
 
-[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]]
+[[CU-101 Presupuestar por centro de costo]] · [[CU-102 Dar de alta un tercero comercial y su orden de compra]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-210 Anular un documento de compra o de cobro]]

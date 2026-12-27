@@ -32,7 +32,7 @@ import { Icono } from '@aportaya/ui/icono/icono'
     .marca { display: flex; align-items: center; gap: var(--s2); margin: 0; color: var(--brand-texto); font: var(--t-cuerpo); }
     .marca span { color: var(--text-2); }
     .marca strong { color: var(--text); }
-    .tarjeta { width: 100%; max-width: 30rem; display: grid; gap: var(--s4); padding: var(--s6) var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sombra-2); }
+    .tarjeta { width: 100%; max-width: 30rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s6) var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sombra-2); }
     .cabecera { display: grid; gap: var(--s1); }
     .ceja { margin: 0; font: var(--t-etiqueta); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-texto); }
     h1 { margin: 0; font: var(--t-titulo-1); color: var(--text); }

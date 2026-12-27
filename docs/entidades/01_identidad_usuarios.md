@@ -354,6 +354,18 @@ vale para siempre.
 
 *Fuente: F1.L4.M19; `servicios/identidad/.../BuscarPorTelefono.java`.*
 
+### `EnvioDeCorreo` / `envio_de_correo`
+
+**Qué es.** Un lugar ocupado en el cupo de correos que identidad manda directo por la casilla compartida: el código del alta, el de recuperar la clave, el de ingreso, el que confirma una operación de dinero y las invitaciones.
+
+**Para qué sirve (negocio).** Que nadie pueda gastar los correos del día de todos. Pasado su tope se frena esa parte. Confirmar dinero tiene la suya, que no usa nada más, y los códigos del personal y las invitaciones tienen un lugar reservado. Una sola cuenta no puede gastar la parte de todos.
+
+**Por qué debe existir.** La casilla admite un número fijo de correos cada 24 horas corridas; si se pasa, deja de mandar todos. Un tope por destinatario no alcanza, y uno en memoria vale por réplica.
+
+**A nivel de sistema.** Una fila por correo pedido, con `reservado_en`. Se cuentan las de las últimas 24 horas bajo un candado de base, así que dos réplicas a la vez no se pasan. `devuelto_en` se escribe si el correo no salió: ese lugar no cuenta. `usuario_id` está vacío en el alta, porque todavía no hay cuenta; `huella_de_red` es un HMAC de la red, nunca la IP, y solo la lleva el alta. `negocio_id` es el socio comercial que pidió una invitación para su portal (referencia lógica a publicidad): sirve para que un negocio no gaste lo de los otros. No guarda destinatario ni contenido. Las filas viejas se depuran por mantenimiento.
+
+*Fuente: CU-01, CU-04, CU-09, CU-197; `servicios/identidad/.../CupoDeCorreosEnBase.java`.*
+
 ### `PoliticaToken` / `politica_token` — Política configurable
 
 **Qué es.** Los parámetros de seguridad de cada tipo de token: cuánto dura,

@@ -6,9 +6,10 @@ import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { of, switchMap, tap, type Observable } from 'rxjs'
-import { esRechazoDefinitivo, traducirErrorDeGobierno, type ErrorDeGobierno } from '../dominio/errores-de-gobierno'
+import { esRechazoDefinitivo, traducirErrorDeGobierno, type CampoDeGobierno, type ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { esCodigoValido, LARGO_DEL_CODIGO } from '../dominio/paso-de-seguridad'
 import { CodigoRecienEnviado, desafioEnCurso, esFactorDeMensaje, origenDelCodigo } from '../dominio/desafio-en-curso'
+import { SIN_PEDIR } from '../dominio/firma-atada'
 import { AtaduraInvalida, type AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 
 /**
@@ -42,7 +43,9 @@ import { AtaduraInvalida, type AtaduraSinMonto } from '../dominio/paso-de-seguri
           <span class="rotulo" aria-hidden="true">Confirmá con tu segundo factor</span>
           <fieldset class="campos-del-acto" [disabled]="enviando() || evidenciaPendienteVisible()"><ap-campo-otp [etiqueta]="origen().etiqueta" [largo]="largo" [(valor)]="codigo" [error]="errorDeCampo('codigo')" /></fieldset>
           <span class="ayuda" data-testid="origen-del-codigo">{{ origen().ayuda }}</span>
-          @if (reenviable()) {
+          @if (sinPedir()) {
+            <span><ap-boton variante="enlace" [deshabilitado]="!valido() || enviando()" (pulsado)="reenviar()">Pedir el código</ap-boton></span>
+          } @else if (reenviable()) {
             <span><ap-boton variante="enlace" [cargando]="reenviando()" [deshabilitado]="reenviando() || enviando()" (pulsado)="reenviar()">Mandarme otro código</ap-boton></span>
           }
         </div>
@@ -73,6 +76,8 @@ export class DialogoDeActo {
   readonly accion = input.required<(evidencia: string, motivo: string) => Observable<unknown>>()
   /** Qué firma el segundo factor: el acto y el id de lo que toca (sin id en las altas). */
   readonly atadura = input.required<AtaduraSinMonto>()
+  /** Los campos propios que quien proyecta señala con `error`. Un error de cualquier otro campo sale arriba: nunca queda sin decir. */
+  readonly camposPropios = input<readonly CampoDeGobierno[]>([])
   readonly abierto = model(false)
   /** El último rechazo, para que quien proyecta señale sus campos (`rol`, `ambito`, `vigencia`). */
   readonly error = model<ErrorDeGobierno | null>(null)
@@ -80,9 +85,11 @@ export class DialogoDeActo {
 
   protected readonly largo = LARGO_DEL_CODIGO
   private readonly desafio = desafioEnCurso()
-  protected readonly origen = computed(() => origenDelCodigo(this.desafio.factor(), this.largo))
+  protected readonly origen = computed(() => (this.sinPedir() ? SIN_PEDIR : origenDelCodigo(this.desafio.factor(), this.largo)))
   protected readonly reenviable = computed(() => esFactorDeMensaje(this.desafio.factor()) && !this.evidenciaPendienteVisible())
   protected readonly reenviando = signal(false)
+  /** No challenge yet: what is signed depends on a field still empty, or opening it failed. */
+  protected readonly sinPedir = computed(() => this.desafio.factor() === null && !this.reenviando() && !this.evidenciaPendienteVisible())
   protected readonly motivo = signal('')
   protected readonly codigo = signal('')
   protected readonly enviando = signal(false)
@@ -94,7 +101,7 @@ export class DialogoDeActo {
 
   protected readonly errorGeneral = computed(() => {
     const e = this.error()
-    return e && !['motivo', 'codigo', 'rol', 'ambito', 'vigencia'].includes(e.campo ?? '') ? e : null
+    return e && !(e.campo && ['motivo', 'codigo', ...this.camposPropios()].includes(e.campo)) ? e : null
   })
   protected errorDeCampo(campo: 'motivo' | 'codigo'): string | undefined {
     const e = this.error()
@@ -136,6 +143,7 @@ export class DialogoDeActo {
   }
 
   protected reenviar(): void {
+    if (this.reenviando()) return
     this.codigo.set('')
     this.error.set(null)
     this.abrirDesafio()

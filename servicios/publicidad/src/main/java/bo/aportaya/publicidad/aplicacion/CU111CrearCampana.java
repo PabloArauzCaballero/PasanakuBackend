@@ -4,13 +4,16 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.LimiteDeGasto;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,17 +40,25 @@ public class CU111CrearCampana {
     private final CampanaRepositorio campanas;
     private final AnuncianteRepositorio anunciantes;
     private final Outbox outbox;
+    private final Reloj reloj;
 
     public CU111CrearCampana(
-            Datos datos, CampanaRepositorio campanas, AnuncianteRepositorio anunciantes, Outbox outbox) {
+            Datos datos, CampanaRepositorio campanas, AnuncianteRepositorio anunciantes, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.campanas = campanas;
         this.anunciantes = anunciantes;
         this.outbox = outbox;
+        this.reloj = reloj;
     }
 
     @Transactional
     public Salida crear(Entrada entrada, ContextoSesion ctx) {
+        return crear(UUID.randomUUID(), entrada, ctx);
+    }
+
+    /** Con el identificador elegido por quien llama: asi un reintento reconoce la campana que ya creo (CU-183). */
+    @Transactional
+    public Salida crear(UUID campanaId, Entrada entrada, ContextoSesion ctx) {
         if (entrada.conjuntos().isEmpty()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(111, 2), "Una campana sin conjuntos no entrega nada: no se crea vacia.");
@@ -63,6 +74,7 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 3),
                         "La cuenta publicitaria esta " + cuenta.estado() + ": no admite campanas nuevas.");
             }
+            exigirMismaMoneda(entrada.moneda(), cuenta.moneda());
 
             for (Conjunto conjunto : entrada.conjuntos()) {
                 var espacio = campanas.espacio(dsl, conjunto.espacioPublicitarioId())
@@ -78,15 +90,17 @@ public class CU111CrearCampana {
                 }
             }
 
-            UUID campanaId = campanas.crear(
+            campanas.crear(
                     dsl,
+                    campanaId,
                     entrada.cuentaPublicitariaId(),
                     entrada.nombre(),
                     entrada.objetivo(),
                     entrada.presupuestoTotal(),
                     entrada.moneda(),
                     entrada.fechaInicio(),
-                    entrada.fechaFin());
+                    entrada.fechaFin(),
+                    ctx.usuarioId());
 
             for (Conjunto conjunto : entrada.conjuntos()) {
                 campanas.agregarConjunto(
@@ -98,7 +112,8 @@ public class CU111CrearCampana {
                         conjunto.presupuestoDiario(),
                         entrada.moneda(),
                         conjunto.pujaMaxima(),
-                        conjunto.modeloPuja());
+                        conjunto.modeloPuja(),
+                        conjunto.topePorPersonaDia());
             }
 
             outbox.emitir(
@@ -128,6 +143,11 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 2),
                         "La campana esta " + campana.estado() + ": solo se aprueba lo que esta en revision.");
             }
+            exigirAutor(campana);
+            // AP-CU111-06 · R-PUB-43.
+            if (ctx.usuarioId().equals(campana.creadaPor())) {
+                throw new ErrorDeNegocio(CodigoError.de(111, 6), "Quien creo la campana no la aprueba (R-PUB-43).");
+            }
             var cuenta = anunciantes
                     .cuentaBloqueada(dsl, campana.cuentaPublicitariaId())
                     .orElseThrow(
@@ -137,16 +157,19 @@ public class CU111CrearCampana {
                         CodigoError.de(111, 3),
                         "La cuenta publicitaria esta " + cuenta.estado() + ": no puede tomar mas gasto.");
             }
+            exigirMismaMoneda(campana.moneda(), cuenta.moneda());
 
             // AP-CU111-01 · R-PUB-02: lo que decide es cuanto QUEDA del mes, no el limite.
-            if (!LimiteDeGasto.cabe(
-                    campana.presupuestoTotal(), cuenta.limiteGastoMensual(), cuenta.saldoConsumidoMes())) {
-                BigDecimal queda = LimiteDeGasto.disponible(cuenta.limiteGastoMensual(), cuenta.saldoConsumidoMes())
+            BigDecimal gastado = cuenta.consumidoEn(YearMonth.from(reloj.hoy()));
+            if (!LimiteDeGasto.cabe(campana.presupuestoTotal(), cuenta.limiteGastoMensual(), gastado)) {
+                BigDecimal queda = LimiteDeGasto.disponible(cuenta.limiteGastoMensual(), gastado)
                         .orElse(BigDecimal.ZERO);
                 throw new ErrorDeNegocio(
                         CodigoError.de(111, 1),
                         "El presupuesto (%s) excede lo disponible del mes (%s)."
-                                .formatted(campana.presupuestoTotal().toPlainString(), queda.toPlainString()));
+                                .formatted(
+                                        campana.presupuestoTotal().toPlainString(),
+                                        queda.setScale(2, RoundingMode.DOWN).toPlainString()));
             }
 
             campanas.aprobar(dsl, campanaId, ctx.usuarioId());
@@ -188,13 +211,43 @@ public class CU111CrearCampana {
         });
     }
 
+    /** AP-CU111-07 · R-PUB-43: sin autor no se sabe si quien la pone a salir es otra persona. Se duplica. */
+    static void exigirAutor(CampanaRepositorio.Campana campana) {
+        if (campana.creadaPor() == null) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(111, 7), "La campana no tiene autor registrado (R-PUB-43): duplicala.");
+        }
+    }
+
+    /** AP-CU111-05 · el limite, el consumo y la factura van en la moneda de la cuenta: no se convierte ni se suma otra. */
+    private static void exigirMismaMoneda(String deLaCampana, String deLaCuenta) {
+        if (!deLaCuenta.equals(deLaCampana)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(111, 5),
+                    "La cuenta publicitaria es en " + deLaCuenta + ": la campana no puede ser en " + deLaCampana + ".");
+        }
+    }
+
     public record Conjunto(
             UUID segmentoAudienciaId,
             UUID espacioPublicitarioId,
             String nombre,
             BigDecimal presupuestoDiario,
             BigDecimal pujaMaxima,
-            String modeloPuja) {}
+            String modeloPuja,
+            Integer topePorPersonaDia) {
+
+        /** Sin tope por persona: el alta de siempre. */
+        public Conjunto(
+                UUID segmentoAudienciaId,
+                UUID espacioPublicitarioId,
+                String nombre,
+                BigDecimal presupuestoDiario,
+                BigDecimal pujaMaxima,
+                String modeloPuja) {
+            this(segmentoAudienciaId, espacioPublicitarioId, nombre, presupuestoDiario, pujaMaxima, modeloPuja, null);
+        }
+    }
 
     public record Entrada(
             UUID cuentaPublicitariaId,

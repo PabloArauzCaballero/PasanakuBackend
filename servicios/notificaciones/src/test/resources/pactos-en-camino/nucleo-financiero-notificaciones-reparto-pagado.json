@@ -1,0 +1,13 @@
+{
+ "_doble": "Doble declarado (regla 65): E11 publica este evento en su rama -h12; el ejemplo es el de PagarReparto. Reemplazarlo por el pacto real al unir.",
+ "topico": "aportaya.nucleo_financiero.reparto_pagado",
+ "ejemplo": {
+  "grupoId": "ea000000-0000-4000-8000-000000000351",
+  "tipo": "COMPLETA_BOLSA",
+  "referenciaId": "ea000000-0000-4000-8000-000000000352",
+  "usuarioId": "ea000000-0000-4000-8000-000000000353",
+  "transaccionId": "ea000000-0000-4000-8000-000000000354",
+  "monto": "120.50",
+  "moneda": "BOB"
+ }
+}

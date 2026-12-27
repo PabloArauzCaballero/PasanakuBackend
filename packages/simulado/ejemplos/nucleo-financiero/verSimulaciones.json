@@ -1,0 +1,38 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verSimulaciones",
+  "metodo": "get",
+  "ruta": "/billetera/simulaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "recargas": true,
+        "retiros": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "recargas": false,
+        "retiros": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "recargas": true,
+        "retiros": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU10-09",
+        "mensaje": "Recarga no encontrada",
+        "detalle": {},
+        "trazaId": "traza-verSimulaciones-rechazo"
+      }
+    }
+  }
+}

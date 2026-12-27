@@ -3,7 +3,10 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.ComoSeLoElige;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios.Cuantas;
 import bo.aportaya.nucleofinanciero.infraestructura.clientes.HechosPorHttp;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -92,11 +95,73 @@ class HechosPorHttpAliasTest {
     }
 
     @Test
-    @DisplayName("invalido · grupos caido (500): se propaga el fallo, no se inventa un destino")
-    void gruposCaido() {
-        estado = 500;
+    @DisplayName(
+            "invalido · grupos no contesta (corte, 5xx, sin permiso, demasiados pedidos): no se sabe, y no es «no existe»")
+    void gruposNoContesta() {
         respuesta = "{}";
+        for (int fallo : new int[] {500, 503, 401, 403, 429}) {
+            estado = fallo;
+            assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p"))
+                    .as("" + fallo)
+                    .isInstanceOfSatisfying(
+                            ServicioNoDisponible.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-19"));
+        }
+        server.stop(0);
+        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(ServicioNoDisponible.class);
+    }
 
-        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(RuntimeException.class);
+    @Test
+    @DisplayName("correcto · el companero viaja en el cuerpo, por nombre o por participacion, con su nombre y su grupo")
+    void companero() {
+        UUID persona = UUID.randomUUID();
+        respuesta = "{\"resultado\":\"UNA\",\"usuarioId\":\"" + persona
+                + "\",\"nombreEnElGrupo\":\"Ana\",\"grupoNombre\":\"Los lunes\"}";
+
+        var ana = hechos.companero(ComoSeLoElige.ALIAS, "Ana");
+        assertThat(ana.usuario()).contains(persona);
+        assertThat(ana.nombreEnElGrupo()).contains("Ana");
+        assertThat(ana.grupo()).contains("Los lunes");
+        String participacion = UUID.randomUUID().toString();
+        hechos.companero(ComoSeLoElige.PARTICIPANTE, participacion);
+
+        assertThat(rutas).containsOnly("/grupos/participantes/companero");
+        assertThat(cuerpos).containsExactly("{\"alias\":\"Ana\"}", "{\"participanteId\":\"" + participacion + "\"}");
+    }
+
+    @Test
+    @DisplayName(
+            "limite · varias con ese nombre se distingue de ninguna; un grupos anterior, sin esa ruta, no manda a nadie")
+    void variasNoEsNinguna() {
+        respuesta = "{\"resultado\":\"VARIAS\"}";
+        assertThat(hechos.companero(ComoSeLoElige.ALIAS, "Ana").cuantas()).isEqualTo(Cuantas.VARIAS);
+        assertThat(rutas).hasSize(1);
+
+        estado = 404;
+        assertThat(hechos.companero(
+                                ComoSeLoElige.PARTICIPANTE, UUID.randomUUID().toString())
+                        .cuantas())
+                .isEqualTo(Cuantas.NINGUNA);
+        assertThat(hechos.companero(ComoSeLoElige.ALIAS, "Ana").cuantas()).isEqualTo(Cuantas.NINGUNA);
+        assertThat(rutas).last().isEqualTo("/grupos/participantes/resolver-alias");
+    }
+
+    @Test
+    @DisplayName("invalido · si grupos no contesta por el companero no se sabe quien es (AP-CU12-19), no es «nadie»")
+    void companeroSinRespuesta() {
+        respuesta = "{}";
+        for (var como : ComoSeLoElige.values()) {
+            String valor =
+                    como == ComoSeLoElige.ALIAS ? "Ana" : UUID.randomUUID().toString();
+            for (int fallo : new int[] {200, 500, 503, 401, 403, 429}) {
+                estado = fallo;
+                assertThatThrownBy(() -> hechos.companero(como, valor))
+                        .as(como + " " + fallo)
+                        .isInstanceOfSatisfying(
+                                ServicioNoDisponible.class,
+                                e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-19"));
+            }
+        }
+        assertThat(rutas).containsOnly("/grupos/participantes/companero");
     }
 }

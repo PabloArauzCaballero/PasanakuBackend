@@ -42,6 +42,8 @@ abstract class BaseDeCorreoDelAlta {
         registro.add("spring.datasource.url", contenedor::getJdbcUrl);
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
+        // El codigo bajo prueba entra con el rol real del servicio (ADR-093); las fixturas usan `dsl`, la del dueno.
+        registro.add("spring.datasource.hikari.connection-init-sql", () -> "SET ROLE svc_identidad");
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba-correo");
@@ -54,6 +56,9 @@ abstract class BaseDeCorreoDelAlta {
         registro.add("MFA_LLAVE_VIGENTE", () -> "1");
         // REV-13 B7: obligatoria y sin valor por omision. Fecha SINTETICA de prueba (la real la decide Pablo, P-18).
         registro.add("IDENTIDAD_STEP_UP_V1_HASTA", () -> "2026-12-15T00:00:00Z");
+        // Todas las pruebas piden desde la misma red: el tope se prueba en CupoDeCorreosRepositorioTest.
+        registro.add("IDENTIDAD_CORREO_ALTA", () -> "100000");
+        registro.add("IDENTIDAD_CORREO_ALTA_POR_RED", () -> "100000");
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
@@ -69,7 +74,10 @@ abstract class BaseDeCorreoDelAlta {
     protected CU01RegistrarUsuario registrar;
 
     @Autowired
-    protected DSLContext dsl;
+    protected bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo comprobar;
+
+    protected final DSLContext dsl = org.jooq.impl.DSL.using(
+            bo.aportaya.plataforma.pruebas.ComoElServicio.dueno(), org.jooq.SQLDialect.POSTGRES);
 
     @MockitoBean
     protected CorreoDeVerificacion correo;

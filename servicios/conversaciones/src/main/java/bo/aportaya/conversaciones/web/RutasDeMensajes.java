@@ -16,12 +16,14 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaReaccion;
 import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajes;
 import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
+import bo.aportaya.plataforma.dominio.LecturaPorTramos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -97,14 +99,14 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @PermisoAlternativo("PORTAL_SOCIO")
     public ResponseEntity<Adjunto> subirAdjunto(UUID conversacionId, MultipartFile archivo, Integer duracionMs) {
         Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
-        byte[] contenido;
-        try {
-            contenido = archivo.getBytes();
-        } catch (java.io.IOException e) {
-            throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
-        }
-        var v = adjuntos.getObject()
-                .subir(conversacionId, new ArchivoSubido(archivo.getSize(), contenido), duracionMs, sesion().actual());
+        var porLeer = new ArchivoSubido(archivo.getSize(), () -> {
+            try {
+                return LecturaPorTramos.todo(archivo.getInputStream(), archivo.getSize());
+            } catch (java.io.IOException e) {
+                throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
+            }
+        });
+        var v = adjuntos.getObject().subir(conversacionId, porLeer, duracionMs, sesion().actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeChat.adjunto(v));
     }
 
@@ -118,6 +120,15 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
         salida.setUrl(u.url());
         salida.setVenceEn(u.venceEn());
         return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("PORTAL_SOCIO")
+    public ResponseEntity<Resource> verContenidoDeAdjunto(UUID conversacionId, UUID adjuntoId) {
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        var c = adjuntos.getObject().contenido(conversacionId, adjuntoId, ipDeLaPeticion(), sesion().actual());
+        return MapeoDeChat.binario(c.datos(), c.bytes(), c.tipo());
     }
 
     @Override

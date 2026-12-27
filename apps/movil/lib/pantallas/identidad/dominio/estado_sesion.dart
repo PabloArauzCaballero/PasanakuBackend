@@ -5,10 +5,10 @@ import '../../../dominio/cliente.dart';
 import '../../../dominio/cierre_de_sesion.dart';
 import '../../../dominio/errores.dart' as errores;
 import '../../../proveedores/sesion.dart';
+import '../textos.dart';
 import 'cu04_autenticar.dart';
 
-/// CU-04 — autenticar con MFA y registrar dispositivo. Tres pasos: credenciales,
-/// código MFA, y la oferta de confiar en el dispositivo. Habla con el servidor a
+/// CU-04 — autenticar con MFA y registrar dispositivo. Habla con el servidor a
 /// través de [Autenticacion]; nunca arma una petición por su cuenta.
 enum PasoSesion { credenciales, mfa, dispositivo }
 
@@ -18,48 +18,51 @@ class EstadoSesion {
     this.identificador = '',
     this.contrasena = '',
     this.codigoMfa = '',
-    this.confiarEnDispositivo = false,
     this.enviando = false,
     this.error,
     this.trazaId,
     this.credencialesRechazadas = false,
     this.correoMfaEnviado = false,
+    this.rechazosSeguidos = 0,
   });
 
   final PasoSesion paso;
   final String identificador;
   final String contrasena;
   final String codigoMfa;
-  final bool confiarEnDispositivo;
   final bool enviando;
   final String? error;
   final String? trazaId;
   final bool credencialesRechazadas;
   final bool correoMfaEnviado;
 
+  /// Cuántas veces seguidas no coincidió en esta pantalla. El servidor nunca dice si está
+  /// esperando: desde el tercero se le sugiere a la persona esperar o recuperar su clave.
+  final int rechazosSeguidos;
+
   EstadoSesion copiarCon({
     PasoSesion? paso,
     String? identificador,
     String? contrasena,
     String? codigoMfa,
-    bool? confiarEnDispositivo,
     bool? enviando,
     String? error,
     String? trazaId,
     bool? credencialesRechazadas,
     bool? correoMfaEnviado,
+    int? rechazosSeguidos,
   }) => EstadoSesion(
     paso: paso ?? this.paso,
     identificador: identificador ?? this.identificador,
     contrasena: contrasena ?? this.contrasena,
     codigoMfa: codigoMfa ?? this.codigoMfa,
-    confiarEnDispositivo: confiarEnDispositivo ?? this.confiarEnDispositivo,
     enviando: enviando ?? false,
     error: error,
     trazaId: trazaId,
     credencialesRechazadas:
         credencialesRechazadas ?? this.credencialesRechazadas,
     correoMfaEnviado: correoMfaEnviado ?? this.correoMfaEnviado,
+    rechazosSeguidos: rechazosSeguidos ?? this.rechazosSeguidos,
   );
 }
 
@@ -139,21 +142,24 @@ class SesionIdentidadNotifier extends Notifier<EstadoSesion> {
         credencialesRechazadas: false,
         correoMfaEnviado:
             resultado == ResultadoDeAutenticacion.factorEnviadoPorCorreo,
+        rechazosSeguidos: 0,
       );
       return true;
     } on Object catch (e) {
+      final noCoincide =
+          credenciales && e is errores.ErrorDeApi && e.codigo == 'AP-CU04-01';
+      final seguidos = noCoincide ? state.rechazosSeguidos + 1 : 0;
       state = state.copiarCon(
-        error: mensajeDeError(e),
+        error: seguidos >= 3
+            ? '${mensajeDeError(e)} ${TextosIdentidad.siSigueSinCoincidir}'
+            : mensajeDeError(e),
         trazaId: e is ErrorPresentable ? e.trazaId : null,
-        credencialesRechazadas:
-            credenciales && e is errores.ErrorDeApi && e.codigo == 'AP-CU04-01',
+        credencialesRechazadas: noCoincide,
+        rechazosSeguidos: seguidos,
       );
       return false;
     }
   }
-
-  void elegirConfianza(bool confiar) =>
-      state = state.copiarCon(confiarEnDispositivo: confiar);
 
   /// Borra los tokens y deja el estado como recién abierto: quien cierra sesión no
   /// puede quedarse con su teléfono escrito en el formulario del siguiente.

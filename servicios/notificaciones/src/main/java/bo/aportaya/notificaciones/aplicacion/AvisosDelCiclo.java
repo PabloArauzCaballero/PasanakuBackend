@@ -32,6 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
  * </ol>
  * Si el aplicado llega antes que el cobrado (topicos distintos, sin orden entre si), no hay nada preparado: se lanza
  * {@link AvisoTodaviaSinPreparar}, el contenedor reintenta con espera y, agotado, el mensaje queda en la cola muerta.
+ *
+ * <p>Si el NO aplicado llega antes que el cobrado, no hay que reintentar: deja su marca por pago y el cobrado, al verla, no prepara
+ * nada. Los dos se turnan con un candado por pago: a la vez, cada uno miraria antes de que el otro confirme.
  */
 @Service
 public class AvisosDelCiclo {
@@ -42,6 +45,8 @@ public class AvisosDelCiclo {
     static final String CONSUMIDOR_NO_APLICADO = "notificaciones.aporte_no_aplicado";
     /** Marca por pago en {@code evento_consumido} (id = pagoId): el cobro de ese pago ya se vio. */
     static final String MARCA_PAGO_VISTO = "notificaciones.pago_cobrado_visto";
+    /** Marca por pago: el mayor no lo aplico; su cobro ya no prepara ningun aviso. */
+    static final String MARCA_PAGO_NO_APLICADO = "notificaciones.pago_no_aplicado";
     /** El unico tipo de cobro con plantilla de «aporte registrado» (pacto aportes-notificaciones-aporte-cobrado). */
     static final String TIPO_AVISADO = "APORTE_PERIODICO";
 
@@ -76,6 +81,10 @@ public class AvisosDelCiclo {
             }
             // R12-06: «se vio el cobro de este pago», se avise o no. El aplicado decide por esto, no por el conteo.
             consumidos.registrar(dsl, cobro.pagoId(), MARCA_PAGO_VISTO);
+            notificaciones.turnoDelPago(dsl, cobro.pagoId());
+            if (notificaciones.pagoVisto(dsl, cobro.pagoId(), MARCA_PAGO_NO_APLICADO)) {
+                return Resultado.CANCELADO;
+            }
             // R12-04: solo el aporte al grupo tiene plantilla de «aporte registrado». Un RECARGO_MORA (va al fondo de
             // garantia) u otro tipo NO se avisa con ese texto: se registra y no sale nada (no hay plantilla aprobada).
             if (cobro.tipo() != null && !TIPO_AVISADO.equals(cobro.tipo())) {
@@ -148,6 +157,8 @@ public class AvisosDelCiclo {
             if (!consumidos.registrar(dsl, noAplicado.eventoId(), CONSUMIDOR_NO_APLICADO)) {
                 return Resultado.YA_PROCESADO;
             }
+            notificaciones.turnoDelPago(dsl, noAplicado.pagoId());
+            consumidos.registrar(dsl, noAplicado.pagoId(), MARCA_PAGO_NO_APLICADO);
             cu80.cancelarEn(dsl, claveDelHecho(noAplicado.pagoId()));
             return Resultado.CANCELADO;
         });

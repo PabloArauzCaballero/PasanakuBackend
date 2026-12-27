@@ -211,4 +211,37 @@ class CU149CuentaDelNegocioTest extends BaseDeCuentaDelNegocio {
                 .hasMessageContaining("registro de la cuenta");
         assertThat(filasDelSocio()).isZero();
     }
+
+    @Test
+    @DisplayName(
+            "cuadre: registrar y cambiar la cuenta avisan una vez cada uno, solo con identificadores; el reintento y el rechazo no")
+    void avisaElCambio() {
+        String clave = UUID.randomUUID().toString();
+        String numero = numeroSintetico();
+        var primera = registrar(numero, clave, QuienOpera.OPERADOR, operador);
+        registrar(numero, clave, QuienOpera.OPERADOR, operador);
+        var segunda = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
+        assertThatThrownBy(() -> registrar(
+                        cuentaCU, numeroSintetico(), "Otra Persona", NIT, "k-mala", QuienOpera.OPERADOR, operador))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU149-05"));
+
+        var avisos = dslFixtura.fetch(
+                """
+                SELECT payload::text AS todo, payload->>'instrumentoId' AS id, payload->>'motivo' AS motivo,
+                       payload->>'registradaPor' AS quien
+                  FROM nucleo_financiero.evento_dominio
+                 WHERE tipo = 'nucleo_financiero.cuenta_de_negocio_registrada' AND payload->>'socioComercialId' = ?
+                 ORDER BY ocurrido_en
+                """,
+                socio.toString());
+
+        assertThat(avisos.map(a -> a.get("motivo") + " " + a.get("id")))
+                .containsExactly("ALTA " + primera.id(), "CAMBIO " + segunda.id());
+        assertThat(avisos.map(a -> a.get("quien", String.class)))
+                .containsOnly(operador.usuarioId().toString());
+        assertThat(avisos.get(0).get("todo", String.class))
+                .doesNotContain(numero)
+                .doesNotContain(RAZON)
+                .doesNotContain(NIT);
+    }
 }

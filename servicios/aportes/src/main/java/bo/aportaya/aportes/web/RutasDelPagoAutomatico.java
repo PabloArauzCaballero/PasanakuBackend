@@ -8,7 +8,9 @@ import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
 import bo.aportaya.aportes.web.generado.modelo.EntradaPagoAutomatico;
 import bo.aportaya.aportes.web.generado.modelo.PagoAutomaticoDelParticipante;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import bo.aportaya.plataforma.web.seguridad.SesionRestringida;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,16 +42,25 @@ abstract class RutasDelPagoAutomatico extends RutasDeLaPuntualidadParaTransparen
 
     @Override
     @Permiso("BILLETERA_VER")
+    @PermitidoEnRestriccion
     public ResponseEntity<PagoAutomaticoDelParticipante> consultarMiPagoAutomatico(UUID participanteId) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
         return respuesta(participanteId, pagoAutomatico.getObject().ver(participanteId, sesion.actual()));
     }
 
+    /**
+     * CU-134: con la cuenta suspendida se puede apagar, para que no se le siga cobrando, y consultar. Encenderlo no: autoriza cobros
+     * nuevos y no es de lo que esa sesion puede hacer.
+     */
     @Override
     @Permiso("BILLETERA_OPERAR")
+    @PermitidoEnRestriccion
     public ResponseEntity<PagoAutomaticoDelParticipante> fijarMiPagoAutomatico(
             UUID participanteId, EntradaPagoAutomatico entrada) {
         Traza.marcarCasoDeUso("CU-21", participanteId.toString());
+        if (entrada.getActivo() && sesion.restringida()) {
+            throw new SesionRestringida("encender el pago automatico con la sesion restringida");
+        }
         return respuesta(
                 participanteId, pagoAutomatico.getObject().fijar(participanteId, entrada.getActivo(), sesion.actual()));
     }

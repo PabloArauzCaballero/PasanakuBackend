@@ -117,14 +117,34 @@ retroactivamente los recargos ya aplicados.
 billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
 
 **Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
-cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
-alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+cobro se pide **al vencer** la fecha límite de pago, y cada día mientras la cuota no esté en mora, solo si el saldo cubre la
+cuota **completa**; si no alcanza no se cobra nada, se le avisa y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
 nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+`encendido_por` es quien lo encendió: si la participación cambia de manos, a la persona nueva no se le
+cobra hasta que lo encienda ella. Vacío cuando la persona lo apaga y en las filas anteriores a esa columna, que no se cobran.
 
 **Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
 tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
 el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo
 no cobra dos veces.
+
+---
+
+### `CorridaPagoAutomatico` / `corrida_pago_automatico`
+
+**Qué es.** La constancia de cada corrida del pago automático: de qué día, a qué hora, si terminó y qué
+pasó con las cuotas que miró.
+
+**Para qué sirve (negocio).** Quien lo encendió cree que su cuota se paga sola. Si una corrida no se hizo o
+dejó cuotas sin pedir, Operación tiene que enterarse ese mismo día (ALR-62).
+
+**Por qué debe existir.** Un número en la memoria del servicio se pierde al reiniciar, y con dos réplicas
+cada una tiene el suyo. Sin constancia no se distingue «no había nada que pedir» de «no corrió».
+
+**A nivel de sistema.** Dos filas por corrida, que no se editan ni se borran: una al empezar, en cero, y otra al
+cerrar, que apunta a la primera con `inicio_id`. Una que empezó y no tiene cierre sigue trabajando, o el proceso
+murió. Solo cantidades: ni personas, ni cuotas, ni importes. En el cierre, `terminada` es falso cuando la corrida se
+cortó; las cantidades son las de lo que alcanzó a mirar.
 
 ---
 
@@ -514,6 +534,32 @@ entidad no hay qué bloquear.
 
 ---
 
+### `PagoSinAplicar` / `pago_sin_aplicar`
+
+**Qué es.** Un pago que la pasarela confirmó con firma válida y que no se pudo acreditar a ninguna cuota: la orden no existe, el importe es otro, la cuota ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes el aviso quedaba descartado: la plata estaba en el banco y ningún registro lo decía. No sirve [[excepcion_conciliacion]], que nace de conciliar un pago que ya existe.
+
+**A nivel de sistema.** Una fila por aviso (`webhook_id` único). El importe es lo que confirmó la pasarela, no lo que pedía la orden; sin importe legible queda en `NULL` y no se asienta. Lo recibido no
+se edita: solo avanza de `PENDIENTE` a `APLICADO` o `ANULADO`, una vez (`R-BIL-41`).
+
+*Fuente: E6 (2026-12-25), condición 74 de producción.*
+
+### `ResolucionPagoSinAplicar` / `resolucion_pago_sin_aplicar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver un pago sin aplicar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por pago (`uq_resolucion_pago_sin_aplicar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no va a la cuota no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
+
 ### `WebhookPasarela` / `webhook_pasarela`
 
 **Qué es.** Cada notificación que la pasarela envía al sistema, guardada en crudo
@@ -628,6 +674,44 @@ garantía (debe)".
 
 **A nivel de sistema.** Cardinalidad mínima 2 por asiento: un asiento con una sola
 línea no puede cuadrar.
+
+---
+
+### `HechoContableRecibido` / `hecho_contable_recibido`
+
+**Qué es.** Cada aviso del ERP que tiene que llegar al libro, tal como llegó: una factura
+aprobada, un pago a proveedor, una cuenta por cobrar, un cobro, o la anulación de uno de
+ellos.
+
+**Para qué sirve (negocio).** Que ningún gasto ni ingreso se pierda por no poder asentarse
+el día que llegó: falta la cuenta del plan, el mes no está abierto, o la anulación se
+adelantó al original. Queda en espera, a la vista, y se reintenta solo.
+
+**Por qué debe existir.** Un aviso rechazado terminaba en la cola de mensajes muertos, que
+nadie de Contabilidad mira.
+
+**A nivel de sistema.** No se edita ni se borra. No guarda un estado: está en espera
+mientras el libro no tenga su asiento, o su contra-asiento si es una anulación. Un hecho
+entra una vez y se asienta una vez (R-CTB-23).
+
+---
+
+### `ControlSaldoContable` / `control_saldo_contable`
+
+**Qué es.** La constancia de cada comparación entre el saldo guardado de las cuentas
+contables y la suma del mayor: cuándo corrió, cuántas cuentas miró y cuántas no
+coinciden.
+
+**Para qué sirve (negocio).** El saldo de `cuenta_contable` avanza con cada movimiento
+para no volver a sumar el libro entero. Este control prueba, todos los días, que ese
+atajo sigue diciendo lo mismo que el mayor. Una diferencia avisa y frena el cierre de
+mes (R-CTB-22).
+
+**Por qué debe existir.** Sin constancia no se distingue «todo coincide» de «el control
+dejó de correr».
+
+**A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. `detalle` dice
+qué cuentas difieren y por cuánto. No corrige nada: la causa la mira Contabilidad.
 
 ---
 

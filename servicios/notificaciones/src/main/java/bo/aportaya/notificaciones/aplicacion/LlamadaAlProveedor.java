@@ -21,10 +21,14 @@ final class LlamadaAlProveedor {
 
     private final AdaptadorMensajeria adaptador;
     private final Duration tiempoMaximoDelProveedor;
+    /** E6: cuanto tardo y como termino cada llamada. */
+    private final MedicionDeProveedores medicion;
 
-    LlamadaAlProveedor(AdaptadorMensajeria adaptador, Duration tiempoMaximoDelProveedor) {
+    LlamadaAlProveedor(
+            AdaptadorMensajeria adaptador, Duration tiempoMaximoDelProveedor, MedicionDeProveedores medicion) {
         this.adaptador = adaptador;
         this.tiempoMaximoDelProveedor = tiempoMaximoDelProveedor;
+        this.medicion = medicion;
     }
 
     /**
@@ -32,6 +36,13 @@ final class LlamadaAlProveedor {
      * cuenta como no aceptado: se reprograma con la MISMA clave, y si el proveedor si lo habia aceptado, lo reconoce.
      */
     AdaptadorMensajeria.Resultado enviarConTiempoMaximo(String proveedor, EnCola item) {
+        long inicio = System.nanoTime();
+        AdaptadorMensajeria.Resultado resultado = llamar(proveedor, item);
+        medicion.registrar(proveedor, item.canal(), resultado, Duration.ofNanos(System.nanoTime() - inicio));
+        return resultado;
+    }
+
+    private AdaptadorMensajeria.Resultado llamar(String proveedor, EnCola item) {
         CompletableFuture<AdaptadorMensajeria.Resultado> llamada = CompletableFuture.supplyAsync(
                 () -> adaptador.enviar(
                         proveedor, item.canal(), item.destinatario(), item.envioId(), item.claveIdempotencia()),

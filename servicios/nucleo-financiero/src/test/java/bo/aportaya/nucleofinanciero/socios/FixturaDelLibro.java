@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.socios;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -15,7 +16,7 @@ final class FixturaDelLibro {
                 """
                 INSERT INTO catalogo.tipo_cambio
                     (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'MANUAL', now())
+                VALUES (gen_random_uuid(), 'BOB', 'USD', (now() AT TIME ZONE 'America/La_Paz')::date, 6.96, 'MANUAL', now())
                 ON CONFLICT DO NOTHING
                 """);
         UUID puente = UUID.randomUUID();
@@ -28,7 +29,7 @@ final class FixturaDelLibro {
                 VALUES (?, ?, 'PUENTE_CUSTODIA', ?, 'BOB', 'ACTIVA', 'SIMPLIFICADA', 0, 0, true, now(), 0)
                 """,
                 puente,
-                "PUE-" + puente.toString().substring(0, 12),
+                "PUE-" + SufijoUnico.nuevo(),
                 politica);
         dslFixtura.transaction(config -> {
             var tx = DSL.using(config);

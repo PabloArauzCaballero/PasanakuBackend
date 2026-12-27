@@ -14,6 +14,8 @@ const axePath = path.resolve(__dirname, '../../../node_modules/axe-core/axe.min.
 test.describe('accesibilidad automática (axe-core)', () => {
   test('tablero — sin violaciones "serias" ni "críticas"', async ({ page }) => {
     await page.goto('/tablero')
+    // `goto` vuelve con la pantalla creada y sin sus atributos calculados: sin esta espera, axe medía a veces ese instante.
+    await expect(page.getByRole('combobox', { name: 'Buscar en el backoffice' })).toHaveAttribute('aria-expanded', 'false')
     await page.addScriptTag({ path: axePath })
     const resultados = await page.evaluate(async () => {
       // @ts-expect-error inyectado por addScriptTag

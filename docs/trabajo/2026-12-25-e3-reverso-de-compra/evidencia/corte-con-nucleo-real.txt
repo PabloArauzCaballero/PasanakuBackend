@@ -1,0 +1,18 @@
+Cortes con los 17 servicios reales detrás de Kong, datos sintéticos, sin que nadie reintente la compra.
+A: 6b24a3641 + la consulta de E1 (e7bfc7909). B: 6b24a3641 + #1162 (e49283b03).
+
+respuesta perdida, saldo ya apartado
+  A  503 AP-CU139-09 -> RETENIDA sola a los 124 s; retenciones 1; avisos APARTADA,CONFIRMADA; repetir devuelve la misma
+  B  igual, a los 121 s, dos veces. Una corrida anterior de B no llegó a apartar nada: se cerró sin cargo, que es lo correcto
+nucleo caido, nada apartado
+  A  503 -> RECHAZADA sola a los 135 s; retenciones 0; saldo y stock iguales; aviso NO_REALIZADA
+  B  igual, a los 134 s
+pedido trabado 200 s dentro de nucleo (P2 de R1)
+  A  RECHAZADA a los 124 s sin retencion; DESPUES nucleo aparta 80.00 (320.00 -> 240.00);
+     adelantada a mano la revision de la hora, devuelto en 10 s: saldo 320.00, retenciones vigentes 0, stock igual
+  B  igual; cerrada a los 134 s, devuelto en 5 s
+entrega con tarifas caida (B): 503, PAGADA apenas vuelve · nucleo muere despues de cotizar (B): PAGADA en 15 s, 1 transaccion,
+  asiento n.º 30 debe 80.00 = haber 80.00
+asientos descuadrados en todas las corridas: 0
+suites sobre B: publicidad 446 integracion, 207 web, 135 unitarias, 23 contrato, 2 barrido; tarifas integracion y contratos de
+  nucleo en verde; SIN DERIVA desde dev (78618 objetos)

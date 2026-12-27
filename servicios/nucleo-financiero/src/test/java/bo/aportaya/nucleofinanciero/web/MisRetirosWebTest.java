@@ -54,6 +54,8 @@ import org.springframework.test.web.servlet.MockMvc;
             CU13LiberarRetencionDelMercado.class,
             CU14ReversarTransaccion.class,
             CU15EmitirExtracto.class,
+            bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera.class,
+            bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso.class,
             CU17BloquearPorAutoridad.class
         })
 class MisRetirosWebTest {

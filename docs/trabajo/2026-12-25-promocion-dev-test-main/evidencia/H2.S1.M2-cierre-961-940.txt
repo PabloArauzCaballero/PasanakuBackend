@@ -1,0 +1,2 @@
+gh api pulls/961 → state=closed closed_at=2026-12-25T04:55:24Z
+gh api pulls/940 → state=closed closed_at=2026-12-25T04:55:26Z

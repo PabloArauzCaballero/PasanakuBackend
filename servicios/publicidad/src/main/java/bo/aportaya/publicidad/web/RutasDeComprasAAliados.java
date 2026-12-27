@@ -6,9 +6,12 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
+import bo.aportaya.publicidad.aplicacion.ConsultarComprasTrabadas;
 import bo.aportaya.publicidad.socios.web.MapeoDeSucursales;
 import bo.aportaya.publicidad.web.generado.modelo.CodigoDeEntrega;
+import bo.aportaya.publicidad.web.generado.modelo.CompraTrabada;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaConfirmacionDeEntrega;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeComprasTrabadas;
 import bo.aportaya.publicidad.web.generado.modelo.PrecioDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCompra;
 import jakarta.validation.ConstraintViolationException;
@@ -37,6 +40,7 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
 
     private SesionDeLaPeticion sesionDeCompras;
     private ObjectProvider<CU139ComprarAAliado> cu139;
+    private ObjectProvider<ConsultarComprasTrabadas> trabadas;
 
     /**
      * Por setter: el constructor de {@link PublicidadController} no cambia. Por {@link ObjectProvider} para que los
@@ -46,6 +50,37 @@ abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
     void conCompras(SesionDeLaPeticion sesion, ObjectProvider<CU139ComprarAAliado> cu139) {
         this.sesionDeCompras = sesion;
         this.cu139 = cu139;
+    }
+
+    @Autowired
+    void conComprasTrabadas(ObjectProvider<ConsultarComprasTrabadas> trabadas) {
+        this.trabadas = trabadas;
+    }
+
+    @Override
+    @Permiso("BILLETERA_VER_TERCEROS")
+    public ResponseEntity<PaginaDeComprasTrabadas> listarComprasTrabadas(Integer limite, String cursor) {
+        Traza.marcarCasoDeUso("CU-139", "trabadas");
+        var pagina = trabadas.getObject().listar(limite, cursor, sesionDeCompras.actual());
+        var salida = new PaginaDeComprasTrabadas();
+        salida.setItems(
+                pagina.items().stream().map(RutasDeComprasAAliados::trabada).toList());
+        salida.setProximoCursor(pagina.proximoCursor().orElse(null));
+        return ResponseEntity.ok(salida);
+    }
+
+    private static CompraTrabada trabada(bo.aportaya.publicidad.dominio.CompraTrabada t) {
+        var s = new CompraTrabada();
+        s.setCompraId(t.compraId());
+        s.setSocioId(t.socioId());
+        s.setNegocio(t.negocio());
+        s.setPaso(CompraTrabada.PasoEnum.fromValue(t.paso()));
+        s.setDesde(t.desde());
+        s.setIntentos(t.intentos());
+        s.setUltimoError(t.ultimoError().orElse(null));
+        s.setSeReintentaSola(t.seReintentaSola());
+        s.setProximoIntentoEn(t.proximoIntentoEn().orElse(null));
+        return s;
     }
 
     @Override

@@ -62,39 +62,6 @@ public final class VariablesDelAviso {
                 : String.join(", ", textos.subList(0, ultimo)) + " y " + textos.get(ultimo);
     }
 
-    /** {@code GRUPO_COMPLETO_*}: {@code grupo, cupos, fecha_sorteo} (D-16: consultados a grupos). */
-    public static Map<String, String> grupoCompleto(String grupo, int cupos, java.time.LocalDate fechaSorteo) {
-        return Map.of("grupo", grupo, "cupos", Integer.toString(cupos), "fecha_sorteo", fecha(fechaSorteo));
-    }
-
-    /** {@code SORTEO_REALIZADO_*}: {@code grupo, turno, total, fecha_turno}. */
-    public static Map<String, String> sorteoRealizado(
-            String grupo, int turno, int total, java.time.LocalDate fechaTurno) {
-        return Map.of(
-                "grupo",
-                grupo,
-                "turno",
-                Integer.toString(turno),
-                "total",
-                Integer.toString(total),
-                "fecha_turno",
-                fecha(fechaTurno));
-    }
-
-    /** {@code ENTREGA_ACREDITADA_*}: {@code monto, grupo, turno, saldo} (neto de entregas, saldo del mayor). */
-    public static Map<String, String> entregaAcreditada(
-            BigDecimal neto, String moneda, String grupo, int turno, BigDecimal saldo) {
-        return Map.of(
-                "monto",
-                importe(neto, moneda),
-                "grupo",
-                grupo,
-                "turno",
-                Integer.toString(turno),
-                "saldo",
-                importe(saldo, moneda));
-    }
-
     /** {@code APORTE_POR_VENCER_*} / {@code APORTE_VENCIDO_*}: {@code monto, grupo, fecha_limite}. */
     public static Map<String, String> recordatorioDeAporte(
             BigDecimal saldoPendiente, String moneda, String grupo, java.time.LocalDate fechaLimite) {

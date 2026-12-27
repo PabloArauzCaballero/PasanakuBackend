@@ -22,6 +22,11 @@ public interface LibroContable {
     /** Por cada cuenta pedida que existe, si es de movimiento. Las que no existen no aparecen. */
     Optional<Map<UUID, Boolean>> cuentasDeMovimiento(Collection<UUID> cuentaIds);
 
+    /** Las cuentas de gasto a las que se puede asentar una factura, por codigo. Vacio: no se pudo saber. */
+    Optional<List<CuentaDeGasto>> cuentasDeGasto(String moneda);
+
+    record CuentaDeGasto(UUID id, String codigo, String nombre) {}
+
     record SaldosDelPeriodo(List<Total> totales, List<SaldoDeCuenta> saldos) {
 
         public SaldosDelPeriodo {

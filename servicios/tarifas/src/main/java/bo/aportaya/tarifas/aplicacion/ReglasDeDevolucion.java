@@ -34,6 +34,16 @@ final class ReglasDeDevolucion {
                         "yaDevuelto", maximo.yaDevuelto().toString()));
     }
 
+    /** AP-CU33-06 · R-TAR-24: quien pago la comision recibe la devolucion; no la pide ni la autoriza. */
+    void exigirAjena(org.jooq.DSLContext dsl, UUID devengoId, UUID persona) {
+        var devengo = devengos.ver(dsl, devengoId)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(33, 2), "Ese devengo no existe."));
+        if (devengo.usuarioObligadoId().equals(persona)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(33, 6), "Esa comision la pagaste vos: su devolucion la deciden otras personas.");
+        }
+    }
+
     /**
      * REV1-R2-01 · R-TAR-10: la plata y el papel van atados. Sin factura no hay nota que emitir, y devolver sin ella
      * deja un ingreso declarado que ya no existe: no se devuelve (ambiguedad A5 del PLAN). Una factura emitida offline y

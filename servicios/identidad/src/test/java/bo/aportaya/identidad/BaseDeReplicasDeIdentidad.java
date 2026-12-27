@@ -18,7 +18,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,7 +28,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -44,6 +44,7 @@ abstract class BaseDeReplicasDeIdentidad {
     protected static final String PACTO = "contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json";
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static FixturaDeIdentidad fixtura;
     protected static AccesoRepositorio accesos;
@@ -51,13 +52,12 @@ abstract class BaseDeReplicasDeIdentidad {
 
     @BeforeAll
     static void armarReplicas() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
-        PoliticaDeSegundoFactor.sembrar(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
+        PoliticaDeSegundoFactor.sembrar(siembra);
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("CORREO"));
         when(accesos.factorReinscritoDesde(any(), any(), any())).thenReturn(false);
@@ -71,7 +71,8 @@ abstract class BaseDeReplicasDeIdentidad {
 
     protected static Replica replica(Reloj reloj) {
         var correo = new CorreoEnMemoria();
-        var factor = new DesafioLocal(correo, new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PEPPER)), reloj);
+        var factor = new DesafioLocal(
+                correo, new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PEPPER)), new CupoLibre(), reloj);
         var stepUp = new CU04StepUp(
                 new Datos(dsl),
                 accesos,

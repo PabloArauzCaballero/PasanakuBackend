@@ -45,6 +45,7 @@ class PantallaTransparencia extends ConsumerWidget {
                   'cada registro queda sellado acá y cualquiera puede comprobar que '
                   'nadie lo cambió.',
               vacio: (v) => v.bloquesVerificados == 0,
+              iconoVacio: IconosDeMarca.escudo,
               reintentar: () =>
                   ref.invalidate(verificarCadenaProvider(grupoId)),
               exito: (v) => Column(

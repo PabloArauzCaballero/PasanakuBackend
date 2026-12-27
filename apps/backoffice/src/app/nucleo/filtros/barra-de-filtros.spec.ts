@@ -32,14 +32,10 @@ describe('BarraDeFiltros · estado en la URL', () => {
     void instancia
   })
 
-  it('la búsqueda escribe ?q= sin tocar el filtro ya elegido', async () => {
+  it('inválido: no ofrece un buscador, porque lo escrito iría a la dirección', async () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', component: Anfitrion }])] })
     const arnes = await RouterTestingHarness.create('/?filtro=b')
-    const router = TestBed.inject(Router)
-    const componente = arnes.fixture.debugElement.query((n) => n.componentInstance instanceof BarraDeFiltros)?.componentInstance as BarraDeFiltros
-    componente.cambiarBusqueda('mora')
-    await arnes.fixture.whenStable()
-    expect(router.url).toContain('q=mora')
-    expect(router.url).toContain('filtro=b')
+    expect(arnes.routeNativeElement?.querySelector('ap-chips-de-filtro')).not.toBeNull()
+    expect(arnes.routeNativeElement?.querySelector('input[type="search"]')).toBeNull()
   })
 })

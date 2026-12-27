@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol;
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
@@ -21,8 +22,8 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,7 +32,7 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -53,6 +54,7 @@ abstract class BaseDeGobiernoCU08 {
             (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia);
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     /** B-04: semillas y lecturas de verificacion como el dueno aun dentro de la transaccion (modo barrido). */
     protected static DSLContext semilla;
@@ -67,19 +69,18 @@ abstract class BaseDeGobiernoCU08 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
-        fixtura = new FixturaDeIdentidad(dsl);
-        semilla = TransaccionesDePrueba.comoDueno(dsl);
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        fixtura = new FixturaDeIdentidad(siembra);
+        semilla = TransaccionesDePrueba.comoDueno(siembra);
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();
         AccesoRepositorio factores = new AccesoRepositorio();
         GobiernoDeAccesosRepositorio repositorio = new GobiernoDeAccesosRepositorio();
-        Outbox outbox = new Outbox("identidad");
+        AvisoDeAcceso aviso = Avisos.deIdentidad();
         Reloj reloj = Reloj.delSistema();
         ReglasDeGobierno reglas = new ReglasDeGobierno(DOBLE_DE_STEP_UP, datos);
 
@@ -88,13 +89,13 @@ abstract class BaseDeGobiernoCU08 {
                 accesos,
                 factores,
                 repositorio,
-                new CU08AsignarRol(datos, accesos, factores, outbox, reloj),
-                new CU08RevocarRol(datos, accesos, outbox, reloj),
+                new CU08AsignarRol(datos, accesos, factores, aviso, reloj),
+                new CU08RevocarRol(datos, accesos, aviso, reloj),
                 reglas,
-                outbox,
+                aviso,
                 reloj);
-        baja = new CU08DarDeBaja(datos, accesos, repositorio, reglas, outbox, reloj);
-        vencer = new CU08VencerAccesos(datos, accesos, repositorio, outbox, reloj, 500);
+        baja = new CU08DarDeBaja(datos, accesos, repositorio, reglas, aviso, reloj);
+        vencer = new CU08VencerAccesos(datos, accesos, repositorio, aviso, reloj, 500);
         informe = new CU08InformeDeAccesos(datos, new InformeDeAccesosRepositorio(), reloj, Duration.ofDays(7));
         RolesYPermisosRepositorio roles = new RolesYPermisosRepositorio(accesos);
         gestion = new GestionarUsuariosInternos(
@@ -105,7 +106,7 @@ abstract class BaseDeGobiernoCU08 {
                 repositorio,
                 reglas,
                 reloj,
-                outbox,
+                aviso,
                 (dsl, operador, quien, motivo) -> {});
     }
 
@@ -133,6 +134,14 @@ abstract class BaseDeGobiernoCU08 {
                 actor, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
+    /** Una persona cualquiera de la app: no es personal, y la politica de fila no le muestra lo ajeno. */
+    protected static ContextoSesion comoParticipante() {
+        return ContextoSesion.de(
+                fixtura.usuario(TelefonosDePrueba.unico()),
+                "PARTICIPANTE",
+                new Traza(UUID.randomUUID().toString()));
+    }
+
     /** Un operador sintetico: usuario ACTIVO con perfil interno. */
     protected static UUID operador() {
         UUID usuario = fixtura.usuario(TelefonosDePrueba.unico());
@@ -147,7 +156,7 @@ abstract class BaseDeGobiernoCU08 {
 
     /** Un rol GLOBAL con codigo unico y, si se pide, uno o mas permisos (existentes o nuevos). */
     protected static UUID rol(String... permisos) {
-        UUID rol = fixtura.rolGlobal("GU_B_" + UUID.randomUUID().toString().substring(0, 8));
+        UUID rol = fixtura.rolGlobal("GU_B_" + SufijoUnico.nuevo());
         for (String permiso : permisos) {
             fixtura.darPermisoAlRol(rol, permiso(permiso));
         }
@@ -165,7 +174,7 @@ abstract class BaseDeGobiernoCU08 {
         semilla.execute(
                 """
                 INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
-                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'ALTO', true)
+                VALUES (gen_random_uuid(), ?, 'permiso de prueba', 'accesos', 'ADMINISTRAR', 'MEDIO', true)
                 ON CONFLICT (codigo) DO NOTHING
                 """,
                 codigo);

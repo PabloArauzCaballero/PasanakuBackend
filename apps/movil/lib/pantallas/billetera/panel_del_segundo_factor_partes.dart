@@ -48,11 +48,47 @@ String explicacionDelSegundoFactor(
         ? textos.factorEnEspera
         : TextosSegundoFactorDeRetiro.habilitadoDesde(habilitadoDesde),
   ),
+  FallaDelSegundoFactor.sinCodigoPorAhora => (
+    titulo: TextosSegundoFactorDeRetiro.tituloSinCodigo,
+    detalle: TextosSegundoFactorDeRetiro.detalleSinCodigo(habilitadoDesde),
+  ),
   FallaDelSegundoFactor.otra => (
     titulo: TextosSegundoFactorDeRetiro.tituloNoSePudoConfirmar,
     detalle: TextosSegundoFactorDeRetiro.detalleNoSePudoConfirmar,
   ),
 };
+
+/// El rechazo, con el botón para activar el autenticador cuando esa es una salida.
+class _Aviso extends StatelessWidget {
+  const _Aviso({
+    required this.falla,
+    required this.aviso,
+    required this.alActivarElFactor,
+  });
+
+  final FallaDelSegundoFactor falla;
+  final ({String titulo, String detalle}) aviso;
+  final VoidCallback? alActivarElFactor;
+
+  @override
+  Widget build(BuildContext context) {
+    final salida = switch (falla) {
+      FallaDelSegundoFactor.sinFactorInscripto =>
+        TextosSegundoFactorDeRetiro.activarSegundoFactor,
+      FallaDelSegundoFactor.sinCodigoPorAhora =>
+        TextosSegundoFactorDeRetiro.activarAutenticador,
+      _ => null,
+    };
+    return Alerta(
+      titulo: aviso.titulo,
+      detalle: aviso.detalle,
+      tono: Tono.error,
+      accion: salida == null
+          ? null
+          : TextButton(onPressed: alActivarElFactor, child: Text(salida)),
+    );
+  }
+}
 
 class _Preparando extends StatelessWidget {
   const _Preparando();

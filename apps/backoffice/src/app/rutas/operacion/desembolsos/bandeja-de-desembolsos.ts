@@ -5,6 +5,7 @@ import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { EnlaceAlLibro } from '../../../nucleo/enlace-al-libro'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { fechaComoSeVe, montoComoSeVe } from '../comun/como-se-ve'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
@@ -37,13 +38,13 @@ const EXPORTABLES: ColumnaExportable<DesembolsoEnLista>[] = [
 
 /**
  * CU-28 · bandeja de desembolsos (solo lectura). Un desembolso es un movimiento de fondos: no se edita ni se elimina,
- * y el contrato no publica reintento ni cancelación desde acá, así que la fila no ofrece acciones (un botón sin
+ * y el contrato no publica reintento ni cancelación desde acá: la fila solo ofrece ir a su asiento (un botón sin
  * endpoint sería un botón muerto). El estado viaja al servidor; sin estado, el servidor devuelve las excepciones.
  */
 @Component({
   selector: 'ap-bandeja-de-desembolsos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, Fecha, Monto, ListadoPorCursorVista],
+  imports: [CabeceraDePagina, ChipEstado, EnlaceAlLibro, Fecha, Monto, ListadoPorCursorVista],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -58,6 +59,8 @@ const EXPORTABLES: ColumnaExportable<DesembolsoEnLista>[] = [
             @default { <span class="id" [attr.title]="r[columna.clave] ?? t.ninguno">{{ r[columna.clave] ?? t.ninguno }}</span> }
           }
         </ng-template>
+        <!-- Solo lo acreditado llega al libro: en los demás estados no hay asiento que buscar. -->
+        <ng-template #acciones let-r>@if (r.estado === 'ACREDITADA') { <ap-enlace-al-libro clase="ENTREGA" [operacionId]="r.entregaId" /> }</ng-template>
       </ap-listado-por-cursor>
     </section>
   `,

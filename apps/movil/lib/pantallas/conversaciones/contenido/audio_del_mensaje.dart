@@ -9,8 +9,9 @@ import '../dominio/api_de_conversaciones.dart';
 import '../dominio/reproduccion.dart';
 import '../estado/proveedores.dart';
 import '../presentacion/resumen.dart';
+import '../textos.dart';
 
-/// El audio de un mensaje: pide la URL temporal al tocar reproducir (no antes) y
+/// El audio de un mensaje: se baja al tocar reproducir (no antes), una sola vez, y
 /// muestra el avance con el organismo tonto `ReproductorDeAudio`.
 class AudioDelMensaje extends ConsumerStatefulWidget {
   const AudioDelMensaje({super.key, required this.mensaje});
@@ -24,6 +25,7 @@ class _Estado extends ConsumerState<AudioDelMensaje> {
   ReproductorDeAudios? _reproductor;
   StreamSubscription<EstadoDeReproduccion>? _sub;
   var _estado = const EstadoDeReproduccion();
+  bool _cargado = false;
 
   int get _duracionMs => widget.mensaje.adjunto?.duracionMs ?? 0;
 
@@ -37,19 +39,32 @@ class _Estado extends ConsumerState<AudioDelMensaje> {
   Future<void> _alternar() async {
     final r = _reproductor ??= ref.read(fabricaDeReproductorProvider)();
     _sub ??= r.estados.listen((e) => setState(() => _estado = e));
+    if (_estado.cargando) return;
     if (_estado.reproduciendo) return r.pausar();
+    if (_cargado) return r.seguir();
     setState(() => _estado = const EstadoDeReproduccion(cargando: true));
     try {
       final m = widget.mensaje;
-      final url = await ref
+      final a = m.adjunto!;
+      final bytes = await ref
           .read(apiDeConversacionesProvider)
-          .verAdjunto(m.conversacionId, m.adjunto!.adjuntoId);
-      await r.reproducir(url);
-    } on FalloDelChat catch (f) {
+          .verContenidoDeAdjunto(m.conversacionId, a.adjuntoId);
+      // Se fue del hilo mientras bajaba: no tiene que empezar a sonar.
       if (!mounted) return;
-      setState(() => _estado = const EstadoDeReproduccion());
-      mostrarSnackbar(context, f.mensaje);
+      await r.cargar(bytes, tipo: a.tipoDetectado);
+      _cargado = true;
+    } on FalloDelChat catch (f) {
+      _noSuena(f.mensaje);
+    } catch (_) {
+      // Un archivo que este teléfono no sabe reproducir, o sin lugar donde guardarlo.
+      _noSuena(TextosDelChat.audioNoSuena);
     }
+  }
+
+  void _noSuena(String porque) {
+    if (!mounted) return;
+    setState(() => _estado = const EstadoDeReproduccion());
+    mostrarSnackbar(context, porque);
   }
 
   @override

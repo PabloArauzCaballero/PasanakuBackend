@@ -11,7 +11,6 @@ import bo.aportaya.identidad.infraestructura.RolesPersonalizadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,7 +29,7 @@ class CU135CuatroOjosTest extends BaseDeGobiernoCU08 {
                 new RolesPersonalizadosRepositorio(),
                 accesos,
                 DOBLE_DE_STEP_UP,
-                new Outbox("identidad"),
+                Avisos.deIdentidad(),
                 Reloj.delSistema());
     }
 
@@ -89,6 +88,33 @@ class CU135CuatroOjosTest extends BaseDeGobiernoCU08 {
             assertThat(columna(
                             "SELECT estado FROM identidad.solicitud_cambio_rol WHERE id = ?", pendiente.solicitudId()))
                     .isEqualTo("PENDIENTE");
+        });
+    }
+
+    @Test
+    @DisplayName("rls: la solicitud que otra persona rechaza sale de la bandeja y el rol no nace")
+    void rechazarSacaLaSolicitudDeLaBandeja() {
+        enTransaccionQueSeDeshace(() -> {
+            fixtura.permisoDelCatalogo("REVERSO_AUTORIZAR", "transaccion_billetera", "REVERSAR");
+            String codigo = codigoNuevo();
+            UUID revisor = operador();
+            UUID solicitud = casoDeUso
+                    .crear(pedido(codigo, Set.of("REVERSO_AUTORIZAR")), como(operador()))
+                    .solicitudId();
+            assertThat(casoDeUso.solicitudesPendientes(como(revisor)))
+                    .extracting(pendiente -> pendiente.solicitud().id())
+                    .contains(solicitud);
+
+            assertThat(casoDeUso
+                            .rechazar(solicitud, "No hace falta", EVIDENCIA, como(revisor))
+                            .estado())
+                    .isEqualTo("RECHAZADA");
+
+            assertThat(casoDeUso.solicitudesPendientes(como(revisor)))
+                    .extracting(pendiente -> pendiente.solicitud().id())
+                    .doesNotContain(solicitud);
+            assertThat(columna("SELECT count(*)::int FROM identidad.rol WHERE codigo = ?", codigo))
+                    .isEqualTo(0);
         });
     }
 }

@@ -1,0 +1,10 @@
+section { scroll-margin-block: calc(var(--s7) * 2); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); }
+h2 { margin: 0 0 var(--s3); font: var(--t-cuerpo); color: var(--text-2); }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--s3); margin: 0; }
+dt { font: var(--t-cuerpo-chico); color: var(--text-2); }
+dd { margin: 0; overflow-wrap: anywhere; }
+div[data-testid='rechazo-previo'] { display: grid; gap: var(--s2); margin-top: var(--s4); padding-top: var(--s4); border-top: var(--borde-fino) solid var(--border); overflow-wrap: anywhere; }
+h3 { margin: 0; font: var(--t-cuerpo); color: var(--text-2); }
+p { margin: 0; }
+span { color: var(--text-2); }
+ul { display: grid; gap: var(--s2); margin: 0; padding-left: var(--s4); }

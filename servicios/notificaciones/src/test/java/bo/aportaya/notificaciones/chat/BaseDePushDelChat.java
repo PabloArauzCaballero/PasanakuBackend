@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.chat;
 
+import bo.aportaya.notificaciones.MedicionDePrueba;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
@@ -27,7 +28,8 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,7 +50,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -109,11 +110,9 @@ abstract class BaseDePushDelChat {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_notificaciones");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         var transacciones = new DataSourceTransactionManager(fuente);
         Datos datos = new Datos(dsl);
         var notificaciones = new NotificacionRepositorio();
@@ -155,7 +154,8 @@ abstract class BaseDePushDelChat {
                 Duration.ofSeconds(2),
                 enrutador,
                 transacciones,
-                new RespaldoDeCanales(notificaciones, cu80, RELOJ));
+                new RespaldoDeCanales(notificaciones, cu80, RELOJ),
+                MedicionDePrueba.nueva());
     }
 
     UUID destinatario;
@@ -204,7 +204,7 @@ abstract class BaseDePushDelChat {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "PSH-" + id.toString().substring(0, 8),
+                "PSH-" + SufijoUnico.nuevo(),
                 "+5917" + (1_000_000 + Math.abs(id.hashCode() % 8_999_999)));
         return id;
     }

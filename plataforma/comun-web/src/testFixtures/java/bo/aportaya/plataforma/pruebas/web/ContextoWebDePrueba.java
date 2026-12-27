@@ -2,8 +2,12 @@ package bo.aportaya.plataforma.pruebas.web;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.CuerposEstrictos;
+import bo.aportaya.plataforma.web.FechasConAnioDelCalendario;
 import bo.aportaya.plataforma.web.dinero.ConfiguracionDeDinero;
+import bo.aportaya.plataforma.web.errores.ErroresSiempreEnJson;
+import bo.aportaya.plataforma.web.errores.ManejadorDeFormatos;
 import bo.aportaya.plataforma.web.errores.ManejadorGlobalDeErrores;
+import bo.aportaya.plataforma.web.errores.TipoDeRespuestaNoAdmitido;
 import bo.aportaya.plataforma.web.errores.TraduccionDeRestricciones;
 import bo.aportaya.plataforma.web.seguridad.ConfiguracionDeSeguridad;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
@@ -49,6 +53,10 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
     GuardiaDePermiso.class,
     RegistroDeGuardias.class,
     ManejadorGlobalDeErrores.class,
+    ManejadorDeFormatos.class,
+    TipoDeRespuestaNoAdmitido.class,
+    FechasConAnioDelCalendario.class,
+    ErroresSiempreEnJson.class,
     FiltroDeTraza.class,
 })
 public class ContextoWebDePrueba {

@@ -40,6 +40,9 @@ class CuentaPorConfirmarWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18ListarCuentasPorVerificar porVerificar;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18;
 
     @MockitoBean
@@ -59,6 +62,9 @@ class CuentaPorConfirmarWebTest {
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
 
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RevisarCuentaPorDecidir porDecidir;
+
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/cuentas-bancarias")
                 .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -74,7 +80,7 @@ class CuentaPorConfirmarWebTest {
         when(titular.esElMismo(any(), any(), any())).thenReturn(true);
         var ligadura = LigaduraDeCuenta.deRegistro(PERSONA, "hash", "Banco Nacional", "AHORRO", "BOB");
         when(confirmadas.prepararRegistro(any(), any()))
-                .thenReturn(new CuentaDestinoConfirmada.PorConfirmar("****3456", true, ligadura));
+                .thenReturn(new CuentaDestinoConfirmada.PorConfirmar("****3456", "Banco", true, ligadura));
 
         String cuerpo = mvc.perform(post("/cuentas-bancarias/confirmacion")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
@@ -113,7 +119,8 @@ class CuentaPorConfirmarWebTest {
     void llegaLaEvidencia() throws Exception {
         when(titular.esElMismo(any(), any(), any())).thenReturn(true);
         when(confirmadas.registrar(any(), any(), any()))
-                .thenReturn(new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true));
+                .thenReturn(
+                        new CU18RegistrarCuentaDestino.SalidaRegistro(CUENTA, "****3456", "PENDIENTE", true, "Banco"));
         registrar(CUERPO.replace("\"moneda\"", "\"evidenciaMfa\":\"a.b.c\",\"moneda\""))
                 .andExpect(status().isCreated());
         verify(confirmadas).registrar(any(), org.mockito.ArgumentMatchers.eq(java.util.Optional.of("a.b.c")), any());

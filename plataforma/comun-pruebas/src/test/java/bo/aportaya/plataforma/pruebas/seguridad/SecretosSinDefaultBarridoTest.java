@@ -77,7 +77,10 @@ class SecretosSinDefaultBarridoTest {
                     "kyc: vacia = sin token emitido hacia identidad (solo prueba manual); sin cuenta de servicio lo que necesita al titular responde AP-CU01-13 y no sale ninguna peticion (falla cerrado)"),
             Map.entry(
                     "KYC_SERVICIO_CLAVE",
-                    "kyc: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_KYC (falla cerrado, AP-CU01-13); con telefono o factor y sin ella el servicio NO arranca (ConfiguracionDeCredencialDeServicio -> CredencialDeServicioConfigurada)"));
+                    "kyc: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_KYC (falla cerrado, AP-CU01-13); con telefono o factor y sin ella el servicio NO arranca (ConfiguracionDeCredencialDeServicio -> CredencialDeServicioConfigurada)"),
+            Map.entry(
+                    "NOTIFICACIONES_SERVICIO_CLAVE",
+                    "notificaciones: OPCIONAL por diseno: con las consultas apagadas (por omision) no hay cuenta de servicio y no sale ningun aviso comercial (falla cerrado); encendidas y sin ella el servicio NO arranca (ConfiguracionDeConsultas)"));
 
     @Test
     @DisplayName(

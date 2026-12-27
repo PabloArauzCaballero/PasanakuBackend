@@ -74,7 +74,8 @@ public class ExpedientesDeSocio {
             List<BeneficiarioFinal> beneficiarios,
             String umbralDeParticipacion,
             Optional<PaqueteDeSocio.Vigente> paquete,
-            String pasoActual) {}
+            String pasoActual,
+            boolean listasSimuladas) {}
 
     public record Fila(Resumen resumen, int faltantes) {}
 
@@ -87,7 +88,7 @@ public class ExpedientesDeSocio {
      * El rastro se escribe como sistema: un operador del area comercial no es un rol privilegiado para la politica de fila y
      * abrir la ficha fallaba (E3, F4). Quien consulto sigue siendo la persona de la sesion.
      */
-    public Vista consultar(UUID socioId, ContextoSesion ctx, String ipOrigen) {
+    public Vista consultar(UUID socioId, String permiso, ContextoSesion ctx, String ipOrigen) {
         tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (f.representanteLegalId() != null) {
@@ -96,7 +97,7 @@ public class ExpedientesDeSocio {
                         ctx.usuarioId(),
                         f.representanteLegalId(),
                         "FICHA_PARTICIPANTE",
-                        "CU-143: ficha del expediente KYB (PUBLICIDAD_ANUNCIANTES)",
+                        "CU-143: ficha del expediente KYB (" + permiso + ")",
                         ipOrigen,
                         java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
             }
@@ -126,7 +127,8 @@ public class ExpedientesDeSocio {
                     carga.beneficiarios(dsl, socioId),
                     config.umbralDeParticipacion().toPlainString(),
                     paquete,
-                    PasoDelAlta.de(f.estado(), faltan, paquete));
+                    PasoDelAlta.de(f.estado(), faltan, paquete),
+                    carga.conListasSimuladas(dsl, socioId));
         });
         return conNombre(vista);
     }
@@ -151,7 +153,8 @@ public class ExpedientesDeSocio {
                 v.beneficiarios(),
                 v.umbralDeParticipacion(),
                 v.paquete(),
-                v.pasoActual());
+                v.pasoActual(),
+                v.listasSimuladas());
     }
 
     public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
@@ -195,7 +198,10 @@ public class ExpedientesDeSocio {
                         vigentes,
                         f.representanteLegalId() != null,
                         f.kycAprobado(),
-                        f.resultadoCribado(),
+                        // Un resultado de listas inventadas no respalda nada fuera de TEST: es como no tener cribado.
+                        config.admiteListasSimuladas() || !carga.conListasSimuladas(dsl, f.socioId())
+                                ? f.resultadoCribado()
+                                : null,
                         verificacionDeCuenta,
                         beneficiarios.size(),
                         beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio)),

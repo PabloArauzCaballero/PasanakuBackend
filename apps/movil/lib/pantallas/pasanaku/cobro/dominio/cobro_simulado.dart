@@ -1,4 +1,5 @@
 import '../../../../dominio/errores.dart';
+import '../../../../dominio/operacion_a_confirmar.dart';
 import 'cobro_desde_contrato.dart';
 import 'cobro_simulado_datos.dart';
 import 'errores_del_cobro.dart';
@@ -75,7 +76,41 @@ class CobroSimulado implements PuertoDelCobro {
   }
 
   @override
-  Future<CuentaDestino> registrarCuenta(DatosDeCuenta datos) async {
+  Future<CuentaPorConfirmar> prepararCuenta(DatosDeCuenta datos) async =>
+      _sinCodigo(datos.numeroCuenta);
+
+  @override
+  Future<CuentaPorConfirmar> prepararPrincipal(String cuentaId) async =>
+      _sinCodigo(cuentaId);
+
+  @override
+  Future<void> designarPrincipal(
+    String cuentaId, {
+    String? evidenciaMfa,
+  }) async {}
+
+  /// El doble no pide código (no hay `identidad` detrás): eso se prueba contra el adaptador real.
+  CuentaPorConfirmar _sinCodigo(String cuenta) {
+    _fallarSiInvalido();
+    return CuentaPorConfirmar(
+      numeroEnmascarado: '****',
+      hayQueConfirmar: false,
+      operacion: OperacionAConfirmar(
+        proposito: PropositoDeConfirmacion.cuentaDestino,
+        cuentaBilleteraId: 'doble',
+        instrumentoDestinoId: cuenta,
+        monto: '0.00',
+        moneda: 'BOB',
+        claveIdempotencia: 'doble',
+      ),
+    );
+  }
+
+  @override
+  Future<CuentaDestino> registrarCuenta(
+    DatosDeCuenta datos, {
+    String? evidenciaMfa,
+  }) async {
     _fallarSiInvalido();
     final digitos = datos.numeroCuenta.replaceAll(RegExp(r'\D'), '');
     final ultimos = digitos.length >= 4

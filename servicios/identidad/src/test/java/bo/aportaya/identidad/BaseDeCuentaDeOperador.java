@@ -9,8 +9,10 @@ import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
 import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
@@ -21,7 +23,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +66,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
+        var bitacora = new BitacoraDeCuenta(Avisos.deIdentidad());
         correo = new CorreoDeCuentaEnMemoria();
         invitaciones = new InvitacionesDeCuenta(
                 datos,
@@ -86,6 +88,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 tokens,
                 correo,
                 bitacora,
+                cupo(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,
@@ -105,10 +108,10 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 100,
                 50);
         cambioDeClave = new CambiarClaveDeCuenta(
-                cambiarCredencial, datos, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
+                cambiarCredencial, datos, transaccion, new UsuarioRepositorio(), bitacora, Reloj.delSistema(), 10, 5);
         for (String proposito : List.of(
                 "INVITACION_OPERADOR", "RECUPERACION_OPERADOR_CLAVE", "REINSCRIPCION_FACTOR", "ENROLAMIENTO_FACTOR")) {
-            dsl.execute(
+            siembra.execute(
                     """
                     INSERT INTO identidad.politica_token
                         (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
@@ -124,13 +127,26 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
 
     // apoyo compartido
 
+    /** Una prueba del cupo devuelve aca el suyo. */
+    protected RepartoDeCorreos reparto() {
+        return PiezasDeOperador.DE_SOBRA;
+    }
+
+    protected CupoDeCorreosEnBase cupo() {
+        return PiezasDeOperador.cupo(
+                new Datos(dsl),
+                new GestorComoServicio(transaccion.getTransactionManager(), dsl),
+                Reloj.delSistema(),
+                reparto());
+    }
+
     protected UUID operadorConClaveInutilizable(String telefono) {
         UUID usuario = fixtura.usuario(telefono);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.usuario SET correo = ? WHERE id = ?",
                 "op" + telefono.substring(1) + "@ejemplo.test",
                 usuario);
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo, debe_cambiar_contrasena)
                 VALUES (gen_random_uuid(), ?, 'Sistemas', 'Analista', true)
@@ -138,22 +154,24 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 usuario);
         fixtura.credencial(
                 usuario, hasheador.hashear(UUID.randomUUID().toString().toCharArray()));
-        fixtura.asignarRol(
-                usuario, fixtura.rolGlobal("OPC" + UUID.randomUUID().toString().substring(0, 8)));
+        fixtura.asignarRol(usuario, fixtura.rolGlobal("OPC" + SufijoUnico.nuevo()));
         return usuario;
     }
 
     protected void emitir(UUID operador, AlcanceDeCuenta alcance) {
-        transaccion.execute(e -> emisor.emitirYEnviar(
+        transaccion.execute(e -> TransaccionesDePrueba.comoOperador(
                 dsl,
-                operador,
-                alcance,
-                BitacoraDeCuenta.Accion.INVITACION_EMITIDA,
-                new BitacoraDeCuenta.Actor(UUID.randomUUID(), "BACKOFFICE", BitacoraDeCuenta.ORIGEN_PANEL),
-                "prueba",
                 UUID.randomUUID(),
-                "127.0.0.1",
-                "prueba"));
+                d -> emisor.emitirYEnviar(
+                        d,
+                        operador,
+                        alcance,
+                        BitacoraDeCuenta.Accion.INVITACION_EMITIDA,
+                        new BitacoraDeCuenta.Actor(UUID.randomUUID(), "BACKOFFICE", BitacoraDeCuenta.ORIGEN_PANEL),
+                        "prueba",
+                        UUID.randomUUID(),
+                        "127.0.0.1",
+                        "prueba")));
     }
 
     protected InvitacionesDeCuenta.Resultado completar(
@@ -214,17 +232,17 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected UUID solicitudDe(UUID operador) {
-        return dsl.fetchOne("SELECT id FROM identidad.solicitud_recuperacion_acceso WHERE usuario_id = ?", operador)
+        return siembra.fetchOne("SELECT id FROM identidad.solicitud_recuperacion_acceso WHERE usuario_id = ?", operador)
                 .get(0, UUID.class);
     }
 
     protected String estadoDeLaSolicitud(UUID solicitud) {
-        return dsl.fetchOne("SELECT estado FROM identidad.solicitud_recuperacion_acceso WHERE id = ?", solicitud)
+        return siembra.fetchOne("SELECT estado FROM identidad.solicitud_recuperacion_acceso WHERE id = ?", solicitud)
                 .get(0, String.class);
     }
 
     protected String estadoDelUltimoToken(UUID operador) {
-        return dsl.fetchOne(
+        return siembra.fetchOne(
                         """
                         SELECT estado FROM identidad.token_verificacion WHERE usuario_id = ?
                         ORDER BY emitido_en DESC LIMIT 1
@@ -234,13 +252,13 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected String correoDe(UUID operador) {
-        return TransaccionesDePrueba.comoDueno(dsl)
+        return TransaccionesDePrueba.comoDueno(siembra)
                 .fetchOne("SELECT correo FROM identidad.usuario WHERE id = ?", operador)
                 .get(0, String.class);
     }
 
     protected int respaldosDe(UUID operador) {
-        return dsl.fetchValue(
+        return siembra.fetchValue(
                                 "SELECT count(*)::int FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'RESPALDO' AND activo",
                                 operador)
                         instanceof Integer cuantos
@@ -249,7 +267,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     protected int factorConfirmadoDe(UUID operador) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 org.jooq.impl.DSL.table("identidad.factor_mfa"),
                 org.jooq
                         .impl

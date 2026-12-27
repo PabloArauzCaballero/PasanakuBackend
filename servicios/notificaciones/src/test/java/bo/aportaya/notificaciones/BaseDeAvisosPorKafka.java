@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,10 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -82,9 +86,17 @@ abstract class BaseDeAvisosPorKafka {
         }
     }
 
-    /** Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. */
+    /**
+     * Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. Antes apaga los oyentes:
+     * {@code @DirtiesContext} cierra el contexto DESPUES de este metodo, y un aviso que se guarda mientras se borra deja
+     * la limpieza a medias y le ensucia la cuenta a la clase siguiente.
+     */
     @AfterAll
-    static void limpiar() {
+    static void limpiar(@Autowired KafkaListenerEndpointRegistry oyentes) {
+        oyentes.stop();
+        assertThat(oyentes.getAllListenerContainers())
+                .as("un oyente sigue escribiendo")
+                .noneMatch(MessageListenerContainer::isChildRunning);
         var fuente = new org.springframework.jdbc.datasource.DriverManagerDataSource(
                 BaseDePrueba.contenedor().getJdbcUrl(),
                 BaseDePrueba.contenedor().getUsername(),
@@ -106,9 +118,9 @@ abstract class BaseDeAvisosPorKafka {
                                 'America/La_Paz', now())
                         """)) {
             s.setObject(1, id);
-            s.setString(2, "NK-" + id.toString().substring(0, 8));
-            // Telefono sintetico NO asignable (+5910...), derivado del id: unico por usuario y sin aleatoriedad.
-            s.setString(3, "+5910" + String.format("%08d", Math.floorMod(id.getLeastSignificantBits(), 100_000_000L)));
+            s.setString(2, "NK-" + SufijoUnico.nuevo());
+            // Telefono sintetico NO asignable (+5910...), del mismo contador: no se repite en la corrida.
+            s.setString(3, "+5910" + String.format("%08d", Integer.parseInt(SufijoUnico.nuevo(), 16)));
             s.executeUpdate();
         }
         return id;

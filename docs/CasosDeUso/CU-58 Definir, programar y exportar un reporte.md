@@ -215,8 +215,12 @@ Entonces cada reporte trae los parámetros que acepta, leídos como los lee el m
 Dada una definición con parámetros en la forma vieja (un objeto)
 Cuando el backoffice lista el catálogo de reportes
 Entonces se lista sin parámetros y el catálogo no falla
+
+Dado un indicador con menos casos que su mínimo
+Cuando se corre el reporte de indicadores sembrado
+Entonces el valor sale vacío y dice por qué
 ```
 
 ## Ver también
 
-[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-43 Remitir los reportes mensuales a la UIF]] · [[CU-45 Atender un requerimiento de autoridad]] · [[CU-98 Publicar el tablero de indicadores]] · [[CU-130 Gobernar la ficha de cada tabla del catálogo de datos]]
+[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-43 Remitir los reportes mensuales a la UIF]] · [[CU-45 Atender un requerimiento de autoridad]] · [[CU-98 Publicar el tablero de indicadores]] · [[CU-130 Gobernar la ficha de cada tabla del catálogo de datos]] · [[CU-193 Exportar el libro de asientos]]

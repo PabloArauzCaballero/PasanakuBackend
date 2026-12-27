@@ -3,6 +3,7 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso.Respuesta;
 import bo.aportaya.entregas.dominio.puertos.CancelacionDeDesembolso.Resultado;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
+import bo.aportaya.entregas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.entregas.infraestructura.RetencionDeOrdenRepositorio;
 import java.time.OffsetDateTime;
 import org.jooq.DSLContext;
@@ -27,8 +28,13 @@ final class ContradiccionDelProveedor {
             OffsetDateTime ahora) {
         if (respuesta.resultado() != Resultado.CONFIRMADA
                 || respuesta.referencia() == null
-                || retenciones.hayIncidenciaDeReferencia(
-                        dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_CONTRADICCION, respuesta.referencia())) {
+                || new DevolucionRepositorio()
+                        .pagoAnotado(
+                                dsl,
+                                orden.id(),
+                                RetencionDeOrdenRepositorio.TIPO_CONTRADICCION,
+                                respuesta.referencia(),
+                                false)) {
             return;
         }
         retenciones.abrirIncidencia(

@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
+import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
@@ -49,6 +50,7 @@ public class CU09ConfirmarClaveOlvidada {
     private final RastroDeClaveOlvidada rastro;
     private final Ids ids;
     private final Reloj reloj;
+    private final TurnosDeCalculo turnos;
     private final ReglasDeClaveNueva reglas;
     private final Duration espera;
     private final int erroresPorDia;
@@ -66,6 +68,7 @@ public class CU09ConfirmarClaveOlvidada {
             RastroDeClaveOlvidada rastro,
             Ids ids,
             Reloj reloj,
+            TurnosDeCalculo turnos,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
             // El mismo plazo que frena sacar plata tras reinscribir el factor (ADR-038 §5).
@@ -84,6 +87,7 @@ public class CU09ConfirmarClaveOlvidada {
         this.rastro = rastro;
         this.ids = ids;
         this.reloj = reloj;
+        this.turnos = turnos;
         this.reglas = new ReglasDeClaveNueva(
                 new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten), credenciales, hasheador);
         this.espera = espera;
@@ -109,7 +113,11 @@ public class CU09ConfirmarClaveOlvidada {
         try {
             ContextoSesion ctx = ContextoSesion.deSistema(CU09PedirClaveOlvidada.PROCESO, origen.traza());
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            return enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora));
+            // El turno se pide antes de la transaccion y no incluye la espera del piso.
+            return turnos.con(
+                    TurnosDeCalculo.Quien.PERSONA,
+                    1,
+                    () -> enTransaccion(ctx, dsl -> confirmarEn(dsl, entrada, origen, ahora)));
         } finally {
             piso.completar(inicio);
         }

@@ -27,6 +27,14 @@ public class ProteccionDeVerificacionCorreo {
         return hmac("destino\0" + normalizar(correo));
     }
 
+    /**
+     * La red desde la que se pide, sin guardar la IP. En IPv6 una persona recibe un /64 entero, asi que cuenta el /64; una IPv4
+     * de celular la comparten muchas personas, y eso lo contempla el tope.
+     */
+    public String huellaDeRed(String ip) {
+        return hmac("red\0" + RedDeOrigen.de(ip));
+    }
+
     public String hashCodigo(String correo, String codigo) {
         return hmac("codigo\0" + normalizar(correo) + "\0" + codigo);
     }

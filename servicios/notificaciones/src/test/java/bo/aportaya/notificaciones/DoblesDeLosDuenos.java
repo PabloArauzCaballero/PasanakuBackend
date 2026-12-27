@@ -2,9 +2,7 @@ package bo.aportaya.notificaciones;
 
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.DuenoNoDisponible;
-import bo.aportaya.notificaciones.dominio.puertos.EntregasParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
-import bo.aportaya.notificaciones.dominio.puertos.SaldoDelMayor;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * DOBLES declarados (regla 65) de los cuatro dueños que consulta notificaciones (D-16): cumplen el contrato de los
+ * DOBLES declarados (regla 65) de los dos dueños que consulta notificaciones (D-16): cumplen el contrato de los
  * puertos y se configuran por prueba en correcto, límite o inválido ({@code caido} = el dueño no contesta). NO son los
  * servicios reales: los endpoints todavía no existen en los productores (PLAN · H12).
  */
@@ -34,29 +32,6 @@ final class DoblesDeLosDuenos {
                 throw new DuenoNoDisponible("grupos", "doble caido");
             }
             return Optional.ofNullable(grupos.get(grupoId));
-        }
-    }
-
-    static final class Entregas implements EntregasParaAvisos {
-        final Map<UUID, Entrega> entregas = new HashMap<>();
-        boolean caido;
-
-        @Override
-        public Optional<Entrega> entrega(UUID entregaId, UUID correlacion) {
-            if (caido) {
-                throw new DuenoNoDisponible("entregas", "doble caido");
-            }
-            return Optional.ofNullable(entregas.get(entregaId));
-        }
-    }
-
-    static final class Mayor implements SaldoDelMayor {
-        final Map<UUID, Saldo> saldos = new HashMap<>();
-
-        @Override
-        public Optional<Saldo> disponible(UUID usuarioId, String moneda, UUID correlacion) {
-            return Optional.ofNullable(saldos.get(usuarioId))
-                    .filter(s -> s.moneda().equals(moneda));
         }
     }
 

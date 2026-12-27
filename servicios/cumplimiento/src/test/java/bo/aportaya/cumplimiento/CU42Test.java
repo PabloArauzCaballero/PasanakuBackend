@@ -211,13 +211,18 @@ class CU42Test extends BaseDeCumplimiento {
         transaccion.execute(t -> rogCU.registrar(entrada, ctx));
         transaccion.execute(t -> rogCU.registrar(entrada, ctx));
 
+        // Un registro y ningun evento: que exista lo sabe solo cumplimiento.
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante WHERE usuario_id = ?",
+                        usuario))
+                .isEqualTo(1);
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.uif_operacion_general' AND payload->>'usuarioId' = ?
+                         WHERE tipo LIKE 'cumplimiento.uif%' OR payload::text LIKE '%' || ? || '%'
                         """,
                         usuario.toString()))
-                .isEqualTo(1);
+                .isZero();
     }
 
     @Test

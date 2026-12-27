@@ -20,8 +20,9 @@ class TextosDetalleDelGrupo {
   static String estado(String estado) => switch (estado) {
     'BORRADOR' => 'Abriéndose',
     'ABIERTO_A_INSCRIPCION' => 'Recibiendo integrantes',
-    'CONFORMADO' => 'Completo, listo para empezar',
-    'EN_CURSO' || 'ACTIVO' => 'En curso',
+    // Iniciar es el único paso a CONFORMADO (`iniciarGrupo`): completo y sin iniciar sigue
+    // ABIERTO_A_INSCRIPCION.
+    'CONFORMADO' || 'EN_CURSO' || 'ACTIVO' => 'En curso',
     'FINALIZADO' => 'Terminado',
     'SUSPENDIDO' => 'Suspendido',
     'CANCELADO' => 'Cancelado',

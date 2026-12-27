@@ -78,11 +78,11 @@ final class ArmadoDeOla3 {
                 datos,
                 new LimiteRepositorio(),
                 new ConsumoDeLimitesDeEnsayo(dslFixtura),
-                outbox,
+                new bo.aportaya.cumplimiento.infraestructura.RastroDeLimites(),
                 Reloj.delSistema(),
                 transacciones);
-        BaseDeCumplimiento.pccCU = new CU41RegistrarPcc01(datos, operaciones, outbox, Reloj.delSistema());
-        BaseDeCumplimiento.rogCU = new CU42RegistrarRog(datos, operaciones, outbox, Reloj.delSistema());
+        BaseDeCumplimiento.pccCU = new CU41RegistrarPcc01(datos, operaciones, Reloj.delSistema());
+        BaseDeCumplimiento.rogCU = new CU42RegistrarRog(datos, operaciones);
         BaseDeCumplimiento.reporteCU = new CU43RemitirReportes(
                 datos, reportes, operaciones, gobierno, outbox, Reloj.delSistema(), URL_PUBLICA);
         BaseDeCumplimiento.casoCU = new CU44InvestigarYReportar(

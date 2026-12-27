@@ -1,0 +1,16 @@
+Segunda revision (H6.S3), 2026-12-27: publicidad en e91b1877a, conversaciones en ae46868cb (publicidad no cambio entre las dos). PostgreSQL y Kafka reales (Testcontainers).
+
+Suites completas (pruebas / fallas / saltadas)
+publicidad      test 187/0/0   webTest 234/0/0   integrationTest 586/0/0   testBarrido 2/0/0
+conversaciones  test 56/0/0    webTest 140/0/0   integrationTest 222/0/0   testBarrido 2/0/0
+spotlessCheck de los dos modulos: PASS
+scripts/verificar_*.py: rc 0 los otros 16; verificar_frontend.py da rc 1 porque en esta copia no se generaron los tokens de diseno.
+
+Mutaciones (se aplico el cambio, se corrio y se restauro)
+permisoConElQueEntra siempre PUBLICIDAD_ANUNCIANTES -> QuienAbreLosReservadosWebTest.elPermisoDelRastro: ROJO
+redifundirPaquete sin FOR UPDATE                    -> CU175VinculosEnOrdenTest.laAsignacionEspera: ROJO
+bloquearAdmins en orden inverso de id               -> CU175VinculosEnOrdenTest.mismoOrden, cambiar y quitar el acceso: ROJO
+la conexion cortada con la transaccion abierta, con la regla anterior -> ReintentoDeMiembrosTest.cortadaEnMedio y ConexionCortadaRepositorioTest.cortadaEnMedio: ROJO
+el 25P02 decide como cualquier otro codigo  -> ReintentoDeMiembrosTest.elEcoNoDecide (3) y ConexionCortadaRepositorioTest.sinElBloqueo y enSoloLectura: ROJO
+
+Con Kafka y PostgreSQL reales: la baja cerro los chats en 100 ms; al volver la base, la baja pendiente se aplico en 595 ms.

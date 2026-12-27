@@ -1,0 +1,7 @@
+$ ./gradlew :plataforma:comun-pruebas:testBarrido y cinco corredores de cumplimiento (ajuste de la puesta al dia)
+BUILD SUCCESSFUL in 2m 9s
+cumplimiento/build/test-results/test -> 48 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/webTest -> 137 pruebas, 0 fallas, 0 omitidas
+cumplimiento/build/test-results/integrationTest -> 423 pruebas, 0 fallas, 0 omitidas
+  DiligenciaElevadaPactoContratoTest: 4 pruebas, 0 fallas
+cumplimiento/build/test-results/contractTest -> 4 pruebas, 0 fallas, 0 omitidas

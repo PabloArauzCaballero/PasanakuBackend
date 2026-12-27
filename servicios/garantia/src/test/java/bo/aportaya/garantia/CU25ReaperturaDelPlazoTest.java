@@ -133,11 +133,13 @@ class CU25ReaperturaDelPlazoTest extends BaseDeCuentaBloqueada {
             "Dado un plazo que ya se habia recordado · Cuando la cuenta se bloquea, vuelve y el plazo empieza de nuevo · Entonces se recuerda otra vez con la fecha nueva, y durante el freno no se avisa nada")
     void elPlazoNuevoTambienSeRecuerda() {
         Caso c = conPlazoCorriendo();
-        tareaDePlazos(Duration.ofDays(4));
-        tareaDePlazos(Duration.ofDays(4).plusHours(1));
+        // El plazo vence a las 23:59 del quinto dia y se recuerda 40 horas antes. Con 12 horas mas siempre faltan menos
+        // de 40, corra a la hora que corra; sin ellas, de madrugada todavia no tocaba.
+        tareaDePlazos(Duration.ofDays(4).plusHours(12));
+        tareaDePlazos(Duration.ofDays(4).plusHours(13));
         assertThat(emitidos(c, "garantia.descargo_por_vencer")).isEqualTo(1);
 
-        cambia(c, Acceso.NINGUNO, Duration.ofDays(4).plusHours(2));
+        cambia(c, Acceso.NINGUNO, Duration.ofDays(4).plusHours(14));
         tareaDePlazos(Duration.ofDays(10));
         assertThat(emitidos(c, "garantia.expediente_firme")).isZero();
         cambia(c, Acceso.COMPLETO, Duration.ofDays(20));
@@ -147,8 +149,8 @@ class CU25ReaperturaDelPlazoTest extends BaseDeCuentaBloqueada {
                 .as("falta mucho")
                 .isEqualTo(1);
 
-        tareaDePlazos(Duration.ofDays(24));
-        tareaDePlazos(Duration.ofDays(24).plusHours(1));
+        tareaDePlazos(Duration.ofDays(24).plusHours(12));
+        tareaDePlazos(Duration.ofDays(24).plusHours(13));
         assertThat(emitidos(c, "garantia.descargo_por_vencer")).isEqualTo(2);
         tareaDePlazos(Duration.ofDays(26));
         tareaDePlazos(Duration.ofDays(27));

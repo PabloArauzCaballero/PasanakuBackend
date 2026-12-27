@@ -1,9 +1,12 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.LigaduraDeCuenta;
 import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
+import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio.Cuenta;
+import bo.aportaya.entregas.infraestructura.PedidoDeRevision;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -16,6 +19,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,18 +28,17 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-18 · Registrar y verificar una cuenta bancaria de destino.
  *
- * <p>Dos cosas que no se negocian. **El numero nunca se guarda en claro** (R-SEG-01):
- * la fila lleva el cifrado, un hash con pimienta para buscar, y una version
- * enmascarada. Y **la cuenta esta a nombre de quien la registra** (R-SEG-02): una
- * cuenta de destino ajena es la forma mas simple de sacar plata de un grupo hacia
- * afuera.
+ * <p>Dos cosas que no se negocian. **El numero nunca se guarda en claro** (R-SEG-01): la fila lleva el cifrado, un hash con
+ * pimienta para buscar, y una version enmascarada. Y **la cuenta esta a nombre de quien la registra** (R-SEG-02): una cuenta de
+ * destino ajena es la forma mas simple de sacar plata de un grupo hacia afuera.
  *
- * <p>La ventana de enfriamiento tras verificar existe porque si alguien toma una cuenta
- * ajena, lo primero que hace es cambiar el destino y retirar. El plazo le da al titular
- * real el tiempo de enterarse y frenarlo.
+ * <p>La ventana de enfriamiento tras verificar existe porque si alguien toma una cuenta ajena, lo primero que hace es cambiar el
+ * destino y retirar. El plazo le da al titular real el tiempo de enterarse y frenarlo.
  */
 @Service
 public class CU18RegistrarCuentaDestino {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU18RegistrarCuentaDestino.class);
 
     private final Datos datos;
     private final CuentaDestinoRepositorio cuentas;
@@ -97,10 +101,16 @@ public class CU18RegistrarCuentaDestino {
                 EnfriamientoDeCuentas.fijo(ventanaDeEnfriamiento));
     }
 
+    /** Sin confirmacion: registra una cuenta o devuelve la que ya esta, pero no pide la revision de una rechazada. */
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, ContextoSesion ctx) {
-        // El enmascarado y el hash se calculan ANTES de tocar la base: el numero en
-        // claro no entra a ninguna consulta, ni siquiera a una que vaya a fallar.
+        return registrar(entrada, LigaduraDeCuenta.REGISTRAR, ctx);
+    }
+
+    /** @param claveConfirmada la {@code clave} de la ligadura que la persona confirmo ({@link CuentaDestinoConfirmada}) */
+    @Transactional
+    public SalidaRegistro registrar(EntradaRegistro entrada, String claveConfirmada, ContextoSesion ctx) {
+        // Antes de tocar la base: el numero en claro no entra a ninguna consulta, ni a una que vaya a fallar.
         // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
         var protegido = NumeroDeCuentaProtegido.de(entrada.numeroEnClaro(), pimienta, versionLlave, llaveDeCifrado);
         var enmascarada = protegido.enmascarada();
@@ -116,15 +126,18 @@ public class CU18RegistrarCuentaDestino {
         }
 
         return datos.conContexto(ctx, dsl -> {
-            // AP-CU18-02: la misma cuenta dos veces no es un error del usuario; se le
-            // devuelve la que ya tiene.
+            cuentas.turnarRegistros(dsl, ctx.usuarioId());
+            // AP-CU18-02: la misma cuenta dos veces no es un error del usuario; se le devuelve la que ya tiene.
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
-                if ("RECHAZADA".equals(previa.estadoVerificacion())) {
-                    return pedirRevision(dsl, previa, ctx);
+                if (CuentaYaRegistrada.rechazada(previa)) {
+                    CuentaYaRegistrada.exigirConfirmada(previa, claveConfirmada);
+                    return pedirRevision(dsl, previa, entrada, ctx);
                 }
-                return new SalidaRegistro(previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false);
+                CuentaYaRegistrada.exigirMismosDatos(previa, entrada);
+                return new SalidaRegistro(
+                        previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false, previa.entidad());
             }
             exigirLugar(dsl, ctx.usuarioId());
 
@@ -139,7 +152,8 @@ public class CU18RegistrarCuentaDestino {
                     entrada.titularNombre(),
                     entrada.titularDocumento(),
                     entrada.moneda(),
-                    primera);
+                    primera,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
 
             outbox.emitir(
                     dsl,
@@ -147,15 +161,16 @@ public class CU18RegistrarCuentaDestino {
                             "entregas.cuenta_destino_registrada",
                             "cuenta_bancaria_beneficiario",
                             cuentaId,
-                            // El evento lleva el ENMASCARADO, nunca el numero: un evento
-                            // se replica, se archiva y se lee en veinte lugares.
+                            // El evento lleva el ENMASCARADO, nunca el numero: se replica, se archiva y se lee en
+                            // veinte lugares.
                             Map.of(
                                     "usuarioId", ctx.usuarioId().toString(),
                                     "numeroEnmascarado", enmascarada.enmascarado(),
                                     "entidad", entrada.entidadFinanciera()),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaRegistro(cuentaId, enmascarada.enmascarado(), "PENDIENTE", true);
+            return new SalidaRegistro(
+                    cuentaId, enmascarada.enmascarado(), "PENDIENTE", true, entrada.entidadFinanciera());
         });
     }
 
@@ -168,22 +183,17 @@ public class CU18RegistrarCuentaDestino {
     }
 
     /**
-     * P-25b (decision de Pablo del 2026-12-02, R10-27) · el titular vuelve a registrar la MISMA cuenta real que un operador
-     * rechazo: es su pedido de revision. La cuenta pasa a {@code EN_REVISION} (sin cuenta nueva: el hash la identifica),
-     * queda en la bitacora y se anuncia, y la decide un segundo operador ({@link CU18VerificarPorOperador}). La decision
-     * RECHAZADA no se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     * P-25b · volver a registrar la MISMA cuenta rechazada, igual o corregida, es pedir su revision: {@link PedidoDeRevision#aplicar}
+     * dice en que estado queda. Queda en la bitacora y se anuncia; la decision RECHAZADA no se toca y, de dos pedidos juntos, pasa uno.
      */
     private SalidaRegistro pedirRevision(
-            org.jooq.DSLContext dsl, CuentaDestinoRepositorio.Cuenta previa, ContextoSesion ctx) {
-        if (cuentas.pedirRevision(dsl, previa.id())) {
+            org.jooq.DSLContext dsl, Cuenta previa, EntradaRegistro entrada, ContextoSesion ctx) {
+        var pedida = CuentaYaRegistrada.conQueDatos(previa, entrada);
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var quedo = PedidoDeRevision.aplicar(dsl, previa.id(), pedida, ahora);
+        if (quedo.isPresent()) {
             UUID correlacion = UUID.fromString(ctx.traza().id());
-            cuentas.bitacoraRevisionPedida(
-                    dsl,
-                    previa.id(),
-                    ctx.usuarioId(),
-                    ctx.rol(),
-                    correlacion,
-                    reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+            PedidoDeRevision.bitacora(dsl, previa, pedida, quedo.get(), ctx.rol(), correlacion, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -193,8 +203,16 @@ public class CU18RegistrarCuentaDestino {
                             // Solo identificadores: ni numero ni titular (regla 90.2.1).
                             Map.of("titularId", ctx.usuarioId().toString()),
                             correlacion));
+            return new SalidaRegistro(previa.id(), previa.enmascarado(), quedo.get(), false, pedida.entidad());
         }
-        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false);
+        Cuenta actual = cuentas.ver(dsl, previa.id()).orElseThrow();
+        if (CuentaYaRegistrada.rechazada(actual)) {
+            BITACORA.warn("cuenta {}: rechazada, y el pedido de revision no la cambia", actual.id());
+        } else {
+            CuentaYaRegistrada.exigirMismosDatos(actual, entrada); // ya no estaba rechazada: nada se corrigio
+        }
+        return new SalidaRegistro(
+                actual.id(), actual.enmascarado(), actual.estadoVerificacion(), false, actual.entidad());
     }
 
     /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */
@@ -239,8 +257,7 @@ public class CU18RegistrarCuentaDestino {
             }
             if (cuenta.bloqueadaHasta() != null && ahora.isBefore(cuenta.bloqueadaHasta())) {
                 Duration falta = Duration.between(ahora, cuenta.bloqueadaHasta());
-                // Se le dice CUANTO falta, no solo que no puede: negar sin explicar
-                // convierte una medida de seguridad en una falla del sistema.
+                // Se le dice CUANTO falta: negar sin explicar hace ver una medida de seguridad como una falla.
                 return new Disponibilidad(
                         false, falta, "Faltan " + falta.toHours() + " horas para que la cuenta quede disponible");
             }
@@ -257,8 +274,7 @@ public class CU18RegistrarCuentaDestino {
             if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(18, 1), "Esa cuenta no es suya.");
             }
-            // Se baja la anterior ANTES: si no, el indice unico parcial rechaza la
-            // segunda y el usuario ve un error donde deberia ver un cambio.
+            // Se baja la anterior ANTES: si no, el indice unico parcial rechaza la segunda y el usuario ve un error.
             cuentas.quitarPrincipal(dsl, ctx.usuarioId());
             return cuentas.designarPrincipal(dsl, cuentaId);
         });
@@ -274,7 +290,8 @@ public class CU18RegistrarCuentaDestino {
             String documentoDelUsuario,
             String moneda) {}
 
-    public record SalidaRegistro(UUID cuentaId, String numeroEnmascarado, String estado, boolean esNueva) {}
+    public record SalidaRegistro(
+            UUID cuentaId, String numeroEnmascarado, String estado, boolean esNueva, String entidad) {}
 
     public record SalidaVerificacion(UUID cuentaId, String estado, OffsetDateTime disponibleDesde, boolean esNueva) {}
 

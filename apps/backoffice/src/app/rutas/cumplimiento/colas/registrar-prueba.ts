@@ -14,7 +14,7 @@ import { textosColas } from '../textos-colas'
 
 const VACIO: DatosDePrueba = { planContinuidadId: '', tipo: '', fecha: '', ejecutadaPor: '', actaComiteId: '', rto: '', rpo: '', evidenciaUrl: '', impactoEnClientes: false }
 
-/** CU-56 · registrar una prueba (`registrarPruebaDeContinuidad`), solo el rol RESPONSABLE_RIESGOS. */
+/** CU-56 · registrar una prueba (`registrarPruebaDeContinuidad`), exige RIESGO_OPERATIVO_REGISTRAR. */
 @Component({
   selector: 'ap-registrar-prueba',
   changeDetection: ChangeDetectionStrategy.OnPush,

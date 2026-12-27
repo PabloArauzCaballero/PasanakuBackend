@@ -12,4 +12,15 @@ import java.util.UUID;
  */
 public interface MedidaDeCuenta {
     boolean retieneEntrega(UUID usuarioId);
+
+    /** Lo mismo, distinguiendo «no contesto» de «tiene una medida»: lo primero se reintenta y se vigila. */
+    default Respuesta consultar(UUID usuarioId) {
+        return retieneEntrega(usuarioId) ? Respuesta.RETENIDA : Respuesta.LIBRE;
+    }
+
+    enum Respuesta {
+        LIBRE,
+        RETENIDA,
+        SIN_RESPUESTA
+    }
 }

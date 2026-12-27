@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS erp.presupuesto (
   ejercicio_fiscal_id                UUID NOT NULL,
   nombre                             VARCHAR(100) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
+  creado_por                         UUID,
   aprobado_por                       UUID,
   aprobado_en                        TIMESTAMPTZ,
   CONSTRAINT pk_presupuesto PRIMARY KEY (id),

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 /** CU-106 · Lo que la base y el caso de uso rechazan. */
 class CU106RechazosTest extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(3000);
+    private static final AtomicInteger ANIO = new AtomicInteger(1880);
 
     private int anio;
     private UUID ejercicioId;
@@ -127,11 +127,11 @@ class CU106RechazosTest extends BaseDeErp {
                         """
                         INSERT INTO erp.estado_financiero_generado
                             (periodo_contable_id, tipo, generado_en, generado_por, hash_contenido, datos)
-                        VALUES (?, 'BALANCE_GENERAL', now(), ?, 'clon', '{}'::jsonb)
+                        VALUES (?, 'BALANCE_GENERAL', now(), ?, 'clon', '{"situacion":"DEFINITIVO"}'::jsonb)
                         """,
                         enero,
                         ctx.usuarioId()))
-                .contains("uq_estado_financiero_periodo_tipo");
+                .contains("uq_estado_financiero_periodo_tipo_situacion");
         assertThat(primero.hashContenido()).isNotBlank();
     }
 }

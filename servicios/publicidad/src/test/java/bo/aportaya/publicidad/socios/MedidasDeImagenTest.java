@@ -43,7 +43,7 @@ class MedidasDeImagenTest {
     @Test
     @DisplayName("admite las que se abren: JPEG, PNG y WebP")
     void correctas() {
-        assertThat(MedidasDeImagen.admite(ImagenSinMetadatosTest.jpeg(true), TipoRealDeArchivo.JPEG))
+        assertThat(MedidasDeImagen.admite(FotoConMetadatos.jpeg(true), TipoRealDeArchivo.JPEG))
                 .isTrue();
         assertThat(MedidasDeImagen.admite(BaseDeSocios.png(), TipoRealDeArchivo.PNG))
                 .isTrue();
@@ -102,7 +102,7 @@ class MedidasDeImagenTest {
         byte[] sinPixeles = png.clone();
         Arrays.fill(sinPixeles, 41, 54, (byte) 0x7F);
         assertThat(MedidasDeImagen.admite(sinPixeles, TipoRealDeArchivo.PNG)).isFalse();
-        byte[] jpeg = ImagenSinMetadatosTest.jpeg(false);
+        byte[] jpeg = FotoConMetadatos.jpeg(false);
         assertThat(MedidasDeImagen.admite(Arrays.copyOf(jpeg, 60), TipoRealDeArchivo.JPEG))
                 .isFalse();
         byte[] webp = WEBP_REAL.clone();

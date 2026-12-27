@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
@@ -40,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Nada lo dicta quien llama.</b> No lleva cuerpo: el importe es exactamente lo retenido (el precio que
  * {@code publicidad} fijo del lado del servidor al comprar) y la comision la informa {@code tarifas} por su contrato
- * (hecho generador {@code COMPRA_A_ALIADO}; hoy no tiene concepto y responde gratuita = 0, decision de Pablo del
+ * (hecho generador {@code COMPRA_A_ALIADO}; hoy su concepto es GRATUITO, decision de Pablo del
  * 2026-12-04). Si {@code tarifas} no contesta, NO se paga (AP-CU13-11, falla cerrado): pagar sin saber el reparto es
  * adivinar de quien es la plata. A quien de los aliados le corresponde lo lleva {@code publicidad} en la compra: el
  * libro acredita UNA obligacion con aliados por moneda (R-BIL-25), sin preguntarle de vuelta a publicidad (eso seria
@@ -68,6 +69,7 @@ public class CU13PagarAlAliado {
     private final CuentasDeSistemaRepositorio sistema;
     private final CU13RetenerSaldo cu13;
     private final LibroDeBilletera libro;
+    private final AsientoEspejoDeSalida asientos;
     private final MovimientoBilleteraRepositorio movimientos;
     private final CotizadorDeComision tarifas;
     private final Outbox outbox;
@@ -80,6 +82,7 @@ public class CU13PagarAlAliado {
             CuentasDeSistemaRepositorio sistema,
             CU13RetenerSaldo cu13,
             LibroDeBilletera libro,
+            AsientoEspejoDeSalida asientos,
             MovimientoBilleteraRepositorio movimientos,
             CotizadorDeComision tarifas,
             Outbox outbox,
@@ -90,6 +93,7 @@ public class CU13PagarAlAliado {
         this.sistema = sistema;
         this.cu13 = cu13;
         this.libro = libro;
+        this.asientos = asientos;
         this.movimientos = movimientos;
         this.tarifas = tarifas;
         this.outbox = outbox;
@@ -194,9 +198,24 @@ public class CU13PagarAlAliado {
             }
 
             bloquearEnOrden(dsl, cuentas, involucradas);
-            cu13.ejecutarDentroDe(dsl, retencion.id(), ctx);
-            UUID transaccionId = libro.registrar(
+            var cuando = reloj.ahora().atOffset(ZoneOffset.UTC);
+            cu13.ejecutarDentroDe(dsl, retencion.id(), cuando, ctx);
+            UUID transaccionId = UUID.randomUUID();
+            // Con socio, el asiento lo escribe su consumidor (AsentarEnElMayorLoDelSocio); sin socio no lo haria nadie.
+            Optional<UUID> asiento = acreedora.equals(obligacion)
+                    ? Optional.of(Datos.comoSistema(
+                            dsl,
+                            () -> asientos.asentar(
+                                    dsl,
+                                    transaccionId,
+                                    duena,
+                                    patas,
+                                    "Compra a un aliado, retencion " + retencion.id(),
+                                    ctx)))
+                    : Optional.empty();
+            libro.registrarVinculada(
                     dsl,
+                    transaccionId,
                     ORIGEN,
                     ORIGEN,
                     retencion.id(),
@@ -205,7 +224,8 @@ public class CU13PagarAlAliado {
                     claveIdempotencia,
                     Optional.empty(),
                     patas,
-                    reloj.ahora().atOffset(ZoneOffset.UTC));
+                    new Vinculos(Optional.empty(), asiento),
+                    cuando);
 
             outbox.emitir(
                     dsl,

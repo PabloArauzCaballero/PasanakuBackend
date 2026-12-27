@@ -31,7 +31,13 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
         Caso c = pagado("500.00", 10);
         UUID original = UUID.randomUUID();
         var r = new TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), original, "RECARGA", c.obligacion(), bob("500.00"));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                original,
+                "RECARGA",
+                c.obligacion(),
+                bob("500.00"),
+                java.util.Optional.empty());
 
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_ES_UN_APORTE);
 
@@ -63,7 +69,8 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
                 UUID.randomUUID(),
                 "OBLIGACION_APORTE",
                 c.obligacion(),
-                Dinero.de("500.00", Moneda.USD));
+                Dinero.de("500.00", Moneda.USD),
+                java.util.Optional.empty());
 
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
 
@@ -82,18 +89,29 @@ class CU14ReversaDeAporteRechazosTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("invalido · un pago con reembolso solicitado no se revierte solo (queda para una persona)")
+    @DisplayName(
+            "invalido · un aviso de antes, que no dice que pago se reverso, no toca uno con reembolso aprobado: queda para una persona")
     void conReembolso() {
         Caso c = pagado("500.00", 10);
-        transaccion.execute(t -> reembolsoCU.solicitar(
+        var pedido = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> aprobacionCU.aprobar(pedido.reembolsoId(), contextoDe(fixtura.usuario())));
 
         var salida = revertir(reverso(c.obligacion(), "500.00"));
 
         assertThat(salida.resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
         assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
-        assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
+        assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO_PARCIAL");
+
+        // R8-27 · la plata ya volvio en el libro: otro reembolso de ese pago no se aprueba.
+        var otro = transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob("50.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
+                contextoDe(fixtura.usuario())));
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> aprobacionCU.aprobar(otro.reembolsoId(), contextoDe(fixtura.usuario()))))
+                .hasMessageContaining("volvio a la billetera");
+        assertThat(eventos("aportes.reembolso_ejecutado", otro.reembolsoId())).isZero();
     }
 
     @Test

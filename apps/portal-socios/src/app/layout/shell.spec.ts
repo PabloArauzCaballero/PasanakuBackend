@@ -78,7 +78,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
     const { ctrl, el } = await montar()
     pedido(ctrl, 'GET', '/socios/mios').flush(misSocios.vacio)
     await estabilizar()
-    expect(el.textContent).toContain('Todavía no representás a ningún negocio')
+    expect(el.textContent).toContain('Todavía no tenés acceso a ningún negocio. Si te invitaron, abrí el enlace del correo. Si trabajás en uno, pedile a quien lo administra que te invite.')
     expect(el.textContent).toContain('abrí el enlace del correo')
   })
 

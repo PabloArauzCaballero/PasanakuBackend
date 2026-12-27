@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -155,12 +156,12 @@ public abstract class BaseDeInversiones {
                 outbox,
                 RELOJ);
         cu124 = new CU124SolicitarRescate(
-                datos, tx, posiciones, catalogo, rescates, cu125, aliado, CALENDARIO, outbox, RELOJ);
+                datos, tx, posiciones, catalogo, rescates, cu125, aliado, CALENDARIO, outbox, RELOJ, true);
 
         usuario = UUID.randomUUID();
         cuenta = UUID.randomUUID();
         ctx = contextoDe(usuario);
-        productoFondo = PRODUCTO_FONDO + "-" + UUID.randomUUID().toString().substring(0, 8);
+        productoFondo = PRODUCTO_FONDO + "-" + SufijoUnico.nuevo();
         var modelo = aliado.producto(PRODUCTO_FONDO);
         aliado.agregarProducto(new bo.aportaya.inversiones.dominio.puertos.AliadoDeInversion.ProductoDelAliado(
                 productoFondo,

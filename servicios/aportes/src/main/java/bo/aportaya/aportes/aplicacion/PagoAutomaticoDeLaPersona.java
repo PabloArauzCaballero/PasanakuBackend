@@ -1,12 +1,20 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio.Preferencia;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -22,10 +30,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class PagoAutomaticoDeLaPersona {
 
+    static final String TIPO = "aportes.pago_automatico_cambiado";
+
     private final Datos datos;
     private final PagoAutomaticoRepositorio repositorio;
     private final PertenenciaDelParticipante pertenencia;
     private final DatosAjenosDelPagoAutomatico ajenos;
+    private final Outbox outbox;
+    private final AuditoriaRepositorio auditoria;
+    private final Reloj reloj;
     private final TransactionTemplate escritura;
 
     public PagoAutomaticoDeLaPersona(
@@ -33,11 +46,17 @@ public class PagoAutomaticoDeLaPersona {
             PagoAutomaticoRepositorio repositorio,
             PertenenciaDelParticipante pertenencia,
             DatosAjenosDelPagoAutomatico ajenos,
+            Outbox outbox,
+            AuditoriaRepositorio auditoria,
+            Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.pertenencia = pertenencia;
         this.ajenos = ajenos;
+        this.outbox = outbox;
+        this.auditoria = auditoria;
+        this.reloj = reloj;
         this.escritura = new TransactionTemplate(transacciones);
     }
 
@@ -51,8 +70,8 @@ public class PagoAutomaticoDeLaPersona {
         if (!pertenencia.participanteEsDemostradamenteDelUsuario(participanteId, ctx)) {
             return Optional.empty();
         }
-        return Optional.of(pertenencia.enLectura(() -> datos.conContexto(
-                ctx, dsl -> repositorio.activo(dsl, participanteId).orElse(false))));
+        return Optional.of(pertenencia.enLectura(
+                () -> datos.conContexto(ctx, dsl -> repositorio.encendidoPor(dsl, participanteId, ctx.usuarioId()))));
     }
 
     /** Guarda la preferencia (idempotente) y devuelve lo guardado; vacio, sin escribir, si la participacion es ajena. */
@@ -67,9 +86,58 @@ public class PagoAutomaticoDeLaPersona {
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
-            repositorio.fijar(dsl, participanteId, activo);
+            var previa = repositorio.tomarOCrear(dsl, participanteId);
+            if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId())) {
+                var nueva = new Preferencia(activo, activo ? ctx.usuarioId() : null);
+                if (!nueva.equals(previa)) {
+                    anotar(dsl, participanteId, previa, nueva, ctx);
+                }
+                // Si estaba encendido por OTRA persona, para esta ya figuraba apagado.
+                boolean antes = previa.activo() && ctx.usuarioId().equals(previa.encendidoPor());
+                if (antes != activo) {
+                    avisar(dsl, participanteId, activo, ctx);
+                }
+            }
             return null;
         }));
         return Optional.of(activo);
+    }
+
+    /** Quien, cuando y que, en la misma transaccion: si hay que explicar un cobro, esta es la prueba de que lo pidio. */
+    private void anotar(
+            DSLContext dsl, UUID participanteId, Preferencia previa, Preferencia nueva, ContextoSesion ctx) {
+        auditoria.registrar(
+                dsl,
+                "preferencia_pago_automatico",
+                participanteId,
+                "CAMBIO_ESTADO",
+                ctx.usuarioId(),
+                ctx.rol(),
+                UUID.fromString(ctx.traza().id()),
+                json(previa),
+                json(nueva),
+                nueva.activo() ? "La persona encendio el pago automatico" : "La persona apago el pago automatico",
+                reloj.ahora().atOffset(ZoneOffset.UTC));
+    }
+
+    private static String json(Preferencia p) {
+        return p.encendidoPor() == null
+                ? "{\"activo\":%s}".formatted(p.activo())
+                : "{\"activo\":%s,\"encendidoPor\":\"%s\"}".formatted(p.activo(), p.encendidoPor());
+    }
+
+    /** En la misma transaccion (outbox): si no se guardo, no se avisa. Lo lee {@code notificaciones}. */
+    private void avisar(DSLContext dsl, UUID participanteId, boolean activo, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        TIPO,
+                        "preferencia_pago_automatico",
+                        participanteId,
+                        Map.of(
+                                "participanteId", participanteId.toString(),
+                                "usuarioId", ctx.usuarioId().toString(),
+                                "activo", activo),
+                        UUID.fromString(ctx.traza().id())));
     }
 }

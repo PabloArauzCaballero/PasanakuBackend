@@ -12,9 +12,13 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -141,6 +145,24 @@ class CU18CuentaConfirmadaTest extends BaseDeEntregas {
     }
 
     @Test
+    @DisplayName("concurrencia · la misma cuenta confirmada seis veces a la vez queda una sola, y todas dicen cual")
+    void aLaVez() throws Exception {
+        var datos = cuenta("4077788899", "Banco");
+        String evidencia = evidencia(confirmadas.prepararRegistro(datos, de(persona)));
+        var ids = new HashSet<UUID>();
+        try (var hilos = Executors.newFixedThreadPool(6)) {
+            Callable<UUID> uno = () -> confirmadas
+                    .registrar(datos, Optional.of(evidencia), de(persona))
+                    .cuentaId();
+            for (var f : hilos.invokeAll(Collections.nCopies(6, uno))) {
+                ids.add(f.get());
+            }
+        }
+        assertThat(ids).hasSize(1);
+        assertThat(cuentas()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName(
             "rechaza · evidencia vencida, sin MFA, ajena, de otra cuenta, de otro banco, de otro acto, de otro servicio o mal firmada: AP-CU18-18 y nada guardado")
     void evidenciasQueNoValen() {
@@ -234,7 +256,7 @@ class CU18CuentaConfirmadaTest extends BaseDeEntregas {
         assertThat(confirmadas
                         .registrar(datos, Optional.of(evidencia(acto)), de(persona))
                         .estado())
-                .isEqualTo("EN_REVISION");
+                .isEqualTo("PENDIENTE");
     }
 
     @Test

@@ -159,7 +159,31 @@ public class CU11RetirarSaldo {
             // verificacion — es lo que separa MFA_REQUERIDO (nada) de MFA_INVALIDO
             // (algo, pero no vale).
             boolean evidenciaMfaProvista,
-            Optional<UUID> cotizacionId) {
+            Optional<UUID> cotizacionId,
+            // La persona ya vio que hay uno igual y reciente, y dice que este es otro.
+            boolean esOtro) {
+
+        /** Sin decir que es otro. */
+        public EntradaRetiro(
+                String claveIdempotencia,
+                UUID cuentaBilleteraId,
+                Dinero monto,
+                Dinero costo,
+                UUID instrumentoDestinoId,
+                boolean mfaVerificado,
+                boolean evidenciaMfaProvista,
+                Optional<UUID> cotizacionId) {
+            this(
+                    claveIdempotencia,
+                    cuentaBilleteraId,
+                    monto,
+                    costo,
+                    instrumentoDestinoId,
+                    mfaVerificado,
+                    evidenciaMfaProvista,
+                    cotizacionId,
+                    false);
+        }
 
         /** Con evidencia de MFA pero sin cotizacion previa aceptada. */
         public EntradaRetiro(

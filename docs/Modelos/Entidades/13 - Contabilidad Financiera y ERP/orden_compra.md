@@ -7,8 +7,8 @@ clase: OrdenCompra
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 10
-fk_salientes: 3
+columnas: 11
+fk_salientes: 4
 fk_entrantes: 1
 append_only: false
 ---
@@ -29,6 +29,7 @@ append_only: false
 | `monto_total` | DECIMAL(14,2) | — | no | CK: > 0 |
 | `moneda` | CHAR(3) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `creada_por` | UUID | FK | sí | FK, NULL |
 | `aprobada_por` | UUID | FK | sí | FK, NULL |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 
@@ -46,6 +47,7 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `aprobada_por` | [[usuario]] | ↗ 01 | sí | [[orden_compra.aprobada_por → usuario]] |
 | `centro_costo_id` | [[centro_costo]] | 13 | sí | [[orden_compra.centro_costo_id → centro_costo]] |
+| `creada_por` | [[usuario]] | ↗ 01 | sí | [[orden_compra.creada_por → usuario]] |
 | `tercero_comercial_id` | [[tercero_comercial]] | 13 | no | [[orden_compra.tercero_comercial_id → tercero_comercial]] |
 
 ## Referenciada por

@@ -79,7 +79,7 @@ void main() {
         );
         expect(find.text('Guardar cuenta'), findsNothing);
         expect(find.text('Número de cuenta'), findsNothing);
-        expect(find.textContaining('•••• '), findsOneWidget);
+        expect(find.textContaining('••••\u00A0'), findsOneWidget);
         expect(find.text('Cambiar de cuenta'), findsNothing);
       },
     );

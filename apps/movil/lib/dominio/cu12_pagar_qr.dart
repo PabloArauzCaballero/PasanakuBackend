@@ -80,6 +80,11 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
   }) {
     // El mismo texto que se ligó al código: dos decimales.
     final exacto = montoConDosDecimales(monto) ?? monto;
+    final formulario = formularioId(cobro.qrId, cuentaId);
+    final contenido = RetirarSaldo.contenidoDe(
+      exacto,
+      cobro.destinoDeConfirmacion,
+    );
     return OperacionEnDuda(
       ruta: ruta,
       cuerpo: EntradaPagoQr(
@@ -92,15 +97,11 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
       ).toJson(),
       clave: ref
           .read(idempotenciaProvider.notifier)
-          .claveDe(
-            formularioId(cobro.qrId, cuentaId),
-            contenido: RetirarSaldo.contenidoDe(
-              exacto,
-              cobro.destinoDeConfirmacion,
-            ),
-          ),
+          .claveDe(formulario, contenido: contenido),
       desde: ref.read(ahoraProvider)(),
       mandada: mandada,
+      formularioId: formulario,
+      contenido: contenido,
     );
   }
 
@@ -126,7 +127,7 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
         data: {...o.cuerpo, 'evidenciaMfa': evidenciaMfa},
         options: Options(headers: {'Idempotency-Key': o.clave}),
       );
-      await enDuda.resuelta();
+      await enDuda.resuelta(o);
       final p = SalidaPagoQr.fromJson(r.data!);
       idempotencia.cerrar(formulario);
       if (!ref.mounted) return;
@@ -150,7 +151,7 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     } catch (e) {
       idempotencia.trasElFallo(formulario, e);
       final error = errorDeOperacion(e, yaEnDuda: yaEnDuda);
-      if (error is! ErrorEnDuda) await enDuda.resuelta();
+      if (error is! ErrorEnDuda) await enDuda.resuelta(o);
       if (!ref.mounted) return;
       state = AsyncError(error, StackTrace.current);
     }

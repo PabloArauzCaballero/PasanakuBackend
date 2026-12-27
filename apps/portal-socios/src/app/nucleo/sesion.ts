@@ -20,6 +20,17 @@ export class Sesion {
     return this.acceso()
   }
 
+  /** De quién es la sesión (el `sub` del token). Solo separa lo que la pantalla recuerda: no autoriza nada. */
+  quien(): string | null {
+    try {
+      const carga = this.acceso()?.split('.')[1]
+      const { sub } = carga ? JSON.parse(atob(carga.replace(/-/g, '+').replace(/_/g, '/'))) : {}
+      return typeof sub === 'string' ? sub : null
+    } catch {
+      return null
+    }
+  }
+
   abrir(acceso: string): void {
     this.acceso.set(acceso)
     this.estadoInterno.set('ABIERTA')

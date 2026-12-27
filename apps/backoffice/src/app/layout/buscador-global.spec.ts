@@ -38,7 +38,7 @@ describe('BuscadorGlobal', () => {
     fixture.detectChanges()
   }
 
-  it('correcto: combobox con lista; escribir dos letras muestra pantallas permitidas (sin acentos); Enter abre la primera', () => {
+  it('correcto: combobox con lista; escribir dos letras muestra pantallas permitidas (sin acentos); Enter abre la primera, y lo buscado queda en memoria', () => {
     const { fixture, el, input } = montar()
     expect(input.getAttribute('role')).toBe('combobox')
     escribir(fixture, input, 'outb')
@@ -47,7 +47,16 @@ describe('BuscadorGlobal', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
     fixture.detectChanges()
     expect(destinos).toEqual(['/sistemas/outbox'])
-    expect(JSON.parse(sessionStorage.getItem('ap-buscador:recientes') ?? '[]')).toEqual(['outb'])
+    expect(sessionStorage.length).toBe(0)
+    input.dispatchEvent(new Event('focus'))
+    fixture.detectChanges()
+    expect(el.querySelector('[role="option"]')?.textContent).toContain('outb')
+    // Salir destruye la cabecera: la próxima empieza sin recientes.
+    fixture.destroy()
+    const otra = montar()
+    otra.input.dispatchEvent(new Event('focus'))
+    otra.fixture.detectChanges()
+    expect(otra.el.querySelectorAll('[role="option"]')).toHaveLength(0)
   })
 
   it('límite: las flechas recorren en círculo y aria-activedescendant sigue al activo; Escape cierra', () => {

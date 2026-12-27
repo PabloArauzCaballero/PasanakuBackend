@@ -1,0 +1,43 @@
+== 305-regresion
+> Task :servicios:nucleo-financiero:spotlessCheck UP-TO-DATE
+> Task :plataforma:comun-mensajeria:testBarrido
+> Task :plataforma:comun-pruebas:testBarrido
+> Task :plataforma:comun-web:testBarrido
+> Task :servicios:conversaciones:testBarrido
+> Task :servicios:auditoria:testBarrido
+> Task :servicios:aportes:testBarrido
+> Task :servicios:cumplimiento:testBarrido
+> Task :servicios:entregas:testBarrido
+> Task :servicios:erp:testBarrido
+> Task :servicios:garantia:testBarrido
+> Task :servicios:grupos:testBarrido
+> Task :servicios:inversiones:testBarrido
+> Task :servicios:identidad:testBarrido
+> Task :servicios:kyc:testBarrido
+> Task :servicios:notificaciones:testBarrido
+> Task :servicios:nucleo-financiero:testBarrido
+> Task :servicios:organizador:testBarrido
+> Task :servicios:publicidad:testBarrido
+> Task :servicios:tarifas:testBarrido
+> Task :servicios:nucleo-financiero:e2eTest FROM-CACHE
+> Task :servicios:transparencia:testBarrido
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :testBarrido
+> Task :servicios:grupos:e2eTest NO-SOURCE
+BUILD SUCCESSFUL in 6m 16s
+rc=0
+== 305-unit
+> Task :plataforma:comun-mensajeria:e2eTest
+> Task :servicios:nucleo-financiero:e2eTest FROM-CACHE
+BUILD SUCCESSFUL in 31s
+rc=0
+name="bo.aportaya.nucleofinanciero.RecorridoDelDineroE2ETest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.CU10ServidorRealTest" tests="8" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.CU12TransferenciaConfirmadaTest" tests="10" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.socios.CU149RetiroConfirmadoTest" tests="7" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.ArquitecturaTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.infraestructura.EmisorDeEvidenciaDePruebaTest" tests="7" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.BarridoTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.SinImportesEnLogsBarridoTest" tests="2" skipped="0" failures="0" errors="0"
+name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0"

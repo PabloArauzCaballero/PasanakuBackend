@@ -68,6 +68,7 @@ class CU04TotpTest extends BaseDeCU04 {
                                 dsl,
                                 new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
                                         "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        new CupoLibre(),
                         Reloj.delSistema()),
                 verificador);
         cu04ConTotp = new CU04Autenticar(
@@ -133,7 +134,7 @@ class CU04TotpTest extends BaseDeCU04 {
         assertThatThrownBy(() -> confirmar(inicio.factorId(), malo, usuario))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no coincide");
-        assertThat(dsl.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", inicio.factorId()))
+        assertThat(siembra.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", inicio.factorId()))
                 .isEqualTo(false);
     }
 
@@ -172,7 +173,7 @@ class CU04TotpTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial(telefonoUnico());
         var inicio = iniciar(ctx(usuario));
 
-        var fila = dsl.fetchOne(
+        var fila = siembra.fetchOne(
                 "SELECT secreto_cifrado, version_llave FROM identidad.factor_mfa WHERE id = ?", inicio.factorId());
         assertThat(fila.get("secreto_cifrado", String.class))
                 .startsWith("enc:v1:")

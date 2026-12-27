@@ -1,13 +1,14 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ImagenSinMetadatos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.FotoDelProducto;
-import bo.aportaya.publicidad.socios.dominio.ImagenSinMetadatos;
 import bo.aportaya.publicidad.socios.dominio.MedidasDeImagen;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
@@ -58,10 +59,13 @@ public class FotosDelProducto {
     /** Los bytes que se guardan de una foto: tipo real admitido, hasta 5 MB y sin metadatos (la ubicacion incluida). */
     record Archivo(byte[] datos, String tipo) {}
 
-    static Archivo admitida(byte[] datos) {
-        if (datos != null && datos.length > CU147ProductosDelSocio.IMAGEN_MAXIMA) {
+    static void exigirPeso(ArchivoPorLeer archivo) {
+        if (archivo.pesaMasDe(CU147ProductosDelSocio.IMAGEN_MAXIMA)) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "La imagen pasa de 5 MB.", Map.of("campo", "archivo"));
         }
+    }
+
+    static Archivo admitida(byte[] datos) {
         return TipoRealDeArchivo.de(datos)
                 .filter(IMAGENES::contains)
                 .flatMap(tipo -> ImagenSinMetadatos.de(datos, tipo).map(limpia -> new Archivo(limpia, tipo)))
@@ -69,6 +73,19 @@ public class FotosDelProducto {
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(147, 5),
                         "La imagen tiene que ser un JPEG, PNG o WebP que se pueda abrir, de hasta 25 megapixeles."));
+    }
+
+    /** El peso se mira antes de leer; lo leido se limpia y se guarda con su lugar en memoria reservado (127). */
+    static String guardar(AlmacenDelSocio almacen, UUID socioId, ArchivoPorLeer subido) {
+        exigirPeso(subido);
+        return subido.leer(datos -> {
+            Archivo archivo = admitida(datos);
+            try {
+                return almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
+            } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
+                throw CU143AltaDeSocioConKyb.fotoNoGuardada();
+            }
+        });
     }
 
     public List<FotoDelProducto> listar(UUID socioId, UUID publicacionId, ContextoSesion ctx, boolean operador) {
@@ -81,7 +98,7 @@ public class FotosDelProducto {
     public List<FotoDelProducto> agregar(
             UUID socioId,
             UUID publicacionId,
-            byte[] datos,
+            ArchivoPorLeer subido,
             String textoAlternativo,
             String clave,
             ContextoSesion ctx,
@@ -96,13 +113,7 @@ public class FotosDelProducto {
         if (repetida) {
             return listar(socioId, publicacionId, ctx, operador);
         }
-        Archivo archivo = admitida(datos);
-        String objeto;
-        try {
-            objeto = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
-        } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
-            throw CU143AltaDeSocioConKyb.dependenciaCaida();
-        }
+        String objeto = guardar(almacen, socioId, subido);
         return tx.en(ctx, dsl -> {
             exigir(dsl, socioId, ctx, operador, PermisoDelSocio.PRODUCTOS_EDITAR);
             exigirEditable(dsl, socioId, publicacionId, true);

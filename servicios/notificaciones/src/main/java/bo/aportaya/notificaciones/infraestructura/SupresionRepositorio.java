@@ -27,6 +27,15 @@ public class SupresionRepositorio {
                 > 0;
     }
 
+    /** ¿Ese destino pidio no recibir la categoria (o nada) por algun canal, este encendido o no? */
+    public boolean estaSuprimidoEnAlguno(DSLContext dsl, String identificador, String categoria) {
+        return dsl.fetchExists(
+                DSL.table(DSL.name("notificaciones", "lista_supresion")),
+                DSL.field("identificador").eq(identificador),
+                DSL.field("categoria").in(categoria, "TODAS"),
+                DSL.field("activa", Boolean.class).isTrue());
+    }
+
     /**
      * ¿Algun canal del usuario esta dado de baja para la categoria (o para TODAS)?
      *

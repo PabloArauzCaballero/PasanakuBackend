@@ -20,6 +20,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -56,7 +57,7 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
 
     @BeforeEach
     void planDePrueba() {
-        String s = UUID.randomUUID().toString().substring(0, 8);
+        String s = SufijoUnico.nuevo();
         codObligacion = CUENTA_OBLIGACION_CON_ALIADOS;
         codUsuarios = "T148-USR-" + s;
         // La cuenta REAL del plan MINIMO (decision de Pablo, 2026-12-06), compartida entre pruebas: se mide por
@@ -238,6 +239,7 @@ abstract class BaseDeMayorDelSocio extends BaseDeRetiroDeSocio {
                                 new CuentaContableRepositorio(),
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema()),
+                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio()));
     }
 }

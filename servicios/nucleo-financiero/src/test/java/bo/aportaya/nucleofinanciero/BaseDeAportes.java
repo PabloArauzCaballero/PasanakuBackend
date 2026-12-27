@@ -15,6 +15,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,7 +39,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
         // Pasivo exigible, de naturaleza acreedora: el saldo de los usuarios y el de los grupos es plata que se les
         // debe.
         // Solo en bolivianos, como el plan MINIMO sembrado: en dolares NO hay mapeo y un aporte en USD se rechaza.
-        String sufijo = UUID.randomUUID().toString().substring(0, 6);
+        String sufijo = SufijoUnico.nuevo();
         contable.cuentaDeMovimiento("SU.BOB." + sufijo, "PASIVO", "ACREEDORA", "BOB");
         contable.cuentaDeMovimiento("SG.BOB." + sufijo, "PASIVO", "ACREEDORA", "BOB");
         MAPEO.put("SALDO_USUARIOS.BOB", "SU.BOB." + sufijo);
@@ -67,7 +68,17 @@ abstract class BaseDeAportes extends BaseDeBilletera {
     }
 
     /** Todo lo que un aporte necesita: el participante con su billetera, la obligacion real y la billetera de SU grupo. */
-    protected record Aporte(UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo) {}
+    protected record Aporte(
+            UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo, UUID participante) {
+        protected Aporte(UUID usuario, UUID obligacion, UUID grupo, UUID billetera, UUID billeteraDelGrupo) {
+            this(usuario, obligacion, grupo, billetera, billeteraDelGrupo, UUID.randomUUID());
+        }
+
+        /** La misma persona, que se fue y volvio al mismo grupo. */
+        protected Aporte deVuelta() {
+            return new Aporte(usuario, obligacion, grupo, billetera, billeteraDelGrupo);
+        }
+    }
 
     protected Aporte aporte(String saldoInicial) {
         UUID usuario = fixtura.usuario();
@@ -89,7 +100,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 VALUES (?, ?, 'GRUPO', ?, ?, 'ACTIVA', 'ESTANDAR', 0, 0, ?, now(), 0)
                 """,
                 id,
-                "GRP-" + id.toString().substring(0, 12),
+                "GRP-" + SufijoUnico.nuevo(),
                 grupo,
                 moneda,
                 sobregiro);
@@ -107,7 +118,7 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 VALUES (?, ?, 'USUARIO', ?, 'USD', 'ACTIVA', 'ESTANDAR', 0, 0, true, now(), 0)
                 """,
                 id,
-                "USD-" + id.toString().substring(0, 12),
+                "USD-" + SufijoUnico.nuevo(),
                 usuario);
         return id;
     }
@@ -126,7 +137,9 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 a.usuario(),
                 Dinero.de(monto, Moneda.valueOf(moneda)),
                 canal,
-                Optional.empty());
+                Optional.empty(),
+                Optional.empty(),
+                Optional.of(a.participante()));
     }
 
     /** El mismo hecho (mismo pago) con OTRO id de evento: lo que pasa si el productor republica. */

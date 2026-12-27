@@ -50,11 +50,13 @@ dependencies {
     testFixturesApi(libs.mockito.junit)
     testFixturesApi(libs.spring.boot.jdbc)
     testFixturesApi(project(":plataforma:comun-pruebas"))   // la base real de la prueba de idempotencia por servicio
+    // API de `LauncherSessionListener` (LoComunAlAbrirLaSesion); Gradle ya la carga al correr las pruebas.
+    testFixturesImplementation(libs.junit.platform.launcher)
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)
     testImplementation(testFixtures(project(":plataforma:comun-web")))
-    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(libs.junit.platform.launcher)
 }
 
 // erroresCatalogo — nombre de restriccion -> R-XXX-nn, generado desde sql/.

@@ -22,11 +22,37 @@ public interface HechosDeOtrosServicios {
     /**
      * A que persona apunta un alias de pasanaku.
      *
-     * <p>Vacio si no existe, si esta dado de baja o si {@code grupos} no contesto.
-     * Quien pregunta lo trata como destino inexistente: transferir a un alias que no se
-     * pudo resolver es mandar plata a ninguna parte.
+     * <p>Vacio si no es de una sola persona: transferir a un alias que no se pudo resolver es mandar plata a ninguna parte.
+     *
+     * @throws bo.aportaya.plataforma.dominio.ServicioNoDisponible si {@code grupos} no contesto: no se sabe, y no es un rechazo.
      */
     Optional<UUID> usuarioDelAlias(String alias);
+
+    /**
+     * El companero de grupo a quien se le quiere transferir, por su nombre visible o por su participacion (condicion 159).
+     * Si {@code grupos} no contesto no se sabe, que no es {@code NINGUNA}: {@code ServicioNoDisponible} AP-CU12-19.
+     */
+    Companero companero(ComoSeLoElige como, String valor);
+
+    enum ComoSeLoElige {
+        ALIAS,
+        PARTICIPANTE
+    }
+
+    enum Cuantas {
+        UNA,
+        NINGUNA,
+        VARIAS
+    }
+
+    /** @param usuario solo si es UNA. El nombre y el grupo son los que quien envia ya ve; vacios si no se supieron. */
+    record Companero(
+            Cuantas cuantas, Optional<UUID> usuario, Optional<String> nombreEnElGrupo, Optional<String> grupo) {
+
+        public static Companero ninguna() {
+            return new Companero(Cuantas.NINGUNA, Optional.empty(), Optional.empty(), Optional.empty());
+        }
+    }
 
     /** Si le quedan aportes por pagar. Sin respuesta se asume que si (invariante 9). */
     boolean tieneObligacionesAbiertas(UUID usuarioId);

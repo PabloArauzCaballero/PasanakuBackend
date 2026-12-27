@@ -47,7 +47,14 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
                 OffsetDateTime.now().plusMinutes(5));
         var repo = new MedidasDeCuentaRepositorio();
         consultaReal = new CU134ConsultarParticipante(
-                datos, new ParticipantesRepositorio(), repo, firmaDoble, Reloj.delSistema());
+                datos,
+                new ParticipantesRepositorio(),
+                repo,
+                firmaDoble,
+                Reloj.delSistema(),
+                Avisos.deIdentidad(),
+                120,
+                30);
         medidasReales = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), firmaDoble, new Outbox("identidad"), Reloj.delSistema());
     }
@@ -125,13 +132,13 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
 
     private static <T> T comoServicio(Supplier<T> acto) {
         return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
+            siembra.execute("SET LOCAL ROLE svc_identidad");
             return acto.get();
         });
     }
 
     private static int consumidas(UUID jti) {
-        return (Integer)
-                dsl.fetchValue("SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
+        return (Integer) siembra.fetchValue(
+                "SELECT count(*)::int FROM identidad.evidencia_step_up_consumida WHERE jti = ?", jti);
     }
 }

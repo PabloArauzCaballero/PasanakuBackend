@@ -173,6 +173,14 @@ sed -i '/^  entregas:$/{n;a\      APORTAYA_ENTREGA_AUTOMATICA_ESPERA_ENTRE_INTEN
 # E11: el cierre del ciclo (cada hora en el repo) corre cada minuto en el ensayo.
 sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_CIERRE_DE_CICLO_CRON: "30 * * * * *"
 }' "$OVR"
+# E11: el aviso del reparto y el reintento de lo pendiente (cada diez minutos en el repo) corren cada minuto en el ensayo.
+sed -i '/^  grupos:$/{n;a\      APORTAYA_GRUPOS_TRABAJOS_REPARTO_DEL_CIERRE_CRON: "15 * * * * *"
+}' "$OVR"
+# E11: el reparto lee del libro cuanto salio en cada entrega. TEST ya lo tiene encendido (despliegue/coolify); el compose local no.
+sed -i '/^  nucleo-financiero:$/{n;a\      CONSUMO_DE_ASIENTOS_HABILITADO: "true"
+}' "$OVR"
+sed -i '/^  nucleo-financiero:$/{n;a\      APORTAYA_REPARTO_DEL_CIERRE_CRON: "50 * * * * *"
+}' "$OVR"
 umask 022
 log "arrancando 17 servicios + gateway (Kong)"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps "${SERVICIOS[@]}" gateway >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }

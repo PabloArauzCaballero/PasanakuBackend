@@ -1,0 +1,18 @@
+Identidad: el rol del servicio tambien fuera de una transaccion · 2026-12-27
+
+$ ./gradlew --continue :servicios:identidad:integrationTest :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:contractTest :servicios:identidad:check
+BUILD SUCCESSFUL in 10m 39s
+1368 pruebas, 0 rojas, 0 salteadas   (1366 antes; las dos nuevas son ConexionConRolRepositorioTest)
+
+$ python3 scripts/verificar_rol_real.py
+identidad  operaciones=92 con_rol_real=92 huecos=0 conexiones_sueltas=0
+
+Dos pruebas llamaban a un repositorio sin sesion y pasaban solo por correr como el dueno de la base. Con el rol quedaron en rojo
+hasta abrir la sesion que en produccion abre su caso de uso:
+  CU04CuentaNoHabilitadaTest   el bloqueo que lee el ingreso
+  CU194ConfirmarMiCorreoTest   administradores sin correo confirmado
+Otras tres esperaban «ninguno» sin sesion, y sin ella la base no muestra filas: CU04RolDeSesionPorAmbitoTest,
+CU08CodigosDeRolVigentesTest y CU09CambioDeClaveEnSerieTest. Ahora la abren.
+
+En una corrida intermedia cuatro pruebas del alta dieron «el piloto esta lleno»: Gradle corre primero las clases que fallaron la vez
+anterior, y con ese orden las 100 plazas de la base compartida se ocupan antes. En orden normal pasan.

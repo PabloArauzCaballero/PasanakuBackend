@@ -40,6 +40,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU114LiquidarPublicidad cu114LiquidarPublicidad;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad listados;
 
     @MockitoBean
@@ -47,4 +50,13 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.CU183GestionarAnuncio anuncios;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ImagenesDeAnuncio imagenes;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.MostrarAnuncioEnLaApp app;
 }

@@ -67,9 +67,13 @@ String? errorTelefono(String valor) {
   return null;
 }
 
-String? errorFechaNacimiento(DateTime? fecha) {
+/// Es ayuda: la regla es del servidor (AP-CU01-17 y AP-CU01-18). Cumplir los 18 hoy alcanza.
+String? errorFechaNacimiento(DateTime? fecha, {DateTime? hoy}) {
   if (fecha == null) return 'Elegí una fecha.';
-  final edad = DateTime.now().difference(fecha).inDays / 365.25;
+  final h = hoy ?? DateTime.now();
+  final faltaElDia =
+      h.month < fecha.month || (h.month == fecha.month && h.day < fecha.day);
+  final edad = h.year - fecha.year - (faltaElDia ? 1 : 0);
   if (edad < 18) return 'Hay que ser mayor de edad para abrir cuenta.';
   return null;
 }

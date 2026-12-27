@@ -8,7 +8,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.SalidaCi
 import bo.aportaya.nucleofinanciero.aplicacion.CierreDiarioDesdeContabilidad;
 import bo.aportaya.nucleofinanciero.dominio.puertos.RecaudoDelDia;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreDiarioRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -77,7 +76,6 @@ class CU51CierreDesdeContabilidadTest extends EscenarioDeCierreDiario {
                         new Datos(dsl),
                         new CierreDiarioRepositorio(),
                         conciliaciones,
-                        new CuentaBilleteraRepositorio(),
                         new Outbox("nucleo_financiero"),
                         Reloj.delSistema()) {
                     @Override

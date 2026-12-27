@@ -50,7 +50,7 @@ public class CribadosController implements CribadosApi {
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
-    @PermisoAlternativo("OFICIAL_CUMPLIMIENTO")
+    @PermisoAlternativo("CRIBADO_VER")
     public ResponseEntity<Cribado> consultarCribado(UUID cribadoId) {
         return consultar
                 .ejecutar(cribadoId, sesion.actual())
@@ -80,7 +80,7 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Cribado> resolverCribado(
             UUID cribadoId, UUID idempotencyKey, EntradaResolucionDeCribado entrada) {
         return resolver.ejecutar(cribadoId, entrada.getDecision().getValue(), entrada.getFundamento(), sesion.actual())
@@ -113,6 +113,7 @@ public class CribadosController implements CribadosApi {
                 .resultado(Cribado.ResultadoEnum.fromValue(ficha.resultado()))
                 .coincidencias(ficha.coincidencias())
                 .versionesListas(ficha.versionesListas())
+                .listasSimuladas(ficha.listasSimuladas())
                 .resueltoEn(ficha.resueltoEn())
                 .creadoEn(ficha.creadoEn());
     }

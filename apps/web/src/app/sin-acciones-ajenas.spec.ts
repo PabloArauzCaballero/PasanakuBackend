@@ -27,9 +27,12 @@ describe('web pública · sin acciones ajenas a ningún rol', () => {
     }
   })
 
-  it('el código del sitio no hace escrituras HTTP (POST/PUT/PATCH/DELETE): solo lee contenido y verificadores', () => {
+  it('el código del sitio no hace escrituras HTTP (POST/PUT/PATCH/DELETE): solo lee contenido y verificadores, y avisa sus propios errores (CU-189)', () => {
     const escrituras = FUENTES.filter((f) => /\.(post|put|patch|delete)\s*[<(]/.test(readFileSync(f, 'utf8')))
-    expect(escrituras.map((f) => f.replace(__dirname, ''))).toEqual([])
+    // La única excepción, con nombre: un archivo, un `post` y una ruta. No es una acción de nadie: registra que algo falló.
+    const registro = join(__dirname, 'nucleo/manejador-de-errores.ts')
+    expect(escrituras).toEqual([registro])
+    expect(readFileSync(registro, 'utf8').match(/\.(post|put|patch|delete)\s*[<(][^,]*/g)).toEqual(['.post(`${gateway}/plataforma/errores-de-cliente`'])
   })
 
   it('no hay botón que dispare una acción en la página de invitación: aceptar se hace en la app', () => {

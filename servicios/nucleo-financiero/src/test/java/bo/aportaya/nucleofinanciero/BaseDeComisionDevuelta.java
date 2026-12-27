@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ abstract class BaseDeComisionDevuelta extends BaseDeEventosDeAsientos {
 
     @BeforeAll
     static void armarDevolucion() {
-        String s = UUID.randomUUID().toString().substring(0, 6);
+        String s = SufijoUnico.nuevo();
         cxc = "L.DCX.BOB." + s;
         ingreso = "L.DIN.BOB." + s;
         impuesto = "L.DIM.BOB." + s;

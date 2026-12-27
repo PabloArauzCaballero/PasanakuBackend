@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -48,6 +49,7 @@ public class CU195RegenerarRespaldos {
         return datos.conContexto(ctx.comoSistema(), dsl -> respaldos.disponibles(dsl, ctx.usuarioId()));
     }
 
+    @ConTurno(conexionesDeMas = 2)
     @Transactional
     public List<String> ejecutar(String codigoActual, ContextoSesion ctx, String ip, String agente) {
         datos.conContexto(ctx.comoSistema(), dsl -> {

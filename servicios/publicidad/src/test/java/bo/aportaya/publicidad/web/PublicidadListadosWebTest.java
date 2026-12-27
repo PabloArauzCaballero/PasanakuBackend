@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -67,6 +68,9 @@ class PublicidadListadosWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes pendientes;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 
     @MockitoBean
@@ -120,7 +124,7 @@ class PublicidadListadosWebTest {
     @Test
     @DisplayName("200: la cola de campanas trae presupuestos como Dinero, y el filtro de estados llega entero")
     void campanas() throws Exception {
-        when(listados.campanas(any(), any(), any(), any(Integer.class), any()))
+        when(listados.campanas(any(), anyBoolean(), any(), any(), any(Integer.class), any()))
                 .thenReturn(new ConsultarListadosDePublicidad.Pagina<>(
                         List.of(new ConsultarListadosDePublicidad.FilaCampana(
                                 CAMPANA,
@@ -134,18 +138,21 @@ class PublicidadListadosWebTest {
                                 CUANDO,
                                 Optional.empty(),
                                 "EN_REVISION",
-                                Optional.empty())),
+                                Optional.empty(),
+                                true)),
                         Optional.of(CUANDO),
                         Optional.of(CAMPANA)));
 
         mvc.perform(get("/publicidad/campanas")
                         .param("estados", "EN_REVISION,PAUSADA")
+                        .param("sinAutor", "true")
                         .with(Sesiones.como("APROBADOR_PUBLICIDAD", "PUBLICIDAD_APROBAR_CAMPANA")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].presupuestoTotal.monto").value("900.00"))
                 .andExpect(jsonPath("$.items[0].estado").value("EN_REVISION"))
+                .andExpect(jsonPath("$.items[0].sinAutor").value(true))
                 .andExpect(jsonPath("$.proximoId").value(CAMPANA.toString()));
-        verify(listados).campanas(eq(List.of("EN_REVISION", "PAUSADA")), any(), any(), eq(25), any());
+        verify(listados).campanas(eq(List.of("EN_REVISION", "PAUSADA")), eq(true), any(), any(), eq(25), any());
     }
 
     @Test
@@ -160,6 +167,7 @@ class PublicidadListadosWebTest {
                                 Optional.empty(),
                                 "https://cdn.ejemplo/a.png",
                                 "IMAGEN",
+                                "huella",
                                 "PENDIENTE",
                                 CUANDO)),
                         Optional.empty(),
@@ -170,6 +178,7 @@ class PublicidadListadosWebTest {
                         .with(Sesiones.como("MODERADOR_CONTENIDO", "PUBLICIDAD_MODERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].piezaCreativaId").value(PIEZA.toString()))
+                .andExpect(jsonPath("$.items[0].version").value("huella"))
                 .andExpect(jsonPath("$.items[0].texto").doesNotExist());
         verify(listados).piezas(eq("PENDIENTE"), any(), any(), eq(25), any());
     }
@@ -192,7 +201,7 @@ class PublicidadListadosWebTest {
     @Test
     @DisplayName("200: quien gestiona anunciantes desde backoffice sigue las campanas que crea, sin poder aprobarlas")
     void quienCreaTambienLasVe() throws Exception {
-        when(listados.campanas(any(), any(), any(), any(Integer.class), any()))
+        when(listados.campanas(any(), anyBoolean(), any(), any(), any(Integer.class), any()))
                 .thenReturn(new ConsultarListadosDePublicidad.Pagina<>(List.of(), Optional.empty(), Optional.empty()));
 
         mvc.perform(get("/publicidad/campanas").with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
@@ -216,5 +225,57 @@ class PublicidadListadosWebTest {
                         .param("limite", "101")
                         .with(Sesiones.como("APROBADOR_PUBLICIDAD", "PUBLICIDAD_APROBAR_CAMPANA")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("CU-114 · ver los meses pendientes de facturar exige PUBLICIDAD_LIQUIDAR")
+    void pendientesEsDeContabilidad() throws Exception {
+        mvc.perform(get("/publicidad/liquidaciones-pendientes")
+                        .with(Sesiones.como("ANUNCIANTE", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/publicidad/liquidaciones-pendientes")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(pendientes);
+    }
+
+    @Test
+    @DisplayName("CU-114 · los pendientes salen al centavo, con su moneda y el cursor de la pagina siguiente")
+    void pendientes() throws Exception {
+        var fila = new bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.Pendiente(
+                CUENTA,
+                "Panaderia de prueba",
+                java.time.YearMonth.of(2026, 1),
+                new BigDecimal("200.0000"),
+                new BigDecimal("100.0000"),
+                new BigDecimal("100.0000"),
+                "BOB",
+                true);
+        when(pendientes.pendientes(eq(1), any(), any(), any()))
+                .thenReturn(new bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.Pagina(
+                        java.util.List.of(fila), java.util.Optional.of(fila)));
+
+        mvc.perform(get("/publicidad/liquidaciones-pendientes")
+                        .param("limite", "1")
+                        .with(Sesiones.como("CONTABILIDAD", "PUBLICIDAD_LIQUIDAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].pendiente").value("100.00"))
+                .andExpect(jsonPath("$.items[0].facturadoDeMas").value("0.00"))
+                .andExpect(jsonPath("$.items[0].moneda").value("BOB"))
+                .andExpect(jsonPath("$.items[0].liquidado").value(true))
+                .andExpect(jsonPath("$.proximoPeriodo").value("2026-01"))
+                .andExpect(jsonPath("$.proximaCuenta").value(CUENTA.toString()));
+    }
+
+    @Test
+    @DisplayName("200: el consumo dice si la cuenta esta frenada por un mes facturado de mas")
+    void consumoDeCuentaFrenada() throws Exception {
+        when(cu114.consumoDelPeriodo(any(), any(), any()))
+                .thenReturn(new CU114LiquidarPublicidad.Consumido(
+                        new BigDecimal("10.00"), new BigDecimal("10.00"), false, true));
+
+        mvc.perform(get("/publicidad/cuentas/{id}/consumo", CUENTA)
+                        .param("periodo", "2026-03")
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_LIQUIDAR", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cuentaFrenada").value(true));
     }
 }

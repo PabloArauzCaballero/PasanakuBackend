@@ -1,0 +1,59 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRetirosPorSimular",
+  "metodo": "get",
+  "ruta": "/pagos-de-prueba/operacion/retiros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "0448c9c9-c4aa-4951-80e2-2098c8f3b31a",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "3686096d-1971-4389-8ff7-5ae44ff75cf6"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "3686096d-1971-4389-8ff7-5ae44ff75cf6"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenId": "0448c9c9-c4aa-4951-80e2-2098c8f3b31a",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "3686096d-1971-4389-8ff7-5ae44ff75cf6"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-20",
+        "mensaje": "Cursor no valido",
+        "detalle": {},
+        "trazaId": "traza-listarRetirosPorSimular-rechazo"
+      }
+    }
+  }
+}

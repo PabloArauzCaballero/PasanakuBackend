@@ -64,6 +64,25 @@ docker exec aportaya-kafka kafka-consumer-groups --bootstrap-server localhost:90
   Kafka — si algún consumidor dependía de re-leer el tópico desde el
   principio, esa garantía se pierde con el volumen.
 
+## Cerrar una sesión mientras Kafka está detenido
+
+Riesgo aceptado el 2026-12-25 por la coordinación del trabajo, pendiente de que lo confirme el dueño del producto.
+
+Suspender a alguien, sacarle un rol o cerrarle la sesión se guarda en el momento y ya no puede renovar el acceso. Lo que
+viaja por Kafka es el aviso a los **demás** servicios: con Kafka sano tarda menos de un segundo; con Kafka detenido, el
+acceso que la persona ya tenía deja de valer cuando vence, **a más tardar 15 minutos después** de cerrarla.
+
+Qué hace Operaciones:
+
+1. Cerrar la sesión o suspender la cuenta igual, sin esperar a Kafka. Anotar la hora: el corte está completo 15 minutos después.
+2. Levantar Kafka (ver «Recuperación»). Identidad reintenta sola y publica los cierres pendientes: no hay que repetirlos.
+3. **Si no se puede esperar** (cuenta del personal comprometida), detener la entrada pública con
+   `docker stop aportaya-gateway` hasta que Kafka vuelva o pasen los 15 minutos. Corta a **todos**: lo decide quien esté a
+   cargo del incidente, y se levanta con `docker start aportaya-gateway`. En Coolify, el mismo servicio se detiene desde el panel.
+4. Revisar en la bitácora lo que hizo esa cuenta entre la hora anotada y el corte.
+
+Reiniciar los servicios no lo acelera: también leen los cierres de Kafka.
+
 ## Desde dónde lee cada servicio (`auto-offset-reset`)
 
 Todo servicio con un oyente declara `spring.kafka.consumer.auto-offset-reset: earliest`. El control `6l` del CI lo exige. Ese

@@ -86,7 +86,7 @@ class CalendarioWebTest {
 
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
-                        .with(Sesiones.como("OPERADOR", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fechaContractual").value("2026-05-01"))
                 .andExpect(jsonPath("$.fechaDeLiquidacion").value("2026-05-04"))
@@ -109,7 +109,7 @@ class CalendarioWebTest {
 
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
                         .header("Idempotency-Key", CLAVE)
-                        .with(Sesiones.como("OPERADOR", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU21-09"));
     }
@@ -119,7 +119,7 @@ class CalendarioWebTest {
             "POST /obligaciones · 400 sin Idempotency-Key, 401 sin sesion, 403 sin permiso y 400 con un id que no es un id")
     void guardias() throws Exception {
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO)
-                        .with(Sesiones.como("OPERADOR", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", PERIODO).header("Idempotency-Key", CLAVE))
                 .andExpect(status().isUnauthorized());
@@ -129,7 +129,7 @@ class CalendarioWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(post("/aportes/periodos/{id}/obligaciones", "no-es-un-id")
                         .header("Idempotency-Key", CLAVE)
-                        .with(Sesiones.como("OPERADOR", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(generar);
     }
@@ -145,7 +145,7 @@ class CalendarioWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .contentType("application/json")
                         .content("{\"monto\":\"1.00\",\"titular\":\"" + UUID.randomUUID() + "\"}")
-                        .with(Sesiones.como("OPERADOR", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("OPERADOR", "OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.obligaciones[0].monto.monto").value("500.00"));
         verify(generar).generar(org.mockito.ArgumentMatchers.eq(PERIODO), any());

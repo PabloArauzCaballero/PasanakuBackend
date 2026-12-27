@@ -10,10 +10,8 @@
 # tenga ruta HTTP propia: scripts/verificar_criterios.py los busca en este archivo.
 #
 # CU-30 · Cotizar la comision antes de operar
-#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · no hay concepto para ese hecho. El CU pide
-#                                        registrar una cotizacion en cero; la DDL no
-#                                        deja (concepto_tarifa_id es NOT NULL). Ver el
-#                                        hueco en docs/planes/informes/carril-2B.md
+#   AP-CU30-01  SIN_CONCEPTO_APLICABLE · a esa operacion le falta su tarifa: no se cotiza (6.5.0).
+#                                        Lo gratuito tiene su concepto, con metodo GRATUITO
 #   AP-CU30-02  TARIFARIO_NO_RESUELTO  · sin tarifario publicado no se cobra (R-CON-07)
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
@@ -42,9 +40,11 @@
 #   AP-CU33-03  FACTURA_SIN_ENVIAR     · primero se envia la offline, despues la nota
 #   AP-CU33-04  MISMA_PERSONA          · quien solicito la devolucion no la autoriza (cuatro ojos, R-TAR-22)
 #   AP-CU33-05  DEVOLUCION_NO_AUTORIZABLE · no existe o no esta SOLICITADA
+#   AP-CU33-06  BENEFICIARIO_NO_DECIDE · quien pago la comision no pide ni autoriza su devolucion (R-TAR-24)
+#   AP-CU33-07  MOTIVO_INSUFICIENTE    · el rechazo no explica que paso
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
-#   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
+#   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso, o cobra mas que lo que rige sin aviso o que lo avisado (R-TAR-08)
 #   AP-CU34-02  TARIFARIO_VIGENTE_INMUTABLE · se publica la version siguiente (R-TAR-02)
 #   AP-CU34-03  SIN_ACTA_DE_APROBACION · falta el acta del comite (R-LIC-03)
 #   AP-CU34-04  VIGENCIAS_SOLAPADAS    · lo rechaza el EXCLUDE de la base (R-TAR-01)
@@ -52,7 +52,8 @@
 #   AP-CU34-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias en
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
 #   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.2.0,
-#                                        carril L9): se publica desde la ultima
+#                                        carril L9): se publica desde la ultima. Tambien al poner en vigencia una mas vieja que la que rige (6.5.0)
+#   AP-CU34-08  VERSION_INCOMPLETA     · 422: a la version que va a regir le falta la tarifa de una operacion que hoy la tiene
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -75,11 +76,30 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.3.0
+  version: 6.5.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    6.5.0 (2026-12-27) · UNA OPERACION SIN TARIFA SE RECHAZA. Cambia lo que significa AP-CU30-01 en `cotizarComision` (regla 98.1.3),
+    por eso es una version 6: antes venia con `detalle.gratuita: true`; ahora dice que falta la tarifa, sin `detalle`, y quien pregunta rechaza.
+    Lo gratuito cotiza 0.00 con su concepto. ORDEN DE DESPLIEGUE: semilla (`COM_COMPRA`), nucleo-financiero 3.48.0 y tarifas.
+    Nueva `consultarCostoDeOperacion` (`GET /comisiones/costo`), publica y de solo lectura: el costo de cargar o retirar, con la misma
+    cuenta que se cobra.
+    Poner en vigencia una version sin la tarifa de una operacion que hoy la tiene es 422 AP-CU34-08 y no cambia nada; lo gratuito
+    tambien se carga. Se compara con la version que rige; una mas vieja que ella es AP-CU34-07.
+    Tambien cuenta un importe que hoy se cotiza y en la nueva ningun tramo cubre; cotizar un importe asi es 422 AP-CU30-01.
+    El preaviso se mira contra esa misma version: si cobra mas o algo nuevo y se publico sin preaviso, es 422 AP-CU34-01. Otra
+    moneda cuenta como suba; un concepto nuevo gratuito, no. Tambien es AP-CU34-01 si cobra mas de lo que se aviso.
+    Un INCREMENTO o NUEVO_CONCEPTO con diasPreaviso 0 tambien es AP-CU34-01, al publicar.
+
+
+    5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
+
+
+    5.4.0 (2026-12-25) · Quien pago una comision no pide ni autoriza su devolucion: 422 AP-CU33-06 (condicion 105, R-TAR-24). Sin
+    campos nuevos ni quitados.
 
     5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
     identidad de servicio `SERVICIO_PUBLICIDAD`, que `nucleo-financiero` reenvia al pagarle a un aliado, SOLO para el hecho
@@ -185,6 +205,36 @@ servers:
   - url: /api/v1
 
 paths:
+  /comisiones/costo:
+    get:
+      operationId: consultarCostoDeOperacion     # CU-30 · publica (condicion 146)
+      summary: Cuanto costaria una operacion, sin tener cuenta
+      description: >-
+        Sin sesion, para la pagina publica de tarifas. La cuenta es la MISMA con que se cotiza y se cobra, con el tarifario vigente; no
+        guarda ni emite nada. Es orientativa: no congela el precio, y un grupo en curso puede tener el suyo (R-TAR-07). Solo los
+        hechos que paga una persona. Una operacion sin tarifa responde error, nunca cero. Con limite de pedidos por IP (429).
+      security: []
+      parameters:
+        - { name: hecho, in: query, required: true, schema: { $ref: '#/components/schemas/HechoSimulable' } }
+        - name: monto
+          in: query
+          required: true
+          description: Mayor que 0.00 y hasta 999999.99
+          schema: { type: string, pattern: '^(?!0+\.00$)\d{1,6}\.\d{2}$' }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^BOB$' } }
+      responses:
+        '200':
+          description: El costo de hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimulacionDeCosto' }
+        '400':
+          description: Hecho, importe o moneda que no se pueden simular (AP-VAL-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU30-01 sin tarifa · AP-CU30-02 sin tarifario
+
   /comisiones/cotizaciones:
     post:
       operationId: cotizarComision             # CU-30
@@ -299,6 +349,60 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaSolicitudDevolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /comisiones/devoluciones/pendientes:
+    get:
+      operationId: listarDevolucionesPendientes    # CU-33
+      summary: Devoluciones de comision que esperan la segunda firma, de la mas vieja a la mas nueva
+      description: >-
+        Cada una con su importe, su motivo, quien la pidio, lo cobrado, lo ya devuelto y lo que queda. `impedimento` dice por que
+        quien mira no puede autorizarla; ausente no lo garantiza: el servidor comprueba todo otra vez al autorizar.
+        Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDevolucionesPendientes' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /comisiones/devoluciones/{devolucionId}/rechazo:
+    post:
+      operationId: rechazarDevolucionDeComision    # CU-33, la otra salida
+      summary: Rechazar o retirar una devolucion de comision pedida
+      description: >-
+        No devuelve plata ni emite documento: queda RECHAZADA con quien, cuando y por que. La rechaza cualquiera con REVERSO_AUTORIZAR
+        que no haya pagado esa comision; quien la pidio puede retirarla y no cuenta como firma. Es final: se pide otra. Repetir el
+        pedido la misma persona responde lo mismo.
+      parameters:
+        - name: devolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazo' }
+      responses:
+        '204':
+          description: Rechazada
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU33-05 DEVOLUCION_NO_AUTORIZABLE (inexistente o ya resuelta) · AP-CU33-06 BENEFICIARIO_NO_DECIDE · AP-CU33-07 MOTIVO_INSUFICIENTE
+        '403':
+          description: Sin permiso
+        '401':
+          description: Sin sesion
+
   /comisiones/devoluciones/{devolucionId}/autorizacion:
     post:
       operationId: autorizarDevolucionDeComision   # CU-33, segundo acto (cuatro ojos)
@@ -306,6 +410,7 @@ paths:
       description: >-
         Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite
         la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04.
+        Quien pago la comision no la pide ni la autoriza: 422 AP-CU33-06.
         Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo
         devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a
         comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.
@@ -800,6 +905,23 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
+    HechoSimulable:
+      type: string
+      description: Cargar saldo y retirar. Cobrar el turno se suma cuando este decidida su tarifa (condicion 147)
+      enum: [RECARGA_ACREDITADA, RETIRO_EJECUTADO]
+    SimulacionDeCosto:
+      type: object
+      additionalProperties: false
+      required: [hecho, monto, montoComision, montoImpuesto, montoTotal, desglose]
+      properties:
+        hecho:         { $ref: '#/components/schemas/HechoSimulable' }
+        monto:         { $ref: '#/components/schemas/Dinero' }
+        montoComision: { $ref: '#/components/schemas/Dinero' }
+        montoImpuesto: { $ref: '#/components/schemas/Dinero' }
+        montoTotal:    { $ref: '#/components/schemas/Dinero' }
+        desglose:
+          type: array
+          items: { $ref: '#/components/schemas/LineaDesglose' }
     SalidaCotizacion:
       type: object
       additionalProperties: false
@@ -840,6 +962,38 @@ components:
           type: [string, 'null']
           format: uuid
           description: presente si se emitio bajo contingencia; lleva su plazo guardado
+    EntradaRechazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    PaginaDeDevolucionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/DevolucionPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DevolucionPendiente:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, devengoId, motivo, detalle, forma, solicitadaEn, monto, moneda, cobrado, yaDevuelto, queda]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        devengoId: { type: string, format: uuid }
+        motivo: { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE] }
+        detalle: { type: string, maxLength: 300 }
+        forma: { type: string, enum: [ABONO_BILLETERA, COMPENSACION, NOTA_CREDITO] }
+        solicitadaPor: { type: string, format: uuid, description: Ausente en las anteriores a los cuatro ojos; esas no se autorizan }
+        solicitadaEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
+        moneda: { type: string, enum: [BOB, USD] }
+        cobrado: { type: string, pattern: '^\d+\.\d{2}$' }
+        yaDevuelto: { type: string, pattern: '^\d+\.\d{2}$' }
+        queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que se puede devolver todavia, sin contar esta }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, SIN_SOLICITANTE, NO_QUEDA], description: Por que quien mira no puede autorizarla }
     EntradaDevolucion:
       type: object
       additionalProperties: false

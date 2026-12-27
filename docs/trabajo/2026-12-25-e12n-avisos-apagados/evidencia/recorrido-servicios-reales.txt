@@ -1,0 +1,18 @@
+personas sinteticas: 4
+1. notificaciones APAGADO; grupos publica «grupo completo» y «fin del pasanaku»
+INSERT 0 1
+INSERT 0 1
+   publicados: 2 · avisos: 0
+2. grupos APAGADO; se enciende notificaciones
+   GRUPO_COMPLETO 2 2
+   PASANAKU_TERMINADO 2 2
+3. grupos encendido otra vez publica LO MISMO
+UPDATE 2
+   GRUPO_COMPLETO 2 2
+   PASANAKU_TERMINADO 2 2
+4. colas de fallos
+   aportaya.grupos.ciclo_cerrado:0:4
+   tema aportaya.grupos.ciclo_cerrado
+   aportaya.grupos.grupo_iniciado:0:4
+   tema aportaya.grupos.grupo_iniciado
+   tema aportaya.grupos.grupo_iniciado.DLT

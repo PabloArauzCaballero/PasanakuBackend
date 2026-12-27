@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU08AsignarRol;
 import bo.aportaya.identidad.aplicacion.CU08RevocarRol;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
@@ -9,15 +10,14 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,6 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU08 {
 
     protected static DSLContext dsl;
+    protected static DSLContext siembra;
     protected static TransactionTemplate transaccion;
     protected static CU08AsignarRol asignar;
     protected static CU08RevocarRol revocar;
@@ -34,18 +35,17 @@ abstract class BaseDeCU08 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
+        siembra = TransaccionesDePrueba.siembra(fuente);
+        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
 
         Datos datos = new Datos(dsl);
         accesos = new AccesosRepositorio();
-        Outbox outbox = new Outbox("identidad");
-        asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), outbox, Reloj.delSistema());
-        revocar = new CU08RevocarRol(datos, accesos, outbox, Reloj.delSistema());
-        fixtura = new FixturaDeIdentidad(dsl);
+        AvisoDeAcceso aviso = Avisos.deIdentidad();
+        asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), aviso, Reloj.delSistema());
+        revocar = new CU08RevocarRol(datos, accesos, aviso, Reloj.delSistema());
+        fixtura = new FixturaDeIdentidad(siembra);
         consumidos = new Consumidos("identidad");
     }
 
@@ -57,7 +57,7 @@ abstract class BaseDeCU08 {
     protected String rechazaLaBase(String sql) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                TransaccionesDePrueba.comoDueno(siembra).execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });
@@ -72,13 +72,13 @@ abstract class BaseDeCU08 {
     }
 
     protected int sesionesVivasDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.sesion"),
                 DSL.field("usuario_id").eq(usuario).and(DSL.field("revocada_en").isNull()));
     }
 
     protected int asignacionesDe(UUID usuario) {
-        return dsl.fetchCount(
+        return siembra.fetchCount(
                 DSL.table("identidad.asignacion_rol"), DSL.field("usuario_id").eq(usuario));
     }
 
@@ -89,7 +89,7 @@ abstract class BaseDeCU08 {
      */
     protected void dejarUnaFilaEnLaBitacora() {
         transaccion.execute(estado -> {
-            dsl.execute(
+            siembra.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,

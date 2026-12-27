@@ -1,0 +1,15 @@
+Después de corregir: por HTTP, sesión PARTICIPANTE y rol svc_nucleo_financiero
+$ integrationTest --tests '*CU13CU15CU16RolReal*' → pruebas 5 fallos 0
+
+Regresión completa de nucleo-financiero (check, test, webTest, contractTest, testBarrido, integrationTest): BUILD SUCCESSFUL in 5m 17s
+  test 175 fallos 0 · webTest 188 fallos 0 · contractTest 16 fallos 0 · testBarrido 4 fallos 0 · integrationTest 829 fallos 0 · salteadas 0
+
+Corridas completas anteriores, en rojo
+1. 66 fallos: «too many clients already». La prueba nueva abría un contexto de Spring con 20 conexiones más. Corregido en la prueba.
+2. 1 fallo: ObligacionConAliadosSemillaRepositorioTest, «cuenta 2.3.02 sembrada con su padre». Clase TEST_BUG, anterior a este trabajo:
+   BaseDeMayorDelSocio inserta 2.3.02 sin cuenta madre y la deja; si corre antes, la semilla hace ON CONFLICT DO NOTHING.
+   Reproducido en SQL sobre una base nueva: tras la semilla, 2.3.01 tiene madre y 2.3.02 no.
+   La corrida 3, con el mismo código, dejó esa prueba antes que las del socio y pasó. No se tocó; se avisó a E1.
+
+verificar_rol_real.py de #989 sobre la unión: nucleo-financiero con_rol_real= 19; las cuatro operaciones de este trabajo no figuran como hueco
+verificar_criterios, verificar_seguridad (26 avisos), verificar_matriz_negativa (0 huecos), verificar_boveda: sin fallas

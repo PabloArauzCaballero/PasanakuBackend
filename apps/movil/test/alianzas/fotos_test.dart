@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:aportaya_diseno/atomos/icono_de_categoria.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -28,20 +29,25 @@ class _Lenta extends ImageProvider<_Lenta> {
 /// H1.S1.M4 · la foto ocupa su lugar desde el principio, tiene respaldo y se decodifica al ancho
 /// que mide en pantalla.
 void main() {
-  Future<void> montar(WidgetTester t, String? url, ImageProvider imagen) =>
-      t.pumpWidget(
-        ProviderScope(
-          overrides: [
-            imagenDeLaTiendaProvider.overrideWithValue((_) => imagen),
-          ],
-          child: MaterialApp(
-            theme: temaDesde(Tokens.claro, Brightness.light),
-            home: Center(
-              child: SizedBox(width: 160, child: FotoDeLaOferta(url: url)),
-            ),
+  Future<void> montar(
+    WidgetTester t,
+    String? url,
+    ImageProvider imagen, {
+    String? categoria,
+  }) => t.pumpWidget(
+    ProviderScope(
+      overrides: [imagenDeLaTiendaProvider.overrideWithValue((_) => imagen)],
+      child: MaterialApp(
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        home: Center(
+          child: SizedBox(
+            width: 160,
+            child: FotoDeLaOferta(url: url, categoria: categoria),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets(
     'correcto: mide lo mismo antes y después de llegar, y entra con un fundido',
@@ -59,6 +65,21 @@ void main() {
       await t.pumpAndSettle();
       expect(opacidad(), 1);
       expect(t.getSize(find.byType(FotoDeLaOferta)), const Size(160, 160));
+    },
+  );
+
+  testWidgets(
+    'sin foto: el ícono de su categoría, o el paquete si no se sabe',
+    (t) async {
+      for (final (categoria, icono) in [
+        ('MASCOTAS', iconoDeCategoria('MASCOTAS')),
+        ('CATEGORIA_NUEVA', iconoDeCategoriaDesconocida),
+        (null, IconosDeMarca.inventario),
+      ]) {
+        await montar(t, null, _Lenta(), categoria: categoria);
+        expect(find.byIcon(icono), findsOneWidget);
+        expect(t.getSize(find.byType(FotoDeLaOferta)), const Size(160, 160));
+      }
     },
   );
 

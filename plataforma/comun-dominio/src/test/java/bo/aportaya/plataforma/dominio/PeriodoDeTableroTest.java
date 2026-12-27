@@ -60,4 +60,26 @@ class PeriodoDeTableroTest {
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new PeriodoDeTablero("2026", null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    @DisplayName("correcto y límite: el anterior conserva la granularidad y cruza el fin de mes, de año y el bisiesto")
+    void anterior() {
+        assertThat(PeriodoDeTablero.de("2026-11-15").anterior().codigo()).isEqualTo("2026-11-14");
+        assertThat(PeriodoDeTablero.de("2028-03-01").anterior().codigo()).isEqualTo("2028-02-29");
+        assertThat(PeriodoDeTablero.de("2027-01").anterior().codigo()).isEqualTo("2026-12");
+        assertThat(PeriodoDeTablero.de("2027").anterior().codigo()).isEqualTo("2026");
+    }
+
+    @Test
+    @DisplayName("límite: la ventana trae cada día una vez, y el mes y el año solo si cerraron dentro de ella")
+    void cerradosEnLosUltimos() {
+        assertThat(PeriodoDeTablero.cerradosEnLosUltimos(3, LocalDate.of(2026, 10, 16)))
+                .extracting(PeriodoDeTablero::codigo)
+                .containsExactly("2026-10-13", "2026-10-14", "2026-10-15");
+        assertThat(PeriodoDeTablero.cerradosEnLosUltimos(3, LocalDate.of(2027, 1, 2)))
+                .extracting(PeriodoDeTablero::codigo)
+                .containsExactly("2026-12-30", "2026-12-31", "2026-12", "2026", "2027-01-01");
+        assertThatThrownBy(() -> PeriodoDeTablero.cerradosEnLosUltimos(0, LocalDate.now()))
+                .isInstanceOf(ErrorDeDominio.class);
+    }
 }

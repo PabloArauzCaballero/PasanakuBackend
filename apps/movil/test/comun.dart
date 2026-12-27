@@ -231,3 +231,18 @@ Future<void> teclearMonto(WidgetTester t, String texto) async {
     await t.pump();
   }
 }
+
+/// Escribe con el teclado abierto en un teléfono angosto, lo cierra y termina: así queda bajada la
+/// pantalla en el uso real.
+Future<void> conTeclado(
+  WidgetTester t,
+  Future<void> Function() escribir,
+) async {
+  t.view.physicalSize = const Size(360, 640);
+  t.view.viewInsets = const FakeViewPadding(bottom: 300);
+  addTearDown(t.view.resetViewInsets);
+  await asentar(t);
+  await escribir();
+  t.view.resetViewInsets();
+  await asentar(t);
+}

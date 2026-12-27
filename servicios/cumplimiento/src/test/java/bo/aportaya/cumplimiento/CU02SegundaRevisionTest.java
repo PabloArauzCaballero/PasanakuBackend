@@ -130,11 +130,15 @@ class CU02SegundaRevisionTest extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.calificacion_riesgo_cliente WHERE usuario_id = ? AND vigente_hasta IS NULL AND nivel = 'ALTO'",
                         persona.usuarioId()))
                 .isEqualTo(1);
-        // El reintento no publico los topes dos veces: un solo evento de elevacion.
+        // El reintento no completo otra diligencia, y el nivel de riesgo de la persona no sale por la mensajeria.
         assertThat(contar(
-                        "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = 'cumplimiento.diligencia_elevada' AND payload->>'usuarioId' = ?::text",
+                        "SELECT count(*)::int FROM cumplimiento.debida_diligencia WHERE usuario_id = ? AND estado = 'COMPLETA'",
                         persona.usuarioId()))
                 .isEqualTo(1);
+        assertThat(
+                        contar(
+                                "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE jsonb_exists(payload, 'nivelRiesgo')"))
+                .isZero();
     }
 
     @Test

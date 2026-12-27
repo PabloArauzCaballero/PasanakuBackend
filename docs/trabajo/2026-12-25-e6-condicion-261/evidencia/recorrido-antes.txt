@@ -1,0 +1,30 @@
+
+== A · descargo aceptado con el recargo impago
+cuota de Bs 500 vencida, sin pagar; saldo en billetera: Bs 1000.00
+trabajo diario -> cuota EN_MORA | recargo de Bs 10.00
+expediente abierto solo por el aviso de mora
+POST descargo -> 201 {'descargoId': '524e2bda-c2ef-4ecb-ae72-b2dd713315e4', 'estado': 'PRESENTADO', 'esNuevo': True}
+POST descargo/resolucion aceptado -> 200 {'descargoId': '524e2bda-c2ef-4ecb-ae72-b2dd713315e4', 'estadoDelDescargo': 'ACEPTADO', 'estadoDelExpediente': 'SUBSANADO'}
+esperando 60 s (tres corridas de los trabajos y Kafka)...
+eventos de garantia: ['garantia.descargo_resuelto publicado=true', 'garantia.incumplimiento_declarado publicado=true']
+recargo despues del descargo aceptado: ['PENDIENTE', '10.00', '0.00']
+lo que ve en su lista -> 200 [('APORTE_PERIODICO', None, 'EN_MORA'), ('RECARGO_MORA', None, 'PENDIENTE')]
+paga el recargo DESPUES del descargo aceptado -> 201 {'pagoId': 'e4d4076a-441d-4d40-b25c-cbe119b9e164', 'obligacionId': '9af8556c-4893-48b9-969e-a0b727d157a2', 'estadoObligacion': 'PENDIENTE', 'pendiente': {'monto': '10.00', 'moneda': 'BOB'}, 'esNuevo': True, 'estadoPago': 'EN_PROCESO'}
+  billetera: Bs 1000.00 -> Bs 990.00
+saldo final de la billetera: Bs 990.00 | recargo: ['PAGADO', '0.00', '10.00']
+reembolsos: 0
+
+== B · el recargo ya estaba pagado
+cuota de Bs 500 vencida, sin pagar; saldo en billetera: Bs 1000.00
+trabajo diario -> cuota PENDIENTE | recargo de Bs 10.00
+expediente abierto solo por el aviso de mora
+paga el recargo ANTES del descargo -> 201 {'pagoId': 'ab658f2a-8dd8-477d-ba5d-f8f07b383638', 'obligacionId': '8a3b49b9-5204-4ad4-8fd3-ad8b42f7dbed', 'estadoObligacion': 'PENDIENTE', 'pendiente': {'monto': '10.00', 'moneda': 'BOB'}, 'esNuevo': True, 'estadoPago': 'EN_PROCESO'}
+  billetera: Bs 1000.00 -> Bs 990.00
+POST descargo -> 201 {'descargoId': '6cf58aea-ec09-4d52-b88a-1e8706937836', 'estado': 'PRESENTADO', 'esNuevo': True}
+POST descargo/resolucion aceptado -> 200 {'descargoId': '6cf58aea-ec09-4d52-b88a-1e8706937836', 'estadoDelDescargo': 'ACEPTADO', 'estadoDelExpediente': 'SUBSANADO'}
+esperando 60 s (tres corridas de los trabajos y Kafka)...
+eventos de garantia: ['garantia.descargo_resuelto publicado=true', 'garantia.incumplimiento_declarado publicado=true']
+recargo despues del descargo aceptado: ['PAGADO', '0.00', '10.00']
+lo que ve en su lista -> 200 [('APORTE_PERIODICO', None, 'EN_MORA')]
+saldo final de la billetera: Bs 990.00 | recargo: ['PAGADO', '0.00', '10.00']
+reembolsos: 0

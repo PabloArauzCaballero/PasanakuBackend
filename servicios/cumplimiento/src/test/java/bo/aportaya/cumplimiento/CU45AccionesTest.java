@@ -38,13 +38,15 @@ class CU45AccionesTest extends EscenarioDeAcciones {
 
     @Test
     @DisplayName(
-            "Dado un oficio registrado con plazo vencido · Cuando el oficial responde desde el backoffice · Entonces se usa el plazo guardado y se abre el hallazgo aunque el cliente no mande plazo")
+            "Dado un oficio registrado con plazo vencido · Cuando una persona prepara la respuesta y otra la aprueba desde el backoffice · Entonces se usa el plazo guardado y se abre el hallazgo aunque el cliente no mande plazo")
     void plazoGuardado() {
         UUID id = registrado(OffsetDateTime.now(ZoneOffset.UTC).minusDays(1));
         var oficial = operador(fixtura.usuario());
 
-        var r = transaccion.execute(
-                t -> acciones().responderRequerimiento(id, "https://oficios.bo/r/" + oficio, oficial));
+        String url = "https://oficios.bo/r/" + oficio;
+        transaccion.execute(t -> acciones().prepararRespuesta(id, url, operador(fixtura.usuario())));
+
+        var r = transaccion.execute(t -> acciones().aprobarRespuesta(id, url, oficial));
 
         assertThat(r.esNuevo()).isTrue();
         assertThat(contar(
@@ -77,16 +79,29 @@ class CU45AccionesTest extends EscenarioDeAcciones {
     }
 
     @Test
-    @DisplayName("reintento: el mismo oficial respondiendo con la misma respuesta recibe la que ya hay")
+    @DisplayName("reintento: preparar o aprobar dos veces lo mismo, la misma persona, devuelve lo que ya hay")
     void reintentoDeLaRespuesta() {
         UUID id = registrado(OffsetDateTime.now(ZoneOffset.UTC).plusDays(5));
-        var oficial = operador(fixtura.usuario());
+        var prepara = operador(fixtura.usuario());
+        var aprueba = operador(fixtura.usuario());
         String url = "https://oficios.bo/r/" + oficio;
-        transaccion.execute(t -> acciones().responderRequerimiento(id, url, oficial));
 
-        var otra = transaccion.execute(t -> acciones().responderRequerimiento(id, url, oficial));
-
-        assertThat(otra.esNuevo()).isFalse();
+        assertThat(transaccion
+                        .execute(t -> acciones().prepararRespuesta(id, url, prepara))
+                        .esNuevo())
+                .isTrue();
+        assertThat(transaccion
+                        .execute(t -> acciones().prepararRespuesta(id, url, prepara))
+                        .esNuevo())
+                .isFalse();
+        assertThat(transaccion
+                        .execute(t -> acciones().aprobarRespuesta(id, url, aprueba))
+                        .esNuevo())
+                .isTrue();
+        assertThat(transaccion
+                        .execute(t -> acciones().aprobarRespuesta(id, url, aprueba))
+                        .esNuevo())
+                .isFalse();
     }
 
     @Test
@@ -102,24 +117,11 @@ class CU45AccionesTest extends EscenarioDeAcciones {
     }
 
     @Test
-    @DisplayName("rechaza con AP-CU45-01 que otra persona responda un oficio ya respondido")
-    void rechazaSegundaRespuesta() {
-        UUID id = registrado(OffsetDateTime.now(ZoneOffset.UTC).plusDays(5));
-        transaccion.execute(
-                t -> acciones().responderRequerimiento(id, "https://oficios.bo/r/1", operador(fixtura.usuario())));
-        rechazaCon(
-                "AP-CU45-01",
-                () -> transaccion.execute(t ->
-                        acciones().responderRequerimiento(id, "https://oficios.bo/r/2", operador(fixtura.usuario()))));
-    }
-
-    @Test
-    @DisplayName("rechaza con AP-CU45-01 responder un requerimiento que no existe")
+    @DisplayName("rechaza con AP-CU45-01 preparar una respuesta para un requerimiento que no existe")
     void rechazaInexistente() {
         rechazaCon(
                 "AP-CU45-01",
                 () -> transaccion.execute(t -> acciones()
-                        .responderRequerimiento(
-                                UUID.randomUUID(), "https://oficios.bo/r/x", operador(fixtura.usuario()))));
+                        .prepararRespuesta(UUID.randomUUID(), "https://oficios.bo/r/x", operador(fixtura.usuario()))));
     }
 }

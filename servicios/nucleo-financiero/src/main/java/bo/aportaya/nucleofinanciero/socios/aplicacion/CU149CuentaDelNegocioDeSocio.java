@@ -13,6 +13,8 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -20,9 +22,11 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -70,6 +74,7 @@ public class CU149CuentaDelNegocioDeSocio {
     private final RegistroDeIdempotencia idempotencia;
     private final Reloj reloj;
     private final Duration enfriamiento;
+    private final Outbox outbox;
 
     public CU149CuentaDelNegocioDeSocio(
             Datos datos,
@@ -81,7 +86,9 @@ public class CU149CuentaDelNegocioDeSocio {
             HuellaDeCuenta huella,
             RegistroDeIdempotencia idempotencia,
             Reloj reloj,
+            Outbox outbox,
             @Value("${aportaya.socios.retiros.enfriamiento:PT72H}") Duration enfriamiento) {
+        this.outbox = outbox;
         this.datos = datos;
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = new TransactionTemplate(transacciones);
@@ -150,6 +157,7 @@ public class CU149CuentaDelNegocioDeSocio {
                                 : "La confirmacion de segundo factor no es valida, vencio o ya se uso: pedi una nueva.");
             });
             cuentas.turnarse(dsl, socioId);
+            boolean teniaOtra = cuentas.vigente(dsl, socioId).isPresent();
             OffsetDateTime hasta = ahora.plus(enfriamiento);
             UUID id = cuentas.registrar(
                             dsl,
@@ -165,8 +173,28 @@ public class CU149CuentaDelNegocioDeSocio {
                             CodigoError.de(11, 4),
                             "Esa cuenta ya esta registrada para otro negocio: una cuenta es de un solo socio."));
             cuentas.anotarRegistro(dsl, ctx.usuarioId(), clave, huellaPedido, id, ahora, hasta.plus(RASTRO_EXTRA));
+            avisar(dsl, socioId, id, teniaOtra, ctx);
             return cuentas.porId(dsl, id).orElseThrow();
         }));
+    }
+
+    /**
+     * Control contra fraude: quien maneja el negocio se entera de que cambio la cuenta que recibe su plata, aunque el cambio lo
+     * haya hecho otro. Con el cambio y no despues (outbox), y solo identificadores: ni el numero ni el titular.
+     */
+    private void avisar(DSLContext dsl, UUID socioId, UUID instrumentoId, boolean teniaOtra, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.cuenta_de_negocio_registrada",
+                        "instrumento_fondeo",
+                        instrumentoId,
+                        Map.of(
+                                "socioComercialId", socioId.toString(),
+                                "instrumentoId", instrumentoId.toString(),
+                                "registradaPor", ctx.usuarioId().toString(),
+                                "motivo", teniaOtra ? "CAMBIO" : "ALTA"),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     public CuentaDelNegocio verificar(UUID socioId, boolean verificar, String clave, ContextoSesion ctx) {

@@ -98,7 +98,7 @@
           ],
           "variable": []
         },
-        "description": "## Trae del aliado el catalogo y crea una version nueva si cambio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `sincronizarCatalogoDeInversion` |\n| **Ruta** | `POST /api/v1/inversiones/productos/sincronizacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Trae del aliado el catalogo y crea una version nueva si cambio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `sincronizarCatalogoDeInversion` |\n| **Ruta** | `POST /api/v1/inversiones/productos/sincronizacion` |\n| **Permiso** | `INVERSIONES_SINCRONIZAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -170,7 +170,7 @@
           ],
           "variable": []
         },
-        "description": "## Trae del aliado el ultimo valor publicado de cada fondo (append-only)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `sincronizarValoresDeCuota` |\n| **Ruta** | `POST /api/v1/inversiones/valores-cuota/sincronizacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Trae del aliado el ultimo valor publicado de cada fondo (append-only)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `sincronizarValoresDeCuota` |\n| **Ruta** | `POST /api/v1/inversiones/valores-cuota/sincronizacion` |\n| **Permiso** | `INVERSIONES_SINCRONIZAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -865,7 +865,7 @@
           ],
           "variable": []
         },
-        "description": "## Devengo diario de los DPF abiertos (idempotente por posicion y fecha)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `correrDevengoDeDpf` |\n| **Ruta** | `POST /api/v1/inversiones/devengos` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Devengo diario de los DPF abiertos (idempotente por posicion y fecha)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `correrDevengoDeDpf` |\n| **Ruta** | `POST /api/v1/inversiones/devengos` |\n| **Permiso** | `INVERSIONES_PROCESAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\"\n}",
@@ -1414,7 +1414,7 @@
           ],
           "variable": []
         },
-        "description": "## Reintenta ahora las instrucciones pendientes al libro, sin esperas ni tope de intentos\n\nLo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano por una persona de plataforma. La clave de idempotencia se reserva: repetirla con el mismo contenido devuelve el resultado guardado.\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `reintentarInstruccionesAlLibro` |\n| **Ruta** | `POST /api/v1/inversiones/instrucciones/reintento` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Reintenta ahora las instrucciones pendientes al libro, sin esperas ni tope de intentos\n\nLo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano por una persona de plataforma. La clave de idempotencia se reserva: repetirla con el mismo contenido devuelve el resultado guardado.\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `reintentarInstruccionesAlLibro` |\n| **Ruta** | `POST /api/v1/inversiones/instrucciones/reintento` |\n| **Permiso** | `INVERSIONES_PROCESAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"limite\": 1\n}",
@@ -1503,7 +1503,7 @@
             }
           ]
         },
-        "description": "## Las ultimas corridas de los trabajos (sincronizaciones, devengo, reintentos) y como terminaron\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `listarCorridasDeInversiones` |\n| **Ruta** | `GET /api/v1/inversiones/corridas` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las ultimas corridas de los trabajos (sincronizaciones, devengo, reintentos) y como terminaron\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `inversiones` |\n| **Operacion** | `listarCorridasDeInversiones` |\n| **Ruta** | `GET /api/v1/inversiones/corridas` |\n| **Permiso** | `INVERSIONES_PROCESAR` |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

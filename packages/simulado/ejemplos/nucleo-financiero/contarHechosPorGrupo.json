@@ -1,0 +1,45 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "contarHechosPorGrupo",
+  "metodo": "get",
+  "ruta": "/contabilidad/hechos/conteo-por-grupo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupos": [
+          {
+            "grupoId": "08ce4546-624a-4c86-8a84-39c06b18c1cc",
+            "hechos": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupos": [
+          {
+            "grupoId": "08ce4546-624a-4c86-8a84-39c06b18c1cc",
+            "hechos": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU72-07",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-contarHechosPorGrupo-rechazo"
+      }
+    }
+  }
+}

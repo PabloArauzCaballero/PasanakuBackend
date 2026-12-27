@@ -30,10 +30,10 @@ import org.springframework.web.bind.annotation.RestController;
  * generada {@link QrApi} entera: una segunda clase que la implementara duplicaria los mapeos.
  *
  * <ul>
- *   <li>{@code emitirAvisoDePagoSimulado}: por referencia, {@code ADMIN_PLATAFORMA}.
+ *   <li>{@code emitirAvisoDePagoSimulado}: por referencia, {@code PAGO_SIMULAR}.
  *   <li>{@code consultarMiPagoSimulado} / {@code simularAvisoDeMiPago} (EJEC-18, app): el pago propio; lo ajeno, 404.
  *   <li>{@code listarPagosSimuladosDelGrupo} / {@code emitirAvisosSimuladosDelGrupo} (EJEC-18, backoffice):
- *       {@code ADMIN_PLATAFORMA}.
+ *       {@code PAGO_SIMULAR}.
  * </ul>
  *
  * La logica, la pertenencia y la bitacora viven en {@link CU100EmitirAvisoDePagoSimulado} y
@@ -56,7 +56,7 @@ public class PasarelaSimuladaController implements QrApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PAGO_SIMULAR")
     public ResponseEntity<SalidaAvisoSimulado> emitirAvisoDePagoSimulado(EntradaAvisoSimulado cuerpo) {
         Traza.marcarCasoDeUso("CU-100", cuerpo.getReferenciaProveedor());
         return ResponseEntity.ok(salida(avisos.emitir(cuerpo.getReferenciaProveedor(), sesion.actual())));
@@ -83,7 +83,7 @@ public class PasarelaSimuladaController implements QrApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PAGO_SIMULAR")
     public ResponseEntity<PagosSimuladosDelGrupo> listarPagosSimuladosDelGrupo(UUID grupoId, UUID periodoId) {
         Traza.marcarCasoDeUso("CU-100", grupoId.toString());
         var items = simulacion.delGrupo(grupoId, Optional.ofNullable(periodoId), sesion.actual()).stream()
@@ -93,7 +93,7 @@ public class PasarelaSimuladaController implements QrApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("PAGO_SIMULAR")
     public ResponseEntity<SalidaAvisosSimuladosDelGrupo> emitirAvisosSimuladosDelGrupo(
             UUID grupoId, EntradaAvisosSimuladosDelGrupo cuerpo) {
         Traza.marcarCasoDeUso("CU-100", grupoId.toString());

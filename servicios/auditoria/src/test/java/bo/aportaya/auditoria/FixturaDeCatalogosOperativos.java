@@ -10,6 +10,7 @@ import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.CatalogosOperativosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -66,7 +67,7 @@ final class FixturaDeCatalogosOperativos {
 
     /** A synthetic catalog (code {@code PRUEBA_<random>}) with two active elements: {@code a-1} and {@code a-2}. */
     static String catalogoDePrueba(DSLContext dslFixtura) {
-        String codigo = "PRUEBA_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        String codigo = "PRUEBA_" + SufijoUnico.nuevo().toUpperCase();
         UUID id = UUID.randomUUID();
         OffsetDateTime fecha = OffsetDateTime.of(2026, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
         dslFixtura

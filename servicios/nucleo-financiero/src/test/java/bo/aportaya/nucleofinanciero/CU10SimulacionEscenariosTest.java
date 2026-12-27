@@ -1,12 +1,11 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU10ConsultarRecargasPendientes;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RecargasPorPreguntarRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -70,7 +69,7 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
         return new CU10ConsultarRecargasPendientes(
                 transaccion.getTransactionManager(),
                 new Datos(dsl),
-                new OrdenRecargaRepositorio(),
+                new RecargasPorPreguntarRepositorio(),
                 flujo,
                 Reloj.delSistema(),
                 10_000L);
@@ -200,36 +199,39 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
     @Test
     @DisplayName(
-            "Dado un cobro del banco posterior al vencimiento de la orden · Cuando corre la consulta · Entonces hay una discrepancia y no se acredita")
+            "Dado un cobro del banco posterior al vencimiento de la orden · Cuando corre la consulta · Entonces se acredita: la persona pagó, aunque tarde")
     void pagadoVencido() {
         UUID orden = pedir("esc-vencido", "70.00");
-        OffsetDateTime expira = (OffsetDateTime) dsl.fetchOne(
-                        "UPDATE nucleo_financiero.orden_recarga SET expira_en = now() + interval '1 hour' WHERE id = ? RETURNING expira_en",
-                        orden)
-                .get(0);
-        banco.pagadoEn(
-                orden, "70.00", expira.withOffsetSameInstant(ZoneOffset.UTC).plusSeconds(1));
+        // Pagada un segundo despues de vencer, y el trabajo que vence todavia no corrio.
+        OffsetDateTime expira = OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(5);
+        dsl.execute(
+                "UPDATE nucleo_financiero.orden_recarga SET solicitada_en = ?::timestamptz, expira_en = ?::timestamptz WHERE id = ?",
+                expira.minusMinutes(30),
+                expira,
+                orden);
+        banco.pagadoEn(orden, "70.00", expira.plusSeconds(1));
 
-        replica().consultar(sistema, 10);
+        flujo.forzarConsulta(orden, tesoreria);
 
-        assertThat(saldo()).isZero();
-        assertThat(creditos()).isZero();
-        assertThat(discrepancias(orden, "ESTADO_CONTRADICTORIO")).isEqualTo(1);
-        assertThat(eventos(orden, "discrepancia_detectada")).isEqualTo(1);
+        assertThat(saldo()).isEqualTo(70);
+        assertThat(creditos()).isEqualTo(1);
+        assertThat(discrepancias(orden, "ESTADO_CONTRADICTORIO")).isZero();
     }
 
     @Test
     @DisplayName(
-            "Dada una orden ya expirada que el banco cobró · Cuando tesorería fuerza la consulta · Entonces hay una discrepancia y no se acredita")
+            "Dada una orden ya expirada que el banco cobró · Cuando tesorería fuerza la consulta · Entonces se acredita una sola vez y no queda ninguna discrepancia")
     void pagadoDespuesDeExpirada() {
         UUID orden = pedir("esc-expirada", "70.00");
         dsl.execute("UPDATE nucleo_financiero.orden_recarga SET estado = 'EXPIRADA' WHERE id = ?", orden);
         banco.pagado(orden, "70.00");
 
-        assertThatThrownBy(() -> flujo.forzarConsulta(orden, tesoreria)).isInstanceOf(ErrorDeNegocio.class);
+        flujo.forzarConsulta(orden, tesoreria);
+        flujo.forzarConsulta(orden, tesoreria);
 
-        assertThat(saldo()).isZero();
-        assertThat(discrepancias(orden, "ESTADO_CONTRADICTORIO")).isEqualTo(1);
+        assertThat(saldo()).isEqualTo(70);
+        assertThat(creditos()).isEqualTo(1);
+        assertThat(discrepancias(orden, "ESTADO_CONTRADICTORIO")).isZero();
     }
 
     @Test
@@ -247,12 +249,15 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
         var corrida = replica().consultar(sistema, 10);
 
-        // Nada se mueve y el trabajo no se cae. OJO (U3): este es el limite de recarga DEL PERIODO, no el saldo maximo
-        // (ese se rechaza antes de cobrar); hoy esta orden queda PENDIENTE sin discrepancia y falta decidirlo.
+        // Nada se mueve y el trabajo no se cae: la plata que entro queda registrada para Tesoreria (CU-174).
         assertThat(corrida.acreditadas()).isZero();
         assertThat(saldo()).isEqualTo(800);
         assertThat(creditos()).isEqualTo(1);
         assertThat(estado(segunda)).isEqualTo("PENDIENTE");
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.recarga_sin_acreditar WHERE orden_recarga_id = ? AND motivo = 'LIMITE_SUPERADO'",
+                        segunda))
+                .isEqualTo(1);
     }
 
     @Test

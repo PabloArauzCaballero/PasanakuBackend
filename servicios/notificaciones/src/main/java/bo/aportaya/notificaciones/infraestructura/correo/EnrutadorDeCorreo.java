@@ -46,7 +46,8 @@ public class EnrutadorDeCorreo implements AdaptadorMensajeria {
         if (gmail.isEmpty()) {
             return new Resultado(false, null, PROVEEDOR_NO_CONFIGURADO);
         }
-        if (!cupo.hayLugar(envioId)) {
+        var prioridad = cupo.prioridadDe(envioId);
+        if (!cupo.hayLugar(prioridad)) {
             return new Resultado(false, null, CupoDeCorreo.TOPE_DIARIO);
         }
         Resultado resultado = contenidos
@@ -54,7 +55,7 @@ public class EnrutadorDeCorreo implements AdaptadorMensajeria {
                 .map(c -> gmail.get().enviar(destinatario, c.asunto(), c.texto(), claveIdempotencia))
                 .orElseGet(() -> new Resultado(false, null, SIN_CONTENIDO));
         if (resultado.aceptado()) {
-            cupo.salioUno();
+            cupo.salioUno(prioridad);
         }
         return resultado;
     }

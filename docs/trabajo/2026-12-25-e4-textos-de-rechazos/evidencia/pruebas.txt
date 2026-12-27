@@ -1,0 +1,9 @@
+2026-12-25, sobre 3d06cb021. Datos sinteticos.
+
+flutter analyze: No issues found!
+flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true
+06:12 +2894 ~2: All tests passed!      (las 2 omitidas ya estaban: no son de este cambio)
+
+Con un codigo AP-CU65-77 agregado a proposito a grupos.yaml, la prueba nueva falla:
+correcto: cada codigo de grupos tiene texto, o dice por que no [E]
+  Actual: ['AP-CU65-77']

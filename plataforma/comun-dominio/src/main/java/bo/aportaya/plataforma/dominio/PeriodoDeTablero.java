@@ -47,6 +47,16 @@ public record PeriodoDeTablero(String codigo, Periodo rango) {
                 String.valueOf(anio), Periodo.de(LocalDate.of(anio, 1, 1), LocalDate.of(anio, 12, 31)));
     }
 
+    /** El periodo inmediatamente anterior, de la misma granularidad: el dia, el mes o el año previo. */
+    public PeriodoDeTablero anterior() {
+        LocalDate diaPrevio = rango.inicio().minusDays(1);
+        return switch (codigo.length()) {
+            case 4 -> anio(diaPrevio.getYear());
+            case 7 -> mes(YearMonth.from(diaPrevio));
+            default -> dia(diaPrevio);
+        };
+    }
+
     /** Los periodos que CIERRAN con el dia de ayer: siempre ayer; el mes, si ayer fue fin de mes; el año, si fin de año. */
     public static List<PeriodoDeTablero> cerradosAl(LocalDate hoy) {
         LocalDate ayer = hoy.minusDays(1);
@@ -57,6 +67,18 @@ public record PeriodoDeTablero(String codigo, Periodo rango) {
         }
         if (hoy.getDayOfYear() == 1) {
             cerrados.add(anio(ayer.getYear()));
+        }
+        return List.copyOf(cerrados);
+    }
+
+    /** Lo que cerro en los ultimos {@code dias} dias, del mas viejo al mas nuevo: cada dia, y el mes y el año si cerraron. */
+    public static List<PeriodoDeTablero> cerradosEnLosUltimos(int dias, LocalDate hoy) {
+        if (dias < 1) {
+            throw new ErrorDeDominio("La ventana es de al menos un dia.");
+        }
+        var cerrados = new ArrayList<PeriodoDeTablero>();
+        for (int atras = dias - 1; atras >= 0; atras--) {
+            cerrados.addAll(cerradosAl(hoy.minusDays(atras)));
         }
         return List.copyOf(cerrados);
     }

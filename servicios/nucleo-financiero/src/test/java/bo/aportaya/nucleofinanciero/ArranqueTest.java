@@ -41,7 +41,8 @@ class ArranqueTest {
             "/contabilidad",
             "/recargas-de-prueba",
             "/billeteras-de-socio",
-            "/pagos-de-prueba");
+            "/pagos-de-prueba",
+            "/extractos");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {

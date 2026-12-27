@@ -124,4 +124,72 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('la acción queda a la vista aunque el detalle no entre', () {
+    Future<void> montar(
+      WidgetTester t, {
+      double escala = 1,
+      double teclado = 0,
+    }) async {
+      t.view
+        ..physicalSize = const Size(360, 740)
+        ..devicePixelRatio = 1
+        ..viewInsets = FakeViewPadding(bottom: teclado);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        conTema(
+          // Como la abre la app: sobre la pantalla (no dentro de un Scaffold, que se queda con
+          // el alto del teclado) y corrida hacia arriba por quien la muestra.
+          Material(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: teclado),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: HojaDeConfirmacion(
+                  titulo: 'Confirmá',
+                  detalle: const SizedBox(height: 2000),
+                  textoConfirmar: 'Pagar Bs 10,00',
+                  onConfirmar: () {},
+                ),
+              ),
+            ),
+          ),
+          pantallaEntera: true,
+          escala: escala,
+        ),
+      );
+    }
+
+    final accion = find.text('Pagar Bs 10,00');
+
+    testWidgets('correcto: sin desplazar se puede tocar', (t) async {
+      await montar(t);
+      expect(accion.hitTestable(), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('límite: con el teclado abierto también', (t) async {
+      await montar(t, teclado: 280);
+      expect(accion.hitTestable(), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('límite: con la letra al doble va al final, sin desborde', (
+      t,
+    ) async {
+      await montar(t, escala: 2);
+      expect(t.takeException(), isNull);
+      await t.scrollUntilVisible(
+        accion,
+        400,
+        scrollable: find
+            .descendant(
+              of: find.byType(HojaDeConfirmacion),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(accion.hitTestable(), findsOneWidget);
+    });
+  });
 }

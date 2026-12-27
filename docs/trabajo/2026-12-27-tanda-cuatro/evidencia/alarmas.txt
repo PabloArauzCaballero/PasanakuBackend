@@ -1,0 +1,296 @@
+# ensayo_alarmas.sh sobre la union de las nueve piezas
+ENSAYO DE ALARMAS · 2026-12-27T15:12:31Z · contenedor t4-alarmas · puerto 26717
+
+== F0 base desechable con el esquema real y los catalogos
+   siembra de catalogos: 0 error(es)
+   roles sembrados por el catalogo: 53
+-- personal sintetico con su rol (el catalogo de roles es el sembrado; ADMIN_PLATAFORMA queda SIN persona a proposito)
+
+== F1 una base recien creada: suenan SOLO las tres que avisan que algo no empezo a funcionar
+   OK ALR-06 ALR-25 ALR-28 
+
+== F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)
+[ALR-01] brecha_de_caja: en orden
+[ALR-02] atraso_de_aportes: en orden
+[ALR-03] cola_detenida: en orden
+[ALR-04] conciliacion_vencida: en orden
+[ALR-07] control_de_operaciones: en orden
+[ALR-05] correo_cerca_del_tope: en orden
+[ALR-36] servicio_con_errores: sin evaluar (falta --prometheus)
+[ALR-37] proveedor_fallando: sin evaluar (falta --prometheus)
+[ALR-38] servicio_sin_senal: sin evaluar (falta --prometheus)
+[ALR-39] mensajes_en_cola_muerta: sin evaluar (falta --prometheus)
+[ALR-09] compras_trabadas: sin evaluar (falta --prometheus)
+[ALR-10] errores_de_la_app_sin_registrar: sin evaluar (falta --prometheus)
+[ALR-11] dinero_sin_asentar: en orden
+[ALR-12] libro_contable_apagado: sin evaluar (falta --prometheus)
+[ALR-13] devoluciones_sin_resolver: en orden
+[ALR-55] plata_sin_acreditar: en orden
+[ALR-14] asientos_sin_sellar: sin evaluar (falta --prometheus)
+[ALR-15] control_del_sello_detenido: sin evaluar (falta --prometheus)
+[ALR-16] aviso_de_seguridad_sin_salir: en orden
+[ALR-17] sin_superusuario: sin evaluar (falta --prometheus)
+[ALR-18] compras_a_medio_pedir: en orden
+[ALR-19] restituciones_pendientes: en orden
+[ALR-21] historia_alterada: en orden
+[ALR-22] cuentas_que_no_cuadran: en orden
+[ALR-23] proveedor_contradice: en orden
+[ALR-24] cuenta_de_negocio_sin_avisar: sin evaluar (falta --prometheus)
+[ALR-25] cotizacion_por_vencer: en orden
+[ALR-26] control_de_cadenas_detenido: sin evaluar (falta --prometheus)
+[ALR-27] saldos_contables_distintos: en orden
+[ALR-28] control_de_saldos_detenido: en orden
+[ALR-29] cuentas_de_cobro_sin_comprobar: sin evaluar (falta --prometheus)
+[ALR-33] falta_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+[ALR-34] sobra_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+[ALR-43] prueba_de_alarmas: en orden
+[ALR-20] requerimiento_por_vencer: en orden
+[ALR-41] aprobada_sin_activar: en orden
+[ALR-06] administrador_sin_correo: en orden
+[ALR-59] hechos_de_la_empresa_sin_asentar: en orden
+[ALR-60] accesos_de_negocio_sin_avisar: en orden
+[ALR-67] control_del_erp_incompleto: sin evaluar (falta --prometheus)
+[ALR-61] cuota_debitada_sin_figurar_pagada: en orden
+[ALR-62] pago_automatico_sin_pedir: en orden
+[ALR-68] accesos_de_negocio_sin_verificar: en orden
+[ALR-69] accesos_de_negocio_sin_marcar: sin evaluar (falta --prometheus)
+[ALR-54] caso_retenido: en orden
+[ALR-70] avisos_de_mora_demorados: en orden
+[ALR-71] grupo_perfecto_sin_resolver: en orden
+[ALR-72] entrega_devuelta_sin_saber_de_quien: en orden
+AVISO: umbrales sinteticos (apto_produccion=false); fijarlos es decision de operaciones y tesoreria.
+   OK rc=0
+
+== F2 INYECCION de los seis incidentes
+   [ALR-01] brecha_de_caja: DISPARADA (1) -> responsable (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+   [ALR-02] atraso_de_aportes: DISPARADA (1) -> responsable (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-02-atraso-de-aportes.md
+   [ALR-03] cola_detenida: DISPARADA (4) -> escalamiento (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-03-cola-detenida.md
+   [ALR-04] conciliacion_vencida: DISPARADA (1) -> responsable (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-04-conciliacion-vencida.md
+   [ALR-07] control_de_operaciones: DISPARADA (1) -> responsable (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-07-control-de-operaciones.md
+   [ALR-05] correo_cerca_del_tope: en orden
+   [ALR-36] servicio_con_errores: sin evaluar (falta --prometheus)
+   [ALR-37] proveedor_fallando: sin evaluar (falta --prometheus)
+   [ALR-38] servicio_sin_senal: sin evaluar (falta --prometheus)
+   [ALR-39] mensajes_en_cola_muerta: sin evaluar (falta --prometheus)
+   [ALR-09] compras_trabadas: sin evaluar (falta --prometheus)
+   [ALR-10] errores_de_la_app_sin_registrar: sin evaluar (falta --prometheus)
+   [ALR-11] dinero_sin_asentar: en orden
+   [ALR-12] libro_contable_apagado: sin evaluar (falta --prometheus)
+   [ALR-13] devoluciones_sin_resolver: en orden
+   [ALR-55] plata_sin_acreditar: en orden
+   [ALR-14] asientos_sin_sellar: sin evaluar (falta --prometheus)
+   [ALR-15] control_del_sello_detenido: sin evaluar (falta --prometheus)
+   [ALR-16] aviso_de_seguridad_sin_salir: en orden
+   [ALR-17] sin_superusuario: sin evaluar (falta --prometheus)
+   [ALR-18] compras_a_medio_pedir: en orden
+   [ALR-19] restituciones_pendientes: en orden
+   [ALR-21] historia_alterada: en orden
+   [ALR-22] cuentas_que_no_cuadran: en orden
+   [ALR-23] proveedor_contradice: en orden
+   [ALR-24] cuenta_de_negocio_sin_avisar: sin evaluar (falta --prometheus)
+   [ALR-25] cotizacion_por_vencer: en orden
+   [ALR-26] control_de_cadenas_detenido: sin evaluar (falta --prometheus)
+   [ALR-27] saldos_contables_distintos: en orden
+   [ALR-28] control_de_saldos_detenido: en orden
+   [ALR-29] cuentas_de_cobro_sin_comprobar: sin evaluar (falta --prometheus)
+   [ALR-33] falta_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-34] sobra_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-43] prueba_de_alarmas: en orden
+   [ALR-20] requerimiento_por_vencer: en orden
+   [ALR-41] aprobada_sin_activar: en orden
+   [ALR-06] administrador_sin_correo: en orden
+   [ALR-59] hechos_de_la_empresa_sin_asentar: en orden
+   [ALR-60] accesos_de_negocio_sin_avisar: en orden
+   [ALR-67] control_del_erp_incompleto: sin evaluar (falta --prometheus)
+   [ALR-61] cuota_debitada_sin_figurar_pagada: en orden
+   [ALR-62] pago_automatico_sin_pedir: en orden
+   [ALR-68] accesos_de_negocio_sin_verificar: en orden
+   [ALR-69] accesos_de_negocio_sin_marcar: sin evaluar (falta --prometheus)
+   [ALR-54] caso_retenido: DISPARADA (1) -> escalamiento (1 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-54-caso-retenido.md
+   [ALR-70] avisos_de_mora_demorados: en orden
+   [ALR-71] grupo_perfecto_sin_resolver: en orden
+   [ALR-72] entrega_devuelta_sin_saber_de_quien: en orden
+   AVISO: umbrales sinteticos (apto_produccion=false); fijarlos es decision de operaciones y tesoreria.
+   deteccion (inyeccion -> alarma): 5044 ms
+
+== F3 el responsable por rol, el escalamiento y el cuerpo de la notificacion
+   ALR-01 CRITICA  nivel=responsable  rol=TESORERIA              runbook existe=True cuerpo valido=True
+   ALR-02 ALTA     nivel=responsable  rol=SOPORTE                runbook existe=True cuerpo valido=True
+   ALR-03 ALTA     nivel=escalamiento rol=RESPONSABLE_SEGURIDAD  runbook existe=True cuerpo valido=True
+   ALR-04 CRITICA  nivel=responsable  rol=TESORERIA              runbook existe=True cuerpo valido=True
+   ALR-07 CRITICA  nivel=responsable  rol=OFICIAL_CUMPLIMIENTO   runbook existe=True cuerpo valido=True
+   ALR-54 CRITICA  nivel=escalamiento rol=RESPONSABLE_SEGURIDAD  runbook existe=True cuerpo valido=True
+   EntradaNotificacion exige ['datos', 'destinatarioId', 'evento']; alarmas registradas: 6
+
+== F4 una alarma abierta NO se repite en el registro (se informa como vigente)
+   [ALR-01] brecha_de_caja: VIGENTE (1) desde 2026-12-27T15:12:51.438457+00:00
+   [ALR-02] atraso_de_aportes: VIGENTE (1) desde 2026-12-27T15:12:51.756401+00:00
+   [ALR-03] cola_detenida: VIGENTE (4) desde 2026-12-27T15:12:52.198612+00:00
+   [ALR-04] conciliacion_vencida: VIGENTE (1) desde 2026-12-27T15:12:52.518132+00:00
+   [ALR-07] control_de_operaciones: VIGENTE (1) desde 2026-12-27T15:12:52.855573+00:00
+   [ALR-05] correo_cerca_del_tope: en orden
+   [ALR-36] servicio_con_errores: sin evaluar (falta --prometheus)
+   [ALR-37] proveedor_fallando: sin evaluar (falta --prometheus)
+   [ALR-38] servicio_sin_senal: sin evaluar (falta --prometheus)
+   [ALR-39] mensajes_en_cola_muerta: sin evaluar (falta --prometheus)
+   [ALR-09] compras_trabadas: sin evaluar (falta --prometheus)
+   [ALR-10] errores_de_la_app_sin_registrar: sin evaluar (falta --prometheus)
+   [ALR-11] dinero_sin_asentar: en orden
+   [ALR-12] libro_contable_apagado: sin evaluar (falta --prometheus)
+   [ALR-13] devoluciones_sin_resolver: en orden
+   [ALR-55] plata_sin_acreditar: en orden
+   [ALR-14] asientos_sin_sellar: sin evaluar (falta --prometheus)
+   [ALR-15] control_del_sello_detenido: sin evaluar (falta --prometheus)
+   [ALR-16] aviso_de_seguridad_sin_salir: en orden
+   [ALR-17] sin_superusuario: sin evaluar (falta --prometheus)
+   [ALR-18] compras_a_medio_pedir: en orden
+   [ALR-19] restituciones_pendientes: en orden
+   [ALR-21] historia_alterada: en orden
+   [ALR-22] cuentas_que_no_cuadran: en orden
+   [ALR-23] proveedor_contradice: en orden
+   [ALR-24] cuenta_de_negocio_sin_avisar: sin evaluar (falta --prometheus)
+   [ALR-25] cotizacion_por_vencer: en orden
+   [ALR-26] control_de_cadenas_detenido: sin evaluar (falta --prometheus)
+   [ALR-27] saldos_contables_distintos: en orden
+   [ALR-28] control_de_saldos_detenido: en orden
+   [ALR-29] cuentas_de_cobro_sin_comprobar: sin evaluar (falta --prometheus)
+   [ALR-33] falta_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-34] sobra_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-43] prueba_de_alarmas: en orden
+   [ALR-20] requerimiento_por_vencer: en orden
+   [ALR-41] aprobada_sin_activar: en orden
+   [ALR-06] administrador_sin_correo: en orden
+   [ALR-59] hechos_de_la_empresa_sin_asentar: en orden
+   [ALR-60] accesos_de_negocio_sin_avisar: en orden
+   [ALR-67] control_del_erp_incompleto: sin evaluar (falta --prometheus)
+   [ALR-61] cuota_debitada_sin_figurar_pagada: en orden
+   [ALR-62] pago_automatico_sin_pedir: en orden
+   [ALR-68] accesos_de_negocio_sin_verificar: en orden
+   [ALR-69] accesos_de_negocio_sin_marcar: sin evaluar (falta --prometheus)
+   [ALR-54] caso_retenido: VIGENTE (1) desde 2026-12-27T15:12:55.575060+00:00
+   [ALR-70] avisos_de_mora_demorados: en orden
+   [ALR-71] grupo_perfecto_sin_resolver: en orden
+   [ALR-72] entrega_devuelta_sin_saber_de_quien: en orden
+
+== F5 RESPUESTA segun los procedimientos (docs/operacion/alarmas/*) y resolucion
+   [ALR-01] brecha_de_caja: RESUELTA tras 9.9 s
+   [ALR-02] atraso_de_aportes: RESUELTA tras 9.7 s
+   [ALR-03] cola_detenida: RESUELTA tras 9.4 s
+   [ALR-04] conciliacion_vencida: RESUELTA tras 9.2 s
+   [ALR-07] control_de_operaciones: RESUELTA tras 9.0 s
+   [ALR-05] correo_cerca_del_tope: en orden
+   [ALR-36] servicio_con_errores: sin evaluar (falta --prometheus)
+   [ALR-37] proveedor_fallando: sin evaluar (falta --prometheus)
+   [ALR-38] servicio_sin_senal: sin evaluar (falta --prometheus)
+   [ALR-39] mensajes_en_cola_muerta: sin evaluar (falta --prometheus)
+   [ALR-09] compras_trabadas: sin evaluar (falta --prometheus)
+   [ALR-10] errores_de_la_app_sin_registrar: sin evaluar (falta --prometheus)
+   [ALR-11] dinero_sin_asentar: en orden
+   [ALR-12] libro_contable_apagado: sin evaluar (falta --prometheus)
+   [ALR-13] devoluciones_sin_resolver: en orden
+   [ALR-55] plata_sin_acreditar: en orden
+   [ALR-14] asientos_sin_sellar: sin evaluar (falta --prometheus)
+   [ALR-15] control_del_sello_detenido: sin evaluar (falta --prometheus)
+   [ALR-16] aviso_de_seguridad_sin_salir: en orden
+   [ALR-17] sin_superusuario: sin evaluar (falta --prometheus)
+   [ALR-18] compras_a_medio_pedir: en orden
+   [ALR-19] restituciones_pendientes: en orden
+   [ALR-21] historia_alterada: en orden
+   [ALR-22] cuentas_que_no_cuadran: en orden
+   [ALR-23] proveedor_contradice: en orden
+   [ALR-24] cuenta_de_negocio_sin_avisar: sin evaluar (falta --prometheus)
+   [ALR-25] cotizacion_por_vencer: en orden
+   [ALR-26] control_de_cadenas_detenido: sin evaluar (falta --prometheus)
+   [ALR-27] saldos_contables_distintos: en orden
+   [ALR-28] control_de_saldos_detenido: en orden
+   [ALR-29] cuentas_de_cobro_sin_comprobar: sin evaluar (falta --prometheus)
+   [ALR-33] falta_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-34] sobra_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-43] prueba_de_alarmas: en orden
+   [ALR-20] requerimiento_por_vencer: en orden
+   [ALR-41] aprobada_sin_activar: en orden
+   [ALR-06] administrador_sin_correo: en orden
+   [ALR-59] hechos_de_la_empresa_sin_asentar: en orden
+   [ALR-60] accesos_de_negocio_sin_avisar: en orden
+   [ALR-67] control_del_erp_incompleto: sin evaluar (falta --prometheus)
+   [ALR-61] cuota_debitada_sin_figurar_pagada: en orden
+   [ALR-62] pago_automatico_sin_pedir: en orden
+   [ALR-68] accesos_de_negocio_sin_verificar: en orden
+   [ALR-69] accesos_de_negocio_sin_marcar: sin evaluar (falta --prometheus)
+   [ALR-54] caso_retenido: RESUELTA tras 8.7 s
+   [ALR-70] avisos_de_mora_demorados: en orden
+   [ALR-71] grupo_perfecto_sin_resolver: en orden
+   [ALR-72] entrega_devuelta_sin_saber_de_quien: en orden
+   respuesta + verificacion: 3613 ms
+
+== F6 sin nadie a quien avisar la alarma FALLA en voz alta (rc=4), no calla
+   [ALR-01] brecha_de_caja: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+   [ALR-02] atraso_de_aportes: en orden
+   [ALR-03] cola_detenida: en orden
+   [ALR-04] conciliacion_vencida: en orden
+   [ALR-07] control_de_operaciones: en orden
+   [ALR-05] correo_cerca_del_tope: en orden
+   [ALR-36] servicio_con_errores: sin evaluar (falta --prometheus)
+   [ALR-37] proveedor_fallando: sin evaluar (falta --prometheus)
+   [ALR-38] servicio_sin_senal: sin evaluar (falta --prometheus)
+   [ALR-39] mensajes_en_cola_muerta: sin evaluar (falta --prometheus)
+   [ALR-09] compras_trabadas: sin evaluar (falta --prometheus)
+   [ALR-10] errores_de_la_app_sin_registrar: sin evaluar (falta --prometheus)
+   [ALR-11] dinero_sin_asentar: en orden
+   [ALR-12] libro_contable_apagado: sin evaluar (falta --prometheus)
+   [ALR-13] devoluciones_sin_resolver: en orden
+   [ALR-55] plata_sin_acreditar: en orden
+   [ALR-14] asientos_sin_sellar: sin evaluar (falta --prometheus)
+   [ALR-15] control_del_sello_detenido: sin evaluar (falta --prometheus)
+   [ALR-16] aviso_de_seguridad_sin_salir: en orden
+   [ALR-17] sin_superusuario: sin evaluar (falta --prometheus)
+   [ALR-18] compras_a_medio_pedir: en orden
+   [ALR-19] restituciones_pendientes: en orden
+   [ALR-21] historia_alterada: en orden
+   [ALR-22] cuentas_que_no_cuadran: en orden
+   [ALR-23] proveedor_contradice: en orden
+   [ALR-24] cuenta_de_negocio_sin_avisar: sin evaluar (falta --prometheus)
+   [ALR-25] cotizacion_por_vencer: en orden
+   [ALR-26] control_de_cadenas_detenido: sin evaluar (falta --prometheus)
+   [ALR-27] saldos_contables_distintos: en orden
+   [ALR-28] control_de_saldos_detenido: en orden
+   [ALR-29] cuentas_de_cobro_sin_comprobar: sin evaluar (falta --prometheus)
+   [ALR-33] falta_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-34] sobra_dinero_en_custodia: APAGADA: el calculo de la funcion esta en revision; hoy podria avisar un faltante que no existe (orquestadora, 2026-12-25)
+   [ALR-43] prueba_de_alarmas: en orden
+   [ALR-20] requerimiento_por_vencer: en orden
+   [ALR-41] aprobada_sin_activar: en orden
+   [ALR-06] administrador_sin_correo: en orden
+   [ALR-59] hechos_de_la_empresa_sin_asentar: en orden
+   [ALR-60] accesos_de_negocio_sin_avisar: en orden
+   [ALR-67] control_del_erp_incompleto: sin evaluar (falta --prometheus)
+   [ALR-61] cuota_debitada_sin_figurar_pagada: en orden
+   [ALR-62] pago_automatico_sin_pedir: en orden
+   [ALR-68] accesos_de_negocio_sin_verificar: en orden
+   [ALR-69] accesos_de_negocio_sin_marcar: sin evaluar (falta --prometheus)
+   [ALR-54] caso_retenido: en orden
+   [ALR-70] avisos_de_mora_demorados: en orden
+   [ALR-71] grupo_perfecto_sin_resolver: en orden
+   [ALR-72] entrega_devuelta_sin_saber_de_quien: en orden
+   OK rc=4 (alarma sin destinatario)
+
+== F7 ALR-68: un acceso de un negocio sin verificar suena, y calla cuando se aplica
+   [ALR-68] accesos_de_negocio_sin_verificar: DISPARADA (1) -> ninguno (0 destinatario/s) · procedimiento docs/operacion/alarmas/ALR-68-accesos-de-negocio-sin-verificar.md
+   OK resuelta
+
+== REGISTRO DE RESPUESTA (alarmas.jsonl, resumido)
+   15:12:51 DISPARADA ALR-01 CRITICA  conteo=1 avisado_a=TESORERIA procedimiento=docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+   15:12:51 DISPARADA ALR-02 ALTA     conteo=1 avisado_a=SOPORTE procedimiento=docs/operacion/alarmas/ALR-02-atraso-de-aportes.md
+   15:12:52 DISPARADA ALR-03 ALTA     conteo=4 avisado_a=RESPONSABLE_SEGURIDAD procedimiento=docs/operacion/alarmas/ALR-03-cola-detenida.md
+   15:12:52 DISPARADA ALR-04 CRITICA  conteo=1 avisado_a=TESORERIA procedimiento=docs/operacion/alarmas/ALR-04-conciliacion-vencida.md
+   15:12:52 DISPARADA ALR-07 CRITICA  conteo=1 avisado_a=OFICIAL_CUMPLIMIENTO procedimiento=docs/operacion/alarmas/ALR-07-control-de-operaciones.md
+   15:12:55 DISPARADA ALR-54 CRITICA  conteo=1 avisado_a=RESPONSABLE_SEGURIDAD procedimiento=docs/operacion/alarmas/ALR-54-caso-retenido.md
+   15:13:01 RESUELTA  ALR-01 duracion=9.9 s
+   15:13:01 RESUELTA  ALR-02 duracion=9.7 s
+   15:13:01 RESUELTA  ALR-03 duracion=9.4 s
+   15:13:01 RESUELTA  ALR-04 duracion=9.2 s
+   15:13:01 RESUELTA  ALR-07 duracion=9.0 s
+   15:13:04 RESUELTA  ALR-54 duracion=8.7 s
+   15:13:05 DISPARADA ALR-01 CRITICA  conteo=1 avisado_a=None procedimiento=docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+fallas: 0
+ENSAYO DE ALARMAS: PASS

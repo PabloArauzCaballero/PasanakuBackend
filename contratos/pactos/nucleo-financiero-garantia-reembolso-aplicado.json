@@ -1,0 +1,49 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "garantia",
+ "version": 1,
+ "descripcion": "Reembolso (CU-19) ya aplicado al libro: la plata volvió a la billetera de quien pagó. garantia lo consume para descontar de su fondo un recargo por mora reembolsado, entero o en parte. Trae también el cobro original porque puede llegar antes que aporte_aplicado. Productor: ConsumoDeReembolsos (nucleo-financiero) por su outbox, en la misma transacción que el contra-asiento. Consumidor: IngresoAlFondo vía ConsumidorDeReembolsosAplicadosKafka. Lo comparten CUReembolsoDeRecargoTest#cumpleElPactoConGarantia (productor) y ConsumidorDeReembolsosAplicadosKafkaTest#pactoConNucleo (consumidor).",
+ "topico": "aportaya.nucleo_financiero.reembolso_aplicado",
+ "tipo": "nucleo_financiero.reembolso_aplicado",
+ "agregado": "reembolso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "reembolsoId": "uuid",
+  "pagoId": "uuid",
+  "grupoId": "uuid",
+  "transaccionOriginalId": "uuid de la transacción de billetera que cobró",
+  "transaccionDevolucionId": "uuid de la transacción de billetera que devolvió",
+  "montoOriginal": "lo cobrado, cadena decimal con dos decimales",
+  "monto": "lo devuelto en este reembolso, cadena decimal con dos decimales",
+  "moneda": "ISO-4217, la misma para los dos importes",
+  "destino": "FONDO_GARANTIA | GRUPO: de qué billetera salió la devolución, que es la que recibió el cobro. El recargo de quien esperó (aporte_aplicado con destino QUIEN_ESPERO) fue a la del grupo: acá es GRUPO"
+ },
+ "consumidorExige": [
+  "transaccionOriginalId",
+  "transaccionDevolucionId",
+  "grupoId",
+  "montoOriginal",
+  "monto",
+  "moneda",
+  "destino"
+ ],
+ "ejemplo": {
+  "reembolsoId": "e0000000-0000-4000-8000-000000000011",
+  "pagoId": "e0000000-0000-4000-8000-000000000001",
+  "grupoId": "e0000000-0000-4000-8000-000000000003",
+  "transaccionOriginalId": "e0000000-0000-4000-8000-000000000004",
+  "transaccionDevolucionId": "e0000000-0000-4000-8000-000000000012",
+  "montoOriginal": "25.00",
+  "monto": "10.00",
+  "moneda": "BOB",
+  "destino": "FONDO_GARANTIA"
+ },
+ "garantias": [
+  "garantia descuenta UNA vez por transaccionDevolucionId y solo si destino es FONDO_GARANTIA",
+  "el orden entre aporte_aplicado y reembolso_aplicado no cambia el saldo del fondo",
+  "garantia no resta un importe de otra moneda que la de su fondo"
+ ]
+}

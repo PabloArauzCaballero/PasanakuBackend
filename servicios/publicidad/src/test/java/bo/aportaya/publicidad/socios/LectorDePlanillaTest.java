@@ -11,6 +11,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * H2.S2.M1 · la plantilla y el lector de la planilla (CU-144) en sus tres niveles: correcto (el lector lee su PROPIA
@@ -45,6 +47,46 @@ class LectorDePlanillaTest {
         assertThat(filas.get(0).get("texto")).isEqualTo("Linda, grande");
         assertThat(filas.get(0).get("precio")).isEqualTo("12,5");
         assertThat(filas.get(0).get("stock")).isNull();
+    }
+
+    @Test
+    @DisplayName(
+            "límite: el CSV que guarda Excel en español (punto y coma) se lee igual, y una coma en el texto no separa")
+    void puntoYComa() {
+        String csv = "\uFEFFtitulo;texto;precio;stock;entregaEstimadaDias;categoria;imagen;vigenteHasta\r\n"
+                + "Taza;Azul, 300 ml;45.00;;3;HOGAR;a.jpg;\r\n";
+        assertThat(PlanillaDeCatalogo.leer(csv.getBytes(StandardCharsets.UTF_8), "CSV"))
+                .singleElement()
+                .satisfies(f -> assertThat(f)
+                        .containsEntry("texto", "Azul, 300 ml")
+                        .containsEntry("precio", "45.00")
+                        .containsEntry("imagen", "a.jpg"));
+    }
+
+    @ParameterizedTest(name = "[{0}] {1} → {2}")
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                ",|45.5|45.50",
+                ",|1240|1240.00",
+                ",|45.50|45.50",
+                ",|45.505|45.505",
+                ",|1.240|1.240",
+                ";|45,5|45.50",
+                ";|1240|1240.00",
+                ";|45.5|45.50",
+                ";|1.240,00|1.240,00",
+                ";|1.240|1.240",
+                ";|-5|-5",
+                ";|gratis|gratis"
+            })
+    @DisplayName("cuadre del precio de un CSV: se completan los centavos y nunca se adivina un separador de miles")
+    void precioDeCsv(String separador, String escrito, String leido) {
+        String csv = String.join(separador, PlanillaDeCatalogo.COLUMNAS) + "\n"
+                + String.join(separador, "Taza", "", escrito, "", "3", "HOGAR", "a.jpg", "") + "\n";
+        assertThat(PlanillaDeCatalogo.leer(csv.getBytes(StandardCharsets.UTF_8), "CSV"))
+                .singleElement()
+                .satisfies(f -> assertThat(f).containsEntry("precio", leido));
     }
 
     @Test

@@ -23,7 +23,7 @@ const rol = (n: number) => ({
   descripcion: 'Rol de prueba', esSistema: false, permisos: ['TABLERO_VER'],
 })
 const SOLICITUDES = [
-  { id: '0b10c0e0-0000-4000-8000-00000000b001', tipo: 'CREAR', codigo: 'ROL_PENDIENTE', nombre: 'Rol pendiente de aprobación', permisos: ['REVERSO_AUTORIZAR'], motivo: 'Nuevo puesto aprobado', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-11-25T10:00:00Z' },
+  { id: '0b10c0e0-0000-4000-8000-00000000b001', tipo: 'CREAR', codigo: 'ROL_PENDIENTE', nombre: 'Rol pendiente de aprobación', permisos: ['REVERSO_AUTORIZAR'], motivo: 'Nuevo puesto aprobado', propuestaPor: '0b10c0e0-0000-4000-8000-000000000999', propuestaEn: '2026-11-25T10:00:00Z', venceEn: '2099-12-02T10:00:00Z', recibirian: [], permisosDeRiesgo: ['REVERSO_AUTORIZAR'] },
 ]
 const permiso = (codigo: string, riesgo: string) => ({ id: `p-${codigo}`, codigo, descripcion: 'Permiso de prueba', recurso: 'x', accion: 'y', nivelRiesgo: riesgo, exigeMotivo: false, requiereMfa: false })
 

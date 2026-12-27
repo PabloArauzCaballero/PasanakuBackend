@@ -1,0 +1,14 @@
+$ integrationTest --tests "*CU28EntregaPagada*"   (sin la escritura nueva)
+CU28EntregaPagadaTest > correcto · al confirmarse el pago guarda el neto pagado y la fecha de la orden acreditada, no la bolsa FAILED
+    expected: 5874.45
+     but was: 0.00
+CU28EntregaPagadaTest > reintento · la misma confirmacion otra vez, y otra con distinta referencia, no cambian la entrega FAILED
+    Expecting actual not to be null
+CU28EntregaPagadaTest > limite · el pago que se confirma tarde, con la orden retenida, tambien deja su fecha y su monto FAILED
+    expected: 6000.00
+     but was: 0.00
+5 tests completed, 3 failed
+
+$ el mismo comando, con el cambio
+BUILD SUCCESSFUL in 1m 25s
+<testsuite name="bo.aportaya.entregas.CU28EntregaPagadaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T19:05:52.318Z" time="34.207"

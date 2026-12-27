@@ -32,6 +32,7 @@ class CU14Test extends BaseDeBilletera {
         return Dinero.de(monto, Moneda.BOB);
     }
 
+    /** {@code ctx}: quien pide el reverso, ajeno a las dos billeteras (R-BIL-46). */
     private record Movida(UUID transaccion, UUID origen, UUID destino, ContextoSesion ctx) {}
 
     /** Una transferencia ya aplicada: es lo que se va a reversar. */
@@ -53,7 +54,7 @@ class CU14Test extends BaseDeBilletera {
                         Optional.empty(),
                         Optional.empty()),
                 ctx));
-        return new Movida(t.transaccionId(), origen, destino, ctx);
+        return new Movida(t.transaccionId(), origen, destino, contextoDe(fixtura.usuario()));
     }
 
     @Test

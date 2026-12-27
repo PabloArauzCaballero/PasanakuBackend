@@ -185,7 +185,7 @@ class GruposInicioYEtapaWebTest {
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "0.00"));
         }
 
-        private ResultActions crear(String etapaMinima, int cupos, String aporte) throws Exception {
+        private ResultActions crear(String etapaMinima, int cupos, String aporte, String... mas) throws Exception {
             String etapa = etapaMinima == null ? "" : ",\"etapaMinima\":\"" + etapaMinima + "\"";
             return mvc.perform(post("/grupos")
                     .with(Sesiones.como("ORGANIZADOR", "GRUPO_CREAR"))
@@ -195,15 +195,19 @@ class GruposInicioYEtapaWebTest {
                             """
                             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"%s","moneda":"BOB"},
                              "periodicidad":"MENSUAL","cupos":%d,"diaCobro":5,
-                             "fechaDeInicio":"2026-12-01"%s}
+                             "fechaDeInicio":"2026-12-01"%s%s}
                             """
-                                    .formatted(aporte, cupos, etapa)));
+                                    .formatted(aporte, cupos, etapa, String.join("", mas))));
+        }
+
+        private CU20CrearGrupo.EntradaCreacion enviada() {
+            var laEntrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
+            verify(cu20).ejecutar(laEntrada.capture(), any());
+            return laEntrada.getValue();
         }
 
         private BigDecimal minimaGuardada() {
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            return entrada.getValue().reputacionMinima();
+            return enviada().reputacionMinima();
         }
 
         @Test
@@ -265,18 +269,24 @@ class GruposInicioYEtapaWebTest {
                     .andExpect(status().isAccepted())
                     .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()));
             verify(afuera, never()).etapaDe(any());
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            assertThat(entrada.getValue().etapaMinimaPedida()).isNull();
+            assertThat(enviada().etapaMinimaPedida()).isNull();
         }
 
         @Test
         @DisplayName("la etapa PEDIDA viaja al caso de uso (es la que entra en la huella del alta)")
         void laEtapaPedidaViaja() throws Exception {
             crear("BAJA", 10, "500.00").andExpect(status().isAccepted());
-            var entrada = ArgumentCaptor.forClass(CU20CrearGrupo.EntradaCreacion.class);
-            verify(cu20).ejecutar(entrada.capture(), any());
-            assertThat(entrada.getValue().etapaMinimaPedida()).isEqualTo("BAJA");
+            assertThat(enviada().etapaMinimaPedida()).isEqualTo("BAJA");
+            assertThat(enviada().topeDelRecargo()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("el tope del recargo que fija el grupo llega al caso de uso con su moneda")
+        void topeDelRecargo() throws Exception {
+            crear("BAJA", 10, "500.00", ",\"topeRecargoMora\":{\"monto\":\"35.50\",\"moneda\":\"USD\"}")
+                    .andExpect(status().isAccepted());
+            assertThat(enviada().topeDelRecargo().map(t -> t.moneda() + " " + t))
+                    .contains("USD 35.50");
         }
 
         @Test

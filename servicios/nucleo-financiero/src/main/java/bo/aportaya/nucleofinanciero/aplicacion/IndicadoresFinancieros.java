@@ -9,21 +9,20 @@ import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import java.util.ArrayList;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
  * Tableros · los indicadores de FINANZAS cuyo dueño es el mayor: saldo cargado, saldo retirado, intereses por mora
- * cobrados y comisiones cobradas. Las definiciones (formula, fuente, minimo de casos) viven en
+ * cobrados, aportes y comisiones cobradas. Las definiciones (formula, fuente, minimo de casos) viven en
  * {@code infra/seeders/minimos/23-indicadores-tableros.json}; la privacidad por minimo de casos la aplica CU-98 al publicar.
  *
- * <p>En bolivianos: el plan de cuentas minimo solo tiene cuentas en BOB (ver application.yml, cuentas logicas).
+ * <p>Un calculo por moneda, nunca sumadas (regla 91.1.2). La que no tuvo operaciones sale sin valor, con su motivo.
  */
 @Component
 public class IndicadoresFinancieros implements CalculadorDeIndicadores {
-
-    private static final Moneda MONEDA = Moneda.BOB;
 
     private final IndicadoresDelMayorRepositorio mayor;
 
@@ -33,19 +32,35 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        var rango = periodo.rango();
-        return List.of(
-                dinero("SALDO_CARGADO", "Saldo cargado", mayor.porTipoDeTransaccion(dsl, "RECARGA", rango, MONEDA)),
-                dinero("SALDO_RETIRADO", "Saldo retirado", mayor.porTipoDeTransaccion(dsl, "RETIRO", rango, MONEDA)),
-                dinero(
-                        "INTERESES_MORA_COBRADOS",
-                        "Intereses por mora cobrados",
-                        mayor.porTipoDeTransaccion(dsl, "RECARGO_MORA", rango, MONEDA)),
-                dinero("COMISIONES_COBRADAS", "Comisiones cobradas", mayor.ingresosPorComision(dsl, rango, MONEDA)));
+        var calculados = new ArrayList<Calculado>();
+        for (Moneda moneda : Moneda.values()) {
+            calculados.add(porTipo(dsl, periodo, moneda, "RECARGA", "SALDO_CARGADO", "Saldo cargado"));
+            calculados.add(porTipo(dsl, periodo, moneda, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"));
+            // Contiene a lo que se pago tarde (PENDIENTES_COBRADOS_PROPIO, de aportes), que las areas ya ven: restando
+            // quedaria lo de quienes pagaron a tiempo, que pueden ser muy pocos (ADR-098).
+            calculados.add(porTipo(dsl, periodo, moneda, "APORTE_A_GRUPO", "APORTES_COBRADOS", "Aportes cobrados")
+                    .soloParaElLibro());
+            calculados.add(porTipo(
+                    dsl, periodo, moneda, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"));
+            calculados.add(dinero(
+                            "COMISIONES_COBRADAS",
+                            "Comisiones cobradas",
+                            mayor.ingresosPorComision(dsl, periodo.rango(), moneda))
+                    .con(mayor.personasPorComision(dsl, periodo.rango(), moneda)));
+        }
+        return List.copyOf(calculados);
+    }
+
+    private Calculado porTipo(
+            DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String tipo, String codigo, String nombre) {
+        return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), moneda))
+                .con(mayor.personasPorTipo(dsl, tipo, periodo.rango(), moneda));
     }
 
     private static Calculado dinero(String codigo, String nombre, Total total) {
         var definicion = new Definicion(codigo, Unidad.DINERO, 0, false);
-        return new Calculado(Indicador.publicar(definicion, Medicion.de(total.total(), total.casos()), null), nombre);
+        // El mayor solo agrega: recalcular el dia da su valor verdadero, tambien si despues se reverso una operacion.
+        return Calculado.reconstruible(
+                Indicador.publicar(definicion, Medicion.de(total.total(), total.casos()), null), nombre);
     }
 }

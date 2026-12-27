@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
+import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BloqueoEnLista;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeBloqueos;
@@ -29,11 +30,17 @@ abstract class RutasDeBloqueosDeLaBilletera extends RutasDeReversosDeLaBilletera
 
     private SesionDeLaPeticion sesionDelBloqueo;
     private CuatroOjos personaDelBloqueo;
+    private InteresEnLaBilletera interesDelBloqueo;
     private CU17BloquearPorAutoridad bloqueos;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
-    void conBloqueos(SesionDeLaPeticion sesion, CuatroOjos cuatroOjos, CU17BloquearPorAutoridad bloqueos) {
+    void conBloqueos(
+            SesionDeLaPeticion sesion,
+            CuatroOjos cuatroOjos,
+            CU17BloquearPorAutoridad bloqueos,
+            InteresEnLaBilletera interes) {
+        this.interesDelBloqueo = interes;
         this.sesionDelBloqueo = sesion;
         this.personaDelBloqueo = cuatroOjos;
         this.bloqueos = bloqueos;
@@ -92,7 +99,10 @@ abstract class RutasDeBloqueosDeLaBilletera extends RutasDeReversosDeLaBilletera
         Traza.marcarCasoDeUso("CU-17", bloqueoId.toString());
         // Levanta una persona, desde su token: una identidad de servicio no firma el levantamiento.
         personaDelBloqueo.actor();
-        var salida = bloqueos.levantar(bloqueoId, sesionDelBloqueo.actual());
+        var ctx = sesionDelBloqueo.actual();
+        // R-BIL-46: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
+        var ajenos = interesDelBloqueo.ajenosAlBloqueo(bloqueoId, ctx.usuarioId(), ctx);
+        var salida = bloqueos.levantar(bloqueoId, ajenos, ctx);
         var respuesta = new SalidaLevantamientoBloqueo();
         respuesta.setBloqueoId(salida.bloqueoId());
         respuesta.setEstado(SalidaLevantamientoBloqueo.EstadoEnum.fromValue(salida.estado()));

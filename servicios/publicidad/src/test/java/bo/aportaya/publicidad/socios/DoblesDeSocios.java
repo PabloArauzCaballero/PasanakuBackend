@@ -54,6 +54,9 @@ final class DoblesDeSocios {
         /** El resultado de una persona puntual, por su documento (los beneficiarios finales). */
         final Map<String, String> porDocumento = new HashMap<>();
 
+        /** Si cumplimiento avisa que cotejo contra listas inventadas. */
+        boolean simuladas = false;
+
         @Override
         public Optional<Cribado> cribar(Pedido pedido, String clave) {
             if (caida) {
@@ -72,7 +75,7 @@ final class DoblesDeSocios {
             String r = pedido.beneficiario() == null
                     ? resultado
                     : porDocumento.getOrDefault(pedido.beneficiario().documento(), "SIN_COINCIDENCIA");
-            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
+            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r, simuladas)));
         }
     }
 
@@ -100,9 +103,23 @@ final class DoblesDeSocios {
         }
 
         @Override
+        public String guardarEscribiendo(String carpeta, Escritura contenido, String tipoMime) {
+            var salida = new java.io.ByteArrayOutputStream();
+            try {
+                contenido.en(salida);
+            } catch (java.io.IOException imposible) {
+                throw new java.io.UncheckedIOException(imposible);
+            }
+            return guardar(carpeta, salida.toByteArray(), tipoMime);
+        }
+
+        @Override
         public byte[] leer(String claveObjeto) {
-            if (caido || !objetos.containsKey(claveObjeto)) {
-                throw new AlmacenNoDisponible("almacen de prueba sin el objeto", null);
+            if (caido) {
+                throw new AlmacenNoDisponible("almacen de prueba caido", null);
+            }
+            if (!objetos.containsKey(claveObjeto)) {
+                throw new ArchivoInexistente(null);
             }
             return objetos.get(claveObjeto).clone();
         }

@@ -17,7 +17,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 ## Actores y disparador
 
 - **Actor principal:** participante.
-- **Disparadores:** apertura del período; recordatorio; débito programado
+- **Disparadores:** apertura del período; recordatorio; débito programado (todavía no disponible)
   autorizado.
 
 ## Precondiciones
@@ -56,7 +56,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
    - se registra el [[asiento_contable]].
-4. Si hay débito programado, la [[retencion_saldo]] creada el día de la
+4. Si hay débito programado (todavía no disponible: ninguna cuota se cobra sola), la [[retencion_saldo]] creada el día de la
    autorización se ejecuta en la fecha ([[CU-13 Retener y liberar saldo]]).
 5. Se evalúan umbrales UIF sobre la operación.
 6. Si vence sin pagar, se aplica recargo como **obligación nueva** que apunta a la
@@ -74,7 +74,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
 | 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
-| 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
+| 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
@@ -177,7 +177,7 @@ export const ErroresCU21 = {
 | --- | --- | --- |
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
-| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo. Trae `automatico` y `avisar`: de los intentos automáticos se avisa el primer fallo y el del último día de gracia; con `avisar` en `false` no se manda nada | — (consume `nucleo_financiero.aporte_no_aplicado`) |
 | `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
@@ -227,6 +227,11 @@ Cuando se paga
 Entonces responde EN_PROCESO y sigue pendiente
 Y recién con el débito queda PAGADO
 
+Dada una cuota con pago automático, sin saldo y tres días de gracia
+Cuando se intenta cada día hasta el último antes de la mora
+Entonces se avisa solo el primer fallo y el del último día
+Y después de la gracia no se intenta más
+
 Dada una cuota con la gracia vencida y un pago en proceso
 Cuando corre la mora
 Entonces espera
@@ -247,6 +252,18 @@ Entonces cada obligación recibe un pago distinto
 Dado un pago no conciliado con el extracto
 Cuando se intenta cerrar el día
 Entonces el cierre_diario no puede marcarse cuadrado
+
+Dados dos grupos con topes distintos y la misma cuota vencida
+Cuando corre el recargo diario
+Entonces cada uno paga hasta su propio tope, a la tasa de siempre
+
+Dado un grupo en dolares con la cuota vencida
+Cuando corre el recargo diario
+Entonces paga hasta su tope en dolares, o hasta el general leido en dolares
+
+Dado un grupo que no fijo su tope
+Cuando se inicia y corre el recargo diario
+Entonces rige la politica general y no nace una politica del grupo
 
 Dado un aporte vencido con política de mora
 Cuando corre el proceso diario
@@ -472,11 +489,39 @@ Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
 
+Dado quien tiene una cuota que venció ayer y otra que vence hoy
+Cuando se pregunta qué tiene vencido
+Entonces figura la de ayer, aunque esté en gracia, y no la de hoy
+
+Dado quien se retira con una cuota vencida y otra por vencer
+Cuando aportes recibe su retiro
+Entonces la vencida se sigue debiendo y la otra se anula sin caer en mora
+
+Dado un período al que solo le falta la cuota de quien se retira
+Cuando aportes recibe su retiro
+Entonces el período queda recaudado y avisa una sola vez
+
+Dado quien pagó una parte de la cuota y se retira
+Cuando aportes recibe su retiro
+Entonces la cuota queda en lo que pagó, y esa plata sigue contando en el recaudo
+
+Dado un retiro que se procesa antes que la apertura del período
+Cuando llega la apertura con esa persona adentro
+Entonces su cuota nace anulada y las demás no
+
 Dada una cuota de Bs 500 con Bs 200 pagados
 Cuando otro servicio pregunta cuánto le falta aportar a esa persona
 Entonces la respuesta es Bs 300, y no figura como deuda vencida
+
+Dado quien se retira con una cuota cuyo pago espera el débito
+Cuando aportes recibe su retiro
+Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda pagada si se confirma
+
+Dado un pago mandado que todavía no se debitó
+Cuando otro servicio pregunta cómo viene esa persona
+Entonces dice que hay uno en proceso, y resuelto deja de decirlo
 ```
 
 ## Ver también
 
-[[CU-12 Transferir saldo entre billeteras]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-173 Resolver un pago por QR sin aplicar]] · [[CU-12 Transferir saldo entre billeteras]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-59 Mantener el calendario de días no hábiles]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]

@@ -31,6 +31,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         LocalDate fecha = diaDe(101);
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.abiertaDesde(cuenta, inicioDe(fecha));
         fixtura.acreditar(cuenta, new BigDecimal("250.00"));
         ContextoSesion ctx = contextoDe(usuario);
 
@@ -65,7 +66,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         SalidaCierre salida = transaccion.execute(t -> cierreDiarioCU.ejecutar(entrada(fecha, 1, true), ctx));
 
         assertThat(salida.cuadrado()).isFalse();
-        assertThat(salida.motivoDelDescuadre()).contains("excepcion(es) de conciliacion abiertas");
+        assertThat(salida.motivoDelDescuadre()).isEqualTo("Queda 1 excepción de conciliación abierta.");
         // El dia se cierra igual, pero marcado: no cerrar nada dejaria el sistema sin
         // foto y sin rastro de que hubo un problema.
         assertThat(contar(
@@ -86,6 +87,7 @@ class CU51Test extends EscenarioDeCierreDiario {
         LocalDate fecha = diaDe(103);
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        fixtura.abiertaDesde(cuenta, inicioDe(fecha));
         fixtura.acreditar(cuenta, new BigDecimal("80.00"));
         ContextoSesion ctx = contextoDe(usuario);
 

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU18*"   (base real)
+BUILD SUCCESSFUL in 1m 7s
+39 actionable tasks: 5 executed, 34 up-to-date
+58 pruebas, 0 fallos, 0 saltadas
+
+Antes del turno por persona, CU18CuentaConfirmadaTest "la misma cuenta confirmada seis veces a la vez" FAILED:
+duplicate key value violates unique constraint "uq_cuenta_benef_hash"  (no duplicaba, pero uno de los pedidos recibia un error de la base)

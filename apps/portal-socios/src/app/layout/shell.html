@@ -19,7 +19,7 @@
     <ap-selector-de-socio class="selector" />
   </header>
   <main id="contenido" tabindex="-1">
-    <ap-estado-de-pantalla [recurso]="socio.mios" [vacio]="sinNegocios" etiquetaDeCarga="Cargando tus negocios" mensajeVacio="Todavía no representás a ningún negocio. Si te invitaron, abrí el enlace del correo; si no, pedile acceso a quien administra tu negocio." (reintentar)="socio.mios.reload()">
+    <ap-estado-de-pantalla [recurso]="socio.mios" [vacio]="sinNegocios" etiquetaDeCarga="Cargando tus negocios" mensajeVacio="Todavía no tenés acceso a ningún negocio. Si te invitaron, abrí el enlace del correo. Si trabajás en uno, pedile a quien lo administra que te invite. Si lo administrás vos, escribile a AportaYa." (reintentar)="socio.mios.reload()">
       @if (socio.socio()) { <router-outlet /> } @else { <ap-eleccion-de-socio /> }
     </ap-estado-de-pantalla>
   </main>

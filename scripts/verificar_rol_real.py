@@ -39,7 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 TOPE = RAIZ / "docs" / "auditoria-produccion" / "rol-real-tope.json"
 
-RE_ROL = re.compile(r"ComoElServicio\s*\.\s*(?:conRol\(\s*\"svc_|servicio\(\))|SET (?:LOCAL )?ROLE svc_|role=svc_")
+RE_ROL = re.compile(r"ComoElServicio\s*\.\s*servicio\(\)|(?:ComoElServicio|TransaccionesDePrueba)\s*\.\s*conRol\(\s*\"svc_|SET (?:LOCAL )?ROLE svc_|role=svc_")
 RE_CONEXION = re.compile(r"new (?:DriverManagerDataSource|HikariDataSource)\(|DriverManager\.getConnection\(")
 RE_DUENO_AL_CODIGO = re.compile(r"new Datos\(\s*(?:dslFixtura|dslDelDueno|[^;]*ComoElServicio\s*\.\s*dueno)")
 RE_CLASE = re.compile(r"\bclass (\w+)(?:<[^>{]*>)?(?:\s+extends (\w+))?")
@@ -300,6 +300,7 @@ def main() -> int:
     huecos = sum(len(v["operaciones"]) for v in medido.values())
     print(f"TOTAL operaciones={total} con_rol_real={total - huecos} huecos={huecos}")
     mal = comparar(medido, tope or {})
+    mal += [f"{s}: esta en el tope y no se encontro su contrato: no se miro" for s in tope or {} if s not in medido]
     for m in mal:
         print("FALLA", m)
     return 1 if mal else 0

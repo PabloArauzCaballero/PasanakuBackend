@@ -6,6 +6,7 @@ import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pa
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
+import { EnlaceAlLibro } from '../../../nucleo/enlace-al-libro'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { BusquedaDeRecarga, cuadreDelAsiento } from './dominio/cu10-recargas'
 import { textosRecargas } from './textos'
@@ -23,7 +24,7 @@ const tonoDe = (estado: string): 'ok' | 'aviso' | 'error' | 'neutro' =>
 @Component({
   selector: 'ap-ficha-de-recarga',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, Fecha, Monto],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EnlaceAlLibro, Fecha, Monto],
   template: `
     <section class="pantalla" aria-labelledby="titulo-ficha-recarga">
       <ap-cabecera-de-pagina id="titulo-ficha-recarga" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -62,7 +63,7 @@ const tonoDe = (estado: string): 'ok' | 'aviso' | 'error' | 'neutro' =>
               <section class="tarjeta" [attr.aria-label]="t.asiento">
                 <h2>{{ t.asiento }}</h2>
                 @if (v.asientoContableId) {
-                  <p class="enlace"><ap-chip-estado tono="ok">{{ t.asientoEnlazado }}</ap-chip-estado><code>{{ v.asientoContableId }}</code></p>
+                  <p class="enlace"><ap-chip-estado tono="ok">{{ t.asientoEnlazado }}</ap-chip-estado><code>{{ v.asientoContableId }}</code><ap-enlace-al-libro clase="RECARGA" [operacionId]="v.orden.ordenRecargaId" /></p>
                   @if (v.asiento; as a) {
                     @let cuadre = cuadreDe(a.lineas);
                     <table class="lineas">

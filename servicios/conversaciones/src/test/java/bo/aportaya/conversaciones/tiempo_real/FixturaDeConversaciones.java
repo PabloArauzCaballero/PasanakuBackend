@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.tiempo_real;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
@@ -29,7 +30,7 @@ final class FixturaDeConversaciones {
                         'es', 'America/La_Paz', now())
                 """,
                 id,
-                "CHT-" + id.toString().substring(0, 8),
+                "CHT-" + SufijoUnico.nuevo(),
                 "+591" + TELEFONO.incrementAndGet());
         return id;
     }

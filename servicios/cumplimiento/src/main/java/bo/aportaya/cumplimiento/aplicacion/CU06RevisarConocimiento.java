@@ -138,18 +138,6 @@ public class CU06RevisarConocimiento {
                             ahora);
 
                     resultado = desvio.severidad() == DesvioDePerfil.Severidad.CRITICA ? "ESCALADA" : "OBSERVADA";
-
-                    outbox.emitir(
-                            dsl,
-                            new EventoDominio(
-                                    "cumplimiento.perfil_desviado",
-                                    "desvio_perfil",
-                                    revisionId,
-                                    Map.of(
-                                            "usuarioId", entrada.usuarioId().toString(),
-                                            "desvioPorcentual", porcentaje,
-                                            "severidad", desvio.severidad().name()),
-                                    UUID.fromString(ctx.traza().id())));
                 }
             }
 
@@ -157,18 +145,6 @@ public class CU06RevisarConocimiento {
 
             NivelRiesgo riesgo = NivelRiesgo.valueOf(calificacion.nivel());
             LocalDate proxima = periodicidad.proximaDesde(hoy, riesgo);
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.kyc_revisado",
-                            "revision_periodica_kyc",
-                            revisionId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "resultado", resultado,
-                                    "proximaRevision", proxima.toString()),
-                            UUID.fromString(ctx.traza().id())));
 
             return new SalidaRevision(revisionId, resultado, desvioTexto, proxima);
         });

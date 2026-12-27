@@ -32,7 +32,7 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Estrellas, Fecha, SelectorSegmentado, VerMas, ErrorDeLectura],
   template: `
-    <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Sugerencias" descripcion="Ideas que tus clientes te dejan: productos que buscan y mejoras que proponen." />
+    <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Sugerencias" descripcion="Ideas que tus clientes te dejan: productos que buscan y mejoras que proponen. Son de todo el negocio, no de una sucursal." />
     <ap-selector-segmentado etiqueta="Mostrar sugerencias" [segmentos]="filtros" [(elegido)]="estado" />
     @if (error(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="sugerencias" [vacio]="sinItems" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" etiquetaDeCarga="Cargando las sugerencias" (reintentar)="sugerencias.reload()">

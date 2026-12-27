@@ -48,7 +48,7 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
     }
 
     private static byte[] jpeg(long bytes) {
-        return relleno(bytes, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
+        return FotoDeEnsayo.jpegDe((int) bytes);
     }
 
     private static byte[] ogg(long bytes) {
@@ -150,6 +150,47 @@ class CU152AdjuntosMinioRealTest extends BaseDelChat {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU152-03"));
         assertThat(objetosEnMinio(conversacion)).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza a quien ya no trabaja en el negocio; al que sigue y al cliente les llegan la foto y el audio enteros")
+    void fotoYAudioDePuntaAPunta() throws Exception {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID conversacion = conversacion(cliente, atencion);
+        byte[] foto = jpeg(200_000);
+        byte[] audio = ogg(80_000);
+        UUID laFoto = enviado(conversacion, cliente, "IMAGEN", foto, null);
+        UUID elAudio = enviado(conversacion, cliente, "AUDIO", audio, 4_000);
+
+        for (UUID quien : java.util.List.of(cliente, atencion)) {
+            var f = cuAdjuntos.contenido(conversacion, laFoto, "203.0.113.7", como(quien));
+            assertThat(f.tipo()).isEqualTo("image/jpeg");
+            assertThat(f.datos()).hasBinaryContent(foto);
+            var a = cuAdjuntos.contenido(conversacion, elAudio, "203.0.113.7", como(quien));
+            assertThat(a.tipo()).isEqualTo("audio/ogg");
+            assertThat(a.bytes()).isEqualTo(audio.length);
+            assertThat(a.datos()).hasBinaryContent(audio);
+        }
+
+        dslFixtura.execute(
+                "UPDATE conversaciones.miembro_socio_chat SET activo = false WHERE usuario_id = ?", atencion);
+        for (UUID ajeno : java.util.List.of(atencion, usuario())) {
+            for (UUID adjunto : java.util.List.of(laFoto, elAudio)) {
+                assertThatThrownBy(() -> cuAdjuntos.contenido(conversacion, adjunto, "203.0.113.8", como(ajeno)))
+                        .isInstanceOf(bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.NoEncontrado.class);
+            }
+        }
+    }
+
+    private UUID enviado(UUID conversacion, UUID autor, String tipo, byte[] bytes, Integer duracionMs) {
+        UUID id = cuAdjuntos
+                .subir(conversacion, new ArchivoSubido(bytes.length, bytes), duracionMs, como(autor))
+                .adjuntoId();
+        cu152.enviarComo(
+                conversacion, new MensajeAEnviar(UUID.randomUUID(), tipo, null, id, null, null, null), como(autor));
+        return id;
     }
 
     @Test

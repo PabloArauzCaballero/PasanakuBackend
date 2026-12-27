@@ -21,7 +21,7 @@
       "respuesta": {
         "estado": 200,
         "ejemplo": [
-          { "usuarioId": "f6000000-0000-4000-8000-000000000011", "nombres": "Ana", "apellidos": "Sintetica", "telefono": "+59170000011", "correo": "ana@example.test" },
+          { "usuarioId": "f6000000-0000-4000-8000-000000000011", "nombres": "Ana", "apellidos": "Sintetica", "telefono": "+59170000011", "correo": "ana@example.test", "fechaNacimiento": "1990-05-20", "edad": 36 },
           { "usuarioId": "f6000000-0000-4000-8000-000000000012", "nombres": "Beto", "apellidos": "Sintetico", "telefono": "+59170000012" }
         ]
       }

@@ -8,7 +8,7 @@ clase: CuentaPorCobrar
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 10
+columnas: 11
 fk_salientes: 1
 fk_entrantes: 2
 append_only: true
@@ -32,6 +32,7 @@ append_only: true
 | `saldo_pendiente` | DECIMAL(14,2) | — | no | GENERATED |
 | `fecha_vencimiento` | DATE | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `abierta_por` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 

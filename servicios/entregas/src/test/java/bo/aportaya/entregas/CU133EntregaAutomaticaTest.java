@@ -60,6 +60,7 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
         assertThat(entregasDelTurno(c)).isZero();
 
         turnosCU.procesar(turnos(c, 1));
+        pasaLaEspera(c);
         automatica.barrer(Duration.ofMinutes(-1), 10);
         automatica.barrer(Duration.ofMinutes(-1), 10);
 
@@ -110,6 +111,7 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
         assertThat(estadoDeLaSaga(c)).isEqualTo("INICIADA");
 
         aportesConfirma(c, "6000.00");
+        pasaLaEspera(c);
         automatica.barrer(Duration.ofMinutes(-1), 10);
 
         assertThat(entregasDelTurno(c)).isEqualTo(1);

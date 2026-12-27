@@ -1,0 +1,13 @@
+$ gradlew :servicios:{publicidad,erp}:{testBarrido,test,webTest,integrationTest} :plataforma:comun-pruebas:{test,testBarrido}
+BUILD SUCCESSFUL in 1m 29s
+$ (tras renumerar las reglas) spotlessCheck, testBarrido, integrationTest de publicidad y erp
+BUILD SUCCESSFUL in 1m 8s
+$ yarn ng test --watch=false
+Test Files 314 passed (314) · Tests 1934 passed (1934)
+$ yarn playwright test e2e/visual-liquidacion.e2e.ts
+18 passed (1.0m)
+$ prueba_humo.sql sobre base nueva: 166 OK, 0 FALLA
+OK    · R-PUB-50 factura de publicidad del mes en curso → rechazado
+OK    · R-PUB-51 línea de un mes posterior al de su factura → rechazado
+OK    · R-PUB-52 cuenta por cobrar por otro importe que la factura → rechazado
+$ 16 verificadores de scripts/: todos en verde

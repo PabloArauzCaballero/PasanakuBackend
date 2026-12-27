@@ -78,9 +78,12 @@ void main() {
           brillo: brillo,
         ),
       );
-      expect(tester.widget<Icon>(find.byIcon(Icons.add)).color, tokens.text2);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.remove)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.agregar)).color,
+        tokens.text2,
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.quitar)).color,
         tokens.text2,
       );
     });
@@ -90,7 +93,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         conTema(
-          BotonIcono(icono: Icons.close, etiqueta: 'Cerrar', onPressed: () {}),
+          BotonIcono(
+            icono: IconosDeMarca.cerrar,
+            etiqueta: 'Cerrar',
+            onPressed: () {},
+          ),
           brillo: brillo,
         ),
       );
@@ -121,7 +128,7 @@ void main() {
         ),
       );
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.calendar_month_outlined)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.fecha)).color,
         tokens.accentTexto,
       );
 
@@ -240,9 +247,7 @@ void main() {
         ),
       );
       expect(
-        tester
-            .widget<Icon>(find.byIcon(Icons.notifications_active_outlined))
-            .color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.avisoNuevo)).color,
         tokens.text2,
       );
 

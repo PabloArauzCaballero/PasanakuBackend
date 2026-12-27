@@ -1,0 +1,17 @@
+Recorrido del 2026-12-25 · backoffice con `ng serve`, `nucleo-financiero` en el puerto 8099 con perfil local, PostgreSQL y el
+rol svc_nucleo_financiero. Datos sinteticos. Dobles: la sesion del operador, los otros servicios y el banco (los de TEST).
+
+GET  /billetera/simulaciones 200
+GET  /pagos-de-prueba/operacion/recargas 200
+POST /pagos-de-prueba/operacion/recargas/{id}/pago 200
+GET  /pagos-de-prueba/operacion/recargas 200            (ya no esta)
+GET  /pagos-de-prueba/operacion/retiros 200
+POST /pagos-de-prueba/operacion/retiros/{id}/desembolso 200   PAGADO
+POST /pagos-de-prueba/operacion/retiros/{id}/desembolso 200   RECHAZADO
+GET  /pagos-de-prueba/operacion/retiros 200             (ya no estan)
+
+saldo segun el mayor (libre/retenido)   antes 870.00/130.00   despues 1050.00/0.00
+bitacora (entidad, respuesta, es del operador)
+orden_recarga,PAGADA,true
+orden_retiro,PAGADA,true
+orden_retiro,RECHAZADA,true

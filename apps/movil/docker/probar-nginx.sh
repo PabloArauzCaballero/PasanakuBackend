@@ -41,7 +41,7 @@ node "$tmp/gateway.mjs" & pids+=($!)
 
 # Lo único que cambia respecto del archivo real es DÓNDE está cada cosa: carpeta, puerto, el
 # nombre `gateway` y el resolver de Docker, que acá no existe.
-sed -e "s#/usr/share/nginx/html#$tmp/web#; s#listen 8080#listen 127.0.0.1:18080#; s#http://gateway:8080#http://127.0.0.1:18081#; /^resolver /d" \
+sed -e "s#/usr/share/nginx/html#$tmp/web#; s#listen 8080#listen 127.0.0.1:18080#; s#http://gateway:8080#http://127.0.0.1:18081#; s#/dev/stdout#$tmp/accesos.log#; s#/dev/stderr#$tmp/errores.log#; /^resolver /d" \
   "$aca/nginx.conf" > "$tmp/sitio.conf"
 cat > "$tmp/nginx.conf" <<NG
 daemon off; pid $tmp/pid; error_log $tmp/error.log;

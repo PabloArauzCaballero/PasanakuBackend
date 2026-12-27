@@ -1,0 +1,35 @@
+{
+ "productor": "aportes",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-25: a la persona le dieron la razon por un atraso y el recargo estaba impago y dejo de deberse. Productor: QuitarRecargoPorDescargo.",
+ "topico": "aportaya.aportes.recargo_anulado",
+ "tipo": "aportes.recargo_anulado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "obligacionId": "uuid del recargo",
+  "usuarioId": "uuid",
+  "monto": "cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "obligacionId": "e6000000-0000-4000-8000-000000000264",
+  "usuarioId": "e6000000-0000-4000-8000-000000000263",
+  "monto": "10.00",
+  "moneda": "BOB"
+ },
+ "garantias": [
+  "uno por recargo, en la misma transaccion que lo resuelve (outbox)",
+  "puede llegar mas de una vez, con el mismo identificador"
+ ]
+}

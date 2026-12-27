@@ -159,7 +159,7 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("invalido: monto distinto al del pago -> DESCARTADO, el pago no se concilia")
+    @DisplayName("invalido: monto distinto al del pago -> SIN_APLICAR, el pago no se concilia")
     void montoDistinto() {
         OrdenDeCobro orden =
                 pasarela.crearOrdenDeCobro(new SolicitudDeCobro("flujo-4", Dinero.de("200.00", Moneda.BOB)));
@@ -168,7 +168,7 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
         Resultado r = recibir(pasarela.emitirWebhookDePago(
                 orden.referenciaProveedor(), "evt-monto", Dinero.de("200.01", Moneda.BOB)));
 
-        assertThat(r.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(r.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(r.motivo()).contains("monto");
         assertThat(
                         contar(
@@ -177,12 +177,12 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("invalido: referencia de una orden que no existe como pago -> DESCARTADO")
+    @DisplayName("invalido: referencia de una orden que no existe como pago -> SIN_APLICAR")
     void ordenInexistente() {
         Resultado r =
                 recibir(pasarela.emitirWebhookDePago("SIM-FANTASMA", "evt-fantasma", Dinero.de("5.00", Moneda.BOB)));
 
-        assertThat(r.estado()).isEqualTo(Resultado.Estado.DESCARTADO);
+        assertThat(r.estado()).isEqualTo(Resultado.Estado.SIN_APLICAR);
         assertThat(r.motivo()).contains("referencia");
     }
 
@@ -217,6 +217,7 @@ class CU100PasarelaSimuladaTest extends BaseDeAportes {
                 codigo -> Optional.of(SECRETO_DE_PRUEBA),
                 Reloj.fijo(ahora),
                 new InterpreteDeWebhookJson(new ObjectMapper()),
-                acreditacionDeOrden);
+                acreditacionDeOrden,
+                sinAplicar);
     }
 }

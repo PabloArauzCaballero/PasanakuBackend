@@ -19,7 +19,7 @@
 | `event_id` | `id` | UUID |
 | `type` | `tipo` | texto |
 | `version` | `version` | texto (`"1"`) |
-| `occurred_at` | `ocurrido_en` | ISO-8601 UTC |
+| `occurred_at` | `ocurrido_en` | ISO-8601 UTC. Hora en que se escribió el evento, no la del inicio de su transacción (2026-12-25): dos eventos de una misma transacción tienen horas distintas |
 | `producer` | `aportaya.esquema` del servicio | texto (`nucleo_financiero`) |
 | `correlation_id` | `correlation_id` | UUID |
 | `causation_id` | `causation_id` | UUID o ausente |
@@ -34,3 +34,4 @@
 1. `Consumidos.registrar(dsl, event_id, "<nombre-del-consumidor>")` en la **misma** transacción que el efecto; si devuelve `false`, no hace nada.
 2. Restaurar `correlation_id` y `trace_id` en el MDC antes de loguear.
 3. Nunca confiar en el orden entre agregados distintos.
+4. Tampoco entre tipos distintos del mismo agregado: cada tipo va a su propio tema. Ni entre dos del mismo tipo si uno falló: al reintentarse, los siguientes ya lo pasaron.

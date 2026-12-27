@@ -60,8 +60,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU100-01",
-        "mensaje": "Periodo ya cerrado",
+        "codigo": "AP-CU100-11",
+        "mensaje": "Periodo sin terminar",
         "detalle": {},
         "trazaId": "traza-cerrarPeriodoContable-rechazo"
       }

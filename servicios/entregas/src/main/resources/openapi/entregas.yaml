@@ -27,6 +27,8 @@
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
+#   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)
+#   AP-CU18-20  CUENTA_CAMBIADA       · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
 #
 # CU-22 · Liquidar y entregar el fondo
@@ -43,6 +45,10 @@
 #   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
 #   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
 #   AP-CU22-20  TITULAR_NO_CONFIRMADO · la lectura del operador no puede registrar a quien afecta (R10-06): no se muestra
+#   AP-CU22-27  ENTREGA_NO_FALLIDA    · retomar un periodo cuya entrega automatica no esta FALLIDA (404, 6.2.0)
+#   AP-CU22-28  RETOMA_EN_CONFLICTO   · otra persona ya la pidio, o se confirma sin pedido (409, 6.2.0)
+#   AP-CU22-29  MISMA_PERSONA         · quien pidio retomar no lo confirma (403, 6.2.0)
+#   AP-CU22-30  MOTIVO_INVALIDO       · el motivo de la retoma esta vacio o fuera de largo (6.2.0)
 #   AP-CU22-22  SOLO_OPERADOR         · autorizar desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU22-21  CLAVE_DE_OTRO_REFONDEO · la Idempotency-Key ya se uso para refondear otra entrega (R10-05)
 #
@@ -70,11 +76,14 @@
 #               entrega ya estuviera autorizada
 #   AP-CU28-27  DUENO_NO_CONFIRMADO   · 422: grupos no respondio, o nombra a otra persona que la copia todavia no conoce;
 #               no se ordena, reintentar con la misma clave
+#   AP-CU28-29  CUENTA_DEVUELTA_POR_EL_BANCO · 422: el banco ya devolvio esta entrega porque esa cuenta no la puede
+#               recibir; hace falta otra cuenta del beneficiario (6.5.0)
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
 #   AP-CU28-14  SOLO_OPERADOR         · emitir desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU28-13  TITULAR_NO_CONFIRMADO · no se puede confirmar el usuario del titular del cobro: no se paga (R10-01, 2.5.0)
+#   AP-CU28-28  BENEFICIARIO_NO_DECIDE · quien cobra la entrega no anula su orden (condicion 105, R-DES-07)
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)
@@ -83,7 +92,7 @@
 #   AP-CU22-26  TURNO_SIN_TITULAR      · el dueño del turno ya no esta en el grupo: no se entrega a nadie; la plata del
 #               periodo queda en la billetera del grupo
 #   AP-CU22-12  PERIODO_SIN_OBLIGACIONES · aportes informa que el periodo no tiene obligaciones (AP-CU21-05):
-#               no hay pozo que fondear y reintentar NO sirve (2.3.0; antes salia como AP-CU22-06)
+#               no hay pozo que fondear hasta que se generen (2.3.0; antes salia como AP-CU22-06)
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
 #   AP-CU22-08  RESPALDO_NO_DISPONIBLE · RETIRADO (F2.L2.M01): el fondeo ya no le pregunta a garantia
 #   AP-CU22-09  FONDEO_EN_CONFLICTO    · otro pedido movio el fondeo, o el turno ya se liquido por el camino anterior
@@ -95,10 +104,16 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.0.0
+  version: 7.1.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    7.1.0 (2026-12-27, compatible): el aviso firmado del proveedor puede ser de una DEVOLUCION. La orden queda
+    `DEVUELTA_POR_BANCO`, la entrega vuelve a `AUTORIZADA` sin fecha ni monto pagado, y una cuenta que el banco no puede recibir no
+    se usa otra vez para esa entrega (AP-CU28-29). No cambia ningun campo ni ruta.
+    Tambien suma `listarCuentasPorVerificar` (`GET /cuentas-bancarias/por-verificar`): la cola del operador que verifica cuentas
+    destino, la que mas espera primero (condicion 78).
 
     5.3.0 (2026-12-25, compatible): antes de fondear y otra vez antes de ordenar el pago, el sistema le pregunta a `grupos` si el
     turno sigue teniendo dueño (AP-CU22-26, AP-CU28-26, AP-CU28-27). A quien se retiro no se le paga la bolsa. No cambia ningun
@@ -299,6 +314,28 @@ info:
     no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
     mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
     mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+    7.0.0 (2026-12-27) · SE DECIDE LO QUE SE VIO. CAMBIO INCOMPATIBLE (regla 98.1.3) para quien decide una cuenta destino; la app no
+    cambia. `consultarCuentaPorVerificar` (operacion nueva) devuelve los datos de la cuenta y su `huella`; `verificarCuentaPorOperador`
+    exige esa `huella` en `huellaRevisada` (sin ella, 400) y, si la cuenta cambio desde entonces, responde 409 AP-CU18-20 sin decidir
+    ni gastar la evidencia. El backoffice y este servicio se despliegan juntos. La `ligadura` de una revision nombra el rechazo que
+    se revisa: pedir otra revision despues de otro rechazo lleva un codigo nuevo. Se copia sin interpretar, como siempre.
+
+    6.4.0 (2026-12-26) · COMPATIBLE. Volver a registrar una cuenta RECHAZADA con otro banco, tipo o moneda la corrige y pide su
+    revision, con su confirmacion: queda EN_REVISION y la decide otro operador. En cualquier otro estado sigue siendo AP-CU18-19.
+
+    6.3.0 (2026-12-26) · COMPATIBLE. `prepararCuentaDestino` y `registrarCuentaDestino`: un numero ya registrado con otro banco, tipo
+    de cuenta o moneda es 422 AP-CU18-19 y no cambia nada (antes devolvia la cuenta registrada, sin decir que el banco era otro).
+    `CuentaPorConfirmar` y `SalidaRegistroCuenta` suman `entidadFinanciera`: el banco de la cuenta registrada, que es el que se
+    muestra. Una app que no conoce el codigo muestra el mensaje.
+
+    6.2.0 (2026-12-25) · Quien cobra una entrega no anula su orden de desembolso: 422 AP-CU28-28; si no se puede confirmar quien la
+    cobra, AP-CU28-13 (condicion 105, R-DES-07). Sin campos nuevos ni quitados.
+
+    6.2.0 (2026-12-25) · COMPATIBLE (solo se agrega): la entrega automatica que termino en un rechazo definitivo se puede
+    retomar entre DOS personas. `listarEntregasDetenidas` muestra las FALLIDAS y las que siguen fallando despues de varios
+    intentos; `pedirRetomaDeEntrega` (ENTREGA_EJECUTAR) y `confirmarRetomaDeEntrega` (ENTREGA_AUTORIZAR, otra persona) la
+    vuelven a abrir. No ordena ningun pago por si mismo: el sistema vuelve a intentar con todas las barreras de dinero y
+    con la misma clave por periodo, asi que una orden ya emitida no se repite.
 
 servers:
   - url: /api/v1
@@ -327,7 +364,7 @@ paths:
         '200':
           description: >-
             La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba
-            RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro
+            RECHAZADA, volver a registrarla, igual o con los datos corregidos (6.4.0), es pedir su revision (P-25b): queda EN_REVISION y la decide otro
             operador.
           content:
             application/json:
@@ -335,6 +372,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 · AP-CU18-03 · AP-CU18-06 · AP-CU18-17 SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO
+          # AP-CU18-19 CUENTA_CON_OTROS_DATOS
 
   /cuentas-bancarias/confirmacion:
     post:
@@ -358,6 +396,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 la cuenta no es de quien la registra · AP-CU18-03 numero demasiado corto
           # AP-CU18-06 ya tiene el maximo de cuentas: se dice antes de pedir el codigo
+          # AP-CU18-19 ese numero ya esta registrado con otro banco, tipo o moneda, y no esta RECHAZADA
 
   /cuentas-bancarias/{cuentaId}/principal/confirmacion:
     post:
@@ -398,6 +437,43 @@ paths:
               schema: { $ref: '#/components/schemas/MiCuentaDeCobro' }
         '403':
           description: Sin BILLETERA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /cuentas-bancarias/por-verificar:
+    get:
+      operationId: listarCuentasPorVerificar    # CU-18, cola del operador (6.5.0)
+      summary: Las cuentas destino que esperan que un operador las verifique
+      description: >-
+        PENDIENTE y EN_REVISION, la que mas espera primero. Las registradas antes de guardar esa fecha no la tienen y salen
+        antes que todas. Cursor (enEsperaDesde, cuentaId): `proximoId` ausente es que no hay mas, y `proximoFecha` puede
+        venir ausente con `proximoId` presente (se pide solo con `despuesDeId`). Respuesta minima (90.1.8): numero
+        enmascarado y titular, sin documento. Incluye las que ESTA sesion no puede decidir, con el motivo; la regla la
+        aplica `verificarCuentaPorOperador`. Cada titular mostrado deja su rastro (90.2.7). Exige VERIFICACION_RESOLVER en
+        una sesion de operador.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada por verificar)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCuentasPorVerificar' }
+        '400':
+          description: AP-VAL-02 · `limite` fuera de rango, o `despuesDeFecha` sin `despuesDeId`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -488,6 +564,47 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /cuentas-bancarias/{cuentaId}/verificacion-operador:
+    get:
+      operationId: consultarCuentaPorVerificar  # CU-18 (7.0.0)
+      summary: Los datos de una cuenta destino que un operador va a decidir
+      description: >-
+        Lo que mira el operador antes de `verificarCuentaPorOperador`, con la `huella` que despues manda en `huellaRevisada`.
+        Solo una cuenta que esa persona puede decidir. En una revision trae el motivo del rechazo y sobre que datos fue. Respuesta
+        minima (96.5.3): el numero solo enmascarado, sin nombre ni documento del titular. Sesion BACKOFFICE con VERIFICACION_RESOLVER; el titular no mira aca la suya. La lectura queda en
+        `comun.registro_acceso_datos` (90.2.7).
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La cuenta por decidir
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaPorVerificar' }
+        '404':
+          description: AP-CU18-04 la cuenta no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU18-12 la cuenta ya fue decidida y no tiene revision pedida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-10 el titular no decide sobre su propia cuenta
+        '403':
+          description: >-
+            Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo no revisa su
+            propia decision)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
     post:
       operationId: verificarCuentaPorOperador   # CU-18 (2.8.0, P-25)
       summary: Un operador de backoffice decide la titularidad de una cuenta destino
@@ -504,7 +621,8 @@ paths:
         el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO
         operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir
         otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision,
-        409 AP-CU18-16 (R10-30).
+        409 AP-CU18-16 (R10-30). Se decide lo que se vio (7.0.0): `huellaRevisada` es la `huella` de
+        `consultarCuentaPorVerificar`, y si la cuenta cambio desde entonces es 409 AP-CU18-20 sin efecto.
       parameters:
         - name: cuentaId
           in: path
@@ -535,7 +653,8 @@ paths:
         '409':
           description: >-
             AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso
-            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision
+            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision · AP-CU18-20 la cuenta
+            cambio desde que se miro (7.0.0): no se decidio nada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -678,6 +797,118 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
           description: AP-CU22-18 PERTENENCIA_NO_CONFIRMADA · grupos no respondio; no se muestra nada (falla cerrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/detenidas:
+    get:
+      operationId: listarEntregasDetenidas      # CU-22 (6.2.0)
+      summary: Las entregas automaticas que no avanzan solas
+      description: >-
+        Las FALLIDAS (rechazo definitivo: esperan a una persona) y las ATASCADAS (siguen fallando despues de varios
+        intentos; el sistema las vuelve a probar solo). Solo identificadores del periodo y del grupo, sin importes ni
+        datos de personas. Orden por periodo; el cursor es `despuesDe`. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o
+        AUDITORIA_LEER, en una sesion de operador.
+      parameters:
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: La pagina; sin ninguna detenida es 200 con la lista vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEntregasDetenidas' }
+        '403':
+          description: Sin ninguno de los tres permisos, o AP-CU22-22 SOLO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/{periodoId}/retoma:
+    post:
+      operationId: pedirRetomaDeEntrega         # CU-22 (6.2.0)
+      summary: Pedir que se vuelva a intentar una entrega FALLIDA
+      description: >-
+        Primer acto de dos. No reabre nada: queda pedido hasta que OTRA persona lo confirme. Repetirlo la misma persona
+        devuelve el pedido que ya hizo. Exige ENTREGA_EJECUTAR en una sesion de operador.
+      parameters:
+        - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRetomaDeEntrega' }
+      responses:
+        '200':
+          description: Pedida (o ya estaba pedida por la misma persona)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRetomaDeEntrega' }
+        '404':
+          description: AP-CU22-27 ENTREGA_NO_FALLIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU22-28 RETOMA_EN_CONFLICTO (ya la pidio otra persona)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          # AP-CU22-30
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ENTREGA_EJECUTAR, o AP-CU22-22 SOLO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/{periodoId}/retoma/confirmacion:
+    post:
+      operationId: confirmarRetomaDeEntrega     # CU-22 (6.2.0)
+      summary: Confirmar, otra persona, que se vuelva a intentar
+      description: >-
+        Segundo acto: la entrega vuelve a INICIADA y el sistema la intenta de nuevo en unos minutos. Quien la pidio no la
+        confirma. Dos confirmaciones a la vez valen una sola. Exige ENTREGA_AUTORIZAR en una sesion de operador.
+      parameters:
+        - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Reabierta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRetomaDeEntrega' }
+        '404':
+          description: AP-CU22-27 ENTREGA_NO_FALLIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU22-28 RETOMA_EN_CONFLICTO (nadie la pidio, u otra confirmacion gano)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, AP-CU22-29 MISMA_PERSONA o AP-CU22-22 SOLO_OPERADOR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -933,6 +1164,7 @@ paths:
           # AP-CU28-08 retenida por medida · AP-CU22-04 quien autorizo no emite
           # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
           # AP-CU28-23 el periodo ya no esta recaudado segun aportes · AP-CU28-24 aportes no confirmo el recaudo (2.12.0)
+          # AP-CU28-29 el banco ya devolvio esta entrega de esa cuenta: hace falta otra (6.5.0)
         '403':
           description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador, H9)
           content:
@@ -983,7 +1215,7 @@ paths:
         Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la
         ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de
         `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
-        en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
+        en la base), ni quien cobra la entrega (422 AP-CU28-28, condicion 105). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
         habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor
         (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda
         ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409
@@ -1030,6 +1262,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU28-17 quien emitio no anula · AP-CU28-18 motivo vacio o fuera de largo
           # AP-CU28-19 sin evidenciaMfa (fin de la convivencia) · AP-CU28-20 evidenciaMfa invalida o ya usada
+          # AP-CU28-28 quien cobra la entrega no anula su orden · AP-CU28-13 no se puede confirmar quien la cobra
         '403':
           description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador)
           content:
@@ -1086,6 +1319,10 @@ paths:
         de leer el cuerpo (regla 91.3.2). Es la UNICA via a ACREDITADA: ninguna persona anota la respuesta del
         proveedor. Firma invalida, timestamp fuera de ventana o proveedor sin soporte: 401 generico, sin escribir
         nada. El mismo aviso repetido tiene un solo efecto (la orden ya acreditada no se vuelve a acreditar).
+
+        6.5.0: el aviso puede ser de una DEVOLUCION (la plata volvio). La orden queda `DEVUELTA_POR_BANCO`, la entrega vuelve
+        a `AUTORIZADA` y se paga con otra orden. Si lo devuelto no es exactamente lo pagado, no se mueve nada y queda una
+        incidencia CRITICA.
 
         Con el proveedor deshabilitado (`aportaya.proveedor-desembolso.habilitado`=false, D30) la ruta responde 404.
 
@@ -1225,6 +1462,50 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEntregasDetenidas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EntregaDetenida' }
+        proximo: { type: string, format: uuid, description: El cursor de la pagina que sigue; ausente si se termino. }
+    EntregaDetenida:
+      type: object
+      additionalProperties: false
+      required: [periodoId, grupoId, situacion, intentos, desde]
+      properties:
+        periodoId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        situacion: { type: string, enum: [FALLIDA, ATASCADA] }
+        motivo:
+          type: string
+          maxLength: 120
+          description: El codigo de error o la causa del ultimo intento. Ausente en las que fallaron antes de 6.2.0.
+        intentos: { type: integer, minimum: 0, maximum: 2147483647 }
+        desde: { type: string, format: date-time }
+        proximoIntentoEn: { type: string, format: date-time, description: Solo en las ATASCADAS. }
+        retomaPedidaPor: { type: string, format: uuid }
+        retomaPedidaEn: { type: string, format: date-time }
+        motivoDeLaRetoma: { type: string, maxLength: 300 }
+    EntradaRetomaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Que se corrigio y por que se puede volver a intentar. Sin datos de personas.
+    SalidaRetomaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [periodoId, estado]
+      properties:
+        periodoId: { type: string, format: uuid }
+        estado: { type: string, enum: [PEDIDA, REABIERTA] }
     EntradaFondeoDelPozo:
       type: object
       additionalProperties: false
@@ -1298,6 +1579,7 @@ components:
       required: [numeroEnmascarado, hayQueConfirmar, proposito, ligadura]
       properties:
         numeroEnmascarado: { type: string, description: Para mostrarla antes de confirmar. }
+        entidadFinanciera: { type: string, maxLength: 60, description: 6.3.0 · siempre presente; el banco registrado si la cuenta ya esta }
         hayQueConfirmar:
           type: boolean
           description: "`false`: no hay nada que cambiar, se puede llamar a la operacion sin evidencia."
@@ -1316,6 +1598,37 @@ components:
         monto:                { type: string, description: Siempre 0.00 - no se mueve plata. }
         moneda:               { type: string }
         claveIdempotencia:    { type: string }
+    PaginaDeCuentasPorVerificar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/CuentaEnCola' }
+        proximoFecha: { type: string, format: date-time }
+        proximoId: { type: string, format: uuid }
+    CuentaEnCola:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, estado, entidadFinanciera, tipoCuenta, moneda, numeroEnmascarado, titularNombre]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE, EN_REVISION] }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        tipoCuenta: { type: string, enum: [AHORRO, CORRIENTE, BILLETERA] }
+        moneda: { type: string, minLength: 3, maxLength: 3 }
+        numeroEnmascarado: { type: string, maxLength: 30 }
+        titularNombre: { type: string, maxLength: 120 }
+        enEsperaDesde:
+          type: string
+          format: date-time
+          description: El registro o el ultimo pedido de revision. Ausente en las cuentas anteriores a guardar esta fecha.
+        motivoNoPuedeDecidir:
+          type: string
+          enum: [TITULAR, LA_RECHAZO]
+          description: Por que ESTA sesion no puede decidirla (es su cuenta, o ella la rechazo). Ausente si puede.
     MiCuentaDeCobro:
       type: object
       additionalProperties: false
@@ -1351,6 +1664,7 @@ components:
         numeroEnmascarado:
           type: string
           description: lo unico que se muestra — los ultimos cuatro digitos
+        entidadFinanciera: { type: string, maxLength: 60, description: 6.3.0 · siempre presente; el banco con que quedo registrada }
         estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
         esNueva: { type: boolean }
     SalidaVerificacionCuenta:
@@ -1365,11 +1679,44 @@ components:
           format: date-time
           description: el fin de la ventana de enfriamiento; se GUARDA, no se recalcula
         esNueva: { type: boolean }
+    CuentaPorVerificar:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, numeroEnmascarado, entidadFinanciera, tipoCuenta, moneda, estado, huella]
+      properties:
+        cuentaId:          { type: string, format: uuid }
+        numeroEnmascarado: { type: string, maxLength: 30, description: lo unico que se muestra del numero }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        tipoCuenta:        { type: string, enum: [AHORRO, CORRIENTE, BILLETERA] }
+        moneda:            { type: string, enum: [BOB, USD] }
+        estado:            { type: string, enum: [PENDIENTE, EN_REVISION] }
+        huella:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: Resume la cuenta como esta ahora. Se manda sin interpretar en `huellaRevisada`.
+        rechazoPrevio:
+          $ref: '#/components/schemas/RechazoQueSeRevisa'
+    RechazoQueSeRevisa:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      description: >-
+        Solo en una revision (P-25b): por que se rechazo y sobre que datos, para ver que corrigio el titular. Lo que parezca un numero
+        de cuenta o de documento va tapado. Sin los datos en las decisiones anteriores a 7.0.0, que no los guardaban.
+      properties:
+        motivo:            { type: string, maxLength: 300 }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        tipoCuenta:        { type: string, maxLength: 15 }
+        moneda:            { type: string, maxLength: 3 }
     EntradaVerificacionOperador:
       type: object
       additionalProperties: false
-      required: [decision, motivo]
+      required: [decision, motivo, huellaRevisada]
       properties:
+        huellaRevisada:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: La `huella` de la cuenta que se miro para decidir (`consultarCuentaPorVerificar`, 7.0.0).
         decision: { type: string, enum: [VERIFICADA, RECHAZADA] }
         motivo:
           type: string

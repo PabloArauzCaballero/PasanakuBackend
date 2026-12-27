@@ -185,6 +185,15 @@ void main() {
       addTearDown(t.view.reset);
       final (:dio, :adaptador) = dioSimulado();
       adaptador
+        // Sin repartos: la lámina muestra grupos en marcha.
+        ..onGet(
+          '/billetera/repartos',
+          (s) => s.reply(200, {'items': <Object>[]}),
+        )
+        ..onGet(
+          '/grupos/mis-retiros',
+          (s) => s.reply(200, {'items': <Object>[]}),
+        )
         ..onGet(
           '/billetera/$_cuenta/saldo',
           (s) => s.reply(200, {

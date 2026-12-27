@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.consumo;
 import bo.aportaya.nucleofinanciero.aplicacion.AsentarConBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversarConBilletera;
 import bo.aportaya.nucleofinanciero.dominio.HechoConBilletera;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,15 +36,19 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "aportaya.contabilidad.consumo-de-asientos.habilitado", havingValue = "true")
 public class ConsumidorDeAsientosKafka {
 
+    private static final String GRUPO = "${spring.application.name}-asientos";
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAsientosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final ConsumoDeAsientos consumo;
     private final AsentarConBilletera conBilletera;
+    private final ReversarConBilletera devueltas;
 
-    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo, AsentarConBilletera conBilletera) {
+    public ConsumidorDeAsientosKafka(
+            ConsumoDeAsientos consumo, AsentarConBilletera conBilletera, ReversarConBilletera devueltas) {
         this.consumo = consumo;
         this.conBilletera = conBilletera;
+        this.devueltas = devueltas;
     }
 
     @KafkaListener(
@@ -53,8 +58,6 @@ public class ConsumidorDeAsientosKafka {
             // D24 (Pablo): los movimientos del FONDO de garantia si van al mayor, y es plata de los participantes,
             // no de la empresa: se repone solo garantia.fondo_devuelto, con el asiento que el propio fondo propone.
             topics = {
-                // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
-                "aportaya.entregas.desembolso_acreditado",
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
                 "aportaya.tarifas.comision_devengada",
                 // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
@@ -65,17 +68,64 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.deuda_abonada",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
-                "aportaya.garantia.fondo_cerrado"
+                "aportaya.garantia.fondo_cerrado",
+                // CU-173: plata confirmada por la pasarela que no se pudo acreditar: D custodia / H pagos por aplicar.
+                "aportaya.aportes.pago_por_aplicar_registrado"
             },
-            groupId = "${spring.application.name}-asientos")
+            groupId = GRUPO)
     public void alRecibir(ConsumerRecord<String, String> registro) {
+        asentar(registro);
+    }
+
+    /**
+     * El desembolso que el proveedor CONFIRMO. Oyente propio: una entrega cubierta con el fondo espera su cobertura, que llega por
+     * otro tema. En un mismo oyente, los reintentos de la entrega no dejaban leer la cobertura, y la entrega terminaba en la cola
+     * muerta. Mismo grupo que el otro, para seguir desde donde ya se habia leido.
+     */
+    @KafkaListener(topics = "aportaya.entregas.desembolso_acreditado", groupId = GRUPO)
+    public void alEntregar(ConsumerRecord<String, String> registro) {
+        asentar(registro);
+    }
+
+    private void asentar(ConsumerRecord<String, String> registro) {
         var evento = leer(registro);
-        // La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento.
-        String resultado = HechoConBilletera.delEvento(evento.tipo()).isPresent()
-                ? conBilletera.procesar(evento).resultado().name()
-                : consumo.procesar(evento).resultado().name();
+        String resultado = aplicar(evento);
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /**
+     * CU-173 · ese pago se acredito a su cuota, o se anulo: el contra-asiento. En OTRO oyente, con su hilo: si llega antes que el
+     * asiento que deshace se reintenta, y mientras tanto el hilo no lee los demas temas, tampoco el que esta esperando.
+     */
+    @KafkaListener(
+            topics = "aportaya.aportes.pago_por_aplicar_reversada",
+            groupId = "${spring.application.name}-pagos-por-aplicar")
+    public void alResolverUnPagoPorAplicar(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = consumo.procesar(evento).resultado();
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /**
+     * El banco devolvio una entrega. Va en OTRO oyente, con su hilo: el pago nuevo de esa entrega espera a esta devolucion, y
+     * mientras un mensaje se reintenta el hilo no lee los demas temas. En el mismo oyente, el pago agotaba sus reintentos y
+     * terminaba en la cola muerta con la devolucion ya publicada y sin leer.
+     */
+    @KafkaListener(
+            topics = "aportaya.entregas.entrega_reversada",
+            groupId = "${spring.application.name}-entregas-devueltas")
+    public void alDevolver(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = devueltas.procesar(evento).resultado();
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /** La entrega y la cobertura ademas mueven la billetera, en la misma transaccion que su asiento. */
+    private String aplicar(EventoRecibido evento) {
+        return HechoConBilletera.delEvento(evento.tipo()).isPresent()
+                ? conBilletera.procesar(evento).resultado().name()
+                : consumo.procesar(evento).resultado().name();
     }
 
     static EventoRecibido leer(ConsumerRecord<String, String> registro) {

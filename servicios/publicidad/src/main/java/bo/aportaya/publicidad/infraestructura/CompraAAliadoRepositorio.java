@@ -23,7 +23,7 @@ public class CompraAAliadoRepositorio {
     /** La oferta tal como se puede comprar ahora: a la venta (mismas condiciones que el catalogo) y con su stock. */
     private static final String A_LA_VENTA =
             """
-            SELECT p.id, p.socio_comercial_id, p.precio, p.moneda, p.entrega_estimada_dias,
+            SELECT p.id, p.pieza_creativa_id, p.socio_comercial_id, p.precio, p.moneda, p.entrega_estimada_dias,
                    p.stock_total, p.stock_reservado
               FROM publicidad.publicacion_comercial p
               JOIN publicidad.socio_comercial s ON s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'
@@ -40,6 +40,7 @@ public class CompraAAliadoRepositorio {
         return Optional.ofNullable(dsl.fetchOne(A_LA_VENTA, ahora, ahora, publicacionId))
                 .map(f -> new Oferta(
                         f.get("id", UUID.class),
+                        f.get("pieza_creativa_id", UUID.class),
                         f.get("socio_comercial_id", UUID.class),
                         f.get("precio", BigDecimal.class),
                         f.get("moneda", String.class).trim(),
@@ -93,17 +94,22 @@ public class CompraAAliadoRepositorio {
                 == 1;
     }
 
-    /** La compra nace PENDIENTE_RETENCION; la UNIQUE de la clave es la ultima barrera contra el doble envio. */
-    public void registrar(DSLContext dsl, Compra c) {
+    /**
+     * La compra nace PENDIENTE_RETENCION; la UNIQUE de la clave es la ultima barrera contra el doble envio. Guarda la pieza que
+     * se compro: el producto despues puede corregirse y apuntar a otra (CU-147).
+     */
+    public void registrar(DSLContext dsl, Compra c, UUID piezaId) {
         dsl.execute(
                 """
                 INSERT INTO publicidad.compra_a_aliado
-                    (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, monto,
+                    (id, publicacion_comercial_id, pieza_creativa_id, socio_comercial_id, comprada_por, cuenta_billetera_id, monto,
                      moneda, estado, clave_idempotencia, creada_en, actualizada_en, sucursal_socio_id)
-                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::numeric, ?, 'PENDIENTE_RETENCION', ?, ?::timestamptz, ?::timestamptz, ?::uuid)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::numeric, ?, 'PENDIENTE_RETENCION', ?,
+                        ?::timestamptz, ?::timestamptz, ?::uuid)
                 """,
                 c.id(),
                 c.publicacionId(),
+                piezaId,
                 c.socioId(),
                 c.compradaPor(),
                 c.cuentaBilleteraId(),
@@ -263,7 +269,8 @@ public class CompraAAliadoRepositorio {
                 Optional.ofNullable(f.get("intentos_de_cierre", Integer.class)).orElse(0));
     }
 
-    public record Oferta(UUID id, UUID socioId, BigDecimal precio, String moneda, int entregaEstimadaDias) {}
+    public record Oferta(
+            UUID id, UUID piezaId, UUID socioId, BigDecimal precio, String moneda, int entregaEstimadaDias) {}
 
     public record Operacion(UUID compraId, String tipo) {}
 

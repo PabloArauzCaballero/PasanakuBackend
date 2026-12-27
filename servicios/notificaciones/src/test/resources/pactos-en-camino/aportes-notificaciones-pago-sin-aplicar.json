@@ -1,0 +1,12 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): contrato fijado por la orquestadora el 2026-12-25; lo publica E6 y todavia no existe. Se borra cuando llegue contratos/pactos/aportes-notificaciones-pago-sin-aplicar.json.",
+ "topico": "aportaya.aportes.pago_sin_aplicar",
+ "ejemplo": {
+  "ordenId": "ea000000-0000-4000-8000-000000000341",
+  "obligacionId": "ea000000-0000-4000-8000-000000000342",
+  "usuarioId": "ea000000-0000-4000-8000-000000000343",
+  "monto": "500.00",
+  "moneda": "BOB",
+  "ocurridoEn": "2026-12-25T12:00:00Z"
+ }
+}

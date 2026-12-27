@@ -1,6 +1,7 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http'
+import { HttpClient } from '@angular/common/http'
 import { Injectable, OnDestroy, inject, signal } from '@angular/core'
 import { firstValueFrom, Subject } from 'rxjs'
+import { respuestaDe } from './errores'
 import type { BoletoDeTiempoReal, EventoDeConversacion } from './modelo'
 import { FABRICA_DE_SOCKET, GATEWAY_DE_CHAT, ORIGEN_DEL_SOCKET, PROGRAMADOR, type SocketDelNavegador } from './puertos'
 
@@ -88,7 +89,8 @@ export class SocketDeChat implements OnDestroy {
     try {
       boleto = await firstValueFrom(this.http.post<BoletoDeTiempoReal>(`${this.gateway}/conversaciones/tiempo-real/boletos`, {}))
     } catch (e) {
-      if (e instanceof HttpErrorResponse && (e.status === 401 || e.status === 403)) {
+      const { estado } = respuestaDe(e)
+      if (estado === 401 || estado === 403) {
         this.estado.set('SIN_SESION')
         this.quiereEstar = false
         return

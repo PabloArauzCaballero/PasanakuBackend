@@ -5,6 +5,8 @@ import bo.aportaya.aportes.aplicacion.CU21ConfirmarAporte.AporteAplicado;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -26,10 +28,15 @@ public class ConsumidorDeAportesAplicadosKafka {
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAportesAplicadosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private final CU21ConfirmarAporte confirmar;
+    /** Los debitos que avisa el nucleo, por resultado. Para los tableros: la alarma (ALR-61) sale de la base. */
+    public static final String METRICA = "aportes.debitos";
 
-    public ConsumidorDeAportesAplicadosKafka(CU21ConfirmarAporte confirmar) {
+    private final CU21ConfirmarAporte confirmar;
+    private final MeterRegistry metricas;
+
+    public ConsumidorDeAportesAplicadosKafka(CU21ConfirmarAporte confirmar, MeterRegistry metricas) {
         this.confirmar = confirmar;
+        this.metricas = metricas;
     }
 
     @KafkaListener(
@@ -38,11 +45,16 @@ public class ConsumidorDeAportesAplicadosKafka {
     public void alRecibir(ConsumerRecord<String, String> registro) {
         AporteAplicado aviso = leer(registro);
         var resultado = confirmar.procesar(aviso);
+        Counter.builder(METRICA)
+                .tag("resultado", resultado.name())
+                .register(metricas)
+                .increment();
         // Identificadores y resultados, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info("aporte aplicado {} (pago {}) -> {}", aviso.eventoId(), aviso.pagoId(), resultado);
-        if (resultado == CU21ConfirmarAporte.Resultado.CONTRADICCION) {
+        if (resultado == CU21ConfirmarAporte.Resultado.CONTRADICCION
+                || resultado == CU21ConfirmarAporte.Resultado.PAGO_INEXISTENTE) {
             BITACORA.error(
-                    "pago {}: se debito y aca figura rechazado; lo resuelve una persona de operaciones",
+                    "pago {}: se debito y aca figura rechazado o no existe; lo resuelve una persona de operaciones",
                     aviso.pagoId());
         }
     }

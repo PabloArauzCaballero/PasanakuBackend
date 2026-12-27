@@ -35,7 +35,7 @@ class AmbitoChatTest {
     @DisplayName("correcto: reconoce JPEG, PNG, WebP, M4A, AAC (ADTS) y Ogg por su contenido, y CHAT los admite")
     void reconoce() {
         byte[] webp = ascii("WEBP", 8, ascii("RIFF", 0, inicio()));
-        byte[] m4a = ascii("M4A ", 8, ascii("ftyp", 4, inicio()));
+        byte[] m4a = AudioDeTelefonoTest.iphone(100);
         byte[] ogg = ascii("OggS", 0, inicio());
         assertThat(TipoPorContenido.detectar(inicio(0xFF, 0xD8, 0xFF, 0xE0))).isEqualTo("image/jpeg");
         assertThat(TipoPorContenido.detectar(inicio(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)))

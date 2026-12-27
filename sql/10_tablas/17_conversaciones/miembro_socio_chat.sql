@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS conversaciones.miembro_socio_chat (
   activo                             BOOLEAN DEFAULT FALSE NOT NULL,
   version_origen                     BIGINT NOT NULL,
   actualizado_en                     TIMESTAMPTZ NOT NULL,
+  version_sin_aplicar                BIGINT,
   CONSTRAINT pk_miembro_socio_chat PRIMARY KEY (id),
   CONSTRAINT ck_miembro_socio_chat_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'VENTAS')),
   CONSTRAINT ck_miembro_socio_chat_version_origen CHECK (version_origen >= 0)

@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -22,11 +23,15 @@ final class FixturaDeSistema {
     }
 
     UUID custodiaDeInversion(String moneda) {
-        return cuentaDeSistema("CUSTODIA_INVERSION", moneda);
+        UUID id = cuentaDeSistema("CUSTODIA_INVERSION", moneda);
+        PlanDePrueba.deInversiones(dsl);
+        return id;
     }
 
     UUID obligacionConAliados(String moneda) {
-        return cuentaDeSistema("OBLIGACION_ALIADOS", moneda);
+        UUID id = cuentaDeSistema("OBLIGACION_ALIADOS", moneda);
+        PlanDePrueba.deAliados(dsl);
+        return id;
     }
 
     UUID ingresosDePlataforma(String moneda) {
@@ -51,7 +56,7 @@ final class FixturaDeSistema {
                 VALUES (?, ?, ?, ?, ?, 'ACTIVA', 'SIMPLIFICADA', 0, 0, false, now(), 0)
                 """,
                 id,
-                "SYS-" + id.toString().substring(0, 12),
+                "SYS-" + SufijoUnico.nuevo(),
                 tipo,
                 billeteras.politica(),
                 moneda);
@@ -70,7 +75,7 @@ final class FixturaDeSistema {
                 VALUES (?, ?, 'USUARIO', ?, ?, ?, 'ACTIVA', 'ESTANDAR', 0, 0, false, now(), 0)
                 """,
                 id,
-                moneda + "-" + id.toString().substring(0, 12),
+                moneda + "-" + SufijoUnico.nuevo(),
                 usuarioId,
                 billeteras.politica(),
                 moneda);
@@ -95,7 +100,7 @@ final class FixturaDeSistema {
                 VALUES (?, ?, 'PUENTE_CUSTODIA', ?, ?, 'ACTIVA', 'SIMPLIFICADA', 0, 0, true, now(), 0)
                 """,
                 puente,
-                "PUE-" + moneda + puente.toString().substring(0, 8),
+                "PUE-" + moneda + SufijoUnico.nuevo(),
                 billeteras.politica(),
                 moneda);
         dsl.transaction(config -> {

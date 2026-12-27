@@ -83,7 +83,7 @@ void main() {
 
         await _escribirCuenta(tester, '1000 0004 821');
 
-        expect(find.text('Banco de prueba · •••• 4821'), findsOneWidget);
+        expect(find.text('Banco de prueba · ••••\u00A04821'), findsOneWidget);
         expect(find.textContaining('10000004821'), findsNothing);
         expect(find.textContaining('1000 0004 821'), findsNothing);
         expect(find.text('Pendiente de verificación'), findsNothing);
@@ -97,7 +97,7 @@ void main() {
       'con cuenta verificada: enmascarada, lista y con «Cambiar de cuenta»',
       (tester) async {
         await _montar(tester, EscenarioDelCobro.correcto);
-        expect(find.textContaining('•••• 4821'), findsOneWidget);
+        expect(find.textContaining('••••\u00A04821'), findsOneWidget);
         expect(find.text('Lista para recibir'), findsOneWidget);
         expect(find.text('Cambiar de cuenta'), findsOneWidget);
         expect(find.text('Guardar cuenta'), findsNothing);
@@ -120,7 +120,7 @@ void main() {
         await tester.ensureVisible(find.text('Seguir con mi cuenta'));
         await tester.tap(find.text('Seguir con mi cuenta'));
         await asentar(tester);
-        expect(find.textContaining('•••• 4821'), findsOneWidget);
+        expect(find.textContaining('••••\u00A04821'), findsOneWidget);
         expect(find.text('Lista para recibir'), findsOneWidget);
 
         await tester.ensureVisible(find.text('Cambiar de cuenta'));
@@ -128,7 +128,7 @@ void main() {
         await asentar(tester);
         await _escribirCuenta(tester, '2000005555');
 
-        expect(find.text('Banco de prueba · •••• 5555'), findsOneWidget);
+        expect(find.text('Banco de prueba · ••••\u00A05555'), findsOneWidget);
         expect(find.textContaining('4821'), findsNothing);
         expect(find.text('Espera de seguridad'), findsOneWidget);
         expect(find.text('Lista para recibir'), findsNothing);
@@ -185,7 +185,7 @@ void main() {
       await asentar(tester);
       expect(find.text('En revisión'), findsOneWidget);
       expect(find.text('Validar mi cuenta'), findsNothing);
-      expect(find.textContaining('•••• 7777'), findsOneWidget);
+      expect(find.textContaining('••••\u00A07777'), findsOneWidget);
     },
   );
 

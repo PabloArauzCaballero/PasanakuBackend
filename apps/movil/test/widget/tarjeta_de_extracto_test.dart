@@ -41,6 +41,29 @@ void main() {
     );
   }
 
+  testWidgets('dice que hay días sin cierre solo cuando los hay', (
+    tester,
+  ) async {
+    for (final sinCerrar in [true, false]) {
+      await tester.pumpWidget(
+        _app(
+          TarjetaDeExtracto(
+            desde: desde,
+            hasta: hasta,
+            saldoFinal: '80.00',
+            moneda: 'BOB',
+            diasSinCerrar: sinCerrar,
+          ),
+          Brightness.light,
+        ),
+      );
+      expect(
+        find.text('Incluye días que Contabilidad todavía no cerró.'),
+        sinCerrar ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
   testWidgets('sin cantidad de movimientos no inventa el renglón', (
     tester,
   ) async {

@@ -1,0 +1,54 @@
+{
+  "servicio": "grupos",
+  "operacion": "cancelarAcuerdo",
+  "metodo": "post",
+  "ruta": "/acuerdos/{acuerdoId}/cancelacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "acuerdoId": "f9e3d73b-d623-4de1-8fc0-3adad007c51c",
+        "estado": "estado"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "acuerdoId": "f9e3d73b-d623-4de1-8fc0-3adad007c51c",
+        "estado": "estado"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "acuerdoId": "f9e3d73b-d623-4de1-8fc0-3adad007c51c",
+        "estado": "estado"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "acuerdoId": "f9e3d73b-d623-4de1-8fc0-3adad007c51c",
+        "estado": "estado"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU63-01",
+        "mensaje": "No existe",
+        "detalle": {},
+        "trazaId": "traza-cancelarAcuerdo-rechazo"
+      }
+    }
+  }
+}

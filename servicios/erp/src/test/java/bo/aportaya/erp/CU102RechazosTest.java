@@ -31,10 +31,12 @@ class CU102RechazosTest extends BaseDeErp {
         // devuelve el que ya hay — un reintento no debe crear un duplicado — y la base
         // frena el alta directa.
         String nit = "NIT-102R-" + sufijo;
-        UUID primero = transaccion.execute(
-                t -> terceroCU.darDeAlta(new EntradaTercero("PROVEEDOR", "Proveedor " + sufijo, nit, null, null), ctx));
-        UUID reintento = transaccion.execute(
-                t -> terceroCU.darDeAlta(new EntradaTercero("PROVEEDOR", "Otro " + sufijo, nit, null, null), ctx));
+        UUID primero = transaccion.execute(t -> terceroCU
+                .darDeAlta(new EntradaTercero("PROVEEDOR", "Proveedor " + sufijo, nit, null, null), ctx)
+                .id());
+        UUID reintento = transaccion.execute(t -> terceroCU
+                .darDeAlta(new EntradaTercero("PROVEEDOR", "Otro " + sufijo, nit, null, null), ctx)
+                .id());
 
         assertThat(reintento).isEqualTo(primero);
         assertThat(contar("SELECT count(*)::int FROM erp.tercero_comercial WHERE numero_documento = ?", nit))

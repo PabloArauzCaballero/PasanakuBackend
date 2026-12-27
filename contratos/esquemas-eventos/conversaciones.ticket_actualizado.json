@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "conversaciones.ticket_actualizado",
+  "description": "Carga de aportaya.conversaciones.ticket_actualizado. Extraido de: servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/soporte/HistorialDelTicketRepositorio.java",
+  "type": "object",
+  "properties": {
+    "ocurridoEn": {
+      "type": "string"
+    },
+    "personaId": {
+      "type": "string"
+    },
+    "secuencia": {
+      "type": "string"
+    },
+    "ticketId": {
+      "type": "string"
+    },
+    "tipo": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "visibleParaPersona": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "ocurridoEn",
+    "personaId",
+    "secuencia",
+    "ticketId",
+    "tipo",
+    "version",
+    "visibleParaPersona"
+  ],
+  "additionalProperties": false
+}

@@ -29,6 +29,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
 
         assertThat(salida.montoAlAliado().toString()).isEqualTo("120.00");
         assertThat(salida.comision().toString()).isEqualTo("0.00");
+        Asentado.exigir(dslFixtura, salida.transaccionId());
         BigDecimal[] sumas = sistemaFx.sumas(salida.transaccionId());
         assertThat(sumas[0]).isEqualByComparingTo(sumas[1]).isEqualByComparingTo("120.00");
         assertThat(contar(
@@ -157,7 +158,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
                         pago.transaccionId(),
                         "ERROR_OPERATIVO",
                         "Devolucion acordada de una compra a un aliado: la paga el aliado"),
-                contextoDe(usuario),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
         BigDecimal[] sumas = sistemaFx.sumas(reverso.transaccionReversoId());

@@ -83,6 +83,8 @@ export const ErroresCU147 = {
   IMAGEN_NO_ADMITIDA: 'AP-CU147-05',
   LIMITE_DE_FOTOS: 'AP-CU147-06',
   FOTOS_CAMBIARON: 'AP-CU147-07',
+  FOTO_NO_DISPONIBLE: 'AP-CU147-08',
+  FOTO_NO_GUARDADA: 'AP-CU147-09',
 } as const
 ```
 
@@ -95,6 +97,8 @@ export const ErroresCU147 = {
 | `IMAGEN_NO_ADMITIDA` | La imagen no es JPEG, PNG ni WebP por su contenido, no se puede abrir o tiene demasiados píxeles |
 | `LIMITE_DE_FOTOS` | El producto ya tiene nueve fotos además de la portada |
 | `FOTOS_CAMBIARON` | Las fotos cambiaron mientras se ordenaban: hay que volver a leerlas |
+| `FOTO_NO_DISPONIBLE` | La foto existe y el almacén no la entregó: 404 sin caché; el resto de la tienda sigue |
+| `FOTO_NO_GUARDADA` | El almacén no recibió la foto: 503 y no cambia nada |
 
 ## Descomposición atómica
 

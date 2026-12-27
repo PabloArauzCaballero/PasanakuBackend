@@ -1,0 +1,9 @@
+# Alarmas contra PostgreSQL real con el esquema de esta rama; filas sinteticas del control
+nunca corrio: [ALR-27] saldos_contables_distintos: en orden [ALR-28] control_de_saldos_detenido: DISPARADA (1) 
+corrio hace 30 horas, todo igual: [ALR-27] saldos_contables_distintos: en orden [ALR-28] control_de_saldos_detenido: DISPARADA (1) 
+corrio hace 3 horas, 2 cuentas distintas: [ALR-27] saldos_contables_distintos: DISPARADA (2) [ALR-28] control_de_saldos_detenido: en orden 
+corrio recien, todo igual: [ALR-27] saldos_contables_distintos: en orden [ALR-28] control_de_saldos_detenido: en orden 
+OK · ALR-29 · nunca fallo
+OK · ALR-29 · la credencial no sirve: suena al primer caso
+OK · ALR-29 · un corte de un minuto no despierta a nadie
+OK · ALR-29 · sigue sin contestar: suena, y calla cuando se arregla

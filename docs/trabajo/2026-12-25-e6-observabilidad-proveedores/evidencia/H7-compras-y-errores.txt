@@ -1,0 +1,9 @@
+# H7 · promtool test rules sobre ALR-09 y ALR-10 (series sintéticas)
+ALR-09: dos réplicas, un reinicio que informa 0 y el arreglo real. ALR-10: el contador nace con el primer descarte; los de «frecuencia» no la disparan.
+SUCCESS
+
+# Tableros contra Prometheus con un emisor sintético de estas métricas (los demás paneles quedan sin series: no había servicios)
+ok     colas · Compras trabadas [A]: 1 series
+ok     servicios · Errores que vieron las personas [A]: 5 series
+ok     servicios · Errores que no se registraron [A]: 2 series
+consultas: 44 · rotas: 0 · sin series: 35

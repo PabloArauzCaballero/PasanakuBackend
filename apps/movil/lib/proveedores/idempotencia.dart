@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -38,9 +39,18 @@ class Idempotencia
   }
 
   /// Solo cuando el efecto se confirmó, o cuando el servidor lo rechazó sin efecto.
-  void cerrar(String formularioId) {
+  /// Con [clave], solo si sigue siendo esa: una respuesta que llega tarde no cierra un intento posterior.
+  void cerrar(String formularioId, {String? clave}) {
+    if (clave != null && state[formularioId]?.clave != clave) return;
     state = {...state}..remove(formularioId);
   }
+
+  /// Para llamar desde un `onDispose`, donde Riverpod no deja cambiar otro proveedor: cierra apenas termina.
+  void cerrarAlSalir(String formularioId) => unawaited(
+    Future.microtask(() {
+      if (ref.mounted) cerrar(formularioId);
+    }),
+  );
 
   /// Después de un fallo: libera la clave si el rechazo es definitivo, la conserva si
   /// el resultado es desconocido.

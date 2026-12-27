@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_cotejo.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -19,11 +20,11 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
-      expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.listo), findsNothing);
+      expect(find.byIcon(IconosDeMarca.circulo), findsOneWidget);
       expect(find.text('Pendiente de completar'), findsOneWidget);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.radio_button_unchecked)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.circulo)).color,
         tokens.text2,
       );
     });
@@ -38,11 +39,11 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.listo), findsOneWidget);
       expect(find.text('Ana'), findsOneWidget);
       expect(find.text('Pendiente de completar'), findsNothing);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.check_circle_outline)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.listo)).color,
         tokens.okTexto,
       );
     });
@@ -57,11 +58,11 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.difference_outlined), findsOneWidget);
+      expect(find.byIcon(IconosDeMarca.diferencia), findsOneWidget);
       expect(find.text('Declaraste: Ana'), findsOneWidget);
       expect(find.text('El documento dice: Anea'), findsOneWidget);
       expect(
-        tester.widget<Icon>(find.byIcon(Icons.difference_outlined)).color,
+        tester.widget<Icon>(find.byIcon(IconosDeMarca.diferencia)).color,
         tokens.avisoTexto,
       );
     });

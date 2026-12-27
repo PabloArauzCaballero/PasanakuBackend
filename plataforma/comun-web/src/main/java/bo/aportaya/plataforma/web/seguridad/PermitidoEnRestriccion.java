@@ -18,4 +18,11 @@ import java.lang.annotation.Target;
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
-public @interface PermitidoEnRestriccion {}
+public @interface PermitidoEnRestriccion {
+
+    /**
+     * La propiedad de configuracion que ademas la enciende. Vacia: abierta siempre. Si la propiedad falta o no es {@code true}, la
+     * ruta queda cerrada: lo que la decision no dijo no se abre solo.
+     */
+    String interruptor() default "";
+}

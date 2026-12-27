@@ -22,12 +22,15 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -60,7 +63,6 @@ class BilleteraControllerWebTest {
     private MockMvc mvc;
 
     // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
-
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
 
@@ -93,6 +95,12 @@ class BilleteraControllerWebTest {
 
     @MockitoBean
     private CU15EmitirExtracto cu15;
+
+    @MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera interesEnLaBilletera;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso rechazarReverso;
 
     @MockitoBean
     private CU17BloquearPorAutoridad cu17;
@@ -171,15 +179,26 @@ class BilleteraControllerWebTest {
             verifyNoInteractions(recargas);
         }
 
+        @ParameterizedTest(name = "403: {0} no acredita una recarga")
+        @ValueSource(strings = {"CONTABILIDAD", "ADMIN_PLATAFORMA", "SUPER_ADMIN", "AUDITOR_INTERNO"})
+        @DisplayName("quien concilia la custodia no acredita lo que despues concilia")
+        void otrosCargosNoAcreditan(String cargo) throws Exception {
+            mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
+                            .with(SesionDeCargo.de(cargo))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(recargas);
+        }
+
         @Test
-        @DisplayName("con el rol de tesoreria, acreditar pasa: confirma que la plata llego")
+        @DisplayName("con lo que la siembra le da a TESORERIA, acreditar pasa: confirma que la plata llego")
         void acreditarConTesoreria() throws Exception {
             // H3.S2.M3: tesoreria fuerza la consulta al banco; el banco decide si se acredita.
             when(recargas.forzarConsulta(any(), any()))
                     .thenReturn(new CU10RecargarSaldo.SalidaAcreditacion(TRANSACCION, TRANSACCION, bob("200.00")));
 
             mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
-                            .with(Sesiones.como("BACKOFFICE", "TESORERIA"))
+                            .with(SesionDeCargo.de("TESORERIA"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isOk());
             verify(recargas).forzarConsulta(any(), any());
@@ -188,7 +207,7 @@ class BilleteraControllerWebTest {
         @Test
         @DisplayName("con REVERSO_AUTORIZAR, solicitar el reverso pasa y responde 201 sin mover saldo")
         void solicitarConSuPermiso() throws Exception {
-            when(cu14.solicitar(any(), any()))
+            when(cu14.solicitar(any(), any(), any()))
                     .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(TRANSACCION, "SOLICITADA"));
             mvc.perform(
                             post("/billetera/reversos")
@@ -207,7 +226,7 @@ class BilleteraControllerWebTest {
                                     """))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.estado").value("SOLICITADA"));
-            verify(cu14, org.mockito.Mockito.never()).autorizar(any(), any());
+            verify(cu14, org.mockito.Mockito.never()).autorizar(any(), any(), any());
         }
     }
 
@@ -217,13 +236,13 @@ class BilleteraControllerWebTest {
         private static CU15EmitirExtracto.SalidaExtracto salida() {
             return new CU15EmitirExtracto.SalidaExtracto(
                     CUENTA,
-                    LocalDate.of(2026, 3, 1),
-                    LocalDate.of(2026, 3, 31),
+                    bo.aportaya.nucleofinanciero.dominio.Extracto.componer(
+                            LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), bob("1234.56"), java.util.List.of()),
                     bob("1234.56"),
-                    12,
                     "0f".repeat(32),
                     true,
-                    null);
+                    null,
+                    true);
         }
 
         private org.springframework.test.web.servlet.ResultActions pedir(

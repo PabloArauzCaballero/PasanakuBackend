@@ -14,8 +14,11 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/errores.dart';
+import 'anular_invitacion.dart';
 import 'dominio/cu69_invitar_al_grupo.dart';
 import 'invitacion_creada.dart';
+import 'limite_de_invitaciones.dart';
 import 'textos_de_conversion.dart';
 import 'textos_invitacion.dart';
 
@@ -42,15 +45,49 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
   String _nombre = '';
   String _canal = 'ENLACE';
 
+  /// A quién se mandó el último pedido de esta pantalla: el número del campo puede cambiar
+  /// mientras se espera la respuesta.
+  String? _pedidoA;
+
   static const _prefijo = '+591';
   String get _telefono => _digitos.isEmpty ? '' : '$_prefijo$_digitos';
 
   bool get _telefonoValido => RegExp(r'^\+591\d{8}$').hasMatch(_telefono);
 
+  /// `AP-CU69-20`: el servidor no creó la invitación ni envió nada, así que reintentar es mandarla
+  /// de nuevo con lo que ya está escrito.
+  static bool _noSeCreo(Object? error) => _es(error, 'AP-CU69-20');
+  static bool _es(Object? error, String codigo) =>
+      error is ErrorDeApi && error.codigo == codigo;
+
+  Future<void> _enviar() {
+    if (ref.read(invitarAlGrupoProvider).isLoading) return Future.value();
+    setState(() => _pedidoA = _telefono);
+    return ref
+        .read(invitarAlGrupoProvider.notifier)
+        .enviar(
+          grupoId: widget.grupoId,
+          telefonoInvitado: _telefono,
+          canal: EntradaInvitacionCanalEnum.values.byName(_canal),
+          nombreSugerido: _nombre.isEmpty ? null : _nombre,
+        );
+  }
+
+  void _empezarOtra() {
+    setState(() {
+      _digitos = '';
+      _nombre = '';
+      _pedidoA = null;
+    });
+    ref.invalidate(invitarAlGrupoProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(invitarAlGrupoProvider);
-    final resultado = estado.value;
+    // Un pedido nuevo o fallido conserva el valor anterior, que es de otra invitación.
+    final resultado = estado.isLoading || estado.hasError ? null : estado.value;
+    final pedidoA = _pedidoA;
 
     return Scaffold(
       body: SafeArea(
@@ -62,18 +99,17 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
               child: CabeceraDeSeccion(titulo: TextosInvitacion.tituloInvitar),
             ),
             Expanded(
-              child: resultado != null
+              child: resultado != null && pedidoA != null
                   ? InvitacionCreada(
                       resultado: resultado,
-                      telefono: _telefono,
+                      telefono: pedidoA,
                       canal: _canal,
-                      alInvitarOtra: () {
-                        setState(() {
-                          _digitos = '';
-                          _nombre = '';
-                        });
-                        ref.invalidate(invitarAlGrupoProvider);
-                      },
+                      alInvitarOtra: _empezarOtra,
+                      anular: AnularInvitacion(
+                        grupoId: widget.grupoId,
+                        telefono: pedidoA,
+                        alAnular: _empezarOtra,
+                      ),
                     )
                   : _formulario(estado),
             ),
@@ -120,10 +156,24 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
       ),
       if (estado.hasError) ...[
         const SizedBox(height: Espacio.s4),
-        EstadoError(
-          error: estado.error!,
-          reintentar: () => ref.invalidate(invitarAlGrupoProvider),
-        ),
+        if (_es(estado.error, 'AP-CU69-08'))
+          LimiteDeInvitaciones(grupoId: widget.grupoId)
+        else
+          EstadoError(
+            error: estado.error!,
+            titulo: _noSeCreo(estado.error) ? TextosInvitacion.noSeCreo : null,
+            reintentar: _noSeCreo(estado.error) && _telefonoValido
+                ? _enviar
+                : () => ref.invalidate(invitarAlGrupoProvider),
+          ),
+        // Ya hay una vigente para ese número: hay que anularla antes de mandar otra.
+        if (_es(estado.error, 'AP-CU69-09') && _pedidoA != null)
+          AnularInvitacion(
+            grupoId: widget.grupoId,
+            telefono: _pedidoA!,
+            explicacion: TextosInvitacion.anularParaMandarOtra,
+            alAnular: () => ref.invalidate(invitarAlGrupoProvider),
+          ),
       ],
     ],
     pie: BarraDeAccion(
@@ -135,16 +185,7 @@ class _PantallaInvitarState extends ConsumerState<PantallaInvitar> {
         motivoDeBloqueo: _telefonoValido
             ? null
             : TextosDeConversion.telefonoBloqueado,
-        onPressed: _telefonoValido
-            ? () => ref
-                  .read(invitarAlGrupoProvider.notifier)
-                  .enviar(
-                    grupoId: widget.grupoId,
-                    telefonoInvitado: _telefono,
-                    canal: EntradaInvitacionCanalEnum.values.byName(_canal),
-                    nombreSugerido: _nombre.isEmpty ? null : _nombre,
-                  )
-            : null,
+        onPressed: _telefonoValido ? _enviar : null,
       ),
     ),
   );

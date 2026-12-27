@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aportaya_movil/pantallas/conversaciones/datos/api_de_conversaciones_dio.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/dominio/api_de_conversaciones.dart';
@@ -34,6 +35,7 @@ final Map<String, Future<Object?> Function(ApiDeConversaciones)> _usadas = {
   ),
   'subirAdjunto': (a) => a.subirAdjunto(_c, bytes: [1, 2, 3], nombre: 'f.jpg'),
   'verAdjunto': (a) => a.verAdjunto(_c, _a),
+  'verContenidoDeAdjunto': (a) => a.verContenidoDeAdjunto(_c, _a),
   'reaccionarAMensaje': (a) => a.reaccionar(_c, _m, Reaccion.values.first),
   'quitarReaccion': (a) => a.quitarReaccion(_c, _m),
   'borrarMensaje': (a) => a.borrarMensaje(_c, _m, AlcanceDeBorrado.paraTodos),
@@ -64,9 +66,14 @@ const _deOtroLote = {
 
 final _dir = Directory('../../packages/simulado/ejemplos/conversaciones');
 
+/// Soporte (CU-160/161) tiene su propio adaptador y su propio inventario en
+/// `test/widget/soporte/api_de_soporte_test.dart`.
+bool _esDeSoporte(File f) =>
+    f.readAsStringSync().contains('"ruta": "/conversaciones/soporte/');
+
 Map<String, Map<String, Object?>> _ejemplos() => {
   for (final f in _dir.listSync().whereType<File>().where(
-    (f) => f.path.endsWith('.json'),
+    (f) => f.path.endsWith('.json') && !_esDeSoporte(f),
   ))
     (jsonDecode(f.readAsStringSync()) as Map<String, Object?>)['operacion']!
             as String:
@@ -108,7 +115,7 @@ void main() {
   final todos = _ejemplos();
 
   test(
-    'el contrato y la app se reparten las 27 operaciones, sin huérfanas',
+    'el contrato y la app se reparten las 28 operaciones, sin huérfanas',
     () {
       expect(todos.keys.toSet(), {..._usadas.keys, ..._deOtroLote});
     },
@@ -130,7 +137,10 @@ void main() {
           ejemplo['metodo']! as String,
           _ruta(ejemplo['ruta']! as String),
           estado,
-          cuerpo,
+          // El JSON del ejemplo no puede llevar un binario: acá van unos bytes.
+          operacion == 'verContenidoDeAdjunto' && estado == 200
+              ? Uint8List.fromList([255, 216, 255])
+              : cuerpo,
         );
         final api = ApiDeConversacionesDio(dio);
         if (estado >= 200 && estado < 300) {

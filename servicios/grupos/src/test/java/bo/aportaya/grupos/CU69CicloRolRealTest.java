@@ -6,8 +6,10 @@ import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.IndicadoresComercialesRepositorio;
 import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -18,7 +20,9 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -58,7 +62,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
                 new DobleDeCalificaciones(),
                 new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()),
                 10);
-        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
         grupo = fixtura.grupoConformado(3);
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
         dslFixtura.execute(
@@ -180,5 +184,50 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         assertThat(d.integrantes())
                 .extracting(ConsultarDetalleDelGrupo.Integrante::nombre)
                 .containsExactly("Integrante 1", "Integrante 2", "Integrante 3");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: un grupo iniciado figura empezado en su detalle, y sus personas y su plata entran en los tableros")
+    void iniciadoSeVeYSeCuenta() {
+        // Completo y con gente, pero sin calendario: no empezo y no cuenta, ni antes ni despues.
+        fixtura.participantesConCupo(fixtura.grupoConformado(3), 3);
+        for (UUID usuario : usuarios) {
+            comoServicio(() -> firma.firmar(grupo, HASH, "127.0.0.1", participante(usuario)));
+        }
+        assertThat(comoServicio(() -> detalle.consultar(grupo, participante(usuarios.get(1))))
+                        .inicio()
+                        .iniciado())
+                .isFalse();
+        // Quien organiza es el mismo en toda la suite y el tablero cuenta personas distintas: que no figure ya por otro
+        // grupo.
+        dslFixtura.execute(
+                """
+                UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id <> ? AND estado <> 'CANCELADO'
+                   AND id IN (SELECT grupo_id FROM grupos.participante WHERE usuario_id = ?)
+                """,
+                grupo,
+                organizador);
+        long personas = tablero(indicadores::activos);
+        var plata = tablero(x -> indicadores.volumenComprometido(x, "BOB"));
+
+        comoServicio(() -> inicio.iniciar(grupo, UUID.randomUUID(), organizadorComoTal()));
+
+        var d = comoServicio(() -> detalle.consultar(grupo, participante(usuarios.get(1))));
+        assertThat(d.estado()).as("el estado no cambia").isEqualTo("CONFORMADO");
+        assertThat(d.inicio().iniciado()).isTrue();
+        assertThat(tablero(indicadores::activos) - personas).isEqualTo(3);
+        var despues = tablero(x -> indicadores.volumenComprometido(x, "BOB"));
+        assertThat(despues.casos() - plata.casos()).isEqualTo(1);
+        // 3 cupos x 500,00 x 3 periodos que faltan.
+        assertThat(despues.total().subtract(plata.total())).isEqualByComparingTo("4500.00");
+    }
+
+    private final IndicadoresComercialesRepositorio indicadores = new IndicadoresComercialesRepositorio();
+
+    private static <T> T tablero(Function<DSLContext, T> consulta) {
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return comoServicio(() -> new Datos(dsl).conContexto(sistema, consulta));
     }
 }

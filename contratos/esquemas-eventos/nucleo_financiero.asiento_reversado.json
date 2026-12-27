@@ -6,10 +6,18 @@
   "properties": {
     "asientoOriginalId": {
       "type": "string"
+    },
+    "origenId": {
+      "type": "string"
+    },
+    "origenTipo": {
+      "type": "string"
     }
   },
   "required": [
-    "asientoOriginalId"
+    "asientoOriginalId",
+    "origenId",
+    "origenTipo"
   ],
   "additionalProperties": false
 }

@@ -64,9 +64,9 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
 
     private static <T> T con(String rolDeBase, Supplier<T> acto) {
         return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE "
+            siembra.execute("SET LOCAL ROLE "
                     + ("svc_identidad".equals(rolDeBase) ? "svc_identidad" : "svc_nucleo_financiero"));
-            assertThat(dsl.fetchValue("SELECT current_user::text")).isEqualTo(rolDeBase);
+            assertThat(siembra.fetchValue("SELECT current_user::text")).isEqualTo(rolDeBase);
             return acto.get();
         });
     }
@@ -81,7 +81,7 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
                 "svc_nucleo_financiero",
                 () -> Datos.comoSistema(
                         dsl,
-                        () -> dsl.execute(
+                        () -> siembra.execute(
                                 """
                         INSERT INTO nucleo_financiero.evidencia_mfa_consumida (jti, usuario_id, proposito, consumida_en)
                         VALUES (?, ?, 'RETIRO', now()) ON CONFLICT (jti) DO NOTHING
@@ -94,7 +94,7 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
     @DisplayName("rls · la persona abre, verifica, recibe su evidencia y se usa una sola vez")
     void recorridoEntero() throws Exception {
         var desafio = comoServicio(() -> stepUp.abrir("RETIRO", como(persona)));
-        assertThat(dsl.fetchValue("SELECT usuario_id FROM identidad.desafio_step_up WHERE id = ?", desafio.id()))
+        assertThat(siembra.fetchValue("SELECT usuario_id FROM identidad.desafio_step_up WHERE id = ?", desafio.id()))
                 .isEqualTo(persona);
 
         var evidencia = comoServicio(() -> stepUp.verificar(desafio.id(), CODIGO, como(persona)));
@@ -186,7 +186,7 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
     }
 
     private static String rolDeLaSesion() {
-        return (String) dsl.fetchValue("SELECT current_setting('app.rol', true)");
+        return (String) siembra.fetchValue("SELECT current_setting('app.rol', true)");
     }
 
     @Test
@@ -213,7 +213,7 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
     }
 
     private static void reinscribio(UUID quien, OffsetDateTime cuando) {
-        dsl.execute(
+        siembra.execute(
                 """
                 INSERT INTO identidad.solicitud_recuperacion_acceso (usuario_id, alcance, estado, motivo, decidida_por,
                     decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)

@@ -13,6 +13,22 @@ import 'dominio/sucursal.dart';
 import 'fila_de_sucursal.dart';
 import 'textos_de_retiro.dart';
 
+/// Por qué no se compró: falta elegir dónde retirar, o las sucursales no cargaron.
+class FaltaLaSucursal extends StatelessWidget {
+  const FaltaLaSucursal({super.key, required this.noCargaron});
+  final bool noCargaron;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      noCargaron ? TextosDeRetiro.faltanSucursales : TextosDeRetiro.faltaElegir,
+      key: const ValueKey('compra-falta-sucursal'),
+      style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).errTexto),
+    ),
+  );
+}
+
 /// Las sucursales de un comercio, traídas: sus cuatro estados sin tapar el resto de la ficha.
 class SucursalesDelComercio extends ConsumerWidget {
   const SucursalesDelComercio({

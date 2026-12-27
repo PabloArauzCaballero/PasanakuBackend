@@ -14,9 +14,11 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.solicitud_reverso (
   estado                             VARCHAR(15) NOT NULL,
   solicitada_en                      TIMESTAMPTZ DEFAULT now() NOT NULL,
   resuelta_en                        TIMESTAMPTZ,
+  rechazada_por                      UUID,
+  motivo_rechazo                     VARCHAR(300),
   CONSTRAINT pk_solicitud_reverso PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_reverso_tipo CHECK (tipo IN ('ANULACION', 'CONTRACARGO', 'ERROR_OPERATIVO', 'ORDEN_AUTORIDAD')),
-  CONSTRAINT ck_solicitud_reverso_estado CHECK (estado IN ('EJECUTADA', 'SOLICITADA'))
+  CONSTRAINT ck_solicitud_reverso_estado CHECK (estado IN ('CADUCADA', 'EJECUTADA', 'RECHAZADA', 'SOLICITADA'))
 );
 
 COMMENT ON TABLE nucleo_financiero.solicitud_reverso IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El primer acto de un reverso: quién lo pidió, sobre qué transacción, de qué tipo y por qué. No mueve saldo.';

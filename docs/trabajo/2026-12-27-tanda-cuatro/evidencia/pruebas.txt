@@ -1,0 +1,80 @@
+# Sin el ajuste
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia PRUEBA:c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia c1800000-0000-4000-8000-000000000009 FAILED
+CU18RechazadaSinDecisionTest > rechaza · si tiene decisiones y ninguna es la de su referencia, no vuelve a PENDIENTE: queda RECHAZADA, como estaba > referencia  FAILED
+9 tests completed, 3 failed
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 11 passed (12)
+
+# Con todo unido
+./gradlew spotlessApply testClasses (todos los modulos): BUILD SUCCESSFUL in 1m 32s
+primera corrida, entregas, contratos de alarmas y avisos: BUILD SUCCESSFUL in 1m 28s
+segunda corrida, catalogo de avisos, plantillas, erp y contratos de alarmas: BUILD SUCCESSFUL in 1m 41s
+Conteos (en notificaciones, solo los de la segunda):
+servicios/entregas/integrationTest 17 pruebas, 0 fallas
+plataforma/comun-pruebas/contractTest 16 pruebas, 0 fallas
+servicios/notificaciones/test 92 pruebas, 0 fallas
+servicios/notificaciones/integrationTest 42 pruebas, 0 fallas
+servicios/erp/integrationTest 9 pruebas, 0 fallas
+ensayo_metricas.py: 45 casos, salida 0 · test_avisos.py: 53, 0 fallas
+Vitest, sistemas y cuentas de destino:
+      Tests  418 passed (418)
+typecheck del backoffice: 0
+
+# Segunda vuelta: con c210b37d7, fe169277e y 0e85b93a3
+./gradlew spotlessApply testClasses testBarrido (todos los modulos) y pruebas por clase: BUILD SUCCESSFUL in 2m 18s
+testBarrido, 20 modulos: 56 pruebas, 0 fallas
+comun-pruebas contractTest: 78 pruebas, 0 fallas
+aportes integrationTest, PagoAutomatico: 63 pruebas, 0 fallas
+conversaciones integrationTest, CU155: 29 pruebas, 0 fallas
+comun-dominio test, LecturaPorTramos: 2 pruebas, 0 fallas
+ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py: salida 0
+yarn lint: 11 paquetes, salida 0 · yarn typecheck, con dart analyze --fatal-infos: salida 0 (sobre c210b37d7; las uniones de despues no tocan ninguna app)
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+
+# Tercera vuelta: con 53eba838e
+./gradlew spotlessApply testClasses testBarrido (todos los modulos): BUILD SUCCESSFUL in 2m 26s
+testBarrido, 20 modulos: 56 pruebas, 0 fallas
+comun-pruebas contractTest: 78 pruebas, 0 fallas, 0 salteadas
+identidad integrationTest, las que trae la tanda y las del rol real: 7 pruebas, 0 fallas, 0 salteadas
+comun-archivos test: 44 pruebas, 0 fallas, 0 salteadas
+comun-mensajeria integrationTest: 55 pruebas, 0 fallas, 0 salteadas
+auditoria test, catalogo de datos: 17 pruebas, 0 fallas, 0 salteadas
+conversaciones integrationTest, CU155: 29 pruebas, 0 fallas, 0 salteadas
+ensayo_alarmas.sh: 0 fallas (alarmas.txt) · ensayo_metricas.py: 42 casos, salida 0 · test_avisos.py y test_generar_compose.py: salida 0
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+
+# Codigos de prueba que no se repiten
+spotlessApply testClasses testBarrido (todos los modulos), SufijoUnicoTest y nucleo-financiero (CU12ClaveCompartidaTest 22 de 22, CU24 y otras: 120 pruebas): BUILD SUCCESSFUL, 0 fallas
+una o mas clases por fixtura cambiada, ultima corrida de cada servicio (pruebas/fallas): comun-mensajeria 55/0 · auditoria 8/0 · conversaciones 7/0 · cumplimiento 20/0 · entregas 125/0 · erp 8/0 · garantia 19/0 · grupos 34/0 · identidad 31/0 · inversiones 8/0 · notificaciones 23/0 · nucleo-financiero 38/0 · organizador 56/0 · publicidad 10/0 · tarifas 19/0 · transparencia 146/0
+CU152MemoriaMinioRealTest (heap de 180 MB): un rojo con la maquina cargada, 112 MB y tolera 104; repetida sola: 90 MB, en verde
+aportes, CU21 y purga de webhooks: 0 fallas (tambien cambio su fixtura)
+
+# Cuarta vuelta: con ea806732c (mora) y el maximo del tope en configuracion
+./gradlew spotlessApply testClasses testBarrido (todos los modulos): primero, sin mover el maximo, 2 fallas de sin-umbral-literal (aportes y grupos); despues, BUILD SUCCESSFUL
+testBarrido, 20 modulos: 56 pruebas, 0 fallas · comun-pruebas contractTest: 78, 0 fallas
+aportes: test 146, webTest 178, integrationTest 98 (tope del grupo, primera cuota, CU-25, CU-67 y pago automatico), 0 fallas
+garantia: test 185, webTest 110, integrationTest de CU-25 163, 0 fallas
+grupos: test 160, webTest 274, integrationTest 57 (CU-20, inicio y tope), 0 fallas
+transparencia: test 67, integrationTest de grupo perfecto 11, 0 fallas
+ensayo_alarmas.sh: 0 fallas (alarmas.txt) · probar_con_el_rol.py: 62 consultas, 0 fallas · ensayo_metricas.py, test_avisos.py y test_generar_compose.py: salida 0
+diagnosticos sobre la base de dev actualizada: topes_de_recargo_fuera_del_maximo 0 filas, grupos_con_tope_sin_politica_propia 0 filas
+scripts/regenerar.sh: dos corridas completas, ninguna cambio un archivo
+yarn lint (dart format incluido) y yarn typecheck (dart analyze --fatal-infos): salida 0
+app, test_front.sh: 2688 pruebas, 0 fallas
+las dos pruebas nuevas de la app: en verde; sin `if (!mounted) return;` falla la de salir durante el pedido; si soltar una clave las borra todas, falla la del pago
+
+# Quinta vuelta: tarifas (5fad29d3d), banco (aaa78f059 y despues 792a09220) y dev bb8e1bca3
+sobre la punta final: spotlessApply testClasses testBarrido (todos los modulos) y contractTest: BUILD SUCCESSFUL in 3m 3s; contractTest 84 pruebas, 0 fallas
+grupos: test 163, integrationTest de turnos devueltos, reparto y tope, 0 fallas (punta final) · nucleo-financiero test 310, 0 fallas (punta final)
+primera corrida de barrido y contratos, antes de completar lo que faltaba de tarifas y banco: en rojo; el REPORTE dice que se agrego
+con aaa78f059, pruebas por clase, integrationTest: entregas 146, nucleo-financiero 596, notificaciones 157, tarifas 129, garantia 163, aportes 78: 0 fallas
+con aaa78f059, webTest: tarifas 116, notificaciones 109, aportes 178, grupos 275, nucleo-financiero 246: 0 fallas · entregas: 8 en rojo en dos clases, por la union; despues, 136 y 0 fallas
+backoffice, con aaa78f059: test:front 2471 pruebas, test:a11y 121, 0 fallas · yarn lint y yarn typecheck: salida 0
+app, test_front.sh: 2690 pruebas, 0 fallas
+app, «Crear grupo»: 22 en verde; sin el cambio falla la del grupo creado con la persona ya afuera
+TopeDelRecargoContratoTest: en verde; con un valor distinto en cada uno de los seis lugares, uno por vez, falla las seis veces
+CU152MemoriaMinioRealTest, cinco corridas (tres con la maquina cargada): maximo 79 a 90 MB, al final 34 a 35, en verde; con 0,5 MB retenidos por foto, 150 MB y al final 95: rojo; con el cupo contando dos copias de menos, 131 MB: rojo
+ensayo_alarmas.sh: 0 fallas (alarmas.txt) · probar_con_el_rol.py: 64 consultas, 0 fallas · ensayo_metricas.py, test_avisos.py y test_generar_compose.py: salida 0
+scripts/regenerar.sh, completo: ningun archivo cambio (con aaa78f059); --rapido, igual, con 792a09220
+diagnosticos de tarifas sobre la base de dev, antes: SEGUIR, SEGUIR, PARAR; despues de esquema y semillas: SEGUIR las tres

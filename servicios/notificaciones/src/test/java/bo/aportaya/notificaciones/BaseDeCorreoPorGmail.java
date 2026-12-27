@@ -16,6 +16,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.SufijoUnico;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -69,10 +70,10 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
 
     /** A CU-83 wired like production: push is not involved, so the e-mail router sits right in front of the spy. */
     protected CU83DespacharLote lote(boolean correoHabilitado) {
-        return lote(correoHabilitado, 500, 200);
+        return lote(correoHabilitado, 500, 200, 40);
     }
 
-    protected CU83DespacharLote lote(boolean correoHabilitado, int tope, int reservado) {
+    protected CU83DespacharLote lote(boolean correoHabilitado, int tope, int reservado, int paraAlarmas) {
         var fuente = ComoElServicio.conRol("svc_notificaciones");
         var gestor = new DataSourceTransactionManager(fuente);
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
@@ -90,7 +91,7 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
                 adaptador,
                 Optional.of(gmail),
                 new ContenidoDelEnvio(datos, gestor),
-                new CupoDeCorreo(datos, gestor, Reloj.delSistema(), tope, reservado, 70));
+                new CupoDeCorreo(datos, gestor, Reloj.delSistema(), tope, reservado, paraAlarmas, 70));
         var notificaciones = new NotificacionRepositorio();
         return new CU83DespacharLote(
                 datos,
@@ -104,7 +105,8 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
                 Duration.ofSeconds(2),
                 enrutador,
                 gestor,
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
+                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()),
+                MedicionDePrueba.nueva());
     }
 
     /** The same envio for a notice of another category: the seed is SEGURIDAD. */
@@ -136,9 +138,8 @@ abstract class BaseDeCorreoPorGmail extends BaseDeNotificaciones {
 
     /** An envio ready to go, with its queue row; the catalog row is seeded INACTIVE, as in the real catalog. */
     protected UUID envioEnCola(String canal, UUID proveedorId, String cuerpo) {
-        UUID evento = fixtura.evento(
-                "correo.prueba." + UUID.randomUUID().toString().substring(0, 8), "SEGURIDAD", true, "ALTA");
-        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, canal, cuerpo);
+        UUID evento = fixtura.evento("correo.prueba." + SufijoUnico.nuevo(), "SEGURIDAD", true, "ALTA");
+        UUID version = fixtura.plantilla("PL-" + SufijoUnico.nuevo(), evento, canal, cuerpo);
         dslFixtura.execute(
                 "UPDATE notificaciones.version_plantilla SET asunto = 'Aviso de AportaYa — seguridad' WHERE id = ?",
                 version);

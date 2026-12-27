@@ -1,0 +1,2 @@
+cumplimiento (test, integrationTest, webTest, contractTest) y comun-pruebas (contractTest, testBarrido): pruebas=798 fallas=0
+scripts/verificar_*.py: en 0, salvo verificar_rutas_frontend.py, que da lo mismo en 1c25e8e20 sin este cambio (dos rutas de contabilidad).

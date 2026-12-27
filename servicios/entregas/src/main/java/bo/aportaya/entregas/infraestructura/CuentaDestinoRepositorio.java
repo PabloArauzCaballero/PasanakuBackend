@@ -26,6 +26,11 @@ public class CuentaDestinoRepositorio {
                 .fetchOptional(this::aCuenta);
     }
 
+    /** Los registros de una persona van de a uno: el segundo de la misma cuenta la encuentra hecha en vez de chocar con el indice. */
+    public void turnarRegistros(DSLContext dsl, UUID usuarioId) {
+        dsl.execute("select pg_advisory_xact_lock(hashtextextended(?, 0))", "registro-de-cuenta-destino:" + usuarioId);
+    }
+
     /** La misma cuenta del mismo usuario, si ya la registro (uq_cuenta_benef_hash). */
     public Optional<Cuenta> porHash(DSLContext dsl, UUID usuarioId, String hash) {
         return dsl.select(campos())
@@ -74,7 +79,8 @@ public class CuentaDestinoRepositorio {
             String titularNombre,
             String titularDocumento,
             String moneda,
-            boolean esPrincipal) {
+            boolean esPrincipal,
+            OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
@@ -91,6 +97,7 @@ public class CuentaDestinoRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("es_principal", Boolean.class), esPrincipal)
                 .set(DSL.field("estado_verificacion", String.class), "PENDIENTE")
+                .set(DSL.field("en_espera_desde", OffsetDateTime.class), ahora)
                 .execute();
         return id;
     }
@@ -110,39 +117,6 @@ public class CuentaDestinoRepositorio {
                                         .isNull()))
                         .execute()
                 == 1;
-    }
-
-    /**
-     * P-25b · RECHAZADA → EN_REVISION: el titular re-registro la misma cuenta y pide que otro operador la revise. Solo
-     * cambia el estado: la decision RECHAZADA queda en {@code verificacion_ref} y en su fila append-only.
-     */
-    public boolean pedirRevision(DSLContext dsl, UUID cuentaId) {
-        return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
-                        .set(DSL.field("estado_verificacion", String.class), "EN_REVISION")
-                        .where(DSL.field("id", UUID.class).eq(cuentaId))
-                        .and(DSL.field("estado_verificacion", String.class).eq("RECHAZADA"))
-                        .execute()
-                == 1;
-    }
-
-    /** P-25b · la fila de bitacora del pedido de revision: quien (el titular), sobre que cuenta, antes y despues. */
-    public void bitacoraRevisionPedida(
-            DSLContext dsl, UUID cuentaId, UUID titular, String rol, UUID correlacion, OffsetDateTime cuando) {
-        dsl.insertInto(DSL.table(DSL.name("comun", "bitacora_evento")))
-                .set(DSL.field("id", UUID.class), UUID.randomUUID())
-                .set(DSL.field("entidad", String.class), "cuenta_bancaria_beneficiario")
-                .set(DSL.field("entidad_id", UUID.class), cuentaId)
-                .set(DSL.field("accion", String.class), "CAMBIO_ESTADO")
-                .set(DSL.field("actor_usuario_id", UUID.class), titular)
-                .set(DSL.field("actor_rol", String.class), rol)
-                .set(DSL.field("origen", String.class), "API_PUBLICA")
-                .set(DSL.field("correlation_id", UUID.class), correlacion)
-                .set(DSL.field("valor_anterior", JSONB.class), JSONB.valueOf("{\"estado_verificacion\":\"RECHAZADA\"}"))
-                .set(DSL.field("valor_nuevo", JSONB.class), JSONB.valueOf("{\"estado_verificacion\":\"EN_REVISION\"}"))
-                .set(DSL.field("campos_modificados", String.class), "estado_verificacion")
-                .set(DSL.field("motivo", String.class), "P-25b el titular pidio revision de la cuenta rechazada")
-                .set(DSL.field("fecha_hora", OffsetDateTime.class), cuando)
-                .execute();
     }
 
     /**
@@ -241,7 +215,10 @@ public class CuentaDestinoRepositorio {
                 DSL.field("es_principal", Boolean.class),
                 DSL.field("estado_verificacion", String.class),
                 DSL.field("verificada_en", OffsetDateTime.class),
-                DSL.field("bloqueada_hasta", OffsetDateTime.class));
+                DSL.field("bloqueada_hasta", OffsetDateTime.class),
+                DSL.field("entidad_financiera", String.class),
+                DSL.field("tipo_cuenta", String.class),
+                DSL.field("verificacion_ref", String.class));
     }
 
     private Cuenta aCuenta(org.jooq.Record f) {
@@ -256,7 +233,10 @@ public class CuentaDestinoRepositorio {
                 f.get("es_principal", Boolean.class),
                 f.get("estado_verificacion", String.class),
                 f.get("verificada_en", OffsetDateTime.class),
-                f.get("bloqueada_hasta", OffsetDateTime.class));
+                f.get("bloqueada_hasta", OffsetDateTime.class),
+                f.get("entidad_financiera", String.class),
+                f.get("tipo_cuenta", String.class),
+                f.get("verificacion_ref", String.class));
     }
 
     public record Cuenta(
@@ -270,7 +250,10 @@ public class CuentaDestinoRepositorio {
             boolean esPrincipal,
             String estadoVerificacion,
             OffsetDateTime verificadaEn,
-            OffsetDateTime bloqueadaHasta) {
+            OffsetDateTime bloqueadaHasta,
+            String entidad,
+            String tipo,
+            String verificacionRef) {
 
         public boolean estaVerificada() {
             return "VERIFICADA".equals(estadoVerificacion);

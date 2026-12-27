@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /** CU-100 · Lo que la base y el caso de uso rechazan. */
 class CU100RechazosTest extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2600);
+    private static final AtomicInteger ANIO = new AtomicInteger(1720);
 
     private int anio;
     private UUID ejercicioId;
@@ -87,6 +87,32 @@ class CU100RechazosTest extends BaseDeErp {
                         """,
                         cierre.cierreId()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-20")
+    void rechazaRCTB20() {
+        // Un ejercicio al que le falta enero, con un asiento de enero: cerrar febrero lo dejaria fuera de todo balance.
+        UUID incompleto = UUID.randomUUID();
+        UUID febrero = UUID.randomUUID();
+        int otroAnio = anio + 5000;
+        dslFixtura.execute(
+                "INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES (?, ?, make_date(?, 1, 1), make_date(?, 12, 31), 'ABIERTO')",
+                incompleto,
+                otroAnio,
+                otroAnio,
+                otroAnio);
+        dslFixtura.execute(
+                "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES (?, ?, 2, make_date(?, 2, 1), make_date(?, 2, 28), 'ABIERTO')",
+                febrero,
+                incompleto,
+                otroAnio,
+                otroAnio);
+        dslFixtura.execute(
+                "INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado) VALUES (make_date(?, 1, 10), 'De enero', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
+                otroAnio);
+        assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", febrero))
+                .contains("R-CTB-20");
     }
 
     @Test

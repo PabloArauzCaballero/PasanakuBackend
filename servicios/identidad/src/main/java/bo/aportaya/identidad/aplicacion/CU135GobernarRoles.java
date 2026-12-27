@@ -13,13 +13,12 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,8 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU135GobernarRoles {
 
-    private static final int FILAS_DE_SOLICITUDES = 100;
-
     private final Datos datos;
     private final RolesPersonalizadosRepositorio roles;
     private final AccesosRepositorio accesos;
@@ -48,6 +45,9 @@ public class CU135GobernarRoles {
     private final EventosDeRoles eventos;
     private final ReglasDeGobiernoDeRoles reglas;
     private final CambiosDeRoles cambios;
+    private final AsignacionesPedidas asignaciones;
+    private final ReglasDeSegundaPersona segunda;
+    private final BandejaDeSolicitudes bandeja;
     private final Reloj reloj;
 
     public CU135GobernarRoles(
@@ -55,15 +55,18 @@ public class CU135GobernarRoles {
             RolesPersonalizadosRepositorio roles,
             AccesosRepositorio accesos,
             EvidenciaDeStepUp evidencias,
-            Outbox outbox,
+            AvisoDeAcceso aviso,
             Reloj reloj) {
         this.datos = datos;
         this.roles = roles;
         this.accesos = accesos;
         this.evidencias = evidencias;
-        this.eventos = new EventosDeRoles(outbox, reloj);
+        this.eventos = new EventosDeRoles(aviso, reloj);
         this.reglas = new ReglasDeGobiernoDeRoles(roles, accesos, evidencias, datos);
-        this.cambios = new CambiosDeRoles(roles);
+        this.cambios = new CambiosDeRoles(roles, accesos);
+        this.segunda = new ReglasDeSegundaPersona(roles);
+        this.bandeja = new BandejaDeSolicitudes(roles, accesos);
+        this.asignaciones = new AsignacionesPedidas(datos, accesos, aviso, reloj);
         this.reloj = reloj;
     }
 
@@ -86,7 +89,9 @@ public class CU135GobernarRoles {
             Set<String> permisos,
             String motivo,
             UUID propuestaPor,
-            OffsetDateTime propuestaEn) {}
+            OffsetDateTime propuestaEn,
+            Optional<AsignacionPedida> asignacion,
+            List<UUID> titulares) {}
 
     // ---------------------------------------------------------------- crear
 
@@ -142,8 +147,9 @@ public class CU135GobernarRoles {
             FilaDeRol rol = reglas.editable(dsl, rolId);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, p.permisos());
             Set<String> actuales = accesos.permisosDelRol(dsl, rolId);
-            Set<String> agregados = diferencia(p.permisos(), actuales);
-            Set<String> quitados = diferencia(actuales, p.permisos());
+            Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(p.permisos(), actuales);
+            Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, p.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, rolId, agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, rolId, p.permisos(), ahora);
 
             if (exigeCuatroOjos(agregados, riesgo)) {
@@ -151,7 +157,7 @@ public class CU135GobernarRoles {
                         dsl,
                         "EDITAR",
                         rolId,
-                        PropuestaDeRol.serializar(rol.codigo(), p.nombre(), p.descripcion(), p.permisos()),
+                        PropuestaDeRol.deEdicion(rol.codigo(), p, roles.titularesVigentes(dsl, rolId, ahora)),
                         p.motivo(),
                         ctx.usuarioId(),
                         ahora);
@@ -164,7 +170,7 @@ public class CU135GobernarRoles {
                         Map.of("tipo", "EDITAR", "rolCodigo", rol.codigo(), "solicitudId", solicitud.toString()));
                 return new Resultado("PENDIENTE_DE_APROBACION", rolId, solicitud);
             }
-            cambios.aplicarEdicion(dsl, rolId, p.nombre(), p.descripcion(), agregados, quitados);
+            cambios.aplicarEdicion(dsl, rolId, p.nombre(), p.descripcion(), agregados, quitados, this::ahora);
             eventos.emitir(
                     dsl,
                     "identidad.rol_editado",
@@ -187,7 +193,9 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeRol rol = reglas.editable(dsl, rolId);
-            if (!roles.titularesVigentes(dsl, rolId, ahora).isEmpty()) {
+            roles.esperarAsignacionesEnCurso(
+                    dsl); // una sin confirmar no se ve, y dejaria a alguien con un rol retirado
+            if (!roles.titularesVigentes(dsl, rolId, ahora()).isEmpty()) {
                 throw new ErrorDeNegocio(
                         CON_ASIGNACIONES_VIGENTES, "Revoca primero las asignaciones vigentes de este rol.");
             }
@@ -202,10 +210,8 @@ public class CU135GobernarRoles {
     // ------------------------------------------------------------ cuatro ojos
 
     @Transactional(readOnly = true)
-    public List<Solicitud> solicitudesPendientes(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> roles.solicitudesPendientes(dsl, FILAS_DE_SOLICITUDES).stream()
-                .map(PropuestaDeRol::leer)
-                .toList());
+    public List<SolicitudPendiente> solicitudesPendientes(ContextoSesion ctx) {
+        return datos.conContexto(ctx, bandeja::listar);
     }
 
     @Transactional
@@ -217,10 +223,14 @@ public class CU135GobernarRoles {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(ctx, dsl -> {
             FilaDeSolicitud fila = reglas.pendiente(dsl, solicitudId, ctx);
+            segunda.exigirQuePuedaAprobar(dsl, fila, ctx, ahora);
             Solicitud s = PropuestaDeRol.leer(fila);
             Map<String, String> riesgo = reglas.validarPermisos(dsl, s.permisos());
             if (!roles.resolver(dsl, solicitudId, "APROBADA", ctx.usuarioId(), motivo, ahora)) {
                 throw new ErrorDeNegocio(SOLICITUD_YA_RESUELTA, "Otra persona ya resolvio esta solicitud.");
+            }
+            if (s.asignacion().isPresent()) {
+                return asignaciones.aplicar(dsl, s, motivo, ctx, ahora);
             }
             if ("CREAR".equals(s.tipo())) {
                 if (roles.existeCodigo(dsl, s.codigo())) {
@@ -240,10 +250,12 @@ public class CU135GobernarRoles {
             }
             FilaDeRol rol = reglas.editable(dsl, s.rolId());
             Set<String> actuales = accesos.permisosDelRol(dsl, s.rolId());
-            Set<String> agregados = diferencia(s.permisos(), actuales);
-            Set<String> quitados = diferencia(actuales, s.permisos());
+            Set<String> agregados = ReglasDeGobiernoDeRoles.diferencia(s.permisos(), actuales);
+            Set<String> quitados = ReglasDeGobiernoDeRoles.diferencia(actuales, s.permisos());
+            segunda.exigirQueNoSeaTitular(dsl, s.rolId(), agregados, ctx, ahora);
             reglas.exigirQueNadieQuedeEnConflicto(dsl, s.rolId(), s.permisos(), ahora);
-            cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados);
+            cambios.aplicarEdicion(dsl, s.rolId(), s.nombre(), s.descripcion(), agregados, quitados, this::ahora);
+            segunda.exigirLosMismosTitulares(dsl, s, agregados, ahora);
             eventos.emitir(
                     dsl,
                     "identidad.rol_editado",
@@ -283,11 +295,5 @@ public class CU135GobernarRoles {
 
     private OffsetDateTime ahora() {
         return reloj.ahora().atOffset(ZoneOffset.UTC);
-    }
-
-    private static Set<String> diferencia(Set<String> a, Set<String> b) {
-        Set<String> d = new TreeSet<>(a);
-        d.removeAll(b);
-        return d;
     }
 }

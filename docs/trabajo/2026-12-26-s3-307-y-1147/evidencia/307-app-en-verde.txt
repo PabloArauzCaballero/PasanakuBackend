@@ -1,0 +1,21 @@
+$ flutter test test/pasanaku --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true
++405: All tests passed!
+
+$ flutter analyze
+No issues found!
+
+$ flutter test   # suite entera, SIN --dart-define=PAGOS_DE_PRUEBA=true (olvido de esta sesión)
+      2 test/billetera/seguimiento_de_retiro_test.dart
+      7 test/billetera/simular_carga_test.dart
+      6 test/goldens/h5_recarga_qr_visual_test.dart
+      4 test/pasanaku/mi_cuenta_de_cobro_test.dart
+      5 test/widget/cobro_de_recarga_test.dart
+      3 test/widget/panel_de_pago_simulado_test.dart
+      2 test/widget/pantalla_recargar_test.dart
+
+$ flutter test <esos 7 archivos y el del límite> --dart-define=PAGOS_DE_PRUEBA=true
++68: All tests passed!
+
+$ flutter test --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true   # suite entera, repetida con la bandera
++3198 ~4: All tests passed!
+salida 0

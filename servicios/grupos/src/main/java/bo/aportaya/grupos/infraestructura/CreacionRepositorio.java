@@ -6,6 +6,7 @@ import static bo.aportaya.grupos.generado.Tables.GRUPO;
 import static bo.aportaya.grupos.generado.Tables.REGLAMENTO_GRUPO;
 
 import bo.aportaya.grupos.dominio.GrupoNuevo;
+import bo.aportaya.plataforma.dominio.Dinero;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -75,7 +76,7 @@ public class CreacionRepositorio {
     public record Alta(UUID grupoId, UUID creadorId, String huella, String fondo) {}
 
     public UUID crear(DSLContext dsl, GrupoNuevo datos, String codigoPublico, BigDecimal quorum, OffsetDateTime ahora) {
-        return crear(dsl, datos, codigoPublico, quorum, BigDecimal.ZERO, ahora);
+        return crear(dsl, datos, codigoPublico, quorum, BigDecimal.ZERO, Optional.empty(), ahora);
     }
 
     /** Con la etapa minima ya resuelta: el {@code desde} de esa etapa, o 0 si el grupo no pide ninguna. */
@@ -86,6 +87,7 @@ public class CreacionRepositorio {
             String codigoPublico,
             BigDecimal quorum,
             BigDecimal reputacionMinima,
+            Optional<Dinero> topeDelRecargo,
             OffsetDateTime ahora) {
         return dsl.insertInto(GRUPO)
                 .set(GRUPO.CODIGO_PUBLICO, codigoPublico)
@@ -112,6 +114,8 @@ public class CreacionRepositorio {
                 .set(GRUPO.REPUTACION_MINIMA, reputacionMinima)
                 .set(GRUPO.DIAS_GRACIA, (short) 3)
                 .set(GRUPO.APLICA_RECARGO_MORA, true)
+                // R-GRP-24: en la moneda del grupo; sin tope propio rige el de la politica general.
+                .set(GRUPO.TOPE_RECARGO_MORA, topeDelRecargo.map(Dinero::monto).orElse(null))
                 .set(GRUPO.USA_FONDO_GARANTIA, false)
                 .set(GRUPO.PORCENTAJE_FONDO_GARANTIA, BigDecimal.ZERO)
                 .set(GRUPO.QUORUM_DECISIONES, quorum)

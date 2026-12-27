@@ -3,11 +3,14 @@ package bo.aportaya.publicidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaRevision;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
@@ -18,6 +21,7 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,8 +56,15 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
         return uno("SELECT estado_moderacion FROM publicidad.pieza_creativa WHERE id = ?", pieza);
     }
 
+    static String huella(UUID pieza) {
+        var p = fixtura.fetchOne(
+                "SELECT titulo, texto, url_recurso, tipo_recurso FROM publicidad.pieza_creativa WHERE id = ?", pieza);
+        return VersionDePieza.de(
+                p.get(0, String.class), p.get(1, String.class), p.get(2, String.class), p.get(3, String.class));
+    }
+
     private void moderar(String decision, String motivo) {
-        cu112.moderar(new EntradaRevision(pieza(), decision, motivo), sesionDe(usuario()));
+        cu112.moderar(new EntradaRevision(pieza(), huella(pieza()), decision, motivo), sesionDe(usuario()));
     }
 
     private ProductoDelSocio reanudar() {
@@ -62,7 +73,7 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
 
     private ProductoDelSocio corregir(String que, String valor) {
         return switch (que) {
-            case "imagen" -> cu147.imagen(socio, producto, png(), portal(admin), false);
+            case "imagen" -> cu147.imagen(socio, producto, ArchivoPorLeer.de(png()), portal(admin), false);
             case "titulo" -> editar(new Datos(valor, null, null, null, null, null, null));
             default -> editar(new Datos(null, valor, null, null, null, null, null));
         };
@@ -139,11 +150,15 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
     @DisplayName("concurrencia: dos moderadores a la vez sobre el corregido, uno decide y el otro recibe AP-CU112-01")
     void dosModeradores() throws Exception {
         corregir("titulo", "Corregido");
+        var uno = sesionDe(usuario());
+        var otro = sesionDe(usuario());
+        UUID pieza = pieza();
         var largada = new CyclicBarrier(2);
         List<String> salidas;
         try (var hilos = Executors.newFixedThreadPool(2)) {
             var turnos = hilos.invokeAll(List.<Callable<String>>of(
-                    () -> decidir(largada, "APROBADA", null), () -> decidir(largada, "RECHAZADA", "No se lee")));
+                    () -> decidir(largada, uno, new EntradaRevision(pieza, huella(pieza), "APROBADA", null)),
+                    () -> decidir(largada, otro, new EntradaRevision(pieza, huella(pieza), "RECHAZADA", "No se lee"))));
             salidas = List.of(turnos.get(0).get(), turnos.get(1).get());
         }
 
@@ -154,13 +169,11 @@ class CU147ProductoCorregidoTest extends BaseDeSocios {
                 .isEqualTo(1);
     }
 
-    private String decidir(CyclicBarrier largada, String decision, String motivo) throws Exception {
-        var moderador = sesionDe(usuario());
-        UUID pieza = pieza();
-        largada.await();
+    /** Lo que puede fallar se prepara antes: un hilo que no llega a la largada no deja al otro esperando para siempre. */
+    private String decidir(CyclicBarrier largada, ContextoSesion moderador, EntradaRevision entrada) throws Exception {
+        largada.await(30, TimeUnit.SECONDS);
         try {
-            return cu112.moderar(new EntradaRevision(pieza, decision, motivo), moderador)
-                    .estadoModeracion();
+            return cu112.moderar(entrada, moderador).estadoModeracion();
         } catch (ErrorDeNegocio ganoElOtro) {
             return ganoElOtro.codigo().valor();
         }

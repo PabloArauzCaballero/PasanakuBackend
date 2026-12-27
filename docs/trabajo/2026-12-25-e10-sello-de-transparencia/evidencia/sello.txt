@@ -1,0 +1,33 @@
+CU-72 · grupos nuevos sin sellar. 2026-12-25. Datos sintéticos.
+
+ANTES, contra el núcleo y aportes reales (sus jar, svc_nucleo_financiero y svc_aportes, la misma PostgreSQL):
+  SelloContraElMayorRealResilienciaTest > grupo nuevo ... FAILED
+    ServicioNoDisponible: No pudimos leer los hechos del mayor ahora: no se sella. Reintenta en unos segundos.
+
+Con el primer arreglo, la misma prueba mostró dos defectos más, que ya existían:
+  dos eventos a la vez        el asiento de origen 6ea3a60d quedó en los bloques 2 y 3
+  asientos del mismo instante la cadena recién sellada se verificaba como rota
+
+DESPUÉS (integrada la rama de #989, 3dd4a8694):
+  SelloContraElMayorRealResilienciaTest 8/0:
+    grupo nuevo · más de un año con asientos en los bordes de tramo · más de un año entre dos bloques · evento repetido
+    dos eventos a la vez · mismo instante · sin asientos todavía · el mayor real rechaza 367 días
+  SelloDesdeLaColaMuertaResilienciaTest 1/0 (Kafka real): un rechazo va a la cola muerta sin reintentos; corregida la causa,
+    se reprocesa y queda un bloque; el mismo aviso otra vez no agrega nada
+  transparencia: check, webTest e integrationTest   BUILD SUCCESSFUL
+  nucleo-financiero, antes de integrar #989: test 161/0 · webTest 168/0 · integrationTest 748/0
+  nucleo-financiero, después: test y HechosDelGrupoRepositorioTest con svc_nucleo_financiero   BUILD SUCCESSFUL
+  verificar_rol_real 0 · verificar_boveda 0 · verificar_matriz_negativa 0 · verificar_criterios 0
+
+Con #989 ya en dev (b95f22c96) y el control que separa grupos sin cuotas por cobrar:
+  transparencia test 66/0 · transparencia webTest 77/0 · transparencia integrationTest 228/0
+  nucleo-financiero test 161/0 · nucleo-financiero webTest 169/0 · nucleo-financiero integrationTest 749/0
+  auditoria test 109/0 · auditoria webTest 115/0 · auditoria integrationTest 138/0
+  BUILD SUCCESSFUL · los nueve verificadores en 0
+  Conteo por grupo con 10.000 grupos y 500.000 asientos: 36 ms por página de 500 (EXPLAIN ANALYZE como svc_nucleo_financiero)
+
+# 2026-12-25, H2.S1.M5 · el primer aviso sale antes que el primer asiento (núcleo y aportes reales)
+Cadena real: aviso 11:52:04.606, primer asiento 11:52:04.692 -> cola de fallidos, «El mayor no tiene hechos de ese periodo»
+Sin el arreglo: SelloTardioResilienciaTest > el primer aviso de un grupo sale antes que su primer asiento… FAILED (AP-CU72-06)
+Con el arreglo: transparencia test, testBarrido e integrationTest, BUILD SUCCESSFUL, 0 fallas
+Antes de los 45 s se reintenta y no se sella; un grupo sin ningún asiento sigue yendo a la cola.
