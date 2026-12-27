@@ -1,0 +1,42 @@
+{
+  "servicio": "identidad",
+  "operacion": "exportarParticipantes",
+  "metodo": "post",
+  "ruta": "/identidad/participantes/exportaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": null
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU134-01",
+        "mensaje": "Justificacion insuficiente",
+        "detalle": {},
+        "trazaId": "traza-exportarParticipantes-rechazo"
+      }
+    }
+  }
+}
