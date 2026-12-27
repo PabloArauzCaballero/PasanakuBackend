@@ -19,5 +19,5 @@ listo desplegar; ver "comprobar, con TEST ya arriba" '^SEGUIR' comprobar
 echo "== camino 2"; rm -f pase/estado/* respaldos/pase-en-curso.txt
 ver "esquema nuevo ya aplicado: camino 2" '^CAMINO 2' mirar
 echo "SEGUIR $P 1 x" > pase/estado/desplegar; cp respaldos/antes-del-pase-*.dump sim/b.dump; echo "/opt/aportaya/sim/b.dump x" > respaldos/pase-en-curso.txt; ver "volver se niega con el esquema ya nuevo" '^PARAR: antes del pase la base ya tenia' volver VOLVER; rm -f respaldos/pase-en-curso.txt pase/estado/*
-echo "== camino 3"; docker stop aportaya-postgres > /dev/null; ver "base caida: camino 3" '^CAMINO 3' mirar; ver "base caida: preparar no sigue" '^PARAR: no se puede leer la base' preparar; docker start aportaya-postgres > /dev/null
+echo "== camino 3"; rm -f respaldos/levantar-la-base.txt; docker stop aportaya-postgres > /dev/null; ver "base caida: camino 3" '^CAMINO 3' mirar; ver "base caida: preparar no sigue" '^PARAR: no se puede leer la base' preparar; docker start aportaya-postgres > /dev/null
 echo FIN

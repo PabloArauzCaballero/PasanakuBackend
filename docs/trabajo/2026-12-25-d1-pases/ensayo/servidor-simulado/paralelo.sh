@@ -5,7 +5,7 @@
 set -u; Y=$(cd "$(dirname "$0")" && pwd)
 if [ "${1:-}" != dentro ]; then
   mkdir -p "$4" "$5"; S=$(realpath "$4"); W=$(realpath "$5")
-  for p in ${PARTES:-fallas cerrar desplegar segundo frenos revision}; do
+  for p in ${PARTES:-fallas cerrar desplegar segundo frenos revision caido}; do
     unshare -nmp --fork --mount-proc bash "$Y/paralelo.sh" dentro "$p" "$1" "$2" "$3" "$S" "$W" > "$S/armado-$p.log" 2>&1 & done
   wait; tail -qn 1 "$S"/armado-*.log; exit
 fi
