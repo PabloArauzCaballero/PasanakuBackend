@@ -27,8 +27,9 @@
 | H2.S1.M4 | Aviso `CUENTA_DE_COBRO_EN_REVISION` a su titular | `:servicios:notificaciones:integrationTest --tests '*AvisosDeMovimientosRepositorio*'` | PASS, 27 |
 | H2.S1.M5 | Foco, error por cuenta, qué cambió y cuenta elegida | `ng test` de cuentas-destino; `playwright test verificacion-cuenta-destino` | PASS, 43 y 5 |
 | H2 (rojo) | Sin cada control, las pruebas fallan | [salida](./evidencia/rojo-h2.txt) | 2 de 8, 3 de 8 y 1 de 27 en rojo |
-| H2 (servicio) | `entregas` completo, por tandas | [conteos](./evidencia/conteos-entregas.txt) | PASS: @@ |
+| H2 (servicio) | `entregas` completo, por tandas | [conteos](./evidencia/conteos-entregas.txt) | PASS: 111, 132, 9 y 356 (82, 86, 174 y 14) |
 | H2 (resto) | Backoffice completo y simulado | `test:front` de cada uno | PASS, 2452 y 819 |
+| H2 (notificaciones) | Unitarias, web, contrato y las de base real de avisos | `test`, `webTest`, `contractTest`, `integrationTest` por clases | PASS: 218, 109, 1 y 49 |
 
 Capturas miradas de H2: el aviso en 390×700, y el rechazo que se revisa en 390 claro y 1440 oscuro. Sin cortes ni desbordes.
 

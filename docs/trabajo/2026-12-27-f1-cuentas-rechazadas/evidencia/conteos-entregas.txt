@@ -1,7 +1,7 @@
 cu18 test [111, 0, 0]
 cu18 webTest [132, 0, 0]
 cu18 contractTest [9, 0, 0]
-cu18 integrationTest [74, 0, 0]
+cu18 integrationTest [82, 0, 0]
 resto test [111, 0, 0]
 resto webTest [132, 0, 0]
 resto contractTest [9, 0, 0]
