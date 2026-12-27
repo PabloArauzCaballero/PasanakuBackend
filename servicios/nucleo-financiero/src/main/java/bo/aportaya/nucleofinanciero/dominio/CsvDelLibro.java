@@ -47,7 +47,8 @@ public final class CsvDelLibro {
             "Debe",
             "Haber",
             "Moneda",
-            "Cuadra");
+            "Cuadra",
+            "Billetera");
 
     private CsvDelLibro() {}
 
@@ -61,7 +62,7 @@ public final class CsvDelLibro {
             boolean cuadra = AsientoDelLibro.cuadra(suyas);
             if (suyas.isEmpty()) {
                 // Un asiento sin lineas tambien se exporta: esconderlo seria esconder el problema.
-                filas.add(fila(Stream.concat(cabecera(a, numeros), Stream.of("", "", "", "", "", "No"))));
+                filas.add(fila(Stream.concat(cabecera(a, numeros), Stream.of("", "", "", "", "", "No", ""))));
             }
             for (Linea l : suyas) {
                 filas.add(fila(Stream.concat(
@@ -72,7 +73,8 @@ public final class CsvDelLibro {
                                 importe(l.debe()),
                                 importe(l.haber()),
                                 l.moneda(),
-                                cuadra ? "Sí" : "No"))));
+                                cuadra ? "Sí" : "No",
+                                l.auxiliarId().map(UUID::toString).orElse("")))));
             }
         }
         filas.add("");

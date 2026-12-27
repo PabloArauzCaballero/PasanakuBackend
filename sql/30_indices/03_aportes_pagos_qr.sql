@@ -226,6 +226,9 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_contable_asiento_id
 CREATE INDEX IF NOT EXISTS ix_movimiento_contable_cuenta_id
   ON nucleo_financiero.movimiento_contable (cuenta_id);
 
+CREATE INDEX IF NOT EXISTS ix_movimiento_contable_auxiliar_id
+  ON nucleo_financiero.movimiento_contable (auxiliar_id);
+
 CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_origen_id
   ON nucleo_financiero.hecho_contable_recibido (origen_id);
 

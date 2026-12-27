@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.movimiento_contable (
   haber                              NUMERIC(16,2) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   descripcion                        VARCHAR(160) NOT NULL,
+  auxiliar_id                        UUID,
   CONSTRAINT pk_movimiento_contable PRIMARY KEY (id)
 );
 
@@ -19,3 +20,4 @@ COMMENT ON COLUMN nucleo_financiero.movimiento_contable.id IS 'Identificador est
 COMMENT ON COLUMN nucleo_financiero.movimiento_contable.asiento_id IS 'FK, IDX';
 COMMENT ON COLUMN nucleo_financiero.movimiento_contable.cuenta_id IS 'FK, IDX';
 COMMENT ON COLUMN nucleo_financiero.movimiento_contable.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+COMMENT ON COLUMN nucleo_financiero.movimiento_contable.auxiliar_id IS 'NULL, IDX, polimorfica';

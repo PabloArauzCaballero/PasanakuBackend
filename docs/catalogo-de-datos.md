@@ -10235,6 +10235,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `haber` | DECIMAL(16,2) | Atributo que representa haber en el modelo de `movimiento_contable`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `descripcion` | VARCHAR(160) | Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. | VARCHAR(160), obligatoria. | NINGUNA |
+| `auxiliar_id` | UUID | Identificador de referencia para el concepto de auxiliar en `movimiento_contable`. | UUID, opcional, índice b-tree. | NINGUNA |
 
 ### `movimiento_custodia`
 

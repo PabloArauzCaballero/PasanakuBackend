@@ -73,7 +73,8 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
     3.51.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
-    diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Compatible: solo agrega.
+    diario sigue siendo `exportarAsientos`. Error nuevo AP-CU193-02. Las lineas de una transferencia dicen su `billeteraId` y la
+    planilla suma la columna «Billetera» al final. Compatible: solo agrega.
     3.50.0 (2026-12-27) · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
     `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior.
 
@@ -4154,6 +4155,7 @@ components:
       properties:
         cuentaCodigo: { type: string }
         cuentaNombre: { type: string }
+        billeteraId: { type: string, format: uuid, description: De que billetera es la linea (3.51.0). Falta si el asiento no la guarda }
         debe: { type: string, pattern: '^\d+\.\d{2}$' }
         haber: { type: string, pattern: '^\d+\.\d{2}$' }
         moneda: { type: string, enum: [BOB, USD] }

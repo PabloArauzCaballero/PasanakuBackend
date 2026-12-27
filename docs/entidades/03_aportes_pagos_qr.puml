@@ -1207,6 +1207,7 @@ entity "movimiento_contable" as movcta {
   haber : DECIMAL(16,2)
   moneda : CHAR(3)
   descripcion : VARCHAR(160)
+  auxiliar_id : UUID <<NULL, IDX, polimorfica>>
 }
 
 entity "hecho_contable_recibido" as hechorec {

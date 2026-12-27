@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 46,
    "tablasDeNegocio": 42,
-   "columnas": 532,
+   "columnas": 533,
    "relaciones": 96,
    "appendOnly": 15,
    "conDatosPersonales": 6,
@@ -85023,6 +85023,16 @@
      "negocio": "Detalle descriptivo que explica el contenido, propósito o contexto de la entidad.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(160), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "auxiliar_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de auxiliar en movimiento_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"
     }
    ],
