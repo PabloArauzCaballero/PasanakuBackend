@@ -84,14 +84,14 @@ Para la persona dueña del producto:
 ### `COM_ENTREGA`: cómo se corregiría
 La semilla guarda 0.3, 0.35 y 0.25, y en esa columna 0.3 es 30 %. La descripción de la semilla dice 0,3 %, que es 0.0030. No se cambió nada: el valor lo decide la persona dueña del producto. Hoy ningún servicio cotiza ese concepto por `cotizarComision`.
 
-Con el piso de Bs 10 y el techo de Bs 50 que ya tiene, y sin sus tramos, los dos valores darían:
+Con sus tramos, el piso de Bs 10 y el techo de Bs 50 que ya tiene, darían:
 
-| Bolsa (Bs) | Con 0.3 | Con 0.0030 |
+| Bolsa (Bs) | Como está | Con 0.0035, 0.0030 y 0.0025 |
 |---|---|---|
-| 100 | 35,00 (tramo de 0.35) | 10,00 |
+| 100 | 35,00 | 10,00 |
 | 1.000 | 50,00 | 10,00 |
 | 6.000 | 50,00 | 18,00 |
-| 12.000 | 50,00 | 36,00 |
+| 12.000 | 50,00 | 30,00 |
 | 30.000 | 50,00 | 50,00 |
 
 Si se confirma 0,3 %:
