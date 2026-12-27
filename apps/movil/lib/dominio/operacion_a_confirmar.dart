@@ -4,10 +4,14 @@ enum PropositoDeConfirmacion {
   retiro('RETIRO'),
   pagoQr('PAGO_QR'),
   transferencia('TRANSFERENCIA'),
-  compra('COMPRA');
+  compra('COMPRA'),
+  cuentaDestino('CUENTA_DESTINO');
 
   const PropositoDeConfirmacion(this.codigo);
   final String codigo;
+
+  /// Elegir dónde se cobra también se confirma, pero no hay un importe que mostrar.
+  bool get muevePlata => this != cuentaDestino;
 }
 
 /// Una operación con plata y todo lo que la identifica: el código se liga a estos datos y no

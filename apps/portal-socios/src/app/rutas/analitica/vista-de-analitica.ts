@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { RouterLink } from '@angular/router'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Icono } from '@aportaya/ui/icono/icono'
@@ -26,12 +27,13 @@ const filasDe = (b: Barra[], conPct = true): FilaAlternativa[] => b.map((x) => (
 @Component({
   selector: 'ap-vista-de-analitica',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Barras, CabeceraDePagina, EstadoDePantalla, GraficoDeTendencia, Icono, NotaDeVista, PanelDeGrafico, RouterLink, SelectorSegmentado, TablaAlternativa, TarjetaKPI, ErrorDeLectura],
+  imports: [Alerta, Barras, CabeceraDePagina, EstadoDePantalla, GraficoDeTendencia, Icono, NotaDeVista, PanelDeGrafico, RouterLink, SelectorSegmentado, TablaAlternativa, TarjetaKPI, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Tu negocio" titulo="Analítica y sentimiento" [descripcion]="'Qué opinan tus clientes de ' + (nombre() || 'tu negocio') + ' y cómo viene cambiando.'" />
       <ap-selector-segmentado etiqueta="Período" [segmentos]="periodos" [(elegido)]="dias" />
     </div>
+    @if (soloSusSucursales()) { <ap-alerta tono="info">Estos números cuentan solo las compras de las sucursales que tenés asignadas.</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="analitica" [vacio]="sinActividad" [mensajeVacio]="mensajeVacio()" [accionVacio]="dias() === '365' ? undefined : 'Ver los últimos 12 meses'" (actuarEnVacio)="dias.set('365')" etiquetaDeCarga="Cargando la analítica" (reintentar)="analitica.reload()">
       <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" [alternativa]="{ ruta: '/resenas', texto: 'Ir a Reseñas' }" (reintentar)="analitica.reload()" /></ng-template>
       @if (analitica.hasValue()) {
@@ -103,6 +105,8 @@ export class VistaDeAnalitica {
   readonly analitica = httpResource<Analitica>(() => this.url('/analitica', rangoDe(Number(this.dias()))))
   private readonly dato = computed(() => (this.analitica.hasValue() ? this.analitica.value() : null))
 
+  /** El servidor ya filtra; esto solo lo explica, para que nadie los lea como los de todo el negocio (CU-150). */
+  protected readonly soloSusSucursales = computed(() => !!this.socio.socio() && !this.socio.todasLasSucursales())
   protected readonly nombre = computed(() => this.socio.socio()?.razonSocial ?? '')
   protected readonly sentimiento = computed(() => (this.dato() ? barrasDeSentimiento(this.dato()!) : []))
   protected readonly estrellas = computed(() => (this.dato() ? barrasDeEstrellas(this.dato()!.calificacionSocio.distribucion) : []))

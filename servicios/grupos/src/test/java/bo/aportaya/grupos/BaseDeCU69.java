@@ -113,7 +113,7 @@ abstract class BaseDeCU69 {
                 .get(0);
     }
 
-    protected Resultado invitar(UUID grupo, UUID emisor, String telefono, boolean suprimido, boolean yaEsParticipante) {
+    protected Resultado invitar(UUID grupo, UUID emisor, String telefono, boolean suprimido) {
         return transaccion.execute(e -> invitar.invitar(
                 new EntradaInvitacion(
                         grupo,
@@ -121,7 +121,6 @@ abstract class BaseDeCU69 {
                         "Contacto",
                         "ENLACE",
                         suprimido,
-                        yaEsParticipante,
                         3,
                         fixtura.tokenDeInvitacion(),
                         java.time.OffsetDateTime.now().plusDays(7)),

@@ -139,7 +139,7 @@
       "contrato": {
         "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
         "titulo": "cumplimiento",
-        "version": "3.4.0",
+        "version": "3.5.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 33
       },
@@ -177,7 +177,7 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "6.2.0",
+        "version": "6.3.0",
         "descripcion": "Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 25
       },
@@ -289,7 +289,7 @@
       "contrato": {
         "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
         "titulo": "grupos",
-        "version": "3.11.2",
+        "version": "3.11.3",
         "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 47
       },
@@ -479,7 +479,7 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.41.0",
+        "version": "3.46.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 83
       },
@@ -554,9 +554,9 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "5.4.0",
+        "version": "5.6.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 93
+        "rutas": 94
       },
       "fuentes": {
         "contrato": "openapi info",

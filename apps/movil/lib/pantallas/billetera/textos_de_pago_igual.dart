@@ -45,10 +45,17 @@ class TextosDePagoIgual {
   String yaSalio(String importe, Duration hace) =>
       '${quePaso(importe)} ${_hace(hace)}.';
   static String _hace(Duration d) => switch (d.inMinutes) {
-    0 => 'hace menos de un minuto',
+    <= 0 => 'hace menos de un minuto',
     1 => 'hace 1 minuto',
     final m => 'hace $m minutos',
   };
+
+  static const otraTransferencia = '¿Es otra transferencia?';
+  static String yaTransferiste(String importe, String a, Duration? hace) =>
+      'Ya transferiste $importe a $a ${hace == null ? 'hace unos minutos' : _hace(hace)}.';
+  static const siEsLaMisma =
+      'Si es la misma, ya está hecha: no la repitas. Esta todavía no salió.';
+  static const esOtraTransferencia = 'Sí, es otra transferencia';
 
   static const movimiento = 'Movimiento';
   static const seguirIgual = 'Seguir igual';

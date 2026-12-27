@@ -9,8 +9,8 @@ import { VistaDeAnalitica } from './vista-de-analitica'
 
 const RUTA = `/socios/${SOCIO_A}/analitica`
 
-async function montar(dato: object | null = analitica.ok, rol: Rol = 'ATENCION') {
-  const ctrl = configurar({ providers: [socioFijo(rol)] })
+async function montar(dato: object | null = analitica.ok, rol: Rol = 'ATENCION', todas = true) {
+  const ctrl = configurar({ providers: [todas ? socioFijo(rol) : socioFijo(rol, true, { permisos: ['ANALITICA_VER'], todas })] })
   const f = TestBed.createComponent(VistaDeAnalitica)
   await estabilizar()
   const req = dato ? pedido(ctrl, 'GET', RUTA) : null
@@ -77,6 +77,15 @@ describe('Analítica y sentimiento (CU-150)', () => {
     expect(panel(el, 'Lo que más destacan').textContent).toContain('entrega rápida')
     expect(panel(el, 'Lo que piden mejorar').textContent).toContain('caja dañada')
     expect(panel(el, 'Lo que piden mejorar').textContent).not.toContain('entrega rápida')
+  })
+
+  it('a quien trabaja en algunas sucursales le dice que los números son de esas; a quien las tiene todas, no', async () => {
+    const aviso = 'solo las compras de las sucursales que tenés asignadas'
+    expect((await montar(analitica.ok, 'VENTAS', false)).el.textContent).toContain(aviso)
+    TestBed.resetTestingModule()
+    expect((await montar(analitica.vacio, 'VENTAS', false)).el.textContent).toContain(aviso)
+    TestBed.resetTestingModule()
+    expect((await montar()).el.textContent).not.toContain(aviso)
   })
 
   it('vacío que orienta: explica el período y ofrece ver 12 meses', async () => {

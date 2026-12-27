@@ -113,6 +113,7 @@ public class CribadosController implements CribadosApi {
                 .resultado(Cribado.ResultadoEnum.fromValue(ficha.resultado()))
                 .coincidencias(ficha.coincidencias())
                 .versionesListas(ficha.versionesListas())
+                .listasSimuladas(ficha.listasSimuladas())
                 .resueltoEn(ficha.resueltoEn())
                 .creadoEn(ficha.creadoEn());
     }

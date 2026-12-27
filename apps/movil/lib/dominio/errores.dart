@@ -65,12 +65,11 @@ const Map<String, String> _catalogo = {
   'AP-CU20-06': 'Ya organizás el máximo de grupos que permite tu cuenta.',
   // CU-69 · invitar y unirse por enlace: los códigos y su significado están en grupos.yaml.
   'AP-CU69-01': 'Ya no hay cupos libres en este grupo.',
-  'AP-CU69-03': 'Esa persona ya forma parte del grupo.',
+  'AP-CU69-03': 'Ya formás parte de este grupo.',
   'AP-CU69-05':
       'Esta invitación ya no es válida: pudo vencer, usarse o ser anulada por quien te invitó.',
   'AP-CU69-07':
       'No podés invitar a este grupo: solo quien lo organiza puede hacerlo.',
-  'AP-CU69-08': 'Llegaste al límite de invitaciones de hoy. Probá mañana.',
   'AP-CU69-09':
       'Ya hay una invitación vigente para ese celular. Vence sola a los 7 días de creada y ahí vas a poder mandar otra.',
   'AP-CU69-10':

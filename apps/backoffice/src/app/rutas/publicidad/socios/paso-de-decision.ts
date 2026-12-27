@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { ListaDeRequisitos, type Requisito } from '@aportaya/ui/lista-de-requisitos/lista-de-requisitos'
+import { AvisoDeListasSimuladas } from './aviso-de-listas-simuladas'
 import type { ExpedienteDeSocio, Faltante } from './dominio/tipos'
 import { SeccionDeDecision } from './seccion-de-decision'
 import { SeccionDeRevision } from './seccion-de-revision'
@@ -15,9 +16,10 @@ const REQUISITOS = Object.keys(textosSocios.faltantes) as Faltante[]
 @Component({
   selector: 'ap-paso-de-decision',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, ListaDeRequisitos, SeccionDeDecision, SeccionDeRevision],
+  imports: [Alerta, AvisoDeListasSimuladas, ListaDeRequisitos, SeccionDeDecision, SeccionDeRevision],
   template: `
     <h2 class="titulo">{{ t.ficha.faltantes }}</h2>
+    <ap-aviso-de-listas-simuladas [expediente]="expediente()" />
     @if (expediente().faltantes.length === 0 && !resuelto()) { <p class="nota">{{ t.ficha.listo }}</p> }
     <ap-lista-de-requisitos [requisitos]="requisitos()" />
     @if (expediente().motivoDecision; as m) { <ap-alerta [tono]="expediente().estado === 'RECHAZADO' ? 'error' : 'aviso'" titulo="Motivo de la decisión">{{ m }}</ap-alerta> }

@@ -53,6 +53,26 @@ public class CU69Enlace {
         return datos.conContexto(interno, dsl -> repeticion(dsl, tokenId, clave, ctx.usuarioId()));
     }
 
+    /**
+     * AP-CU69-03 si quien abre una invitacion VIGENTE ya integra ese grupo. No escribe ni consume nada. Con un enlace
+     * vencido, usado o desconocido no dice nada: ese rechazo es de los pasos siguientes.
+     */
+    @Transactional(readOnly = true)
+    public void exigirQueNoIntegre(UUID tokenId, ContextoSesion ctx) {
+        ContextoSesion interno =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        datos.conContexto(interno, dsl -> {
+            Record vigente = dsl.fetchOne(
+                    """
+                    SELECT grupo_id FROM grupos.invitacion
+                     WHERE token_id = ? AND estado = 'ENVIADA' AND fecha_expiracion > now()
+                    """,
+                    tokenId);
+            if (vigente != null) QuienYaIntegra.rechazar(dsl, vigente.get("grupo_id", UUID.class), ctx.usuarioId());
+            return null;
+        });
+    }
+
     @Transactional
     public Aceptada aceptar(
             UUID tokenId, UUID clave, String hashReglamento, String ip, BigDecimal reputacion, ContextoSesion ctx) {
@@ -83,17 +103,7 @@ public class CU69Enlace {
             if (!vigente.hashReglamento().equals(hashReglamento)) {
                 throw new ErrorDeNegocio(CodigoError.de(69, 5), "El reglamento cambió. Revisalo antes de aceptar.");
             }
-            if (Boolean.TRUE.equals(dsl.fetchOne(
-                            """
-                    SELECT EXISTS (SELECT 1 FROM grupos.participante
-                     WHERE grupo_id = ? AND usuario_id = ?
-                       AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO')) AS existe
-                    """,
-                            vigente.grupoId(),
-                            ctx.usuarioId())
-                    .get("existe", Boolean.class))) {
-                throw new ErrorDeNegocio(CodigoError.de(69, 3), "Ya sos participante de este grupo.");
-            }
+            QuienYaIntegra.rechazar(dsl, vigente.grupoId(), ctx.usuarioId());
             emparejamientos.exigirLugarParaParticipar(
                     dsl,
                     ctx.usuarioId(),

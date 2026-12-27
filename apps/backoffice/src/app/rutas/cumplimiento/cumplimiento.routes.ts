@@ -48,6 +48,19 @@ export const rutasCumplimiento: Routes = [
     title: 'Cuenta destino · AportaYa',
   },
   {
+    path: 'negocios', // CU-143 · los documentos de un negocio, que solo abre Cumplimiento
+    pathMatch: 'full',
+    canMatch: [guardiaDe('negocios')],
+    loadComponent: () => import('./negocios/bandeja-de-negocios').then((m) => m.BandejaDeNegocios),
+    title: 'Negocios · AportaYa',
+  },
+  {
+    path: 'negocios/:socioId',
+    canMatch: [guardiaDe('negocios')],
+    loadComponent: () => import('./negocios/ficha-de-negocio').then((m) => m.FichaDeNegocio),
+    title: 'Documentos del negocio · AportaYa',
+  },
+  {
     // P-12 · Cumplimiento resuelve un descargo, leído el expediente (garantia 1.6.0). `full` por el mismo motivo que `casos`.
     path: 'descargos',
     pathMatch: 'full',

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.MotivoDeApertura;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -217,5 +218,50 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
                 409, "AP-CU143-13", () -> cu143.resolver(socio, "APROBAR", null, mirada, sesionDe(usuario())));
         assertThat(uno("SELECT estado FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
                 .isNotEqualTo("APROBADO");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente con el poder del representante cargado · Cuando el operador que lo subió intenta bajarlo · Entonces recibe 403 AP-CU143-15, y Cumplimiento lo abre escribiendo el motivo, que queda en el registro de accesos")
+    void losReservadosLosAbreCumplimiento() {
+        UUID operador = usuario();
+        UUID socio = expedienteCompleto(operador);
+        UUID otroSocio = expedienteCompleto(operador);
+        for (String tipo : java.util.List.of("PODER_REPRESENTANTE", "OTRO")) {
+            var doc = documentos.subir(
+                    socio, tipo, porLeer(pdf()), UUID.randomUUID().toString(), sesionDe(operador));
+            assertThat(doc.reservado()).isTrue();
+            CU145PermisosDelUsuarioTest.rechaza(
+                    403, "AP-CU143-15", () -> documentos.descargar(socio, doc.id(), "10.0.0.7", sesionDe(operador)));
+            UUID oficial = usuario();
+            assertThatThrownBy(() -> documentos.abrirReservado(
+                            otroSocio,
+                            doc.id(),
+                            new MotivoDeApertura("  Comparar la cedula con la lista "),
+                            "10.0.0.7",
+                            sesionDe(oficial)))
+                    .as("el documento de otro negocio")
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
+            var abierto = documentos.abrirReservado(
+                    socio,
+                    doc.id(),
+                    new MotivoDeApertura("  Comparar la cedula con la lista "),
+                    "10.0.0.7",
+                    sesionDe(oficial));
+            assertThat(abierto.datos()).isEqualTo(pdf());
+            assertThat(uno(
+                            "SELECT justificacion FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                            oficial))
+                    .contains(doc.id().toString())
+                    .endsWith("Comparar la cedula con la lista");
+        }
+        assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", operador))
+                .as("lo que no se abrio no figura como abierto")
+                .isZero();
+        assertThat(documentos
+                        .subir(socio, "NIT", porLeer(pdf()), UUID.randomUUID().toString(), sesionDe(operador))
+                        .reservado())
+                .isFalse();
     }
 }

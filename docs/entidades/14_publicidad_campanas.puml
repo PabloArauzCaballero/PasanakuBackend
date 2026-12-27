@@ -360,6 +360,7 @@ package "Creatividad y moderacion" {
     - registradoPor: UUID
     - creadoEn: DateTime
     - version: Integer
+    - versionDifundida: Integer
   }
 
   class PermisoUsuarioSocio {
@@ -908,6 +909,7 @@ entity "representante_socio_comercial" as repsoc {
   creado_en : TIMESTAMPTZ
   version : INTEGER <<NULL>>
   revocado_en : TIMESTAMPTZ <<NULL>>
+  version_difundida : INTEGER <<NULL>>
 }
 
 entity "permiso_usuario_socio" as perusu {
@@ -943,6 +945,7 @@ entity "beneficiario_final_socio" as benfin {
   expuesto_politicamente : BOOLEAN
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   # declarado_por : UUID <<FK>>
   declarado_en : TIMESTAMPTZ
   sustituido_en : TIMESTAMPTZ <<NULL>>
@@ -1006,6 +1009,7 @@ entity "expediente_kyb_socio" as expkyb {
   estado : VARCHAR(12) <<CK, IDX>>
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   kyc_representante_aprobado : BOOLEAN
   motivo_decision : VARCHAR(500) <<NULL>>
   # abierto_por : UUID <<FK>>

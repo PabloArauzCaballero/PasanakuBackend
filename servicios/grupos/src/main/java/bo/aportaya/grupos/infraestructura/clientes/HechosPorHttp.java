@@ -66,7 +66,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         this.supresion = new SupresionPorHttp(notificaciones, servicio);
         this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
         this.servicio = servicio;
-        this.personas = new PersonasPorHttp(this.identidad, servicio);
+        this.personas = new PersonasPorHttp(this.identidad);
     }
 
     /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */
@@ -247,12 +247,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public Optional<Contacto> contactoDeLaSesion() {
         return personas.contactoDeLaSesion();
-    }
-
-    /** El telefono viaja en el CUERPO, no en la URL (regla 90.2.2): {@link PersonasPorHttp#usuarioDelTelefono}. */
-    @Override
-    public Optional<UUID> usuarioDelTelefono(String telefonoE164) {
-        return personas.usuarioDelTelefono(telefonoE164);
     }
 
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)

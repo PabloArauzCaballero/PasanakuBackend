@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests *CU69YaIntegra* :servicios:grupos:webTest --tests *InvitacionesAdmisionHumana*   # sin el arreglo
+CU69YaIntegraElGrupoTest > integra el grupo aunque deba, este suspendido o le falte firmar > [1] estado=ACEPTADO_PENDIENTE_FIRMA FAILED
+CU69YaIntegraElGrupoTest > integra el grupo aunque deba, este suspendido o le falte firmar > [2] estado=EN_MORA FAILED
+CU69YaIntegraElGrupoTest > integra el grupo aunque deba, este suspendido o le falte firmar > [3] estado=SUSPENDIDO FAILED
+CU69YaIntegraElGrupoTest > Dado quien ya integra el grupo con una invitación vigente a su número · Cuando la canjea · Entonces recibe 422 AP-CU69-03 a esa persona, y el enlace no se consume FAILED
+7 tests completed, 4 failed
+> Task :servicios:grupos:integrationTest FAILED
+InvitacionesAdmisionHumanaWebTest > quien ya integra el grupo lee AP-CU69-03, con o sin admision humana, y no se valida ni gasta el enlace > [1] humanaObligatoria=true FAILED
+InvitacionesAdmisionHumanaWebTest > quien ya integra el grupo lee AP-CU69-03, con o sin admision humana, y no se valida ni gasta el enlace > [2] humanaObligatoria=false FAILED
+InvitacionesAdmisionHumanaWebTest > ENCENDIDO · aceptar por enlace se rechaza con AP-CU69-10 y no valida, consume ni crea nada: solo mira si ya integra el grupo FAILED
+4 tests completed, 3 failed
+> Task :servicios:grupos:webTest FAILED
+BUILD FAILED in 48s

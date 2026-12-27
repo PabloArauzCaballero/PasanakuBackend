@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
 import bo.aportaya.publicidad.dominio.CalificacionAgregada;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.MotorDeSentimiento.Termino;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Resena;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Sugerencia;
@@ -9,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.springframework.stereotype.Component;
@@ -17,9 +19,21 @@ import org.springframework.stereotype.Component;
  * {@code resena_compra}, {@code sugerencia_socio}, {@code termino_sentimiento} y el conteo de ventas confirmadas para el
  * portal del socio (CU-150). Los agregados cuentan solo reseñas PUBLICADAS (como {@link CalificacionAgregada}); las
  * fechas del rango son dias de America/La_Paz. Paginado por (creada_en DESC, id DESC).
+ *
+ * <p>Las tres lecturas del rango reciben el {@link AccesoDelSocio} de quien mira y cuentan solo las compras de sus sucursales.
+ * Una compra sin sucursal la cuenta solo quien las tiene todas. Leen compras de otras personas: van como sistema, con el
+ * acceso ya resuelto.
  */
 @Component
 public class OpinionesDelSocioRepositorio {
+
+    /** El primer parametro es NULL cuando no hay limite por sucursal; sin ninguna sucursal es vacio y no cuenta nada. */
+    private static final String DE_SUS_SUCURSALES =
+            """
+             AND (?::text IS NULL OR %s IN (
+                    SELECT c.id FROM publicidad.compra_a_aliado c
+                     WHERE c.sucursal_socio_id = ANY (string_to_array(?, ',')::uuid[])))
+            """;
 
     private static final String RESENA =
             """
@@ -35,17 +49,21 @@ public class OpinionesDelSocioRepositorio {
     }
 
     /** Las reseñas PUBLICADAS del socio creadas en [desde, hasta] (dias de La Paz). */
-    public List<Resena> publicadasDelRango(DSLContext dsl, UUID socioId, LocalDate desde, LocalDate hasta) {
+    public List<Resena> publicadasDelRango(
+            DSLContext dsl, UUID socioId, AccesoDelSocio acceso, LocalDate desde, LocalDate hasta) {
         return dsl.fetch(
                         RESENA
                                 + """
                                  WHERE socio_comercial_id = ?::uuid AND estado_moderacion = 'PUBLICADA'
                                    AND (creada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ?::date AND ?::date
-                                 ORDER BY creada_en, id
-                                """,
+                                """
+                                + DE_SUS_SUCURSALES.formatted("compra_a_aliado_id")
+                                + " ORDER BY creada_en, id",
                         socioId,
                         desde,
-                        hasta)
+                        hasta,
+                        limite(acceso),
+                        limite(acceso))
                 .map(OpinionesDelSocioRepositorio::resena);
     }
 
@@ -138,7 +156,8 @@ public class OpinionesDelSocioRepositorio {
     }
 
     /** Sugerencias no OCULTAS del rango: recibidas, sin leer y su reparto de estrellas. */
-    public Record sugerenciasDelRango(DSLContext dsl, UUID socioId, LocalDate desde, LocalDate hasta) {
+    public Record sugerenciasDelRango(
+            DSLContext dsl, UUID socioId, AccesoDelSocio acceso, LocalDate desde, LocalDate hasta) {
         return dsl.fetchOne(
                 """
                 SELECT count(*) AS recibidas, count(*) FILTER (WHERE estado = 'RECIBIDA') AS sin_leer,
@@ -148,24 +167,37 @@ public class OpinionesDelSocioRepositorio {
                   FROM publicidad.sugerencia_socio
                  WHERE socio_comercial_id = ?::uuid AND estado <> 'OCULTA'
                    AND (creada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ?::date AND ?::date
-                """,
+                """
+                        + DE_SUS_SUCURSALES.formatted("compra_a_aliado_id"),
                 socioId,
                 desde,
-                hasta);
+                hasta,
+                limite(acceso),
+                limite(acceso));
     }
 
     /** Compras ENTREGA_CONFIRMADA o PAGADA del rango: una CANTIDAD, nunca un importe (regla 91.1.5). */
-    public int ventasConfirmadas(DSLContext dsl, UUID socioId, LocalDate desde, LocalDate hasta) {
+    public int ventasConfirmadas(
+            DSLContext dsl, UUID socioId, AccesoDelSocio acceso, LocalDate desde, LocalDate hasta) {
         return dsl.fetchOne(
                         """
                         SELECT count(*) FROM publicidad.compra_a_aliado
                          WHERE socio_comercial_id = ?::uuid AND estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
                            AND (creada_en AT TIME ZONE 'America/La_Paz')::date BETWEEN ?::date AND ?::date
-                        """,
+                        """
+                                + DE_SUS_SUCURSALES.formatted("id"),
                         socioId,
                         desde,
-                        hasta)
+                        hasta,
+                        limite(acceso),
+                        limite(acceso))
                 .get(0, Integer.class);
+    }
+
+    private static String limite(AccesoDelSocio acceso) {
+        return acceso.todasLasSucursales()
+                ? null
+                : acceso.sucursales().stream().map(UUID::toString).collect(Collectors.joining(","));
     }
 
     private static Resena resena(Record r) {

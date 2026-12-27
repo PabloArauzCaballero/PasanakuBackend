@@ -9,6 +9,9 @@ import java.util.Optional;
  * es recordar, insistir diez es acoso.** El tope de reenvios no es una cortesia con
  * el destinatario; es lo que impide que la plataforma se convierta en el canal por el
  * que alguien hostiga a otro.
+ *
+ * <p>Que el numero haya pedido no recibir, o que ya integre el grupo, no es un impedimento que se le
+ * diga a quien invita: es un dato de la otra persona.
  */
 public final class InvitacionAdmisible {
 
@@ -18,26 +21,13 @@ public final class InvitacionAdmisible {
     private InvitacionAdmisible() {}
 
     public static Optional<Motivo> impedimento(
-            boolean hayCuposLibres,
-            boolean estaSuprimido,
-            boolean yaEsParticipante,
-            int enviosRealizados,
-            int topeDeReenvios,
-            boolean emisorHabilitado) {
+            boolean hayCuposLibres, int enviosRealizados, int topeDeReenvios, boolean emisorHabilitado) {
 
         if (!emisorHabilitado) {
             return Optional.of(Motivo.EMISOR_NO_HABILITADO);
         }
         if (!hayCuposLibres) {
             return Optional.of(Motivo.SIN_CUPOS_LIBRES);
-        }
-        // La supresion se responde SIN revelar el motivo: decir «esa persona pidió no
-        // recibir mensajes» ya cuenta algo de ella a quien no tiene por que saberlo.
-        if (estaSuprimido) {
-            return Optional.of(Motivo.DESTINATARIO_SUPRIMIDO);
-        }
-        if (yaEsParticipante) {
-            return Optional.of(Motivo.YA_ES_PARTICIPANTE);
         }
         if (enviosRealizados >= topeDeReenvios) {
             return Optional.of(Motivo.TOPE_REENVIOS);
@@ -47,10 +37,6 @@ public final class InvitacionAdmisible {
 
     public enum Motivo {
         SIN_CUPOS_LIBRES(1, "Este grupo ya no tiene cupos libres."),
-        // El mismo texto que un envio exitoso: no se revela que la persona esta
-        // suprimida, porque eso es un dato suyo y no de quien invita.
-        DESTINATARIO_SUPRIMIDO(2, "Listo, si corresponde le va a llegar la invitacion."),
-        YA_ES_PARTICIPANTE(3, "Esa persona ya esta en el grupo."),
         TOPE_REENVIOS(4, "Ya reenviaste esta invitacion demasiadas veces."),
         EMISOR_NO_HABILITADO(7, "No podes invitar a este grupo.");
 
@@ -68,11 +54,6 @@ public final class InvitacionAdmisible {
 
         public String mensaje() {
             return mensaje;
-        }
-
-        /** La supresion se responde como si hubiera salido bien. */
-        public boolean seRespondeComoExito() {
-            return this == DESTINATARIO_SUPRIMIDO;
         }
     }
 }

@@ -1,0 +1,36 @@
+== spotlessCheck, testBarrido (todo el repo), contractTest, webTest e integrationTest de cumplimiento ==
+BUILD SUCCESSFUL in 2s
+BUILD SUCCESSFUL in 42s
+rc 0
+
+== test y webTest de publicidad, cumplimiento y conversaciones (en esta corrida solo cayo el limite de 300 lineas; corregido y repetido arriba) ==
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:cumplimiento:testBarrido FAILED
+BUILD FAILED in 5m 14s
+rc 1
+
+== integrationTest de publicidad, cumplimiento y conversaciones ==
+BUILD SUCCESSFUL in 7m 55s
+rc 0
+
+== backoffice / portal-socios (suites completas) ==
+ Test Files  386 passed (386)
+      Tests  2558 passed (2558)
+rc 0
+ Test Files  28 passed (28)
+      Tests  186 passed (186)
+rc 0
+
+== esquema aplicado dos veces sobre una base existente ==
+aplicar.sql vuelta 1: errores 0
+aplicar.sql vuelta 2: errores 0
+
+== regenerar.sh completo ==
+Todo al dia: no cambio ningun archivo generado.
+rc 0
+
+== capturas ==
+  6 passed (1.5m)
+  5 passed (1.3m)
+  4 passed (1.3m)
+  6 passed (1.3m)

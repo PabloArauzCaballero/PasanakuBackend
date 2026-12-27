@@ -26,13 +26,11 @@ class CU69RolRealTest extends BaseDeCU69 {
                                     "Contacto",
                                     "ENLACE",
                                     false,
-                                    false,
                                     3,
                                     tokenEmitido,
                                     java.time.OffsetDateTime.now().plusDays(7)),
                             contexto(emisor))
-                    .invitacionId()
-                    .orElseThrow();
+                    .invitacionId();
         });
         UUID token = tokenDe(invitacion);
         String hash = transaccion.execute(

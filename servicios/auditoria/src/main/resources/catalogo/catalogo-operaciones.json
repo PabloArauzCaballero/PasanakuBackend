@@ -26067,6 +26067,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26098,6 +26105,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -26267,6 +26275,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26291,6 +26306,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -26421,6 +26437,13 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -26446,6 +26469,7 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -26596,6 +26620,13 @@
           "descripcion": "lo unico que se muestra — los ultimos cuatro digitos"
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco con que quedo registrada"
+        },
+        {
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
@@ -26623,6 +26654,7 @@
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "esNueva": true
     },
@@ -26754,6 +26786,13 @@
           "descripcion": "Para mostrarla antes de confirmar."
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco registrado si la cuenta ya esta"
+        },
+        {
           "nombre": "hayQueConfirmar",
           "tipo": "boolean",
           "requerido": true,
@@ -26787,6 +26826,7 @@
     },
     "payloadRespuesta": {
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "hayQueConfirmar": true,
       "proposito": "Ejemplo de texto",
       "ligadura": {
@@ -26877,6 +26917,13 @@
           "descripcion": "Para mostrarla antes de confirmar."
         },
         {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 60",
+          "descripcion": "6.3.0 · siempre presente; el banco registrado si la cuenta ya esta"
+        },
+        {
           "nombre": "hayQueConfirmar",
           "tipo": "boolean",
           "requerido": true,
@@ -26904,6 +26951,7 @@
     },
     "payloadRespuesta": {
       "numeroEnmascarado": "Ejemplo de texto",
+      "entidadFinanciera": "Ejemplo de texto",
       "hayQueConfirmar": true,
       "proposito": "Ejemplo de texto",
       "ligadura": {
@@ -27350,6 +27398,12 @@
         "codigo": "AP-CU18-17",
         "http": null,
         "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-19",
+        "http": null,
+        "condicion": "CUENTA_CON_OTROS_DATOS · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada (6.3.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -43221,7 +43275,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Invitar a un contacto, con token de un solo uso",
-    "explicacionNegocio": "Si el destinatario esta suprimido NO se envia nada y se responde como si hubiera salido bien: decir «esa persona pidio no recibir mensajes» ya cuenta algo de ella a quien no tiene por que saberlo.\nEl mensaje dice quien invita y a que grupo, con el monto y la periodicidad — nadie deberia aceptar un compromiso de dinero sin saber cual— y no revela datos de los otros integrantes.\nEl token lo emite `identidad`: aca se recibe su identificador.",
+    "explicacionNegocio": "La respuesta es la misma para cualquier numero: no dice si tiene cuenta, si ya integra el grupo ni si pidio no recibir mensajes. A quien pidio no recibir AportaYa no le envia nada; el enlace lo comparte quien invita. Todas cuentan para el tope de quien invita.\nEl mensaje dice quien invita y a que grupo, con el monto y la periodicidad — nadie deberia aceptar un compromiso de dinero sin saber cual— y no revela datos de los otros integrantes.\nEl token lo emite `identidad`: aca se recibe su identificador.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `invitarAlGrupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -43342,7 +43396,7 @@
       {
         "codigo": "EXITO",
         "http": 201,
-        "condicion": "Invitación enviada",
+        "condicion": "Invitación creada, con el enlace para compartirla",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -77723,6 +77777,13 @@
           "requerido": false,
           "validacion": "Máx: 4096",
           "descripcion": "El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422 AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key."
+        },
+        {
+          "nombre": "esOtro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La persona ya vio que hay una transferencia igual y reciente (AP-CU12-25) y confirma que esta es otra (3.46.0). Vale solo si esta misma `Idempotency-Key` fue avisada; ausente, la avisada no se ejecuta."
         }
       ]
     },
@@ -77771,7 +77832,8 @@
       },
       "concepto": "Ejemplo de texto",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "evidenciaMfa": "Ejemplo de texto"
+      "evidenciaMfa": "Ejemplo de texto",
+      "esOtro": true
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -80261,6 +80323,12 @@
         "codigo": "AP-CU12-24",
         "http": null,
         "condicion": "DESTINO_GRUPO · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.23.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-25",
+        "http": null,
+        "condicion": "TRANSFERENCIA_IGUAL_RECIENTE · ya mando lo mismo a esa persona hace menos de 5 minutos: si es otra, `esOtro: true` (3.46.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -98661,6 +98729,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -98723,6 +98798,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99124,6 +99200,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99179,6 +99262,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99511,6 +99595,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99573,6 +99664,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -99863,6 +99955,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -99921,6 +100020,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -100210,6 +100310,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -100265,6 +100372,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -100399,6 +100507,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "reservado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Puede traer datos de una persona: se ve que esta y su estado; lo abre solo Cumplimiento, con motivo"
         }
       ]
     },
@@ -100410,7 +100525,8 @@
       "tamanoBytes": 1,
       "huellaSha256": "Ejemplo de texto",
       "estado": "VIGENTE",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "reservado": true
     },
     "decisiones": [
       {
@@ -100467,8 +100583,8 @@
     "operationId": "descargarDocumentoDeSocio",
     "modulo": "publicidad",
     "cu": null,
-    "proposito": "El contenido de un documento del expediente, solo para el operador (lectura auditada)",
-    "explicacionNegocio": "Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.",
+    "proposito": "El contenido de un documento del negocio, para el operador (lectura auditada)",
+    "explicacionNegocio": "Solo NIT y MATRICULA_SEPREC. El poder y los sueltos pueden traer la cedula de una persona (`reservado`): 403 AP-CU143-15, tambien para Cumplimiento, que los abre con motivo por `abrirDocumentoReservadoDeSocio`. Deja rastro de lectura (regla 90.2.7). Devuelve el archivo con su tipo real.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `descargarDocumentoDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -100529,7 +100645,102 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES · AP-CU143-15 DOCUMENTO_RESERVADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no es de ese socio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-abrirDocumentoReservadoDeSocio",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/expedientes/{socioId}/documentos/{documentoId}/apertura",
+    "operationId": "abrirDocumentoReservadoDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Cumplimiento abre un documento del expediente, con motivo",
+    "explicacionNegocio": "Exige `DOCUMENTO_IDENTIDAD_VER`, que tienen solo los cargos de Cumplimiento. El motivo va en el cuerpo y queda en el registro de accesos con quien, cuando y que documento. No cambia nada del expediente.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `abrirDocumentoReservadoDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `abrirDocumentoReservadoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAperturaDeDocumento",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El archivo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-01 · falta el motivo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DOCUMENTO_IDENTIDAD_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -100793,6 +101004,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -100849,6 +101067,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -101145,6 +101364,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -101200,6 +101426,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -101506,6 +101733,13 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -101563,6 +101797,7 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
+      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -107752,7 +107987,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Tablero de calificaciones, tendencias y sentimiento por reglas (D3), sin IA",
-    "explicacionNegocio": "Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION.",
+    "explicacionNegocio": "Cuenta solo resenas PUBLICADAS y sugerencias no OCULTAS del rango. Sentimiento: terminos de `termino_sentimiento` sobre el texto normalizado, con negacion simple; el texto no sale del sistema. Rango por defecto: ultimos 90 dias; maximo 366 (AP-CU150-01). ADMIN, VENTAS y ATENCION. Quien trabaja en algunas sucursales recibe los numeros de las compras de esas; las que no dicen sucursal las cuenta solo quien las tiene todas.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verAnaliticaDelSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

@@ -9,6 +9,13 @@ abstract final class TextosDeRecarga {
   static const qrVencido = 'Este QR venció.';
   static const qrVencidoDetalle =
       'Si todavía no pagaste, generá otro. Si ya pagaste, no pagues de nuevo: lo revisamos.';
+  static const laRecargaVenceEn = 'Esta recarga vence en';
+  static const recargaVencida = 'Esta recarga venció.';
+  static const recargaVencidaDetalle =
+      'No se acreditó nada. Si ya pagaste, no pagues de nuevo: lo revisamos.';
+  static const recargaReversada = 'Esta recarga se devolvió.';
+  static const recargaReversadaDetalle =
+      'Se había acreditado y después se deshizo: esa plata ya no está en tu saldo. Si tenés dudas, escribinos desde Ayuda.';
   static const recargaRechazada = 'No pudimos acreditar esta recarga.';
   static const recargaRechazadaDetalle =
       'El banco no confirmó el pago o el monto no coincidió. Si ya pagaste, no pagues de nuevo: una persona del equipo revisa los pagos que no coinciden.';

@@ -8,31 +8,27 @@ import '../dominio/errores.dart';
 import '../proveedores/idempotencia.dart';
 import '../proveedores/sesion.dart';
 import 'cu11_estado_del_segundo_factor.dart';
+import 'cu11_intento_del_segundo_factor.dart';
 import 'cu11_retirar_saldo.dart';
 import 'operacion_a_confirmar.dart';
-
 export 'cu11_estado_del_segundo_factor.dart';
 
 /// CU-11 · el segundo factor de un retiro (dec11 lote8).
-///
-/// `nucleo-financiero` no acepta el código que escribe la persona: acepta la **evidencia** firmada por
-/// `identidad`, ligada a ESTE retiro (cuenta, destino, monto, moneda y la misma `Idempotency-Key` con
-/// que se enviará). El camino es el del pacto
-/// `contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json`:
-///
-/// 1. `POST /sesiones/desafios` con `proposito: RETIRO` y la `ligadura` → `desafioId`, `expiraEn`.
-/// 2. La persona escribe el código (mensaje o app de autenticación, según `tipoDeFactor`).
-/// 3. `POST /sesiones/desafios/{id}/verificacion` → `evidencia`.
-/// 4. Recién entonces `POST /billetera/retiros` con `evidenciaMfa`.
+/// `nucleo-financiero` no acepta el código: acepta la **evidencia** que firma `identidad`, ligada a ESTE
+/// retiro (cuenta, destino, monto, moneda y la misma `Idempotency-Key`). Es el camino del pacto
+/// `contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json`: abrir el desafío con
+/// la `ligadura`, presentar el código, y recién entonces pedir el retiro con `evidenciaMfa`.
 ///
 /// El código y la evidencia viven solo en memoria: nunca a un log, a una URL ni al disco (90.2).
-class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
+class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor>
+    with IntentoDelSegundoFactor {
   static String formularioDelDesafio(String cuentaId) =>
       'cu11-desafio-$cuentaId';
 
   @override
   EstadoDelSegundoFactor build() {
     ref.watch(generacionDeSesionProvider);
+    empezarDeNuevo();
     return const EstadoDelSegundoFactor();
   }
 
@@ -55,17 +51,18 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   }) async {
     if (state.fase == FaseDelSegundoFactor.abriendo ||
         state.fase == FaseDelSegundoFactor.verificando) {
-      return; // doble toque
+      return;
     }
     final exacto = montoConDosDecimales(monto);
     if (exacto == null) return;
     final contenido = RetirarSaldo.contenidoDe(exacto, instrumentoDestinoId);
     final idempotencia = ref.read(idempotenciaProvider.notifier);
-    // Un desafío usado no se reusa: otro desafío, otra clave. Si solo falló la red, se conserva.
+    // Un desafío usado no se reusa. Si solo falló la red, se conserva su clave.
     if (state.desafioId != null) {
       idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
     }
     state = const EstadoDelSegundoFactor(fase: FaseDelSegundoFactor.abriendo);
+    final turno = empezarDeNuevo(formularioDeEsteDesafio(cuentaId));
     final clave = claveDeLaOperacion(cuentaId, contenido);
     final claveDelDesafio = idempotencia.claveDe(
       formularioDeEsteDesafio(cuentaId),
@@ -89,7 +86,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
               },
             },
           );
-      if (!ref.mounted) return;
+      if (!ref.mounted || esDeOtroIntento(turno)) return;
       final d = r.data!;
       state = EstadoDelSegundoFactor(
         fase: FaseDelSegundoFactor.esperandoCodigo,
@@ -99,6 +96,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
         ligadura: contenido,
       );
     } catch (e) {
+      if (esDeOtroIntento(turno)) return;
       final error = errorDeDominio(e);
       idempotencia.trasElDesafio(formularioDeEsteDesafio(cuentaId), e);
       if (!ref.mounted) return;
@@ -119,7 +117,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   }) async {
     final id = state.desafioId;
     if (id == null || state.fase != FaseDelSegundoFactor.esperandoCodigo) {
-      return; // doble toque o sin desafío
+      return;
     }
     if (state.vencidoA(ahora)) {
       state = state.conFalla(FallaDelSegundoFactor.vencido);
@@ -133,6 +131,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       tipoDeFactor: antes.tipoDeFactor,
       ligadura: antes.ligadura,
     );
+    final turno = vigente;
     final idempotencia = ref.read(idempotenciaProvider.notifier);
     try {
       final r = await _api.verificarDesafioDeStepUp(
@@ -146,6 +145,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
           ),
         ),
       );
+      if (esDeOtroIntento(turno)) return;
       // El desafío quedó consumido: un desafío nuevo lleva otra clave.
       idempotencia.cerrar(formularioDeEsteDesafio(cuentaId));
       if (!ref.mounted) return;
@@ -158,6 +158,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
         ligadura: antes.ligadura,
       );
     } catch (e) {
+      if (esDeOtroIntento(turno)) return;
       final error = errorDeDominio(e);
       idempotencia.trasElDesafio(formularioDeEsteDesafio(cuentaId), e);
       if (!ref.mounted) return;
@@ -173,22 +174,22 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
 
   /// La evidencia ya se usó (o el servidor la rechazó): no sirve para otro intento.
   void descartarEvidencia() {
-    if (state.evidencia == null) return;
-    state = const EstadoDelSegundoFactor();
+    if (!ref.mounted || state.evidencia == null) return;
+    soltar();
   }
 
   /// Cambió el monto o el destino, o se salió de la pantalla: el desafío no sirve para otro retiro.
   void reiniciar() {
-    state = const EstadoDelSegundoFactor();
+    if (ref.mounted) soltar();
   }
 
-  /// La persona cambió lo que va a retirar: si ya había un desafío o una evidencia de OTRO retiro, se descartan.
+  /// Cambió lo que se va a retirar: el desafío o la evidencia de OTRO retiro se descartan.
   void siCambioElRetiro({required String? monto, required String destino}) {
     final ligada = state.ligadura;
     if (ligada == null) return;
     final exacto = monto == null ? null : montoConDosDecimales(monto);
     if (exacto == null || RetirarSaldo.contenidoDe(exacto, destino) != ligada) {
-      state = const EstadoDelSegundoFactor();
+      soltar();
     }
   }
 }

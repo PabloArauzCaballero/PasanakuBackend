@@ -54,6 +54,10 @@ export const textosSocios = {
     subido: 'Documento guardado.',
     reemplazado: 'Reemplazado',
     vigente: 'Vigente',
+    reservado: 'Lo abre Cumplimiento: puede traer datos de una persona',
+    noSeBajo: (cual: string) => `No pudimos descargar ${cual}. Probá de nuevo.`,
+    descargar: (tipo: string) => `Descargar ${tipo}`,
+    abrir: (tipo: string) => `Abrir ${tipo}`,
   },
   tiposDeDocumento: {
     NIT: 'NIT',
@@ -61,6 +65,10 @@ export const textosSocios = {
     PODER_REPRESENTANTE: 'Poder del representante',
     OTRO: 'Otro',
   } satisfies Record<TipoDeDocumento, string>,
+  listasSimuladas: {
+    titulo: 'Listas simuladas: no sirve como control real',
+    detalle: 'El resultado se comparó con nombres inventados para pruebas. Este negocio no fue controlado contra las listas de verdad.',
+  },
   cribados: {
     SIN_COINCIDENCIA: 'Sin coincidencias',
     COINCIDENCIA_POTENCIAL: 'Coincidencia en revisión',

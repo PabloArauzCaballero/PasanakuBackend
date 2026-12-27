@@ -68,6 +68,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 1b | La misma `Idempotency-Key` con otro cuerpo | 422 `AP-CU143-02` |
 | 2a | Archivo cuyo tipo real no es PDF, JPEG ni PNG (aunque diga `.pdf`) | 422 `AP-CU143-03`; nada se guarda |
 | 2b | Archivo de más de 10 MB | 413 |
+| 2c | El operador quiere bajar el poder o un documento suelto | 403 `AP-CU143-15`: ve que está presentado y su estado. Lo abre Cumplimiento (`DOCUMENTO_IDENTIDAD_VER`), con motivo y rastro (`abrirDocumentoReservadoDeSocio`). El NIT y la matrícula sí los baja |
 | 3a | El usuario no tiene el KYC aprobado | 409 `AP-CU143-04` |
 | 3b | identidad, cumplimiento o nucleo-financiero no responden en su timeout | 503 `AP-CU143-08`; nada cambia (falla cerrado) |
 | 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
@@ -75,6 +76,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
+| 6e | El control se hizo contra listas inventadas (TEST) | El resultado queda marcado `listasSimuladas` y la ficha lo avisa, en el alta y en Cumplimiento. Fuera de local y test no sirve: falta el `CRIBADO`. Con `CRIBADO_LISTAS_SIMULADAS` en producción, `cumplimiento` no arranca |
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
 | 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
@@ -121,6 +123,7 @@ export const ErroresCU143 = {
   REPRESENTANTE_SIN_NOMBRE: 'AP-CU143-12',
   VERSION_DESACTUALIZADA: 'AP-CU143-13',
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
+  DOCUMENTO_RESERVADO: 'AP-CU143-15',
 } as const
 ```
 
@@ -140,6 +143,7 @@ export const ErroresCU143 = {
 | `REPRESENTANTE_SIN_NOMBRE` | cumplimiento recibió a una persona sin nombre: no se da por limpio a quien no se cotejó |
 | `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
+| `DOCUMENTO_RESERVADO` | El poder o un documento suelto puede traer la cédula de una persona: lo abre Cumplimiento, con motivo |
 
 ## Descomposición atómica
 
@@ -197,6 +201,10 @@ Dado un archivo PDF renombrado como imagen o una imagen renombrada como PDF con 
 Cuando el operador lo sube al expediente
 Entonces recibe 422 AP-CU143-03 y no queda ningún documento
 
+Dado un expediente con el poder del representante cargado
+Cuando el operador que lo subió intenta bajarlo
+Entonces recibe 403 AP-CU143-15, y Cumplimiento lo abre escribiendo el motivo, que queda en el registro de accesos
+
 Dado un expediente que otra persona cambió después de abrirlo
 Cuando guardo mis cambios sobre la versión vieja
 Entonces recibo 409 AP-CU143-13 y lo de la otra persona no se pisa
@@ -208,6 +216,10 @@ Entonces recibe 403 AP-CU143-06, y un UPDATE directo lo rechaza la base (R-PUB-3
 Dado un expediente completo y cribado
 Cuando el operador corrige la razón social o el NIT
 Entonces hay que cribar de nuevo a la empresa y a sus beneficiarios; corregir el domicilio no lo pide
+
+Dado un control en listas hecho contra listas simuladas
+Cuando se revisa el expediente en producción
+Entonces falta el CRIBADO y no se puede aprobar; en TEST alcanza, con el aviso a la vista
 
 Dado un representante con cuenta
 Cuando el operador lo designa por su correo

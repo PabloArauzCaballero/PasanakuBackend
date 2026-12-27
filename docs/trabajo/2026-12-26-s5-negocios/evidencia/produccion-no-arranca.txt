@@ -1,0 +1,3 @@
+contenedor de cumplimiento con perfil production y CRIBADO_LISTAS_SIMULADAS=true
+Caused by: java.lang.IllegalStateException: CRIBADO_LISTAS_SIMULADAS: las listas simuladas solo se admiten en local o test
+codigo de salida 1

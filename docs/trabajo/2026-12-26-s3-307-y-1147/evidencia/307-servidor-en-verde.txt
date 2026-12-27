@@ -1,0 +1,7 @@
+./gradlew :servicios:grupos:webTest :servicios:grupos:test :servicios:grupos:contractTest :servicios:grupos:integrationTest --continue
+BUILD SUCCESSFUL in 4m 1s
+
+test {'tests': 160, 'failures': 0, 'errors': 0, 'skipped': 0}
+webTest {'tests': 262, 'failures': 0, 'errors': 0, 'skipped': 0}
+contractTest {'tests': 13, 'failures': 0, 'errors': 0, 'skipped': 0}
+integrationTest {'tests': 484, 'failures': 0, 'errors': 0, 'skipped': 0}

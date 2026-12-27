@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,6 +17,7 @@ import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -25,6 +27,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Las decisiones entre servicios ocurren antes de aceptar la invitación. */
@@ -55,13 +58,11 @@ class InvitacionesWebTest {
     @Test
     void soloEntregaElEnlaceCuandoLaInvitacionFueCreada() {
         var cuerpo = new EntradaInvitacion(TELEFONO, EntradaInvitacion.CanalEnum.ENLACE);
-        when(afuera.usuarioDelTelefono(TELEFONO)).thenReturn(Optional.empty());
         when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", usuarioId))
                 .thenReturn(Optional.of(false));
         when(afuera.tokenDeInvitacion(eq(clave), eq(grupoId), eq("ENLACE"), eq(TELEFONO), eq(usuarioId)))
                 .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(tokenId, SECRETO, null));
-        when(invitar.invitar(any(), eq(ctx)))
-                .thenReturn(new CU69Invitar.Resultado(Optional.of(UUID.randomUUID()), "Lista"));
+        when(invitar.invitar(any(), eq(ctx))).thenReturn(new CU69Invitar.Resultado(UUID.randomUUID(), "Lista"));
 
         var salida = web.invitar(grupoId, clave, cuerpo);
 
@@ -70,23 +71,43 @@ class InvitacionesWebTest {
     }
 
     @Test
-    void respetaSupresionYParticipanteExistenteSinEmitirToken() {
+    @DisplayName("Un numero que pidio no recibir cuenta para el tope de quien invita y recibe la misma respuesta")
+    void laRespuestaNoDependeDelNumero() {
         var cuerpo = new EntradaInvitacion(TELEFONO, EntradaInvitacion.CanalEnum.ENLACE);
-        when(invitar.invitar(any(), eq(ctx)))
-                .thenReturn(new CU69Invitar.Resultado(Optional.empty(), "Solicitud recibida"));
-        when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", usuarioId))
-                .thenReturn(Optional.of(true));
-
-        assertThat(web.invitar(grupoId, clave, cuerpo).getEnlace()).isNull();
-        verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any(), any());
+        var invitacion = UUID.randomUUID();
+        when(afuera.tokenDeInvitacion(eq(clave), eq(grupoId), eq("ENLACE"), eq(TELEFONO), eq(usuarioId)))
+                .thenReturn(new HechosDeOtrosServicios.TokenInvitacion(tokenId, SECRETO, null));
+        when(invitar.invitar(any(), eq(ctx))).thenReturn(new CU69Invitar.Resultado(invitacion, "Lista"));
 
         when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", usuarioId))
                 .thenReturn(Optional.of(false));
-        when(afuera.usuarioDelTelefono(TELEFONO)).thenReturn(Optional.of(usuarioId));
-        when(consultas.yaEsParticipante(grupoId, usuarioId, ctx)).thenReturn(true);
+        var comun = web.invitar(grupoId, clave, cuerpo);
+        when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", usuarioId))
+                .thenReturn(Optional.of(true));
+        var suprimido = web.invitar(grupoId, clave, cuerpo);
 
-        assertThat(web.invitar(grupoId, clave, cuerpo).getEnlace()).isNull();
-        verify(afuera, never()).tokenDeInvitacion(any(), any(), any(), any(), any());
+        assertThat(suprimido).isEqualTo(comun);
+        assertThat(suprimido.getEnlace()).isNotNull();
+        // Las dos pasaron por la emision, que es donde identidad cuenta el tope de la persona.
+        verify(afuera, times(2)).tokenDeInvitacion(eq(clave), eq(grupoId), eq("ENLACE"), eq(TELEFONO), eq(usuarioId));
+    }
+
+    @Test
+    @DisplayName("Al llegar al tope no se crea nada y el rechazo es el mismo para cualquier numero")
+    void elTopeNoDependeDelNumero() {
+        var cuerpo = new EntradaInvitacion(TELEFONO, EntradaInvitacion.CanalEnum.ENLACE);
+        when(afuera.tokenDeInvitacion(any(), any(), any(), any(), any()))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(69, 8), "Alcanzaste el limite diario de invitaciones."));
+
+        for (boolean suprimido : new boolean[] {false, true}) {
+            when(afuera.contactoSuprimidoSiResponde(TELEFONO, "INVITACION_GRUPO", usuarioId))
+                    .thenReturn(Optional.of(suprimido));
+            assertThatThrownBy(() -> web.invitar(grupoId, clave, cuerpo))
+                    .isInstanceOfSatisfying(
+                            ErrorDeNegocio.class,
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-08"));
+        }
+        verify(invitar, never()).invitar(any(), any());
     }
 
     @Test
