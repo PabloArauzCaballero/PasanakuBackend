@@ -1,0 +1,8 @@
+# Se quita cada cuidado nuevo, de a uno, y se mira si alguna prueba falla. El codigo se restauro despues.
+sin «avisar solo si para esa persona cambio»: detectada (11 tests completed, 1 failed)
+sin «periodo del mismo grupo»: detectada (15 tests completed, 1 failed)
+sin «quien ya no participa»: detectada (15 tests completed, 3 failed)
+sin «periodo cancelado»: detectada (15 tests completed, 1 failed)
+sin «solo la cuenta de aportes»: detectada (9 tests completed, 5 failed)
+sin «cada cambio es otro aviso»: detectada (2 tests completed, 1 failed)
+sin «guardar solo si cambio (dos toques a la vez)»: detectada (11 tests completed, 1 failed)

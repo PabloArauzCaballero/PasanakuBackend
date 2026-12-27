@@ -25,13 +25,13 @@ Todo lo demás es de otras ramas: #1060 (`163c42d37` y sus uniones), #1149, #977
 `PagoAutomaticoDeLaPersona` de #1061 pide el segundo factor al encender con piezas de #1060 (`ConfirmacionDePago`, `ActoConfirmado`). Por decisión del dueño (27/12) #1060 no se trae, y encender conserva la confirmación que tenga la base: ninguna propia, solo la sesión y ser titular de la participación. Consultado a la coordinadora el 27/12 antes de rehacer nada; mientras tanto se sigue con lo que la base ya hace.
 
 ## Hallazgos
-- `consultarTitularParaCobro` (persona de hoy y período abierto) **no existe** en `grupos`. Existe `consultarTitularDelParticipante`, que admite a `aportes` y dice la persona, pero no el período. Se mantiene el pacto propuesto, con un doble en tres niveles.
+- `consultarTitularParaCobro` (persona de hoy y período abierto) **no existía** en `grupos` (se agregó en el hito 2). Existe `consultarTitularDelParticipante`, que admite a `aportes` y dice la persona, pero no el período. Se mantiene el pacto propuesto, con un doble en tres niveles.
 - `notificaciones` ya respeta `avisar`.
 - Un pago pedido y sin débito impide otro de la misma cuota (AP-CU21-18), a mano o automático.
 
 ## Alcance
 - IN: `aportes` (cobro, preferencia, aviso, métrica, interruptor), su columna nueva, su pacto, sus pruebas, su guía de habilitación y los derivados.
-- OUT: `grupos`, `notificaciones`, `nucleo-financiero`, la app; el segundo factor; encender el interruptor; cobrar cuotas en mora.
+- OUT: `grupos` y `notificaciones` (entraron después, en el hito 2), `nucleo-financiero`, la app; el segundo factor; encender el interruptor; cobrar cuotas en mora.
 - Ambigüedades: si encender debe pedir confirmación antes de habilitarlo (coordinadora). Un intento por día hasta la mora, con dos avisos: decisión provisional ya registrada en #1061.
 
 ## H1 — La cuota se cobra sola, una vez y a nombre de la persona
@@ -72,25 +72,26 @@ Todo lo demás es de otras ramas: #1060 (`163c42d37` y sus uniones), #1149, #977
 ## H2 — Lo que faltaba para poder encenderlo
 Pedido por la coordinadora el 27/12, después de la primera entrega. Amplía el alcance a `grupos` (una ruta), `notificaciones` (un aviso) y las alertas.
 
-**CA:** Dada la función apagada, cuando se la quiera encender, entonces `grupos` ya contesta de quién es la participación, la persona se entera de cada cambio y Operación se entera si algo falla. **DoD:** los de abajo y la regresión. **Estado:** TODO
+**CA:** Dada la función apagada, cuando se la quiera encender, entonces `grupos` ya contesta de quién es la participación, la persona se entera de cada cambio y Operación se entera si algo falla. **DoD:** los de abajo y la regresión. **Estado:** HECHO
 
 ### H2.S1 — Las tres piezas
-**CA:** cada pieza tiene prueba. **DoD:** los comandos. **Estado:** TODO
+**CA:** cada pieza tiene prueba. **DoD:** los comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Unir dev `4d162bbba` | Es parte de la rama | `git merge-base --is-ancestor 4d162bbba HEAD` | HECHO |
-| H2.S1.M2 | `consultarTitularParaCobro` en `grupos`, aditiva, solo para la cuenta de servicio de `aportes` | El productor y el consumidor cumplen el mismo pacto; cualquier otra sesión, 403 | `./gradlew :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | TODO |
-| H2.S1.M3 | Aviso a la persona cuando lo enciende o lo apaga | Un aviso por cambio; repetir lo mismo no avisa | `integrationTest --tests '*PagoAutomatico*'` en `aportes` y `notificaciones` | TODO |
-| H2.S1.M4 | Dos alertas, con su procedimiento | Suenan con el caso y callan sin él | `AlarmasContratoTest` y `promtool test rules` | TODO |
+| H2.S1.M2 | `consultarTitularParaCobro` en `grupos`, aditiva, solo para la cuenta de servicio de `aportes` | El productor y el consumidor cumplen el mismo pacto; cualquier otra sesión, 403 | `./gradlew :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*TitularParaCobro*'` | HECHO |
+| H2.S1.M3 | Aviso a la persona cuando lo enciende o lo apaga | Un aviso por cambio; repetir lo mismo no avisa | `integrationTest --tests '*PagoAutomatico*'` en `aportes` y `notificaciones` | HECHO |
+| H2.S1.M4 | Dos alertas, con su procedimiento | Suenan con el caso y callan sin él | `AlarmasContratoTest` y `promtool test rules` | HECHO |
+| H2.S1.M5 | El pago automático contra el proceso real de `grupos` (agregada en el camino, regla 98.8) | Cobra una vez, y con `grupos` caído no cobra y después lo retoma | `integrationTest --tests '*ContraGruposReal*'` | HECHO |
 
 ### H2.S2 — Cierre
-**CA:** nada se rompe. **DoD:** los comandos. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** los comandos. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Derivados y verificadores | La segunda corrida no cambia nada; todos en verde | `scripts/regenerar.sh`, `scripts/verificar_*.py` | TODO |
-| H2.S2.M2 | Regresión de `aportes`, `notificaciones`, `grupos` y `comun-pruebas` | 0 fallas | `./gradlew` de cada uno | TODO |
+| H2.S2.M1 | Derivados y verificadores | La segunda corrida no cambia nada; todos en verde | `scripts/regenerar.sh`, `scripts/verificar_*.py` | HECHO |
+| H2.S2.M2 | Regresión de `aportes`, `notificaciones`, `grupos`, `auditoria` y `comun-pruebas` | 0 fallas | `./gradlew` de cada uno | HECHO |
 
 Versiones de contrato: `grupos.yaml` pasa a 3.15.0, porque `claude/f1-g1-banco-20261227` usa 3.14.0 y `claude/f1-g3-mora-20261227` usa 3.12.0; `aportes.yaml`, a 4.13.0, porque mora usa 4.12.0.
 

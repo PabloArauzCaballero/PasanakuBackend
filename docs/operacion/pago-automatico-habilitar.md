@@ -4,6 +4,8 @@ Está apagado por omisión (`PAGO_AUTOMATICO_HABILITADO=false`). Apagado, encend
 
 ## Orden
 
+Antes de empezar, el dueño decide si encenderlo pide un código. Hoy no lo pide.
+
 1. La base, con la columna `aportes.preferencia_pago_automatico.encendido_por`.
 2. `grupos` con la ruta `consultarTitularParaCobro` (pacto `aportes-grupos-titular-para-cobro.json`).
 3. La cuenta de servicio de `aportes` en `identidad` (`APORTES_SERVICIO_TELEFONO`, `_CLAVE` y `_TOTP_SEMILLA`). Sin ella, `aportes` no arranca con el interruptor encendido.
