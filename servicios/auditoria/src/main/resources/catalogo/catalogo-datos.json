@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 55,
    "tablasDeNegocio": 50,
-   "columnas": 510,
+   "columnas": 511,
    "relaciones": 96,
    "appendOnly": 8,
    "conDatosPersonales": 4,
@@ -98043,6 +98043,16 @@
      "pk": false,
      "negocio": "cuándo se supo del primer cobro; vacío si todavía no hubo.",
      "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "acreditada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de acreditada en cobro_de_factura_publicidad.",
+     "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
