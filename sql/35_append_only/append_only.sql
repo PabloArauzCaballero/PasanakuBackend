@@ -53,6 +53,11 @@ CREATE TRIGGER tg_asiento_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_aviso_emitido_append_only ON auditoria.aviso_emitido;
+CREATE TRIGGER tg_aviso_emitido_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.aviso_emitido
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_bitacora_evento_append_only ON comun.bitacora_evento;
 CREATE TRIGGER tg_bitacora_evento_append_only
   BEFORE UPDATE OR DELETE ON comun.bitacora_evento

@@ -16,7 +16,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
 /** CU-98 · quien ve que en el tablero, y su descarga en CSV o PDF. Traduce y delega. */
-abstract class RutasDeArchivoDeTablero extends RutasDeTableros {
+abstract class RutasDeArchivoDeTablero extends RutasDeMetas {
 
     private ObjectProvider<DescargarTablero> descarga;
     private SesionDeLaPeticion quienDescarga;

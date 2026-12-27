@@ -1,0 +1,38 @@
+{
+ "productor": "auditoria",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-98 (D4). El ultimo valor mensual que ven las areas cruzo el umbral que una persona configuro: notificaciones le manda un correo. Productor: EvaluarUmbrales por su outbox, en la transaccion que guardo el valor (CUAvisosDeUmbralTest). Consumidor: ConsumidorDeUmbralCruzadoKafka.",
+ "topico": "aportaya.auditoria.umbral_cruzado",
+ "tipo": "auditoria.umbral_cruzado",
+ "agregado": "aviso_de_umbral",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "version": "1",
+  "personaId": "uuid de quien configuro el umbral",
+  "codigo": "codigo del indicador",
+  "nombre": "nombre del indicador",
+  "dia": "AAAA-MM-DD en hora de La Paz"
+ },
+ "consumidorExige": [
+  "version",
+  "personaId",
+  "codigo",
+  "nombre"
+ ],
+ "ejemplo": {
+  "version": "1",
+  "personaId": "00000000-0000-4000-8000-000000000001",
+  "codigo": "TASA_MORA",
+  "nombre": "Tasa de mora",
+  "dia": "2026-12-27"
+ },
+ "garantias": [
+  "como maximo un evento por persona, indicador y dia",
+  "sin valores, importes ni el umbral",
+  "notificaciones manda un correo por event_id"
+ ]
+}

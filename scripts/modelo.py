@@ -569,6 +569,8 @@ APPEND_ONLY = {
     "indicador_kpi",
     # ADR-098 · lo publicado a las areas no cambia: la diferencia delataria la operacion.
     "indicador_publicado",
+    # ADR-098 · el aviso de umbral ya enviado es un hecho: su unicidad por dia es el tope.
+    "aviso_emitido",
     # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",

@@ -38,6 +38,11 @@ abstract class BaseDeOcultamiento extends BaseDeAuditoria {
             new IndicadorSinValorRepositorio(),
             new IndicadorPublicadoRepositorio(),
             new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
+            new bo.aportaya.auditoria.aplicacion.EvaluarUmbrales(
+                    new bo.aportaya.auditoria.infraestructura.AvisoDeUmbralRepositorio(),
+                    new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
+                    new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
+                    bo.aportaya.plataforma.dominio.Reloj.delSistema()),
             Reloj.delSistema());
 
     /** Cuando se calculo lo que llega; nulo: la ultima noche en que ese periodo se recalcula. */

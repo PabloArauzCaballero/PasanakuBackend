@@ -193,6 +193,7 @@ REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.anulacion_de_documento FROM svc_erp;
 REVOKE UPDATE, DELETE ON erp.aprobacion_factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON auditoria.aviso_emitido FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_conversaciones;

@@ -105,6 +105,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tarjeta_de_tablero_codigo_tablero_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_area_de_tablero_area_tablero_id
   ON auditoria.area_de_tablero (area, tablero_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_meta_de_indicador_unidad_periodo_codigo
+  ON auditoria.meta_de_indicador (unidad, periodo, codigo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_de_umbral_codigo_persona_id
+  ON auditoria.aviso_de_umbral (codigo, persona_id);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_de_umbral_persona_id
+  ON auditoria.aviso_de_umbral (persona_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_emitido_dia_aviso_de_umbral_id
+  ON auditoria.aviso_emitido (dia, aviso_de_umbral_id);
+
 DO $nnd$ BEGIN
   IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace

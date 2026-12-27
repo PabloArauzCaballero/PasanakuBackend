@@ -31,6 +31,11 @@ abstract class BaseDeRegistroDeIndicadores extends BaseDeAuditoria {
             new bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio(),
             new bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio(),
             new bo.aportaya.auditoria.aplicacion.MargenMinimo(new java.math.BigDecimal("25")),
+            new bo.aportaya.auditoria.aplicacion.EvaluarUmbrales(
+                    new bo.aportaya.auditoria.infraestructura.AvisoDeUmbralRepositorio(),
+                    new bo.aportaya.auditoria.infraestructura.IndicadorRepositorio(),
+                    new bo.aportaya.plataforma.mensajeria.Outbox("auditoria"),
+                    bo.aportaya.plataforma.dominio.Reloj.delSistema()),
             bo.aportaya.plataforma.dominio.Reloj.delSistema());
 
     /** Cada calculo es un segundo mas nuevo que el anterior. */

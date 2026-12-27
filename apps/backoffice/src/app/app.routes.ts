@@ -74,6 +74,13 @@ export const routes: Routes = [
         data: { area },
         title: `${a.titulo} · AportaYa`,
       })),
+      {
+        // CU-98 · metas y umbrales propios; qué indicadores ve cada uno y quién propone o aprueba lo decide el servidor.
+        path: 'tablero/metas',
+        canMatch: [requiereAlguno(...PERMISOS_DE_TABLERO)],
+        loadComponent: () => import('./rutas/tablero/metas/metas-y-avisos').then((m) => m.MetasYAvisos),
+        title: 'Metas y avisos · AportaYa',
+      },
       // CU-240 · los tableros que arma cada persona. `nuevo` va antes que `:id`.
       {
         path: 'tablero/mios',

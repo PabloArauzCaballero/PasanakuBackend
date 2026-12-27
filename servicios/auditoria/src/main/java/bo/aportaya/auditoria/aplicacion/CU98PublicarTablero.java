@@ -172,7 +172,7 @@ public class CU98PublicarTablero {
                                 margenMinimo.porcentaje(),
                                 IndicadorRepositorio.esImporte(fila.unidad()),
                                 fila.soloLibro(),
-                                RegistroDeIndicadores.aTiempo(entrada.periodo(), fila.calculadoEn())))
+                                RegistroDeIndicadores.aTiempo(fila.codigo(), entrada.periodo(), fila.calculadoEn())))
                         : Optional.empty(),
                 // En un conteo, los casos SON el valor: decirlos seria mostrar lo que se oculto.
                 suprimido ? Optional.empty() : fila.casos(),

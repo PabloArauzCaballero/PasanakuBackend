@@ -116,6 +116,19 @@
           "activo": true
         },
         {
+          "tipo": "UMBRAL_DE_INDICADOR_CRUZADO",
+          "descripcion": "Un indicador cruzó el umbral que una persona configuró: se le avisa a ella, sin valores",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "NORMAL",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
+        },
+        {
           "tipo": "ACCESO_DE_OPERADOR_CAMBIADO",
           "descripcion": "Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento",
           "categoria": "SEGURIDAD",
@@ -2872,6 +2885,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Hay una alarma reservada de Cumplimiento sin atender: sin código ni cantidad (condición 173)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "UMBRAL_DE_INDICADOR_CRUZADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de umbral de un indicador, a quien lo configuró (CU-98)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7639,6 +7665,23 @@
           "cuerpo": "{{aviso}}",
           "variables": {
             "aviso": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un indicador cruzó tu umbral en AportaYa",
+          "cuerpo": "El indicador {{indicador}} cruzó el umbral que configuraste. Miralo en el tablero del backoffice. Este correo no lleva cifras.",
+          "variables": {
+            "indicador": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

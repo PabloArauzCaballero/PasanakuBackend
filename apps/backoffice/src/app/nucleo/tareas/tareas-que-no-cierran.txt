@@ -2,6 +2,8 @@
 # al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
 
 # Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
+# Aprobar metas (E16, D1): TABLERO_META_APROBAR todavía no está en ningún rol. Se borra al asignarlo.
+nadie POST /indicadores/metas/{metaId}/aprobacion
 
 # El rol tiene el permiso y la pantalla que hace la tarea no se le abre. Las que quedan son de SUPER_ADMIN: esperan que se decida qué conserva.
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
