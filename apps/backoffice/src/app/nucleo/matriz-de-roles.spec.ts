@@ -17,8 +17,7 @@ const ESPERADO: Record<string, string[]> = {
   // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
   ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'enlaces', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
-  // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
-  // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
+  // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
   SUPERVISOR_CUMPLIMIENTO: ['cumplimiento', 'configuracion'],
   ANALISTA_CUMPLIMIENTO: ['operacion', 'cumplimiento'],
   AUDITOR_INTERNO: ['operacion', 'cumplimiento', 'contabilidad', 'configuracion'],
@@ -31,15 +30,12 @@ const ESPERADO: Record<string, string[]> = {
   // 2026-12-25: quien puede revelar un dato puede abrir la ficha enmascarada donde se pide (PUNTO_RECLAMO, RISK_ANALYST y los analistas).
   PUNTO_RECLAMO: ['operacion', 'cumplimiento'],
   OPERADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
-  // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba
-  // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
+  // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
   APROBADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
   MODERADOR_CONTENIDO: ['publicidad'],
-  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`). Desde CU-132 (2026-11-23) TARIFARIO_ADMINISTRAR
-  // propone y aprueba parámetros financieros (decisión de Pablo): abre Configuración, y en ella solo «Parámetros financieros».
+  // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`). Desde CU-132 (2026-11-23) TARIFARIO_ADMINISTRAR propone y aprueba parámetros financieros (decisión de Pablo): abre Configuración, y en ella solo «Parámetros financieros».
   COMERCIAL: ['configuracion'],
-  // Roles de la app: no son de backoffice. Un participante o un organizador que llegara con su token no abre NINGUNA sección.
-  PARTICIPANTE: [],
+  PARTICIPANTE: [], // Roles de la app, no de backoffice: con su token no abren NINGUNA sección.
   ORGANIZADOR: [],
   ANUNCIANTE: [],
   // D6 (2026-12-10, confirmado por Pablo 2026-12-10): los roles de Atlas con equivalente declarado heredan los permisos

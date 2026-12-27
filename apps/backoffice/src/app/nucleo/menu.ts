@@ -9,7 +9,6 @@ import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
 export type Requisito = { readonly permisos?: readonly string[]; readonly roles?: readonly string[] }
 /** Lo que el menú necesita de la sesión. `Sesion` lo cumple tal cual. */
 export type Credenciales = { puede(permiso: string): boolean; rol(): string | null; haySimulador?(): boolean }
-
 /**
  * Una pestaña de sección. `ruta` es absoluta (una pestaña puede vivir en otra rama de URL: «Admisiones a grupos» es
  * `/admisiones` y vive en Operación; «Catálogo de datos» es `/tablero/...` y vive en Configuración). `requiere` es la **cadena entera** de guardias que la ruta
