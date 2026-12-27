@@ -153,8 +153,8 @@ Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que s
 
 <!-- pase: preparar | seguir -->
 ```bash
-docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
-reinicios() { docker ps -a --format '{{.Names}}' | xargs docker inspect --format '{{.ID}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
+docker ps --format '{{.Names}}' | xargs -r docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
+reinicios() { docker ps -a --format '{{.Names}}' | xargs -r docker inspect --format '{{.ID}}|{{.Name}}|{{.RestartCount}}|{{if and .State.Running .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}|{{.State.ExitCode}}' | sort; }
 reinicios > respaldos/reinicios-antes.txt; awk -F'|' '$3 > 0 {print "AVISAR: ya tenia " $3 " reinicios antes del pase, no frena: " substr($2, 2)}' respaldos/reinicios-antes.txt
 nproc; free -m
 [ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3328 ] && echo SEGUIR || echo PARAR
@@ -196,9 +196,10 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 ```bash
 dos_arriba() {
   local mal=0 s c v
-  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  v=$(cut -c1-9 ultimo-construido); git -C repo diff --quiet 2cb096d08 "$v" -- . ':!docs' 2>/dev/null || git -C repo diff --quiet 9720b345 "$v" -- . ':!docs' 2>/dev/null || { echo "todavia no: lo desplegado es $v"; mal=1; }
   for s in nucleo-financiero aportes grupos; do
-    c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
+    c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); if [ -e pase/estado/caido ] && { [ -z "$c" ] || [ "$(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null)" != healthy ]; }; then echo "AVISAR: $s no esta sano (TEST caido, paso 0)"; continue; fi
+    [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
     [ "$(docker inspect -f '{{.Image}}' "$c")" = "$(docker image inspect -f '{{.Id}}' "aportaya/$s:test")" ] && echo "$s: corre la imagen construida" || { echo "$s: corre OTRA imagen"; mal=1; }
     [ "$(docker inspect -f '{{.State.Health.Status}}' "$c")" = healthy ] && echo "$s: sano" || { echo "$s: no esta sano"; mal=1; }
   done
@@ -430,9 +431,13 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 
 **Un token por cada cuenta, con lo cargado en Coolify** (freno). No muestra claves ni tokens:
 
-<!-- pase: preparar | seguir -->
+<!-- pase: preparar,comprobar | seguir -->
 ```bash
+if [ -e pase/estado/caido ] && ! docker ps --format '{{.Names}}' | grep -q '^identidad-'; then
+  echo "AVISAR: TEST esta caido y el ingreso no se puede probar ahora: «comprobar» lo repite con TEST arriba"; echo SEGUIR
+else
 docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash pase/cuentas.sh --comprobar coolify grupos entregas inversiones garantia kyc nucleo-financiero erp cumplimiento publicidad transparencia aportes
+fi
 ```
 
 Se nombran las once porque `notificaciones` y `alarmas` nacen recién con el esquema nuevo (T1). Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
@@ -570,7 +575,8 @@ cargadas() {
   [ -s pase/textos/pase/docker-compose.coolify.yml ] || { echo "PARAR: no se pudo leer el codigo del pase"; return; }
   if texto pase docker-compose.coolify.yml | grep -q CRIBADO_LISTAS_SIMULADAS; then
     grep -qxF CRIBADO_LISTAS_SIMULADAS=true "$f" || { echo "cargar CRIBADO_LISTAS_SIMULADAS=true"; mal=1; }
-    x=$(docker exec "$(docker ps --format '{{.Names}}' | grep '^cumplimiento-' | head -1)" printenv SPRING_PROFILES_ACTIVE)
+    x=$(docker exec "$(docker ps --format '{{.Names}}' | grep '^cumplimiento-' | head -1)" printenv SPRING_PROFILES_ACTIVE 2>/dev/null)
+    [ -n "$x" ] || [ ! -e pase/estado/caido ] || x=$(sed -n 's/^PERFIL_SPRING=//p' "$f") # sin contenedor, el que Coolify le va a dar
     case $x in local | test) echo "perfil de cumplimiento: $x" ;; *) echo "el perfil de cumplimiento es «$x», y las listas simuladas piden local o test"; mal=1 ;; esac
   fi
   [ $mal = 0 ] && echo SEGUIR || echo PARAR
@@ -580,12 +586,15 @@ cargadas
 
 **Interruptores que tienen que seguir apagados** (condiciones 179 y 270, y tandas cuatro y cinco). Mira lo que hoy corre en TEST, no lo cargado en Coolify, y solo muestra esos:
 
-<!-- pase: preparar,cerrar | seguir -->
+<!-- pase: preparar,cerrar,comprobar | seguir -->
 ```bash
 apagados() {
   local mal=0 par s v c x
   for par in inversiones:INVERSIONES_ORDENES_HABILITADAS:false inversiones:INVERSIONES_ALIADO_MODO:deshabilitado nucleo-financiero:SOCIOS_RETIROS_HABILITADOS:false nucleo-financiero:COMPLETAR_BILLETERAS_HABILITADO:false aportes:PAGO_AUTOMATICO_HABILITADO:false entregas:ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false; do
     IFS=: read -r s v x <<<"$par"; c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1)
+    if [ -z "$c" ] && [ -e pase/estado/caido ] && [ -s respaldos/valores-de-test.txt ]; then # TEST caido: lo cargado en Coolify; sin cargar es apagado
+      val=$(sed -n "s/^$v=//p" respaldos/valores-de-test.txt); [ "$val" != "(vacia)" ] || val=
+      if [ "${val:-$x}" = "$x" ]; then echo "$v: apagado en Coolify"; else echo "$v: ENCENDIDO en Coolify"; mal=1; fi; continue; fi
     if [ -z "$c" ]; then echo "$v: no encuentro $s"; mal=1; continue; fi
     val=$(docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n "s/^$v=//p")
     if [ "${val:-$x}" = "$x" ]; then echo "$v: apagado"; else echo "$v: ENCENDIDO"; mal=1; fi
@@ -738,7 +747,7 @@ UNION ALL SELECT 'tarifas cargadas, sin la de entrega', count(*) FROM tarifas.co
 Q
 sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee respaldos/entregas-sin-asiento.txt
 N=$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)
-echo "asientos=$(docker exec $N printenv CONSUMO_DE_ASIENTOS_HABILITADO) socios=$(docker exec $N printenv CONSUMO_DE_SOCIOS_HABILITADO)"
+echo "asientos=$(docker exec $N printenv CONSUMO_DE_ASIENTOS_HABILITADO 2>/dev/null) socios=$(docker exec $N printenv CONSUMO_DE_SOCIOS_HABILITADO 2>/dev/null)"
 sql -tAc "SELECT 'personas con rol CONTABILIDAD: ' || count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
  JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL AND u.estado = 'ACTIVO'"
 ```
@@ -1395,9 +1404,10 @@ texto pase despliegue/diagnosticos/personas_con_permisos_incompatibles.sql | sql
 ```bash
 for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucleo-financiero publicidad transparencia; do
   c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); v=$(echo "$s" | tr a-z- A-Z_)_SERVICIO
+  [ -n "$c" ] || [ ! -e pase/estado/caido ] || continue # sin contenedor no hay que mirar; lo que manda es el paso 1-B
   for x in TELEFONO CLAVE TOTP_SEMILLA; do [ -n "$(docker exec "$c" printenv "${v}_$x")" ] || echo "FALTA ${v}_$x"; done
 done
-echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garantia- | head -1)" printenv MODELO_A_HABILITADO)"
+echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garantia- | head -1)" printenv MODELO_A_HABILITADO 2>/dev/null)"
 ```
 
 - Mira lo que corre hoy, no lo cargado en Coolify: una línea `FALTA` es normal si esa cuenta se cargó para este pase. Lo que manda es el paso 1-B, que lee Coolify. No muestra valores. Si se corta a mitad, `EXIGIR_CUENTA_DE_SERVICIO=false`

@@ -16,6 +16,9 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.ID}}|' in todo): # sim/reini
         print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 if a[0] == 'exec' and 'kafka-' in todo and os.path.exists(F + '/kafka-caido'): sys.exit('Error response from daemon: container aportaya-kafka is not running')
+if a[0] == 'exec' and 'printenv' in a and 'aportaya-postgres' not in a and 'aportaya-minio' not in a: # como el de verdad: no se entra a un contenedor detenido
+    x = a[a.index('printenv') - 1]
+    if not x or [x, 'no'] in leer(): sys.exit(f'Error response from daemon: container {x} is not running')
 if a[0] == 'exec' and 'aportaya-minio' in a: real() # el almacen tambien es de verdad
 if 'aportaya-postgres' in a or any(re.match('ensayo-esquema', x) or x.endswith('_aportaya-postgres') for x in a[1:3]) or a[0] in ('compose', 'rename', 'run', 'rm', 'volume', 'network', 'cp', 'build', 'create'): real()
 if a[:1] == ['exec'] and 'coolify' in a and os.path.exists(F + '/coolify-caido'): sys.exit('Error response from daemon: container coolify is not running')
