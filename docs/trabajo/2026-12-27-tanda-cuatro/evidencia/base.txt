@@ -1,0 +1,21 @@
+# sql/ y semillas de esta rama, dos veces, sobre una base con el esquema, las semillas y los datos de prueba de dev (4d162bbba)
+esquema 1: salida 0 · semillas 1: salida 0 · esquema 2: salida 0 · semillas 2: salida 0
+filas en las 577 tablas: dev 2644 · primera vuelta 2665 · segunda 2665
+
+## lo que cambia en el esquema, de dev a la primera vuelta
+> aportes|preferencia_pago_automatico|encendido_por|uuid|YES|
+> entregas|verificacion_cuenta_destino|entidad_decidida|character varying|YES|
+> entregas|verificacion_cuenta_destino|moneda_decidida|character|YES|
+> entregas|verificacion_cuenta_destino|tipo_decidido|character varying|YES|
+## entre la primera y la segunda: 0 lineas
+
+## lo que cambia en los datos, de dev a la primera vuelta (tabla|filas|huella)
+< notificaciones.evento_notificable|84|6a786954ea24bcc543ee7adaa1a16e45
+> notificaciones.evento_notificable|87|480fc6f3a6d36d8fa4a4cb0083f5ee68
+< notificaciones.plantilla_mensaje|257|5b3bea6ef9277703cf8551bafcb0e1b4
+> notificaciones.plantilla_mensaje|266|f09424ec5f0a918084e43b37c6c71638
+< notificaciones.version_plantilla|289|97c7725ed7d46077aaa12ca2f7045651
+> notificaciones.version_plantilla|298|5f14f5c604b8a972ef8c08ce8dc8d585
+## entre la primera y la segunda: 0 lineas
+
+Columnas, restricciones y permisos de la base actualizada: iguales a los de una base nueva.

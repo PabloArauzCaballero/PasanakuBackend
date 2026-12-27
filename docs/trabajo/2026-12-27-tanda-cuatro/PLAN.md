@@ -1,0 +1,32 @@
+# Plan — Cuarta tanda hacia `dev`
+
+- Fecha: 2026-12-27 · Repos afectados: PasanakuBackend · Predecesor: `docs/trabajo/2026-12-26-tanda-tres` · Rama: `claude/f1-tanda-cuatro-20261227`, desde `dev` `4d162bbba`
+- Resultado observable: una rama con las tres piezas aprobadas unidas, generados al día y un solo orden de despliegue.
+- Kill-test: una pieza que no sea antecesora de la rama, o una corrida de los generadores que cambie algo.
+
+## Alcance
+- IN: avisos (`83e58ebff`), cuentas rechazadas (`a62b58e00`), pago automático apagado (`47b0cdfa5`, ese commit) y cuatro ajustes de la revisión.
+- OUT: abrir el PR, encender el pago automático y las suites completas, que corre la CI. Las demás piezas de la tanda se suman después.
+
+## H1 — Las tres piezas en una rama
+**CA:** Dadas las tres piezas aprobadas, cuando se unen, entonces ninguna pierde lo suyo y la base de `dev` se actualiza sin tocar sus datos.
+**DoD:** los comandos de abajo. **Estado:** EN CURSO
+
+### H1.S1 — Unión, ajustes y comprobación
+**CA:** cada choque resuelto con las dos partes. **DoD:** los comandos de abajo. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Unir las tres, con commits de fusión | Las tres y `dev` son antecesores | `git merge-base --is-ancestor` | TODO |
+| H1.S1.M2 | Generados al día | La segunda corrida no cambia nada | `bash scripts/regenerar.sh`, dos veces | TODO |
+| H1.S1.M3 | Base de `dev` con datos | Dos vueltas; la segunda no cambia nada | `sql/aplicar.sql` y `sembrar.sql` | TODO |
+| H1.S1.M4 | Cuatro ajustes de la revisión | Los dos de código fallan sin el cambio | `CU18RechazadaSinDecisionTest`, `dialogo-de-acto-correo.spec.ts` | TODO |
+| H1.S1.M5 | Compilar todo y probar donde hubo choque | 0 fallas | `./gradlew testClasses` y las pruebas de esos archivos | TODO |
+| H1.S1.M6 | Los 17 verificadores | Todos en verde | `scripts/verificar_*.py` | TODO |
+| H1.S1.M7 | Un único orden de despliegue | Cada dependencia entre piezas está en un paso | REPORTE | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Un choque resuelto a favor de una sola pieza | Se pierde una alarma o un aviso | Contar reglas y correr los contratos de alarmas |
+| La rama del pago automático sigue avanzando | Entra algo sin aprobar | Unir el commit exacto |
