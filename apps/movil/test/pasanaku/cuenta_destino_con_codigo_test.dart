@@ -444,7 +444,10 @@ void main() {
       ('AP-CU18-03', 'Ese número no parece de una cuenta'),
       ('AP-CU18-05', 'La moneda no coincide'),
       ('AP-CU18-06', 'Ya registraste el máximo de cuentas'),
-      ('AP-CU18-19', 'Usá esos datos u otra cuenta. Si la rechazamos, la corregís'),
+      (
+        'AP-CU18-19',
+        'Usá esos datos u otra cuenta. Si la rechazamos, la corregís',
+      ),
     ]) {
       testWidgets(codigo, (t) async {
         final servidor = _Entregas()..rechazoAlPreparar = codigo;
