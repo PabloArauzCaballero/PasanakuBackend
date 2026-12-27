@@ -182,4 +182,27 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
                 hecha.transaccionId().orElseThrow()));
         assertThat(rechazo).hasStackTraceContaining("R-BIL-24");
     }
+
+    @Test
+    @DisplayName("cuadre: una entrega guardada con la clave vieja no sale otra vez cuando su aviso se repite con otro mensaje")
+    void conLaClaveVieja() {
+        var a = conPozo("500.00");
+        UUID id = UUID.randomUUID();
+        UUID vieja = movidaConLaClaveVieja(
+                HechoConBilletera.ENTREGA,
+                entrega(id, a.grupo(), "300.00", "0.00"),
+                id,
+                a.billeteraDelGrupo(),
+                puente,
+                "300.00");
+        assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("200.00");
+
+        var repetida = entregar(entrega(id, a.grupo(), "300.00", "0.00"));
+
+        assertThat(repetida.resultado()).isEqualTo(Resultado.YA_APLICADA);
+        assertThat(repetida.transaccionId()).contains(vieja);
+        assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("200.00");
+        assertThat(movimientosDe(HechoConBilletera.ENTREGA, id)).isEqualTo(1);
+        assertThat(asientosDe(id)).isEqualTo(1);
+    }
 }

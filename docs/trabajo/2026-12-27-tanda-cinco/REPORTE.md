@@ -1,0 +1,75 @@
+> **AVANCE: 1 / 14 — 7,1 %.**
+
+# Reporte — Quinta tanda hacia `dev`
+
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-tanda-cinco-20261227`, sobre la cuarta (`4a458dfd2`). Sin PR abierto.
+- Peldaño: `RUNS`. La unión compila; las pruebas y la CI están corriendo. Nada se desplegó.
+
+## Qué entró
+| Orden | De | Qué trae |
+|---|---|---|
+| 1 | #1118, #1125 y #1181, por `ae358b3fe` | Los retiros de negocio se despachan, un negocio frenado no retira, y lo acumulado espera dos firmas |
+| 2 | #1185 | Se marca cuándo salió el retiro hacia el banco |
+| 3 | #1119, solo `9dd5dbf7e` | El aviso del proveedor apura una recarga; no la acredita |
+| 4 | #1172 | Asentar hechos viejos que Kafka ya no guarda. Ampliado a `aportes` y a la entrega devuelta, que su propio contrato exigía |
+| 5 | Revisión de la cuarta tanda | Prueba de la clave vieja en entrega y cobertura; el diagnóstico de billeteras ve lo mismo que el trabajo que las completa y lista los asientos repetidos; procedimiento [completar-billeteras](../../operacion/completar-billeteras.md) |
+
+## Qué quedó afuera
+| PR | Por qué |
+|---|---|
+| #1110, #1100 | La cuarta tanda ya trae ese trabajo terminado. Comparado por contenido |
+| #985 y las cuatro ramas `f1-cierre-*` | Van en la sexta tanda, por pedido de la coordinadora. `cierre-links` contiene #985 |
+| #1139 | Espera a Contabilidad |
+| #1060, #1149, #1197 | El dueño decidió que no piden código |
+| #1003, #1011, #1020, #972 y dependabot | Fuera del encargo |
+
+## Choques y arreglos de la unión
+| Archivo | Cómo quedó |
+|---|---|
+| `nucleo-financiero.yaml` | **3.50.0**, con las notas de las cuatro piezas |
+| `FrenoPorHttp`, `VinculosPorHttp` | Aceptan campos que no conocen, como exige `LectoresDeOtrosServiciosTest` |
+| `CU11SimulacionDeOperacionTest`, `SimulacionDeOperacionEnProduccionWebTest` | Contestan el freno. La primera comprueba además que sin dos firmas el retiro no sale (`AP-CU11-23`) |
+| `PoliticaDeAcceso` | Las entradas de los dos lados |
+| Esquemas de `publicidad.socio_frenado` y `socio_liberado` | Los saca el generador: nadie los publica todavía. Quedan sus pactos, y constan en `eventos-sin-oyente.json` |
+| `generar_compose.py` | `RECARGA_AVISOS_SECRETO` entre los secretos declarados |
+
+## Orden de despliegue
+Va después de la cuarta tanda, y no cambia el orden de ella.
+1. **Base primero:** `sql/aplicar.sql` y `60_semillas/sembrar.sql`. Agrega siete columnas y cuatro tablas `corrida_de_atrasados`. No borra nada.
+2. **Temas de Kafka:** los `aportaya.<tipo>.atrasados`, antes de los servicios.
+3. **`nucleo-financiero`**, que es quien los lee; después `aportes`, `entregas`, `garantia` y `tarifas`; al final, `auditoria`, Kong y el backoffice.
+4. **Variables nuevas, las tres pueden quedar vacías:** `RECARGA_AVISOS_PROVEEDOR`, `RECARGA_AVISOS_SECRETO` y `SOCIOS_RETIROS_DESPACHO_DESDE`.
+5. **No encender `SOCIOS_RETIROS_HABILITADOS`.** El retiro pregunta a `publicidad` si el negocio está frenado, y esa consulta solo existe en
+   `claude/e7-kyp-proveedores-20261225`, que no entró. Sin respuesta, el retiro se rechaza.
+6. **No encender `COMPLETAR_BILLETERAS_HABILITADO`** sin seguir [completar-billeteras](../../operacion/completar-billeteras.md): antes se listan los
+   asientos `ENTREGA` y `COBERTURA` sin devolución repetidos por `origen_tipo` y `origen_id`; si sale alguno, lo mira Contabilidad.
+7. Reenviar atrasados es aparte y pide el visto de Contabilidad: [asentar-atrasados](../../operacion/asentar-atrasados.md).
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | Los PR abiertos clasificados por contenido, y la lista de los que se pueden cerrar, enviada a la coordinadora | tablas de arriba | HECHO |
+
+## A medias
+ninguna
+
+## Pendiente
+@@PENDIENTE
+
+## Evidencia
+- [Base](./evidencia/base.txt): actualizar dos veces una base con datos no pierde filas y deja el mismo esquema que una nueva; humo 197 de 197.
+- Artifact de capturas: ninguno, sin cambio visual.
+
+## No cubierto
+- El freno contra `publicidad` de verdad: se probó con dobles (deja pasar, frena y no contesta).
+- El aviso de recarga contra el proveedor real, y el reenvío de atrasados con datos de producción.
+
+## Desvíos del plan
+- #1110 y #1100 no se sumaron: ya estaban en la cuarta.
+- #1172 se amplió a tres hechos más, porque la cuarta suma asientos que su prueba de contrato obliga a cubrir.
+
+## Riesgos residuales
+- Encender los retiros de negocio antes de que exista la consulta de `publicidad` rechaza todos los retiros de negocio.
+
+## Decisiones y ambigüedades
+- Un asiento reenviado lleva la fecha del día en que se asienta: a confirmar con Contabilidad antes del primer reenvío.
