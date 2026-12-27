@@ -622,7 +622,7 @@
           ],
           "variable": []
         },
-        "description": "## Los proveedores de pago dados de alta, por prioridad\n\nSolo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y codigo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarProveedoresDePago` |\n| **Ruta** | `GET /api/v1/pagos/proveedores` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los proveedores de pago dados de alta, por prioridad\n\nSolo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y codigo. Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarProveedoresDePago` |\n| **Ruta** | `GET /api/v1/pagos/proveedores` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1280,7 +1280,7 @@
             }
           ]
         },
-        "description": "## Los ultimos webhooks recibidos de las pasarelas\n\nSolo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarWebhooksRecibidos` |\n| **Ruta** | `GET /api/v1/pagos/webhooks-recibidos` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los ultimos webhooks recibidos de las pasarelas\n\nSolo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `listarWebhooksRecibidos` |\n| **Ruta** | `GET /api/v1/pagos/webhooks-recibidos` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

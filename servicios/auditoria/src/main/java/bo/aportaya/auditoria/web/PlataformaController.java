@@ -12,7 +12,6 @@ import bo.aportaya.auditoria.web.generado.modelo.ListaDeRespaldos;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaRegistroDeOperacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -70,7 +69,6 @@ public class PlataformaController extends RutasDeErroresDeCliente {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<HistorialDeDespliegues> listarDespliegues(Integer dias, String servicio) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "plataforma/despliegues");
         var historial = consultar.despliegues(dias == null ? 30 : dias, Optional.ofNullable(servicio), sesion.actual());
@@ -79,7 +77,6 @@ public class PlataformaController extends RutasDeErroresDeCliente {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
     public ResponseEntity<ListaDeRespaldos> listarRespaldos(Integer limite) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "plataforma/respaldos");
         return ResponseEntity.ok(

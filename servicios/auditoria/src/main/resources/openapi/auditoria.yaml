@@ -454,7 +454,7 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '404':
           description: AP-CU190-03 ERROR_INEXISTENTE
           content:
@@ -509,7 +509,7 @@ paths:
       summary: Los errores agrupados de la app y las webs, del mas reciente al mas viejo
       description: >-
         Orden determinista: ultimaVezEn descendente y despues id. sesiones cuenta las que todavia estan dentro del plazo
-        de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        de conservacion; veces es el total de siempre. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeErrorDeCliente' } }
         - { name: superficie, in: query, required: false, schema: { $ref: '#/components/schemas/SuperficieDeCliente' } }
@@ -526,7 +526,7 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
     post:
       operationId: registrarErrorDeCliente       # CU-189
       tags: [erroresDeCliente]
@@ -826,8 +826,7 @@ paths:
         entrega a Prometheus. No es un indicador del catalogo de CU-98: es el desglose que acompaña al tablero de
         sistemas. La ruta es la PLANTILLA (/grupos/{id}), nunca la URL con identificadores. Orden determinista:
         solicitudes descendente, despues servicio, metodo y ruta. `fuenteDisponible: false` significa que
-        Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER
-        o AUDITORIA_LEER.
+        Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER.
       parameters:
         - name: limite
           in: query
@@ -840,7 +839,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEndpointsDelDia' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -854,7 +853,7 @@ paths:
         tipicamente 503 OUT_OF_SERVICE) o CAIDO (no respondio a tiempo o rechazo la conexion). El resultado se reusa
         10 s: abrir la pantalla muchas veces no multiplica las consultas. Ademas, auditoria mide el readiness una vez
         por minuto y devuelve por servicio la disponibilidad de los ultimos 30 dias, el presupuesto de error restante
-        contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: La salud consultada
@@ -862,7 +861,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSaludDeServicios' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -875,7 +874,7 @@ paths:
         OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de
         base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de
         consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id).
-        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9-]*$' } }
       responses:
@@ -889,7 +888,7 @@ paths:
         '404':
           description: El servicio no esta en el catalogo
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -902,7 +901,7 @@ paths:
         en su outbox ahora, la edad del mas viejo tomado, y cuantas publicaciones salieron bien y mal en las ultimas 24 h
         (increase, aproximado por la extrapolacion de Prometheus). auditoria no lee el esquema de ningun servicio (regla
         98.1). fuenteDisponible false significa que Prometheus no respondio: no se sabe, distinto de una lista vacia.
-        Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: El outbox por servicio
@@ -910,7 +909,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaOutboxPorServicio' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -921,7 +920,7 @@ paths:
       description: >-
         Lee auditoria.incidente_operativo. Orden determinista: detectadoEn descendente y despues id. Paginado por
         numero de pagina. No devuelve impacto_monetario: la tabla no guarda su moneda (regla 91.1.2) y un importe sin
-        moneda no se publica. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        moneda no se publica. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' } }
         - { name: severidad, in: query, required: false, schema: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' } }
@@ -936,7 +935,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -947,7 +946,7 @@ paths:
       summary: Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo
       description: >-
         Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es
-        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: dias, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
         - { name: servicio, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 60 } }
@@ -960,7 +959,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -972,7 +971,7 @@ paths:
       description: >-
         Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion
         probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se
-        probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        probo. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
       responses:
@@ -984,7 +983,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1004,7 +1003,7 @@ paths:
         sensibilidad de cada columna. Lo genera scripts/catalogo_de_datos.py; no se calcula en la peticion. Vive bajo /indicadores, junto al
         desglose de sistemas, porque es parte del tablero de sistemas y el gateway ya enruta ese prefijo a auditoria.
         Describe el esquema completo de la base, por eso NO es un archivo estatico del backoffice: exige
-        TABLERO_SISTEMAS_VER o AUDITORIA_LEER. No contiene datos de personas, solo la estructura.
+        TABLERO_SISTEMAS_VER. No contiene datos de personas, solo la estructura.
       responses:
         '200':
           description: El catalogo vigente
@@ -1012,7 +1011,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CatalogoDeDatos' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1024,7 +1023,7 @@ paths:
         Lo que la pantalla muestra antes de la primera tabla: cuantas tablas, columnas y relaciones hay, cada
         esquema con su servicio dueño y sus cifras, cuantas tablas hay por estado y por revision de su ficha
         (CU-130), los modulos del modelo y las politicas de retencion que se pueden asignar. Sin columnas ni
-        narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: El resumen vigente
@@ -1032,7 +1031,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ResumenDelCatalogo' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1046,7 +1045,7 @@ paths:
         de pagina y no por cursor a proposito: el catalogo es un recurso estatico del servicio (cambia con el
         despliegue, no con los datos), asi que una pagina no se corre entre dos pedidos. `q` busca sin acentos ni
         mayusculas en el nombre de la tabla, sus columnas, el esquema y lo que la ficha dice que es. Exige
-        TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        TABLERO_SISTEMAS_VER.
       parameters:
         - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 } }
         - { name: esquema, in: query, required: false, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
@@ -1066,7 +1065,7 @@ paths:
         '400':
           description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1077,7 +1076,7 @@ paths:
       description: >-
         La tabla con sus columnas (y la revision de cada una, CU-131), sus relaciones salientes y entrantes con
         cardinalidad, restriccion y accion al borrar tal como las aplica la base, su narrativa de negocio y de
-        sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: esquema, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
         - { name: tabla, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
@@ -1090,7 +1089,7 @@ paths:
         '404':
           description: La tabla no esta en el catalogo
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

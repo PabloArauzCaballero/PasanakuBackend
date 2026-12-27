@@ -106,7 +106,8 @@ class IncidentesOperativosWebTest {
                 0);
         when(incidentes.listar(eq(Optional.empty()), eq(Optional.empty()), eq(1), eq(50), any()))
                 .thenReturn(new ConsultarIncidentesOperativos.Pagina(List.of(abierto), 1, 50, 1));
-        mvc.perform(get("/indicadores/operacion/incidentes").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/indicadores/operacion/incidentes")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].resueltoEn").doesNotExist());
         verify(incidentes).listar(eq(Optional.empty()), eq(Optional.empty()), eq(1), eq(50), any());

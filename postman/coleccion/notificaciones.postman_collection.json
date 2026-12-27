@@ -191,7 +191,7 @@
           ],
           "variable": []
         },
-        "description": "## Los proveedores de mensajeria dados de alta, por prioridad\n\nSolo lectura de notificaciones.proveedor_mensajeria. Nunca devuelve referencia_credenciales ni url_base, y tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarProveedoresDeMensajeria` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los proveedores de mensajeria dados de alta, por prioridad\n\nSolo lectura de notificaciones.proveedor_mensajeria. Nunca devuelve referencia_credenciales ni url_base, y tampoco costo_por_mensaje: la tabla no guarda su moneda (regla 91.1.2). Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarProveedoresDeMensajeria` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -342,7 +342,7 @@
           ],
           "variable": []
         },
-        "description": "## Como esta trabajando cada proveedor de mensajeria\n\nEl adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero. `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `consultarOperacionDeProveedores` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores/operacion` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Como esta trabajando cada proveedor de mensajeria\n\nEl adaptador que corre en este entorno, si entra al enrutamiento, su latencia y tasa de error (24 horas, de Prometheus) y sus envios y costo (30 dias, de la base). Un dato que no se midio viene nulo: nunca es cero. `metricasDisponibles: false` = Prometheus no respondio. Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `consultarOperacionDeProveedores` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores/operacion` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -417,7 +417,7 @@
             }
           ]
         },
-        "description": "## Los cambios de proveedor pedidos, los pendientes primero\n\nDel mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarCambiosDeProveedor` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores/cambios` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los cambios de proveedor pedidos, los pendientes primero\n\nDel mas reciente al mas viejo despues de los pendientes. Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarCambiosDeProveedor` |\n| **Ruta** | `GET /api/v1/notificaciones/proveedores/cambios` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -759,7 +759,7 @@
             }
           ]
         },
-        "description": "## Los ultimos avisos de entrega que mandaron los proveedores de mensajeria\n\nSolo lectura de notificaciones.evento_entrega_mensaje con el proveedor y el canal de su envio, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload ni la clave de idempotencia, ni nada que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarEventosDeEntregaRecibidos` |\n| **Ruta** | `GET /api/v1/notificaciones/webhooks-recibidos` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los ultimos avisos de entrega que mandaron los proveedores de mensajeria\n\nSolo lectura de notificaciones.evento_entrega_mensaje con el proveedor y el canal de su envio, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve el payload ni la clave de idempotencia, ni nada que identifique a quien recibio el mensaje. Exige TABLERO_SISTEMAS_VER.\n\n| | |\n| --- | --- |\n| **Servicio** | `notificaciones` |\n| **Operacion** | `listarEventosDeEntregaRecibidos` |\n| **Ruta** | `GET /api/v1/notificaciones/webhooks-recibidos` |\n| **Permiso** | `TABLERO_SISTEMAS_VER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

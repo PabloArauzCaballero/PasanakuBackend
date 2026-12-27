@@ -1901,6 +1901,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "BILLETERA_VER_TERCEROS"
           }
         },
@@ -4442,6 +4452,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
           }
         },
         {

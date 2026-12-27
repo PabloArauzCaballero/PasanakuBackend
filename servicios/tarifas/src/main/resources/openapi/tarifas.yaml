@@ -590,7 +590,7 @@ paths:
         Suma exacta (DECIMAL, sin redondeo) de tarifas.costo_proveedor_operacion.costo_total del periodo, agrupada por
         proveedor y moneda: dos monedas son dos filas, nunca se suman entre si (regla 91.1.2). proveedorId es el id
         de aportes.proveedor_pago (la FK fk_costo_proveedor_operacion_proveedor_id): solo hay costos de proveedores de pago. Orden proveedorId y moneda. Exige
-        TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        TABLERO_SISTEMAS_VER.
       parameters:
         - { name: periodo, in: query, required: true, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }
       responses:
@@ -605,7 +605,7 @@ paths:
         '400':
           description: periodo ausente o con otro formato
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           description: Sin sesion
 
