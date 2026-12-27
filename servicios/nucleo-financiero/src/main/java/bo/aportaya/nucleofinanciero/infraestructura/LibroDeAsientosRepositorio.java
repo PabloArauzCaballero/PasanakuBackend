@@ -96,6 +96,10 @@ public class LibroDeAsientosRepositorio {
         return leer(dsl, condicion, limite);
     }
 
+    public List<AsientoDelLibro> porIds(DSLContext dsl, Collection<UUID> ids) {
+        return leer(dsl, DSL.field("a.id", UUID.class).in(ids), ids.size());
+    }
+
     public Optional<AsientoDelLibro> asiento(DSLContext dsl, UUID id) {
         return leer(dsl, DSL.field("a.id", UUID.class).eq(id), 1).stream().findFirst();
     }
