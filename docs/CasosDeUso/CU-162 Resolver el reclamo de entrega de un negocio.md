@@ -205,6 +205,10 @@ Entonces no hay pago ni aviso y el trabajo la termina despues
 Dado un reclamo abierto
 Cuando quien compro muestra su codigo
 Entonces el reclamo se cierra sin decision
+
+Dado quien solo confirma
+Cuando pide la ficha
+Entonces solo la de un ticket con reclamo
 ```
 
 ## Ver también
