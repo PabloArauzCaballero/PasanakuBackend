@@ -18,3 +18,7 @@ Suite local sobre 1652cc3c2, lo terminado al escribir esto (pruebas, fallas):
 nucleo-financiero test 317,0 · webTest 247,0 · contractTest 47,0 | aportes test 134,0 · webTest 178,0 · contractTest 8,0
 entregas webTest 136,0 | garantia webTest 110,0 | auditoria webTest 167,0 | inversiones webTest 39,0 | tarifas webTest 116,0
 comun-dominio test 215,0 | comun-mensajeria test 43,0 · integrationTest 63,0 | comun-pruebas test 84,0 · integrationTest 23,0 · contractTest 84,0
+
+CI completa sobre 2e784b645 (run 52135264609): rojo en «Contratos y clientes generados», faltaban tres ejemplos de operaciones nuevas en
+packages/simulado/ejemplos/nucleo-financiero. Generados con yarn workspace @aportaya/simulado build. Después, sin la app Flutter:
+yarn turbo run typecheck lint → 23 successful, 23 total.

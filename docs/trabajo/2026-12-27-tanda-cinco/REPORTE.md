@@ -54,7 +54,7 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 |---|---|---|---|
 | H1.S1.M1 | Los PR abiertos clasificados por contenido, y la lista de los que se pueden cerrar, enviada a la coordinadora | tablas de arriba | HECHO |
 | H1.S1.M10 | Una entrega o cobertura guardada con la clave vieja no mueve la plata otra vez, y el diagnóstico ve lo mismo que el trabajo | las tres clases `CU24…Billetera…` | PASS; con el sabotaje fallan 3 de 4 · [pruebas](./evidencia/pruebas.txt) |
-| H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
+| H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `@aportaya/simulado build`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 
 ## A medias
 ### H1.S1.M2, M3, M4 y M5 — Las cuatro piezas unidas
