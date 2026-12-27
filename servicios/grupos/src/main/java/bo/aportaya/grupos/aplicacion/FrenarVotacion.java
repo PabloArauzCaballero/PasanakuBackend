@@ -105,7 +105,7 @@ public class FrenarVotacion {
                             acuerdoId,
                             Map.of(
                                     "grupoId",
-                                    grupoId,
+                                    acuerdo.grupoId().toString(),
                                     "grupoNombre",
                                     frenos.nombreDelGrupo(dsl, acuerdo.grupoId()),
                                     "tipo",
