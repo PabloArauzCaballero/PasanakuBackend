@@ -214,6 +214,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-57): el pago cargado con un dato equivocado que este corrige, y si quien pidio corregirlo dijo que
     # no habia otra persona. NULL en lo demas y en los de antes.
     ("pago_a_proveedor", "reemplaza_a"),
+    # 2026-12-27 · a que cuenta del proveedor salio cada transferencia. NULL en efectivo, cheque y en los pagos de antes: no
+    # se guardaba, y no se inventa.
+    ("pago_a_proveedor", "cuenta_de_proveedor_id"),
     ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),

@@ -101,8 +101,8 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 37,
    "tablasDeNegocio": 32,
-   "columnas": 293,
-   "relaciones": 68,
+   "columnas": 294,
+   "relaciones": 69,
    "appendOnly": 21,
    "conDatosPersonales": 5,
    "servicio": "erp"
@@ -36882,6 +36882,16 @@
     "entrantes": [
      {
       "columna": "cuenta_de_proveedor_id",
+      "tabla": "pago_a_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_a_proveedor_cuenta_de_proveedor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "cuenta_de_proveedor_id",
       "tabla": "resolucion_de_cuenta_de_proveedor",
       "esquema": "erp",
       "columnaDestino": "id",
@@ -36892,7 +36902,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, tercero_comercial. La referencian resolucion_de_cuenta_de_proveedor. Reglas nombradas: ck_cuenta_de_proveedor_sin_claro, ck_cuenta_de_proveedor_version_llave.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, tercero_comercial. La referencian pago_a_proveedor, resolucion_de_cuenta_de_proveedor. Reglas nombradas: ck_cuenta_de_proveedor_sin_claro, ck_cuenta_de_proveedor_version_llave.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,
@@ -39313,7 +39323,7 @@
    "servicio": "erp",
    "appendOnly": true,
    "negocio": {
-    "queEs": "El egreso que la cancela, total o parcial, con el número de su comprobante.",
+    "queEs": "El egreso que la cancela, total o parcial, con el número de su comprobante y, si fue transferencia, la cuenta del proveedor vigente ese día.",
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
    "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla.\n\nDesde el importe de tope_de_compra, la factura lleva además una segunda_aprobacion_factura (R-CTB-55). Si hace falta queda escrito al dar la primera (exige_segunda): cambiar el tope después no altera las que ya están en curso. Hasta la segunda no se paga ni se asienta. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
@@ -39438,6 +39448,18 @@
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuenta_de_proveedor_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "cuenta_de_proveedor",
+     "negocio": "Referencia por clave foránea a la entidad cuenta_de_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a cuenta_de_proveedor, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "erp"
     }
    ],
    "relaciones": {
@@ -39471,11 +39493,21 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "cuenta_de_proveedor_id",
+      "tabla": "cuenta_de_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_pago_a_proveedor_cuenta_de_proveedor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave, uq_pago_a_proveedor_comprobante_original, uq_pago_a_proveedor_reemplaza_a.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cuenta_de_proveedor, factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave, uq_pago_a_proveedor_comprobante_original, uq_pago_a_proveedor_reemplaza_a.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

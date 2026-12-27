@@ -84,6 +84,7 @@ abstract class CuentasDeProveedorController extends ArchivosDeFacturaController 
                 terceroId,
                 cuentaId,
                 cuerpo.getResultado() == EntradaResolucionDeCuenta.ResultadoEnum.CONFIRMADA,
+                cuerpo.getNumeroCuenta(),
                 sesion.actual());
         return ResponseEntity.noContent().build();
     }

@@ -140,7 +140,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.5.0
+  version: 2.0.0   # 2.0.0 (2026-12-27) = confirmar la cuenta de un proveedor exige `numeroCuenta` (incompatible); AP-CU102-15 y 16. Su unico consumidor es el backoffice, que cambia junto.
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1472,6 +1472,7 @@ components:
       required: [resultado]
       properties:
         resultado: { type: string, enum: [CONFIRMADA, DESCARTADA] }
+        numeroCuenta: { type: string, pattern: '^\d{6,20}$', description: 'Obligatorio para CONFIRMADA: quien confirma lo reescribe entero y se compara. No se devuelve (422 AP-CU102-15)' }
     CuentasDeProveedor:
       type: object
       additionalProperties: false

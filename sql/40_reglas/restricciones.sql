@@ -7737,6 +7737,26 @@ CREATE TRIGGER tg_pago_proveedor_sin_espera
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_sin_espera();
 
+-- A qué cuenta salió la transferencia lo pone la base, no quien escribe el pago. El pago que vuelve a cargar otro
+-- (R-CTB-57) es la misma plata: hereda la de aquel, aunque el proveedor haya cambiado de cuenta después.
+CREATE OR REPLACE FUNCTION fn_ctb_pago_cuenta_usada() RETURNS trigger AS $$
+DECLARE v_tercero UUID;
+BEGIN
+  SELECT tercero_comercial_id INTO v_tercero FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  PERFORM erp.fn_ctb_candado_de_cuentas(v_tercero);
+  NEW.cuenta_de_proveedor_id := CASE
+    WHEN NEW.forma_pago <> 'TRANSFERENCIA' THEN NULL
+    WHEN NEW.reemplaza_a IS NOT NULL THEN
+      (SELECT a.cuenta_de_proveedor_id FROM erp.pago_a_proveedor a WHERE a.id = NEW.reemplaza_a)
+    ELSE erp.fn_ctb_cuenta_vigente(v_tercero) END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pago_proveedor_cuenta_usada ON pago_a_proveedor;
+CREATE TRIGGER tg_pago_proveedor_cuenta_usada
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_cuenta_usada();
+
 -- R-CTB-55 · desde el tope, otra persona más
 CREATE OR REPLACE FUNCTION fn_ctb_exige_segunda() RETURNS trigger AS $$
 BEGIN
