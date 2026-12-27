@@ -1,0 +1,18 @@
+# Correcciones de la revision · 2026-12-27
+## Sin el arreglo (se quita del codigo y se corre la prueba)
+  ROJO bo.aportaya.notificaciones.CU80PedidosConRolRealTest rechaza · la baja de un telefono, guardada con SMS o WHATSAPP, vale aunque el canal este apagado
+  ROJO bo.aportaya.notificaciones.CU83FirmaDelPedidoTest rechaza: la firma de encender no apaga ni cambia la prioridad, y la de una prioridad no sirve para otra
+servicios/notificaciones integrationTest casos 5 fallas 2 salteadas 0
+  ROJO bo.aportaya.nucleofinanciero.CU40EventoDeRechazoTest rechaza · cuando quien llama sigue adelante, el evento queda guardado y no lleva ningun importe
+servicios/nucleo-financiero integrationTest casos 1 fallas 1 salteadas 0
+  ROJO bo.aportaya.erp.CU104PuestaAlDiaTest reintento · dos corridas informan una vez cada documento, con su importe y su fecha
+  ROJO bo.aportaya.erp.CU104PuestaAlDiaTest reintento · los hallazgos de la alarma estan en cero desde el arranque: tras un reinicio, el primero se ve subir
+servicios/erp integrationTest casos 9 fallas 2 salteadas 0
+  ROJO bo.aportaya.notificaciones.dominio.RecursoDelPedidoTest contrato: los mismos tres valores que calcula el backoffice (recurso-del-pedido.spec.ts)
+servicios/notificaciones test casos 7 fallas 1 salteadas 0
+## Con el arreglo · integracion
+servicios/notificaciones integrationTest casos 83 fallas 0 salteadas 0
+servicios/nucleo-financiero integrationTest casos 23 fallas 0 salteadas 0
+servicios/erp integrationTest casos 9 fallas 0 salteadas 0
+## Pantalla (Vitest: sistemas, personal y sha256)
+371 pruebas, 79 archivos, 0 fallas

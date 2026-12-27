@@ -94,7 +94,8 @@ public final class GobiernoDeProveedor {
      * admite {@code recurso}. El backoffice la calcula igual ({@code recurso-del-pedido.ts}).
      */
     public static UUID recursoDelPedido(UUID proveedorId, Accion accion, Integer prioridad) {
-        String pedido = "cambio-de-proveedor-v1|" + proveedorId + "|" + accion + "|" + (prioridad == null ? "" : prioridad);
+        String pedido =
+                "cambio-de-proveedor-v1|" + proveedorId + "|" + accion + "|" + (prioridad == null ? "" : prioridad);
         try {
             var huella = ByteBuffer.wrap(
                     MessageDigest.getInstance("SHA-256").digest(pedido.getBytes(StandardCharsets.UTF_8)));

@@ -21,12 +21,8 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
         UUID clave = UUID.randomUUID();
         proponer(ana, Accion.APAGAR, null, firma(ana, Accion.APAGAR, null), clave);
 
-        rechaza(
-                "AP-CU83-18",
-                () -> proponer(ana, Accion.PRIORIDAD, 2, firma(ana, Accion.PRIORIDAD, 2), clave));
-        rechaza(
-                "AP-CU83-18",
-                () -> proponer(beto, Accion.APAGAR, null, firma(beto, Accion.APAGAR, null), clave));
+        rechaza("AP-CU83-18", () -> proponer(ana, Accion.PRIORIDAD, 2, firma(ana, Accion.PRIORIDAD, 2), clave));
+        rechaza("AP-CU83-18", () -> proponer(beto, Accion.APAGAR, null, firma(beto, Accion.APAGAR, null), clave));
         assertThat(contar("SELECT count(*) FROM notificaciones.cambio_proveedor"))
                 .isEqualTo(1);
     }
@@ -38,8 +34,8 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
         dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = false WHERE id = ?", proveedor);
         UUID otro = nuevo(codigo + "_B", "SMS");
         var produccion = gobierno(false);
-        var pedido = new Pedido(
-                proveedor, Accion.ENCENDER, null, "Encender el canal", firma(ana, Accion.ENCENDER, null));
+        var pedido =
+                new Pedido(proveedor, Accion.ENCENDER, null, "Encender el canal", firma(ana, Accion.ENCENDER, null));
         rechaza("AP-CU83-17", () -> COMO_SERVICIO.execute(t -> produccion.proponer(pedido, UUID.randomUUID(), ana)));
 
         Cambio deAntes = proponer(ana, Accion.ENCENDER, null);
@@ -50,8 +46,12 @@ class CU83RegistroDeCambiosTest extends BaseDeCambiosDeProveedor {
         assertThat(deLaBase("activo")).isEqualTo(false);
 
         dslFixtura.execute("UPDATE notificaciones.proveedor_mensajeria SET activo = true WHERE id = ?", otro);
-        var apagar =
-                new Pedido(otro, Accion.APAGAR, null, "Apagar el simulador", IDENTIDAD.correcta(ana.usuarioId(), recursoDelPedido(otro, Accion.APAGAR, null)));
+        var apagar = new Pedido(
+                otro,
+                Accion.APAGAR,
+                null,
+                "Apagar el simulador",
+                IDENTIDAD.correcta(ana.usuarioId(), recursoDelPedido(otro, Accion.APAGAR, null)));
         assertThat(COMO_SERVICIO
                         .execute(t -> produccion.proponer(apagar, UUID.randomUUID(), ana))
                         .estado())

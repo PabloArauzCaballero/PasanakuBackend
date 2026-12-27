@@ -17,7 +17,8 @@ class CU83FirmaDelPedidoTest extends BaseDeCambiosDeProveedor {
     }
 
     @Test
-    @DisplayName("rechaza: la firma de encender no apaga ni cambia la prioridad, y la de una prioridad no sirve para otra")
+    @DisplayName(
+            "rechaza: la firma de encender no apaga ni cambia la prioridad, y la de una prioridad no sirve para otra")
     void laFirmaDiceElSentido() {
         noSirve(firma(ana, Accion.ENCENDER, null), Accion.APAGAR, null);
         noSirve(firma(ana, Accion.ENCENDER, null), Accion.PRIORIDAD, 2);

@@ -125,7 +125,8 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
     }
 
     @Test
-    @DisplayName("reintento · los hallazgos de la alarma estan en cero desde el arranque: tras un reinicio, el primero se ve subir")
+    @DisplayName(
+            "reintento · los hallazgos de la alarma estan en cero desde el arranque: tras un reinicio, el primero se ve subir")
     void medidasDesdeElArranque() {
         control();
         for (String hallazgo : List.of("sin_informar", "no_informado")) {

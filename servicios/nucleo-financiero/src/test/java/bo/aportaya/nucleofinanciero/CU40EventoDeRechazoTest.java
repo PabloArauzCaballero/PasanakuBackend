@@ -28,7 +28,10 @@ class CU40EventoDeRechazoTest extends BaseDeBilletera {
         fixtura.limite("RETIRO", "ESTANDAR", "MES", new BigDecimal("437.29"), null);
 
         Boolean cabe = transaccion.execute(e -> limitesCU.cabeDentroDe(
-                dsl, new EntradaLimites(cuenta, "RETIRO", Dinero.de("438.31", Moneda.BOB)), contextoDe(usuario), Instant.now()));
+                dsl,
+                new EntradaLimites(cuenta, "RETIRO", Dinero.de("438.31", Moneda.BOB)),
+                contextoDe(usuario),
+                Instant.now()));
 
         assertThat(cabe).isFalse();
         var eventos = dslFixtura.fetch(

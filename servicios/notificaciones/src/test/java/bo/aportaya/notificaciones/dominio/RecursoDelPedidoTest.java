@@ -15,8 +15,11 @@ class RecursoDelPedidoTest {
     @Test
     @DisplayName("contrato: los mismos tres valores que calcula el backoffice (recurso-del-pedido.spec.ts)")
     void mismosValoresQueElBackoffice() {
-        assertThat(recursoDelPedido(PROVEEDOR, Accion.ENCENDER, null)).hasToString("250ff27d-7905-8a03-b491-741ef24002c5");
-        assertThat(recursoDelPedido(PROVEEDOR, Accion.APAGAR, null)).hasToString("a6085e9a-156f-89a6-a958-f273463442bb");
-        assertThat(recursoDelPedido(PROVEEDOR, Accion.PRIORIDAD, 12)).hasToString("d6b2ef48-a0ab-8d55-aa39-d3c1e7fde7b7");
+        assertThat(recursoDelPedido(PROVEEDOR, Accion.ENCENDER, null))
+                .hasToString("250ff27d-7905-8a03-b491-741ef24002c5");
+        assertThat(recursoDelPedido(PROVEEDOR, Accion.APAGAR, null))
+                .hasToString("a6085e9a-156f-89a6-a958-f273463442bb");
+        assertThat(recursoDelPedido(PROVEEDOR, Accion.PRIORIDAD, 12))
+                .hasToString("d6b2ef48-a0ab-8d55-aa39-d3c1e7fde7b7");
     }
 }
