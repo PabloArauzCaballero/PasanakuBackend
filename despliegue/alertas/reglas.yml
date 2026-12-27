@@ -900,6 +900,7 @@ reglas:
     # Lo primero, lo que el contador subio en 25 horas: abarca la ultima corrida, y calla una hora despues de la siguiente si salio bien.
     # `increase` cuenta tambien lo anterior a un reinicio: erp publica cada contador en cero al arrancar.
     # Lo segundo, igual que ALR-15; esta medida nace en cero y no en NaN.
+    # Supone una sola copia de erp: con dos, sus series no se distinguen hasta que cada una mande `service.instance.id`.
     detector: |
       count(
         (sum(increase(aportaya_erp_libro_control_total{hallazgo=~"fallos|sin_informar|no_informado"}[25h])) > 0)

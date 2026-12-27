@@ -19,6 +19,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,18 +28,17 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-18 · Registrar y verificar una cuenta bancaria de destino.
  *
- * <p>Dos cosas que no se negocian. **El numero nunca se guarda en claro** (R-SEG-01):
- * la fila lleva el cifrado, un hash con pimienta para buscar, y una version
- * enmascarada. Y **la cuenta esta a nombre de quien la registra** (R-SEG-02): una
- * cuenta de destino ajena es la forma mas simple de sacar plata de un grupo hacia
- * afuera.
+ * <p>Dos cosas que no se negocian. **El numero nunca se guarda en claro** (R-SEG-01): la fila lleva el cifrado, un hash con
+ * pimienta para buscar, y una version enmascarada. Y **la cuenta esta a nombre de quien la registra** (R-SEG-02): una cuenta de
+ * destino ajena es la forma mas simple de sacar plata de un grupo hacia afuera.
  *
- * <p>La ventana de enfriamiento tras verificar existe porque si alguien toma una cuenta
- * ajena, lo primero que hace es cambiar el destino y retirar. El plazo le da al titular
- * real el tiempo de enterarse y frenarlo.
+ * <p>La ventana de enfriamiento tras verificar existe porque si alguien toma una cuenta ajena, lo primero que hace es cambiar el
+ * destino y retirar. El plazo le da al titular real el tiempo de enterarse y frenarlo.
  */
 @Service
 public class CU18RegistrarCuentaDestino {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU18RegistrarCuentaDestino.class);
 
     private final Datos datos;
     private final CuentaDestinoRepositorio cuentas;
@@ -109,8 +110,7 @@ public class CU18RegistrarCuentaDestino {
     /** @param claveConfirmada la {@code clave} de la ligadura que la persona confirmo ({@link CuentaDestinoConfirmada}) */
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, String claveConfirmada, ContextoSesion ctx) {
-        // El enmascarado y el hash se calculan ANTES de tocar la base: el numero en
-        // claro no entra a ninguna consulta, ni siquiera a una que vaya a fallar.
+        // Se calculan ANTES de tocar la base: el numero en claro no entra a ninguna consulta, ni a una que vaya a fallar.
         // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
         var protegido = NumeroDeCuentaProtegido.de(entrada.numeroEnClaro(), pimienta, versionLlave, llaveDeCifrado);
         var enmascarada = protegido.enmascarada();
@@ -206,7 +206,9 @@ public class CU18RegistrarCuentaDestino {
             return new SalidaRegistro(previa.id(), previa.enmascarado(), quedo.get(), false, pedida.entidad());
         }
         Cuenta actual = cuentas.ver(dsl, previa.id()).orElseThrow();
-        if (!CuentaYaRegistrada.rechazada(actual)) {
+        if (CuentaYaRegistrada.rechazada(actual)) {
+            BITACORA.warn("cuenta {}: rechazada, y el pedido de revision no la cambia", actual.id());
+        } else {
             CuentaYaRegistrada.exigirMismosDatos(actual, entrada); // ya no estaba rechazada: nada se corrigio
         }
         return new SalidaRegistro(
@@ -255,8 +257,7 @@ public class CU18RegistrarCuentaDestino {
             }
             if (cuenta.bloqueadaHasta() != null && ahora.isBefore(cuenta.bloqueadaHasta())) {
                 Duration falta = Duration.between(ahora, cuenta.bloqueadaHasta());
-                // Se le dice CUANTO falta, no solo que no puede: negar sin explicar
-                // convierte una medida de seguridad en una falla del sistema.
+                // Se le dice CUANTO falta: negar sin explicar hace ver una medida de seguridad como una falla.
                 return new Disponibilidad(
                         false, falta, "Faltan " + falta.toHours() + " horas para que la cuenta quede disponible");
             }
@@ -273,8 +274,7 @@ public class CU18RegistrarCuentaDestino {
             if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(18, 1), "Esa cuenta no es suya.");
             }
-            // Se baja la anterior ANTES: si no, el indice unico parcial rechaza la
-            // segunda y el usuario ve un error donde deberia ver un cambio.
+            // Se baja la anterior ANTES: si no, el indice unico parcial rechaza la segunda y el usuario ve un error.
             cuentas.quitarPrincipal(dsl, ctx.usuarioId());
             return cuentas.designarPrincipal(dsl, cuentaId);
         });

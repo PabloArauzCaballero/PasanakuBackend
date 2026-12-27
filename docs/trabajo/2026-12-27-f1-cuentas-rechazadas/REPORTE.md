@@ -55,6 +55,9 @@ resto de anchos se generó y no se miró. No se suben: el repo las ignora.
     --topic aportaya.entregas.cuenta_destino_revision_pedida --reset-offsets --to-latest --dry-run   # y después --execute
   ```
 
+  **Una sola vez, en el primer despliegue de esta versión de `notificaciones`.** No va en un procedimiento que se repita: correrlo de
+  nuevo saltea los pedidos que todavía no se avisaron, y esos son avisos de seguridad que la persona no recibiría.
+
   Solo mueve ese tema; los demás del grupo siguen donde estaban, y lo que se pida desde ese momento sí se avisa. No se ejecutó: es
   una decisión de quien despliega. Si se omite, los pedidos conservados avisan una vez.
 - `despliegue/diagnosticos/cuentas_rechazadas_sin_decision.sql`, antes y después: dice cuántas no tienen decisión y si se pueden decidir.

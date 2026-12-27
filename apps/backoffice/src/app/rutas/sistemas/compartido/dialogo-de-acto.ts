@@ -143,6 +143,7 @@ export class DialogoDeActo {
   }
 
   protected reenviar(): void {
+    if (this.reenviando()) return
     this.codigo.set('')
     this.error.set(null)
     this.abrirDesafio()

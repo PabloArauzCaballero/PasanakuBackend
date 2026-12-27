@@ -3,17 +3,23 @@ package bo.aportaya.entregas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
+import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.SalidaRegistro;
 import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.puertos.VerificadorDeCuentaDePrueba;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.VerificadorDeCuentaLocal;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 
 /**
@@ -137,8 +143,23 @@ class CU18RechazadaSinDecisionTest extends BaseDeCorreccion {
         dejar(id, "RECHAZADA", referencia.isEmpty() ? null : referencia);
         String antes = datos(id);
 
-        var salida = registrar(c, CORREGIDA, confirmar(c, CORREGIDA));
+        var confirmada = confirmar(c, CORREGIDA);
+        var escucha = new ListAppender<ILoggingEvent>();
+        var bitacora = (Logger) LoggerFactory.getLogger("bo.aportaya.entregas");
+        escucha.start();
+        bitacora.addAppender(escucha);
+        SalidaRegistro salida;
+        try {
+            salida = registrar(c, CORREGIDA, confirmada);
+        } finally {
+            bitacora.detachAppender(escucha);
+        }
 
+        // Alguien tiene que mirarla a mano: queda dicho, y del titular solo se sabe que cuenta es.
+        assertThat(escucha.list).hasSize(1).allSatisfy(e -> {
+            assertThat(e.getLevel()).isEqualTo(Level.WARN);
+            assertThat(e.getArgumentArray()).containsExactly(id);
+        });
         assertThat(salida.estado()).isEqualTo("RECHAZADA");
         assertThat(salida.entidad()).isEqualTo("Banco");
         assertThat(datos(id)).isEqualTo(antes);
