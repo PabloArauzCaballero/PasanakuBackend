@@ -47,3 +47,14 @@ export function crearEjecutarReporte(): (definicionId: string, entrada: EntradaR
   return (definicionId, entrada) =>
     http.post<SalidaReporte>(`${gateway}/reportes/${definicionId}/ejecuciones`, entrada, { context: contextoIdempotente() })
 }
+
+/**
+ * `POST /reportes/exportaciones/{id}/archivo` (`entregarArchivoDeExportacion`): el servidor vuelve a mirar permiso,
+ * vencimiento y tope, y cuenta la descarga.
+ */
+export function crearBajarArchivo(): (exportacionId: string) => Observable<Blob> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (exportacionId) =>
+    http.post(`${gateway}/reportes/exportaciones/${encodeURIComponent(exportacionId)}/archivo`, null, { context: contextoIdempotente(), responseType: 'blob' })
+}

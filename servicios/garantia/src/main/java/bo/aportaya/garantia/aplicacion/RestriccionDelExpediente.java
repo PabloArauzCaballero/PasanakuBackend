@@ -28,7 +28,7 @@ final class RestriccionDelExpediente {
 
     void levantar(DSLContext dsl, Expediente expediente, String porQue, ContextoSesion ctx, OffsetDateTime ahora) {
         gestion.restriccionesNacidasDe(dsl, expediente.id())
-                .forEach(id -> levantar(dsl, id, ctx.usuarioId(), motivo(porQue, expediente), ctx, ahora));
+                .forEach(id -> levantar(dsl, id, expediente, ctx.usuarioId(), motivo(porQue, expediente), ctx, ahora));
     }
 
     /**
@@ -61,7 +61,7 @@ final class RestriccionDelExpediente {
         if (cuales.isEmpty()) {
             return;
         }
-        cuales.forEach(id -> levantar(dsl, id, null, motivo, ctx, ahora));
+        cuales.forEach(id -> levantar(dsl, id, expediente, null, motivo, ctx, ahora));
         String estado = expedientes.estadoCorriente(dsl, expediente.id());
         expedientes.registrarTransicion(
                 dsl, expediente.id(), estado, estado, "Se levanto la restriccion. " + motivo, null, null, true, ahora);
@@ -72,7 +72,13 @@ final class RestriccionDelExpediente {
     }
 
     private void levantar(
-            DSLContext dsl, UUID id, UUID quien, String motivo, ContextoSesion ctx, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID id,
+            Expediente expediente,
+            UUID quien,
+            String motivo,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
         if (!gestion.levantar(dsl, id, quien, motivo, ahora)) {
             return;
         }
@@ -82,7 +88,15 @@ final class RestriccionDelExpediente {
                         "garantia.restriccion_levantada",
                         "lista_restriccion_interna",
                         id,
-                        Map.of("motivo", motivo, "levantadaPor", quien == null ? "SISTEMA" : quien.toString()),
+                        Map.of(
+                                "restriccionId",
+                                id.toString(),
+                                "usuarioId",
+                                expediente.usuarioId().toString(),
+                                "motivo",
+                                motivo,
+                                "levantadaPor",
+                                quien == null ? "SISTEMA" : quien.toString()),
                         UUID.fromString(ctx.traza().id())));
     }
 }

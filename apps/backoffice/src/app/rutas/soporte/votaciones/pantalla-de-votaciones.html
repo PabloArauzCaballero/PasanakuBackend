@@ -1,0 +1,46 @@
+<section class="pantalla">
+  <ap-cabecera-de-pagina [eyebrow]="t.eyebrow" [titulo]="t.titulo" [descripcion]="t.proposito" />
+
+  <form class="busqueda" role="search" (submit)="buscar($event)">
+    <ap-campo-busqueda [etiqueta]="t.busqueda" [(valor)]="texto" />
+    <ap-boton tipo="submit" variante="primario" [cargando]="votaciones.isLoading()">{{ t.buscar }}</ap-boton>
+    <ap-casilla class="todas" [marcada]="todas()" (marcadaChange)="conLasTerminadas($event)">{{ t.incluirTerminadas }}</ap-casilla>
+  </form>
+  <div class="mensajes" role="status">
+    @if (corta()) { <p class="ayuda">{{ t.ayuda }}</p> }
+    @if (aviso()) { <p class="hecho">{{ aviso() }}</p> }
+  </div>
+
+  @if (!busqueda()) {
+    <ap-estado-vacio [titulo]="t.inicioTitulo" [explicacion]="t.inicioExplicacion" />
+  } @else {
+    <ap-estado-de-pantalla
+      [recurso]="votaciones"
+      [vacio]="esVacio"
+      [mensajeVacio]="conTerminadas() ? t.nadaTituloTodas : t.nadaTitulo"
+      [explicacionVacio]="conTerminadas() ? t.nadaExplicacionTodas : t.nadaExplicacion"
+      etiquetaDeCarga="Buscando votaciones"
+      (reintentar)="votaciones.reload()"
+    >
+      <ul class="lista" aria-label="Votaciones encontradas">
+        @for (v of filas(); track v.acuerdoId) {
+          <li class="fila">
+            <div class="que">
+              <span class="grupo">{{ v.grupoNombre }}</span>
+              <span class="detalle">{{ v.grupoCodigo }} · {{ tipo(v) }}</span>
+              <span class="propuesta">{{ v.descripcion }}</span>
+              <span class="detalle">{{ votos(v.votos) }} · {{ v.estado === 'ABIERTO' ? 'Cierra el' : 'Cerraba el' }} {{ fecha(v.cierraEn) }}</span>
+              @if (v.freno; as f) { <span class="detalle">{{ t.detenida }} el {{ fecha(f.frenadoEn) }}. {{ t.motivo }}: {{ f.motivo }}</span> }
+            </div>
+            <div class="acto">
+              @if (v.freno) { <ap-chip-estado tono="aviso">{{ t.detenida }}</ap-chip-estado> }
+              @else { <ap-chip-estado [tono]="estado(v).tono">{{ estado(v).texto }}</ap-chip-estado> }
+              @if (v.estado === 'ABIERTO') { <ap-boton variante="peligro" tamano="sm" (pulsado)="detener(v)">{{ t.detener }}<span class="oculto"> de {{ v.grupoNombre }}</span></ap-boton> }
+            </div>
+          </li>
+        }
+      </ul>
+    </ap-estado-de-pantalla>
+  }
+  <ap-dialogo-de-freno (hecho)="detenida()" (desactualizada)="votaciones.reload()" />
+</section>

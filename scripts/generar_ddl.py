@@ -44,6 +44,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
                     LECTURA_DE_ALARMAS, LECTURA_DEL_OUTBOX_PARA_ALARMAS, LECTOR_DE_ALARMAS,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
+                    ESQUEMAS_CON_ATRASADOS, INFRA_ATRASADOS,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
@@ -102,6 +103,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
+    ("registro_acceso_datos", "socio_afectado_id"),
+    # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
+    ("movimiento_contable", "auxiliar_id"),
     # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
     # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
     ("rol", "clase_catalogo"),
@@ -123,6 +128,18 @@ COLUMNAS_AGREGADAS = {
     ("cribado_contraparte", "listas_simuladas"),
     ("expediente_kyb_socio", "listas_simuladas"),
     ("beneficiario_final_socio", "listas_simuladas"),
+    # 2026-12-25 · condicion 84: lo ultimo que publicidad dijo de la billetera de un negocio. Version NULL = todavia no se sabe, y
+    # entonces se pregunta; frenada_en NULL = puede sacar plata.
+    ("cuenta_billetera", "freno_version"),
+    ("cuenta_billetera", "frenada_en"),
+    # 2026-12-25 · condicion 133: el retiro de un negocio pedido antes de encender el despacho sale solo con dos firmas de
+    # Tesoreria. NULL = nadie lo libero.
+    ("orden_retiro", "liberacion_propuesta_por"),
+    ("orden_retiro", "liberacion_propuesta_en"),
+    ("orden_retiro", "liberada_por"),
+    ("orden_retiro", "liberada_en"),
+    # 2026-12-25 · CU-11: cuando se puso en camino al banco. NULL = no se mando, o se mando antes de guardar la hora.
+    ("orden_retiro", "enviada_en"),
     # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
     # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
     ("obligacion_aporte", "titular_usuario_id"),
@@ -168,6 +185,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
     ("factura_proveedor", "cuenta_gasto_id"),
+    # 2026-12-25 · E14 (condicion 155): el IVA que dice la factura, cargado y no calculado. NULL si no se cargo.
+    ("factura_proveedor", "iva_declarado"),
+    # 2026-12-25 · E14 (R-CTB-55): si al aprobarla hizo falta otra firma. NULL en las de antes: no hizo falta.
+    ("aprobacion_factura_proveedor", "exige_segunda"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
     ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
@@ -180,6 +201,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
     ("factura_proveedor", "correccion_de"),
     ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · condicion 125: para comparar el documento sin tener el numero. NULL en los de antes: quedan sin comparar.
+    ("documento_identidad", "huella_numero"),
+    ("documento_identidad", "huella_completa"),
+    ("documento_identidad", "huella_clave"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
     # solo traian el origen.
     ("declaracion_origen_fondos", "destino"),
@@ -192,6 +217,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · ADR-075 (motor de soporte): para que canal vale el boleto del WebSocket. NULL en los de antes y en
     # los del chat del marketplace, que siguen valiendo solo para el chat.
     ("boleto_tiempo_real", "ambito"),
+    # 2026-12-25 · E14 (R-CTB-57): el pago cargado con un dato equivocado que este corrige, y si quien pidio corregirlo dijo que
+    # no habia otra persona. NULL en lo demas y en los de antes.
+    ("pago_a_proveedor", "reemplaza_a"),
+    ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-087 · cuantas veces por dia ve el anuncio la misma persona. NULL en los conjuntos de antes: no tenian tope.
@@ -435,6 +464,10 @@ COLUMNAS_AGREGADAS = {
 TIPOS_AMPLIADOS = {
     ("campana_publicitaria", "presupuesto_consumido"): (16, 4),
     ("cuenta_publicitaria", "saldo_consumido_mes"): (16, 4),
+}
+# Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
+LARGOS_AMPLIADOS = {
+    ("hecho_contable_recibido", "hecho"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
@@ -1017,6 +1050,16 @@ def generar():
                             f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE NUMERIC({prec},{esc});",
                             "  END IF;",
                             "END $$;", ""]
+            for (t_amp, col_amp), largo in LARGOS_AMPLIADOS.items():
+                if t_amp == tabla:
+                    sql += [f"-- Evolucion: texto mas largo (ver LARGOS_AMPLIADOS en generar_ddl.py).",
+                            "DO $$ BEGIN",
+                            "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+                            f"              WHERE table_schema = '{TABLA_ESQUEMA[tabla]}' AND table_name = '{tabla}'",
+                            f"                AND column_name = '{col_amp}' AND character_maximum_length < {largo}) THEN",
+                            f"    ALTER TABLE {q(tabla)} ALTER COLUMN {col_amp} TYPE VARCHAR({largo});",
+                            "  END IF;",
+                            "END $$;", ""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}
             estrechadas = {ident("ck", tabla, c) for c in CK_ESTRECHADOS.get(tabla, [])}
             for nombre_ck, expr in checks:
@@ -1054,7 +1097,9 @@ def generar():
              "-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el",
              "-- modelo quede corregido al reaplicar.", ""]
         for tabla, col, destino, nulo in sorted(set(fks_mod)):
-            accion = "ON DELETE SET NULL" if nulo else "ON DELETE RESTRICT"
+            # El rastro de lectura es append-only: aunque el afectado pueda ser un negocio, borrar a la persona sigue prohibido.
+            fija = (tabla, col) == ("registro_acceso_datos", "usuario_afectado_id")
+            accion = "ON DELETE SET NULL" if nulo and not fija else "ON DELETE RESTRICT"
             L.append(f"ALTER TABLE {q(tabla)} "
                      f"DROP CONSTRAINT IF EXISTS {ident('fk', tabla, col)};")
             L.append(f"ALTER TABLE {q(tabla)}")
@@ -1488,6 +1533,8 @@ def escribir_permisos_finales():
           "--   el nombre porque sin permiso sobre alguna columna no se puede bloquear la fila, y CU-24 la bloquea.",
           "REVOKE INSERT, UPDATE ON nucleo_financiero.cuenta_contable FROM svc_nucleo_financiero;",
           "GRANT UPDATE (nombre) ON nucleo_financiero.cuenta_contable TO svc_nucleo_financiero;",
+          "-- R-CTB-26 · los pasos de un caso los escribe la base (tg_caso_contable_paso); el servicio no puede inventar uno.",
+          "REVOKE INSERT ON nucleo_financiero.paso_caso_contable FROM svc_nucleo_financiero;",
           ""]
     L += _grants_de_borrado()
     L += _revocaciones_de_escritura()
@@ -1508,6 +1555,9 @@ def escribir_permisos_finales():
               f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};",
               f"REVOKE UPDATE ON {e}.evento_apartado FROM {r};",
               f"GRANT UPDATE ({', '.join(INFRA_MENSAJERIA['evento_apartado'])}) ON {e}.evento_apartado TO {r};"]
+        if e in ESQUEMAS_CON_ATRASADOS:
+            L += [f"REVOKE UPDATE ON {e}.corrida_de_atrasados FROM {r};",
+                  f"GRANT UPDATE ({', '.join(INFRA_ATRASADOS['corrida_de_atrasados'])}) ON {e}.corrida_de_atrasados TO {r};"]
     L.append("")
     L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
           "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
@@ -1736,6 +1786,32 @@ def _ddl_infra(esquema, tabla):
             f"  CONSTRAINT {ident('pk', esquema, 'evtcons')} PRIMARY KEY (id_evento, consumidor)",
             ");",
             f"COMMENT ON TABLE {q} IS 'Marca de evento ya consumido, por consumidor (ADR-027).';",
+            "",
+        ]
+    if tabla == "corrida_de_atrasados":
+        return [
+            f"-- Reenvio al mayor de hechos viejos que Kafka ya no guarda: quien, por que, cuantos y hasta donde llego.",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id                 UUID          NOT NULL DEFAULT gen_random_uuid(),",
+            "  persona            VARCHAR(100)  NOT NULL,",
+            "  motivo             VARCHAR(500)  NOT NULL,",
+            "  tipos              VARCHAR(500)  NOT NULL,",
+            "  desde              TIMESTAMPTZ   NOT NULL,",
+            "  hasta              TIMESTAMPTZ   NOT NULL,",
+            "  cantidad           INTEGER       NOT NULL,",
+            "  publicados         INTEGER       NOT NULL DEFAULT 0,",
+            "  ultimo_ocurrido_en TIMESTAMPTZ,",
+            "  ultimo_evento      UUID,",
+            "  iniciada_en        TIMESTAMPTZ   NOT NULL DEFAULT now(),",
+            "  terminada_en       TIMESTAMPTZ,",
+            f"  CONSTRAINT {ident('pk', esquema, 'corratr')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'persona')} CHECK (btrim(persona) <> ''),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'motivo')} CHECK (length(btrim(motivo)) >= 10),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'rango')} CHECK (desde < hasta),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'cantidad')} CHECK (cantidad > 0 AND publicados BETWEEN 0 AND cantidad),",
+            f"  CONSTRAINT {ident('ck', esquema, 'corratr', 'corte')} CHECK ((ultimo_evento IS NULL) = (ultimo_ocurrido_en IS NULL))",
+            ");",
+            f"COMMENT ON TABLE {q} IS 'Reenvios al mayor de hechos viejos que Kafka ya no guardaba.';",
             "",
         ]
     if tabla == "respuesta_idempotente":

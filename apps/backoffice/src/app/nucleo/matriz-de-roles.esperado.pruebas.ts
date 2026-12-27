@@ -1,8 +1,9 @@
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
 // 2026-12-25: AUDITORIA_LEER abre Configuración, por Reportes: once roles podían correrlos y no llegaban.
 export const ESPERADO: Record<string, string[]> = {
+  // CU-185: los enlaces los manejan comercial y también quien administra; aprobar lo propio lo impide el servidor.
   // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
-  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
+  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'enlaces', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
   // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
@@ -17,10 +18,10 @@ export const ESPERADO: Record<string, string[]> = {
   SOPORTE: ['operacion', 'cumplimiento'],
   // 2026-12-25: quien puede revelar un dato puede abrir la ficha enmascarada donde se pide (PUNTO_RECLAMO, RISK_ANALYST y los analistas).
   PUNTO_RECLAMO: ['operacion', 'cumplimiento'],
-  OPERADOR_PUBLICIDAD: ['publicidad'],
+  OPERADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
   // P-3 (2026-11-24): publicidad son tres personas. El operador da de alta anunciantes y liquida; el aprobador aprueba
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
-  APROBADOR_PUBLICIDAD: ['publicidad'],
+  APROBADOR_PUBLICIDAD: ['publicidad', 'enlaces'],
   MODERADOR_CONTENIDO: ['publicidad'],
   // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`). Desde CU-132 (2026-11-23) TARIFARIO_ADMINISTRAR
   // propone y aprueba parámetros financieros (decisión de Pablo): abre Configuración, y en ella solo «Parámetros financieros».
@@ -34,7 +35,7 @@ export const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'enlaces', 'configuracion'],
   RISK_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
   COMPLIANCE_MANAGER: ['operacion', 'cumplimiento', 'configuracion'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
@@ -44,8 +45,8 @@ export const ESPERADO: Record<string, string[]> = {
   SUPPORT_AGENT: ['operacion', 'cumplimiento'],
   // La jefatura de soporte solo abre Soporte, que esta lista de secciones no mira: se comprueba aparte, abajo.
   SUPPORT_MANAGER: [],
-  // Dirección (2026-12-27): solo tableros y la aprobación de sus metas; no abre ninguna de estas secciones.
-  DIRECCION: [],
+  // Dirección (2026-12-27): tableros, metas y la segunda aprobación de compras grandes (CU-103, CU-211): solo abre Contabilidad.
+  DIRECCION: ['contabilidad'],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
   SERVICIO_ALARMAS: [],
   SERVICIO_APORTES: [],

@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.EnCaminoAlBanco;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
@@ -37,7 +38,7 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
         cuentaLista();
         var r = retirar("300.00", UUID.randomUUID().toString());
         UUID orden = r.salida().ordenRetiroId();
-        transaccion.execute(t -> retiroCU.instruirPago(orden, sistema));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
         assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("700.00");
 

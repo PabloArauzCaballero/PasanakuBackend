@@ -24,25 +24,43 @@ final class PoliticaDeAcceso {
     record ControlCompensatorio(String archivo, String patron, String porQue) {}
 
     /** Una ruta publica de lectura no necesita control compensatorio: no cambia nada. */
-    static final Map<String, String> PUBLICAS_DE_LECTURA = Map.of(
-            "listarContratosVigentes", "contenido ya publicado en el sitio; ningun dato de nadie (CU-05)",
-            "consultarPaqueteDelSorteo", "el paquete se publica para poder rehacer el sorteo desde afuera (CU-61)",
-            "consultarCostoDeOperacion",
+    static final Map<String, String> PUBLICAS_DE_LECTURA = Map.ofEntries(
+            Map.entry("listarContratosVigentes", "contenido ya publicado en el sitio; ningun dato de nadie (CU-05)"),
+            Map.entry(
+                    "consultarPaqueteDelSorteo",
+                    "el paquete se publica para poder rehacer el sorteo desde afuera (CU-61)"),
+            Map.entry(
+                    "consultarCostoDeOperacion",
                     "el precio de cargar o retirar se puede saber antes de tener cuenta (CU-30); sin datos de nadie, con "
-                            + "limite por IP en Kong",
-            "consultarRecuperacionAsistida",
-                    "quien perdio el acceso no tiene sesion: exige la credencial de SU pedido y solo dice en que esta (CU-09)",
-            "verificarSorteo", "verificacion publica del sorteo (CU-61)",
-            "verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)",
-            "listarBloques", "los eslabones se publican para auditarlos (CU-72)",
-            "verificarCertificado", "un certificado se verifica por su codigo, sin cuenta (CU-75)",
-            "verImagenDeLaTienda",
+                            + "limite por IP en Kong"),
+            Map.entry(
+                    "consultarRecuperacionAsistida",
+                    "quien perdio el acceso no tiene sesion: exige la credencial de SU pedido y solo dice en que esta (CU-09)"),
+            Map.entry("verificarSorteo", "verificacion publica del sorteo (CU-61)"),
+            Map.entry("verificarCadena", "verificacion publica de la cadena de transparencia (CU-73)"),
+            Map.entry("listarBloques", "los eslabones se publican para auditarlos (CU-72)"),
+            Map.entry(
+                    "abrirEnlace",
+                    "quien toca un enlace o escanea un QR no tiene cuenta; recibe un codigo al azar, nunca una direccion, y solo "
+                            + "redirige a un destino https aprobado. Todo lo que no abre responde la misma pagina. Sin datos de "
+                            + "nadie; el gateway corta a 100 pedidos por segundo por IP (CU-185, R-ENL-02)"),
+            Map.entry("verificarCertificado", "un certificado se verifica por su codigo, sin cuenta (CU-75)"),
+            Map.entry(
+                    "verImagenDeLaTienda",
                     "foto de un producto ya aprobada y a la vista en la tienda, sin dato de nadie (CU-147); lo que no se "
-                            + "muestra es 404 y nunca sale un documento del expediente (ImagenesDeLaTienda)",
-            "consultarEstadoDeVerificacion",
+                            + "muestra es 404 y nunca sale un documento del expediente (ImagenesDeLaTienda)"),
+            Map.entry(
+                    "consultarEstadoDeVerificacion",
                     "lee sin sesion obligatoria porque quien se acaba de registrar aun no puede abrirla (CU-02); "
                             + "el usuarioId de la URL no autoriza nada: exige el token de alta de ESE usuario o su sesion, "
-                            + "y todo otro caso es el mismo 403 (TitularDelExpediente)");
+                            + "y todo otro caso es el mismo 403 (TitularDelExpediente)"),
+            Map.entry(
+                    "verPaginaPublica",
+                    "la pagina de enlaces que se comparte; solo muestra la version publicada, sin dato de nadie (CU-186)"),
+            Map.entry(
+                    "abrirBloqueDePagina",
+                    "igual que abrirEnlace: redirige a un destino de la version publicada y suma la apertura sin dato de "
+                            + "quien abre (CU-186, CU-187)"));
 
     /** Una ruta publica que CAMBIA estado: sin sesion, algo tiene que autenticar o limitar. */
     static final Map<String, ControlCompensatorio> PUBLICAS_QUE_ESCRIBEN =
@@ -50,7 +68,7 @@ final class PoliticaDeAcceso {
                     Map.entry(
                             "recibirWebhookPasarela",
                             new ControlCompensatorio(
-                                    "servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/VerificadorDeFirmaWebhook.java",
+                                    "plataforma/comun-dominio/src/main/java/bo/aportaya/plataforma/dominio/VerificadorDeFirmaWebhook.java",
                                     "HmacSHA256",
                                     "la pasarela no tiene JWT nuestro; la firma HMAC es la autenticacion")),
                     Map.entry(
@@ -69,6 +87,12 @@ final class PoliticaDeAcceso {
                                     "CU-15: quien recibe un extracto no tiene cuenta. No escribe nada: es POST para que el codigo no quede en "
                                             + "la direccion. La credencial es el codigo impreso, veinte signos al azar (100 bits), con tope "
                                             + "por IP en el borde; responde si es autentico, cuando se emitio y de que periodo, nunca de quien")),
+                    Map.entry(
+                            "recibirAvisoDeRecarga",
+                            new ControlCompensatorio(
+                                    "servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/AvisoDePagoDeRecarga.java",
+                                    "VerificadorDeFirmaWebhook.firmaValida",
+                                    "la pasarela no tiene JWT nuestro; la firma HMAC y la ventana de 5 minutos son la autenticacion")),
                     Map.entry(
                             "recibirAvisoDelProveedorDeDesembolso",
                             new ControlCompensatorio(

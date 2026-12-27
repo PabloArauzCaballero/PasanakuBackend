@@ -7,7 +7,8 @@
 CREATE TABLE IF NOT EXISTS comun.registro_acceso_datos (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   usuario_consultor_id               UUID NOT NULL,
-  usuario_afectado_id                UUID NOT NULL,
+  usuario_afectado_id                UUID,
+  socio_afectado_id                  UUID,
   tipo_dato                          VARCHAR(30) NOT NULL,
   operacion                          VARCHAR(15) NOT NULL,
   justificacion                      VARCHAR(300) NOT NULL,
@@ -42,7 +43,7 @@ ALTER TABLE comun.registro_acceso_datos ADD CONSTRAINT ck_registro_acceso_datos_
 COMMENT ON TABLE comun.registro_acceso_datos IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] El registro de quién consultó datos sensibles de quién, con qué justificación.';
 COMMENT ON COLUMN comun.registro_acceso_datos.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN comun.registro_acceso_datos.usuario_consultor_id IS 'FK, IDX';
-COMMENT ON COLUMN comun.registro_acceso_datos.usuario_afectado_id IS 'FK, IDX';
+COMMENT ON COLUMN comun.registro_acceso_datos.usuario_afectado_id IS 'FK, NULL, IDX';
 COMMENT ON COLUMN comun.registro_acceso_datos.tipo_dato IS 'CK';
 COMMENT ON COLUMN comun.registro_acceso_datos.operacion IS 'CK';
 COMMENT ON COLUMN comun.registro_acceso_datos.ticket_soporte_id IS 'NULL';

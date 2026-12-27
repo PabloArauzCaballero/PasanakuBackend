@@ -1,0 +1,29 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "exportarMayor",
+  "metodo": "get",
+  "ruta": "/contabilidad/reportes/mayor",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU193-01",
+        "mensaje": "Exportacion demasiado grande",
+        "detalle": {},
+        "trazaId": "traza-exportarMayor-rechazo"
+      }
+    }
+  }
+}

@@ -21,7 +21,10 @@ const asiento = (n: number, tipo: string, clase: string, glosa: string, resto: o
   ...resto,
 })
 const ROTO = asiento(1039, 'AJUSTE_OPERATIVO', 'MOVIMIENTO', 'Asiento con dos monedas', { cuadra: false, moneda: null, totalDebe: null, totalHaber: null, totales: [{ moneda: 'BOB', debe: '5.00', haber: '0.00' }, { moneda: 'USD', debe: '0.00', haber: '5.00' }], lineas: [linea('1.1.01', 'Bancos', '5.00', '0.00'), linea('2.1.02', 'Saldos en dólares', '0.00', '5.00', 'USD')] })
-const REVERSADO = asiento(1041, 'RETIRO', 'RETIRO', `Retiro a cuenta bancaria, orden ${id(541)}`, { situacion: 'REVERSADO', reversadoPor: id(1042) })
+const REVERSADO = asiento(1041, 'RETIRO', 'RETIRO', `Retiro a cuenta bancaria, orden ${id(541)}`, {
+  situacion: 'REVERSADO', reversadoPor: id(1042),
+  lineas: [{ ...linea('2.1.01', 'Saldos de usuarios en billetera', '1240.50', '0.00'), billeteraId: id(41) }, linea('1.1.01', 'Bancos · cuenta de custodia', '0.00', '1235.50'), linea('4.1.01', 'Ingresos por comisiones', '0.00', '5.00')],
+})
 const LIBRO = { items: [asiento(1042, 'REVERSO', 'MOVIMIENTO', `Reversa: CU-14 ERROR_OPERATIVO, solicitud ${id(77)}`, { situacion: 'REVERSA', reversaDe: id(1041), estado: 'REVERSADO' }), REVERSADO, asiento(1040, 'RECARGA', 'RECARGA', `Recarga de saldo, orden ${id(540)}`), ROTO], proximoAntesDeNumero: 1039 }
 const mov = (n: number, tipo: string, clase: string, monto: string, situacion = 'SIN_ASIENTO', moneda = 'BOB') => ({ transaccionId: id(n), secuencia: n, tipo, importe: { monto, moneda }, ocurridoEn: '2026-12-09T14:00:00Z', situacion, clase, operacionId: id(500 + n), asiento: null })
 const CONTROL = {

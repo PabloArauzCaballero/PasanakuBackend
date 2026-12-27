@@ -11,6 +11,7 @@ import { crearPaginasPorNumero } from '../listado/paginas-por-numero'
 import { SITUACIONES, textosDelLibro, TIPOS_DE_OPERACION } from '../textos-del-libro'
 import { ExportarLibro } from './exportar-libro'
 import { FiltrosDelLibro } from './filtros-del-libro'
+import { ReportesDelLibro } from './reportes-del-libro'
 import { TablaDeAsientos } from './tabla-de-asientos'
 
 const MAXIMO_DE_CUENTA = 20
@@ -19,7 +20,7 @@ const MAXIMO_DE_CUENTA = 20
 @Component({
   selector: 'ap-pantalla-libro-de-asientos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, EstadosDePaginas, EstadoVacio, ExportarLibro, FiltrosDelLibro, RouterLink, TablaDeAsientos],
+  imports: [CabeceraDePagina, EstadosDePaginas, EstadoVacio, ExportarLibro, FiltrosDelLibro, ReportesDelLibro, RouterLink, TablaDeAsientos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [eyebrow]="seccion" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -28,6 +29,7 @@ const MAXIMO_DE_CUENTA = 20
         <a class="enlace" routerLink="/contabilidad/control">{{ t.irAlControl }}</a>
         @if (puedeExportar()) { <ap-exportar-libro [filtros]="filtros.vigentes()" /> }
       </div>
+      @if (puedeExportar()) { <ap-reportes-del-libro [filtros]="filtros.vigentes()" /> }
       <ap-estados-de-paginas [titulo]="t.titulo" [paginas]="paginas" [textoCargando]="t.cargando" [textoError]="t.error" [textoDenegado]="t.denegado">
         <ap-tabla-de-asientos [titulo]="t.titulo" [filas]="paginas.filas()" />
         <div vacio>

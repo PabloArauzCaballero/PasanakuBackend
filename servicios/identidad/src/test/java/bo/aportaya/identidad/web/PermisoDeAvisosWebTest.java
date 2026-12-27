@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales;
 import bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.Permiso;
+import bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente;
 import bo.aportaya.identidad.dominio.TextoDePermisoDeAvisos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -38,6 +39,9 @@ class PermisoDeAvisosWebTest {
 
     @Autowired
     private CU181PermitirAvisosComerciales avisos;
+
+    @Autowired
+    private ComprobarPermisoVigente comprobacion;
 
     private static MockHttpServletRequestBuilder permitir(String cuerpo) {
         return put(RUTA)
@@ -112,5 +116,23 @@ class PermisoDeAvisosWebTest {
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(avisos);
+    }
+
+    @Test
+    @DisplayName("CU-98: la comprobacion de un permiso es solo de notificaciones: 200, 401, 403 y 400")
+    void comprobacionDePermiso() throws Exception {
+        String consulta = "/identidad/permisos-vigentes/comprobacion?usuario=" + UUID.randomUUID()
+                + "&alguno=TABLERO_RIESGOS_VER";
+        when(comprobacion.alguno(any(), any(), any())).thenReturn(true);
+        mvc.perform(get(consulta).with(Sesiones.como("SERVICIO_NOTIFICACIONES", "SERVICIO_NOTIFICACIONES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vigente").value(true));
+        mvc.perform(get(consulta)).andExpect(status().isUnauthorized());
+        for (String otro : List.of("PARTICIPANTE", "SERVICIO_PUBLICIDAD", "BACKOFFICE")) {
+            mvc.perform(get(consulta).with(Sesiones.como(otro, otro))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(consulta + "&alguno=no valido")
+                        .with(Sesiones.como("SERVICIO_NOTIFICACIONES", "SERVICIO_NOTIFICACIONES")))
+                .andExpect(status().isBadRequest());
     }
 }

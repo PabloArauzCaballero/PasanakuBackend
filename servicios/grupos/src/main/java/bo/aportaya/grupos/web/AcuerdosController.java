@@ -2,12 +2,16 @@ package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.FrenarVotacion;
 import bo.aportaya.grupos.dominio.TipoDeAcuerdo;
 import bo.aportaya.grupos.web.generado.AcuerdosApi;
 import bo.aportaya.grupos.web.generado.modelo.AcuerdoDelGrupo;
 import bo.aportaya.grupos.web.generado.modelo.EntradaAcuerdo;
+import bo.aportaya.grupos.web.generado.modelo.EntradaFreno;
 import bo.aportaya.grupos.web.generado.modelo.EntradaVoto;
+import bo.aportaya.grupos.web.generado.modelo.FrenoDeVotacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaAcuerdo;
+import bo.aportaya.grupos.web.generado.modelo.VotacionDeBackoffice;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -35,12 +39,15 @@ public class AcuerdosController implements AcuerdosApi {
 
     private final CU63Acordar cu63;
     private final Consultas consultas;
+    private final FrenarVotacion frenar;
     private final SesionDeLaPeticion sesion;
     private final Reloj reloj;
 
-    public AcuerdosController(CU63Acordar cu63, Consultas consultas, SesionDeLaPeticion sesion, Reloj reloj) {
+    public AcuerdosController(
+            CU63Acordar cu63, Consultas consultas, FrenarVotacion frenar, SesionDeLaPeticion sesion, Reloj reloj) {
         this.cu63 = cu63;
         this.consultas = consultas;
+        this.frenar = frenar;
         this.sesion = sesion;
         this.reloj = reloj;
     }
@@ -127,14 +134,28 @@ public class AcuerdosController implements AcuerdosApi {
     public ResponseEntity<SalidaAcuerdo> cancelarAcuerdo(UUID acuerdoId, UUID idempotencyKey) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-63", acuerdoId.toString());
-        UUID grupoId = consultas
-                .grupoDelAcuerdo(acuerdoId, ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(63, 1), "Ese acuerdo no existe."));
 
         var respuesta = new SalidaAcuerdo();
         respuesta.setAcuerdoId(acuerdoId);
-        respuesta.setEstado(cu63.cancelar(acuerdoId, consultas.administraElGrupo(grupoId, ctx), ctx));
+        respuesta.setEstado(cu63.cancelar(acuerdoId, ctx));
         return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("VOTACION_FRENAR")
+    public ResponseEntity<List<VotacionDeBackoffice>> buscarVotaciones(String texto, Boolean soloAbiertas) {
+        Traza.marcarCasoDeUso("CU-63", "votaciones");
+        return ResponseEntity.ok(frenar.buscar(texto, soloAbiertas, sesion.actual()).stream()
+                .map(MapeoDeVotaciones::votacion)
+                .toList());
+    }
+
+    @Override
+    @Permiso("VOTACION_FRENAR")
+    public ResponseEntity<FrenoDeVotacion> frenarVotacion(UUID acuerdoId, UUID idempotencyKey, EntradaFreno cuerpo) {
+        Traza.marcarCasoDeUso("CU-63", acuerdoId.toString());
+        return ResponseEntity.ok(
+                MapeoDeVotaciones.freno(frenar.frenar(acuerdoId, cuerpo.getMotivo(), sesion.actual())));
     }
 
     @Override
@@ -163,6 +184,9 @@ public class AcuerdosController implements AcuerdosApi {
                     salida.setReferenciaAfectadaId(a.afectado().orElse(null));
                     salida.setUsuarioEntranteId(a.usuarioEntrante().orElse(null));
                     salida.setCierraEn(a.cierraEn());
+                    salida.setLoPropuse(a.loPropuse());
+                    salida.setYaVote(a.yaVote());
+                    salida.setConVotos(a.conVotos());
                     return salida;
                 })
                 .toList());

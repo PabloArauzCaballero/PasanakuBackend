@@ -67,6 +67,10 @@ abstract class BaseDeMatrizContable extends BaseDeCU24 {
                 new Datos(dsl), registrar, new AsientoRepositorio(), new CuentaContableRepositorio(), cuentas);
     }
 
+    /**
+     * La semilla no pisa una cuenta que otra prueba de la misma base ya creo, y esas nacen sin madre. Sin el vinculo, la
+     * traduccion del titulo 4.1 a la cuenta mapeada no ocurre y el resultado dependeria del orden de las clases.
+     */
     protected static void sembrarPlan() {
         dsl.connection(c -> {
             try (var st = c.createStatement()) {
@@ -75,6 +79,12 @@ abstract class BaseDeMatrizContable extends BaseDeCU24 {
                 throw new IllegalStateException(e);
             }
         });
+        dsl.execute(
+                """
+                UPDATE nucleo_financiero.cuenta_contable h SET cuenta_padre_id = m.id
+                  FROM nucleo_financiero.cuenta_contable m
+                 WHERE h.codigo = '4.1.01' AND m.codigo = '4.1' AND h.cuenta_padre_id IS NULL
+                """);
     }
 
     protected static int asientosDe(UUID origen) {

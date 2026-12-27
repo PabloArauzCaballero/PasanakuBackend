@@ -1,0 +1,22 @@
+2 escanear QR       (302, 'https://aportaya.example/feria', 'no-store')
+  tocar enlace      (302, 'https://aportaya.example/feria', 'no-store')
+3 destino de afuera 200 pendiente: otro.example · el QR sigue en https://aportaya.example/feria
+4 decide quien no tiene permiso 403
+5 aprueba otra persona 200 · mismo código True · el QR lleva a https://otro.example/sede
+6 propone y decide la misma persona (422, {'codigo': 'AP-CU185-03', 'mensaje': 'Este destino lo tiene que decidir otra persona.', 'detalle': {}, 'trazaId': '12f33e60-b153-4ba8-9cdf-53e3c6fc07c7'})
+7 misma clave dos veces → mismo enlace True
+8 en pausa 404 · inexistente 404 · misma página True text/html;charset=UTF-8
+9 sin sesión, lista 401 · POST a la ruta pública 401
+10 historial ['PAUSADO', 'DESTINO_PROPUESTO', 'DESTINO_PUBLICADO', 'DESTINO_PROPUESTO', 'DESTINO_PUBLICADO', 'CREADO']
+11 400 aperturas de golpe {302: 100, 503: 300}
+12 HEAD de un lector de vista previa 302
+13 mal copiado (404, 'text/html', 'no-store')
+14 cadena hacia un enlace propio [{'razon': 'ES_OTRO_ENLACE_CORTO', 'campo': 'destino'}, {'razon': 'ES_OTRO_ENLACE_CORTO', 'campo': 'destino'}, {'razon': 'ES_OTRO_ENLACE_CORTO', 'campo': 'destino'}, {'razon': 'ES_OTRO_ENLACE_CORTO', 'campo': 'destino'}]
+HTTP/1.1 503 Service Temporarily Unavailable
+Content-Type: text/html
+Content-Length: 224
+Connection: keep-alive
+Retry-After: 5
+Cache-Control: no-store
+
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Probá de nuevo</title><p>No pudimos abrir este enlace ahora. Esperá unos segundos y probá de nuevo.</p></html>

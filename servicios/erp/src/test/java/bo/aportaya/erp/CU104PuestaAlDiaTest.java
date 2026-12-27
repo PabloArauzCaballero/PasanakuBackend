@@ -134,7 +134,7 @@ class CU104PuestaAlDiaTest extends EscenarioDeAnulacion {
                             .tag("hallazgo", hallazgo)
                             .counters())
                     .as(hallazgo)
-                    .hasSize(4)
+                    .hasSize(5)
                     .allMatch(c -> c.count() == 0);
         }
     }

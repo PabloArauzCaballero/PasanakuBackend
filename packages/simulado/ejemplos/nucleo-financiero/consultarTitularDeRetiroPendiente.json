@@ -1,0 +1,38 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarTitularDeRetiroPendiente",
+  "metodo": "get",
+  "ruta": "/contabilidad/retiros-pendientes/{ordenId}/titular",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "e1de631c-0d96-41ae-8c48-a2b2ef7524ca",
+        "titular": "titular"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "e1de631c-0d96-41ae-8c48-a2b2ef7524ca",
+        "titular": "titular"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenId": "e1de631c-0d96-41ae-8c48-a2b2ef7524ca",
+        "titular": "titular"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-16",
+        "mensaje": "Retiro no encontrado",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularDeRetiroPendiente-rechazo"
+      }
+    }
+  }
+}

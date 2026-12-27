@@ -23,6 +23,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.LimitesDelPaquete;
+import bo.aportaya.publicidad.socios.aplicacion.ParecidoConLosDuenos;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.VinculosConElNegocio;
@@ -36,6 +37,7 @@ import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.PaquetesDeSocioRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.PartesDeclaradasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
@@ -89,6 +91,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     CU147ProductosDelSocio cu147;
     CU150AnaliticaDelSocio cu150;
     DoblesDeSocios.Accesos accesos;
+    DoblesDeSocios.DocumentosDeKyc documentosEnKyc;
 
     @BeforeAll
     static void armarBase() {
@@ -156,7 +159,10 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new BitacoraDelSocio(),
                 Reloj.delSistema());
         SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
-        vinculos = new VinculosConElNegocio(tx, usuariosRepo, Reloj.delSistema());
+        documentosEnKyc = new DoblesDeSocios.DocumentosDeKyc();
+        var parecido = new ParecidoConLosDuenos(documentosEnKyc, accesos, java.time.Duration.ofMillis(1500));
+        vinculos = new VinculosConElNegocio(
+                tx, usuariosRepo, new PartesDeclaradasRepositorio(), parecido, Reloj.delSistema());
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);

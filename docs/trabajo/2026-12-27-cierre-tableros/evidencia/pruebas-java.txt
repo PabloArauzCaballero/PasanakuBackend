@@ -1,0 +1,48 @@
+plataforma/comun-archivos test 44 (fallas 0, salteadas 0)
+plataforma/comun-datos test 3 (fallas 0, salteadas 0) · integrationTest 21 (fallas 0, salteadas 0)
+plataforma/comun-documentos test 76 (fallas 0, salteadas 0)
+plataforma/comun-dominio test 201 (fallas 0, salteadas 0)
+plataforma/comun-mensajeria test 41 (fallas 0, salteadas 0) · integrationTest 59 (fallas 0, salteadas 0)
+plataforma/comun-pruebas test 73 (fallas 0, salteadas 0) · integrationTest 23 (fallas 0, salteadas 0)
+plataforma/comun-web test 146 (fallas 0, salteadas 0) · webTest 123 (fallas 0, salteadas 0) · integrationTest 20 (fallas 0, salteadas 0)
+servicios/aportes test 146 (fallas 0, salteadas 0) · webTest 178 (fallas 0, salteadas 0) · integrationTest 568 (fallas 0, salteadas 0)
+servicios/auditoria test 143 (fallas 0, salteadas 0) · webTest 167 (fallas 0, salteadas 0) · integrationTest 233 (fallas 0, salteadas 0)
+servicios/conversaciones test 64 (fallas 0, salteadas 0) · webTest 140 (fallas 0, salteadas 0) · integrationTest 247 (fallas 0, salteadas 0)
+servicios/cumplimiento test 65 (fallas 0, salteadas 0) · webTest 153 (fallas 0, salteadas 0) · integrationTest 498 (fallas 0, salteadas 0)
+servicios/entregas test 117 (fallas 0, salteadas 0) · webTest 136 (fallas 0, salteadas 0) · integrationTest 428 (fallas 0, salteadas 0)
+servicios/erp test 30 (fallas 0, salteadas 0) · webTest 67 (fallas 0, salteadas 0) · integrationTest 321 (fallas 0, salteadas 0)
+servicios/garantia test 185 (fallas 0, salteadas 0) · webTest 110 (fallas 0, salteadas 0) · integrationTest 361 (fallas 0, salteadas 0)
+servicios/grupos test 163 (fallas 0, salteadas 0) · webTest 275 (fallas 0, salteadas 0) · integrationTest 560 (fallas 0, salteadas 0)
+servicios/identidad test 357 (fallas 0, salteadas 0) · webTest 272 (fallas 0, salteadas 0) · integrationTest 716 (fallas 0, salteadas 0)
+servicios/inversiones test 37 (fallas 0, salteadas 0) · webTest 39 (fallas 0, salteadas 0) · integrationTest 166 (fallas 0, salteadas 0)
+servicios/kyc test 26 (fallas 0, salteadas 0) · webTest 109 (fallas 0, salteadas 0) · integrationTest 86 (fallas 0, salteadas 0)
+servicios/notificaciones test 221 (fallas 0, salteadas 0) · webTest 109 (fallas 0, salteadas 0) · integrationTest 422 (fallas 0, salteadas 0)
+servicios/nucleo-financiero test 310 (fallas 0, salteadas 0) · webTest 246 (fallas 0, salteadas 0) · integrationTest 1392 (fallas 0, salteadas 0)
+servicios/organizador test 21 (fallas 0, salteadas 0) · webTest 68 (fallas 0, salteadas 0) · integrationTest 61 (fallas 0, salteadas 0)
+servicios/publicidad test 192 (fallas 0, salteadas 0) · webTest 234 (fallas 0, salteadas 0) · integrationTest 596 (fallas 0, salteadas 0)
+servicios/tarifas test 84 (fallas 0, salteadas 0) · webTest 116 (fallas 0, salteadas 0) · integrationTest 316 (fallas 0, salteadas 0)
+servicios/transparencia test 67 (fallas 0, salteadas 0) · webTest 82 (fallas 0, salteadas 0) · integrationTest 239 (fallas 0, salteadas 0)
+TOTAL pruebas 12769 fallas 0 salteadas 0
+
+Corrida: ./gradlew test webTest integrationTest spotlessCheck jacocoTestCoverageVerification --continue, despues de unir dev 01862b914.
+En la primera pasada fallo una vez CU175VinculosEnOrdenTest (publicidad, concurrencia; la rama no la toca) y paso al repetir publicidad.
+CUMetasApiTest se corrigio y auditoria se repitio entera: 143 / 167 / 233, BUILD SUCCESSFUL.
+jacocoTestCoverageVerification de plataforma/comun-pruebas falla (ramas 0,53 < 0,64); la rama no modifica ese modulo.
+
+== Después de la revisión y de los indicadores que faltaban (27/12, 20:30 UTC) ==
+servicio · conjunto · pruebas · fallas
+auditoria · integrationTest · 235 · 0
+auditoria · test · 144 · 0
+auditoria · testBarrido · 2 · 0
+auditoria · webTest · 168 · 0
+identidad · integrationTest · 718 · 0
+identidad · test · 357 · 0
+identidad · webTest · 273 · 0
+notificaciones · integrationTest · 425 · 0
+notificaciones · test · 224 · 0
+notificaciones · testBarrido · 2 · 0
+notificaciones · webTest · 109 · 0
+nucleo-financiero · integrationTest · 1395 · 0
+nucleo-financiero · test · 310 · 0
+nucleo-financiero · webTest · 246 · 0
+spotlessCheck, jacocoTestCoverageVerification (los 4) y los 18 verificar_*.py: sin fallas

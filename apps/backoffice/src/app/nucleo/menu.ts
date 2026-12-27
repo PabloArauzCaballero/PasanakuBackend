@@ -10,7 +10,6 @@ import { ENTRADA_DE_CONTABILIDAD, ENTRADA_DE_PUBLICIDAD } from './menu-contabili
 export type Requisito = { readonly permisos?: readonly string[]; readonly roles?: readonly string[] }
 /** Lo que el menú necesita de la sesión. `Sesion` lo cumple tal cual. */
 export type Credenciales = { puede(permiso: string): boolean; rol(): string | null; haySimulador?(): boolean }
-
 /**
  * Una pestaña de sección. `ruta` es absoluta (una pestaña puede vivir en otra rama de URL: «Admisiones a grupos» es
  * `/admisiones` y vive en Operación; «Catálogo de datos» es `/tablero/...` y vive en Configuración). `requiere` es la **cadena entera** de guardias que la ruta
@@ -96,10 +95,20 @@ export const MENU: readonly Grupo[] = [
       { ruta: 'soporte', texto: 'Soporte', prefijos: ['/soporte'], pantallas: [ // CU-161
           { ruta: '/soporte/tickets', texto: 'Tickets', icono: 'mensaje', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
           { ruta: '/soporte/respuestas', texto: 'Respuestas guardadas', icono: 'documento', requiere: [p('ver:soporte'), p('TICKET_ATENDER')] },
+          { ruta: '/soporte/votaciones', texto: 'Votaciones', icono: 'grupo', requiere: [p('ver:soporte'), p('VOTACION_FRENAR')] }, // CU-63
         ] },
       ENTRADA_DE_CUMPLIMIENTO,
       ENTRADA_DE_CONTABILIDAD,
       ENTRADA_DE_PUBLICIDAD,
+      {
+        ruta: 'enlaces',
+        texto: 'Enlaces y QR',
+        prefijos: ['/enlaces'],
+        pantallas: [
+          { ruta: '/enlaces', texto: 'Enlaces cortos', icono: 'enlace', requiere: [p('ver:enlaces')] },
+          { ruta: '/enlaces/paginas', texto: 'Páginas de enlaces', icono: 'enlace', requiere: [p('ver:enlaces')] },
+        ],
+      },
     ],
   },
   // Última a propósito: es la sección a la que se vuelve, no por la que se empieza.
@@ -120,7 +129,7 @@ export const MENU: readonly Grupo[] = [
             ruta: '/sistemas/proveedores',
             texto: 'Integraciones',
             icono: 'enlace',
-            grupo: [sis('proveedores', 'Proveedores', 'paquete'), sis('outbox', 'Outbox por servicio', 'bandeja'), sis('webhooks', 'Webhooks', 'enlace')],
+            grupo: [sis('proveedores', 'Proveedores', 'paquete'), sis('outbox', 'Outbox por servicio', 'bandeja'), sis('mensajes-sin-procesar', 'Mensajes sin procesar', 'alerta'), sis('webhooks', 'Webhooks', 'enlace')],
           },
           // Metadata real de endpoints y flujos (fuera del menú desde A1); en grupo para no pasar de ocho pestañas.
           {

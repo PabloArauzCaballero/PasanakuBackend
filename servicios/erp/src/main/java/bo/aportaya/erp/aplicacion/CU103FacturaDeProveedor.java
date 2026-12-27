@@ -1,7 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.HechoContable;
-import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
@@ -71,18 +70,7 @@ public class CU103FacturaDeProveedor {
 
     @Transactional
     public SalidaFactura registrar(EntradaFactura entrada, ContextoSesion ctx) {
-        // R-CTB-15: la aprueba otra persona, con aprobarFacturaDeProveedor.
-        if (entrada.aprobar()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(103, 8),
-                    "Quien carga una factura no la aprueba: la tiene que aprobar otra persona.");
-        }
-        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
-            throw new ErrorDeNegocio(CodigoError.de(103, 10), motivo);
-        });
-        if (entrada.vencimiento().isBefore(entrada.emision())) {
-            throw new ErrorDeNegocio(CodigoError.de(103, 3), "Una factura no puede vencer antes de emitirse.");
-        }
+        ControlesDeLaFactura.comprobar(entrada);
 
         return datos.conContexto(ctx, dsl -> {
             var tercero = terceros.terceroPorId(dsl, entrada.terceroId())
@@ -115,17 +103,11 @@ public class CU103FacturaDeProveedor {
                         ctx.usuarioId(),
                         compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
                                 .orElse(null),
-                        entrada.cuentaGastoId());
+                        entrada.cuentaGastoId(),
+                        entrada.ivaDeclarado());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
-                if (String.valueOf(e.getMessage()).contains("fk_factura_proveedor_cuenta_gasto_id")) {
-                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "Esa cuenta de gasto no existe.");
-                }
-                // uq_factura_proveedor_numero: la misma factura cargada dos veces se
-                // paga dos veces.
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 3),
-                        "Ese proveedor ya tiene registrada la factura " + entrada.numeroFactura() + ".");
+                throw ControlesDeLaFactura.explicar(e, entrada.numeroFactura());
             }
 
             // La ejecucion presupuestaria sube con la factura: si no hay partida para
@@ -167,14 +149,8 @@ public class CU103FacturaDeProveedor {
      * cliente, quien aprobo la factura solo tendria que escribir otro identificador para
      * saltarse R-CTB-05. Por eso {@link EntradaPago} no lo trae y el contrato lo rechaza.
      *
-     * <p>**El mismo pago, repetido, es el mismo pago** (R-CTB-11, regla 91.1.4). La clave
-     * de idempotencia se ampara en la factura: el reintento con la misma clave y el mismo
-     * pago devuelve lo que devolvio el original (la factura tal como quedo al registrarse
-     * ese pago) sin escribir una fila ni un evento mas; con la misma clave y OTRO pago
-     * (otro monto, otra forma, otro autorizante) se rechaza, porque responder con el pago
-     * viejo le haria creer al cliente que el nuevo se hizo. La fila de la factura esta
-     * bloqueada (candado por factura), asi que dos reintentos simultaneos se serializan: el
-     * segundo ya ve el pago del primero. El {@code UNIQUE} de la base es la red de abajo.
+     * <p>**El mismo pago, repetido, es el mismo pago** (R-CTB-11, {@link ReintentoDePago}). El candado
+     * por factura serializa dos reintentos a la vez; el {@code UNIQUE} de la base es la red de abajo.
      */
     @Transactional
     public SalidaFactura pagar(EntradaPago entrada, ContextoSesion ctx) {
@@ -192,7 +168,7 @@ public class CU103FacturaDeProveedor {
             // mismo.
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             UUID autorizadoPor = ctx.usuarioId();
-            ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
+            UUID reemplazaA = ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
 
             UUID pagoId = compras.pagar(
@@ -204,6 +180,7 @@ public class CU103FacturaDeProveedor {
                     entrada.numeroComprobante(),
                     autorizadoPor,
                     entrada.claveIdempotencia(),
+                    reemplazaA,
                     ahora);
 
             outbox.emitir(
@@ -251,7 +228,35 @@ public class CU103FacturaDeProveedor {
             BigDecimal monto,
             String moneda,
             UUID cuentaGastoId,
-            boolean aprobar) {}
+            boolean aprobar,
+            BigDecimal ivaDeclarado) {
+
+        /** Sin IVA declarado. */
+        public EntradaFactura(
+                UUID terceroId,
+                UUID ordenCompraId,
+                UUID centroCostoId,
+                String numeroFactura,
+                LocalDate emision,
+                LocalDate vencimiento,
+                BigDecimal monto,
+                String moneda,
+                UUID cuentaGastoId,
+                boolean aprobar) {
+            this(
+                    terceroId,
+                    ordenCompraId,
+                    centroCostoId,
+                    numeroFactura,
+                    emision,
+                    vencimiento,
+                    monto,
+                    moneda,
+                    cuentaGastoId,
+                    aprobar,
+                    null);
+        }
+    }
 
     /**
      * El pago. {@code claveIdempotencia} es la cabecera {@code Idempotency-Key} y no es
@@ -263,7 +268,13 @@ public class CU103FacturaDeProveedor {
             String moneda,
             String formaPago,
             String numeroComprobante,
-            UUID claveIdempotencia) {
+            UUID claveIdempotencia,
+            boolean corrigeAlAnulado) {
+
+        /** Un pago nuevo: no corrige a ninguno (R-CTB-57). */
+        public EntradaPago(UUID facturaId, BigDecimal monto, String moneda, String forma, String numero, UUID clave) {
+            this(facturaId, monto, moneda, forma, numero, clave, false);
+        }
 
         public EntradaPago {
             Objects.requireNonNull(claveIdempotencia, "el pago exige su clave de idempotencia");
@@ -271,5 +282,16 @@ public class CU103FacturaDeProveedor {
     }
 
     public record SalidaFactura(
-            UUID facturaId, String estado, BigDecimal monto, BigDecimal montoPagado, BigDecimal saldoPendiente) {}
+            UUID facturaId,
+            String estado,
+            BigDecimal monto,
+            BigDecimal montoPagado,
+            BigDecimal saldoPendiente,
+            boolean esperaSegundaAprobacion) {
+
+        public SalidaFactura(
+                UUID facturaId, String estado, BigDecimal monto, BigDecimal montoPagado, BigDecimal saldoPendiente) {
+            this(facturaId, estado, monto, montoPagado, saldoPendiente, false);
+        }
+    }
 }

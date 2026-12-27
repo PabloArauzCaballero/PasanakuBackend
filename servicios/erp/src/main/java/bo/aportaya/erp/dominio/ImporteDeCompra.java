@@ -18,6 +18,11 @@ public final class ImporteDeCompra {
         if (!MONEDA_CONTABLE.equals(moneda)) {
             return Optional.of("Por ahora las compras se cargan solo en bolivianos (BOB), no en %s.".formatted(moneda));
         }
+        return motivoPorElImporte(monto);
+    }
+
+    /** Solo el importe. Para pagar o cobrar un documento que ya existe: su moneda se decidio al cargarlo. */
+    public static Optional<String> motivoPorElImporte(BigDecimal monto) {
         if (monto.signum() <= 0 || monto.stripTrailingZeros().scale() > 2) {
             return Optional.of("El importe tiene que ser mayor que cero y tener hasta dos decimales.");
         }

@@ -1,0 +1,10 @@
+# Con el arreglo. Suite completa de erp, conexión con el rol svc_erp (ADR-093)
+./gradlew :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
+CU103ControlesDeCompra: 5 pruebas, 0 fallas
+integrationTest {'tests': 132, 'failures': 0, 'errors': 0, 'skipped': 0}
+test {'tests': 5, 'failures': 0, 'errors': 0, 'skipped': 0}
+webTest {'tests': 52, 'failures': 0, 'errors': 0, 'skipped': 0}
+BUILD SUCCESSFUL in 49s
+rc=0
+# Prueba de humo sobre base nueva con sql/aplicar.sql: 160 OK, 0 FALLA
+# Repetida tras separar OrdenesDeCompraRepositorio y TopeDeLaOrden, con testBarrido y spotlessCheck: BUILD SUCCESSFUL, rc=0

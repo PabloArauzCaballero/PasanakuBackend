@@ -19,6 +19,16 @@ const Map<String, String> pagoPorQr = {
       'No pudimos calcular el pago al negocio, así que no se pagó nada. Probá de nuevo en un momento.',
 };
 
+/// Pagar una cuota con saldo (CU-21). Ninguno registró un pago nuevo.
+const Map<String, String> pagoDeCuota = {
+  'AP-CU21-15':
+      'No pudimos comprobar tu saldo. No se pagó nada: probá de nuevo en un momento.',
+  'AP-CU21-18':
+      'Esta cuota ya tiene un pago en proceso. No la pagues otra vez.',
+  'AP-CU21-19':
+      'Tu saldo no alcanza para esta cuota y para otra que está en proceso. No se pagó nada.',
+};
+
 const Map<String, String> retiroDeSaldo = {
   'AP-CU12-15': 'Falta confirmar el pago con tu segundo factor.',
   'AP-CU12-16':

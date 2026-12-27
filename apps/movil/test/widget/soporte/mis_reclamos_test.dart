@@ -71,31 +71,38 @@ void main() {
     expect(enParte(3, TextosDelReclamo.plazo), findsNothing);
   });
 
-  testWidgets('límite: la página siguiente pide desde la última y no repite; si '
-      'falla, queda lo que se veía', (t) async {
-    const fecha = '2026-12-22T03:00:00.000Z';
-    const id = '00000000-0000-4000-8000-000000000002';
-    servidor.paginas.addAll([
-      (
-        200,
-        pagina([reclamoDePrueba(1), reclamoDePrueba(2)], fecha: fecha, id: id),
-      ),
-      (0, null),
-      (200, pagina([reclamoDePrueba(2), reclamoDePrueba(3)])),
-    ]);
-    await abrir(t);
-    await t.tap(find.text(TextosDelReclamo.verMas));
-    await t.pumpAndSettle();
-    expect(find.text(ErrorDeRed().mensaje), findsOneWidget);
-    expect(find.byType(TarjetaDeReclamo), findsNWidgets(2));
-    await t.tap(find.text(TextosDelReclamo.verMas));
-    await t.pumpAndSettle();
-    expect(find.byType(TarjetaDeReclamo), findsNWidgets(3));
-    expect(find.text(TextosDelReclamo.verMas), findsNothing);
-    final q = servidor.pedidos.last.queryParameters;
-    expect(q['despuesDeId'], id);
-    expect(DateTime.parse('${q['despuesDeFecha']}'), DateTime.parse(fecha));
-  });
+  testWidgets(
+    'límite: la página siguiente pide desde la última y no repite; si '
+    'falla, queda lo que se veía',
+    (t) async {
+      const fecha = '2026-12-22T03:00:00.000Z';
+      const id = '00000000-0000-4000-8000-000000000002';
+      servidor.paginas.addAll([
+        (
+          200,
+          pagina(
+            [reclamoDePrueba(1), reclamoDePrueba(2)],
+            fecha: fecha,
+            id: id,
+          ),
+        ),
+        (0, null),
+        (200, pagina([reclamoDePrueba(2), reclamoDePrueba(3)])),
+      ]);
+      await abrir(t);
+      await t.tap(find.text(TextosDelReclamo.verMas));
+      await t.pumpAndSettle();
+      expect(find.text(ErrorDeRed().mensaje), findsOneWidget);
+      expect(find.byType(TarjetaDeReclamo), findsNWidgets(2));
+      await t.tap(find.text(TextosDelReclamo.verMas));
+      await t.pumpAndSettle();
+      expect(find.byType(TarjetaDeReclamo), findsNWidgets(3));
+      expect(find.text(TextosDelReclamo.verMas), findsNothing);
+      final q = servidor.pedidos.last.queryParameters;
+      expect(q['despuesDeId'], id);
+      expect(DateTime.parse('${q['despuesDeFecha']}'), DateTime.parse(fecha));
+    },
+  );
 
   testWidgets('límite: sin reclamos, orienta y lleva a hacer uno; al volver se '
       'pide de nuevo', (t) async {
@@ -175,7 +182,14 @@ void main() {
   }
 
   testWidgets('con letra al 200 % no desborda', (t) async {
-    servidor.paginas.add((200, pagina(reclamosVariados(), fecha: '2026-12-22T03:00:00Z', id: '00000000-0000-4000-8000-000000000004')));
+    servidor.paginas.add((
+      200,
+      pagina(
+        reclamosVariados(),
+        fecha: '2026-12-22T03:00:00Z',
+        id: '00000000-0000-4000-8000-000000000004',
+      ),
+    ));
     await abrir(t, escala: 2, s: const Size(360, 5000));
     expect(t.takeException(), isNull);
   });

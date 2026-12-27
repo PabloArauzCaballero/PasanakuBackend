@@ -21,6 +21,7 @@ public record LecturaDeRetiro(
         OffsetDateTime solicitadaEn,
         OffsetDateTime ventanaEnfriamientoHasta,
         UUID titularId,
+        UUID titularSocioId,
         String destinoTipo,
         String destinoEntidad,
         String destinoEnmascarado,

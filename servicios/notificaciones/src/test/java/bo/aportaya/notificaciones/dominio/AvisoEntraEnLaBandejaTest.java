@@ -46,8 +46,10 @@ class AvisoEntraEnLaBandejaTest {
         }
         MAS_LARGO.put("turno", "11, 12 y 13");
         MAS_LARGO.put("grupo", "g".repeat(120)); // grupo.nombre VARCHAR(120)
+        MAS_LARGO.put("que", "terminar el grupo antes de tiempo"); // LecturaDelGrupo.votacionFrenada
         MAS_LARGO.put("codigo", "c".repeat(20)); // registro_incumplimiento.codigo_expediente VARCHAR(20)
         MAS_LARGO.put("comprobante", "u".repeat(36));
+        MAS_LARGO.put("vigencia", "hasta el " + DIA_Y_HORA); // LecturaDeResoluciones.restringida, el mas largo
         // LecturaDeExpedientes.asunto, el mas largo de sus casos.
         MAS_LARGO.put("asunto", "un hecho en tu pasanaku que tenemos que revisar, por " + IMPORTE);
         MAS_LARGO.put("respuesta", "r".repeat(150)); // LecturaDeCompras: una frase fija por resultado

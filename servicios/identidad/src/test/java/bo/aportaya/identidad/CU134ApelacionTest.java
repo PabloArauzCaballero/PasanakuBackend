@@ -83,6 +83,10 @@ class CU134ApelacionTest extends EscenarioDeCU134 {
                                 .eq("identidad.medida_cuenta_revocada")
                                 .and(DSL.field("agregado_id").eq(id))))
                 .isEqualTo(1);
+        assertThat(dsl.fetchValue(
+                        "SELECT payload->>'resultado' FROM identidad.evento_dominio WHERE tipo = 'identidad.medida_cuenta_decidida' AND agregado_id = ?",
+                        id))
+                .isEqualTo("CONFIRMADA");
         assertThat(revocada.lineaDeTiempo())
                 .extracting(RegistroDeMedida.Hito::estado)
                 .contains("CAUTELAR", "EN_DESCARGO", "DECIDIDA", "EN_APELACION", "REVOCADA");

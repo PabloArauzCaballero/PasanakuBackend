@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.factura_publicidad_corregida",
+  "description": "Carga de aportaya.publicidad.factura_publicidad_corregida. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU114CorregirFactura.java",
+  "type": "object",
+  "properties": {
+    "ajusteId": {
+      "type": "string"
+    },
+    "facturaPublicidadId": {
+      "type": "string"
+    },
+    "moneda": {},
+    "monto": {}
+  },
+  "required": [
+    "ajusteId",
+    "facturaPublicidadId",
+    "moneda",
+    "monto"
+  ],
+  "additionalProperties": false
+}

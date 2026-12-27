@@ -185,7 +185,7 @@ public class CU04StepUp {
         // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
         // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
         UUID id = "CORREO".equals(tipo)
-                ? codigos.mandar(ligadura.isPresent(), ctx)
+                ? codigos.mandar(proposito, ligadura.isPresent(), ctx)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
         // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo

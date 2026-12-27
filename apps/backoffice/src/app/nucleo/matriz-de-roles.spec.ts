@@ -8,7 +8,7 @@ import { alcanza, PERMISOS_POR_SECCION } from './secciones'
 const CATALOGO = leerCatalogoDeRoles(readFileSync(join(process.cwd(), '../../sql/60_semillas/10-roles-y-permisos.sql'), 'utf8'))
 const { tokenDe } = CATALOGO
 
-const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:sistemas', 'ver:contabilidad', 'ver:publicidad', 'ver:configuracion'] as const
+const SECCIONES = ['ver:operacion', 'ver:cumplimiento', 'ver:admisiones', 'ver:sistemas', 'ver:contabilidad', 'ver:publicidad', 'ver:enlaces', 'ver:configuracion'] as const
 const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(rol), true)).map((s) => s.slice(4))
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
@@ -25,8 +25,15 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
 
   it('Soporte lo abren quienes atienden; las respuestas guardadas las cambia solo la jefatura', () => {
     const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => alcanza(permiso, tokenDe(r), true)).sort()
-    expect(quienes('ver:soporte')).toEqual(['SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
+    // Riesgos entra por las votaciones (CU-63); los tickets siguen pidiendo TICKET_ATENDER.
+    expect(quienes('ver:soporte')).toEqual(['RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
+    expect(quienes('TICKET_ATENDER').filter((r) => alcanza('ver:soporte', tokenDe(r), true))).toEqual(['SOPORTE', 'SUPPORT_AGENT', 'SUPPORT_MANAGER'])
     expect(quienes('RESPUESTA_SOPORTE_EDITAR')).toEqual(['SUPPORT_MANAGER'])
+  })
+
+  it('Soporte y Riesgos abren «Soporte»; nadie más llega a detener una votación (CU-63)', () => {
+    const llegan = (permiso: string) => [...CATALOGO.roles].filter((rol) => alcanza('ver:soporte', tokenDe(rol), true) && alcanza(permiso, tokenDe(rol), true)).sort()
+    expect(llegan('VOTACION_FRENAR')).toEqual(['RESPONSABLE_RIESGOS', 'RISK_MANAGER', 'SOPORTE', 'SUPPORT_AGENT'])
   })
 
   it('participante y organizador (los roles de la app) solo tienen tablero y ayuda en el backoffice', () => {

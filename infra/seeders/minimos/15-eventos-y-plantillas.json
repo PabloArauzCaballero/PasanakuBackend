@@ -116,6 +116,19 @@
           "activo": true
         },
         {
+          "tipo": "UMBRAL_DE_INDICADOR_CRUZADO",
+          "descripcion": "Un indicador cruzó el umbral que una persona configuró: se le avisa a ella, sin valores",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "NORMAL",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
+        },
+        {
           "tipo": "ACCESO_DE_OPERADOR_CAMBIADO",
           "descripcion": "Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento",
           "categoria": "SEGURIDAD",
@@ -321,6 +334,149 @@
           "ventana_deduplicacion_min": 0,
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "DOCUMENTOS_FALTANTES",
+          "descripcion": "Faltan documentos para subir el nivel de verificación",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "SANCION_REVOCADA",
+          "descripcion": "La apelación de un organizador fue aceptada",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "SANCION_CONFIRMADA",
+          "descripcion": "La apelación de un organizador fue rechazada",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "MEDIDA_DE_CUENTA_ABIERTA",
+          "descripcion": "Se abrió un expediente sobre la cuenta",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "MEDIDA_DE_CUENTA_CONFIRMADA",
+          "descripcion": "Se confirmó una medida sobre la cuenta",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "MEDIDA_DE_CUENTA_SIN_EFECTO",
+          "descripcion": "La medida sobre la cuenta quedó sin efecto",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "MEDIDA_DE_CUENTA_FIRME",
+          "descripcion": "La medida sobre la cuenta quedó firme",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "ENTREGA_LIBERADA",
+          "descripcion": "Se liberó una entrega retenida",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "APELACION_RECHAZADA_EN_PAUSA",
+          "descripcion": "La apelación de un expediente fue rechazada mientras la cuenta está suspendida",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "RESTRICCION_POR_DEUDA",
+          "descripcion": "Se restringió a la persona por una deuda firme",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA",
+          "descripcion": "Se levantó la restricción por deuda",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
           "activo": true
         }
       ]
@@ -1194,6 +1350,19 @@
         {
           "tipo": "REPARTO_DEVOLUCION",
           "descripcion": "Se devolvió al saldo lo que aportó quien se retiró de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "VOTACION_FRENADA",
+          "descripcion": "La plataforma frenó una votación del grupo",
           "categoria": "TRANSACCIONAL",
           "es_obligatorio": true,
           "prioridad": "ALTA",
@@ -2898,6 +3067,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Hay una alarma reservada de Cumplimiento sin atender: sin código ni cantidad (condición 173)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "UMBRAL_DE_INDICADOR_CRUZADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de umbral de un indicador, a quien lo configuró (CU-98)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -4770,6 +4952,474 @@
           },
           "canal": "IN_APP",
           "descripcion": "Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se detuvo una votación de tu grupo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se detuvo una votación de tu grupo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "VOTACION_FRENADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "VOTACION_FRENADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se detuvo una votación de tu grupo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DOCUMENTOS_FALTANTES_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DOCUMENTOS_FALTANTES"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Nos falta un documento tuyo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DOCUMENTOS_FALTANTES_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DOCUMENTOS_FALTANTES"
+          },
+          "canal": "PUSH",
+          "descripcion": "Nos falta un documento tuyo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DOCUMENTOS_FALTANTES_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DOCUMENTOS_FALTANTES"
+          },
+          "canal": "CORREO",
+          "descripcion": "Nos falta un documento tuyo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_REVOCADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_REVOCADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_REVOCADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_REVOCADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_REVOCADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_REVOCADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_CONFIRMADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_CONFIRMADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_CONFIRMADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_CONFIRMADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "SANCION_CONFIRMADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "SANCION_CONFIRMADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_ABIERTA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_ABIERTA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Abrimos una revisión sobre tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_ABIERTA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_ABIERTA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Abrimos una revisión sobre tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_ABIERTA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_ABIERTA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Abrimos una revisión sobre tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_CONFIRMADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Terminamos la revisión de tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_CONFIRMADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Terminamos la revisión de tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_CONFIRMADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Terminamos la revisión de tu cuenta",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_SIN_EFECTO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu cuenta quedó sin medidas",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_SIN_EFECTO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu cuenta quedó sin medidas",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_SIN_EFECTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu cuenta quedó sin medidas",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_FIRME_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_FIRME"
+          },
+          "canal": "IN_APP",
+          "descripcion": "La medida sobre tu cuenta quedó firme",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_FIRME_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_FIRME"
+          },
+          "canal": "PUSH",
+          "descripcion": "La medida sobre tu cuenta quedó firme",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "MEDIDA_DE_CUENTA_FIRME_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "MEDIDA_DE_CUENTA_FIRME"
+          },
+          "canal": "CORREO",
+          "descripcion": "La medida sobre tu cuenta quedó firme",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_LIBERADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_LIBERADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Liberamos tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_LIBERADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_LIBERADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Liberamos tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ENTREGA_LIBERADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ENTREGA_LIBERADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Liberamos tu entrega",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_EN_PAUSA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA_EN_PAUSA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_EN_PAUSA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA_EN_PAUSA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_EN_PAUSA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA_EN_PAUSA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Limitamos tu cuenta por una deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Levantamos la restricción por deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Levantamos la restricción por deuda",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RESTRICCION_POR_DEUDA_LEVANTADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Levantamos la restricción por deuda",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7756,6 +8406,23 @@
           "cuerpo": "{{aviso}}",
           "variables": {
             "aviso": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un indicador cruzó tu umbral en AportaYa",
+          "cuerpo": "El indicador {{indicador}} cruzó el umbral que configuraste. Miralo en el tablero del backoffice. Este correo no lleva cifras.",
+          "variables": {
+            "indicador": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -11102,6 +11769,740 @@
           "asunto": "Alguien intentó abrir una cuenta con tus datos",
           "cuerpo": "Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.",
           "variables": {},
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "VOTACION_FRENADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se detuvo una votación de tu grupo",
+          "cuerpo": "{{fecha}} · AportaYa detuvo la votación de «{{grupo}}» para {{que}}. No se aplica nada y tu grupo sigue igual. ¿Dudas? Escribinos desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "que": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DOCUMENTOS_FALTANTES_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Nos falta un documento tuyo",
+          "cuerpo": "{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DOCUMENTOS_FALTANTES_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Nos falta un documento tuyo",
+          "cuerpo": "{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DOCUMENTOS_FALTANTES_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Nos falta un documento tuyo",
+          "cuerpo": "{{fecha}} · Para seguir con la verificación de tu identidad nos falta un documento. Mirá cuál en la app, en tu perfil.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_REVOCADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_REVOCADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_REVOCADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Aceptamos tu apelación: la sanción que tenías como organizador quedó sin efecto.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_CONFIRMADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_CONFIRMADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_CONFIRMADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Revisamos tu apelación y la sanción que tenés como organizador sigue vigente. Para ver el motivo, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_ABIERTA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Abrimos una revisión sobre tu cuenta",
+          "cuerpo": "{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_ABIERTA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Abrimos una revisión sobre tu cuenta",
+          "cuerpo": "{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_ABIERTA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Abrimos una revisión sobre tu cuenta",
+          "cuerpo": "{{fecha}} · Abrimos una revisión sobre tu cuenta. Tenés derecho a contarnos tu versión antes de que se decida. Para ver el motivo y responder, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminamos la revisión de tu cuenta",
+          "cuerpo": "{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminamos la revisión de tu cuenta",
+          "cuerpo": "{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_CONFIRMADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminamos la revisión de tu cuenta",
+          "cuerpo": "{{fecha}} · Decidimos aplicar una medida sobre tu cuenta. Podés apelar. Para ver el motivo y apelar, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta quedó sin medidas",
+          "cuerpo": "{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta quedó sin medidas",
+          "cuerpo": "{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_SIN_EFECTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu cuenta quedó sin medidas",
+          "cuerpo": "{{fecha}} · Cerramos la revisión de tu cuenta: no queda ninguna medida por ese motivo.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_FIRME_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "La medida sobre tu cuenta quedó firme",
+          "cuerpo": "{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_FIRME_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "La medida sobre tu cuenta quedó firme",
+          "cuerpo": "{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MEDIDA_DE_CUENTA_FIRME_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "La medida sobre tu cuenta quedó firme",
+          "cuerpo": "{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_LIBERADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Liberamos tu entrega",
+          "cuerpo": "{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_LIBERADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Liberamos tu entrega",
+          "cuerpo": "{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_LIBERADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Liberamos tu entrega",
+          "cuerpo": "{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_EN_PAUSA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_EN_PAUSA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_EN_PAUSA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y rechazó tu apelación. Todavía no rige: el plazo sigue detenido hasta que vuelva tu cuenta. Mirá los motivos en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_NOTIFICADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una sanción como organizador",
+          "cuerpo": "{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "sancion": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_NOTIFICADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una sanción como organizador",
+          "cuerpo": "{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "sancion": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "SANCION_NOTIFICADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Recibiste una sanción como organizador",
+          "cuerpo": "{{fecha}} · Aplicamos {{sancion}} a tu cuenta de organizador. Podés apelar una sola vez hasta el {{fecha_limite}}. Para ver el motivo y apelar, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "sancion": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Limitamos tu cuenta por una deuda",
+          "cuerpo": "{{fecha}} · Por una deuda que quedó sin pagar, limitamos lo que podés hacer en AportaYa {{vigencia}}. Pagar no está limitado: mirá cuánto debés y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "vigencia": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RESTRICCION_POR_DEUDA_LEVANTADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Levantamos la restricción por deuda",
+          "cuerpo": "{{fecha}} · Levantamos la restricción que tenía tu cuenta por una deuda. Si te queda algo por pagar, lo ves en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo por una cuota que venció sin pagarse. Mirá el detalle en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "MORA_APLICADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Se sumó un recargo a tu cuota",
+          "cuerpo": "{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
           "botones": null,
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",

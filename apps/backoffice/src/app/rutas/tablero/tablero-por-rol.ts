@@ -17,6 +17,7 @@ import {
   type Tarjeta,
 } from './dominio/indicadores'
 import { CampoDePeriodo } from './campo-de-periodo'
+import { DescargaDeTablero } from './descarga-de-tablero'
 import { GrupoDeIndicadores } from './grupo-de-indicadores'
 import { periodoAnterior } from './dominio/para-mirar-primero'
 import { ParaMirarPrimero } from './para-mirar-primero'
@@ -37,7 +38,7 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
 @Component({
   selector: 'ap-tablero-por-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, CampoDePeriodo, EstadoDePantalla, GrupoDeIndicadores, Icono, ParaMirarPrimero, SelectorSegmentado, TablaEndpointsDelDia],
+  imports: [CabeceraDePagina, CampoDePeriodo, DescargaDeTablero, EstadoDePantalla, GrupoDeIndicadores, Icono, ParaMirarPrimero, SelectorSegmentado, TablaEndpointsDelDia],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina [titulo]="encabezado().titulo" [descripcion]="encabezado().proposito" eyebrow="Tableros" />
@@ -82,6 +83,7 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
           <ap-grupo-de-indicadores [nombre]="g.nombre" [tarjetas]="g.tarjetas" />
         }
         <p class="explicacion pie">{{ t.calculo }} {{ t.listasSinPeriodo }}</p>
+        <ap-descarga-de-tablero class="explicacion pie" [periodo]="periodo()" />
       </ap-estado-de-pantalla>
       @if (tipo() === 'sistemas') { <ap-tabla-endpoints-del-dia /> }
     </section>

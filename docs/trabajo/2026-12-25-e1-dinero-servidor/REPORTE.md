@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 35 — 77,1 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
+> **AVANCE: 29 / 36 — 80,6 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
 
 # Reporte — E1: dinero en el servidor
 
@@ -20,6 +20,8 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 860 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
 | H4.S2.M1 a M5, M8 | Cada acto se confirma por separado: `PAGO_QR`, `TRANSFERENCIA` (también a un grupo) y `COMPRA`. Sin confirmación no se mueve ni se aparta saldo, y la de un acto no sirve para otro. Dos interruptores de convivencia, que en producción no se pueden apagar (`evidencia/regresion-4.txt`) | `CU04StepUpPorProposito`, `CU12TransferenciaConfirmada`, `CU13CompraConfirmada`, `CU12ConfirmacionCruzada`, `CU13ConvivenciaSinConfirmar`, `ArranqueSimulaciones` | PASS |
 | Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
+| H4.S2.M7 | El correo del código dice qué se autoriza, sin cuenta ni importe (2026-12-27) | `PlantillaCorreoParaConfirmar` | PASS |
+| H4.S2.M18 | Transferir distingue «no se pudo comprobar» de «no existe», rechaza transferirse a una misma y explica el importe cero y el texto inválido (2026-12-27) | `../2026-12-27-cierre-dinero/evidencia/m6-transferir.txt` | PASS |
 
 ## A medias
 ### H6.S1.M2 — Generados
@@ -29,7 +31,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 - Dónde quedó: esta rama, compila.
 
 ### H6.S1.M3 — Entrega
-- Qué anda: los dos PR abiertos. Qué no anda: faltan los PR de H4.S2.M9 a M12, M6 y M7. Qué falta exactamente: lo que dice cada fila de Pendiente. Dónde quedó: M9 a M11 escritos y sin probar en `…-h6` (local); el resto, sin empezar.
+- Qué anda: los dos PR abiertos. Qué no anda: faltan los PR de H4.S2.M9 a M12 y M6. Qué falta exactamente: lo que dice cada fila de Pendiente. Dónde quedó: M9 a M11 escritos y sin probar en `…-h6` (local); el resto, sin empezar.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -37,7 +39,6 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H4.S2.M9 a M11 | TODO | Nada externo: es el PR siguiente (comisión cero explícita del QR, nombres del catálogo de tarifas, 24 horas de espera) |
 | H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
 | H4.S2.M6 | TODO | El cambio está escrito en `…-h7`. E1 abre el PR y F1 lo fusiona, junto con las apps de E2 y E4 y `publicidad` de E3, y con el pacto publicidad → nucleo en verde |
-| H4.S2.M7 | TODO | Que E7 se fusione |
 
 ## Hallazgos corregidos
 | Gravedad | Qué pasaba | Dónde quedó |

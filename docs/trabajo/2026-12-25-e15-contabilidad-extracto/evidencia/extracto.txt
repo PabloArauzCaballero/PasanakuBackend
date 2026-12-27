@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:nucleo-financiero:check contractTest integrationTest --tests '*CU15*' --tests '*Arranque*'   (-h8, 9916fa1bb)
+BUILD SUCCESSFUL in 3m 6s
+Corrida completa anterior (7017fd0f1): test 170, webTest 171, integrationTest 765, 1 fallo + 1 del barrido; corregidos en 9916fa1bb.
+La suite completa NO se repitió sobre la punta.
+Rango del PDF: 5000 movimientos no entran -> AP-CU15-05; la planilla sale completa.
+
+$ yarn test:front (web, -h10): 98 passed · yarn test:a11y: 10 passed
+Navegador real, 375/820/1280 px, claro y oscuro: sin desborde, sin errores de consola, el código no aparece en ninguna URL pedida.
+$ yarn test:front (app, -h11): +1776 All tests passed · flutter build web: 0
+Capturas miradas, no versionadas.

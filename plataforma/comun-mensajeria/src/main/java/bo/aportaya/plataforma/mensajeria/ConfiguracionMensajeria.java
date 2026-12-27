@@ -112,6 +112,17 @@ public class ConfiguracionMensajeria {
         return new ReprocesoDeColaMuerta(kafka, consumidores, tope, metricas.getIfAvailable());
     }
 
+    /** CU-191 · leer lo que hay en las colas muertas, para la bandeja de operaciones. */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnBean(org.springframework.kafka.core.ConsumerFactory.class)
+    public LectorDeColasMuertas lectorDeColasMuertas(
+            org.springframework.kafka.core.ConsumerFactory<?, ?> consumidores,
+            @Value("${aportaya.kafka.reproceso.tope:3}") int tope,
+            @Value("${aportaya.kafka.colas-muertas.ultimos-por-particion:100}") int ultimos) {
+        return new LectorDeColasMuertas(consumidores, tope, ultimos);
+    }
+
     /** R12-02 · el reproceso como proceso de una vez ({@link ReprocesoPorArranque}); solo con la propiedad. */
     @Bean
     @ConditionalOnBean(ReprocesoDeColaMuerta.class)
@@ -139,6 +150,31 @@ public class ConfiguracionMensajeria {
             org.springframework.context.ConfigurableApplicationContext contexto) {
         return new ApartadoPorArranque(
                 new ApartadoDeEventos(esquema, dsl), accion, evento, persona, motivo, salir, contexto);
+    }
+
+    /** Reenviar hechos viejos que Kafka ya no guarda, como proceso de una vez ({@link ReenvioPorArranque}). */
+    @Bean
+    @ConditionalOnBean(KafkaTemplate.class)
+    @ConditionalOnProperty(name = "aportaya.outbox.atrasados.accion")
+    public ReenvioPorArranque reenvioPorArranque(
+            @Value("${aportaya.esquema}") String esquema,
+            DSLContext dsl,
+            KafkaTemplate<String, String> kafka,
+            @Value("${aportaya.outbox.atrasados.permitidos:}") java.util.Set<String> permitidos,
+            @Value("${aportaya.outbox.atrasados.accion}") ReenvioPorArranque.Accion accion,
+            @Value("${aportaya.outbox.atrasados.tipos}") java.util.Set<String> tipos,
+            @Value("${aportaya.outbox.atrasados.desde}") String desde,
+            @Value("${aportaya.outbox.atrasados.hasta}") String hasta,
+            @Value("${aportaya.outbox.atrasados.cantidad:-1}") int cantidad,
+            @Value("${aportaya.outbox.atrasados.persona:}") String persona,
+            @Value("${aportaya.outbox.atrasados.motivo:}") String motivo,
+            @Value("${aportaya.outbox.atrasados.espera-por-envio:PT30S}") Duration esperaPorEnvio,
+            @Value("${aportaya.outbox.atrasados.salir:true}") boolean salir,
+            org.springframework.context.ConfigurableApplicationContext contexto) {
+        var pedido = new ReenvioDeAtrasados.Pedido(
+                tipos, java.time.OffsetDateTime.parse(desde), java.time.OffsetDateTime.parse(hasta));
+        var reenvio = new ReenvioDeAtrasados(esquema, dsl, kafka, permitidos, esperaPorEnvio);
+        return new ReenvioPorArranque(reenvio, accion, pedido, cantidad, persona, motivo, salir, contexto);
     }
 
     /**

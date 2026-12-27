@@ -56,7 +56,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
-  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros; no mueve dinero ni administra personas', NULL)
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas', NULL)
 ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
   WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
@@ -71,11 +71,14 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CATALOGO_EDITAR', 'Editar catálogos regulatorios', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CATALOGO_DATOS_EDITAR', 'Editar la ficha de gobierno de las tablas del catálogo de datos: estado, revisión, responsable y retención (CU-130)', 'catalogo', 'ESCRIBIR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'Dar de alta y de baja activos fijos', 'activo_fijo', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE', 'Segunda aprobación de una compra grande y su tope (CU-103, CU-211); lo tiene solo Dirección', 'orden_compra', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_CERRAR', 'Cerrar un período o ejercicio contable', 'periodo_contable', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_COBRAR', 'Registrar cobros de cuentas por cobrar', 'cuenta_por_cobrar', 'GESTIONAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_COMPRAS', 'Dar de alta terceros comerciales y aprobar órdenes de compra', 'orden_compra', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'Registrar y aprobar facturas de proveedor', 'factura_proveedor', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_PAGAR', 'Autorizar el pago de una factura de proveedor', 'pago_a_proveedor', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
+  ('CONTABILIDAD_CASOS_EXPLICAR', 'Explicar una diferencia del libro contra su origen (CU-230)', 'caso_contable', 'EXPLICAR', FALSE, 'ALTO', FALSE),
+  ('CONTABILIDAD_CASOS_RESOLVER', 'Devolver o cerrar un caso de diferencia contable (CU-230)', 'caso_contable', 'RESOLVER', FALSE, 'ALTO', FALSE),
   ('CONTABILIDAD_ERP_PRESUPUESTO', 'Crear y aprobar presupuestos por centro de costo', 'presupuesto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_LIBRO_LEER', 'Leer el libro de asientos y su control (CU-192). No es la bitácora: esa es AUDITORIA_LEER', 'asiento_contable', 'LEER', FALSE, 'MEDIO', FALSE),
   ('CUMPLIMIENTO_ALERTAS', 'Ver y tratar alertas de monitoreo', 'alerta_monitoreo_lft', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
@@ -100,7 +103,6 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PUBLICIDAD_MODERAR', 'Aprobar o rechazar piezas creativas', 'pieza_creativa', 'MODERAR', FALSE, 'MEDIO', FALSE),
   ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
   ('TICKET_ATENDER', 'Atender tickets de soporte: ver la bandeja, conversar con la persona y dejar notas internas (CU-161, ADR-075)', 'ticket_atencion', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
-  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RECLAMO_ATENDER', 'Atender y responder reclamos', 'reclamo_cliente', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),
   ('SEGURIDAD_ACCESO_RESTABLECER', 'Aprobar el restablecimiento de la credencial de un operador (ADR-038, R-SEG-11)', 'acceso_operador', 'APROBAR', TRUE, 'CRITICO', TRUE),
@@ -193,7 +195,11 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
-  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
+  ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
+  ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('VOTACION_FRENAR', 'Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)', 'acuerdo', 'FRENAR', FALSE, 'ALTO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -480,6 +486,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_REPORTES')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_EXPLICAR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_CASOS_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
@@ -572,13 +582,24 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'APROBADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'ENLACES_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TICKET_ATENDER')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RESPUESTA_SOPORTE_EDITAR')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_COMERCIAL_VER')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_SISTEMAS_VER')),
-  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR'))
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_META_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')),
+  ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
@@ -628,7 +649,10 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).'),
   ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).'),
   ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).'),
-  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).')
+  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).'),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).')
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a
   JOIN permiso pb ON pb.codigo = v.b

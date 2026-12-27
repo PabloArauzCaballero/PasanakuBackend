@@ -1,0 +1,29 @@
+{
+  "servicio": "erp",
+  "operacion": "descargarArchivoDeFactura",
+  "metodo": "get",
+  "ruta": "/erp/facturas-de-proveedor/{facturaId}/archivos/{archivoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU212-04",
+        "mensaje": "La operación fue rechazada por la regla AP-CU212-04.",
+        "detalle": {},
+        "trazaId": "traza-descargarArchivoDeFactura-rechazo"
+      }
+    }
+  }
+}

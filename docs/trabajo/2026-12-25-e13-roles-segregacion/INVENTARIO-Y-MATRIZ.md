@@ -67,7 +67,7 @@ comodín de la siembra no lo invita), nace sin nadie asignado y se da con aproba
 |---|---|
 | `TABLERO_VER`, `TABLERO_FINANCIERO_VER`, `TABLERO_COMERCIAL_VER`, `TABLERO_SISTEMAS_VER` | Bajo |
 | `TABLERO_META_APROBAR` (solo lo tiene `DIRECCION`) | Alto |
-| `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` | Pendiente: el permiso nace en ERP y se suma al unir |
+| `CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE` | Alto. Solo `DIRECCION`; incompatible con `CONTABILIDAD_ERP_COMPRAS`, `_CUENTAS_POR_PAGAR` y `_PAGAR` |
 
 No mueve dinero, no administra personas y no tiene `AUDITORIA_LEER`. «Nadie aprueba su propia meta» es una regla por objeto y
 vive en tableros, no en los pares incompatibles.

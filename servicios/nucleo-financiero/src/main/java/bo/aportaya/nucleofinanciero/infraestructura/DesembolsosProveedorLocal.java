@@ -2,10 +2,8 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SimuladorDeDesembolso;
-import bo.aportaya.plataforma.dominio.Dinero;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +24,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "aportaya.retiro.desembolso.modo", havingValue = "prueba")
 public class DesembolsosProveedorLocal implements ProveedorDeRetiros, SimuladorDeDesembolso {
 
-    private final ConcurrentHashMap<UUID, Confirmacion> operaciones = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, Respuesta> operaciones = new ConcurrentHashMap<>();
 
     @Override
     public boolean habilitado() {
@@ -34,29 +32,37 @@ public class DesembolsosProveedorLocal implements ProveedorDeRetiros, SimuladorD
     }
 
     @Override
-    public void instruir(UUID referencia, Dinero neto) {
-        Objects.requireNonNull(neto, "neto");
-        operaciones.putIfAbsent(referencia, new Confirmacion(referencia, UUID.randomUUID(), neto, "PENDIENTE", null));
+    public void pedir(Salida salida) {
+        operaciones.putIfAbsent(
+                salida.clave(),
+                new Respuesta(
+                        salida.clave(),
+                        UUID.randomUUID().toString(),
+                        salida.importe(),
+                        Estado.EN_CURSO,
+                        Optional.empty(),
+                        Optional.empty()));
     }
 
     @Override
-    public Optional<Confirmacion> consultar(UUID referencia) {
-        return Optional.ofNullable(operaciones.get(referencia));
+    public Optional<Respuesta> consultar(UUID clave) {
+        return Optional.ofNullable(operaciones.get(clave));
     }
 
     @Override
     public boolean terminar(UUID referencia, boolean pagado) {
-        String estado = pagado ? "CONFIRMADO" : "RECHAZADO";
+        Estado estado = pagado ? Estado.PAGADA : Estado.RECHAZADA;
         var fin = operaciones.computeIfPresent(
                 referencia,
-                (ref, actual) -> "PENDIENTE".equals(actual.estado())
-                        ? new Confirmacion(
-                                ref,
-                                actual.transaccionProveedor(),
-                                actual.monto(),
+                (clave, actual) -> actual.estado() == Estado.EN_CURSO
+                        ? new Respuesta(
+                                clave,
+                                actual.referenciaDelBanco(),
+                                actual.importe(),
                                 estado,
-                                pagado ? OffsetDateTime.now(ZoneOffset.UTC) : null)
+                                pagado ? Optional.empty() : Optional.of(MotivoDeRechazo.SIN_EXPLICAR),
+                                pagado ? Optional.of(OffsetDateTime.now(ZoneOffset.UTC)) : Optional.empty())
                         : actual);
-        return fin != null && estado.equals(fin.estado());
+        return fin != null && estado == fin.estado();
     }
 }

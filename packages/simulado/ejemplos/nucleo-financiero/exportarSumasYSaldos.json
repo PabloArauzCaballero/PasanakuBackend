@@ -1,0 +1,29 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "exportarSumasYSaldos",
+  "metodo": "get",
+  "ruta": "/contabilidad/reportes/sumas-y-saldos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU24-08",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-exportarSumasYSaldos-rechazo"
+      }
+    }
+  }
+}

@@ -142,7 +142,9 @@ abstract class BaseDeHechosDelErp extends BaseDeCU24 {
                 origen,
                 fecha,
                 Map.of(HechoDelErp.TOTAL, Dinero.de(total, Moneda.BOB)),
-                tipo.name().startsWith("C") ? Optional.of("FACTURA_PUBLICIDAD") : Optional.empty(),
+                tipo.name().startsWith("C") || tipo == Tipo.NOTA_DE_CREDITO_EMITIDA
+                        ? Optional.of("FACTURA_PUBLICIDAD")
+                        : Optional.empty(),
                 Optional.empty(),
                 Optional.ofNullable(cuentaGasto),
                 Optional.empty());

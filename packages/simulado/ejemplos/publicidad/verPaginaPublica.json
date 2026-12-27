@@ -1,0 +1,47 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPaginaPublica",
+  "metodo": "get",
+  "ruta": "/paginas-de-enlaces/publicas/{codigo}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "bloques": [
+          {
+            "posicion": 1,
+            "tipo": "TITULO",
+            "texto": "texto"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "bloques": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "bloques": [
+          {
+            "posicion": 1,
+            "tipo": "TITULO",
+            "texto": "texto"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU186-01",
+        "mensaje": "La operación fue rechazada por la regla AP-CU186-01.",
+        "detalle": {},
+        "trazaId": "traza-verPaginaPublica-rechazo"
+      }
+    }
+  }
+}

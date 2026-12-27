@@ -335,6 +335,8 @@ INFRA_NEGOCIO = {
     "producir dos efectos (regla 98.3.4).",
     "evento_apartado": "Deja registrado quién propuso y quién confirmó apartar un aviso que no se podía publicar y retenía "
     "a los posteriores de su caso, por qué, y si después se deshizo.",
+    "corrida_de_atrasados": "Deja registrado quién volvió a mandar al mayor hechos viejos que Kafka ya no guardaba, por qué, "
+    "cuántos eran y hasta dónde llegó, para poder seguir una corrida que se cortó.",
     "respuesta_idempotente": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma "
     "respuesta y el efecto no ocurre dos veces (regla 91.1.4).",
     "shedlock": "Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018).",

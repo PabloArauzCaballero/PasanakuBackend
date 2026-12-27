@@ -1,0 +1,35 @@
+{
+  "servicio": "identidad",
+  "operacion": "comprobarPermisoVigente",
+  "metodo": "get",
+  "ruta": "/identidad/permisos-vigentes/comprobacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "vigente": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU98-01",
+        "mensaje": "Periodo invalido",
+        "detalle": {},
+        "trazaId": "traza-comprobarPermisoVigente-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarCasosContables",
+  "metodo": "get",
+  "ruta": "/contabilidad/casos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "casoId": "91e7fe7b-847b-4061-859c-9e1a16635edc",
+            "comparacion": "MASA",
+            "clave": "clave",
+            "moneda": "BOB",
+            "diferenciaAlAbrir": "4.44",
+            "estado": "ABIERTO",
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "explicadoPor": "4040747e-0bca-4b72-8b8a-3f0c4c0abff0",
+            "pasos": [
+              {
+                "paso": "ABIERTO",
+                "hechoPor": "f453eb44-e55f-4ecc-810c-4588d9b39a10",
+                "nota": "nota",
+                "ocurridoEn": "2026-01-15T10:30:00Z"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "d03f81d3-f74e-4e47-8771-bf94c78dc01a"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "d03f81d3-f74e-4e47-8771-bf94c78dc01a"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "casoId": "91e7fe7b-847b-4061-859c-9e1a16635edc",
+            "comparacion": "MASA",
+            "clave": "clave",
+            "moneda": "BOB",
+            "diferenciaAlAbrir": "4.44",
+            "estado": "ABIERTO",
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "explicadoPor": "4040747e-0bca-4b72-8b8a-3f0c4c0abff0",
+            "pasos": [
+              {
+                "paso": "ABIERTO",
+                "hechoPor": "f453eb44-e55f-4ecc-810c-4588d9b39a10",
+                "nota": "nota",
+                "ocurridoEn": "2026-01-15T10:30:00Z"
+              }
+            ]
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "d03f81d3-f74e-4e47-8771-bf94c78dc01a"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU230-05",
+        "mensaje": "Cursor incompleto",
+        "detalle": {},
+        "trazaId": "traza-listarCasosContables-rechazo"
+      }
+    }
+  }
+}
