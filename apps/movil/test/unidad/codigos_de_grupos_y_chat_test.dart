@@ -50,7 +50,6 @@ String _textoDe(String servicio, String codigo) {
   return mensajeDeEtapaOInicio(error) ?? mensajeDeFirma(error);
 }
 
-const _votar = 'la app todavía no permite votar';
 const _plazos = 'cálculo de plazos y feriados: lo usan operadores y servicios';
 const _delOperador = 'atender un ticket: lo hace un operador en el backoffice';
 const _delNegocio = 'lo hace el negocio en su portal';
@@ -67,11 +66,11 @@ const _noLlegan = <String, String>{
   'AP-CU59-04': _plazos,
   'AP-CU59-05': _plazos,
   'AP-CU59-06': _plazos,
-  'AP-CU63-03': _votar,
-  'AP-CU63-04': _votar,
-  'AP-CU63-05': _votar,
+  'AP-CU63-05': 'reservado: el servidor no lo emite',
   'AP-CU63-07': 'la app todavía no permite disolver un grupo',
   'AP-CU63-08': 'la app todavía no permite cancelar una votación',
+  'AP-CU63-10': 'la app todavía no permite cancelar una votación',
+  'AP-CU63-11': 'detener una votación lo hace un operador',
   'AP-CU65-03': 'reservado: el servidor no lo emite',
   'AP-CU69-02':
       'se contesta como enviada, para no revelar un dato del invitado',

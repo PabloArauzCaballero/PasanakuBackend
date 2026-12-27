@@ -7,10 +7,10 @@ mixin _FlujoDeTransferir on ConsumerState<PantallaTransferir> {
   String _destino = '', _concepto = '';
   var _tipo = EntradaTransferenciaDestinoTipoEnum.ALIAS;
 
-  String? get _motivo => TextosBilletera.motivoTransferencia(
-    hayMonto: _monto != null,
-    hayDestino: _destino.isNotEmpty,
-    hayConcepto: _concepto.isNotEmpty,
+  String? get _motivo => motivoDeTransferencia(
+    monto: _monto,
+    destino: _destino,
+    concepto: _concepto,
   );
 
   /// La última que se mandó, con su evidencia: si quedó en duda se comprueba ESA, no otra.
