@@ -41,6 +41,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** CU-230 · el control y sus casos por HTTP: quien ve, quien explica y quien cierra. */
 @PruebaWeb(ContabilidadController.class)
@@ -61,6 +62,15 @@ class DiferenciasContablesWebTest {
 
     @MockitoBean
     private ResolverCasoContable resolver;
+
+    private static RequestPostProcessor contabilidad() {
+        return Sesiones.como(
+                "CONTABILIDAD", "AUDITORIA_LEER", "CONTABILIDAD_CASOS_EXPLICAR", "CONTABILIDAD_CASOS_RESOLVER");
+    }
+
+    private static RequestPostProcessor tesoreria() {
+        return Sesiones.como("TESORERIA", "CONTABILIDAD_CASOS_EXPLICAR");
+    }
 
     private static MockHttpServletRequestBuilder accion(String paso, String cuerpo) {
         var pedido = post("/contabilidad/casos/{id}/" + paso, CASO);
@@ -85,15 +95,17 @@ class DiferenciasContablesWebTest {
                     .andExpect(status().isForbidden());
         }
         for (String paso : new String[] {"devolucion", "cierre"}) {
-            mvc.perform(accion(paso, paso.equals("cierre") ? null : MOTIVO).with(Sesiones.como("TESORERIA")))
+            mvc.perform(accion(paso, paso.equals("cierre") ? null : MOTIVO).with(tesoreria()))
                     .andExpect(status().isForbidden());
         }
+        // R-SEG-21: el cargo solo no abre nada; hace falta el permiso.
+        mvc.perform(accion("explicacion", EXPLICACION).with(Sesiones.como("CONTABILIDAD")))
+                .andExpect(status().isForbidden());
         mvc.perform(accion("cierre", null).with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(consultas, resolver);
 
-        mvc.perform(accion("explicacion", EXPLICACION).with(Sesiones.como("TESORERIA")))
-                .andExpect(status().isNoContent());
+        mvc.perform(accion("explicacion", EXPLICACION).with(tesoreria())).andExpect(status().isNoContent());
         verify(resolver).explicar(eq(CASO), eq("Falto el asiento de una recarga."), any());
     }
 
@@ -107,14 +119,14 @@ class DiferenciasContablesWebTest {
         mvc.perform(post("/contabilidad/casos/{casoId}/explicacion", CASO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(EXPLICACION)
-                        .with(Sesiones.como("CONTABILIDAD")))
+                        .with(contabilidad()))
                 .andExpect(status().isNotFound());
         mvc.perform(post("/contabilidad/casos/{casoId}/devolucion", CASO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(MOTIVO)
-                        .with(Sesiones.como("CONTABILIDAD")))
+                        .with(contabilidad()))
                 .andExpect(status().isNotFound());
-        mvc.perform(post("/contabilidad/casos/{casoId}/cierre", CASO).with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(post("/contabilidad/casos/{casoId}/cierre", CASO).with(contabilidad()))
                 .andExpect(status().isNotFound());
     }
 
@@ -145,7 +157,7 @@ class DiferenciasContablesWebTest {
                                         false)))))
                 .thenReturn(Optional.empty());
 
-        mvc.perform(get("/contabilidad/control-diario").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/contabilidad/control-diario").with(contabilidad()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.control.distintas").value(1))
                 .andExpect(jsonPath("$.control.resultados[0].segunLibro").value("-10.00"))
@@ -167,13 +179,13 @@ class DiferenciasContablesWebTest {
                                 caso, List.of(new Paso(CASO, "ABIERTO", Optional.empty(), Optional.empty(), HORA)))),
                         Optional.of(new Desde(HORA, CASO))));
 
-        mvc.perform(get("/contabilidad/casos?soloSinCerrar=true&limite=1").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/contabilidad/casos?soloSinCerrar=true&limite=1").with(contabilidad()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].diferenciaAlAbrir").value("0.01"))
                 .andExpect(jsonPath("$.items[0].pasos[0].paso").value("ABIERTO"))
                 .andExpect(jsonPath("$.items[0].pasos[0].hechoPor").doesNotExist())
                 .andExpect(jsonPath("$.proximoAntesDeId").value(CASO.toString()));
-        mvc.perform(get("/contabilidad/casos?antesDeId=" + CASO).with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/contabilidad/casos?antesDeId=" + CASO).with(contabilidad()))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU230-05"));
         verify(consultas, Mockito.never()).casos(eq(false), any(), anyInt(), any(), any());
@@ -188,13 +200,12 @@ class DiferenciasContablesWebTest {
             "{}",
             "{\"explicacion\":\"Falto el asiento de una recarga.\",\"estado\":\"CERRADO\"}"
         }) {
-            mvc.perform(accion("explicacion", cuerpo).with(Sesiones.como("CONTABILIDAD")))
-                    .andExpect(status().isBadRequest());
+            mvc.perform(accion("explicacion", cuerpo).with(contabilidad())).andExpect(status().isBadRequest());
         }
         verifyNoInteractions(resolver);
 
         Mockito.doThrow(new CasoContableNoEncontrado()).when(resolver).cerrar(any(), any());
-        mvc.perform(accion("cierre", null).with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(accion("cierre", null).with(contabilidad()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU230-01"));
     }

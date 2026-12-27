@@ -38,9 +38,13 @@ class CU230ControlTest extends BaseDelControlContable {
     @DisplayName(
             "Dado un movimiento de billetera sin su asiento · Cuando el control corre dos veces · Entonces la segunda confirma la diferencia y abre un solo caso")
     void movimientoSinAsiento() {
+        // Antes de la transaccion que se deshace: la fixtura abre la suya y confirmaria tambien lo que hay que
+        // revertir.
+        var billeteras = new FixturaDeBilletera(dsl);
+        billeteras.billetera(billeteras.usuario(), "SIMPLIFICADA", new BigDecimal("50.00"));
         coincidiendo(d -> {
-            var billeteras = new FixturaDeBilletera(d);
-            billeteras.billetera(billeteras.usuario(), "SIMPLIFICADA", new BigDecimal("50.00"));
+            // coincidiendo() ya la conto en el libro: se le quita para que la billetera tenga plata sin su asiento.
+            d.execute("UPDATE nucleo_financiero.cuenta_contable SET saldo = saldo - 50.00 WHERE codigo = '2.1.01'");
 
             correr(d, PRIMERA);
             assertThat(casosDe(d, "MASA", "PERSONAS")).isEmpty();
