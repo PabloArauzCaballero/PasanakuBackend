@@ -126,8 +126,13 @@ class CU11RetirosPendientesTest extends BaseConRolReal {
         assertThat(lista.json().at("/items/0/liberacion").asText()).isEqualTo("FALTA_PROPONER");
 
         String titular = "/contabilidad/retiros-pendientes/" + orden + "/titular";
-        assertThat(pedirComo(ana, "TESORERIA", get(titular), "AUDITORIA_LEER").estado())
-                .isEqualTo(403);
+        assertThat(pedirComo(
+                                ana,
+                                "TESORERIA",
+                                get("/contabilidad/retiros-pendientes/" + orden + "/titular"),
+                                "AUDITORIA_LEER")
+                        .estado())
+                .isEqualTo(org.springframework.http.HttpStatus.FORBIDDEN.value());
         assertThat(lecturasDe(orden)).as("el rechazado no leyo nada").isZero();
         var visto = pedirComo(ana, "TESORERIA", get(titular), "TESORERIA_OPERAR");
         assertThat(visto.estado()).as(visto.crudo()).isEqualTo(200);

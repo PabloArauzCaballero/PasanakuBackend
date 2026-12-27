@@ -60,7 +60,8 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
     }
 
     @Test
-    @DisplayName("limite: solo quien puso la primera firma ve la propuesta como propia")
+    @DisplayName(
+            "Dado un retiro de negocio con la primera firma puesta · Cuando lo consulta quien la puso y después otra persona de Tesorería · Entonces solo quien firmó ve la propuesta como propia")
     void propuestaPropia() {
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
