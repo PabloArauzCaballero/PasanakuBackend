@@ -83,6 +83,8 @@ class _Estado extends ConsumerState<PantallaEnlaceCorto> {
       ),
       _ => const Center(child: Girador(etiqueta: TextosDeEnlace.abriendo)),
     };
-    return Scaffold(body: SafeArea(child: Center(child: cuerpo)));
+    return Scaffold(
+      body: SafeArea(child: Center(child: cuerpo)),
+    );
   }
 }

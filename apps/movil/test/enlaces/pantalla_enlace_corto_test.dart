@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cu188_abrir_enlace.dart';
 import 'package:aportaya_movil/pantallas/enlaces/pantalla_enlace_corto.dart';
 import 'package:aportaya_movil/pantallas/enlaces/textos.dart';
@@ -5,8 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-
-import '../comun.dart';
 
 const _enlace = (via: 'q', codigo: 'Ab3dEf7hJk');
 
@@ -39,7 +39,10 @@ Future<List<Uri>> _montar(
           return abre;
         }),
       ],
-      child: MaterialApp.router(theme: temaDePrueba(), routerConfig: router),
+      child: MaterialApp.router(
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle(const Duration(milliseconds: 100));
@@ -92,6 +95,6 @@ void main() {
 
   testWidgets('CU-188 · error: se puede reintentar', (tester) async {
     await _montar(tester, () async => throw Exception('sin red'));
-    expect(find.text('Reintentar'), findsOneWidget);
+    expect(find.text('Volver a intentar'), findsOneWidget);
   });
 }

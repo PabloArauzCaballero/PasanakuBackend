@@ -23,7 +23,12 @@ void main() {
   });
 
   test('CU-188 · un código mal formado no entra', () {
-    for (final mala in ['e/corto', 'e/${codigo}x', 'x/$codigo', 'e/Ab3dEf7hJ0']) {
+    for (final mala in [
+      'e/corto',
+      'e/${codigo}x',
+      'x/$codigo',
+      'e/Ab3dEf7hJ0',
+    ]) {
       expect(rutaDeEnlaceCorto(Uri.parse('https://$web/$mala')), isNull);
     }
   });
@@ -55,10 +60,7 @@ void main() {
 
   test('CU-188 · el escáner de la app no acepta un QR de enlace corto', () {
     expect(
-      rutaDeInvitacionDesdeQr(
-        'https://$web/q/$codigo',
-        appWeb: 'https://$web',
-      ),
+      rutaDeInvitacionDesdeQr('https://$web/q/$codigo', appWeb: 'https://$web'),
       isNull,
     );
   });
