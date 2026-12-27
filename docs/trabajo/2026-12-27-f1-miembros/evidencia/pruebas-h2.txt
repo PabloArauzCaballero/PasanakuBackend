@@ -1,0 +1,16 @@
+# H2 · 2026-12-27
+spotlessCheck testBarrido comun-pruebas:test conversaciones:{test,webTest,integrationTest,contractTest,cobertura} auditoria:{test,webTest,integrationTest,cobertura}: BUILD SUCCESSFUL in 4m 27s
+plataforma/comun-pruebas test tests=72 failures=0 errors=0 skipped=0
+servicios/conversaciones test tests=64 failures=0 errors=0 skipped=0
+servicios/conversaciones webTest tests=140 failures=0 errors=0 skipped=0
+servicios/conversaciones integrationTest tests=244 failures=0 errors=0 skipped=0
+servicios/conversaciones contractTest tests=1 failures=0 errors=0 skipped=0
+servicios/auditoria test tests=140 failures=0 errors=0 skipped=0
+servicios/auditoria webTest tests=167 failures=0 errors=0 skipped=0
+servicios/auditoria integrationTest tests=209 failures=0 errors=0 skipped=0
+ensayo_metricas.py:
+OK · ALR-62 · nunca paso: el contador nace en cero
+OK · ALR-62 · se esta reintentando: suena, y calla cuando se arregla
+OK · ALR-62 · conversaciones todavia no informa la medida
+probar_con_el_rol.py sobre base limpia sembrada: 52 consultas con rol_alarmas: 0 fallas
+verificar_boveda: TODO OK · verificar_criterios: sin divergencias

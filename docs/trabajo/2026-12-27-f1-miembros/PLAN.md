@@ -35,20 +35,20 @@ los siguientes se aplican.
 versión menor que la que falló, haya o no fila previa; si no se puede marcar, se insiste y suena una alarma.
 **DoD:** integración con PostgreSQL y Kafka reales roja sin el cambio y verde con él; migración repetida sobre datos; ensayo de
 métricas; consultas de alarmas con su rol; regresión.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Marca con versión, reintento y alarmas
 **CA:** el del hito. **DoD:** el del hito.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Columna `version_sin_aplicar` desde el modelo | Se agrega sobre una base con datos y se puede repetir | aplicar dos veces sobre datos; `regenerar.sh` | TODO |
-| H2.S1.M2 | Marca con versión, con o sin fila previa | No abre con versión menor; el reproceso la corrige | `CU155SinVerificarRepositorioTest` | TODO |
-| H2.S1.M3 | Sin marca, reintento sin tope para cualquier cambio; versión fuera de rango es ilegible | Con `VENTAS` o rol desconocido no se pierde | unitarias y Kafka | TODO |
-| H2.S1.M4 | Dos alarmas: accesos sin verificar (base) y sin marcar (métrica) | Suenan y callan | `ensayo_metricas.py`, `probar_con_el_rol.py`, prueba de la función | TODO |
-| H2.S1.M5 | Procedimientos con lo que de verdad pasa | ALR-60 no promete de más | `verificar_boveda.py` | TODO |
-| H2.S1.M6 | Regresión y reporte | Todo en verde | comandos del hito | TODO |
+| H2.S1.M1 | Columna `version_sin_aplicar` desde el modelo | Se agrega sobre una base con datos y se puede repetir | aplicar dos veces sobre datos; `regenerar.sh` | HECHO |
+| H2.S1.M2 | Marca con versión, con o sin fila previa | No abre con versión menor; el reproceso la corrige | `CU155SinVerificarRepositorioTest` | HECHO |
+| H2.S1.M3 | Sin marca, reintento sin tope para cualquier cambio; versión fuera de rango es ilegible | Con `VENTAS` o rol desconocido no se pierde | unitarias y Kafka | HECHO |
+| H2.S1.M4 | Dos alarmas: accesos sin verificar (base) y sin marcar (métrica) | Suenan y callan | `ensayo_metricas.py`, `probar_con_el_rol.py`, prueba de la función | HECHO |
+| H2.S1.M5 | Procedimientos con lo que de verdad pasa | ALR-60 no promete de más | `verificar_boveda.py` | HECHO |
+| H2.S1.M6 | Regresión y reporte | Todo en verde | comandos del hito | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
