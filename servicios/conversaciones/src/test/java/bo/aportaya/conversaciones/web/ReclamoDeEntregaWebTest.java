@@ -16,6 +16,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAten
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -54,6 +55,9 @@ class ReclamoDeEntregaWebTest {
     private bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega resolver;
 
     @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.soporte.CU162ConfirmarReclamoDeEntrega confirmar;
+
+    @MockitoBean
     private CU153EmitirBoleto boletos;
 
     @Test
@@ -80,9 +84,9 @@ class ReclamoDeEntregaWebTest {
                 reclamo,
                 null,
                 false);
-        when(resolver.resolver(any(), any(), any(), any()))
+        when(resolver.proponer(any(), any(), any(), any()))
                 .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, false, null));
-        mvc.perform(post(ruta)
+        mvc.perform(post("/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/confirmacion")
                         .with(AtencionWebTest.operador())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
@@ -104,6 +108,42 @@ class ReclamoDeEntregaWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
                 .andExpect(status().isUnauthorized());
-        verify(resolver, org.mockito.Mockito.times(1)).resolver(eq(T), any(), eq("Nunca se entrego"), any());
+        verify(resolver, org.mockito.Mockito.times(1)).proponer(eq(T), any(), eq("Nunca se entrego"), any());
+    }
+
+    @Test
+    @DisplayName("confirmar: exige REVERSO_AUTORIZAR (un agente recibe 403) y valida la entrada; sin sesion, 401")
+    void confirmacion() throws Exception {
+        String ruta = "/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/confirmacion";
+        String cuerpo = "{\"decision\":\"CONFIRMAR\",\"resolucion\":\"NEGOCIO\"}";
+        // El agente atiende (TICKET_ATENDER) pero no autoriza devoluciones.
+        mvc.perform(post("/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/confirmacion")
+                        .with(AtencionWebTest.operador())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        verify(confirmar, org.mockito.Mockito.never()).confirmar(any(), any(), any(), any());
+
+        when(confirmar.confirmar(any(), any(), any(), any())).thenReturn(AtencionWebTest.ficha());
+        var autoriza = Sesiones.enSesion(Sesiones.USUARIO, A, "JEFATURA", "REVERSO_AUTORIZAR");
+        for (String malo : List.of(
+                "{\"decision\":\"CONFIRMAR\"}",
+                "{\"decision\":\"PAGAR\",\"resolucion\":\"NEGOCIO\"}",
+                "{\"decision\":\"RECHAZAR\",\"resolucion\":\"NEGOCIO\",\"motivo\":\"corto\"}")) {
+            mvc.perform(post(ruta)
+                            .with(autoriza)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(malo))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(post(ruta)
+                        .with(autoriza)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.propuestaDeResolucion").doesNotExist());
+        verify(confirmar).confirmar(eq(T), any(), any());
     }
 }

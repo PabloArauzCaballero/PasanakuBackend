@@ -5,6 +5,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162ConfirmarReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.TitularDelTicket;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
@@ -15,6 +16,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.AsignacionDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.BoletoDeTiempoReal;
 import bo.aportaya.conversaciones.web.generado.modelo.CategoriaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ConsultarTitularDelTicket200Response;
+import bo.aportaya.conversaciones.web.generado.modelo.EntradaConfirmacionDeEntrega;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaEstado;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaLectura;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaMensajeDeTicket;
@@ -58,6 +60,9 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     private ObjectProvider<CU161Atender> atender;
     private ObjectProvider<CU162ResolverReclamoDeEntrega> resolver;
     private RespuestasDelTicket hilo;
+
+    @Autowired
+    private ObjectProvider<CU162ConfirmarReclamoDeEntrega> confirmar;
 
     @Autowired
     private ObjectProvider<TitularDelTicket> titulares;
@@ -196,7 +201,23 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
         var salida = CU162ResolverReclamoDeEntrega.Resolucion.valueOf(
                 e.getResolucion().getValue());
         return ResponseEntity.ok(MapeoDeSoporte.enAtencion(
-                resolver.getObject().resolver(ticketId, salida, e.getMotivo(), sesion().actual())));
+                resolver.getObject().proponer(ticketId, salida, e.getMotivo(), sesion().actual())));
+    }
+
+    // Confirmar libera o paga dinero: lo hace quien ya autoriza devoluciones, nunca cualquier agente.
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<TicketEnAtencion> confirmarResolucionDeEntrega(
+            UUID ticketId, EntradaConfirmacionDeEntrega e) {
+        Traza.marcarCasoDeUso("CU-162", ticketId.toString());
+        var resolucion = CU162ResolverReclamoDeEntrega.Resolucion.valueOf(
+                e.getResolucion().getValue());
+        var v = e.getDecision() == EntradaConfirmacionDeEntrega.DecisionEnum.CONFIRMAR
+                ? confirmar.getObject().confirmar(ticketId, resolucion, e.getEvidenciaMfa(), sesion().actual())
+                : confirmar
+                        .getObject()
+                        .rechazar(ticketId, e.getMotivo() == null ? "" : e.getMotivo(), sesion().actual());
+        return ResponseEntity.ok(MapeoDeSoporte.enAtencion(v));
     }
 
     @Override

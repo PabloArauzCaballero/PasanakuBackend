@@ -75,6 +75,7 @@ public class CU139ComprarAAliado {
             AutorizacionDeEntrega autorizacion,
             EsperaDeReintentos espera,
             AvisosDeCompra avisos,
+            ReclamoAlEntregar reclamo,
             PlatformTransactionManager transacciones,
             Reloj reloj,
             @Value("${aportaya.publicidad.compras.dias-de-retencion}") int diasDeRetencion) {
@@ -89,7 +90,7 @@ public class CU139ComprarAAliado {
         this.diasDeRetencion = diasDeRetencion;
         this.sucursales = sucursales;
         this.alta = new AltaDeCompra(this, compras, sucursales, diasDeRetencion, espera.consultarTras());
-        this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion, avisos);
+        this.entrega = new EntregaDeCompra(this, compras, billetera, codigos, autorizacion, avisos, reclamo);
         var aMedias = new ComprasAMediasRepositorio();
         this.cierre = new CierreDeCompra(this, compras, aMedias, billetera, avisos, espera.primera());
         this.pendientes = new PendientesDeCompra(this, aMedias, entrega, cierre, espera, avisos, diasDeRetencion);

@@ -8626,8 +8626,9 @@ CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigge
 BEGIN
   IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
      AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
-          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
-                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+          OR (NEW.reclamo_decision IS DISTINCT FROM 'NEGOCIO'
+              AND NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                               WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL))) THEN
     RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
   END IF;
   RETURN NEW;
@@ -9182,6 +9183,28 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
       cliente_id <> abierto_por
   AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+-- Dos personas: la propuesta esta entera o no esta, y solo se resuelve lo que propuso OTRA. NOT VALID: lo resuelto
+-- antes de la regla no se reescribe.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_dos_personas;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_dos_personas CHECK (
+      ((propuesta_resolucion IS NULL) = (propuesta_motivo IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_por IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_en IS NULL))
+  AND (propuesta_por IS NULL OR (propuesta_por <> cliente_id AND propuesta_por <> abierto_por))
+  AND (estado <> 'RESUELTO' OR (propuesta_por IS NOT NULL AND resuelto_por <> propuesta_por
+       AND resolucion = propuesta_resolucion AND motivo_resolucion = propuesta_motivo))) NOT VALID;
+
+-- R-TKT-05 (lado de la compra): la decision es una de dos y no hay reclamo a medias sin su motivo.
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_reclamo;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_reclamo CHECK (
+      (reclamo_decision IS NULL OR reclamo_decision IN ('NEGOCIO', 'CLIENTE'))
+  AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
+       AND reclamo_terminado_en IS NULL)));
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN

@@ -12,6 +12,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161RespuestasGuardadas;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162AbrirReclamoDeEntrega;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162ConfirmarReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.LimitesDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.MantenimientoDeSoporte;
@@ -64,6 +65,7 @@ abstract class BaseDeSoporte extends BaseDelChat {
     CU161RespuestasGuardadas guardadas;
     CU162AbrirReclamoDeEntrega reclamar;
     CU162ResolverReclamoDeEntrega resolver;
+    CU162ConfirmarReclamoDeEntrega confirmar;
     MantenimientoDeSoporte mantenimiento;
     /** Doble de la sesion: si quien escribe tiene la cuenta suspendida. */
     boolean suspendida;
@@ -116,7 +118,17 @@ abstract class BaseDeSoporte extends BaseDelChat {
                 tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas(), suspension, reclamo);
         atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p, reclamo);
         reclamar = new CU162AbrirReclamoDeEntrega(tx, tickets, hilo, reclamos, codigos, conversar, avance, p);
-        resolver = new CU162ResolverReclamoDeEntrega(tx, tickets, reclamos, miembros, conversar, avance, vistas);
+        resolver = new CU162ResolverReclamoDeEntrega(tx, tickets, reclamos, miembros, avance, vistas);
+        // Doble declarado del segundo factor (regla 65): vale solo "mfa:<quien>:<reclamo>".
+        confirmar = new CU162ConfirmarReclamoDeEntrega(
+                tx,
+                tickets,
+                reclamos,
+                miembros,
+                conversar,
+                avance,
+                vistas,
+                (evidencia, quien, reclamo, monto, moneda) -> ("mfa:" + quien + ":" + reclamo).equals(evidencia));
         bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p, new RastroDeLecturas());
         fotos = new AdjuntosDelTicket(
                 tx,

@@ -76,6 +76,12 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
+    # CU-162: cuanto tiene quien compro para contestar un reclamo de entrega (3 dias habiles, configurable).
+    reclamos:
+      dias-habiles-para-responder: 3
+      # Apagado hasta que identidad emita el segundo factor de la confirmacion: sin eso nadie puede decidir y el
+      # dinero quedaria quieto.
+      habilitado: ${PUBLICIDAD_RECLAMOS_HABILITADOS:false}
     # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
     tienda:
       sucursales-por-negocio: 100
