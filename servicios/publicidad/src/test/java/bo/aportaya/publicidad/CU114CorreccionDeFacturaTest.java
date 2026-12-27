@@ -125,11 +125,11 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
         UUID factura = liquidar(ENERO).facturaPublicidadId();
         aviso(factura, UUID.randomUUID(), true);
 
-        var pagina = comoServicio(() -> correccion.facturas(null, 100));
+        var pagina = comoServicio(() -> correccion.facturas(null, 100, quienPide));
         var fila = pagina.stream().filter(f -> f.id().equals(factura)).findFirst().orElseThrow();
-        assertThat(fila.tieneCobros()).isTrue();
+        assertThat(fila.conCobros()).isTrue();
         assertThat(fila.monto()).isEqualByComparingTo("10.00");
-        assertThat(comoServicio(() -> correccion.facturas(factura, 100)))
+        assertThat(comoServicio(() -> correccion.facturas(factura, 100, quienPide)))
                 .noneMatch(f -> f.id().equals(factura));
     }
 
