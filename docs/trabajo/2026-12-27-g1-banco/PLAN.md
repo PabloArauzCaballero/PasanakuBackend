@@ -61,6 +61,27 @@ importe con 0, 1 y 2 devoluciones, la repetida y la de otra orden.
 
 En `nucleo-financiero`, el contra-asiento de la devolución se anota como devolución de su movimiento (R-BIL-51) en la misma transacción.
 
+## A quién se transfiere (condición 159)
+
+- `grupos` contesta por un compañero: una persona, ninguna o varias. Con varias no se elige: `AP-CU12-20`, y la persona la elige de la
+  lista del grupo (destino `PARTICIPANTE`).
+- Que `grupos` no conteste no es «nadie»: `AP-CU12-19`, se puede repetir con la misma clave.
+- `grupos` no cuenta a quien pregunta. Si el nombre es solo el suyo, se le dice (`AP-CU12-21`).
+- Un `grupos` anterior no tiene la ruta: por nombre se resuelve como antes. El orden de despliegue entre los dos no importa para la plata.
+
+## Cómo unir con las cuentas rechazadas
+
+La rama `claude/f1-cuentas-rechazadas-20261227` (entregas 7.0.0) agrega `consultarCuentaPorVerificar`, con una `huella` que la decisión
+exige. Esta rama agrega la lista. No hay dos reglas iguales: una elige la cuenta y la otra la decide.
+
+1. El esquema de la fila de la lista se llama `CuentaEnCola`, para no chocar con `CuentaPorVerificar` de la otra rama.
+2. Al elegir una fila, la pantalla abre `consultarCuentaPorVerificar` con ese id y manda su `huella`; la fila sola no alcanza para decidir.
+3. `CU18RegistrarCuentaDestino.pedirRevision` cambia de firma allá: la versión que quede tiene que escribir también `en_espera_desde`, o la
+   cuenta vuelve a la cola sin su lugar.
+4. Los archivos con cambios de las dos ramas: `entregas.yaml`, `CU18RegistrarCuentaDestino`, `CuentaDestinoRepositorio`,
+   `CuentasBancariasController`, `pantalla-de-cuenta-destino` y sus textos. Los generados se rehacen.
+5. Si la otra entra primero, el contrato de esta pasa a 7.1.0; si entra esta primero, 6.5.0 y después 7.0.0.
+
 ## Verificación
 
 Pruebas con PostgreSQL y rol de servicio reales, y Kafka real en la unión entre servicios; que fallen sin el cambio. Esquema aplicado dos
@@ -69,4 +90,4 @@ veces. `scripts/regenerar.sh --rapido` y todos los `scripts/verificar_*.py`.
 ## Riesgos
 
 - Orden de despliegue: quien escucha va antes que `entregas`, y los temas nuevos se crean antes.
-- Números de contrato: `nucleo-financiero` 3.48.0, `entregas` 6.5.0 y `grupos` 3.14.0 se contrastan con las otras ramas.
+- Números de contrato: `nucleo-financiero` 3.49.0 (3.48.0 lo usa tarifas), `entregas` 6.5.0 y `grupos` 3.14.0 se contrastan con las otras ramas.
