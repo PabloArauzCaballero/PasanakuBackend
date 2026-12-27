@@ -12,11 +12,7 @@ habilita: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
 
 > **Objetivo.** Que `git clone && docker compose --profile base up -d && ./gradlew
 > bd:reset && ./gradlew :servicios:ejemplo:bootRun` deje corriendo un servicio Spring
-<<<<<<< HEAD
 > Boot que responde `/actuator/health`, contra una PostgreSQL 16 con las 447 tablas
-=======
-> Boot que responde `/actuator/health`, contra una PostgreSQL 16 con las 447 tablas
->>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 > aplicadas, los catorce esquemas creados y los 20 catálogos mínimos sembrados. Sin un
 > solo caso de uso todavía: esta fase construye el piso sobre el que se paran las
 > otras 17.
@@ -403,11 +399,7 @@ python3 scripts/verificar_boveda.py
 ```
 
 - [ ] Los trece puntos del gate común (§9 del [[00 Plan maestro]])
-<<<<<<< HEAD
 - [ ] Las 447 tablas existen y las verificaciones de `sql/50_verificacion/` pasan
-=======
-- [ ] Las 447 tablas existen y las verificaciones de `sql/50_verificacion/` pasan
->>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 - [ ] **Los catorce esquemas y los catorce roles existen**, y el `SELECT` cruzado entre
       cualquier par devuelve permiso denegado ← invariante 11
 - [ ] **Solo `svc_nucleo_financiero` escribe `asiento_contable`** ← invariante 12

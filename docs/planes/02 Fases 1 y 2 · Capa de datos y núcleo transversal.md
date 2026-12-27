@@ -39,11 +39,7 @@ permiso de más.
 # FASE 1 — Esquemas, roles y capa de datos
 
 > **Objetivo.** Que existan `plataforma/comun-dominio` con `Dinero` exacto y
-<<<<<<< HEAD
 > `plataforma/comun-datos` con el acceso a las 447 tablas **generado** desde la base
-=======
-> `plataforma/comun-datos` con el acceso a las 447 tablas **generado** desde la base
->>>>>>> b94998bc5a9a470e76ae3ea03dd3afa171f4f7c8
 > viva, repartidas en catorce esquemas con un rol por servicio, de modo que un
 > servicio no pueda leer los datos de otro **aunque quiera**.
 
