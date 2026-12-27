@@ -32,6 +32,9 @@ describe('FichaDePagina · CU-186', () => {
     expect(texto(f)).toContain('AportaYa en la feria')
     expect(texto(f)).toContain('/p/Kx7mPq2RtZ')
     expect(f.nativeElement.querySelectorAll('tbody tr')).toHaveLength(1)
+    // Se cuentan aperturas, no personas, y la pantalla lo dice.
+    expect(texto(f)).toContain('Aperturas de los últimos 30 días')
+    expect(texto(f)).toContain('no personas')
   })
 
   it('con cambios sin guardar no publica; guardar manda la versión vista y marca el bloque rechazado', async () => {

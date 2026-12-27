@@ -1,0 +1,109 @@
+# Reporte — Cierre de links, errores/latencia y anuncios
+
+> **AVANCE: 22 / 23 — 95,7 %.**
+
+- Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
+- De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
+- Peldaño de evidencia: `TESTED` (regla 30). Las pantallas se ejercitaron con respuestas dobles; nada se probó desplegado.
+
+## Completado
+
+El commit y la prueba de cada fila están en [PLAN.md](./PLAN.md) y en el plan de origen.
+
+| IDs | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H0 | El enlace corto (E9 H1, PR #985) unido a la rama | `:servicios:publicidad` test, webTest, integrationTest | PASS |
+| H1.S1 | Páginas de enlaces: versiones inmutables, aprobación por otra persona, editor y página pública | `CU186Test`, `ficha-de-pagina.spec.ts`, `pagina-de-enlaces.spec.ts` | PASS |
+| H1.S2 | Aperturas por día, robots aparte, sin IP; contar no falla la redirección | `CU187Test`, `ContadorDeAperturasTest` | PASS |
+| H1.S3.M1 | Android declara `/e/` y `/q/`; iPhone **contra un doble** de la decisión de iOS (aceptado, límite e inválido), no en un iPhone | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
+| H1.S3.M2-M4 | La app resuelve el código, sin la app va a la web o a la tienda, asociación por configuración | `flutter test test/enlaces`, `probar-nginx.sh` | PASS |
+| H2.S1 | La app web no baja fuentes que no usa; huella y brotli | `evidencia/e10-h1-s2-app-web.txt` | 43 pedidos / 14,2 MB → 13 / 1,7 MB |
+| H2.S2.M2-M3 | Reproceso de la cola muerta con permiso, motivo y rastro, y su pantalla | `CU191Test`, `CU191WebTest`, `pantalla-colas-muertas.spec.ts` | PASS |
+| H2.S3 | Una conexión ociosa por servicio; ninguna lectura pública justifica caché | `evidencia/e10-h5.txt` | primer pedido p50 4,79 → 0,30 ms |
+| H3.S1.M1 | Corregir una factura de publicidad no cobrada, con nota de crédito entre dos personas | `CU114CorreccionDeFacturaTest` | PASS |
+
+## A medias
+
+### H2.S2.M1 — Lista de colas muertas y fallidos (E10 H4.S1.M1)
+- Qué anda: cada mensaje en cola muerta se lista con su motivo en palabras y sin su contenido.
+- Qué no anda: los envíos fallidos del outbox no se listan uno por uno; solo se cuentan por servicio.
+- Qué falta exactamente: que cada servicio exponga sus fallidos (o los publique) y `auditoria` los junte. `auditoria` no puede leer
+  la base de otro servicio (regla 98.1), así que es un contrato nuevo en cada servicio con outbox.
+- Dónde quedó: `CU191AtenderColasMuertas`; compila y sus pruebas pasan.
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| E8 H2.S3.M1 y M2 | DESCARTADO | Ya lo estaban: pasaron a E5 y E12 |
+
+También esperan al dueño, sin bloquear ninguna fila: dominio de enlaces, Team ID, huella de la firma de Android y fichas de las tiendas.
+Todo es configuración; sin ella los archivos de asociación responden 404 y el enlace va a la web.
+
+## Evidencia
+
+```text
+./gradlew :servicios:{publicidad,auditoria,erp}:{test,webTest,integrationTest} + :plataforma:comun-mensajeria:test
+  2081 pruebas, 0 fallas (publicidad repetida tras el último cambio)
+yarn ng test (backoffice)            397 archivos, 2631 pruebas, 0 fallas; typecheck y lint OK
+yarn test:front (apps/web)           25 archivos, 148 pruebas, 0 fallas; typecheck OK
+flutter test (pruebas de enlaces y relacionadas)   329 pruebas, 0 fallas; test/enlaces 15 de 15 con el doble de iOS
+playwright                           publicidad-facturas-y-paginas 2 de 2; web-pagina-de-enlaces 1 de 1
+esquema en PostgreSQL 16             aplicar ×2 y semillas OK; prueba de humo: 197 OK de 197, 0 problemas
+esquema sobre una base de `test` con datos   dos veces por los dos caminos, sin perder filas, igual que una nueva
+apps/movil/docker/probar-nginx.sh    TODO PASS
+scripts/verificar_*.py               todos en 0
+scripts/regenerar.sh                 sin diferencias después de lo guardado
+```
+- Capturas: miradas en la sesión (móvil, tablet y escritorio, claro y oscuro) de facturas, ficha de página, página pública,
+  mensajes sin procesar y la pantalla de enlace de la app. No se versionan (regla 40) y no hay PR, así que no hay artifact.
+
+### Cambio con dinero (regla 91.6): la nota de crédito
+
+- Asientos: ninguno en este cambio. La nota no escribe el mayor; emite `publicidad.factura_publicidad_corregida` y `erp`
+  todavía no la consume (queda en `eventos-sin-oyente.json`, E14 H2.S2.M31). **Hasta entonces el mayor y la cuenta por cobrar
+  de `erp` no reflejan la corrección.** El cuadre contra el mayor no se pudo hacer.
+- Idempotencia: índice único parcial, una sola nota vigente por factura (`CU114CorreccionDeFacturaTest`, caso de pedir dos veces).
+- Reversa: la factura no se edita; una nota rechazada deja pedir otra. Una nota aprobada no se revierte.
+- Redondeo: ninguno; la nota es siempre por el total exacto de la factura.
+
+### Saltos (regla 98.8)
+
+`erp` abre la cuenta por cobrar y avisa a `publicidad`; `erp` registra cobros y avisa; `publicidad` corrige y emite su evento.
+Cada aviso se probó dos veces y en los dos órdenes contra el consumidor. No se hizo: prueba de contrato con Kafka real entre los
+dos, caída de `erp`, ni traza de punta a punta. `publicidad` decide con los avisos que ya recibió (consistencia eventual).
+
+## No cubierto
+
+- **iPhone real:** la app todavía no firma con el permiso de dominios asociados. El dueño, con la cuenta de Apple, activa
+  Associated Domains, firma con `RunnerConEnlaces.entitlements` y toca un enlace en un teléfono.
+- Nada probado contra un despliegue, un teléfono, ni los dominios reales.
+- `listarBloques` se midió solo en la base, con datos sintéticos; no la red ni HTTP.
+- La pantalla de facturas y la página pública se vieron con respuestas dobles.
+
+## Desvíos del plan
+
+- Se agregó una línea a `apps/backoffice/src/app/nucleo/tareas/tareas-que-no-cierran.txt` para el reproceso de la cola muerta
+  (la ruta es del rol `SUPER_ADMIN`). **Quien revisa tiene que mirarla.**
+- `ColasMuertasWebTest` se llama ahora `CU191WebTest` y los nombres de varias pruebas de este lote son los criterios del caso de
+  uso; no cambió ninguna aserción.
+- Los envíos a la vista previa de páginas pasaron a un componente compartido con la página pública.
+
+## Riesgos residuales
+
+- `CU175VinculosEnOrdenTest` (otro módulo del mismo servicio) falló una vez por un cerrojo («could not obtain lock on row») y
+  pasó al repetirlo solo. Parece intermitente; no se tocó.
+- Las facturas cuya cuenta por cobrar se abrió antes de este cambio no se pueden corregir desde la pantalla (AP-CU114-17).
+
+## Decisiones y ambigüedades
+
+- La nota de crédito es solo por el total y solo sobre facturas sin cobros. Confirmar con el dueño si hace falta parcial.
+- Anular el comprobante fiscal no es parte de esta nota: es de `tarifas`. Confirmar con quien lleve facturación.
+- Sin aviso de `erp` sobre la factura, se rechaza la corrección en vez de suponer que no se cobró.
+
+## Orden de despliegue
+
+1. Base: `sql/aplicar.sql` y semillas (tablas y reglas nuevas de enlaces, páginas, aperturas y nota de crédito).
+2. `erp` (evento `erp.cuenta_de_publicidad_abierta`), después `publicidad` y `auditoria`.
+3. Gateway (`/e/`, `/q/`), compose y nginx.
+4. Backoffice, sitio y app.

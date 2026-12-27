@@ -70,10 +70,10 @@
 **CA:** bloques tipados, sin HTML libre. **DoD:** pruebas y capturas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Modelo de página y versión inmutable | la base rechaza editar una versión publicada | `integrationTest --tests '*CU186*'` | TODO |
-| H2.S1.M2 | Borrador, publicar, restaurar, aprobación | destino fuera de lista espera a otra persona | `integrationTest --tests '*CU186*'` | TODO |
-| H2.S1.M3 | Editor y vista previa | la vista previa usa el mismo componente que el público | `ng test` | TODO |
-| H2.S1.M4 | Página pública en `apps/web` | un `<script>` en un título se ve como texto | `vitest` de `apps/web` | TODO |
+| H2.S1.M1 | Modelo de página y versión inmutable | la base rechaza editar una versión publicada | `integrationTest --tests '*CU186*'` | HECHO: `bc51bcc18b`, `CU186Test` |
+| H2.S1.M2 | Borrador, publicar, restaurar, aprobación | destino fuera de lista espera a otra persona | `integrationTest --tests '*CU186*'` | HECHO: `bc51bcc18b`, `CU186Test` |
+| H2.S1.M3 | Editor y vista previa | la vista previa usa el mismo componente que el público | `ng test` | HECHO: `9f47ac061f`, `ficha-de-pagina.spec.ts` (mismo componente que la página pública) |
+| H2.S1.M4 | Página pública en `apps/web` | un `<script>` en un título se ve como texto | `vitest` de `apps/web` | HECHO: `3425ea72bb`, `pagina-de-enlaces.spec.ts` y `web-pagina-de-enlaces.e2e.ts` |
 
 ## H3 — Estadísticas diarias (CU-187)
 **CA:** Dado un escaneo, cuando se mira el día, entonces suma uno en escaneos y no hay ningún dato de quién fue. **DoD:** como H1. **Estado:** TODO
@@ -81,10 +81,10 @@
 **CA:** solo totales por día. **DoD:** pruebas y capturas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Contador diario atómico | 50 aperturas a la vez suman 50 | `integrationTest --tests '*CU187*'` | TODO |
-| H3.S1.M2 | Bots aparte y sin IP | la tabla no tiene columna de IP ni de agente | `integrationTest --tests '*CU187*'` | TODO |
-| H3.S1.M3 | Contar no frena la redirección | con el contador caído igual redirige | `webTest` | TODO |
-| H3.S1.M4 | Pantalla de estadísticas | dice «aperturas», no «personas» | `ng test` + capturas | TODO |
+| H3.S1.M1 | Contador diario atómico | 50 aperturas a la vez suman 50 | `integrationTest --tests '*CU187*'` | HECHO: `d19d95f23f`, `CU187Test` |
+| H3.S1.M2 | Bots aparte y sin IP | la tabla no tiene columna de IP ni de agente | `integrationTest --tests '*CU187*'` | HECHO: `d19d95f23f`, `CU187Test` |
+| H3.S1.M3 | Contar no frena la redirección | con el contador caído igual redirige | `webTest` | HECHO: `d19d95f23f`, `ContadorDeAperturasTest` y `AperturasDeEnlaceWebTest` |
+| H3.S1.M4 | Pantalla de estadísticas | dice «aperturas», no «personas» | `ng test` + capturas | HECHO: `352e4bbcb8`, `ficha-de-pagina.spec.ts`, `enlaces.a11y.spec.ts` y capturas |
 
 ## H4 — Abrir la app (CU-188)
 **CA:** Dado un teléfono con la app, cuando abre el enlace, entonces entra en la app; sin ella, va a la web o a la tienda. **DoD:** pruebas contra dobles, declaradas. **Estado:** TODO
@@ -92,10 +92,10 @@
 **CA:** lo que falta es configuración. **DoD:** pruebas de la app y de nginx. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Android e iPhone declaran `/e/` y `/q/` | manifiesto y entitlements con dominio variable | `flutter test` | TODO |
-| H4.S1.M2 | Archivos de asociación por configuración | sin Team ID responde 404, no un valor inventado | `curl` contra nginx real | TODO |
-| H4.S1.M3 | La app resuelve el código | destino propio abre pantalla; ajeno, el navegador | `flutter test` | TODO |
-| H4.S1.M4 | Sin la app: web o tienda | elegible por enlace; sin tienda configurada va a la web | `integrationTest --tests '*CU188*'` | TODO |
+| H4.S1.M1 | Android e iPhone declaran `/e/` y `/q/` | manifiesto y entitlements con dominio variable | `flutter test` | HECHO contra doble (regla 65): contrato de asociación de iOS en sus tres niveles, aceptado, límite e inválido (`asociacion_ios_doble_test.dart`, `probar-nginx.sh`). Pendiente con iPhone real: el dueño firma con `RunnerConEnlaces.entitlements` desde su cuenta de Apple |
+| H4.S1.M2 | Archivos de asociación por configuración | sin Team ID responde 404, no un valor inventado | `curl` contra nginx real | HECHO: `2eb2b05e99`, `probar-nginx.sh`. Los valores de producción (Team ID, huella, dominio) los pone el dueño |
+| H4.S1.M3 | La app resuelve el código | destino propio abre pantalla; ajeno, el navegador | `flutter test` | HECHO: `8e05434f17`, `flutter test test/enlaces` |
+| H4.S1.M4 | Sin la app: web o tienda | elegible por enlace; sin tienda configurada va a la web | `integrationTest --tests '*CU188*'` | HECHO: `d19d95f23f`, casos `cu188_*` de `CU187Test` |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

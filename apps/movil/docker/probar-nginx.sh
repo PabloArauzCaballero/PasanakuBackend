@@ -130,6 +130,9 @@ ver 'asociación de Android: la huella del entorno' 1 "$(curl -s "$base/.well-kn
 mala() { ASOCIACION_DIR="$tmp/mala" WEB_DIR="$tmp/web" env "$1" sh "$aca/asociacion-de-enlaces.sh" 2>/dev/null && echo acepta || echo corta; }
 ver 'huella mal escrita: corta el arranque' corta "$(mala ANDROID_HUELLAS_SHA256='x"}]')"
 ver 'equipo mal escrito: corta el arranque' corta "$(mala APPLE_TEAM_ID=corto)"
+ver 'equipo de 9: corta el arranque' corta "$(mala APPLE_TEAM_ID=ABCDE1234)"
+ver 'equipo de 11: corta el arranque' corta "$(mala APPLE_TEAM_ID=ABCDE123456)"
+ver 'equipo en minúsculas: corta el arranque' corta "$(mala APPLE_TEAM_ID=abcde12345)"
 ver 'enlace grupo: sigue igual' 302 "$(estado "$base/g")"
 
 [ "$fallas" -eq 0 ] && echo "TODO PASS" || { echo "$fallas FALLAS"; exit 1; }

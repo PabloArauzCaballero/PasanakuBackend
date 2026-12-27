@@ -8,8 +8,11 @@ Conexiones: +1 cliente ocioso del pooler por servicio desplegado (17 frente a MA
 En modo transaccion un cliente ocioso no retiene conexion del servidor; el maximo por pool (5) no cambia,
 asi que la cuenta contra max_connections=300 queda igual.
 
-M3 · lecturas publicas sin sesion y por que ninguna se cachea todavia (NO medidas bajo carga):
+M3 · lecturas publicas sin sesion. Resultado: «ninguna» se cachea.
   verificarCertificado, verificarSorteo, verificarCadena  la respuesta ES la comprobacion: cacheada dejaria de serlo
-  listarBloques                                           candidata (solo agrega); falta el trafico real para decidir
+  listarBloques                                           unica candidata, medida: su consulta, pgbench 1 cliente 10 s,
+                                                          Postgres 16 local, 104.000 bloques sinteticos (2.000 grupos x 52):
+                                                          media 0,256 ms (3.911 tps), usa ix_bloque_transparencia_grupo_id.
+                                                          Con ese costo no hay nada que ahorrar en la base. No mide la red ni HTTP.
   verPaginaPublica                                        sale con no-store: pausar o retirar tiene que verse ya
   consultarInvitacion, consultarCostoDeOperacion          POST/por datos de quien pregunta

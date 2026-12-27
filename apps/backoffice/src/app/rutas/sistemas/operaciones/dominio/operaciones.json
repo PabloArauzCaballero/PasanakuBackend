@@ -101199,6 +101199,12 @@
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -101438,6 +101444,12 @@
         "codigo": "AP-CU114-16",
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -101686,6 +101698,12 @@
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -101889,6 +101907,12 @@
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -101909,7 +101933,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Pide corregir una factura no cobrada con una nota de credito por su total",
-    "explicacionNegocio": "La factura no cambia. La nota queda PENDIENTE hasta que otra persona la resuelva. Una sola pendiente o aprobada por factura (AP-CU114-14); una factura con cobros se rechaza (AP-CU114-13).",
+    "explicacionNegocio": "La factura no cambia. La nota queda PENDIENTE hasta que otra persona la resuelva. Una sola pendiente o aprobada por factura (AP-CU114-14); una factura con cobros se rechaza (AP-CU114-13), y tambien una de la que erp no aviso la cuenta por cobrar (AP-CU114-17).",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `solicitarCorreccionDeFactura`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -102119,6 +102143,12 @@
         "codigo": "AP-CU114-16",
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -102350,6 +102380,12 @@
         "codigo": "AP-CU114-16",
         "http": null,
         "condicion": "SIN_CORRECCION_PENDIENTE · no existe o ya se resolvio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-17",
+        "http": null,
+        "condicion": "COBROS_SIN_CONFIRMAR · erp no aviso la cuenta por cobrar de la factura: no se corrige",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
