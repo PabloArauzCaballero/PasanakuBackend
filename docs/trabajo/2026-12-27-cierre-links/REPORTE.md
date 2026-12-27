@@ -186,3 +186,41 @@ E10 H5 (una conexión ociosa por servicio) **no quedó aplicado**: el control `s
 - Verde: `erp` y `publicidad` (test, webTest, integrationTest, testBarrido), `contractTest`, `spotlessCheck`, `verificar_*`.
 - Despliegue: `erp` y `publicidad` juntos; el tópico nuevo y su cola muerta antes que ellos.
 - Para Contabilidad, sin resolver: factura cobrada en parte o de más, y anulaciones confirmadas antes de este aviso.
+
+## Ensayos de la octava
+
+- `ensayo_metricas.py`: 45 de 45, con tres casos de `ALR-83`. `ensayo_alarmas.sh`: 8 fallas, las mismas sin este cambio
+  (base `e518490994`); no evalúa reglas de Prometheus. `ALR-83` no aparece en otra rama; la unión de la séptima llega a `ALR-77`.
+- Recorrido con `erp` y `publicidad` como procesos, PostgreSQL y Kafka descartables, interruptor encendido solo ahí, tokens de
+  prueba y datos sintéticos sembrados por SQL. Sin gateway, sin `identidad` ni almacén de archivos.
+  - Nota: corrección pedida y aprobada por dos personas, saldo de la cuenta vieja 0, la siguiente factura 100 y una liquidación
+    más no vuelve a facturar (2 facturas, 200).
+  - Anulación: con la anulación pendiente no se refactura; confirmada, se factura 70 una vez (2 facturas, 140).
+
+## Para Contabilidad: dos casos sin regla
+
+La corrección de una factura es siempre por el total. Si ya hay un cobro, `publicidad` no deja pedirla. Si el cobro llega
+mientras se aprueba, la nota no entra y la cuenta queda sin poder cobrarse hasta que alguien decida.
+
+### Cobrada en parte (la factura está mal y el anunciante ya pagó una parte)
+
+| Opción | Qué pasa | Costo |
+| --- | --- | --- |
+| 1. Saldo a favor | Se anula toda la factura; lo pagado queda a nombre del anunciante y se descuenta de la siguiente. | Hay que construir el saldo a favor. |
+| 2. Nota por lo que falta | Lo pagado queda como pagado y se anula solo el resto. | Hay que construir notas parciales y cambiar cómo se vuelve a facturar. |
+| 3. Devolver | Se devuelve lo pagado y se anula toda la factura. | Sale plata; hay que construir el registro de la devolución. |
+
+**Recomendación:** la 1. No mueve plata y sirve también para el caso siguiente.
+
+### Cobrada de más (el anunciante pagó algo que no correspondía)
+
+| Opción | Qué pasa | Costo |
+| --- | --- | --- |
+| 1. Saldo a favor | Se descuenta de las próximas facturas. | Igual que arriba. |
+| 2. Devolver | Se le devuelve la diferencia. | Sale plata y necesita cuenta verificada y dos personas. |
+| 3. Manual | Contabilidad lo arregla fuera del sistema. | El sistema no lo muestra y queda sin rastro propio. |
+
+**Recomendación:** la 1; la 2 cuando el anunciante la pida o no vaya a tener más facturas.
+
+Antes de decidir: confirmar con quien lleve impuestos qué documento fiscal exige cada opción. Mientras no haya decisión, no
+anular el cobro para destrabar: anularlo dice que la plata nunca entró.
