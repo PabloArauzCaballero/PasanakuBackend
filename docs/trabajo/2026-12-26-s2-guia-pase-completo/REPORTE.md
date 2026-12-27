@@ -1,7 +1,17 @@
 > **AVANCE: 13 / 16 — 81,3 %.**
 
-> **CORRECCIONES del 27/12, tras la revisión independiente de `a678cb2f9`. Este recuadro manda sobre lo que sigue.**
-> - **Guiones: `1744ed7e091a9ca135cee0823e29d36d3d6fc73f`.** `guiones/PASE` sigue en `33248b721`: falta el código final.
+> **CÓDIGO FINAL, 27/12, 05:15 UTC. Este recuadro manda sobre lo que sigue.**
+> - **Código del pase: `4d162bbba47dc5d6360f4620990938c989d1131c`. Guiones: `da9ebe61642614f4011ecf6300835e0baa567ec7`.**
+> - **Piezas:** se exigen las de la tercera tanda (286, 307, 111, 65/208, 245, 284/181, 218, 216, 120/277 y 116). Afuera: la cuota con código, la 127 y corregir una cuenta rechazada.
+> - **`desplegar`** exige que la última `preparar` haya terminado en `SEGUIR`. La lista de cargos se reemplaza solo si el juicio la acepta.
+> - **Reinicios:** quedan anotados desde `desplegar`. El primero se muestra siempre como `AVISAR`; el segundo del mismo servicio es `PARAR` y no se borra repitiendo. Un servicio detenido también frena.
+> - **Variables:** `preparar` y `cerrar` frenan si `CRIBADO_LISTAS_SIMULADAS` o `CRIBADO_DOBLE_DISPONIBLE` no están en `true`.
+> - **Pruebas, sin red** ([salida](./evidencia/bateria-da9ebe616.txt)): `revision` 56 de 56 con los guiones finales. `frenos` 29 de 29, `fallas` 34 de 34 y los cortes de `desplegar` con `90639a32d`, dos cambios chicos antes. Con los guiones de antes, `revision` da 12 `MAL`.
+> - **Datos, de `2cb096d08` a `4d162bbba`** ([salida](./evidencia/ensayo-de-datos-4d162bbba.txt)): ninguna tabla pierde filas, ninguna columna borrada, y la vuelta atrás queda igual al punto de partida.
+> - **Falta:** la corrida del CI de ese código, que a las 05:12 UTC no había terminado; construir la imagen del ensayo 3-B, que sin red no se puede; y el servidor real.
+
+> **CORRECCIONES del 27/12, tras la revisión independiente de `a678cb2f9`.**
+> -**Guiones: `1744ed7e091a9ca135cee0823e29d36d3d6fc73f`.** `guiones/PASE` sigue en `33248b721`: falta el código final.
 > - **Reinicios:** `confirmar` compara con la cuenta tomada al terminar `desplegar`, contenedor por contenedor. Frena si sube o si no está sano; los viejos los avisa `preparar`.
 > - **Dinero que no cuadra:** `preparar` lo avisa y `cerrar` lo anota fila por fila. `confirmar` frena solo por filas nuevas, aunque la cantidad sea la misma, y muestra las viejas como `AVISAR`.
 > - **Un cargo cambiado después de `preparar`:** `desplegar` dice la salida, y `preparar` se puede repetir con TEST cerrado y la fusión hecha.

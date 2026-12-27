@@ -1,0 +1,17 @@
+[04:59:06] 1. base de 2cb096d08: esquema, semillas minimas y de desarrollo
+[04:59:13]    tablas: 537; filas: 2358
+[04:59:13] 2. respaldo y restauracion probada
+[04:59:17]    respaldo 910 ms, restauracion 3111 ms; tablas distintas: 0
+[04:59:17] 3. trabajo de esquema de 4d162bbba, primera pasada
+[04:59:55]    36870 ms; esquema: listo
+[04:59:56]    pierden filas: 0; cambian contenido: 1; ganan filas: 10; columnas borradas: 0
+[04:59:56] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[05:00:36]    tablas que cambian en la segunda: 0
+[05:00:36] 5. deriva contra una base limpia de 4d162bbba
+[05:00:43]    objetos: 13203; lineas de deriva: 0
+[05:00:43] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[05:00:43] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de 2cb096d08 encima
+[05:01:17]    4354 ms; tablas distintas contra el punto de partida: 0
+[05:01:17] fin
