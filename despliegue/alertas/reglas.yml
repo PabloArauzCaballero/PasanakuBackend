@@ -3,7 +3,7 @@
 # Cada regla es DATO: un detector (SQL de solo lectura), un responsable por rol del catalogo
 # sembrado, un procedimiento que existe en el repo, y el evento de notificacion con que se
 # avisa. Lo evalua despliegue/alertas/evaluar_alarmas.py; lo cuida
-# plataforma/comun-pruebas (AlarmasContratoTest) y lo prueba con incidentes inyectados
+# plataforma/comun-pruebas (los Alarmas*ContratoTest) y lo prueba con incidentes inyectados
 # despliegue/ensayos/alarmas/ensayo_alarmas.sh.
 #
 # LOS UMBRALES DE ABAJO SON SINTETICOS (apto_produccion: false). Cuanto tiempo de atraso, de
