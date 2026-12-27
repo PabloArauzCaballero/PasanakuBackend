@@ -6,7 +6,7 @@ tabla: orden_desembolso
 clase: OrdenDesembolso
 modulo: "04 — Entregas de Fondo"
 clave_primaria: [id]
-columnas: 12
+columnas: 19
 fk_salientes: 3
 fk_entrantes: 1
 append_only: false
@@ -32,6 +32,13 @@ append_only: false
 | `clave_idempotencia` | VARCHAR(80) | — | no | — |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `acreditada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `anulada_por` | UUID | — | sí | NULL |
+| `anulada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_anulacion` | VARCHAR(300) | — | sí | NULL |
+| `cancelacion_proveedor_ref` | VARCHAR(80) | — | sí | NULL |
+| `devuelta_en` | TIMESTAMPTZ | — | sí | NULL |
+| `devolucion_ref` | VARCHAR(80) | UQ | sí | UQ, NULL |
+| `motivo_devolucion` | VARCHAR(40) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -40,9 +47,10 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_orden_desembolso_acreditada` | CHECK | `acreditada_en`, `estado`, `referencia_proveedor` |
+| `ck_orden_desembolso_anulada` | CHECK | `anulada_en`, `anulada_por`, `estado`, `motivo_anulacion` |
 | `ck_orden_desembolso_monto` | CHECK | `monto` |
 | `uq_orden_desembolso_clave` | UNIQUE | `entrega_id`, `clave_idempotencia` |
-| `uq_orden_desembolso_entrega_viva` | UNIQUE parcial | `entrega_id` |
+| `uq_orden_desembolso_viva_de_entrega` | UNIQUE parcial | `entrega_id` |
 
 ## Claves foráneas salientes
 

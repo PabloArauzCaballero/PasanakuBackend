@@ -9,7 +9,7 @@ estereotipo: Política configurable
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 0
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -38,10 +38,11 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[indicador_kpi]] | `definicion_indicador_id` | 09 | [[indicador_kpi.definicion_indicador_id → definicion_indicador]] |
+| [[indicador_publicado]] | `definicion_indicador_id` | 09 | [[indicador_publicado.definicion_indicador_id → definicion_indicador]] |
 
 ## Entidades vecinas
 
-[[indicador_kpi]]
+[[indicador_kpi]] · [[indicador_publicado]]
 
 ## Notas del modelo
 

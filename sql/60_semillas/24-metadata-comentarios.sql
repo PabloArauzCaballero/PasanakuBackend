@@ -5521,6 +5521,17 @@ COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS '[NEGO
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_por IS '[NEGOCIO] el operador que la cargó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.declarado_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.beneficiario_final_socio.sustituido_en IS '[NEGOCIO] cuándo dejó de valer; vacío mientras es parte de la declaración vigente. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.representante_legal_anterior IS '[NEGOCIO] quién fue representante legal de un negocio y ya no lo es. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que haber dejado de representar a un negocio no alcance para decidir sobre él (R-PUB-35).. `socio_comercial` guarda solo el representante de hoy; el anterior se perdía si nunca había pasado por un control en listas.
+
+- `socio_comercial_id`: el negocio.
+- `representante_id`: la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo.
+- `reemplazado_en`: cuándo dejó de representarlo. [SISTEMA] Esquema `publicidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.representante_id IS '[NEGOCIO] la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.representante_legal_anterior.reemplazado_en IS '[NEGOCIO] cuándo dejó de representarlo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.actuacion_expediente_kyb IS '[NEGOCIO] quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
 
 **Para qué sirve**: que nadie que cargó algo del expediente lo apruebe (R-PUB-30), y reconstruirlo.. `abierto_por` solo dice quién lo abrió; si otra persona cargaba los documentos y después aprobaba, los cuatro ojos eran dos.
@@ -6137,6 +6148,9 @@ COMMENT ON COLUMN kyc.documento_identidad.fecha_expiracion IS '[NEGOCIO] Marca t
 COMMENT ON COLUMN kyc.documento_identidad.url_anverso IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a anverso. [SISTEMA] varchar(255), opcional, sensibilidad PERSONAL.';
 COMMENT ON COLUMN kyc.documento_identidad.url_reverso IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a reverso. [SISTEMA] varchar(255), opcional, sensibilidad PERSONAL.';
 COMMENT ON COLUMN kyc.documento_identidad.hash_archivo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de archivo. [SISTEMA] varchar(64), opcional, sensibilidad DERIVADO.';
+COMMENT ON COLUMN kyc.documento_identidad.huella_numero IS '[NEGOCIO] Numeración secuencial o identificador numérico de huella. [SISTEMA] varchar(64), opcional, con índice B-tree.';
+COMMENT ON COLUMN kyc.documento_identidad.huella_completa IS '[NEGOCIO] Atributo que representa huella completa en el modelo de `documento_identidad`. [SISTEMA] varchar(64), opcional.';
+COMMENT ON COLUMN kyc.documento_identidad.huella_clave IS '[NEGOCIO] Atributo que representa huella clave en el modelo de `documento_identidad`. [SISTEMA] varchar(16), opcional, sensibilidad SECRETO.';
 COMMENT ON COLUMN kyc.documento_identidad.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON TABLE kyc.verificacion_kyc IS '[NEGOCIO] El proceso de validar ese documento: envío al proveedor, comparación biométrica con selfie, resultado, y revisión manual si hace falta.. Un documento cargado no es un documento verificado. Esta entidad separa el *dato* del *proceso*: guarda quién lo validó (proveedor externo o revisor humano), con qué puntaje biométrico, cuándo, y hasta cuándo vale esa verificación (`vigenteHasta` — los documentos vencen). Cuando un participante reclama que le rechazaron el KYC, `motivoRechazo` y `revisadaPor` son la respuesta. [SISTEMA] Esquema `kyc`, servicio dueño `kyc`.';
 COMMENT ON COLUMN kyc.verificacion_kyc.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';

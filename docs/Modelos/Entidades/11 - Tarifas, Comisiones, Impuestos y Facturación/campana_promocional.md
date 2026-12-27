@@ -8,7 +8,7 @@ modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 1
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -43,10 +43,11 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[aplicacion_promocion]] | `campana_id` | 11 | [[aplicacion_promocion.campana_id → campana_promocional]] |
+| [[destinatario_campana]] | `campana_id` | ↗ 05 | [[destinatario_campana.campana_id → campana_promocional]] |
 
 ## Entidades vecinas
 
-[[aplicacion_promocion]] · [[usuario]]
+[[aplicacion_promocion]] · [[destinatario_campana]] · [[usuario]]
 
 ## Ver también
 

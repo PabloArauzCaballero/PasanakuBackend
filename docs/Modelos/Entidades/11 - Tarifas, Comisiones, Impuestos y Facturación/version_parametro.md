@@ -6,7 +6,7 @@ tabla: version_parametro
 clase: VersionParametro
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
-columnas: 15
+columnas: 18
 fk_salientes: 1
 fk_entrantes: 1
 append_only: false
@@ -33,6 +33,9 @@ append_only: false
 | `propuesto_en` | TIMESTAMPTZ | — | no | — |
 | `aprobado_por` | UUID | — | sí | NULL |
 | `aprobado_en` | TIMESTAMPTZ | — | sí | NULL |
+| `rechazado_por` | UUID | — | sí | NULL |
+| `rechazado_en` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_rechazo` | VARCHAR(500) | — | sí | NULL |
 | `estado` | VARCHAR(12) | IDX | no | CK, IDX |
 | `clave_idempotencia` | UUID | UQ | no | UQ |
 
@@ -44,6 +47,8 @@ append_only: false
 | --- | :-: | --- |
 | `ck_version_parametro_aprobada_completa` | CHECK | `aprobado_en`, `aprobado_por`, `estado` |
 | `ck_version_parametro_cuatro_ojos` | CHECK | `aprobado_por`, `propuesto_por` |
+| `ck_version_parametro_rechazada_completa` | CHECK | `estado`, `motivo_rechazo`, `rechazado_en`, `rechazado_por` |
+| `ck_version_parametro_rechazo_cuatro_ojos` | CHECK | `propuesto_por`, `rechazado_por` |
 | `ck_version_parametro_valor` | CHECK | `valor` |
 
 ## Claves foráneas salientes

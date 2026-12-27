@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 18
 fk_salientes: 5
-fk_entrantes: 4
+fk_entrantes: 3
 append_only: false
 ---
 
@@ -39,6 +39,14 @@ append_only: false
 | `fecha_prescripcion` | DATE | IDX | no | IDX |
 | `dias_vencida` | SMALLINT | — | no | — |
 | `version` | INTEGER | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_deuda_participante_moneda` | CHECK | `moneda` |
 
 ## Claves foráneas salientes
 

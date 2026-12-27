@@ -26,11 +26,19 @@ append_only: true
 | `estado_anterior` | VARCHAR(30) | — | sí | NULL |
 | `estado_nuevo` | VARCHAR(30) | — | no | — |
 | `motivo` | VARCHAR(300) | — | no | — |
-| `motivo_anulacion` | VARCHAR(25) | CK | sí | CK, NULL |
+| `motivo_anulacion` | VARCHAR(25) | — | sí | CK, NULL |
 | `monto_asociado` | DECIMAL(14,2) | — | sí | NULL |
 | `ejecutado_por` | UUID | FK | sí | FK, NULL |
 | `es_automatico` | BOOLEAN | — | no | — |
 | `fecha_hora` | TIMESTAMPTZ | IDX | no | IDX |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_historial_incumplimiento_motivo_anulacion` | CHECK | `estado_nuevo`, `motivo_anulacion` |
 
 ## Claves foráneas salientes
 

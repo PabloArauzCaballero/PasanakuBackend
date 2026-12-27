@@ -6,7 +6,7 @@ tabla: solicitud_retiro
 clase: SolicitudRetiro
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 9
+columnas: 13
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -29,6 +29,10 @@ append_only: false
 | `plan_regularizacion_id` | UUID | FK | sí | FK, NULL |
 | `requiere_reemplazo` | BOOLEAN | — | no | — |
 | `liquidacion_calculada` | DECIMAL(14,2) | — | no | — |
+| `moneda` | CHAR(3) | — | sí | NULL |
+| `deuda_al_irse` | DECIMAL(14,2) | — | sí | NULL |
+| `ya_habia_cobrado` | BOOLEAN | — | sí | NULL |
+| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -37,6 +41,8 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_retiro_deudor_con_plan` | CHECK | `estado`, `plan_regularizacion_id`, `posicion` |
+| `ck_solicitud_retiro_moneda` | CHECK | `moneda` |
+| `uq_solicitud_retiro_idem` | UNIQUE | `participante_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

@@ -45,6 +45,7 @@ append_only: false
 | --- | :-: | --- |
 | `ck_aviso_de_mora_espera_con_fecha` | CHECK | `espera`, `esperando_desde` |
 | `ck_aviso_de_mora_por_confirmar` | CHECK | `estado`, `registro_id` |
+| `ix_aviso_de_mora_por_retomar` | INDEX parcial | `proximo_intento_en`, `id` |
 | `uq_aviso_de_mora_obligacion` | UNIQUE | `obligacion_id` |
 
 ## Claves foráneas salientes

@@ -51,7 +51,9 @@ append_only: false
 | --- | :-: | --- |
 | `ck_concepto_metodo` | CHECK | `metodo_calculo`, `valor_fijo`, `valor_porcentual` |
 | `ck_concepto_piso_techo` | CHECK | `monto_maximo`, `monto_minimo` |
+| `ck_concepto_porcentual_fraccion` | CHECK | `valor_porcentual` |
 | `ck_concepto_precio_final` | CHECK | `gravado_iva`, `precio_incluye_impuesto`, `sujeto_obligado` |
+| `uq_concepto_tarifa_hecho_orden` | UNIQUE parcial | `tarifario_id`, `hecho_generador_id`, `orden_aplicacion` |
 
 ## Claves foráneas salientes
 

@@ -62,6 +62,7 @@ public abstract class PruebaDeIdempotenciaPersistida {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        registro.add("DOCUMENTO_HUELLA_CLAVE", () -> "");
         registro.add("aportaya.idempotencia.persistida", () -> "true");
     }
 

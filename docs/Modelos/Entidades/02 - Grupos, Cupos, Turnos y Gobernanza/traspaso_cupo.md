@@ -6,7 +6,7 @@ tabla: traspaso_cupo
 clase: TraspasoCupo
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 10
+columnas: 11
 fk_salientes: 4
 fk_entrantes: 0
 append_only: false
@@ -25,11 +25,20 @@ append_only: false
 | `participante_origen_id` | UUID | FK | no | FK |
 | `participante_destino_id` | UUID | FK | no | FK |
 | `motivo` | VARCHAR(30) | — | no | CK |
-| `deuda_transferida` | DECIMAL(14,2) | — | no | — |
+| `deuda_transferida` | DECIMAL(14,2) | — | no | CK: >= 0 |
+| `moneda` | CHAR(3) | — | sí | NULL |
 | `derecho_cobro_transferido` | BOOLEAN | — | no | — |
 | `aprobado_por_acuerdo_id` | UUID | FK | sí | FK, NULL |
 | `fecha` | TIMESTAMPTZ | — | no | — |
 | `revertido_en` | TIMESTAMPTZ | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_traspaso_cupo_moneda` | CHECK | `moneda` |
 
 ## Claves foráneas salientes
 

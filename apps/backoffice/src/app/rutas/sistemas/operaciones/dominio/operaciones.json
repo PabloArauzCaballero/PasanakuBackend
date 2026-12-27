@@ -65206,6 +65206,27 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo fechaExpiracion de la operación"
+        },
+        {
+          "nombre": "huellaNumero",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Resumen con clave del numero, para el cribado (condicion 125). Sin el, el documento queda sin comparar"
+        },
+        {
+          "nombre": "huellaCompleta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Campo huellaCompleta de la operación"
+        },
+        {
+          "nombre": "huellaClave",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-f]{16}$",
+          "descripcion": "Campo huellaClave de la operación"
         }
       ]
     },
@@ -65227,7 +65248,10 @@
       "numeroCifrado": "Ejemplo de texto",
       "paisEmision": "Ejemplo de texto",
       "lugarExpedicion": "LP",
-      "fechaExpiracion": "2026-10-20"
+      "fechaExpiracion": "2026-10-20",
+      "huellaNumero": "Ejemplo de texto",
+      "huellaCompleta": "Ejemplo de texto",
+      "huellaClave": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -65712,6 +65736,121 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "No es la identidad de servicio de identidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "kyc-compararDocumento",
+    "servicio": "kyc",
+    "metodo": "POST",
+    "ruta": "/kyc/documentos/comparacion",
+    "operationId": "compararDocumento",
+    "modulo": "kyc",
+    "cu": "CU-145",
+    "proposito": "[INTERNA · SOLO publicidad] Si alguno de estos documentos es de esa persona",
+    "explicacionNegocio": "Condicion 190 (CU-145): publicidad manda los documentos declarados de los duenos de un negocio y kyc contesta si alguno es de esa persona, sin decir cual. Se mira contra todos sus documentos, tambien los rechazados y los anteriores, sin mirar tipo ni pais. `MISMO_NUMERO`: el numero coincide y la extension o el complemento difieren o no se conocen. `SIN_COMPARAR`: ninguno coincide, pero la persona no tiene documento o tiene alguno que no se puede comparar; NO quiere decir que sea ajena. A lo sumo 20 documentos por pedido, que no se guardan. Cada consulta deja su rastro de lectura. Exige la identidad de servicio SERVICIO_PUBLICIDAD; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `compararDocumento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "kyc",
+        "tabla": "verificacion_kyc",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `verificacion_kyc` al invocar `compararDocumento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "kyc",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ComparacionDeDocumento",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "documentos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentos de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResultadoDeComparacion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: IGUAL, MISMO_NUMERO, DISTINTO, SIN_COMPARAR",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "documentos": [
+        "Ejemplo de texto"
+      ]
+    },
+    "payloadRespuesta": {
+      "resultado": "IGUAL"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cuanto coincide",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Ningun documento, mas de 20 o uno demasiado largo. El mensaje no repite el documento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la identidad de servicio de publicidad",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-17, este ambiente no tiene la clave para comparar. No es «no coincide»",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -101465,6 +101604,14 @@
         "tabla": "representante_socio_comercial",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `representante_socio_comercial` al invocar `designarRepresentanteLegal`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "representante_legal_anterior",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `representante_legal_anterior` al invocar `designarRepresentanteLegal`.",
         "principal": true,
         "auditoria": false
       },

@@ -7,7 +7,7 @@ clase: LiquidacionIngresos
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 17
+columnas: 18
 fk_salientes: 2
 fk_entrantes: 1
 append_only: false
@@ -22,7 +22,7 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `periodo` | CHAR(7) | UQ | no | UQ |
+| `periodo` | CHAR(7) | UQ | no | UQ+moneda |
 | `fecha_inicio` | DATE | — | no | — |
 | `fecha_fin` | DATE | — | no | — |
 | `total_devengado` | DECIMAL(16,2) | — | no | — |
@@ -33,11 +33,21 @@ append_only: false
 | `total_impuestos` | DECIMAL(16,2) | — | no | — |
 | `total_costo_proveedores` | DECIMAL(16,2) | — | no | — |
 | `ingreso_neto` | DECIMAL(16,2) | — | no | GENERATED |
+| `moneda` | CHAR(3) | — | sí | NULL |
 | `cantidad_operaciones` | INTEGER | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `cerrada_por` | UUID | FK | sí | FK, NULL |
 | `cerrada_en` | TIMESTAMPTZ | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_liquidacion_ingresos_moneda` | CHECK | `moneda` |
+| `ex_liquidacion_ingresos_mes_vacio` | EXCLUDE | `moneda`, `periodo` |
 
 ## Claves foráneas salientes
 

@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 14
 fk_salientes: 2
-fk_entrantes: 4
+fk_entrantes: 5
 append_only: false
 ---
 
@@ -59,11 +59,12 @@ append_only: false
 | [[enlace_pago_notificado]] | `orden_cobro_id` | ↗ 05 | [[enlace_pago_notificado.orden_cobro_id → orden_cobro]] |
 | [[enlace_pago_rapido]] | `orden_cobro_id` | 03 | [[enlace_pago_rapido.orden_cobro_id → orden_cobro]] |
 | [[intento_pago]] | `orden_cobro_id` | 03 | [[intento_pago.orden_cobro_id → orden_cobro]] |
+| [[pago_sin_aplicar]] | `orden_cobro_id` | 03 | [[pago_sin_aplicar.orden_cobro_id → orden_cobro]] |
 | [[qr_cobro]] | `orden_cobro_id` | 03 | [[qr_cobro.orden_cobro_id → orden_cobro]] |
 
 ## Entidades vecinas
 
-[[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_pago]] · [[obligacion_aporte]] · [[proveedor_pago]] · [[qr_cobro]]
+[[enlace_pago_notificado]] · [[enlace_pago_rapido]] · [[intento_pago]] · [[obligacion_aporte]] · [[pago_sin_aplicar]] · [[proveedor_pago]] · [[qr_cobro]]
 
 ## Ver también
 

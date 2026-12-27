@@ -7,7 +7,7 @@ clase: ObligacionAporte
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 22
+columnas: 23
 fk_salientes: 7
 fk_entrantes: 8
 append_only: false
@@ -42,6 +42,7 @@ append_only: false
 | `fecha_fin_gracia` | DATE | — | no | — |
 | `fecha_pago_efectivo` | TIMESTAMPTZ | — | sí | NULL |
 | `dias_mora` | SMALLINT | — | no | — |
+| `titular_usuario_id` | UUID | — | sí | NULL |
 | `version` | INTEGER | — | no | — |
 
 ## Reglas del catálogo
@@ -73,12 +74,13 @@ append_only: false
 | [[obligacion_aporte]] | `obligacion_origen_id` | 03 | [[obligacion_aporte.obligacion_origen_id → obligacion_aporte]] |
 | [[orden_cobro]] | `obligacion_id` | 03 | [[orden_cobro.obligacion_id → obligacion_aporte]] |
 | [[pago]] | `obligacion_id` | 03 | [[pago.obligacion_id → obligacion_aporte]] |
+| [[pago_sin_aplicar]] | `obligacion_id` | 03 | [[pago_sin_aplicar.obligacion_id → obligacion_aporte]] |
 | [[registro_incumplimiento]] | `obligacion_id` | ↗ 08 | [[registro_incumplimiento.obligacion_id → obligacion_aporte]] |
 | [[transferencia_p2p]] | `obligacion_id` | ↗ 10 | [[transferencia_p2p.obligacion_id → obligacion_aporte]] |
 
 ## Entidades vecinas
 
-[[cargo_comision]] · [[cobertura_incumplimiento]] · [[cupo]] · [[grupo]] · [[obligacion_aporte]] · [[orden_cobro]] · [[pago]] · [[participante]] · [[periodo]] · [[plan_regularizacion]] · [[politica_mora]] · [[registro_incumplimiento]] · [[transferencia_p2p]]
+[[cargo_comision]] · [[cobertura_incumplimiento]] · [[cupo]] · [[grupo]] · [[obligacion_aporte]] · [[orden_cobro]] · [[pago]] · [[pago_sin_aplicar]] · [[participante]] · [[periodo]] · [[plan_regularizacion]] · [[politica_mora]] · [[registro_incumplimiento]] · [[transferencia_p2p]]
 
 ## Notas del modelo
 

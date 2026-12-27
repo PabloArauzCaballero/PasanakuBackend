@@ -31,6 +31,15 @@ append_only: false
 | `vigente_desde` | DATE | — | no | — |
 | `vigente_hasta` | DATE | — | sí | NULL |
 
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_impuesto_alicuota_fraccion` | CHECK | `alicuota` |
+| `ex_impuesto_vigencia` | EXCLUDE | `codigo`, `vigente_desde`, `vigente_hasta` |
+
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |

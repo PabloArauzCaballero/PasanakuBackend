@@ -22,7 +22,7 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `usuario_id` | UUID | FK UQ | no | FK, UQ |
+| `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `modelo_id` | UUID | FK | no | FK |
 | `puntaje` | DECIMAL(6,2) | IDX | no | IDX |
 | `nivel_confianza` | VARCHAR(20) | IDX | no | CK, IDX |
@@ -47,6 +47,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ex_puntaje_vigente` | EXCLUDE | `usuario_id`, `vigente_desde`, `vigente_hasta` |
+| `uq_puntaje_reputacion_vigente` | UNIQUE parcial | `usuario_id` |
 
 ## Claves foráneas salientes
 

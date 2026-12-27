@@ -7669,6 +7669,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, y quien lo quita queda registrado | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-35 | Quien deja de ser representante legal de un negocio queda registrado en la misma escritura y no se borra: sigue contando como parte de ese negocio | Segregación de funciones · condición 190 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -8297,6 +8298,20 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_compra_a_aliado_sucursal
   BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
+
+-- R-PUB-35 · el representante reemplazado queda anotado en la misma escritura, venga de donde venga el cambio.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_representante_reemplazado() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO publicidad.representante_legal_anterior (socio_comercial_id, representante_id, reemplazado_en)
+  VALUES (OLD.id, OLD.representante_legal_id, now());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_representante_reemplazado
+  AFTER UPDATE OF representante_legal_id ON publicidad.socio_comercial
+  FOR EACH ROW WHEN (OLD.representante_legal_id IS NOT NULL
+                     AND NEW.representante_legal_id IS DISTINCT FROM OLD.representante_legal_id)
+  EXECUTE FUNCTION publicidad.fn_pub_representante_reemplazado();
 
 -- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
 ALTER TABLE publicidad.sucursal_usuario_socio

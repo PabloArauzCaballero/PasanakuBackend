@@ -41,6 +41,7 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_cxc_cobrado` | CHECK | `monto`, `monto_cobrado` |
+| `uq_cuenta_por_cobrar_factura_publicidad` | UNIQUE parcial | `origen_id` |
 
 ## Claves foráneas salientes
 

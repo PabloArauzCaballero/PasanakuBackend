@@ -6,7 +6,7 @@ tabla: grupo_error_cliente
 clase: GrupoErrorCliente
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
 clave_primaria: [id]
-columnas: 14
+columnas: 15
 fk_salientes: 0
 fk_entrantes: 1
 append_only: false
@@ -32,6 +32,7 @@ append_only: false
 | `primera_vez_en` | TIMESTAMPTZ | — | no | — |
 | `ultima_vez_en` | TIMESTAMPTZ | IDX | no | IDX |
 | `ultima_version` | VARCHAR(40) | — | no | — |
+| `versiones_vistas` | JSONB | — | sí | NULL |
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
 | `version` | INTEGER | — | no | — |
 

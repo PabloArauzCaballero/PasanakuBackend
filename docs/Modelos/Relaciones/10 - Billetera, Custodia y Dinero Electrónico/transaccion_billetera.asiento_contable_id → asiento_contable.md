@@ -25,7 +25,7 @@ cardinalidad: "no declarada en el diagrama"
 | Columna | `asiento_contable_id` — UUID |
 | Cardinalidad | no declarada en el diagrama |
 | Obligatoria | no (admite NULL) |
-| Uno a uno | no |
+| Uno a uno | sí (columna UNIQUE) |
 | Cruza módulos | sí ↗ |
 
 > [!info] Referencia entre módulos

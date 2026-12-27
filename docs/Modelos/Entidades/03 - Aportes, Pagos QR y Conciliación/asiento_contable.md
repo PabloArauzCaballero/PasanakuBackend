@@ -9,7 +9,7 @@ modulo: "03 — Aportes, Pagos QR y Conciliación"
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 4
-fk_entrantes: 12
+fk_entrantes: 14
 append_only: true
 ---
 
@@ -30,7 +30,7 @@ append_only: true
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `periodo_contable_id` | UUID | FK IDX | sí | FK, NULL, IDX, M13 |
 | `estado` | VARCHAR(15) | — | no | CK |
-| `asiento_reversa_id` | UUID | FK | sí | FK, NULL |
+| `asiento_reversa_id` | UUID | FK UQ | sí | FK, NULL |
 | `registrado_por` | UUID | FK | sí | FK, NULL |
 
 ## Reglas del catálogo
@@ -41,6 +41,9 @@ append_only: true
 | --- | :-: | --- |
 | `ck_asiento_reversa_distinta` | CHECK | `asiento_reversa_id`, `id` |
 | `ck_asiento_reversado_enlazado` | CHECK | `asiento_reversa_id`, `estado` |
+| `ix_asiento_contable_sin_periodo` | INDEX parcial | `fecha` |
+| `uq_asiento_contable_documento_erp` | UNIQUE parcial | `origen_tipo`, `origen_id` |
+| `uq_asiento_contable_reversa_unica` | UNIQUE | `asiento_reversa_id` |
 
 ## Claves foráneas salientes
 
@@ -61,16 +64,18 @@ append_only: true
 | [[cobro_cuenta_por_cobrar]] | `asiento_contable_id` | ↗ 13 | [[cobro_cuenta_por_cobrar.asiento_contable_id → asiento_contable]] |
 | [[depreciacion_activo]] | `asiento_contable_id` | ↗ 13 | [[depreciacion_activo.asiento_contable_id → asiento_contable]] |
 | [[devengo_comision]] | `asiento_contable_id` | ↗ 11 | [[devengo_comision.asiento_contable_id → asiento_contable]] |
+| [[enlace_asiento_documento]] | `asiento_contable_id` | ↗ 13 | [[enlace_asiento_documento.asiento_contable_id → asiento_contable]] |
 | [[factura_proveedor]] | `asiento_contable_id` | ↗ 13 | [[factura_proveedor.asiento_contable_id → asiento_contable]] |
 | [[liquidacion_ingresos]] | `asiento_contable_id` | ↗ 11 | [[liquidacion_ingresos.asiento_contable_id → asiento_contable]] |
 | [[movimiento_contable]] | `asiento_id` | 03 | [[movimiento_contable.asiento_id → asiento_contable]] |
 | [[movimiento_fondo]] | `asiento_contable_id` | ↗ 08 | [[movimiento_fondo.asiento_contable_id → asiento_contable]] |
 | [[pago_a_proveedor]] | `asiento_contable_id` | ↗ 13 | [[pago_a_proveedor.asiento_contable_id → asiento_contable]] |
+| [[recarga_sin_acreditar]] | `asiento_contable_id` | ↗ 10 | [[recarga_sin_acreditar.asiento_contable_id → asiento_contable]] |
 | [[transaccion_billetera]] | `asiento_contable_id` | ↗ 10 | [[transaccion_billetera.asiento_contable_id → asiento_contable]] |
 
 ## Entidades vecinas
 
-[[asiento_contable]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[cobro_cuenta_por_cobrar]] · [[depreciacion_activo]] · [[devengo_comision]] · [[factura_proveedor]] · [[grupo]] · [[liquidacion_ingresos]] · [[movimiento_contable]] · [[movimiento_fondo]] · [[pago_a_proveedor]] · [[periodo_contable]] · [[transaccion_billetera]] · [[usuario]]
+[[asiento_contable]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[cobro_cuenta_por_cobrar]] · [[depreciacion_activo]] · [[devengo_comision]] · [[enlace_asiento_documento]] · [[factura_proveedor]] · [[grupo]] · [[liquidacion_ingresos]] · [[movimiento_contable]] · [[movimiento_fondo]] · [[pago_a_proveedor]] · [[periodo_contable]] · [[recarga_sin_acreditar]] · [[transaccion_billetera]] · [[usuario]]
 
 ## Notas del modelo
 

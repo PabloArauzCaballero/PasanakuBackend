@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
-entidades: 52
+entidades: 54
 ---
 
 # 12 — Cumplimiento Regulatorio y Consumidor Financiero · entidades
 
-Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimiento_asfi]].
+Las **54 tablas** de este módulo. Justificación de negocio en [[12_cumplimiento_asfi]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -17,12 +17,12 @@ Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[matriz_riesgo_lft]] | 10 | 1 | 2 |
 | [[factor_riesgo_evaluado]] | 8 | 2 | 0 |
 | [[calificacion_riesgo_cliente]] | 13 | 3 | 2 |
-| [[debida_diligencia]] | 14 | 5 | 0 |
+| [[debida_diligencia]] | 14 | 4 | 0 |
 | [[perfil_transaccional]] | 12 | 1 | 1 |
 | [[desvio_perfil]] | 12 | 3 | 0 |
 | [[declaracion_pep]] | 12 | 2 | 0 |
-| [[beneficiario_final]] | 8 | 1 | 0 |
-| [[declaracion_origen_fondos]] | 12 | 3 | 1 |
+| [[beneficiario_final]] | 9 | 1 | 0 |
+| [[declaracion_origen_fondos]] | 13 | 3 | 1 |
 | [[revision_periodica_kyc]] | 8 | 3 | 0 |
 | [[expediente_cliente]] | 9 | 2 | 0 |
 | [[regla_monitoreo_lft]] | 14 | 1 | 1 |
@@ -30,16 +30,17 @@ Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[caso_investigacion_lft]] | 15 | 4 | 1 |
 | [[umbral_reporte_uif]] | 13 | 0 | 1 |
 | [[registro_operacion_relevante]] | 25 | 6 | 1 |
+| [[operacion_evaluada_uif]] | 16 | 0 | 0 |
 | [[catalogo_reporte_regulatorio]] | 10 | 0 | 1 |
-| [[reporte_regulatorio]] | 15 | 4 | 2 |
+| [[reporte_regulatorio]] | 16 | 4 | 2 |
 | [[envio_regulatorio]] | 10 | 2 | 1 |
 | [[observacion_regulatoria]] | 13 | 2 | 0 |
-| [[requerimiento_autoridad]] | 14 | 3 | 0 |
+| [[requerimiento_autoridad]] | 17 | 5 | 0 |
 | [[contrato_adhesion]] | 13 | 1 | 1 |
 | [[aceptacion_contrato]] | 9 | 4 | 0 |
 | [[documento_publicado]] | 9 | 1 | 0 |
 | [[punto_reclamo]] | 7 | 1 | 1 |
-| [[reclamo_cliente]] | 25 | 5 | 2 |
+| [[reclamo_cliente]] | 27 | 5 | 2 |
 | [[instancia_reclamo]] | 9 | 1 | 0 |
 | [[evento_riesgo_operativo]] | 18 | 2 | 2 |
 | [[control_interno]] | 10 | 1 | 1 |
@@ -50,7 +51,7 @@ Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[oficial_cumplimiento]] | 8 | 1 | 0 |
 | [[capacitacion_cumplimiento]] | 10 | 1 | 0 |
 | [[licencia_regulatoria]] | 14 | 1 | 1 |
-| [[entorno_prueba_regulado]] | 11 | 1 | 0 |
+| [[entorno_prueba_regulado]] | 12 | 1 | 0 |
 | [[comite_gobierno]] | 6 | 0 | 1 |
 | [[acta_comite]] | 11 | 2 | 3 |
 | [[politica_interna]] | 13 | 2 | 1 |
@@ -66,4 +67,4 @@ Las **52 tablas** de este módulo. Justificación de negocio en [[12_cumplimient
 | [[reporte_operacion_sospechosa]] | 10 | 2 | 2 |
 | [[lista_restrictiva_externa]] | 5 | 0 | 1 |
 | [[coincidencia_lista]] | 8 | 3 | 0 |
-| [[cribado_contraparte]] | 12 | 2 | 0 |
+| [[cribado_contraparte]] | 13 | 2 | 0 |

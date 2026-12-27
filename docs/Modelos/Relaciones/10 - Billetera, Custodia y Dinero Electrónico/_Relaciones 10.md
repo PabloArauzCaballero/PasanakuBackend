@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/10-billetera-custodia-y-dinero-electronico
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
-relaciones_fk: 69
+relaciones_fk: 79
 ---
 
 # 10 — Billetera, Custodia y Dinero Electrónico · relaciones
 
-Las **69 claves foráneas** que salen de las tablas de este módulo.
+Las **79 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -32,12 +32,15 @@ Las **69 claves foráneas** que salen de las tablas de este módulo.
 | [[descuadre_custodia.conciliacion_custodia_id → conciliacion_custodia]] | [[conciliacion_custodia]] | — | no |
 | [[descuadre_custodia.incidente_operativo_id → incidente_operativo]] | [[incidente_operativo]] | ↗ 09 | sí |
 | [[descuadre_custodia.resuelto_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[devolucion_de_movimiento.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
+| [[devolucion_de_movimiento.transaccion_original_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |
 | [[estado_cuenta_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
+| [[estado_cuenta_billetera.solicitado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[evaluacion_antifraude.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[evaluacion_antifraude.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[evaluacion_antifraude.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
 | [[evidencia_mfa_consumida.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[instrumento_fondeo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[movimiento_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[movimiento_billetera.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |
 | [[movimiento_custodia.cuenta_custodia_id → cuenta_custodia]] | [[cuenta_custodia]] | — | no |
@@ -57,7 +60,13 @@ Las **69 claves foráneas** que salen de las tablas de este módulo.
 | [[politica_billetera.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[qr_transferencia.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[qr_transferencia.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
+| [[recarga_sin_acreditar.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
+| [[recarga_sin_acreditar.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
+| [[recarga_sin_acreditar.orden_recarga_id → orden_recarga]] | [[orden_recarga]] | — | no |
+| [[recarga_sin_acreditar.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
 | [[regla_antifraude.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[reparto_del_cierre.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | — | sí |
+| [[resolucion_recarga_sin_acreditar.recarga_sin_acreditar_id → recarga_sin_acreditar]] | [[recarga_sin_acreditar]] | — | no |
 | [[respuesta_idempotente.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[retencion_saldo.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[retencion_saldo.liberada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -70,6 +79,7 @@ Las **69 claves foráneas** que salen de las tablas de este módulo.
 | [[solicitud_cierre_billetera.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | — | no |
 | [[solicitud_cierre_billetera.orden_retiro_id → orden_retiro]] | [[orden_retiro]] | — | sí |
 | [[solicitud_reverso.autorizada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[solicitud_reverso.rechazada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[solicitud_reverso.reverso_transaccion_id → reverso_transaccion]] | [[reverso_transaccion]] | — | sí |
 | [[solicitud_reverso.solicitada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[solicitud_reverso.transaccion_original_id → transaccion_billetera]] | [[transaccion_billetera]] | — | no |

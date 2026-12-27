@@ -8,7 +8,7 @@ modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
 columnas: 16
 fk_salientes: 2
-fk_entrantes: 8
+fk_entrantes: 7
 append_only: false
 ---
 

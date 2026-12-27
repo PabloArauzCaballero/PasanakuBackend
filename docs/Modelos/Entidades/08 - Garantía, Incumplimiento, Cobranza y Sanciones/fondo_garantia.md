@@ -7,9 +7,9 @@ clase: FondoGarantia
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 14
-fk_salientes: 3
-fk_entrantes: 3
+columnas: 13
+fk_salientes: 2
+fk_entrantes: 4
 append_only: false
 ---
 
@@ -24,7 +24,6 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `ambito` | VARCHAR(20) | — | no | CK |
 | `grupo_id` | UUID | FK UQ | sí | FK, NULL, UQ parcial |
-| `politica_cobertura_id` | UUID | FK | no | FK |
 | `cuenta_contable_id` | UUID | FK | no | FK, M3 |
 | `moneda` | CHAR(3) | — | no | — |
 | `saldo_disponible` | DECIMAL(16,2) | — | no | CK: >= 0 |
@@ -49,11 +48,12 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[cobertura_incumplimiento]] | `fondo_id` | 08 | [[cobertura_incumplimiento.fondo_id → fondo_garantia]] |
 | [[devolucion_fondo]] | `fondo_id` | 08 | [[devolucion_fondo.fondo_id → fondo_garantia]] |
+| [[devolucion_sin_saldo]] | `fondo_id` | 08 | [[devolucion_sin_saldo.fondo_id → fondo_garantia]] |
 | [[movimiento_fondo]] | `fondo_id` | 08 | [[movimiento_fondo.fondo_id → fondo_garantia]] |
 
 ## Entidades vecinas
 
-[[cobertura_incumplimiento]] · [[cuenta_contable]] · [[devolucion_fondo]] · [[grupo]] · [[movimiento_fondo]]
+[[cobertura_incumplimiento]] · [[cuenta_contable]] · [[devolucion_fondo]] · [[devolucion_sin_saldo]] · [[grupo]] · [[movimiento_fondo]]
 
 ## Ver también
 

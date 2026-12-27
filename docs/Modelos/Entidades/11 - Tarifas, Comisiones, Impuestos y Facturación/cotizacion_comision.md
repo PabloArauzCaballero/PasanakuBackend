@@ -7,7 +7,7 @@ clase: CotizacionComision
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 estereotipo: Objeto de valor
 clave_primaria: [id]
-columnas: 15
+columnas: 17
 fk_salientes: 2
 fk_entrantes: 1
 append_only: false
@@ -36,6 +36,8 @@ append_only: false
 | `mostrada_al_usuario_en` | TIMESTAMPTZ | — | sí | NULL |
 | `aceptada_en` | TIMESTAMPTZ | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | — | no | — |
+| `cotizada_por` | UUID | — | sí | NULL |
+| `huella_pedido` | CHAR(64) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -43,7 +45,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `uq_cotizacion_idem` | UNIQUE | `referencia_id`, `clave_idempotencia` |
+| `uq_cotizacion_idem_por_cuenta` | UNIQUE | `cotizada_por`, `referencia_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

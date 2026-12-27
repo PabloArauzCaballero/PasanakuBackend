@@ -33,6 +33,14 @@ append_only: false
 | `vigente_desde` | TIMESTAMPTZ | — | no | — |
 | `vigente_hasta` | TIMESTAMPTZ | — | sí | NULL |
 
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_regla_porcentual_fraccion` | CHECK | `valor_porcentual` |
+
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |

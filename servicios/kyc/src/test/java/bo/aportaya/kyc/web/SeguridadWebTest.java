@@ -30,6 +30,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             CU02RevisarExpediente.class,
             DocumentosDelAlta.class,
             BorradoresDelAlta.class,
-            LecturasDelExpediente.class
+            LecturasDelExpediente.class,
+            bo.aportaya.kyc.aplicacion.CompararDocumento.class
         })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {}
