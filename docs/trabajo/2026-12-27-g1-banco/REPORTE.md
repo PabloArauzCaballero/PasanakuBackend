@@ -29,7 +29,7 @@ De #1138 ya estaban en `dev` la búsqueda por nombre visible y el código `AP-CU
 | La misma devolución dos veces | `CU24EntregaDevueltaKafkaTest`, `CU28DevolucionDelBancoTest` |
 | Devolución antes de la confirmación, y las dos a la vez | `CU28DevolucionConIntentosTest`, `CU24EntregaDevueltaKafkaTest` |
 | Devolución de otro importe | `CU28DevolucionDelBancoTest`, `CU28PagoDeOtroImporteTest` |
-| Saldo ya gastado | `CU24DevolucionAnotadaTest` y las de CU-24: nada a medias |
+| Saldo ya gastado | `CU24EntregaDevueltaEnBilleteraTest`: no queda a medias (`AP-CU12-01`) |
 | 0, 1 y 2 pagos × 0, 1 y 2 devoluciones × intento sin desenlace × orden de llegada | `CU28CadaPagoConSuDevolucionTest`, 36 casos |
 | Pago de otro importe × 0, 1 y 2 devoluciones; repetida; de otra orden | `CU28PagoDeOtroImporteTest`, 14 casos |
 | Avisos repetidos o en otro orden entre servicios | `CU24EntregaDevueltaKafkaTest` (Kafka real) y las del turno en `grupos` |
