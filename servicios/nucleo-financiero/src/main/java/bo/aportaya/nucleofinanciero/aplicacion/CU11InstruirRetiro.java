@@ -82,6 +82,15 @@ public class CU11InstruirRetiro {
         });
     }
 
+    /** La hora en que se le manda al banco. Falso si en el medio se cerro: no hay que mandarla. */
+    @Transactional
+    public boolean anotarEnvio(UUID ordenId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            exigirQueSeaSuya(ordenes.ver(dsl, ordenId).orElseThrow(this::noExiste), ctx);
+            return ordenes.anotarEnvio(dsl, ordenId);
+        });
+    }
+
     /** Lo que la orden es ahora, sin moverla. */
     @Transactional(readOnly = true)
     public EnvioDeRetiro ver(UUID ordenId, ContextoSesion ctx) {

@@ -167,6 +167,20 @@ public class OrdenRetiroRepositorio {
                 > 0;
     }
 
+    /**
+     * Justo antes de cada pedido al banco: la hora del reloj de la base, no la del comienzo de la transaccion. Si se vuelve a mandar
+     * queda la ultima. Falso si la orden ya no esta en camino, y entonces no se manda.
+     */
+    public boolean anotarEnvio(DSLContext dsl, UUID ordenId) {
+        return dsl.execute(
+                        """
+                        UPDATE nucleo_financiero.orden_retiro SET enviada_en = clock_timestamp()
+                         WHERE id = ? AND estado = 'EN_PROCESO'
+                        """,
+                        ordenId)
+                > 0;
+    }
+
     /** Deja anotada la transaccion del libro que pago la orden (la columna existia y nadie la llenaba). */
     public void vincularTransaccion(DSLContext dsl, UUID ordenId, UUID transaccionId) {
         dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))

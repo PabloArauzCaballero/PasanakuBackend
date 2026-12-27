@@ -137,6 +137,16 @@ class CU149FirmaConVinculoTest extends BaseDeRetiroDeSocio {
         rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden, otra), true, carla));
         assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
         rechazado("AP-CU11-23", () -> liberar.autorizar(List.of(orden), true, carla));
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.liberacion_firmada' AND agregado_id = ?
+                           AND payload ->> 'firma' = 'RETIRADA_POR_TENER_PARTE' AND payload ->> 'firmadaPor' = ?
+                        """,
+                        orden,
+                        ana.usuarioId().toString()))
+                .as("queda dicho que se retiro, y de quien era")
+                .isOne();
         assertThat(liberar.proponer(List.of(orden, otra), true, beto))
                 .as("la de otra sigue propuesta")
                 .isOne();

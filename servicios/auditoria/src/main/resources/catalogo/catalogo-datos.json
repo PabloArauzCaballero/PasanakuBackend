@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 502,
+   "columnas": 503,
    "relaciones": 89,
    "appendOnly": 12,
    "conDatosPersonales": 6,
@@ -85631,6 +85631,16 @@
      "nulable": true,
      "pk": false,
      "negocio": "Marca temporal o fecha de liberada en orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "enviada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enviada en orden_retiro.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"

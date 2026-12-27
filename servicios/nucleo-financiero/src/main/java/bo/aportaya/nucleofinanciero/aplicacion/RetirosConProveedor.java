@@ -85,6 +85,9 @@ public class RetirosConProveedor {
             if (!reciente) {
                 frenos.exigirQueSigaPudiendo(ordenId, ctx);
             }
+            if (!instrucciones.anotarEnvio(ordenId, ctx)) {
+                return resolver(ordenId, ctx);
+            }
             try {
                 proveedor.pedir(envio.salida());
             } catch (DiscrepanciaDelProveedor d) {
