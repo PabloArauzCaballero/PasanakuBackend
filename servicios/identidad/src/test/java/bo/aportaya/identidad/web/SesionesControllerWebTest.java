@@ -173,6 +173,19 @@ class SesionesControllerWebTest {
     }
 
     @Test
+    @DisplayName("CU-04 · si falta esperar para otro codigo, la respuesta lleva desde cuando")
+    void desdeCuandoOtroCodigo() throws Exception {
+        when(cu04.ejecutar(any(), any()))
+                .thenReturn(ResultadoDeAutenticacion.codigoDesde(
+                        CodigoError.de(4, 15), "Volve a pedirlo.", java.time.Instant.parse("2026-12-27T12:01:00Z")));
+
+        mvc.perform(post("/sesiones").contentType(MediaType.APPLICATION_JSON).content(CUERPO))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-15"))
+                .andExpect(jsonPath("$.detalle.desde").value("2026-12-27T12:01:00Z"));
+    }
+
+    @Test
     @DisplayName("CU-04 · la credencial no vuelve NUNCA, ni en el error")
     void laCredencialNoVuelve() throws Exception {
         when(cu04.ejecutar(any(), any()))

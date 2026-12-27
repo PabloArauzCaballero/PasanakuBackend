@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -29,11 +30,13 @@ public record OperacionAConfirmar(String proposito, String huella) {
      * La de un desafio de step-up, con lo que la evidencia va a firmar. Se arma igual al abrirlo y al verificarlo.
      *
      * @param atadura nula si no es una firma de operador atada.
+     * @param sesion la sesion con que se pide: el codigo se presenta en la misma. Renovarla no la cambia; volver a entrar, si.
      * @param huellaDeLigadura nula si no es una operacion de una persona ligada a su cuenta, destino, monto y clave.
      */
-    public static OperacionAConfirmar de(String proposito, AtaduraDeEvidencia atadura, String huellaDeLigadura) {
+    public static OperacionAConfirmar de(
+            String proposito, AtaduraDeEvidencia atadura, String huellaDeLigadura, UUID sesion) {
         Stream<Object> partes = atadura == null
-                ? Stream.of(proposito, "sin-atadura", texto(huellaDeLigadura))
+                ? Stream.of(proposito, "sin-atadura", texto(huellaDeLigadura), texto(sesion))
                 : Stream.of(
                         proposito,
                         atadura.audiencia(),
@@ -41,9 +44,15 @@ public record OperacionAConfirmar(String proposito, String huella) {
                         texto(atadura.recurso()),
                         texto(atadura.montoFirmado()),
                         texto(atadura.moneda()),
-                        texto(huellaDeLigadura));
+                        texto(huellaDeLigadura),
+                        texto(sesion));
         return new OperacionAConfirmar(
                 proposito, huellaDe(partes.map(Object::toString).toList()));
+    }
+
+    /** Los codigos para entrar y los de una operacion van por separado: ni se reemplazan ni se hacen esperar entre si. */
+    public boolean esIngreso() {
+        return INGRESO.proposito().equals(proposito);
     }
 
     private static String texto(Object valor) {

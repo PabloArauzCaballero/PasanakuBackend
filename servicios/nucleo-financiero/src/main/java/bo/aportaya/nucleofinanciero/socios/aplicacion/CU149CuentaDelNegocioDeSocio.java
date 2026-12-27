@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero.socios.aplicacion;
 
-import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.Evidencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio;
@@ -40,11 +40,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * social con el NIT del socio, que dice publicidad con el token de quien pide (422 AP-CU149-05). Queda PENDIENTE y en
  * enfriamiento ({@code aportaya.socios.retiros.enfriamiento}); la misma cuenta en otro socio → 409 AP-CU11-04 (R-BIL-35).
  *
- * <p>Cuando registra o cambia la cuenta un usuario del socio (el ADMIN del portal), exige el step-up de identidad de un
- * solo uso, el mismo verificador que el retiro: sin evidencia → 422 AP-CU11-02; ajena, vencida o usada → 422
- * AP-CU11-07, y la cuenta no cambia (H7 de R0 #620). Se verifica fuera de la transaccion y se decide adentro, despues
- * de la idempotencia: el reintento con la misma clave devuelve lo ya registrado aunque el {@code jti} ya se haya
- * consumido. El operador del KYB no la envia.
+ * <p>Cuando registra o cambia la cuenta un usuario del socio (el ADMIN del portal), exige la confirmacion de identidad de ESTE
+ * cambio ({@link ConfirmacionDeCuentaDelNegocio}): sin evidencia → 422 AP-CU11-02; de otra cosa, vencida o usada → 422
+ * AP-CU11-07, y la cuenta no cambia (H7 de R0 #620). Se verifica fuera de la transaccion y se gasta adentro, despues de la
+ * idempotencia: el reintento con la misma clave devuelve lo ya registrado sin otro codigo. El operador del KYB no la envia.
  *
  * <p>Verificar: un operador DISTINTO de quien registro (cuatro ojos, 403 AP-CU149-04). No acorta el enfriamiento.
  *
@@ -58,8 +57,6 @@ public class CU149CuentaDelNegocioDeSocio {
     static final String OPERACION_VERIFICAR = "VERIFICAR_CUENTA_SOCIO";
     private static final CodigoError ROL_INSUFICIENTE = CodigoError.de(149, 2);
     private static final CodigoError CLAVE_DE_OTRA_OPERACION = CodigoError.de(11, 13);
-    private static final CodigoError MFA_REQUERIDO = CodigoError.de(11, 2);
-    private static final CodigoError MFA_INVALIDO = CodigoError.de(11, 7);
     /** El rastro de quien registro vive mas que el enfriamiento: la verificacion puede llegar dias despues. */
     private static final Duration RASTRO_EXTRA = Duration.ofDays(90);
 
@@ -68,7 +65,7 @@ public class CU149CuentaDelNegocioDeSocio {
     private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final DatosDelSocio datosDelSocio;
-    private final SegundoFactor segundoFactor;
+    private final ConfirmacionDeCuentaDelNegocio confirmacion;
     private final CuentaDelNegocioRepositorio cuentas;
     private final HuellaDeCuenta huella;
     private final RegistroDeIdempotencia idempotencia;
@@ -81,7 +78,7 @@ public class CU149CuentaDelNegocioDeSocio {
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             DatosDelSocio datosDelSocio,
-            SegundoFactor segundoFactor,
+            ConfirmacionDeCuentaDelNegocio confirmacion,
             CuentaDelNegocioRepositorio cuentas,
             HuellaDeCuenta huella,
             RegistroDeIdempotencia idempotencia,
@@ -95,7 +92,7 @@ public class CU149CuentaDelNegocioDeSocio {
         this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.datosDelSocio = datosDelSocio;
-        this.segundoFactor = segundoFactor;
+        this.confirmacion = confirmacion;
         this.cuentas = cuentas;
         this.huella = huella;
         this.idempotencia = idempotencia;
@@ -132,7 +129,9 @@ public class CU149CuentaDelNegocioDeSocio {
                 }
             }
         }
-        Optional<CodigoError> sinStepUp = quien == QuienOpera.PORTAL ? stepUp(entrada, ctx) : Optional.empty();
+        var evidencia = quien == QuienOpera.PORTAL
+                ? confirmacion.validar(socioId, entrada, clave, ctx)
+                : Optional.<Evidencia>empty();
         String huellaPedido = sha256(socioId + "|" + entrada.entidadFinanciera().strip() + "|" + hash + "|"
                 + entrada.titularNombre().strip() + "|"
                 + entrada.titularDocumento().strip());
@@ -149,13 +148,9 @@ public class CU149CuentaDelNegocioDeSocio {
                 UUID id = UUID.fromString(previa.get().replaceAll(".*\"instrumentoId\"\\s*:\\s*\"([^\"]+)\".*", "$1"));
                 return cuentas.porId(dsl, id).orElseThrow();
             }
-            sinStepUp.ifPresent(codigo -> {
-                throw new ErrorDeNegocio(
-                        codigo,
-                        codigo.equals(MFA_REQUERIDO)
-                                ? "Confirma el cambio de la cuenta del negocio con tu segundo factor (evidenciaMfa)."
-                                : "La confirmacion de segundo factor no es valida, vencio o ya se uso: pedi una nueva.");
-            });
+            if (quien == QuienOpera.PORTAL) {
+                confirmacion.gastar(dsl, entrada, evidencia, ctx);
+            }
             cuentas.turnarse(dsl, socioId);
             boolean teniaOtra = cuentas.vigente(dsl, socioId).isPresent();
             OffsetDateTime hasta = ahora.plus(enfriamiento);
@@ -246,15 +241,6 @@ public class CU149CuentaDelNegocioDeSocio {
         } catch (RuntimeException sinRespuesta) {
             return new DatosDelSocio.NoVerificable(sinRespuesta.getClass().getSimpleName());
         }
-    }
-
-    /** El veredicto del step-up del usuario del socio, consultado FUERA de la transaccion (consume el {@code jti}). */
-    private Optional<CodigoError> stepUp(EntradaCuenta entrada, ContextoSesion ctx) {
-        String evidencia = entrada.evidenciaMfa();
-        if (evidencia == null || evidencia.isBlank()) {
-            return Optional.of(MFA_REQUERIDO);
-        }
-        return segundoFactor.verificado(ctx.usuarioId(), evidencia) ? Optional.empty() : Optional.of(MFA_INVALIDO);
     }
 
     static String sha256(String texto) {

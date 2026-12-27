@@ -78,15 +78,22 @@ public class DesafioLocal implements DesafioDeFactor {
         if (!CORREO.equals(tipoDeFactor)) {
             return emitir(usuarioId, tipoDeFactor);
         }
-        // El ingreso no dice si el codigo salio: lo pregunta aparte (entregaPorCorreoConfirmada).
-        return Optional.ofNullable(mandar(
-                                usuarioId,
-                                OperacionAConfirmar.INGRESO,
-                                () -> cupo.paraIngresar(usuarioId),
-                                destino,
-                                codigo -> correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA))
-                        .id())
+        return Optional.ofNullable(
+                        emitirParaIngresar(usuarioId, tipoDeFactor, destino).id())
                 .orElseGet(UUID::randomUUID);
+    }
+
+    @Override
+    public Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino) {
+        if (!CORREO.equals(tipoDeFactor)) {
+            return DesafioDeFactor.super.emitirParaIngresar(usuarioId, tipoDeFactor, destino);
+        }
+        return mandar(
+                usuarioId,
+                OperacionAConfirmar.INGRESO,
+                () -> cupo.paraIngresar(usuarioId),
+                destino,
+                codigo -> correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA));
     }
 
     @Override
@@ -111,10 +118,9 @@ public class DesafioLocal implements DesafioDeFactor {
             return Emision.noSalio(ahora);
         }
         // Un minuto entre un correo y el siguiente, salvo que el codigo se haya usado bien: errarlo no compra otro
-        // correo, ni pasar de una operacion a otra. El que esta vivo sigue sirviendo para la suya y no se cambia por
-        // uno
-        // que no va a llegar.
-        Optional<Instant> proximo = codigos.ultimoSinUsar(usuarioId)
+        // correo, ni pasar de una operacion a otra. Entrar y confirmar esperan cada uno lo suyo. El que esta vivo sigue
+        // sirviendo para la suya y no se cambia por uno que no va a llegar.
+        Optional<Instant> proximo = codigos.ultimoSinUsar(usuarioId, operacion)
                 .map(ultimo -> ultimo.plus(ENTRE_ENVIOS))
                 .filter(ahora::isBefore);
         if (proximo.isPresent()) {
@@ -132,14 +138,14 @@ public class DesafioLocal implements DesafioDeFactor {
         } catch (RuntimeException fallo) {
             // Solo el tipo de la falla: el mensaje del proveedor puede traer el destino.
             cupo.devolver(lugar.reserva(), fallo);
-            codigos.descartar(usuarioId, reloj.ahora());
+            codigos.descartar(usuarioId, operacion, reloj.ahora());
             BITACORA.warn(
                     "desafio {} por correo no se pudo enviar ({})",
                     id,
                     fallo.getClass().getSimpleName());
             return Emision.noSalio(ahora);
         }
-        codigos.marcarEntregado(usuarioId, reloj.ahora());
+        codigos.marcarEntregado(usuarioId, operacion, reloj.ahora());
         return Emision.salio(id);
     }
 

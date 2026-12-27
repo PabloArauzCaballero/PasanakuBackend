@@ -34,6 +34,14 @@ public final class DestinoDeConfirmacion {
                 socioId.map(UUID::toString).orElse("-"));
     }
 
+    /**
+     * Este banco y este numero, para un cambio de la cuenta del negocio. Lo calcula tambien quien pide el codigo, con lo que se
+     * escribio en el formulario y sin espacios en los extremos: el numero no viaja a identidad.
+     */
+    public static UUID deCuentaDelNegocio(String entidadFinanciera, String numeroCuenta) {
+        return resumir(Proposito.CAMBIO_CUENTA, entidadFinanciera.strip(), numeroCuenta);
+    }
+
     /** Los primeros 128 bits de SHA-256, con las marcas de un UUID de version 8 (RFC 9562, uso propio). */
     private static UUID resumir(Proposito proposito, String... partes) {
         try {

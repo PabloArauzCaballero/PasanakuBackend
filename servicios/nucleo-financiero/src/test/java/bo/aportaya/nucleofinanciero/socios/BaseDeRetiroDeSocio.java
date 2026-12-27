@@ -17,6 +17,7 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeS
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149RetirarSaldoDelSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeCuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeRetiroDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
@@ -126,7 +127,8 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
-                segundoFactor,
+                new ConfirmacionDeCuentaDelNegocio(
+                        segundoFactor, new EvidenciaMfaConsumidaRepositorio(), Reloj.delSistema()),
                 new CuentaDelNegocioRepositorio(),
                 new HuellaDeCuenta("pimienta-sintetica-de-prueba"),
                 new RegistroDeIdempotencia(),

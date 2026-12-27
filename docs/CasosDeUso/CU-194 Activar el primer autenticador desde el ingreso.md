@@ -34,7 +34,7 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | El correo no sale | `CORREO_NO_ENVIADO`; no cuenta para el bloqueo |
+| 1a | El correo no sale, o falta esperar para pedir otro | `CORREO_NO_ENVIADO`, con desde cuándo si falta esperar; no cuenta para el bloqueo |
 | 2a | Código equivocado | `TOKEN_VENCIDO`; al quinto se bloquea la cuenta |
 | 3a | Permiso vencido, usado o con un TOTP ya activo | `TOKEN_INVALIDO`, sin decir cuál |
 | 1b | Recuperó su clave hace menos de 72 horas | `RECUPERACIONES_ENCADENADAS` (`AP-CU09-13`), sin correo ni permiso: quien solo controla la casilla no arma los dos factores |
@@ -54,7 +54,7 @@ Los códigos pertenecen al caso de uso que publica la operación (CU-04, CU-08 y
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Clave correcta, sin autenticador; el código ya salió |
-| `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor de correo no aceptó el mensaje |
+| `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor de correo no aceptó el mensaje, o falta esperar para pedir otro código: ahí `detalle.desde` y el mensaje dicen desde cuándo |
 
 ## Descomposición atómica
 
@@ -140,6 +140,10 @@ Entonces se lo dice y puede volver a pedirlo
 Dado dos operadores
 Cuando uno presenta el código que le llegó al otro
 Entonces se rechaza y ninguno queda confirmado
+
+Dado un operador que gastó mal el código de su correo
+Cuando pide otro antes del minuto
+Entonces se le dice desde cuándo puede pedirlo
 
 Dado un operador que ya pidió el código de su correo
 Cuando repite el mismo pedido o pide otro enseguida

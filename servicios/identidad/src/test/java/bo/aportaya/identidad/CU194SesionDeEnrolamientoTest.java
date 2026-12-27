@@ -9,6 +9,8 @@ import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -121,6 +123,29 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
         for (int i = 0; i < 6; i++) {
             assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-15");
         }
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un operador que gastó mal el código de su correo · Cuando pide otro antes del minuto · Entonces se le dice desde cuándo puede pedirlo")
+    void antesDelMinutoDiceDesdeCuando() {
+        UUID usuario = operadorSinAutenticador("+59176194007");
+        var antes = Instant.now();
+        ingresar(usuario, CLAVE, null, null);
+        ingresar(usuario, CLAVE, "no-es", null);
+
+        var espera = ingresar(usuario, CLAVE, null, null);
+
+        assertThat(codigoDe(espera)).isEqualTo("AP-CU04-15");
+        assertThat(espera.mensaje())
+                .startsWith("Por ahora no podemos mandarte otro codigo. Volve a pedirlo a partir del ");
+        assertThat(espera.desde().orElseThrow())
+                .isBetween(
+                        antes.plusSeconds(60).truncatedTo(ChronoUnit.MILLIS),
+                        Instant.now().plusSeconds(60));
+        assertThat(codigos.enviados).hasSize(1);
+
+        assertThat(ingresar(usuario, "clave-que-no-es", null, null).desde()).isEmpty();
     }
 
     @Test

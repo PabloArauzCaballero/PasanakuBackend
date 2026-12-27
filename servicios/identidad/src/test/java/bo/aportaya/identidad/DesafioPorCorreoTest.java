@@ -15,7 +15,7 @@ import org.springframework.web.client.ResourceAccessException;
 class DesafioPorCorreoTest {
 
     private static final String DESTINO = "ana@example.com";
-    private static final OperacionAConfirmar RETIRO = OperacionAConfirmar.de("RETIRO", null, null);
+    private static final OperacionAConfirmar RETIRO = OperacionAConfirmar.de("RETIRO", null, null, null);
 
     private java.time.Instant hora = java.time.Instant.parse("2026-12-25T12:00:00Z");
     private final CorreoEnMemoria correo = new CorreoEnMemoria();

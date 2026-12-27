@@ -2,12 +2,14 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
+import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor.Emision;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 
@@ -23,6 +25,32 @@ final class CierreDeIntento {
     CierreDeIntento(AccesoRepositorio accesos, Outbox outbox) {
         this.accesos = accesos;
         this.outbox = outbox;
+    }
+
+    /** No hay codigo que sirva: si falta esperar, dice desde cuando se puede pedir otro. Solo con la clave ya comprobada. */
+    static ResultadoDeAutenticacion codigoQueNoSalio(Emision emision, OffsetDateTime ahora, CodigoError siFallo) {
+        return hayQueEsperar(emision, ahora)
+                .orElseGet(() -> ResultadoDeAutenticacion.rechazado(
+                        siFallo, "No pudimos enviar el codigo. Volve a intentarlo."));
+    }
+
+    /** El codigo por correo salio, falta esperar para pedir otro, o hace falta el de su autenticador. */
+    static ResultadoDeAutenticacion trasPedirElCodigo(
+            Optional<Emision> emision, boolean dispositivoConfiable, OffsetDateTime ahora) {
+        if (emision.map(Emision::id).isPresent()) {
+            return ResultadoDeAutenticacion.factorEnviadoPorCorreo(dispositivoConfiable);
+        }
+        return emision.flatMap(e -> hayQueEsperar(e, ahora))
+                .orElseGet(() -> ResultadoDeAutenticacion.faltaSegundoFactor(dispositivoConfiable));
+    }
+
+    private static Optional<ResultadoDeAutenticacion> hayQueEsperar(Emision emision, OffsetDateTime ahora) {
+        return emision.espera(ahora.toInstant())
+                .map(desde -> ResultadoDeAutenticacion.codigoDesde(
+                        CORREO_NO_ENVIADO,
+                        "Por ahora no podemos mandarte otro codigo. Volve a pedirlo a partir del "
+                                + CodigoDeConfirmacion.diaYHora(desde) + ".",
+                        desde));
     }
 
     ResultadoDeAutenticacion cerrar(DSLContext dsl, UUID intentoId, String motivo, ResultadoDeAutenticacion resultado) {

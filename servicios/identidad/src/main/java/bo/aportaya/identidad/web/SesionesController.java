@@ -111,7 +111,13 @@ public class SesionesController implements SesionesApi {
         }
 
         if (!resultado.exitoso()) {
-            throw new ErrorDeNegocio(resultado.codigo().orElseThrow(), resultado.mensaje());
+            throw new ErrorDeNegocio(
+                    resultado.codigo().orElseThrow(),
+                    resultado.mensaje(),
+                    resultado
+                            .desde()
+                            .<java.util.Map<String, Object>>map(d -> java.util.Map.of("desde", d.toString()))
+                            .orElseGet(java.util.Map::of));
         }
         SalidaAutenticacion salida = mapear(resultado);
         var respuesta = ResponseEntity.ok();

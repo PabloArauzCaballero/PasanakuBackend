@@ -1,10 +1,12 @@
 package bo.aportaya.nucleofinanciero.socios;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AccesoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConfirmacionDeCuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepositorio;
@@ -57,7 +59,8 @@ abstract class BaseDeCuentaDelNegocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
-                stepUpDoble,
+                new ConfirmacionDeCuentaDelNegocio(
+                        stepUpDoble, new EvidenciaMfaConsumidaRepositorio(), Reloj.delSistema()),
                 new CuentaDelNegocioRepositorio(),
                 new HuellaDeCuenta(pimienta),
                 new RegistroDeIdempotencia(),
