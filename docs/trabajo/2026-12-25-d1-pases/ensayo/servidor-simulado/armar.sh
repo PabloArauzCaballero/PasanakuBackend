@@ -24,6 +24,8 @@ volumes:
 Y
 docker compose -p pgserv -f pg/docker-compose.yml up -d > /dev/null 2>&1; P=aportaya-postgres
 until docker exec $P psql -h 127.0.0.1 -U pasanaku -tAc 'select 1' > /dev/null 2>&1; do sleep 1; done
+M=aportaya-minio; docker run -d --name $M -e MINIO_ROOT_USER=raiz-de-ensayo -e MINIO_ROOT_PASSWORD=clave-de-ensayo-1234 "${SIM_MINIO:-d1-minio:local}" > /dev/null
+until docker exec $M sh -c 'mc alias set l http://127.0.0.1:9000 raiz-de-ensayo clave-de-ensayo-1234 > /dev/null 2>&1 && mc mb -p l/aportaya-archivos > /dev/null'; do sleep 1; done
 docker exec $P bash -c 'ln -sfn /t/antes/sql /sql && PGUSER=pasanaku PGPASSWORD=ensayo PGHOST=127.0.0.1 PGDATABASE=pasanaku ROLES_CLAVE=ensayo bash /t/antes/despliegue/aplicar-esquema.sh' > logs/esquema.log 2>&1
 docker exec $P psql -U pasanaku -qc "ALTER DATABASE pasanaku SET app.entorno='dev'"
 docker exec -e PGPASSWORD=ensayo $P sh -c 'cd /t/antes/sql && psql -U pasanaku -v ON_ERROR_STOP=1 -q -d pasanaku -f 61_dev/sembrar_dev.sql' > logs/semillas.log 2>&1
@@ -43,7 +45,7 @@ T=$(mktemp -d); git -C "$REPO" archive "$ANTES" | tar -x -C "$T"; { python3 -B "
 for s in $(ls repo/servicios) gateway alarmas; do echo "$s-abcdefghijklmnopqrstuvwx-123456789 si"; done > sim/contenedores
 printf 'interruptor aportaya.%s\n' socios.retiros.habilitados=false transferencia.exigir-segundo-factor=true compra.exigir-segundo-factor=true cuenta-destino.exigir-segundo-factor=true contabilidad.consumo-de-asientos.habilitado=true contabilidad.consumo-de-socios.habilitado=true modelo-a.habilitado=false dinero-real.habilitado=false garantia.reemplazo-y-disolucion.habilitado=false grupos.reemplazo-y-disolucion.habilitado=false grupos.traspaso-de-cupo.habilitado=false > sim/interruptores
 printf '%s_EXIGIR_SEGUNDO_FACTOR=true\n' TRANSFERENCIA COMPRA CUENTA_DESTINO > sim/variables
-{ printf '%s=(cargada)\n' URL_BACKOFFICE CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB APORTAYA_RETENCION_VENCIMIENTO_CRON
+{ printf '%s=(cargada)\n' ARCHIVOS_USUARIO ARCHIVOS_CLAVE URL_BACKOFFICE CONTACTO_LLAVES CONTACTO_LLAVE_VIGENTE INVITACIONES_CLAVE MFA_LLAVES MFA_LLAVE_VIGENTE SEGURIDAD_PIMIENTA SOCIOS_CUENTAS_PIMIENTA PUBLICIDAD_ENTREGA_PEPPER ALARMAS_BD_CLAVE GRAFANA_ADMIN_PASSWORD GMAIL_CLIENT_ID GMAIL_CLIENT_SECRET GMAIL_REFRESH_TOKEN GMAIL_FROM_EMAIL APORTAYA_CORS_ORIGENES SALDO_MAXIMO_BILLETERA_BOB APORTAYA_RETENCION_VENCIMIENTO_CRON
   printf '%s\n' PERFIL_SPRING=local CRIBADO_LISTAS_SIMULADAS=true CRIBADO_DOBLE_DISPONIBLE=true SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO CONSUMO_DE_ASIENTOS_HABILITADO=true CONSUMO_DE_SOCIOS_HABILITADO=true NOTIFICACIONES_DESPACHO_HABILITADO=true TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR=true COMPRA_EXIGIR_SEGUNDO_FACTOR=true RETIRO_DESEMBOLSO_MODO=prueba CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04 NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api NOTIFICATION_EMAIL_PROVIDER=gmail_api
   for x in GRUPOS ENTREGAS INVERSIONES GARANTIA KYC NUCLEO_FINANCIERO ERP CUMPLIMIENTO PUBLICIDAD TRANSPARENCIA APORTES NOTIFICACIONES ALARMAS; do printf "${x}_SERVICIO_%s=(cargada)\n" TELEFONO CLAVE TOTP_SEMILLA; done; } > sim/coolify.env
 cp "$YO/docker" "$YO/reconstruir" fake/

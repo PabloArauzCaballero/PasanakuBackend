@@ -68,10 +68,13 @@ cuentas() { grep -q "^CON_CUENTA_DE_SERVICIO=" "$1/despliegue/ensayos/arranque/l
 ejercitar() { D3_DIR=$D3_DIR "$PY" "$AQUI/ejercicio.py" "$1" "$2" 2>&1 | tee "$SAL/ejercicio-$2.txt"; }
 estado() { app "$1" ps -a --format '{{.Service}} {{.Image}} {{.Status}}' | sort > "$SAL/estado-$2.txt"; docker ps -aq --filter label=com.docker.compose.project=aportaya-d3 | xargs -r docker inspect -f '{{.Name}} reinicios={{.RestartCount}} oom={{.State.OOMKilled}}' | grep -vE 'reinicios=0 oom=false' | tee "$SAL/reinicios-$2.txt"; }
 
+# el compose de infra le pone nombre fijo a Kafka desde que se comparte con TEST; antes se llamaba como el proyecto
+kafka() { docker ps --format '{{.Names}}' | grep -E '^(aportaya-kafka|aportaya-d3-infra-kafka-1)$' | head -1; }
+
 entorno
 for paso in "$@"; do case $paso in
 infra) marca "infraestructura"; infra up -d 2>&1 | tail -1; infra up -d --wait postgres pgbouncer redis kafka 2>&1 | tail -1
-  bash "$NUEVO/despliegue/host/crear-topicos.sh" aportaya-d3-infra-kafka-1 2>&1 | tail -2 ;;
+  bash "$NUEVO/despliegue/host/crear-topicos.sh" "$(kafka)" 2>&1 | tail -2 ;;
 viejo) marca "A. codigo y esquema viejos, con datos"; usar viejo; cuentas "$VIEJO"; app "$VIEJO" up --no-deps esquema 2>&1 | tail -2
   docker exec aportaya-d3-infra-postgres-1 rm -rf /sql-viejo; docker cp "$VIEJO/sql" aportaya-d3-infra-postgres-1:/sql-viejo >/dev/null
   pg psql -qd pasanaku -c "ALTER DATABASE pasanaku SET app.entorno='dev'"
@@ -81,7 +84,9 @@ viejo) marca "A. codigo y esquema viejos, con datos"; usar viejo; cuentas "$VIEJ
 pase) cuentas "$NUEVO"
   # Una cuenta del almacen por servicio, con el guion real contra el MinIO del ensayo. Se hace antes del corte, como en el pase.
   if [ -f "$NUEVO/despliegue/host/cuentas-del-almacen.sh" ]; then
-    for o in crear comprobar; do ALMACEN_CONTENEDOR=aportaya-d3-infra-minio-1 bash "$NUEVO/despliegue/host/cuentas-del-almacen.sh" $o "$ENVF" > "$SAL/almacen-$o.log" 2>&1; marca "almacen, $o: $(tail -1 "$SAL/almacen-$o.log")"; done
+    docker update --memory 2g --memory-swap 2g aportaya-d3-infra-minio-1 > /dev/null; docker start aportaya-d3-infra-minio-1 > /dev/null; sleep 5 # con 256 MB del ensayo, el guion lo deja sin memoria
+    for o in crear comprobar; do ALMACEN_CONTENEDOR=aportaya-d3-infra-minio-1 bash "$NUEVO/despliegue/host/cuentas-del-almacen.sh" $o "$D3_DIR/almacen.env" > "$SAL/almacen-$o.log" 2>&1; marca "almacen, $o: $(tail -1 "$SAL/almacen-$o.log")"; done
+    sed -i '/_ARCHIVOS_/d' "$ENVF"; cat "$D3_DIR/almacen.env" >> "$ENVF" # lib.sh las completa con la cuenta principal: valen las propias
   fi
   INI=$(date +%s); marca "B. PASE. Se cierra la entrada (gateway abajo): empieza el corte"
   docker stop aportaya-d3-gateway-1 >/dev/null
@@ -89,7 +94,7 @@ pase) cuentas "$NUEVO"
   usar nuevo; t=$(date +%s); app "$NUEVO" up --no-deps esquema > "$SAL/esquema-pase.log" 2>&1; marca "   trabajo de esquema: $(( $(date +%s)-t ))s; $(grep -c 'esquema: listo' "$SAL/esquema-pase.log") listo"
   t=$(date +%s); app "$VIEJO" stop -t 30 $SERVICIOS >/dev/null 2>&1; marca "   servicios viejos detenidos: $(( $(date +%s)-t ))s"
   # Con notificaciones detenido, una sola vez: los pedidos viejos de revision de cuentas no se avisan (guia, paso 5-C).
-  docker exec -e KAFKA_HEAP_OPTS=-Xmx64m aportaya-d3-infra-kafka-1 kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic aportaya.entregas.cuenta_destino_revision_pedida --reset-offsets --to-latest --execute > "$SAL/salto-avisos.log" 2>&1; marca "   aviso de cuentas salteado: $(grep -c cuenta_destino_revision_pedida "$SAL/salto-avisos.log") particion(es)"
+  docker exec -e KAFKA_HEAP_OPTS=-Xmx64m "$(kafka)" kafka-consumer-groups --bootstrap-server kafka:9092 --group notificaciones-avisos-de-movimientos --topic aportaya.entregas.cuenta_destino_revision_pedida --reset-offsets --to-latest --execute > "$SAL/salto-avisos.log" 2>&1; marca "   aviso de cuentas salteado: $(grep -c cuenta_destino_revision_pedida "$SAL/salto-avisos.log") particion(es)"
   arrancar "$NUEVO"; marca "   CORTE TOTAL sin contar construccion de imagenes: $(( $(date +%s)-INI ))s"
   estado "$NUEVO" nuevo; ejercitar "$NUEVO" nuevo ;;
 vuelta) INI=$(date +%s); marca "C. VUELTA ATRAS: respaldo restaurado y codigo viejo"
@@ -97,7 +102,7 @@ vuelta) INI=$(date +%s); marca "C. VUELTA ATRAS: respaldo restaurado y codigo vi
   t=$(date +%s); docker stop aportaya-d3-infra-pgbouncer-1 >/dev/null; pg dropdb --if-exists vuelta
   { pg createdb -T template0 vuelta && pg pg_restore -d vuelta --exit-on-error /tmp/pase.dump; } || { marca "   FALLA la restauracion: no se sigue"; exit 1; }
   marca "   respaldo restaurado: $(( $(date +%s)-t ))s"
-  pg psql -v ON_ERROR_STOP=1 -qd postgres -c 'ALTER DATABASE pasanaku RENAME TO pasanaku_pase' -c 'ALTER DATABASE vuelta RENAME TO pasanaku' || { marca "   FALLA el cambio de nombre: no se sigue"; exit 1; }
+  pg psql -v ON_ERROR_STOP=1 -qd postgres -c "ALTER DATABASE pasanaku RENAME TO pasanaku_pase_$(date +%H%M%S)" -c 'ALTER DATABASE vuelta RENAME TO pasanaku' || { marca "   FALLA el cambio de nombre: no se sigue"; exit 1; }
   docker start aportaya-d3-infra-pgbouncer-1 >/dev/null; infra up -d --wait pgbouncer >/dev/null 2>&1; marca "   nombres cambiados y PgBouncer arriba"
   usar viejo; arrancar "$VIEJO"; marca "   CORTE TOTAL de la vuelta atras: $(( $(date +%s)-INI ))s"
   estado "$VIEJO" vuelta; ejercitar "$VIEJO" vuelta ;;

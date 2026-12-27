@@ -16,6 +16,7 @@ if a[0] == 'inspect' and ('NanoCpus' in todo or '{{.ID}}|' in todo): # sim/reini
         print(f"id-{x}|/{x}|{n}|{'exited' if quieto else 'unhealthy' if mal else 'healthy'}|{137 if quieto else 0}" if '{{.ID}}|' in todo else f'/{x} cpu=2000000000 memoria=1073741824 reinicios={n}')
     sys.exit()
 if a[0] == 'exec' and 'kafka-' in todo and os.path.exists(F + '/kafka-caido'): sys.exit('Error response from daemon: container aportaya-kafka is not running')
+if a[0] == 'exec' and 'aportaya-minio' in a: real() # el almacen tambien es de verdad
 if 'aportaya-postgres' in a or any(re.match('ensayo-esquema', x) or x.endswith('_aportaya-postgres') for x in a[1:3]) or a[0] in ('compose', 'rename', 'run', 'rm', 'volume', 'network', 'cp', 'build', 'create'): real()
 if a[:1] == ['exec'] and 'coolify' in a and os.path.exists(F + '/coolify-caido'): sys.exit('Error response from daemon: container coolify is not running')
 if a[0] == 'ps':
@@ -47,10 +48,12 @@ elif a[0] == 'exec' and 'kafka-get-offsets' in a:
     t = a[a.index('--topic') + 1]
     for x in open(F + '/topicos').read().split():
         if re.fullmatch(t, x): print(x + ':0:0')
-elif a[0] == 'exec' and 'kafka-consumer-groups' in a: pass
+elif a[0] == 'exec' and 'kafka-consumer-groups' in a:
+    if '--reset-offsets' in a: print(f"{a[a.index('--group') + 1]} {a[a.index('--topic') + 1]} 0 0")
 elif a[0] == 'exec' and 'coolify' in a:
     v = dict(l.rstrip('\n').split('=', 1) for l in open(F + '/coolify.env'))
     if '$ver=explode' in todo: print('\n'.join(k + '=' + x for k, x in sorted(v.items())))
+    elif '_ARCHIVOS_(' in todo: print('\n'.join(k + '=' + x for k, x in v.items() if re.match('(KYC|IDENTIDAD|CONVERSACIONES|PUBLICIDAD)_ARCHIVOS_', k)))
     elif 'CUENTAS_LEIDAS' in todo: print('\n'.join('CON_VALOR=' + k for k, x in v.items() if x and '_SERVICIO_' in k) + '\nPERFIL_DE_PRUEBA\nCUENTAS_LEIDAS')
     elif 'aplicacion 13' in todo: print('aplicacion 13: aportaya-api', end='')
     elif 'GMAIL_' in todo:

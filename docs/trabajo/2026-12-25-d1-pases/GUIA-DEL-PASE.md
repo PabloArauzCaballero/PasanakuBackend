@@ -371,10 +371,14 @@ almacen() {
   local f=/opt/aportaya/secretos/almacen-test.env
   texto pase despliegue/host/cuentas-del-almacen.sh > /dev/null || { echo "PARAR: el codigo del pase no trae el guion del almacen"; return; }
   mkdir -p /opt/aportaya/secretos; chmod 700 /opt/aportaya/secretos
+  local m; m=$(docker inspect -f '{{.HostConfig.Memory}}' aportaya-minio)
+  [ "$m" = 0 ] || [ "$m" -ge 1073741824 ] || { echo "PARAR: aportaya-minio tiene un tope de $((m / 1048576)) MB, y con menos de 1.024 el guion lo puede dejar sin memoria: avisar"; return; }
   bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh crear "$f" && bash pase/textos/pase/despliegue/host/cuentas-del-almacen.sh comprobar "$f"
 }
 almacen
 ```
+
+El guion trabaja dentro del contenedor del almacén y le hace usar memoria: en el ensayo pasó de 310 a 710 MB, y con un tope de 256 MB el sistema lo detuvo. Por eso mira primero el tope.
 
 Tiene que terminar en `SEGUIR`. Cargar en Coolify las ocho variables de ese archivo: `KYC_ARCHIVOS_USUARIO` y `_CLAVE`, y las mismas dos de `IDENTIDAD_`, `CONVERSACIONES_` y `PUBLICIDAD_`. **`ARCHIVOS_USUARIO` y `ARCHIVOS_CLAVE` no se tocan ni se borran:** son de la cuenta principal y con ellas anda la versión de hoy. `preparar` comprueba que lo cargado en Coolify sirva, y `abrir` borra el archivo. Con `PARAR` por una cuenta que ya existe y cuya clave no está en el archivo, avisar: no se cambia la clave de una cuenta en uso.
 
