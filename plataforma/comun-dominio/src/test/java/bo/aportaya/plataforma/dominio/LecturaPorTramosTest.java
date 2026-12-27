@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +51,10 @@ class LecturaPorTramosTest {
 
     private static byte[] contenido() {
         byte[] datos = new byte[BYTES];
-        new Random(127).nextBytes(datos);
+        // Cada tramo sale distinto del anterior: uno repetido, salteado o corrido se nota.
+        for (int i = 0; i < datos.length; i++) {
+            datos[i] = (byte) (i * 31 + (i >>> 8) * 17 + (i >>> 16) * 7);
+        }
         return datos;
     }
 

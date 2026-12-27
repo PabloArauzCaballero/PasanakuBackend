@@ -117,8 +117,10 @@ class CU155SinVerificarRepositorioTest extends BaseDelChat {
     private void comoLaVersionAnterior(boolean activo, long version) {
         new JdbcTemplate(ComoElServicio.dueno())
                 .update(
-                        "UPDATE conversaciones.miembro_socio_chat SET activo = ?, version_origen = ? "
-                                + "WHERE socio_comercial_id = ? AND usuario_id = ? AND version_origen < ?",
+                        """
+                        UPDATE conversaciones.miembro_socio_chat SET activo = ?, version_origen = ?
+                         WHERE socio_comercial_id = ? AND usuario_id = ? AND version_origen < ?
+                        """,
                         activo,
                         version,
                         socio,
@@ -139,13 +141,12 @@ class CU155SinVerificarRepositorioTest extends BaseDelChat {
     }
 
     private Long columna(String nombre) {
-        return new JdbcTemplate(ComoElServicio.dueno())
-                .queryForObject(
-                        "SELECT " + nombre + " FROM conversaciones.miembro_socio_chat "
-                                + "WHERE socio_comercial_id = ? AND usuario_id = ?",
-                        Long.class,
-                        socio,
-                        persona);
+        var fila = new JdbcTemplate(ComoElServicio.dueno()).queryForMap("""
+                        SELECT version_origen, version_sin_aplicar FROM conversaciones.miembro_socio_chat
+                         WHERE socio_comercial_id = ? AND usuario_id = ?
+                        """, socio, persona);
+        assertThat(fila).containsKey(nombre);
+        return (Long) fila.get(nombre);
     }
 
     /** La consulta de ALR-68: solo cuantos, y su rol la puede correr. */
