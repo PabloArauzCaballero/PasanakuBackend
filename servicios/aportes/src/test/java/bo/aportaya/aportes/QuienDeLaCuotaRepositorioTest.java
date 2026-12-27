@@ -78,6 +78,10 @@ class QuienDeLaCuotaRepositorioTest extends BaseDeAportes {
             orden(ajena, fixtura.usuario());
         }
 
+        // Con las estadisticas al dia, como en una base en uso: sin esto el plan depende de lo que dejaron otras
+        // pruebas.
+        dslFixtura.execute("ANALYZE aportes.obligacion_aporte, aportes.orden_cobro");
+
         JsonNode plan = plan(suya);
 
         assertThat(filasLeidas(plan)).as(plan.toPrettyString()).isLessThanOrEqualTo(5);
