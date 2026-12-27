@@ -44,3 +44,18 @@ FALLA CU34RechazosTest | Dado una version en preaviso sin la tarifa de una opera
 FALLA CU34RechazosTest | rechaza por R-TAR-02 | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
 23 pruebas corridas
 (las dos de R-TAR-03 y de la version que nace rigiendo pasaron despues a CU34ReglasDeLaBaseTest)
+
+=== H1.S10: con la siembra por la marca sola, el aviso editable, sin tomar filas, sin fijar codigo ni cierre, sin CHECK de centavo, sin mirar entre bordes, y la simulacion sin impuesto
+FALLA CU30SimulacionPublicaTest | cuadre · con el IVA cargado, la simulacion dice cuanto del precio es impuesto, igual que la cotizacion | org.opentest4j.AssertionFailedError: expected: "4.26" but was: "37.00"
+FALLA CU30SimulacionPublicaTest | cuadre · sin sesion, lo que se simula es al centavo lo que se cobra, linea por linea, y no se escribe nada | org.opentest4j.AssertionFailedError: [0.01 montoImpuesto] expected: {"monto":"0.00","moneda":"BOB"} but was: {"monto
+FALLA CU34ElAvisoNoSeAcortaTest | rechaza mover la fecha, el tipo o los dias de un aviso dado, y uno nuevo empieza ahora aunque se le escriba otra fecha | java.lang.AssertionError: [fecha_aviso = now() - interval '31 days'] Expecting actual: "" to contain: "R-
+FALLA CU34ElAvisoNoSeAcortaTest | concurrencia: quien pone en vigencia espera a quien esta editando el precio, y decide con el precio editado | la primera] Expecting <CompletableFuture[Completed: "entra"]> not to be done. Be aware that the state of the future 
+FALLA CU34ElAvisoNoSeAcortaTest | rechaza · con el rol del servicio, declararse siembra no deja agregar ni un concepto ni un tramo a lo que rige | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+FALLA CU34ElAvisoNoSeAcortaTest | concurrencia: el aviso espera a quien esta cambiando el redondeo, y guarda el que queda |  que la primera] Expecting <CompletableFuture[Completed: ""]> not to be done. Be aware that the state of the future in this message migh
+FALLA CU34ElAvisoNoSeAcortaTest | rechaza una suba aunque se escriban a mano los precios avisados: la base conserva los del aviso | org.opentest4j.AssertionFailedError: expected: "AP-CU34-01" but was: "entra"
+FALLA CU34ElAvisoNoSeAcortaTest | concurrencia: quien edita el precio espera a quien esta poniendo en vigencia, y ya no puede |  que la primera] Expecting <CompletableFuture[Completed: ""]> not to be done. Be aware that the state of the future in this message 
+FALLA CU34MismaCuentaTest | cuadre: un redondeo que da mas solo entre dos bordes de la tarifa tambien es suba | org.opentest4j.AssertionFailedError: Expecting value to be true but was false
+FALLA CU34ReglasDeLaBaseTest | rechaza cambiar el codigo o la version de lo publicado, sustituir lo que nunca rigio y mover la fecha de cierre | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+FALLA CU34ReglasDeLaBaseTest | rechaza un redondeo por debajo del centavo o que no cae en centavos justos | java.lang.AssertionError: [0.0050] Expecting actual: "" to contain: "ck_politica_redondeo_centavo"
+FALLA CU34ReglasDeLaBaseTest | rechaza que una version nazca rigiendo; la siembra puede y un servicio que se haga pasar por ella no | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-08"
+25 pruebas corridas

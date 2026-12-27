@@ -31,3 +31,17 @@ backoffice ng test (tarifario y nucleo) -> 385, 0 fallas; typecheck y lint sin f
 simulado vitest run -> sin fallas
 generateOpenApiClients, simulado build y regenerar.sh --rapido -> ningún archivo generado cambia
 test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver
+
+Tercera vuelta (H1.S10), sobre los módulos que toca:
+tarifas test -> 84, 0, 0
+tarifas webTest -> 116, 0, 0
+tarifas integrationTest -> 291, 0, 0
+grupos integrationTest (*CU20*) -> 34, 0, 0
+cumplimiento integrationTest (*CU05*, *CUCumplimiento*) -> 27, 0, 0
+nucleo-financiero integrationTest (contra tarifas real) -> 9, 0, 0
+aportes integrationTest (contra tarifas real) -> 4, 0, 0
+auditoria integrationTest (*Catalogo*) -> 12, 0, 0
+testBarrido y spotlessCheck -> BUILD SUCCESSFUL
+esquema y siembra dos veces sobre una base anterior, más las semillas de desarrollo y de volumen -> rc=0
+test_controles_en_rojo.py -> 46 fallas puestas, 0 sin ver; los diez verificar_*.py -> todos en 0
+regenerar.sh --rapido -> «Todo al dia: no cambio ningun archivo generado.»
