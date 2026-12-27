@@ -3,11 +3,14 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio.Candidata;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +33,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class PagoAutomaticoAlVencer {
 
     private static final Logger LOG = LoggerFactory.getLogger(PagoAutomaticoAlVencer.class);
+
+    /** La persona la pago a mano despues de que empezo la tanda: ya pagada, o esperando su debito. No es una falla. */
+    private static final Set<CodigoError> YA_SE_PAGA = Set.of(CodigoError.de(21, 1), CodigoError.de(21, 18));
 
     /** Unica por cuota (la base la busca junto con la obligacion): alcanza con el dia. */
     public static String claveDe(LocalDate dia) {
@@ -84,6 +90,10 @@ public class PagoAutomaticoAlVencer {
                     noCorresponde++;
                 }
             } catch (RuntimeException e) {
+                if (e instanceof ErrorDeNegocio negocio && YA_SE_PAGA.contains(negocio.codigo())) {
+                    noCorresponde++;
+                    continue;
+                }
                 fallidas++;
                 // Solo la clase: nunca montos ni personas (regla 90.2.1).
                 LOG.warn(
@@ -97,8 +107,8 @@ public class PagoAutomaticoAlVencer {
     /**
      * El importe es el que se leyo al elegirla: si cambio en el medio, se rechaza y manana se vuelve a mirar.
      *
-     * @return falso si la persona lo apago despues de que empezo la tanda. Se mira en la misma transaccion del cobro y con la
-     *     preferencia tomada: apagarlo espera a que este cobro termine, y despues de apagado no se pide nada mas.
+     * @return falso si la persona lo apago, o termino de pagar a mano, despues de que empezo la tanda. Se mira en la misma
+     *     transaccion del cobro y con la preferencia tomada: apagarlo espera a que este cobro termine, y despues de apagado no se pide nada mas.
      */
     private boolean pedir(
             Candidata c, DatosAjenosDelPagoAutomatico.Titular titular, LocalDate hoy, ContextoSesion sistema) {
@@ -106,7 +116,9 @@ public class PagoAutomaticoAlVencer {
                 titular.usuarioId(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         return Boolean.TRUE.equals(transaccion.execute(t -> {
             boolean sigue = datos.conContexto(
-                    sistema, dsl -> repositorio.tomarSiSigueEncendidaPor(dsl, c.participanteId(), titular.usuarioId()));
+                    sistema,
+                    dsl -> repositorio.tomarSiSigueEncendidaPor(dsl, c.participanteId(), titular.usuarioId())
+                            && repositorio.siguePendiente(dsl, c.obligacionId()));
             if (sigue) {
                 pagarConSaldo.pagarConSaldo(
                         claveDe(hoy), c.obligacionId(), Optional.of(c.pendiente()), true, titular.rotulo(), persona);

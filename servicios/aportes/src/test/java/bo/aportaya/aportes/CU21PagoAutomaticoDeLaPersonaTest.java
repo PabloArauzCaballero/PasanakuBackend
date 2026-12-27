@@ -144,7 +144,8 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
     }
 
     @Test
-    @DisplayName("rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado hasta que lo enciende ella")
+    @DisplayName(
+            "rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado hasta que lo enciende ella")
     void noSeHereda() {
         Caso c = caso();
         UUID participante = c.primera().participanteId();

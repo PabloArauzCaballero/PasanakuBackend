@@ -66,6 +66,17 @@ public class PagoAutomaticoRepositorio {
                 .orElse(false);
     }
 
+    /** Si la cuota todavia se debe: la persona pudo pagarla a mano despues de que empezo la tanda. */
+    public boolean siguePendiente(DSLContext dsl, UUID obligacionId) {
+        return !dsl.fetch(
+                        """
+                        SELECT 1 FROM aportes.obligacion_aporte
+                         WHERE id = ? AND estado IN ('PENDIENTE', 'PAGADO_PARCIAL') AND saldo_pendiente > 0
+                        """,
+                        obligacionId)
+                .isEmpty();
+    }
+
     /**
      * Una participacion a la que se le apago. El grupo lo dice su ultima cuota y la persona, su ultimo pago con saldo (solo la
      * titular puede pagar asi, AP-CU21-06): sin cuotas o sin pagos, {@code null}.

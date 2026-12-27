@@ -1,0 +1,14 @@
+# Base con el esquema de 59570f1f7 y una preferencia ya guardada; despues, sql/aplicar.sql de esta rama dos veces.
+vuelta 1: rc=3
+vuelta 2: rc=3
+   column_name   |        data_type         | is_nullable 
+-----------------+--------------------------+-------------
+ id              | uuid                     | NO
+ participante_id | uuid                     | NO
+ activo          | boolean                  | NO
+ actualizado_en  | timestamp with time zone | NO
+(4 rows)
+
+ERROR:  column "encendido_por" does not exist
+LINE 1: SELECT count(*) AS filas_de_antes, count(encendido_por) AS c...
+                                                 ^
