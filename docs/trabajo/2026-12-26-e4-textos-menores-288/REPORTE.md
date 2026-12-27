@@ -1,6 +1,6 @@
 # Reporte — Lo menor de la prueba por pantalla (condición 288)
 
-> **AVANCE: 5 / 6 — 83,3 %.**
+> **AVANCE: 6 / 6 — 100 %.**
 
 - Fecha: 2026-12-26 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h23` (PRODUCCIÓN, sin CI)
 - Peldaño de evidencia alcanzado: `TESTED`
@@ -13,14 +13,13 @@
 | H1.S1.M3 | Antes de empezar, el grupo dice cuándo se abren las cuotas | `aportar_obligacion_test.dart` | PASS |
 | H1.S1.M4 | El alta ya no pide guardar un borrador que siempre se rechazaba | `estado_alta_test.dart` | PASS |
 | H1.S1.M5 | Se avisa la pausa de las salidas de dinero | `cambiar_clave_test.dart` | PASS |
+| H1.S1.M6 | El enlace avisa si ya hay un pedido tuyo (2026-12-27, `grupos` 3.19.0) | `pantallas_enlace_del_grupo_test.dart` y `*GruposEnlaceDelGrupoWeb*` | PASS |
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M6 | TODO | `DetalleEnlaceDelGrupo` no dice si quien mira ya pidió: hace falta un campo de `grupos` (E11). Hoy, al volver a pedir, `AP-CU68-06` ya lo explica |
+ninguno
 
 ## Evidencia
 Ver [`evidencia/pruebas.txt`](./evidencia/pruebas.txt). Sin capturas todavía: no hay artifact.
