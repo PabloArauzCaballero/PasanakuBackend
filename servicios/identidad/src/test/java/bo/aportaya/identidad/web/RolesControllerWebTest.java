@@ -57,6 +57,13 @@ class RolesControllerWebTest {
             + " servicio ni los duplicados")
     void soloLosAsignablesAPersonalInterno() throws Exception {
         when(casoDeUso.listarRoles(any())).thenReturn(catalogoMezclado());
+        when(casoDeUso.rolesDuplicados(any()))
+                .thenReturn(java.util.Set.of(
+                        "RISK_MANAGER",
+                        "COMPLIANCE_MANAGER",
+                        "COMPLIANCE_ANALYST",
+                        "AUDITOR_READONLY",
+                        "SUPPORT_AGENT"));
 
         mvc.perform(get("/roles")
                         .param("asignablesAPersonalInterno", "true")

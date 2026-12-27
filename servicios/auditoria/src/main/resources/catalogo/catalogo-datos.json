@@ -134,7 +134,7 @@
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
    "tablas": 44,
    "tablasDeNegocio": 40,
-   "columnas": 471,
+   "columnas": 472,
    "relaciones": 68,
    "appendOnly": 4,
    "conDatosPersonales": 6,
@@ -64269,6 +64269,16 @@
      "negocio": "Indicador booleano que señala si sistema en rol.",
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clase_catalogo",
+     "tipo": "VARCHAR(12)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa clase catalogo en el modelo de rol.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

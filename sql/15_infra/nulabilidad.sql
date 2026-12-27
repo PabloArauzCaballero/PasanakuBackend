@@ -723,6 +723,7 @@ ALTER TABLE identidad.restriccion_usuario ALTER COLUMN motivo_levantamiento DROP
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN referencia_origen_id DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN valor_limite DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE identidad.rol ALTER COLUMN clase_catalogo DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_en DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_por DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN departamento DROP NOT NULL;

@@ -7,6 +7,9 @@
       "conflicto": [
         "codigo"
       ],
+      "actualizar": [
+        "clase_catalogo"
+      ],
       "filas": [
         {
           "codigo": "ADMIN_PLATAFORMA",
@@ -18,6 +21,7 @@
         },
         {
           "codigo": "OFICIAL_CUMPLIMIENTO",
+          "clase_catalogo": "RAIZ",
           "nombre": "Oficial de cumplimiento",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -34,6 +38,7 @@
         },
         {
           "codigo": "AUDITOR_INTERNO",
+          "clase_catalogo": "RAIZ",
           "nombre": "Auditor interno",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -42,6 +47,7 @@
         },
         {
           "codigo": "RESPONSABLE_RIESGOS",
+          "clase_catalogo": "RAIZ",
           "nombre": "Responsable de gestión de riesgos",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -50,6 +56,7 @@
         },
         {
           "codigo": "RESPONSABLE_SEGURIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Responsable de seguridad de la información",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -58,6 +65,7 @@
         },
         {
           "codigo": "SOPORTE",
+          "clase_catalogo": "RAIZ",
           "nombre": "Soporte y atención al cliente",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -74,6 +82,7 @@
         },
         {
           "codigo": "TESORERIA",
+          "clase_catalogo": "RAIZ",
           "nombre": "Tesorería y conciliación",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -194,6 +203,7 @@
         },
         {
           "codigo": "CONTABILIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Contabilidad",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -218,6 +228,7 @@
         },
         {
           "codigo": "OPERADOR_PUBLICIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Operador de publicidad",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -242,6 +253,7 @@
         },
         {
           "codigo": "COMERCIAL",
+          "clase_catalogo": "RAIZ",
           "nombre": "Comercial",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -250,6 +262,7 @@
         },
         {
           "codigo": "INTERNAL_IDENTITY_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Administrador de identidades internas",
           "ambito": "GLOBAL",
           "departamento": "SISTEMAS",
@@ -258,6 +271,7 @@
         },
         {
           "codigo": "SYSTEMS_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Administrador técnico de servicios",
           "ambito": "GLOBAL",
           "departamento": "SISTEMAS",
@@ -266,6 +280,7 @@
         },
         {
           "codigo": "OPERATIONS_MANAGER",
+          "clase_catalogo": "RAIZ",
           "nombre": "Jefatura de operaciones",
           "ambito": "GLOBAL",
           "departamento": "OPERACIONES",
@@ -338,6 +353,7 @@
         },
         {
           "codigo": "EXECUTIVE_READONLY",
+          "clase_catalogo": "RAIZ",
           "nombre": "Acceso ejecutivo solo lectura",
           "ambito": "GLOBAL",
           "departamento": "EJECUTIVO",
@@ -370,6 +386,7 @@
         },
         {
           "codigo": "SUPER_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Superadministrador ATLAS",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -378,6 +395,7 @@
         },
         {
           "codigo": "RISK_MANAGER",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Jefatura de riesgo",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -386,6 +404,7 @@
         },
         {
           "codigo": "COMPLIANCE_MANAGER",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Jefatura de cumplimiento",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -394,6 +413,7 @@
         },
         {
           "codigo": "COMPLIANCE_ANALYST",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Analista de cumplimiento (Atlas)",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -418,6 +438,7 @@
         },
         {
           "codigo": "AUDITOR_READONLY",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Auditor solo lectura",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -426,6 +447,7 @@
         },
         {
           "codigo": "SUPPORT_AGENT",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Soporte interno",
           "ambito": "GLOBAL",
           "es_sistema": true,

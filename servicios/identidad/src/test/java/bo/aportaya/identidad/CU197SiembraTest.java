@@ -34,10 +34,14 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
     void roles() {
         for (String rol :
                 List.of("SUPER_ADMIN", "SOPORTE", "TESORERIA", "PARTICIPANTE", "SERVICIO_KYC", "ANUNCIANTE")) {
+            // La base de prueba no trae las semillas: la clase se pone como la pone el catalogo.
             siembra.execute(
                     "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) ON CONFLICT (codigo) DO NOTHING",
                     rol,
                     "Rol " + rol);
+            siembra.execute(
+                    "UPDATE identidad.rol SET clase_catalogo = 'RAIZ' WHERE codigo = ? AND codigo IN ('SUPER_ADMIN', 'SOPORTE', 'TESORERIA')",
+                    rol);
         }
         dominio = UUID.randomUUID() + ".example";
         casilla = "persona@" + dominio;
@@ -185,7 +189,6 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
 
     private int rolesRaiz() {
         return contar(
-                "SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL AND codigo = ANY (?)",
-                (Object) bo.aportaya.identidad.dominio.RolesParaPersonalInterno.RAIZ.toArray(String[]::new));
+                "SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL AND clase_catalogo = 'RAIZ'");
     }
 }

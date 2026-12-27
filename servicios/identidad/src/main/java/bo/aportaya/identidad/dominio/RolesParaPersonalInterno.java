@@ -24,35 +24,29 @@ public final class RolesParaPersonalInterno {
     private static final String PREFIJO_DE_SERVICIO = "SERVICIO_";
 
     /**
-     * Duplicados de otro rol (mismos permisos). No se ofrecen ni se dan de nuevo; las asignaciones vigentes siguen
-     * valiendo (E13 H1.S1.M3). {@code FINANCE_MANAGER} queda afuera de la lista por D-8 y {@code ADMIN_PLATAFORMA} porque
-     * tiene permisos que {@code SUPER_ADMIN} no (D-1, sin decidir).
+     * Valores de {@code rol.clase_catalogo} (dato de la semilla): raiz de la matriz (E13, INVENTARIO-Y-MATRIZ §3) o
+     * duplicado de otro rol. Sin clase: una especialidad o un rol creado por la empresa.
      */
-    private static final Set<String> DUPLICADOS =
-            Set.of("RISK_MANAGER", "COMPLIANCE_MANAGER", "COMPLIANCE_ANALYST", "AUDITOR_READONLY", "SUPPORT_AGENT");
+    private static final String CLASE_RAIZ = "RAIZ";
 
-    /** Los 14 roles raiz de la matriz (E13, INVENTARIO-Y-MATRIZ §3). Los demas internos son especialidades de su area. */
-    public static final Set<String> RAIZ = Set.of(
-            "SUPER_ADMIN",
-            "EXECUTIVE_READONLY",
-            "SYSTEMS_ADMIN",
-            "RESPONSABLE_SEGURIDAD",
-            "INTERNAL_IDENTITY_ADMIN",
-            "RESPONSABLE_RIESGOS",
-            "OFICIAL_CUMPLIMIENTO",
-            "TESORERIA",
-            "CONTABILIDAD",
-            "OPERATIONS_MANAGER",
-            "SOPORTE",
-            "OPERADOR_PUBLICIDAD",
-            "COMERCIAL",
-            "AUDITOR_INTERNO");
+    private static final String CLASE_DUPLICADO = "DUPLICADO";
 
     private RolesParaPersonalInterno() {}
 
-    /** Lo que se le puede dar <em>desde ahora</em> a una persona: lo que admite el personal, menos los duplicados. */
-    public static boolean admiteAsignacionNueva(String codigo, String ambito) {
-        return admite(codigo, ambito) && !DUPLICADOS.contains(codigo);
+    public static boolean esRaiz(String clase) {
+        return CLASE_RAIZ.equals(clase);
+    }
+
+    public static boolean esDuplicado(String clase) {
+        return CLASE_DUPLICADO.equals(clase);
+    }
+
+    /**
+     * Lo que se le puede dar <em>desde ahora</em> a una persona: lo que admite el personal, menos los duplicados. Las
+     * asignaciones vigentes de un duplicado siguen valiendo (E13 H1.S1.M3).
+     */
+    public static boolean admiteAsignacionNueva(String codigo, String ambito, String clase) {
+        return admite(codigo, ambito) && !esDuplicado(clase);
     }
 
     public static boolean admite(String codigo, String ambito) {
