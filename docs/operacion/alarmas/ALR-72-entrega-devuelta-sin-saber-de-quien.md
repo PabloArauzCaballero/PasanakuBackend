@@ -29,8 +29,14 @@ SELECT t.grupo_id, t.id AS turno, t.entrega_id, s.id AS solicitud, s.participant
          WHERE c.id_evento = s.participante_id AND c.consumidor = 'grupos.turno-entregado.cobro') AS anotado
   FROM grupos.solicitud_retiro s JOIN grupos.turno t ON t.cobrado_por = s.participante_id
  WHERE s.ya_habia_cobrado IS NULL AND t.estado <> 'COBRADO' AND t.devuelto_en IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM grupos.solicitud_retiro o WHERE o.participante_id = t.cobrado_por AND o.ya_habia_cobrado)
+   AND NOT EXISTS (SELECT 1 FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
+                    WHERE c.id = t.cupo_id AND p.estado IN ('ACEPTADO_PENDIENTE_FIRMA', 'ACTIVO', 'EN_MORA', 'SUSPENDIDO'))
  ORDER BY t.devuelto_en;
 ```
+
+Son los mismos turnos que cuenta la alarma. No salen los que ya tienen otro dueño del cupo: esos se pagan a esa persona y no hay nada que
+aclarar. La alarma cuenta grupos y esta lista turnos: un grupo puede tener más de uno.
 
 La pregunta es una sola: **¿el libro muestra una entrega a esa persona, de ese grupo, anterior a `solicitado_en`?** `entregado` y `anotado`
 no alcanzan: están ahí porque no coinciden o falta uno. Todo lo que se le entregó en ese grupo, lo más viejo primero:
@@ -70,7 +76,7 @@ Tiene que decir `UPDATE 1`.
 
 ## Validación
 
-- La primera consulta baja en uno, y la alarma se da por resuelta al llegar a cero.
+- «Cuáles» ya no trae ese turno. La primera consulta cuenta grupos: baja en uno solo si ese grupo no tiene otro turno sin aclarar. La alarma se da por resuelta al llegar a cero.
 - El grupo deja de estar en Repartos → Grupos por revisar, o figura solo con plata sin dueño.
 
 ## Escalamiento
