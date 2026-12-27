@@ -21,6 +21,7 @@ import org.springframework.web.client.RestClient;
 class CU21PagoAutomaticoContraGruposRealTest extends BaseDePagoAutomatico {
 
     private String permiso = "SERVICIO_APORTES";
+    private String base = "";
 
     @BeforeAll
     static void levantar() throws Exception {
@@ -39,7 +40,7 @@ class CU21PagoAutomaticoContraGruposRealTest extends BaseDePagoAutomatico {
         fabrica.setReadTimeout(5000);
         return new TitularParaCobroPorHttp(
                 RestClient.builder().requestFactory(fabrica),
-                GruposReal.url(),
+                GruposReal.url() + base,
                 "+59170000000",
                 ConfiguracionDeCircuito.porOmision(),
                 CredencialDeServicio.fija(GruposReal.token(UUID.randomUUID(), "PARTICIPANTE", permiso)));
@@ -108,5 +109,32 @@ class CU21PagoAutomaticoContraGruposRealTest extends BaseDePagoAutomatico {
 
         assertThat(correr().pedidas()).isEqualTo(1);
         assertThat(pagos(o.id())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · en grupos la persona se retiro, o el grupo se cancelo con el periodo abierto: no se cobra, y no es una falla")
+    void yaNoHayAQuien() {
+        var retirada = encendida(fixtura.usuario(), 0);
+        dslFixtura.execute(
+                "UPDATE grupos.participante SET estado = 'RETIRADO' WHERE id = ?", retirada.participanteId());
+        var deGrupoCancelado = encendida(fixtura.usuario(), 0);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id = ?", deGrupoCancelado.grupoId());
+
+        var r = correr();
+
+        assertThat(r.noCorresponde()).isEqualTo(2);
+        assertThat(r.sinDatos() + r.pedidas()).isZero();
+        assertThat(pagos(retirada.id()) + pagos(deGrupoCancelado.id())).isZero();
+    }
+
+    @Test
+    @DisplayName("rechaza · una ruta que grupos no tiene es «sin datos», no «ya no participa»")
+    void rutaQueNoExiste() {
+        var o = encendida(fixtura.usuario(), 0);
+        base = "/version-vieja";
+
+        assertThat(correr().sinDatos()).isEqualTo(1);
+        assertThat(pagos(o.id())).isZero();
     }
 }

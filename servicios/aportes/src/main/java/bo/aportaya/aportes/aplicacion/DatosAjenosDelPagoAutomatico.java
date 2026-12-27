@@ -10,7 +10,11 @@ import java.util.UUID;
  */
 public interface DatosAjenosDelPagoAutomatico {
 
-    record Titular(UUID usuarioId, boolean periodoAbierto, Optional<HechosDeGrupos.Rotulo> rotulo) {}
+    record Titular(UUID usuarioId, boolean periodoAbierto, Optional<HechosDeGrupos.Rotulo> rotulo) {
+
+        /** {@code grupos} contesto que ahi no hay a quien cobrarle: la persona se retiro o fue removida. No es una falla. */
+        public static final Titular NADIE = new Titular(null, false, Optional.empty());
+    }
 
     /**
      * {@code false} si no hay nadie del otro lado: ninguna cuota se cobraria nunca. Entonces no se deja encender, y lo

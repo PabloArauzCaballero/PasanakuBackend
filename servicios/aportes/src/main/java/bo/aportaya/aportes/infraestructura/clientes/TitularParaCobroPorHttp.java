@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -19,7 +20,7 @@ import org.springframework.web.client.RestClient;
  * sesion de nadie). Pacto: {@code contratos/pactos/aportes-grupos-titular-para-cobro.json}.
  *
  * <p>Falla CERRADO: sin credencial, red caida, 4xx, 5xx, cuerpo ilegible o de OTRA participacion es vacio, y esa cuota no se
- * cobra en esta corrida.
+ * cobra en esta corrida. El 404 del pacto, sin cuerpo, es una respuesta: {@link Titular#NADIE}.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.aportes.pago-automatico.habilitado", havingValue = "true")
@@ -61,6 +62,10 @@ public class TitularParaCobroPorHttp implements DatosAjenosDelPagoAutomatico {
                     .retrieve()
                     .body(JsonNode.class));
             return cuerpo == null ? Optional.empty() : leer(cuerpo, participanteId, periodoId);
+        } catch (HttpClientErrorException.NotFound nadie) {
+            // El 404 del contrato va sin cuerpo. Con cuerpo es de una ruta que no existe: grupos sin desplegar, y no se
+            // sabe nada.
+            return nadie.getResponseBodyAsByteArray().length == 0 ? Optional.of(Titular.NADIE) : Optional.empty();
         } catch (RuntimeException noSePudo) {
             return Optional.empty();
         }

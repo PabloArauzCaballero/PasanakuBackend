@@ -122,4 +122,23 @@ class TitularParaCobroRepositorioTest extends BaseDeInicio {
         assertThat(titular(UUID.randomUUID(), periodo(mio, 1))).isEmpty();
         assertThat(titular(delOrganizador(mio), UUID.randomUUID())).isEmpty();
     }
+
+    @Test
+    @DisplayName("limite · grupo cancelado con el periodo abierto: no se cobra solo; a mano sigue como estaba")
+    void grupoCancelado() {
+        UUID grupo = iniciado("Pasanaku sintetico cancelado");
+        UUID participante = delOrganizador(grupo);
+        UUID periodo = periodo(grupo, 1);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CANCELADO' WHERE id = ?", grupo);
+
+        assertThat(titular(participante, periodo).orElseThrow().periodoAbierto())
+                .isFalse();
+        boolean aMano = transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return consultas()
+                    .admisibilidadDePago(participante, periodo, de(organizador))
+                    .periodoAbierto();
+        });
+        assertThat(aMano).isTrue();
+    }
 }

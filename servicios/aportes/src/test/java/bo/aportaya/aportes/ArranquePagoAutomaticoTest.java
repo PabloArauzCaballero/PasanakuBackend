@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.infraestructura.clientes.TitularParaCobroPorHttp;
+import bo.aportaya.aportes.trabajos.PagoAutomaticoDiario;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -39,10 +41,31 @@ class ArranquePagoAutomaticoTest {
     @Autowired
     private DatosAjenosDelPagoAutomatico ajenos;
 
+    @Autowired
+    private PagoAutomaticoDiario diario;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @Test
     @DisplayName("arranque: habilitado, el pago automático pregunta a grupos de verdad y se puede ofrecer")
     void habilitado() {
         assertThat(ajenos).isInstanceOf(TitularParaCobroPorHttp.class);
         assertThat(ajenos.conectado()).isTrue();
+    }
+
+    @Test
+    @DisplayName("arranque: el trabajo del día corre con su candado de verdad y deja la constancia")
+    void corre() {
+        int antes = constancias();
+
+        diario.correr();
+
+        assertThat(constancias()).isEqualTo(antes + 1);
+    }
+
+    private int constancias() {
+        return jdbc.queryForObject(
+                "SELECT count(*)::int FROM aportes.corrida_pago_automatico WHERE terminada", Integer.class);
     }
 }

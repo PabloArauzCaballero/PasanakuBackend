@@ -28,7 +28,7 @@ public class ConsumidorDeAportesAplicadosKafka {
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAportesAplicadosKafka.class);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** Los debitos que avisa el nucleo, por resultado. CONTRADICCION: la plata salio y la cuota figura sin pagar; se alerta. */
+    /** Los debitos que avisa el nucleo, por resultado. Para los tableros: la alarma (ALR-61) sale de la base. */
     public static final String METRICA = "aportes.debitos";
 
     private final CU21ConfirmarAporte confirmar;
@@ -51,9 +51,10 @@ public class ConsumidorDeAportesAplicadosKafka {
                 .increment();
         // Identificadores y resultados, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info("aporte aplicado {} (pago {}) -> {}", aviso.eventoId(), aviso.pagoId(), resultado);
-        if (resultado == CU21ConfirmarAporte.Resultado.CONTRADICCION) {
+        if (resultado == CU21ConfirmarAporte.Resultado.CONTRADICCION
+                || resultado == CU21ConfirmarAporte.Resultado.PAGO_INEXISTENTE) {
             BITACORA.error(
-                    "pago {}: se debito y aca figura rechazado; lo resuelve una persona de operaciones",
+                    "pago {}: se debito y aca figura rechazado o no existe; lo resuelve una persona de operaciones",
                     aviso.pagoId());
         }
     }

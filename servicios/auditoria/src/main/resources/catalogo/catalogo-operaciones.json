@@ -106,17 +106,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `pagarCuotaConSaldo`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `pagarCuotaConSaldo`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `enlace_pago_rapido` al invocar `pagarCuotaConSaldo`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `pagarCuotaConSaldo`.",
         "principal": true,
         "auditoria": false
       },
@@ -2596,17 +2596,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `proveedor_pago` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `corrida_pago_automatico` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `enlace_pago_rapido` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `proveedor_pago` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -2693,9 +2693,9 @@
     "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
     "operationId": "fijarMiPagoAutomatico",
     "modulo": "aportes",
-    "cu": null,
+    "cu": "CU-134",
     "proposito": "Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
-    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.",
+    "explicacionNegocio": "TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Con la sesion restringida (CU-134) se puede apagar; encenderlo es 403 AP-SEG-02.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `fijarMiPagoAutomatico`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -2713,17 +2713,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `fijarMiPagoAutomatico`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `fijarMiPagoAutomatico`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "enlace_pago_rapido",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `enlace_pago_rapido` al invocar `fijarMiPagoAutomatico`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `fijarMiPagoAutomatico`.",
         "principal": true,
         "auditoria": false
       },
@@ -2793,6 +2793,12 @@
         "codigo": "HTTP_400",
         "http": 400,
         "condicion": "Cuerpo invalido o con campos no declarados",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso, o AP-SEG-02 al encenderlo con la sesion restringida",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -4214,17 +4220,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisoDePagoSimulado`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `emitirAvisoDePagoSimulado`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "qr_cobro",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_cobro` al invocar `emitirAvisoDePagoSimulado`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisoDePagoSimulado`.",
         "principal": true,
         "auditoria": false
       },
@@ -4733,17 +4739,17 @@
       },
       {
         "esquema": "aportes",
-        "tabla": "proveedor_pago",
+        "tabla": "corrida_pago_automatico",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisosSimuladosDelGrupo`.",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `emitirAvisosSimuladosDelGrupo`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "aportes",
-        "tabla": "qr_cobro",
+        "tabla": "proveedor_pago",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_cobro` al invocar `emitirAvisosSimuladosDelGrupo`.",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `emitirAvisosSimuladosDelGrupo`.",
         "principal": true,
         "auditoria": false
       },
@@ -46050,7 +46056,7 @@
     "modulo": "grupos",
     "cu": "CU-21",
     "proposito": "De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago: es falso solo para un periodo CANCELADO. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularParaCobro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

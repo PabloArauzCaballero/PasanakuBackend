@@ -13,6 +13,7 @@ import bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoAlVencer.Resultado;
 import bo.aportaya.aportes.dominio.PasarelaDePagos;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CorridaPagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -42,6 +43,8 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
         boolean abierto = true;
         boolean mudo;
         boolean explota;
+        /** Contesta que ahi no hay a quien cobrarle: se retiro o fue removido. */
+        boolean nadie;
         /** Lo que pasa entre que se eligio la cuota y se cobra. */
         Runnable mientras = () -> {};
 
@@ -55,6 +58,9 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
             mientras.run();
             if (explota) {
                 throw new IllegalStateException("timeout");
+            }
+            if (nadie) {
+                return Optional.of(Titular.NADIE);
             }
             return mudo
                     ? Optional.empty()
@@ -93,14 +99,18 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
     }
 
     protected Resultado correr() {
+        return automatico().correr(sistema(), () -> {});
+    }
+
+    protected PagoAutomaticoAlVencer automatico() {
         return new PagoAutomaticoAlVencer(
-                        new Datos(dsl),
-                        new PagoAutomaticoRepositorio(),
-                        conSaldo(),
-                        ajenos(),
-                        reloj,
-                        transaccion.getTransactionManager())
-                .correr(sistema());
+                new Datos(dsl),
+                new PagoAutomaticoRepositorio(),
+                new CorridaPagoAutomaticoRepositorio(),
+                conSaldo(),
+                ajenos(),
+                reloj,
+                transaccion.getTransactionManager());
     }
 
     private CU21PagarConSaldo conSaldo() {
@@ -141,7 +151,7 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
                 .getValues(0, String.class);
     }
 
-    private static ContextoSesion sistema() {
+    protected static ContextoSesion sistema() {
         return ContextoSesion.deSistema(
                 UUID.fromString("00000000-0000-4000-8000-000000000031"),
                 new Traza(UUID.randomUUID().toString()));
@@ -203,7 +213,7 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
                         new Outbox("aportes"),
                         new AuditoriaRepositorio(),
                         new DevolucionDeUnPago(new ObligacionRepositorio(), mora()),
-                        Reloj.delSistema())
+                        reloj)
                 .procesar(new CU21CompensarAporte.AporteNoAplicado(
                         UUID.randomUUID(), UUID.randomUUID(), pago, obligacion, "SALDO_INSUFICIENTE")));
     }

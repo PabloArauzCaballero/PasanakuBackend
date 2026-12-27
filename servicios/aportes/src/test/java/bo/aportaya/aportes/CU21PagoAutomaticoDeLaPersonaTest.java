@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.aportes.aplicacion.DatosAjenosDelPagoAutomatico;
 import bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DatosAjenosNoDisponibles;
 import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,12 +31,18 @@ class CU21PagoAutomaticoDeLaPersonaTest extends BaseDeObligacionesDelParticipant
     }
 
     private PagoAutomaticoDeLaPersona preferencia(DatosAjenosDelPagoAutomatico ajenos) {
+        return preferencia(ajenos, new AuditoriaRepositorio());
+    }
+
+    private PagoAutomaticoDeLaPersona preferencia(DatosAjenosDelPagoAutomatico ajenos, AuditoriaRepositorio auditoria) {
         return new PagoAutomaticoDeLaPersona(
                 datosDelServicio,
                 new PagoAutomaticoRepositorio(),
                 pertenenciaDelServicio,
                 ajenos,
                 new bo.aportaya.plataforma.mensajeria.Outbox("aportes"),
+                auditoria,
+                Reloj.delSistema(),
                 transaccionesDelServicio);
     }
 

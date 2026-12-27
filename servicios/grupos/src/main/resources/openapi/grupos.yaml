@@ -8,11 +8,12 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.15.0
+  version: 3.15.1
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.15.1 (2026-12-27, compatible): consultarTitularParaCobro responde `periodoAbierto: false` tambien con el grupo CANCELADO.
     3.15.0 (2026-12-27, compatible): se AGREGA consultarTitularParaCobro, solo servicio (SERVICIO_APORTES): de quien es hoy una
     participacion y si el periodo admite el pago, para el pago automatico de la cuota (CU-21).
 
@@ -1394,8 +1395,8 @@ paths:
       description: >-
         [CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la
         participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403.
-        `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago: es falso solo para un periodo CANCELADO. Es 404 sin
-        cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.
+        `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso
+        si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.
       parameters:
         - { name: participanteId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }

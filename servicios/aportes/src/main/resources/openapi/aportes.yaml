@@ -81,11 +81,13 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.13.0
+  version: 4.13.1
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.13.1 (2026-12-27, compatible) · el pago automatico se puede consultar y apagar con la sesion restringida (CU-134); encenderlo es
+    403 AP-SEG-02. Lo que un dia no se pudo pedir se pide cada tres horas, ese mismo dia, una sola vez por cuota.
     4.13.0 (2026-12-27) · EL PAGO AUTOMATICO COBRA DE VERDAD, donde esta habilitado (`disponible: true`). El dia que vence la cuota, y
     cada dia mientras dure la gracia, se pide el debito a nombre de la persona que lo encendio. Hasta que ocurre la cuota sigue
     pendiente, con `pagoEnProceso`; si no alcanza, no se cobra nada y se le avisa. Encenderlo o apagarlo tambien le llega como aviso
@@ -771,7 +773,8 @@ paths:
         Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
-        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Con la sesion restringida (CU-134) se
+        puede apagar; encenderlo es 403 AP-SEG-02.
       parameters:
         - name: participanteId
           in: path
@@ -789,6 +792,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
         '400': { description: Cuerpo invalido o con campos no declarados }
+        '403': { description: 'Sin el permiso, o AP-SEG-02 al encenderlo con la sesion restringida' }
         '404':
           description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
