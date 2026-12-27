@@ -1010,6 +1010,32 @@
           "activo": true
         },
         {
+          "tipo": "PAGO_AUTOMATICO_ENCENDIDO",
+          "descripcion": "Se encendió el pago automático de las cuotas de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_AUTOMATICO_DESACTIVADO",
+          "descripcion": "La persona apagó el pago automático de las cuotas de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
           "tipo": "RECLAMO_DE_ENTREGA_ABIERTO",
           "descripcion": "El negocio dice que entregó una compra y falta la respuesta del cliente",
           "categoria": "TRANSACCIONAL",
@@ -4094,6 +4120,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Apagamos el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_ENCENDIDO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_ENCENDIDO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Encendiste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Apagaste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Apagaste el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_DESACTIVADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_DESACTIVADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Apagaste el pago automático",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -9802,6 +9906,108 @@
           "idioma": "es-BO",
           "asunto": "Apagamos el pago automático",
           "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_ENCENDIDO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Encendiste el pago automático",
+          "cuerpo": "{{fecha}} · Encendiste el pago automático de las cuotas de un pasanaku. El día que vence cada cuota se paga completa con tu saldo; si no alcanza, no se cobra nada y te avisamos. Si no fuiste vos, apagalo en la app y cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_DESACTIVADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagaste el pago automático",
+          "cuerpo": "{{fecha}} · Apagaste el pago automático de las cuotas de un pasanaku. Pagá cada cuota desde la app antes de su fecha. Un pago que ya estaba en proceso sigue su curso. Si no fuiste vos, cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string"
           },

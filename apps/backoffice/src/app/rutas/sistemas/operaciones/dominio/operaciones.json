@@ -46220,6 +46220,149 @@
     }
   },
   {
+    "id": "grupos-consultarTitularParaCobro",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro",
+    "operationId": "consultarTitularParaCobro",
+    "modulo": "grupos",
+    "cu": "CU-21",
+    "proposito": "De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago: es falso solo para un periodo CANCELADO. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularParaCobro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "participante",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `participante` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "periodo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `periodo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularParaCobro",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro participanteId"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularParaCobro",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "periodoAbierto",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoAbierto de la operación"
+        },
+        {
+          "nombre": "grupoNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Para el aviso del cobro"
+        },
+        {
+          "nombre": "periodoNumero",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Para el aviso del cobro"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "participanteId": "ejemplo-uuid",
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoAbierto": true,
+      "grupoNombre": "Ejemplo de texto",
+      "periodoNumero": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La persona de hoy y el estado del periodo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No hay a quien cobrarle; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-consultarPertenencia",
     "servicio": "grupos",
     "metodo": "GET",

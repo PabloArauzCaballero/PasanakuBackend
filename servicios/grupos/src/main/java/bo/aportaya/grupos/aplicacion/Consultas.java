@@ -4,10 +4,12 @@ import bo.aportaya.grupos.dominio.CalendarioDeAportes;
 import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
+import bo.aportaya.grupos.dominio.TitularParaCobro;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.CompaneroRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.grupos.infraestructura.PertenenciaAlGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.TitularParaCobroRepositorio;
 import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -106,6 +108,12 @@ public class Consultas {
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return datos.conContexto(sistema(ctx), dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+    }
+
+    /** Lo que {@code aportes} necesita para cobrar sola una cuota. Con rol de sistema: pregunta el servicio, no el titular. */
+    @Transactional(readOnly = true)
+    public Optional<TitularParaCobro> titularParaCobro(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        return datos.conContexto(sistema(ctx), dsl -> TitularParaCobroRepositorio.de(dsl, participanteId, periodoId));
     }
 
     /**

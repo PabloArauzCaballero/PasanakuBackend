@@ -57,6 +57,7 @@ ALTER TABLE aportes.pago_sin_aplicar ALTER COLUMN referencia_proveedor DROP NOT 
 ALTER TABLE aportes.pago_sin_aplicar ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE aportes.pago_sin_aplicar ALTER COLUMN usuario_pagador_id DROP NOT NULL;
 ALTER TABLE aportes.politica_mora ALTER COLUMN grupo_id DROP NOT NULL;
+ALTER TABLE aportes.preferencia_pago_automatico ALTER COLUMN encendido_por DROP NOT NULL;
 ALTER TABLE aportes.proveedor_pago ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE aportes.reembolso ALTER COLUMN clave_idempotencia DROP NOT NULL;

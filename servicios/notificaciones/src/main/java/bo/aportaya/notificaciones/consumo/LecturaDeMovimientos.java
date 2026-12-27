@@ -50,6 +50,7 @@ final class LecturaDeMovimientos {
     static final String RECLAMO_TERMINADO = "aportaya.publicidad.reclamo_de_entrega_terminado";
     static final String CICLO_CERRADO = "aportaya.grupos.ciclo_cerrado";
     static final String PAGO_AUTOMATICO_APAGADO = "aportaya.aportes.pago_automatico_apagado";
+    static final String PAGO_AUTOMATICO_CAMBIADO = "aportaya.aportes.pago_automatico_cambiado";
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
@@ -102,6 +103,12 @@ final class LecturaDeMovimientos {
                     case REPARTO -> LecturaDelGrupo.reparto(cuerpo, agregado);
                     case CICLO_CERRADO -> deCicloCerrado(cuerpo);
                     case PAGO_AUTOMATICO_APAGADO -> aSuPersona("PAGO_AUTOMATICO_APAGADO", cuerpo);
+                    case PAGO_AUTOMATICO_CAMBIADO ->
+                        aSuPersona(
+                                LecturaDeExpedientes.booleano(cuerpo, "activo")
+                                        ? "PAGO_AUTOMATICO_ENCENDIDO"
+                                        : "PAGO_AUTOMATICO_DESACTIVADO",
+                                cuerpo);
                     // El pago automatico reintenta cada dia y solo avisa el primer fallo y el ultimo: lo decide
                     // aportes.
                     case APORTE_COMPENSADO ->
@@ -124,15 +131,15 @@ final class LecturaDeMovimientos {
     }
 
     /**
-     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo cuatro: el pago
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento. Los demas: el pago
      * automatico apagado se avisa por persona y no por grupo; volver a
      * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
      * un pago. La entrega se sigue por su periodo: antes del pago todavia no hay orden.
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
-            // La misma cuenta se puede volver a pedir despues de otro rechazo: cada pedido se avisa.
-            case CUENTA_DEL_NEGOCIO, CUENTA_EN_REVISION -> evento;
+            // Cada pedido y cada cambio es otro hecho: la misma cuenta se puede volver a pedir despues de otro rechazo.
+            case CUENTA_DEL_NEGOCIO, CUENTA_EN_REVISION, PAGO_AUTOMATICO_CAMBIADO -> evento;
             // Llega uno por grupo: la corrida que los apago es la misma, y a la persona se le dice una vez.
             case PAGO_AUTOMATICO_APAGADO ->
                 UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "correlation_id"));

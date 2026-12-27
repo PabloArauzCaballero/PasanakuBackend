@@ -1,0 +1,32 @@
+Cada caso quita UN cuidado del código, corre '*CU21PagoAutomatico*' (28 pruebas, PostgreSQL con el rol real) y restaura el archivo.
+
+## no se mira si la cuota ya se pagó a mano: rc=1, corridas 28, fallan 1
+   - rechaza · la persona ya pagó a mano cuando le toca al automático, con el débito hecho o en camino: no se pide otro
+## no se vuelve a mirar si sigue encendido: rc=1, corridas 28, fallan 2
+   - rechaza · si la persona lo apaga con la tanda ya empezada, no se cobra; si lo toma otra persona, tampoco
+   - concurrencia · apagarlo y cobrar a la vez: o se cobro antes de apagarlo, o no se cobra
+## se mira sin tomar la fila: rc=1, corridas 28, fallan 1
+   - concurrencia · apagarlo y cobrar a la vez: o se cobro antes de apagarlo, o no se cobra
+## no se compara quién es hoy la persona: rc=0, corridas 28, fallan 0
+## se cobra también en mora: rc=1, corridas 28, fallan 2
+   - Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa 
+   - reintento · sin gracia hay un solo intento y un solo aviso; el rechazo de un pago a mano se avisa siempre
+## se avisa cada rechazo: rc=1, corridas 28, fallan 1
+   - Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa 
+## la clave no es la del día: rc=1, corridas 28, fallan 11
+   - cuadre · límite · de una cuota pagada en parte se pide lo que falta; si no alcanza, lo ya pagado queda igual
+   - concurrencia · el mismo débito avisado dos veces a la vez: la cuota se paga una sola vez
+   - reintento · se debitó y el servicio cae antes de dar la cuota por pagada: no se pide otro débito ni pasa a mora, y al volver queda pagada una sola vez
+   - rechaza · inválido · grupos no contesta, falla, o el período cerró: no se cobra, y la siguiente corrida lo retoma
+   - concurrencia · dos réplicas a la vez: un solo pago y un solo pedido de débito
+   - Dada una cuota con pago automático, sin saldo y tres días de gracia · Cuando se intenta cada día hasta el último antes de la mora · Entonces se avisa 
+   - reintento · no alcanza: no se cobra nada y se avisa; el mismo día no insiste, al día siguiente sí
+   - reintento · sin gracia hay un solo intento y un solo aviso; el rechazo de un pago a mano se avisa siempre
+   - rechaza · si la persona paga a mano o lo apaga después del primer fallo, no se intenta más
+   - cuadre · vence hoy: pide el débito de la cuota completa a nombre de la persona, y queda pagada recién con el débito
+   - reintento · mientras espera el débito, otra corrida no pide otro
+## la persona nueva hereda lo encendido: rc=1, corridas 28, fallan 1
+   - rechaza heredarlo: si la participacion cambia de manos, la persona nueva lo ve apagado hasta que lo enciende ella
+   (la pregunta se repite dentro de la transacción del cobro; por eso se prueba también quitando las dos)
+## no se compara quién es hoy la persona, en ninguno de los dos lugares: rc=1, corridas 28, fallan 1
+   - rechaza · la participación cambió de manos: a la persona nueva, que no lo confirmó, no se le cobra

@@ -75,7 +75,9 @@ class AlarmasContratoTest {
             "prueba_de_alarmas",
             "hechos_de_la_empresa_sin_asentar",
             "accesos_de_negocio_sin_avisar",
-            "control_del_erp_incompleto");
+            "control_del_erp_incompleto",
+            "cuota_debitada_sin_figurar_pagada",
+            "pago_automatico_sin_pedir");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");

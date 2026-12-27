@@ -1,0 +1,5 @@
+Semillas: aplicadas dos veces mas sobre una base completa (evento_notificable|plantilla_mensaje|version_plantilla|plantillas PAGO_AUTOMATICO_*)
+siembra1 rc=0
+86|263|295|9
+siembra2 rc=0
+86|263|295|9

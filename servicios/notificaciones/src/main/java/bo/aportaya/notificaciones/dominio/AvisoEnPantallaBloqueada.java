@@ -229,6 +229,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Revisá cómo pagás tus cuotas",
                     "Cambió algo. Miralo en la app.",
                     MI_ESTADO),
+            hecho("PAGO_AUTOMATICO_ENCENDIDO", "Cambiaste cómo pagás tus cuotas", "Miralo en la app.", MI_ESTADO),
+            hecho("PAGO_AUTOMATICO_DESACTIVADO", "Volvés a pagar tus cuotas a mano", "Miralo en la app.", MI_ESTADO),
             hecho(
                     "RECLAMO_DE_ENTREGA_ABIERTO",
                     "Necesitamos tu respuesta",

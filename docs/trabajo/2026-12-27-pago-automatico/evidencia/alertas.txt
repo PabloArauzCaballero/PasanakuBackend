@@ -1,0 +1,11 @@
+$ python3 despliegue/ensayos/alarmas/ensayo_metricas.py   (promtool, con las consultas reales)
+OK · ALR-61 · los debitos normales no la mueven
+OK · ALR-61 · un debito sobre un pago rechazado: suena un dia y se apaga
+OK · ALR-61 · un reinicio vuelve el contador a cero y pasa otra vez
+OK · ALR-62 · una noche no pudo pedir 2 y la siguiente si
+OK · ALR-62 · lo pide una sola de dos replicas
+OK · ALR-62 · aportes se cae: no se da por resuelta
+rc=0
+
+$ python3 despliegue/alertas/test_avisos.py
+Ran 53 tests · OK
