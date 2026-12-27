@@ -108,7 +108,7 @@ Y si después le cambian el correo deja de valer
 
 Dado una casilla para todos los roles
 Cuando corre la siembra
-Entonces cada rol interno tiene una persona invitada con su alias
+Entonces cada rol raíz tiene una persona invitada con su alias
 Y nadie tiene contraseña guardada
 
 Dado una siembra que ya corrió

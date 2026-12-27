@@ -584,6 +584,18 @@ Entonces sale igual, y el siguiente se rechaza
 Dados más de 50 superusuarios
 Cuando el evaluador pide avisar
 Entonces salen varios pedidos de hasta 50, y nadie queda afuera ni repetido
+
+Dado un rol duplicado
+Cuando alguien lo asigna
+Entonces 403 y no se escribe nada
+
+Dado quien ya tiene un duplicado
+Cuando se pide de nuevo
+Entonces sigue valiendo, sin error
+
+Dado el catálogo de roles
+Cuando se listan los que se pueden dar
+Entonces los originales y la jefatura financiera se ofrecen y los duplicados no
 ```
 
 ## Ver también

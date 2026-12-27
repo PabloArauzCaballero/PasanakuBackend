@@ -45,7 +45,7 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
-            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol raiz tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
+            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol raíz tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
     void invitaUnaPersonaPorRol() {
         Map<Resultado, Integer> cuentas = sembrador(emisor).ejecutar("*=" + casilla);
 
