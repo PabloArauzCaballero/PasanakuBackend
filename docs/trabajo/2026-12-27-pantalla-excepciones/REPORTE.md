@@ -28,7 +28,7 @@ verificar_frontend.py         -> 1 falla: falta packages/tokens/generado/tokens.
 Los 9 rojos son `entrada-estricta.spec.ts` (ENVIRONMENT): ENOENT `packages/simulado/generado/{erp,grupos}.json`, generado que no existe en este worktree.
 
 ## No cubierto
-Prueba visual, a11y, navegador, servidor real; rechazo de una excepción no tiene test propio (mismo camino que aprobar).
+Las pruebas NO se volvieron a correr después de unir la punta (219041b80e): la corrida corta agotó su tiempo. Prueba visual, a11y, navegador, servidor real; rechazo de una excepción no tiene test propio (mismo camino que aprobar).
 
 ## Desvíos del plan
 La pantalla de aprobación va en «Sistemas», no en «Personal y accesos»: quien aprueba es RESPONSABLE_SEGURIDAD y la matriz de roles fija que no ve esa sección.
