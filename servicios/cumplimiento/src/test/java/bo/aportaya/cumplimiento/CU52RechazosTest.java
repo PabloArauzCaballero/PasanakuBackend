@@ -147,7 +147,7 @@ class CU52RechazosTest extends BaseDeCumplimiento {
         // alguien y no devolverle la plata es darsela de mentira.
         var salida = transaccion.execute(t -> reclamoCU.ingresar(reclamo("18.00"), ctx));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamoCU.responder(
+        assertThatThrownBy(() -> transaccion.execute(t -> respuestaCU.responder(
                         new EntradaRespuesta(salida.reclamoId(), "FAVORABLE", "Tenia razon", null), ctx)))
                 .hasMessageContaining("exige la devolucion");
 

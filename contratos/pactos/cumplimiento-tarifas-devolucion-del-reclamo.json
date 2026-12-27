@@ -1,0 +1,78 @@
+{
+  "consumidor": "cumplimiento",
+  "productor": "tarifas",
+  "version": 1,
+  "descripcion": "CU-52 y CU-33, R-CON-10. Antes de cerrar un reclamo a favor, cumplimiento pregunta a tarifas de que reclamo y persona es la devolucion, por cuanto y en que estado; quien decide si corresponde es cumplimiento. Una devolucion que no existe es 422 AP-CU33-05 y no 404: un 404 es una ruta que falta y se trata como «no se pudo comprobar». Todo lo que no se entienda deja el reclamo abierto. Consumidor: DevolucionDelReclamoPorHttpTest. Productor: DevolucionParaElReclamoPactoWebTest y DevolucionParaElReclamoRepositorioTest. Ejemplos sinteticos.",
+  "identidades": {
+    "SERVICIO_CUMPLIMIENTO": "Authorization: Bearer <token de servicio de cumplimiento, emitido por identidad>; cualquier otra identidad recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "de-un-reclamo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/comisiones/devoluciones/d1840000-0000-4000-8000-000000000001/para-el-reclamo",
+        "identidad": "SERVICIO_CUMPLIMIENTO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "devolucionId": "d1840000-0000-4000-8000-000000000001",
+          "reclamoId": "d1840000-0000-4000-8000-0000000000a1",
+          "usuarioId": "d1840000-0000-4000-8000-0000000000b1",
+          "monto": {
+            "monto": "18.00",
+            "moneda": "BOB"
+          },
+          "estado": "EJECUTADA"
+        }
+      }
+    },
+    {
+      "id": "sin-reclamo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/comisiones/devoluciones/d1840000-0000-4000-8000-000000000002/para-el-reclamo",
+        "identidad": "SERVICIO_CUMPLIMIENTO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "devolucionId": "d1840000-0000-4000-8000-000000000002",
+          "reclamoId": null,
+          "usuarioId": "d1840000-0000-4000-8000-0000000000b1",
+          "monto": {
+            "monto": "18.00",
+            "moneda": "BOB"
+          },
+          "estado": "SOLICITADA"
+        }
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/comisiones/devoluciones/d1840000-0000-4000-8000-000000000003/para-el-reclamo",
+        "identidad": "SERVICIO_CUMPLIMIENTO"
+      },
+      "respuesta": {
+        "estado": 422,
+        "ejemplo": {
+          "codigo": "AP-CU33-05"
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/comisiones/devoluciones/d1840000-0000-4000-8000-000000000001/para-el-reclamo",
+        "identidad": "SERVICIO_GARANTIA"
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}
