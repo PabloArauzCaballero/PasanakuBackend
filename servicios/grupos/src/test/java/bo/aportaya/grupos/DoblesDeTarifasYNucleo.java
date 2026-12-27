@@ -28,13 +28,15 @@ final class DoblesDeTarifasYNucleo {
                      publicado_en, url_publicacion, hash_documento)
                 -- Un tarifario VIGENTE sin publicar no existe: ck_tarifario_publicado
                 -- exige fecha, direccion y hash. Es lo que hace oponible el precio.
-                VALUES (?, ?, 1, ?, 'VIGENTE', 'BOB', now(), 30,
+                VALUES (?, ?, 1, ?, 'BORRADOR', 'BOB', now(), 30,
                         now(), 'local://tarifarios/prueba', repeat('d', 64))
                 ON CONFLICT DO NOTHING
                 """,
                 id,
                 "TAR-" + id.toString().substring(0, 8),
                 "tarifario-" + id.toString().substring(0, 8));
+        // R-TAR-08: una version no nace rigiendo; entra por el cambio de estado.
+        dsl.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ? AND estado = 'BORRADOR'", id);
         return id;
     }
 

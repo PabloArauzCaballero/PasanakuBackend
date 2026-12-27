@@ -132,6 +132,8 @@ COLUMNAS_AGREGADAS = {
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),
     ("devolucion_comision", "rechazada_en"),
+    # 2026-12-27 · CU-34 (R-TAR-08): los precios que se avisaron, para compararlos con los que entran. NULL en los avisos de antes.
+    ("cambio_tarifario", "precios_avisados"),
     # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
     ("solicitud_reverso", "rechazada_por"),
     ("solicitud_reverso", "motivo_rechazo"),

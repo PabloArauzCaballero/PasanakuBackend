@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tarifas.cambio_tarifario (
   usuarios_notificados               INTEGER DEFAULT 0 NOT NULL,
   permite_rescision_sin_costo        BOOLEAN DEFAULT FALSE NOT NULL,
   publicado_en                       TIMESTAMPTZ,
+  precios_avisados                   JSONB,
   CONSTRAINT pk_cambio_tarifario PRIMARY KEY (id),
   CONSTRAINT ck_cambio_tarifario_tipo_cambio CHECK (tipo_cambio IN ('ELIMINACION', 'INCREMENTO', 'NUEVO_CONCEPTO', 'REDUCCION'))
 );

@@ -47,8 +47,8 @@ public class TarifarioRepositorio {
     /**
      * El concepto aplicable a un hecho generador dentro de un tarifario.
      *
-     * <p>Devuelve vacio cuando no hay ninguno: eso no es un error, es que la operacion
-     * es gratuita. Inventar un concepto por omision cobraria algo que nadie publico.
+     * <p>Devuelve vacio cuando no hay ninguno: a esa operacion le falta su tarifa. Lo gratuito tiene su concepto, con metodo
+     * GRATUITO. No se inventa uno por omision: cobraria algo que nadie publico.
      */
     public Optional<Concepto> concepto(DSLContext dsl, UUID tarifarioId, String hechoGenerador) {
         return dsl.select(

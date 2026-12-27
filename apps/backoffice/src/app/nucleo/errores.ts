@@ -28,9 +28,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
   'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-68 · el servidor reutiliza 06, 08, 09 y 10 en operaciones distintas: el texto cubre los dos sentidos.
-  'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
+  // AP-CU34-01 habla del plazo y también del precio: una suba sin aviso, o por encima de lo avisado, tampoco entra.
+  'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario, o cobra más que el que rige o que lo que se avisó. Si falta el plazo, esperá a que venza; si sube un precio, se avisa como incremento.',
   'AP-CU34-02': 'Este tarifario ya no se puede poner en vigencia: no existe, ya está vigente o fue sustituido. Actualizá la lista.',
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',
+  'AP-CU34-07': 'Ya rige una versión más nueva de este tarifario: no se vuelve a una anterior. Actualizá la lista.',
+  'AP-CU34-08': 'A esta versión le falta la tarifa de una operación que hoy se cobra, o de algunos importes. Sigue rigiendo la anterior. Cargá lo que falta, aunque sea gratuito, y volvé a intentar.',
   'AP-CU68-01': 'La persona tiene una restricción vigente y no puede entrar a un grupo hasta que se levante.',
   'AP-CU68-02': 'La persona necesita elevar su nivel de verificación antes de entrar a este grupo.',
   'AP-CU68-03': 'La reputación de la persona todavía no alcanza para este grupo.',

@@ -1066,6 +1066,7 @@ ALTER TABLE tarifas.asignacion_tarifario ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE tarifas.asignacion_tarifario ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE tarifas.cambio_tarifario ALTER COLUMN canal_aviso DROP NOT NULL;
 ALTER TABLE tarifas.cambio_tarifario ALTER COLUMN fecha_aviso DROP NOT NULL;
+ALTER TABLE tarifas.cambio_tarifario ALTER COLUMN precios_avisados DROP NOT NULL;
 ALTER TABLE tarifas.cambio_tarifario ALTER COLUMN publicado_en DROP NOT NULL;
 ALTER TABLE tarifas.campana_promocional ALTER COLUMN presupuesto_maximo DROP NOT NULL;
 ALTER TABLE tarifas.cargo_comision ALTER COLUMN cobrado_en DROP NOT NULL;

@@ -211,7 +211,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 33,
    "tablasDeNegocio": 27,
-   "columnas": 369,
+   "columnas": 370,
    "relaciones": 62,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -4799,7 +4799,7 @@
      "tipo": "DECIMAL(10,2)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa valor recargo en el modelo de politica_mora.",
+     "negocio": "Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(10,2), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -5171,7 +5171,7 @@
      "tipo": "DECIMAL(5,3)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa comision porcentual en el modelo de proveedor_pago.",
+     "negocio": "Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(5,3), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -11291,7 +11291,8 @@
     "negocio": "Que el impuesto sea una fila con vigente_desde y base_legal, y que su cálculo quede guardado por devengo. Cuando cambia una alícuota, el histórico conserva la que se aplicó, que es lo que exige cualquier revisión tributaria. precio_incluye_impuesto en el concepto decide si el precio publicado es final o si el impuesto se suma encima. Para el consumidor final, el precio publicado tiene que ser el final: la comisión de Bs 18 es Bs 18, impuestos incluidos."
    },
    "reglas": [
-    "ex_impuesto_vigencia"
+    "ex_impuesto_vigencia",
+    "ck_impuesto_alicuota_fraccion"
    ],
    "columnas": [
     {
@@ -11341,7 +11342,7 @@
      "tipo": "DECIMAL(6,4)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa alicuota en el modelo de impuesto.",
+     "negocio": "Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(6,4), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -11413,7 +11414,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto. Reglas nombradas: ex_impuesto_vigencia.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto. Reglas nombradas: ex_impuesto_vigencia, ck_impuesto_alicuota_fraccion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -12018,6 +12019,7 @@
     "ck_tarifario_moneda_base",
     "ex_tarifario_vigente",
     "uq_tarifario_clave",
+    "ck_tarifario_sustituido_cerrado",
     "ck_tarifario_publicado"
    ],
    "columnas": [
@@ -12302,7 +12304,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_sustituido_cerrado, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -43572,7 +43574,7 @@
      "tipo": "DECIMAL(5,2)",
      "nulable": false,
      "pk": false,
-     "negocio": "Tasa porcentual o alícuota aplicable a quita maxima.",
+     "negocio": "Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(5,2), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -100247,7 +100249,7 @@
      "tipo": "DECIMAL(6,4)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa alicuota aplicada en el modelo de calculo_impuesto.",
+     "negocio": "Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(6,4), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -100474,6 +100476,16 @@
      "negocio": "Marca temporal o fecha de publicado en cambio_tarifario.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "precios_avisados",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa precios avisados en el modelo de cambio_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -101122,6 +101134,8 @@
    "reglas": [
     "ck_concepto_metodo",
     "ck_concepto_piso_techo",
+    "uq_concepto_tarifa_hecho_orden",
+    "ck_concepto_porcentual_fraccion",
     "ck_concepto_precio_final"
    ],
    "columnas": [
@@ -101238,7 +101252,7 @@
      "tipo": "DECIMAL(7,4)",
      "nulable": true,
      "pk": false,
-     "negocio": "Atributo que representa valor porcentual en el modelo de concepto_tarifa.",
+     "negocio": "Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(7,4), opcional.",
      "sensibilidad": "NINGUNA"
@@ -101430,7 +101444,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_precio_final.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, uq_concepto_tarifa_hecho_orden, ck_concepto_porcentual_fraccion, ck_concepto_precio_final.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -105042,7 +105056,9 @@
     "queEs": "Cómo se redondea el resultado del cálculo.",
     "negocio": "En Bolivia el circulante mínimo práctico es Bs 0,10. Un cálculo de 0,3 % sobre Bs 5.437 da Bs 16,311, y hay que decidir —una vez, de forma explícita y auditable— si eso es 16,30 o 16,40. Sin política, cada desarrollador redondea distinto y aparecen diferencias de centavos que rompen conciliaciones."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_politica_redondeo_centavo"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -105121,7 +105137,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian concepto_tarifa.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian concepto_tarifa. Reglas nombradas: ck_politica_redondeo_centavo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -105169,7 +105185,9 @@
     "porQue": "Porque la primera negociación comercial seria (un convenio con una cooperativa, una campaña regional) pide precio diferenciado, y sin reglas eso se resuelve con código especial que nadie vuelve a tocar."
    },
    "notaDeSistema": "Se evalúan por orden; gana la primera que coincide. Las vigencias permiten programar un cambio de escalón a futuro.",
-   "reglas": [],
+   "reglas": [
+    "ck_regla_porcentual_fraccion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -105238,7 +105256,7 @@
      "tipo": "DECIMAL(7,4)",
      "nulable": true,
      "pk": false,
-     "negocio": "Atributo que representa valor porcentual en el modelo de regla_tarifa.",
+     "negocio": "Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(7,4), opcional.",
      "sensibilidad": "NINGUNA"
@@ -105309,7 +105327,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de concepto_tarifa.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de concepto_tarifa. Reglas nombradas: ck_regla_porcentual_fraccion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 4,

@@ -18,7 +18,7 @@ const CODIGOS_DE_RECHAZO_DEFINITIVO: ReadonlySet<string> = new Set([
   // Descargos y apelaciones.
   'AP-CU25-01', 'AP-CU25-03', 'AP-CU25-05', 'AP-CU25-09',
   // Tarifario.
-  'AP-CU34-01', 'AP-CU34-03',
+  'AP-CU34-01', 'AP-CU34-03', 'AP-CU34-08',
   // Conciliación de custodia, cierre diario y reclamos.
   'AP-CU50-01', 'AP-CU50-05', 'AP-CU50-06', 'AP-CU51-03', 'AP-CU51-06', 'AP-CU52-03',
   // Contabilidad: cierre de periodo, facturas y pagos a proveedor, cobros, depreciación.

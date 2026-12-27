@@ -895,7 +895,7 @@ COMMENT ON COLUMN aportes.politica_mora.id IS '[NEGOCIO] Identificador estable d
 COMMENT ON COLUMN aportes.politica_mora.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`.';
 COMMENT ON COLUMN aportes.politica_mora.dias_gracia IS '[NEGOCIO] Atributo que representa dias gracia en el modelo de `politica_mora`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.tipo_recargo IS '[NEGOCIO] Atributo que representa tipo recargo en el modelo de `politica_mora`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
-COMMENT ON COLUMN aportes.politica_mora.valor_recargo IS '[NEGOCIO] Atributo que representa valor recargo en el modelo de `politica_mora`. [SISTEMA] decimal(10,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.politica_mora.valor_recargo IS '[NEGOCIO] Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO. [SISTEMA] decimal(10,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.tope_recargo IS '[NEGOCIO] Atributo que representa tope recargo en el modelo de `politica_mora`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.dias_para_mora_grave IS '[NEGOCIO] Atributo que representa dias para mora grave en el modelo de `politica_mora`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.politica_mora.dias_para_incumplimiento IS '[NEGOCIO] Atributo que representa dias para incumplimiento en el modelo de `politica_mora`. [SISTEMA] smallint, obligatoria (NOT NULL).';
@@ -983,7 +983,7 @@ COMMENT ON COLUMN aportes.proveedor_pago.tipo IS '[NEGOCIO] Subtipo o modalidad 
 COMMENT ON COLUMN aportes.proveedor_pago.url_base IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a base. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.proveedor_pago.referencia_credenciales IS '[NEGOCIO] Atributo que representa referencia credenciales en el modelo de `proveedor_pago`. [SISTEMA] varchar(120), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.proveedor_pago.comision_fija IS '[NEGOCIO] Atributo que representa comision fija en el modelo de `proveedor_pago`. [SISTEMA] decimal(10,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN aportes.proveedor_pago.comision_porcentual IS '[NEGOCIO] Atributo que representa comision porcentual en el modelo de `proveedor_pago`. [SISTEMA] decimal(5,3), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.proveedor_pago.comision_porcentual IS '[NEGOCIO] Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %. [SISTEMA] decimal(5,3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.proveedor_pago.soporta_webhook IS '[NEGOCIO] Atributo que representa soporta webhook en el modelo de `proveedor_pago`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.proveedor_pago.soporta_consulta_estado IS '[NEGOCIO] Atributo que representa soporta consulta estado en el modelo de `proveedor_pago`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN aportes.proveedor_pago.activo IS '[NEGOCIO] Indicador booleano que determina si el registro se encuentra actualmente operativo. [SISTEMA] boolean, obligatoria (NOT NULL).';
@@ -2579,7 +2579,7 @@ COMMENT ON COLUMN garantia.estrategia_cobranza.max_contactos_por_semana IS '[NEG
 COMMENT ON COLUMN garantia.estrategia_cobranza.plantilla_notificacion_codigo IS '[NEGOCIO] Código normalizado o mnemotécnico de plantilla notificacion. [SISTEMA] varchar(50), opcional.';
 COMMENT ON COLUMN garantia.estrategia_cobranza.requiere_gestor_humano IS '[NEGOCIO] Atributo que representa requiere gestor humano en el modelo de `estrategia_cobranza`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.estrategia_cobranza.permite_quita IS '[NEGOCIO] Atributo que representa permite quita en el modelo de `estrategia_cobranza`. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN garantia.estrategia_cobranza.quita_maxima_porcentaje IS '[NEGOCIO] Tasa porcentual o alícuota aplicable a quita maxima. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.estrategia_cobranza.quita_maxima_porcentaje IS '[NEGOCIO] Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.estrategia_cobranza.siguiente_etapa IS '[NEGOCIO] Atributo que representa siguiente etapa en el modelo de `estrategia_cobranza`. [SISTEMA] varchar(20), opcional.';
 COMMENT ON TABLE garantia.gestion_cobranza IS '[NEGOCIO] El proceso activo de cobrarle a alguien, con su etapa, su gestor y su próxima acción.. **Convierte "hay que cobrarle" en un proceso con dueño, etapa y próximo paso.** Las seis etapas (preventiva → temprana → administrativa → prejudicial → judicial → castigo) son la práctica estándar de cobranza, y existen porque **cada etapa tiene un costo y una efectividad distintos**: un recordatorio automático cuesta centavos; una gestión judicial cuesta más que la mayoría de las deudas de un pasanaku.
 
@@ -3810,7 +3810,7 @@ COMMENT ON COLUMN tarifas.concepto_tarifa.nombre_comercial IS '[NEGOCIO] Atribut
 COMMENT ON COLUMN tarifas.concepto_tarifa.descripcion_usuario IS '[NEGOCIO] Atributo que representa descripcion usuario en el modelo de `concepto_tarifa`. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.concepto_tarifa.metodo_calculo IS '[NEGOCIO] Atributo que representa metodo calculo en el modelo de `concepto_tarifa`. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.concepto_tarifa.base_calculo IS '[NEGOCIO] Atributo que representa base calculo en el modelo de `concepto_tarifa`. [SISTEMA] varchar(35), obligatoria (NOT NULL).';
-COMMENT ON COLUMN tarifas.concepto_tarifa.valor_porcentual IS '[NEGOCIO] Atributo que representa valor porcentual en el modelo de `concepto_tarifa`. [SISTEMA] decimal(7,4), opcional.';
+COMMENT ON COLUMN tarifas.concepto_tarifa.valor_porcentual IS '[NEGOCIO] Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. [SISTEMA] decimal(7,4), opcional.';
 COMMENT ON COLUMN tarifas.concepto_tarifa.valor_fijo IS '[NEGOCIO] Atributo que representa valor fijo en el modelo de `concepto_tarifa`. [SISTEMA] decimal(12,2), opcional.';
 COMMENT ON COLUMN tarifas.concepto_tarifa.monto_minimo IS '[NEGOCIO] Importe monetario correspondiente a minimo en `concepto_tarifa`. [SISTEMA] decimal(12,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN tarifas.concepto_tarifa.monto_maximo IS '[NEGOCIO] Importe monetario correspondiente a maximo en `concepto_tarifa`. [SISTEMA] decimal(12,2), opcional, sensibilidad FINANCIERO.';
@@ -3829,7 +3829,7 @@ COMMENT ON COLUMN tarifas.regla_tarifa.orden IS '[NEGOCIO] Atributo que represen
 COMMENT ON COLUMN tarifas.regla_tarifa.condicion IS '[NEGOCIO] Atributo que representa condicion en el modelo de `regla_tarifa`. [SISTEMA] jsonb, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.regla_tarifa.monto_base_desde IS '[NEGOCIO] Importe monetario correspondiente a base desde en `regla_tarifa`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN tarifas.regla_tarifa.monto_base_hasta IS '[NEGOCIO] Importe monetario correspondiente a base hasta en `regla_tarifa`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
-COMMENT ON COLUMN tarifas.regla_tarifa.valor_porcentual IS '[NEGOCIO] Atributo que representa valor porcentual en el modelo de `regla_tarifa`. [SISTEMA] decimal(7,4), opcional.';
+COMMENT ON COLUMN tarifas.regla_tarifa.valor_porcentual IS '[NEGOCIO] Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. [SISTEMA] decimal(7,4), opcional.';
 COMMENT ON COLUMN tarifas.regla_tarifa.valor_fijo IS '[NEGOCIO] Atributo que representa valor fijo en el modelo de `regla_tarifa`. [SISTEMA] decimal(12,2), opcional.';
 COMMENT ON COLUMN tarifas.regla_tarifa.monto_minimo IS '[NEGOCIO] Importe monetario correspondiente a minimo en `regla_tarifa`. [SISTEMA] decimal(12,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN tarifas.regla_tarifa.monto_maximo IS '[NEGOCIO] Importe monetario correspondiente a maximo en `regla_tarifa`. [SISTEMA] decimal(12,2), opcional, sensibilidad FINANCIERO.';
@@ -3923,6 +3923,7 @@ COMMENT ON COLUMN tarifas.cambio_tarifario.canal_aviso IS '[NEGOCIO] Atributo qu
 COMMENT ON COLUMN tarifas.cambio_tarifario.usuarios_notificados IS '[NEGOCIO] Atributo que representa usuarios notificados en el modelo de `cambio_tarifario`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.cambio_tarifario.permite_rescision_sin_costo IS '[NEGOCIO] Atributo que representa permite rescision sin costo en el modelo de `cambio_tarifario`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.cambio_tarifario.publicado_en IS '[NEGOCIO] Marca temporal o fecha de publicado en `cambio_tarifario`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN tarifas.cambio_tarifario.precios_avisados IS '[NEGOCIO] Atributo que representa precios avisados en el modelo de `cambio_tarifario`. [SISTEMA] jsonb, opcional.';
 COMMENT ON TABLE tarifas.cotizacion_comision IS '[NEGOCIO] El cálculo mostrado al usuario **antes** de que la operación ocurra.. Que la pantalla diga *"vas a recibir Bs 5.982: Bs 6.000 menos Bs 18 de comisión"* y que ese número quede guardado con su desglose. Cuando el usuario reclama, no se discute contra un recálculo: se muestra la cotización que él vio y aceptó. [SISTEMA] Esquema `tarifas`, servicio dueño `tarifas`.';
 COMMENT ON COLUMN tarifas.cotizacion_comision.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN tarifas.cotizacion_comision.concepto_tarifa_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `concepto_tarifa`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `concepto_tarifa`, con índice B-tree.';
@@ -4049,7 +4050,7 @@ COMMENT ON COLUMN catalogo.impuesto.id IS '[NEGOCIO] Identificador estable de la
 COMMENT ON COLUMN catalogo.impuesto.cuenta_contable_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cuenta_contable`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cuenta_contable`.';
 COMMENT ON COLUMN catalogo.impuesto.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(15), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN catalogo.impuesto.nombre IS '[NEGOCIO] Nombre descriptivo de la entidad para visualización y referencia en el sistema. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
-COMMENT ON COLUMN catalogo.impuesto.alicuota IS '[NEGOCIO] Atributo que representa alicuota en el modelo de `impuesto`. [SISTEMA] decimal(6,4), obligatoria (NOT NULL).';
+COMMENT ON COLUMN catalogo.impuesto.alicuota IS '[NEGOCIO] Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %. [SISTEMA] decimal(6,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.tipo_calculo IS '[NEGOCIO] Atributo que representa tipo calculo en el modelo de `impuesto`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.base_legal IS '[NEGOCIO] Atributo que representa base legal en el modelo de `impuesto`. [SISTEMA] varchar(120), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.vigente_desde IS '[NEGOCIO] Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. [SISTEMA] date, obligatoria (NOT NULL).';
@@ -4061,7 +4062,7 @@ COMMENT ON COLUMN tarifas.calculo_impuesto.id IS '[NEGOCIO] Identificador establ
 COMMENT ON COLUMN tarifas.calculo_impuesto.devengo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `devengo_comision`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `devengo_comision`, con índice B-tree.';
 COMMENT ON COLUMN tarifas.calculo_impuesto.impuesto_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `impuesto`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `impuesto`.';
 COMMENT ON COLUMN tarifas.calculo_impuesto.base_imponible IS '[NEGOCIO] Atributo que representa base imponible en el modelo de `calculo_impuesto`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
-COMMENT ON COLUMN tarifas.calculo_impuesto.alicuota_aplicada IS '[NEGOCIO] Atributo que representa alicuota aplicada en el modelo de `calculo_impuesto`. [SISTEMA] decimal(6,4), obligatoria (NOT NULL).';
+COMMENT ON COLUMN tarifas.calculo_impuesto.alicuota_aplicada IS '[NEGOCIO] Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %. [SISTEMA] decimal(6,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.calculo_impuesto.monto_impuesto IS '[NEGOCIO] Importe monetario correspondiente a impuesto en `calculo_impuesto`. [SISTEMA] decimal(12,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN tarifas.calculo_impuesto.incluido_en_precio IS '[NEGOCIO] Atributo que representa incluido en precio en el modelo de `calculo_impuesto`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.calculo_impuesto.periodo_fiscal IS '[NEGOCIO] Atributo que representa periodo fiscal en el modelo de `calculo_impuesto`. [SISTEMA] char(7), obligatoria (NOT NULL), con índice B-tree.';

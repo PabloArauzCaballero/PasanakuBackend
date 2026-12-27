@@ -35,12 +35,14 @@ public class CU34PublicarTarifario {
     private final CambioTarifarioRepositorio tarifarios;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final RelevoDeTarifario relevo;
 
     public CU34PublicarTarifario(Datos datos, CambioTarifarioRepositorio tarifarios, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.relevo = new RelevoDeTarifario(tarifarios);
     }
 
     @Transactional
@@ -106,6 +108,11 @@ public class CU34PublicarTarifario {
             }
 
             boolean requierePreaviso = EntradaEnVigencia.exigePreaviso(entrada.tipoCambio());
+            // R-TAR-08: un preaviso de cero dias no avisa. El minimo en dias no esta definido: lo decide el dueno.
+            if (requierePreaviso && entrada.diasPreaviso() <= 0) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 1), "Un incremento o un concepto nuevo lleva al menos un dia de preaviso.");
+            }
             // Una reduccion puede entrar sin preaviso, pero igual se publica y se
             // registra: bajar el precio sin decirlo tambien deja al usuario sin saber
             // que le cobran.
@@ -165,15 +172,16 @@ public class CU34PublicarTarifario {
     /**
      * Cumplido el preaviso, el nuevo entra y el anterior queda SUSTITUIDO.
      *
-     * <p>El plazo lo verifica **la base** ({@code tg_tarifario_preaviso}). Se comprueba
-     * tambien aca para que sea una regla de negocio con su mensaje, no un error 500 con
-     * el nombre de un trigger.
+     * <p>Si puede entrar lo decide **la base** ({@code tg_tarifario_preaviso}). Se pregunta
+     * tambien aca, a la misma funcion, para que sea una regla de negocio con su mensaje y
+     * no un error 500 con el nombre de un trigger.
      */
     @Transactional
     public SalidaVigencia ponerVigente(UUID tarifarioNuevoId, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            tarifarios.tomar(dsl, tarifarioNuevoId);
             var nuevo = tarifarios
                     .ver(dsl, tarifarioNuevoId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
@@ -184,26 +192,11 @@ public class CU34PublicarTarifario {
                         "Un tarifario " + nuevo.estado() + " es inmutable: hay que crear una version nueva.");
             }
 
-            var cambio = tarifarios
-                    .cambioDe(dsl, tarifarioNuevoId)
-                    .orElseThrow(() ->
-                            new ErrorDeNegocio(CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio."));
-
-            var vigencia = new EntradaEnVigencia(cambio.fechaAviso(), cambio.diasPreaviso(), cambio.requierePreaviso());
-            // AP-CU34-01 · R-TAR-08.
-            if (cambio.requierePreaviso() && (cambio.fechaAviso() == null || !vigencia.cumplidoEn(ahora))) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 1),
-                        "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
+            if (tarifarios.cambioDe(dsl, tarifarioNuevoId).isEmpty()) {
+                throw new ErrorDeNegocio(CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio.");
             }
-
-            // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el
-            // nuevo por solapamiento, que es exactamente lo que tiene que hacer.
-            tarifarios.sustituir(dsl, entradaAnterior(dsl, tarifarioNuevoId), ahora);
-            if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
-            }
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
+            relevo.hacer(dsl, nuevo, ahora);
 
             outbox.emitir(
                     dsl,
@@ -216,13 +209,6 @@ public class CU34PublicarTarifario {
 
             return new SalidaVigencia(tarifarioNuevoId, "VIGENTE", ahora);
         });
-    }
-
-    private UUID entradaAnterior(org.jooq.DSLContext dsl, UUID nuevoId) {
-        return dsl.select(org.jooq.impl.DSL.field("tarifario_anterior_id", UUID.class))
-                .from(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "tarifario")))
-                .where(org.jooq.impl.DSL.field("id", UUID.class).eq(nuevoId))
-                .fetchOne(0, UUID.class);
     }
 
     public record EntradaPublicacion(

@@ -1,6 +1,8 @@
 package bo.aportaya.tarifas.dominio;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -108,11 +110,19 @@ public final class CalculoDeComision {
             case MetodoDeCalculo.MIXTO -> concepto.valorFijo().add(base.monto().multiply(concepto.valorPorcentual()));
             // Los escalonados llegan con su tramo YA resuelto en `regla_tarifa`: el
             // porcentaje y el fijo de esta Concepto son los del tramo que gano.
-            default ->
-                concepto.valorFijo() == null
-                        ? base.monto().multiply(concepto.valorPorcentual())
-                        : concepto.valorFijo().add(base.monto().multiply(nuloEsCero(concepto.valorPorcentual())));
+            default -> brutoDelTramo(base, concepto);
         };
+    }
+
+    /** Un importe que ningun tramo cubre no tiene precio: no se cotiza (AP-CU30-01), ni se lee como gratis. */
+    private static BigDecimal brutoDelTramo(Dinero base, Concepto concepto) {
+        if (concepto.valorFijo() == null && concepto.valorPorcentual() == null) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(30, 1),
+                    "«" + concepto.nombreComercial()
+                            + "» no tiene tarifa cargada para ese importe: no se puede cotizar.");
+        }
+        return nuloEsCero(concepto.valorFijo()).add(base.monto().multiply(nuloEsCero(concepto.valorPorcentual())));
     }
 
     private static BigDecimal nuloEsCero(BigDecimal valor) {

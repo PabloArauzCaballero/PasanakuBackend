@@ -129,11 +129,13 @@ final class FixturaDeCumplimiento {
                 INSERT INTO catalogo.tarifario
                     (id, codigo, version, nombre, estado, moneda_base, vigente_desde, dias_preaviso,
                      publicado_en, url_publicacion, hash_documento)
-                VALUES (?, ?, 1, 'Tarifario de prueba', 'VIGENTE', 'BOB', current_date - 10, 30,
+                VALUES (?, ?, 1, 'Tarifario de prueba', 'BORRADOR', 'BOB', current_date - 10, 30,
                         now() - interval '10 days', 'https://aportaya.bo/tarifario', repeat('t', 64))
                 """,
                 id,
                 "TAR-" + SufijoUnico.nuevo());
+        // R-TAR-08: una version no nace rigiendo; entra por el cambio de estado.
+        dsl.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", id);
         return id;
     }
 

@@ -499,6 +499,9 @@ def procesar(entorno):
                 "semillas de desarrollo se duplican al sembrar dos veces. Es una tabla "
                 "y una condición que identifican una fila de la propia demo.")
         L += [guarda_dev(manifiesto["marca"])]
+    if entorno == "minimos":
+        L += ["-- La siembra completa la version 1 del tarifario, que ya rige: R-TAR-02 se lo permite solo a ella y solo al dueno de las tablas.",
+              "SET LOCAL aportaya.semilla = 'si';", ""]
     L += [f"\\ir {a}" for a in archivos]
     L += ["", "COMMIT;", ""]
     (destino / orquestador).write_text("\n".join(L), encoding="utf-8")
