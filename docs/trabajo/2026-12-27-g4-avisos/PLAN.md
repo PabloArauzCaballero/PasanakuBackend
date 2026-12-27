@@ -8,7 +8,7 @@
 ## Alcance
 - IN: lo propio de #1117, #1180, #986, #1050 y #1112. Nada de lo que esas ramas traían de otras.
 - OUT: disparadores, permisos y secretos de los flujos de CI; las medidas del almacén de archivos (nadie las publica).
-- Números: nucleo-financiero 3.47.0, identidad 2.40.0, ALR-67. En notificaciones la base ya va por 1.7.1.
+- Números: nucleo-financiero 3.47.0, identidad 2.40.0, ALR-67, notificaciones 1.8.0 (la base va por 1.7.1).
 
 ## H1 — Las cinco piezas sobre la base actual
 **CA:** Dada la base `b192dbb85`, cuando se suma cada pieza, entonces hace lo suyo y las pruebas del módulo siguen en verde.
@@ -31,7 +31,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `detalle.disponible` y `detalle.moneda` | Cadena exacta; el menor entre ventanas; nunca negativo | `EvaluacionDeTopeTest`, `CU40CuantoQuedaTest`, `CU40Test` | HECHO |
-| H1.S2.M2 | El importe sale del texto y del evento | Ni la bitácora ni `limite_rechazo` lo traen | `CU40CuantoQuedaTest` | HECHO |
+| H1.S2.M2 | El importe sale del texto y del evento | Ni la bitácora ni `limite_rechazo` lo traen | `CU40CuantoQuedaTest`, `CU40EventoDeRechazoTest` | HECHO |
 | H1.S2.M3 | Contrato 3.47.0 | Aditivo y declarado | `regenerar.sh --rapido` sin diferencias | HECHO |
 
 ### H1.S3 — El segundo factor para cambiar un proveedor de mensajería (#986)

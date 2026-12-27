@@ -13,31 +13,28 @@ boveda-y-esquema sin limite: [] · lo demas igual a la base: True · disparadore
 pages-landing sin limite: [] · lo demas igual a la base: True · disparadores iguales: True · permisos iguales: True
 secretos nuevos: ninguno
 
-# duraciones medidas en minutos (solo lectura)
-boveda-y-esquema.yml | Bóveda, seguridad, carriles y despliegue coherentes | n 30 | max 0.9 | max ok 0.9
-boveda-y-esquema.yml | Esquema, semillas y prueba de humo sobre PostgreSQL real | n 30 | max 3.4 | max ok 3.4
-ci.yml | App — goldens (Linux) | n 50 | max 11.8 | max ok 11.8
-ci.yml | App — navegación en simulador iOS (macOS) | n 29 | max 26.9 | max ok 26.9
-ci.yml | Base efimera, semillas y permisos | n 84 | max 1.1 | max ok 1.1
-ci.yml | Clientes Dart (build_runner) | n 59 | max 9.8 | max ok 9.8
-ci.yml | Contratos y clientes generados | n 74 | max 3.4 | max ok 3.4
-ci.yml | Corredores (parte 1 de 4) | n 13 | max 18.1 | max ok 18.1
-ci.yml | Corredores (parte 2 de 4) | n 10 | max 24.6 | max ok 24.6
-ci.yml | Corredores (parte 3 de 4) | n 11 | max 23.1 | max ok 23.1
-ci.yml | Corredores (parte 4 de 4) | n 12 | max 22.8 | max ok 22.8
-ci.yml | Dependencias vulnerables (OSV-Scanner) / osv-scan | n 51 | max 1.0 | max ok 1.0
-ci.yml | Dependencias, secretos e imagen | n 80 | max 5.3 | max ok 5.3
-ci.yml | Detectar impacto del cambio | n 85 | max 0.8 | max ok 0.8
-ci.yml | Formato, reglas propias y compilacion | n 72 | max 16.6 | max ok 16.6
-ci.yml | Frontend — E2E del backoffice (parte 1 de 3) | n 56 | max 18.5 | max ok 18.5
-ci.yml | Frontend — E2E del backoffice (parte 2 de 3) | n 51 | max 23.1 | max ok 21.2
-ci.yml | Frontend — E2E del backoffice (parte 3 de 3) | n 57 | max 18.9 | max ok 15.1
-ci.yml | Frontend — Flutter y Angular (ADR-044) | n 75 | max 60.1 | max ok 60.1
-ci.yml | Frontend — lint, pruebas, builds y catálogo | n 50 | max 21.2 | max ok 21.2
-ci.yml | La boveda y el esquema no divergen | n 79 | max 8.2 | max ok 8.2
-ci.yml | Los cinco corredores | n 62 | max 72.1 | max ok 72.1
-ci.yml | Portal del socio — lint, test, build, E2E y capturas | n 70 | max 12.1 | max ok 12.1
-ci.yml | Punta a punta financiero — nucleo-financiero y outbox | n 25 | max 4.5 | max ok 4.5
-ci.yml | Release iOS (macOS) | n 22 | max 42.7 | max ok 42.7
-ci.yml | bootJar y docker build, multietapa y sin root | n 62 | max 8.1 | max ok 8.1
-pages-landing.yml | deploy | n 9 | max 0.4 | max ok 0.4
+# duraciones medidas en minutos (solo lectura, 480 corridas de ci.yml)
+ci.yml | App — goldens (Linux) | n 83 | max 12.3 | max ok 12.3
+ci.yml | App — navegación en simulador iOS (macOS) | n 56 | max 27.1 | max ok 27.1
+ci.yml | Base efimera, semillas y permisos | n 325 | max 1.1 | max ok 1.1
+ci.yml | Clientes Dart (build_runner) | n 70 | max 9.8 | max ok 9.8
+ci.yml | Contratos y clientes generados | n 264 | max 4.2 | max ok 4.2
+ci.yml | Corredores (parte 1 de 4) | n 20 | max 18.3 | max ok 18.3
+ci.yml | Corredores (parte 2 de 4) | n 17 | max 24.7 | max ok 24.7
+ci.yml | Corredores (parte 3 de 4) | n 18 | max 23.1 | max ok 23.1
+ci.yml | Corredores (parte 4 de 4) | n 19 | max 22.8 | max ok 22.8
+ci.yml | Dependencias vulnerables (OSV-Scanner) / osv-scan | n 145 | max 1.0 | max ok 1.0
+ci.yml | Dependencias, secretos e imagen | n 325 | max 40.8 | max ok 40.8
+ci.yml | Detectar impacto del cambio | n 406 | max 1.2 | max ok 1.2
+ci.yml | Formato, reglas propias y compilacion | n 270 | max 24.6 | max ok 24.6
+ci.yml | Frontend — E2E del backoffice (parte 1 de 3) | n 67 | max 18.5 | max ok 18.5
+ci.yml | Frontend — E2E del backoffice (parte 2 de 3) | n 62 | max 23.1 | max ok 21.2
+ci.yml | Frontend — E2E del backoffice (parte 3 de 3) | n 68 | max 18.9 | max ok 15.6
+ci.yml | Frontend — Flutter y Angular (ADR-044) | n 171 | max 63.4 | max ok 63.4
+ci.yml | Frontend — lint, pruebas, builds y catálogo | n 62 | max 21.4 | max ok 21.4
+ci.yml | La boveda y el esquema no divergen | n 315 | max 8.2 | max ok 8.2
+ci.yml | Los cinco corredores | n 186 | max 72.1 | max ok 72.1
+ci.yml | Portal del socio — lint, test, build, E2E y capturas | n 303 | max 51.0 | max ok 51.0
+ci.yml | Punta a punta financiero — nucleo-financiero y outbox | n 41 | max 5.0 | max ok 5.0
+ci.yml | Release iOS (macOS) | n 48 | max 55.4 | max ok 55.4
+ci.yml | bootJar y docker build, multietapa y sin root | n 199 | max 9.6 | max ok 9.6

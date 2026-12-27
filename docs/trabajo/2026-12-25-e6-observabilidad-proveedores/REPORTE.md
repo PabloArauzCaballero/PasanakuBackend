@@ -79,8 +79,7 @@ aplicar=0 · 159 ok, 0 falla · 53|86|279 → 53|86|279 (roles, permisos, asigna
 | El evaluador como puerta a los datos | Rol propio que lee solo las columnas de las reglas, y cuenta que solo emite alertas | `permission denied` y `read-only transaction` en H2 |
 | Datos personales en métricas | Etiquetas: proveedor, canal, adaptador y resultado | `MedicionDeProveedoresTest` |
 
-Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (encender, apagar, prioridad); la acción la controla la
-segunda persona, que la ve antes de firmar.
+Desde el 2026-12-27 la firma de quien propone lleva también la acción y la prioridad (notificaciones 1.8.0). Riesgo residual: el motivo no se firma.
 
 ## No cubierto
 - **ALR-09 con servicios reales: verificada por T2** (dispara, avisa a los dos roles y un reinicio no la apaga). Falta ver el aviso de «resuelta» y el tablero.

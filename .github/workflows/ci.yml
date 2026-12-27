@@ -45,8 +45,8 @@ env:
   BD_USUARIO_ADMIN: pasanaku
   BD_CLAVE_ADMIN: pasanaku
 
-# Los `timeout-minutes` cortan un runner colgado, no un trabajo lento: quedan por encima de la corrida buena mas larga medida (2026-12-27),
-# cerca del doble cuando no estira de mas (codigo 24,6 min -> 45; portal-socios 51 min -> 60), con un piso de 10. `e2e` no tiene corridas para
+# Los `timeout-minutes` cortan un runner colgado, no un trabajo lento: quedan por encima de la corrida buena mas larga medida (2026-12-27, 480 corridas),
+# cerca del doble cuando no estira de mas (codigo 24,6 min -> 45; portal-socios 51 -> 60; seguridad 40,8 -> 60), con un piso de 10. `e2e` no tiene corridas para
 # medir. `dependencias` llama a un flujo ajeno y no admite el suyo.
 jobs:
   detectar-cambios:
@@ -1498,7 +1498,7 @@ jobs:
   seguridad:
     name: Dependencias, secretos e imagen
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     needs: [detectar-cambios]
     if: ${{ needs.detectar-cambios.outputs.security == 'true' }}
     steps:
