@@ -15,3 +15,8 @@ Kong 3.9.1, perfil production, en las dos rutas de avisos: 65536 bytes → 204; 
 test_generar_gateway.py: 42 OK. scripts/pruebas/probar_guardia.sh no se corrió en local: lo corre la CI.
 
 Backoffice: test:front 2484 de 2484 · a11y 121 de 121 · E2E visual de Retiros pendientes 36 de 36 (3 tamaños, 2 temas), capturas miradas.
+
+Suite local completa con los arreglos (pruebas, sin fallas ni salteadas):
+nucleo-financiero test 317 · webTest 247 · contractTest 47 · integrationTest 1447
+comun-dominio test 215 · comun-mensajeria test 43 · integrationTest 63
+auditoria ConsultarCatalogoDeDatosTest: BUILD SUCCESSFUL. Se había pedido por error en la tarea de integración, donde no existe («No tests found»).

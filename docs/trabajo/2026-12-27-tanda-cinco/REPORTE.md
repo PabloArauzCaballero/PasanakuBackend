@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 17 — 35,3 %.**
+> **AVANCE: 9 / 17 — 52,9 %.**
 
 # Reporte — Quinta tanda hacia `dev`
 
@@ -71,6 +71,7 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Los PR abiertos clasificados por contenido, y la lista de los que se pueden cerrar, enviada a la coordinadora | tablas de arriba | HECHO |
+| H1.S1.M2, M3 y M4 | #1118, #1125, #1181, #1185 y el aviso de #1119, unidos | `nucleo-financiero` completo | PASS: 1447 de integración, 317 unitarias, 247 web y 47 de contrato, sin fallas ni salteadas · [segunda revisión](./evidencia/segunda-revision.txt) |
 | H1.S1.M10 | Una entrega o cobertura guardada con la clave vieja no mueve la plata otra vez, y el diagnóstico ve lo mismo que el trabajo | las tres clases `CU24…Billetera…` | PASS; con el sabotaje fallan 3 de 4 · [pruebas](./evidencia/pruebas.txt) |
 | H1.S1.M11 | Los seis arreglos de la primera revisión | `test_generar_gateway.py`; Kong 3.9.1 con perfil `production` | PASS: 65536 bytes → 204, 65537 → 413; 80 a la vez → 30 pasan y 50 dan 429 · [segunda revisión](./evidencia/segunda-revision.txt) |
 | H1.S1.M12 | Los arreglos de la segunda revisión | `*CU149NegocioFrenado*`, `*CU149DespachoDeNegocio*`, `*CU11DespachoDeRetiros*` | PASS; sin los arreglos fallan las cuatro pruebas nuevas · la misma evidencia |
@@ -78,16 +79,16 @@ Va después de la cuarta tanda, y no cambia el orden de ella.
 | H1.S2.M1 | Generados al día y los 18 verificadores en 0 | `regenerar.sh --rapido`, `generateOpenApiClients`, `@aportaya/simulado build`, `verificar_*.py` | PASS · [verificadores](./evidencia/verificadores.txt) |
 
 ## A medias
-### H1.S1.M2, M3, M4 y M5 — Las cuatro piezas unidas
-- Qué anda: compilan todas; unitarias, web y contratos de los módulos tocados en verde, y la integración de `comun-mensajeria`.
+### H1.S1.M5 — #1172, asentar atrasados
+- Qué anda: compila; unitarias, web y contratos en verde, y la integración de `comun-mensajeria` y `nucleo-financiero`.
 - Qué no anda: nada conocido.
-- Qué falta exactamente: que termine la integración de `nucleo-financiero`, `aportes`, `entregas`, `garantia` y `tarifas`.
+- Qué falta exactamente: que termine, en la CI sobre el SHA final, la integración de `aportes`, `entregas`, `garantia` y `tarifas`.
 - Dónde quedó: en esta rama, que compila.
 
 ### H1.S2.M2 — Pruebas de los módulos tocados
 - Qué anda: lo de arriba, y los rojos que aparecieron, corregidos.
 - Qué no anda: nada conocido.
-- Qué falta exactamente: la misma integración, y las pruebas del frontend.
+- Qué falta exactamente: la misma integración, y la app Flutter.
 - Dónde quedó: las corre la CI sobre el SHA final.
 
 ## Pendiente

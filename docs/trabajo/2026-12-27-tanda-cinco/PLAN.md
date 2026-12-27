@@ -20,9 +20,9 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Clasificar los PR abiertos | Cada PR hacia `dev` tiene destino | tabla en `REPORTE.md` | HECHO |
-| H1.S1.M2 | #1118, #1125 y #1181, por su unión `ae358b3fe` | Adentro, con sus 4 rojos corregidos | `:servicios:nucleo-financiero` completo → verde | A MEDIAS (unido y compila; falta terminar la integración entera, que corre en la CI sobre el SHA final) |
-| H1.S1.M3 | #1185 | Adentro | el mismo → verde | A MEDIAS (unido y compila; falta terminar la integración entera, que corre en la CI sobre el SHA final) |
-| H1.S1.M4 | #1119, solo `9dd5dbf7e` | El aviso apura y no acredita | `*CU10AvisoDeRecarga*` → verde | A MEDIAS (unido y compila; falta terminar la integración entera, que corre en la CI sobre el SHA final) |
+| H1.S1.M2 | #1118, #1125 y #1181, por su unión `ae358b3fe` | Adentro, con sus 4 rojos corregidos | `:servicios:nucleo-financiero` completo → verde | HECHO |
+| H1.S1.M3 | #1185 | Adentro | el mismo → verde | HECHO |
+| H1.S1.M4 | #1119, solo `9dd5dbf7e` | El aviso apura y no acredita | `*CU10AvisoDeRecarga*` → verde | HECHO |
 | H1.S1.M5 | #1172 | Adentro | `comun-mensajeria`, `*Atrasados*` → verde | A MEDIAS (unido y compila; falta terminar la integración entera, que corre en la CI sobre el SHA final) |
 | H1.S1.M6 | #1110 | Adentro | `:servicios:identidad:integrationTest`, `verificar_rol_real.py` → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
 | H1.S1.M7 | #1100 | Adentro o reemplazado | `probar_reconstruir.sh`, pruebas de archivos → verde | DESCARTADO (la cuarta tanda trae ese trabajo ya terminado; comparado por contenido) |
