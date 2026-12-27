@@ -74,3 +74,10 @@ FALLA CU34ALaVezTest | concurrencia: publicar la que sigue y poner en vigencia s
 FALLA CU34ReglasDeLaBaseTest | rechaza cerrar la que rige con una fecha anterior a la de otra que ya se cerro | java.lang.AssertionError: [SUSTITUIDO] Expecting actual: "" to contain: "R-TAR
 FALLA CU34ReglasDeLaBaseTest | rechaza cambiar el codigo de un hecho que usa un tarifario publicado; el de un borrador si | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-
 17 pruebas corridas
+
+=== H1.S12, primera corrida: la hora tomada antes de esperar
+FALLA CU34ALaVezTest | concurrencia: el relevo que espero a otro cierra con la hora de despues de esperar | org.opentest4j.AssertionFailedError: expected: 1 but was: 0
+22 pruebas corridas
+=== H1.S12, segunda corrida: sin mirar el futuro ni acomodar el cierre
+FALLA CU34ReglasDeLaBaseTest | rechaza un cierre en el futuro; hasta un minuto es diferencia de reloj, y queda despues del ultimo | java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-02"
+7 pruebas corridas
