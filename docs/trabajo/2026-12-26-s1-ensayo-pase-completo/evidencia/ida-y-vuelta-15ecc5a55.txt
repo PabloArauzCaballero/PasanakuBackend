@@ -1,0 +1,66 @@
+[04:21:52] == preparar (min 0)
+[04:21:56] == variables del compose que se agregan (min 0)
+80
+[04:21:56] == compilar (min 0)
+viejo: imagenes de s1-2cb096d08bfc, ya compiladas
+nuevo: imagenes de s1-15ecc5a55d9b, ya compiladas
+[04:22:07] == cambio de base dos veces, con datos (min 0)
+[04:22:18]    respaldo 601 ms, restauracion 2875 ms; tablas distintas: 0
+[04:22:36]    pierden filas: 0; cambian contenido: 1; ganan filas: 10; columnas borradas: 0
+[04:22:54]    tablas que cambian en la segunda: 0
+[04:22:59]    objetos: 13203; lineas de deriva: 0
+[04:23:20]    2729 ms; tablas distintas contra el punto de partida: 0
+[04:23:20] == version vieja, con datos (min 1)
+[04:28:50]    sanos: 18 de 18 en 110s
+operaciones mal: 0
+[cuentas] creadas: 12 · completadas: 0 · registradas: 12
+[04:29:44] == un turno pagado con la vieja (min 7)
+ Container aportaya-d3-entregas-1 Healthy 
+[04:30:01] entregas con la automatica en true: SEGUIR
+entrega vieja: 0 mal
+ Container aportaya-d3-entregas-1 Healthy 
+[04:31:01] entregas con la automatica en false: SEGUIR
+[04:31:01] == frenos y canales (min 9)
+SEGUIR AVISAR PARAR SEGUIR SEGUIR PARAR SEGUIR
+SEGUIR
+[04:36:59] fin-canales
+[04:36:59] == variables del pase (min 15)
+obligatorias del compose nuevo sin valor:
+  CRIBADO_LISTAS_SIMULADAS cargada
+[04:37:00] == LA IDA (min 15)
+[04:39:23]    sanos: 18 de 18 en 112s
+operaciones mal: 0
+[04:39:37] desde el cierre hasta aca 157s
+Condicion 304: 1 entregas pagadas completadas y 0 sin un pago confirmado que copiar
+tablas 537 pierden filas 0 []
+[04:40:02] cuentas de servicio con token: 13
+SEGUIR
+SEGUIR
+[04:40:07] gateway: SEGUIR
+{"servicio":"gateway","estado":"en linea","contrato":"3"}
+[04:40:07] == recorridos (min 18)
+avisos, primera parte: 0 mal
+compra: 0 mal
+transferencia: 0 mal
+queda en el grupo: [['ACTIVO']]
+retiro de negocio 1.00                       HTTP 409 AP-CU149-01 Los retiros del saldo del socio todavia no estan habilitados.
+retiro de negocio 999999.00                  HTTP 409 AP-CU149-01 Los retiros del saldo del socio todavia no estan habilitados.
+ Container aportaya-d3-entregas-1 Healthy 
+[04:41:20] entregas con la automatica en true: SEGUIR
+entrega nueva: 0 mal
+ Container aportaya-d3-entregas-1 Healthy 
+[04:42:24] entregas con la automatica en false: SEGUIR
+avisos, segunda parte: 0 mal
+aviso exacto: 0 mal
+[04:45:13] == LA VUELTA (min 23)
+[04:47:39]    sanos: 18 de 18 en 101s
+[04:48:11]    CORTE TOTAL de la vuelta atras: 176s
+operaciones mal: 0
+[04:48:22] respaldo contra la base de antes del pase: 0 lineas distintas
+tablas 537 pierden filas 0 []
+pagadas 1 mayor 0.00 descuadradas 0
+[04:48:45] == resumen (min 26)
+lineas MAL:
+  ninguna
+[04:48:45] == fin, todo en marcha (min 26)
+fin 0
