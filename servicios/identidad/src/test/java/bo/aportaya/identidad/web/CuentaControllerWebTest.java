@@ -66,6 +66,12 @@ class CuentaControllerWebTest {
     private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09RecuperarConAyuda recuperarConAyuda;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09FrenarRecuperacionAsistida frenarRecuperacion;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
 
     private static RequestPostProcessor token(UUID usuario, String rol, String... permisos) {

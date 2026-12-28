@@ -14,8 +14,10 @@ export const erroresInterceptor: HttpInterceptorFn = (req, next) =>
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse)) return throwError(() => error)
       const traducir = (cuerpo: Cuerpo): ErrorTraducido => ({
-        mensaje: mensajeDe(cuerpo.codigo, error.status, cuerpo.detalle),
+        mensaje: mensajeDe(cuerpo.codigo, error.status, cuerpo.detalle ?? undefined),
         codigo: cuerpo.codigo,
+        ...(typeof cuerpo.detalle?.['razon'] === 'string' ? { razon: cuerpo.detalle['razon'] } : {}),
+        ...(typeof cuerpo.detalle?.['posicion'] === 'number' ? { posicion: cuerpo.detalle['posicion'] } : {}),
         estado: error.status,
         sinConexion: error.status === 0,
         trazaId: error.status === 0 ? undefined : cuerpo.trazaId ?? req.headers.get('x-request-id') ?? undefined,
@@ -25,7 +27,7 @@ export const erroresInterceptor: HttpInterceptorFn = (req, next) =>
     }),
   )
 
-type Cuerpo = Partial<{ codigo: string; trazaId: string; detalle: Record<string, unknown> }>
+type Cuerpo = Partial<{ codigo: string; trazaId: string; detalle: Record<string, unknown> | null }>
 
 async function leerCuerpo(archivo: Blob): Promise<Cuerpo> {
   try {

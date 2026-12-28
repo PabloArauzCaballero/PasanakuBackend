@@ -559,6 +559,61 @@ cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
 
+### `coincidencia_por_aclarar`
+
+**Qué es**: el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.
+
+**Para qué sirve**: frenar al negocio de inmediato, sin cobrar ni retirar, mientras se aclara (R-PUB-35).
+
+**Por qué debe existir**: si `publicidad` se corta justo después de pedir el control, el aviso llega y no hay dónde
+aplicarlo. Fabricar un control dejaba altas pendientes para siempre; no hacer nada dejaba operar al negocio.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `estado`: `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado
+  vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento.
+- `confirmada_por`: quien la confirmó; no la libera ni aprueba a este negocio.
+- `recibida_en`: cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta.
+- `aclarada_por`: quien la liberó; vacío si se aclaró sola.
+- `aclarada_en`: cuándo dejó de frenar por sí misma.
+
+### `cribado_de_socio`
+
+**Qué es**: cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
+
+**Para qué sirve**: que una coincidencia no desaparezca. Sin resolver, o confirmada y sin liberar, frena al
+negocio aunque después cambien el dueño, el representante o los datos (R-PUB-35).
+
+**Por qué debe existir**: el expediente guarda un solo resultado, el del control vigente. Cambiar a la persona
+lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidencia confirmada.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `sobre`: `NEGOCIO` (con su representante) o `BENEFICIARIO`.
+- `nombre`: a quién se controló. Dato personal: no va a bitácoras.
+- `documento`: su documento o NIT; hacia afuera sale enmascarado.
+- `representante_id`: quién era el representante legal cuando se hizo; vacío en el de un beneficiario.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez.
+- `listas_simuladas`: si salió de listas inventadas para pruebas.
+- `resuelto_por`: el oficial de cumplimiento que la resolvió; no aprueba a este negocio.
+- `resuelto_en`: cuándo.
+- `liberado_por`: el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento.
+- `liberado_en`: cuándo; vacío mientras frena.
+- `creado_en`: cuándo se hizo el control.
+
+### `representante_legal_anterior`
+
+**Qué es**: quién fue representante legal de un negocio y ya no lo es. Solo se agrega: no se edita ni se borra.
+
+**Para qué sirve**: que haber dejado de representar a un negocio no alcance para decidir sobre él (R-PUB-35).
+
+**Por qué debe existir**: `socio_comercial` guarda solo el representante de hoy; el anterior se perdía si nunca había pasado
+por un control en listas.
+
+- `socio_comercial_id`: el negocio.
+- `representante_id`: la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo.
+- `reemplazado_en`: cuándo dejó de representarlo.
+
 ### `actuacion_expediente_kyb`
 
 **Qué es**: quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
@@ -629,6 +684,124 @@ sin topes, que es lo que ya podía cada negocio.
 - `vigente_desde`: desde cuándo vale.
 - `vigente_hasta`: hasta cuándo valió; vacío en el vigente (uno por negocio).
 
+## Enlaces para compartir: `enlace_corto` y su historial
+
+El motor de links (CU-185). Por qué vive en publicidad y no en un servicio nuevo está en
+[[ADR-088 Motor de enlaces dentro de publicidad]].
+
+### `enlace_corto`
+
+**Qué es**: una dirección corta con su QR que lleva a un destino que se puede cambiar.
+
+**Para qué sirve**: imprimir un QR una sola vez y corregir después a dónde lleva, pausarlo o ponerle
+vencimiento, sin volver a imprimir.
+
+**Por qué debe existir**: un QR con el destino adentro queda fijo el día que se imprime. Con el código en
+el medio, un error o un sitio comprometido se corta en segundos.
+
+- `codigo`: lo que va en la dirección. Al azar, para que nadie recorra los demás sumando uno; no cambia nunca porque está impreso.
+- `nombre`: cómo lo reconoce quien lo administra. No es público.
+- `destino_vigente`: a dónde lleva hoy. Vacío hasta que haya un destino aprobado.
+- `estado`: `SIN_DESTINO` (espera aprobación), `ACTIVO` o `PAUSADO`.
+- `vence_en`: desde cuándo deja de redirigir. Vacío es sin vencimiento.
+- `sin_app`: a dónde va quien tiene un teléfono sin la app: `WEB` (el destino) o `TIENDA`.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `creado_por`: quién lo creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez.
+
+### `propuesta_destino_enlace`
+
+**Qué es**: cada destino que alguien quiso ponerle a un enlace, con su decisión.
+
+**Para qué sirve**: que un destino fuera de la lista permitida no se publique hasta que lo mire otra persona.
+
+**Por qué debe existir**: sin este paso, quien administra enlaces podría mandar a cualquiera a un sitio
+falso con la marca de la casa (redirección abierta).
+
+- `enlace_corto_id`: el enlace que cambiaría.
+- `destino`: la dirección completa propuesta, siempre https.
+- `anfitrion`: el dominio del destino, tal como lo interpreta el navegador; es lo que mira quien aprueba.
+- `via`: `LISTA_PERMITIDA` si el dominio ya estaba autorizado, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `estado`: `PENDIENTE`, `APROBADA`, `RECHAZADA` o `REEMPLAZADA` (se propuso otra antes de decidir).
+- `motivo`: por qué se pidió el cambio.
+- `propuesta_por`: quién lo pidió.
+- `propuesta_en`: cuándo se pidió.
+- `resuelta_por`: quién decidió; nunca la misma persona que lo pidió.
+- `resuelta_en`: cuándo se decidió.
+- `motivo_decision`: por qué se rechazó, o el comentario de quien aprobó.
+
+### `historial_enlace`
+
+**Qué es**: una fila por cada cambio de un enlace. No se edita ni se borra.
+
+**Para qué sirve**: responder quién cambió qué y cuándo.
+
+**Por qué debe existir**: si un QR impreso llevó a un lugar equivocado, hay que poder reconstruirlo sin
+depender de la memoria de nadie.
+
+- `enlace_corto_id`: el enlace que cambió.
+- `accion`: qué se hizo (`CREADO`, `DATOS_EDITADOS`, `DESTINO_PROPUESTO`, `DESTINO_PUBLICADO`, `DESTINO_RECHAZADO`, `PAUSADO`, `REANUDADO`).
+- `antes`: el valor anterior, si lo había.
+- `despues`: el valor nuevo.
+- `motivo`: lo que escribió quien hizo el cambio.
+- `hecho_por`: quién lo hizo.
+- `hecho_en`: cuándo.
+
+## Páginas de enlaces y aperturas (CU-186 y CU-187)
+
+### `pagina_enlaces`
+
+**Qué es**: una página pública armada con bloques (título, texto y enlace).
+
+**Para qué sirve**: juntar varios enlaces en una sola dirección que alguien que no programa puede armar.
+
+**Por qué debe existir**: sin ella, cada cambio de la lista de enlaces exige un despliegue del sitio.
+
+- `codigo`: lo que va en la dirección. Al azar, no cambia nunca.
+- `nombre`: cómo lo reconoce quien la administra. No es público.
+- `borrador`: los bloques que se están editando. El público no lo ve.
+- `version`: sube con cada cambio; evita que dos personas se pisen.
+- `version_publicada_id`: la versión que ve el público. Vacío hasta publicar.
+- `creado_por`: quién la creó.
+- `creado_en`: cuándo se creó.
+- `actualizado_en`: cuándo cambió por última vez.
+
+### `version_pagina_enlaces`
+
+**Qué es**: una foto de la página en el momento en que se pidió publicarla.
+
+**Para qué sirve**: saber qué vio el público y volver atrás.
+
+**Por qué debe existir**: si lo publicado se editara encima, no habría a qué restaurar ni con qué demostrar qué decía.
+
+- `pagina_enlaces_id`: la página.
+- `numero`: el orden de la versión dentro de la página.
+- `contenido`: los bloques publicados. No se edita.
+- `estado`: `PENDIENTE`, `PUBLICADA`, `RECHAZADA` o `REEMPLAZADA`.
+- `via`: `LISTA_PERMITIDA` si todos los destinos estaban autorizados, `OTRA_PERSONA` si hubo que pedir aprobación.
+- `restaurada_de`: el número de la versión que se volvió a publicar; vacío en las nuevas.
+- `propuesta_por`: quién pidió publicarla.
+- `propuesta_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo.
+- `motivo_decision`: por qué se rechazó.
+
+### `apertura_diaria`
+
+**Qué es**: cuántas veces por día se abrió un enlace o una página. Solo un total.
+
+**Para qué sirve**: saber si un cartel o una publicación se usa.
+
+**Por qué debe existir**: guardar una fila por apertura obligaría a decidir qué se sabe de quien abrió; con un total no se guarda nada de nadie (ni IP, ni equipo).
+
+- `recurso_tipo`: `ENLACE` o `PAGINA`.
+- `recurso_id`: cuál.
+- `dia`: el día en hora de Bolivia.
+- `tipo`: `CLIC` en un enlace, `ESCANEO` de un QR o `VISTA` de una página.
+- `robot`: si parecía un programa (vista previa de un chat, buscador) y no una persona.
+- `total`: cuántas aperturas.
+
 ## Entrega y facturación
 
 | Tabla | Qué es |
@@ -692,3 +865,34 @@ suma de las líneas es siempre el `monto_total`.
   `factura_publicidad`.
 - [[11_tarifas_comisiones|Módulo 11]] — `factura_electronica`, comprobante
   fiscal reutilizado; `campana_promocional`, con quien no debe confundirse.
+
+## Corrección de facturas (CU-114)
+
+### `nota_credito_publicidad`
+
+**Qué es**: la nota de crédito que anula por el total una factura de publicidad que todavía no se cobró.
+
+**Para qué sirve**: corregir una liquidación equivocada sin editar ni borrar la factura.
+
+**Por qué debe existir**: la factura es inmutable; la corrección es otro documento, pedido por una persona y aprobado por otra (R-PUB-53).
+
+- `factura_publicidad_id`: la factura que corrige.
+- `motivo`: por qué se corrige, escrito por quien la pide.
+- `monto`: el total de la factura; no se corrige en parte.
+- `estado`: `PENDIENTE`, `APROBADA` o `RECHAZADA`.
+- `solicitada_por`: quién la pidió.
+- `solicitada_en`: cuándo.
+- `resuelta_por`: quién la aprobó o rechazó; nunca quien la pidió.
+- `resuelta_en`: cuándo.
+
+### `cobro_de_factura_publicidad`
+
+**Qué es**: lo que publicidad sabe del cobro de cada factura, a partir de los avisos de erp.
+
+**Para qué sirve**: no dejar corregir una factura que ya tiene un cobro.
+
+**Por qué debe existir**: publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).
+
+- `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
+- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.
+- `acreditada_en`: cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar).

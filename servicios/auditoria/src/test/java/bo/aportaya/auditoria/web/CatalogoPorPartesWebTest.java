@@ -164,7 +164,7 @@ class CatalogoPorPartesWebTest {
     }
 
     @Test
-    @DisplayName("catálogo · resumen: 200 con cifras, conteos por estado y esquemas, con AUDITORIA_LEER")
+    @DisplayName("catálogo · resumen: 200 con cifras, conteos por estado y esquemas, con TABLERO_SISTEMAS_VER")
     void resumen() throws Exception {
         var esquema = new ConsultarCatalogoDeDatos.Esquema(
                 "aportes", Optional.of("aportes"), "Aportes.", 22, 18, 213, 38, 0, 1);
@@ -199,7 +199,7 @@ class CatalogoPorPartesWebTest {
                         List.of()));
 
         mvc.perform(get("/indicadores/catalogo-de-datos/resumen")
-                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tablas").value(30))
                 .andExpect(jsonPath("$.porEstado.ACTIVA").value(30))

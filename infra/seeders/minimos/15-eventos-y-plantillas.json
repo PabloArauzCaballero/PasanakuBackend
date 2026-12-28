@@ -116,6 +116,19 @@
           "activo": true
         },
         {
+          "tipo": "UMBRAL_DE_INDICADOR_CRUZADO",
+          "descripcion": "Un indicador cruzó el umbral que una persona configuró: se le avisa a ella, sin valores",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "NORMAL",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
+        },
+        {
           "tipo": "ACCESO_DE_OPERADOR_CAMBIADO",
           "descripcion": "Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento",
           "categoria": "SEGURIDAD",
@@ -137,7 +150,7 @@
           "es_transaccional": true,
           "permite_agrupacion": false,
           "ventana_deduplicacion_min": 0,
-          "canales_permitidos": "CORREO",
+          "canales_permitidos": "IN_APP,CORREO",
           "cadena_respaldo": "CORREO",
           "activo": true
         },
@@ -295,6 +308,32 @@
           "ventana_deduplicacion_min": 0,
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA",
+          "descripcion": "El equipo aprobó devolverle la cuenta a quien lo pidió con otro correo — se avisa a los canales de siempre para que la persona pueda frenarlo",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER",
+          "descripcion": "Una recuperación de cuenta en revisión en vivo pasó su plazo sin resolverse — se avisa a quien supervisa",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
           "activo": true
         },
         {
@@ -3034,6 +3073,19 @@
           "activa": true
         },
         {
+          "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "UMBRAL_DE_INDICADOR_CRUZADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso de umbral de un indicador, a quien lo configuró (CU-98)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -4809,6 +4861,97 @@
           },
           "canal": "CORREO",
           "descripcion": "Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Recuperación de cuenta sin resolver",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recuperación de cuenta sin resolver",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_EN_ESPERA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Pidieron recuperar tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECUPERACION_ASISTIDA_SIN_RESOLVER"
+          },
+          "canal": "CORREO",
+          "descripcion": "Recuperación de cuenta sin resolver",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ALTA_CON_TUS_DATOS_INTENTADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALTA_CON_TUS_DATOS_INTENTADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -8272,6 +8415,23 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "UMBRAL_DE_INDICADOR_CRUZADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un indicador cruzó tu umbral en AportaYa",
+          "cuerpo": "El indicador {{indicador}} cruzó el umbral que configuraste. Miralo en el tablero del backoffice. Este correo no lleva cifras.",
+          "variables": {
+            "indicador": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO"
           },
           "version": 1,
@@ -11480,6 +11640,135 @@
           "variables": {
             "accion": "string"
           },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/identidad/recuperacion"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y falta que dos personas la vean en vivo. Asignala hoy.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/identidad/recuperacion"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y falta que dos personas la vean en vivo. Asignala hoy.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_EN_ESPERA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Pidieron recuperar tu cuenta",
+          "cuerpo": "Alguien pidió recuperar tu cuenta con otro correo y nuestro equipo lo aprobó. Se habilita el {{fecha_hora}}. Si no fuiste vos, entrá a la app y frenalo antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECUPERACION_ASISTIDA_SIN_RESOLVER_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recuperación de cuenta sin resolver",
+          "cuerpo": "Una recuperación de cuenta que se frenó dos veces sigue sin resolverse. El plazo venció el {{fecha_hora}} y falta que dos personas la vean en vivo. Asignala hoy.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALTA_CON_TUS_DATOS_INTENTADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alguien intentó abrir una cuenta con tus datos",
+          "cuerpo": "Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.",
+          "variables": {},
           "botones": null,
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",

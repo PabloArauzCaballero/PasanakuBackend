@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import jakarta.annotation.PreDestroy;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -88,6 +89,25 @@ public class EnvioDeClaveOlvidada {
             BITACORA.warn("cola de correos de recuperacion llena; el pedido {} se descarta", envio.pedidoId());
             cupo.devolver(envio.reserva(), llena);
             descartar(envio);
+        }
+    }
+
+    /** Un aviso sin codigo; si no sale, quedan los demas canales. */
+    void avisarCorreoReemplazado(String anterior, UUID reserva) {
+        try {
+            ejecutor.execute(() -> {
+                try {
+                    correo.avisarCorreoReemplazado(anterior);
+                } catch (RuntimeException fallo) {
+                    BITACORA.warn(
+                            "el aviso al correo anterior no salio ({})",
+                            fallo.getClass().getSimpleName());
+                    cupo.devolver(reserva, fallo);
+                }
+            });
+        } catch (RejectedExecutionException llena) {
+            BITACORA.warn("cola de correos llena: el aviso al correo anterior no sale");
+            cupo.devolver(reserva, llena);
         }
     }
 

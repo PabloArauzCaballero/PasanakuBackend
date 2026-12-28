@@ -17,6 +17,7 @@ const Set<String> destinosDeAvisos = {
   '/identidad/perfil',
   '/identidad/dispositivos',
   '/identidad/contrasena',
+  '/identidad/recuperacion',
   '/soporte/ayuda',
   '/alianzas/tienda/mis-compras',
 };

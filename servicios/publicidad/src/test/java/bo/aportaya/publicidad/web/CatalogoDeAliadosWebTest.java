@@ -49,7 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * validacion real contra la base la prueban CU140TiendaTest y CU140RechazosTest) y cada AP-CU140-0x sale 400.
  */
 @PruebaWeb(PublicidadController.class)
-class CatalogoDeAliadosWebTest {
+class CatalogoDeAliadosWebTest extends DoblesDeCorreccionDeFactura {
 
     private static final UUID PUBLICACION = UUID.fromString("c0000000-0000-4000-8000-0000000000a1");
     private static final UUID SOCIO = UUID.fromString("c0000000-0000-4000-8000-0000000000b1");

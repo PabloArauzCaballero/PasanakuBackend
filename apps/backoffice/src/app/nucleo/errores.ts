@@ -5,7 +5,7 @@ import { ERRORES_DE_LA_EMPRESA } from './errores-de-la-empresa'
  * Traducción de `AP-CU<NN>-<nn>` a lenguaje humano. Un `403` responde «no tenés acceso»
  * y nada más: detallarlo confirma que el recurso existe.
  */
-export type ErrorTraducido = { mensaje: string; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
+export type ErrorTraducido = { mensaje: string; /** `detalle.razon` del contrato: un código estable (nunca texto del servidor) con el que la pantalla elige su frase. */ razon?: string; /** `detalle.posicion`: cuál de una lista se rechazó. */ posicion?: number; trazaId?: string; codigo?: string; estado?: number; sinConexion?: boolean; tiempoAgotado?: boolean }
 
 const CATALOGO: Readonly<Record<string, string>> = {
   ...ERRORES_DE_LA_EMPRESA,
@@ -92,6 +92,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU52-05': 'Ese reclamo no existe. Actualizá la bandeja.',
   'AP-CU52-06': 'Este reclamo ya tiene otra respuesta registrada. Actualizá la bandeja.',
   'AP-CU52-07': 'No pudimos seguir la bandeja de reclamos desde donde estaba. Volvé a la primera página.',
+  'AP-CU52-10': 'Esa devolución no corresponde a este reclamo. Tiene que ser de esta persona, por el mismo monto y ya autorizada.',
+  'AP-CU52-11': 'No pudimos comprobar la devolución. El reclamo sigue abierto: probá de nuevo en un momento.',
+  'AP-CU52-12': 'Esa tarea ya no está. Actualizá la bandeja.',
+  'AP-CU52-13': 'No se puede: la tarea ya está resuelta, la tiene otra persona o todavía no la tomaste. Actualizá la bandeja.',
+  'AP-CU52-14': 'Esa devolución la rechazaste vos: la tarea la atiende otra persona.',
+  'AP-CU52-15': 'La nota necesita al menos 20 letras.',
   'AP-CU50-01': 'Todavía no hay cierres diarios para conciliar contra ese día.',
   'AP-CU50-03': 'Ese día ya tiene una conciliación de esta cuenta con otros saldos. Revisala antes de repetir.',
   'AP-CU50-04': 'No pudimos seguir el historial de conciliaciones. Volvé a la primera página.',
@@ -106,13 +112,43 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
   // CU-240 y CU-241 · tableros armados por la gente del backoffice.
+  'AP-CU98-08': 'Ese período ya empezó: la meta se propone y se aprueba antes.',
+  'AP-CU98-09': 'Ese indicador no está disponible para tu área.',
+  'AP-CU98-10': 'Esa meta no existe o ya no la podés ver.',
+  'AP-CU98-11': 'La propusiste vos: la tiene que aprobar otra persona.',
+  'AP-CU98-12': 'Esa meta ya está aprobada y no cambia.',
+  'AP-CU98-13': 'La propuesta cambió después de que la abriste. Revisala y volvé a aprobar.',
   'AP-CU240-01': 'Ese tablero ya no existe o dejó de compartirse con vos.',
   'AP-CU240-02': 'Hay indicadores repetidos, que ya no existen o que no podés ver. Sacalos para guardar.',
   'AP-CU240-03': 'El tablero cambió después de que lo abriste. Volvé a abrirlo; lo que armaste sigue acá.',
   'AP-CU240-04': 'Ya llegaste al máximo de tableros. Borrá alguno para guardar otro.',
   'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
   'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
+  // CU-185 · enlaces cortos. Los de un campo (01, 05 y 07) los reparte además `rutas/enlaces/dominio/cu185-enlaces.ts`.
+  'AP-CU185-01': 'Ese destino no se puede usar. Tiene que ser una dirección https de un sitio público.',
+  'AP-CU185-02': 'Otra persona cambió este enlace mientras lo tenías abierto. Volvé a cargarlo y revisá antes de guardar; lo que escribiste sigue acá.',
+  'AP-CU185-03': 'Este destino lo pediste vos: lo tiene que decidir otra persona.',
+  'AP-CU185-04': 'Ese destino ya se decidió o se cambió por otro. Volvé a cargar el enlace.',
+  'AP-CU185-05': 'Contá por qué. Queda en el historial.',
+  'AP-CU185-06': 'Este enlace todavía no tiene un destino aprobado: no hay nada que pausar ni reanudar.',
+  'AP-CU185-07': 'El vencimiento tiene que ser una fecha futura.',
+  'AP-CU185-08': 'No pudimos seguir la lista desde donde estaba. Volvé a la primera página.',
+  'AP-CU185-09': 'No encontramos ese enlace. Buscalo en la lista.',
+  // CU-186 y CU-187 · páginas de enlaces y aperturas.
+  'AP-CU186-01': 'Hay un bloque que no se puede usar. Revisá el que quedó marcado.',
+  'AP-CU186-02': 'Otra persona cambió esta página mientras la tenías abierta. Volvé a cargarla y revisá antes de guardar; lo que escribiste sigue acá.',
+  'AP-CU186-03': 'Esta publicación la pediste vos: la tiene que decidir otra persona.',
+  'AP-CU186-04': 'Esa versión ya se decidió o se cambió por otra. Volvé a cargar la página.',
+  'AP-CU186-05': 'Contá por qué. Queda en el historial.',
+  'AP-CU186-06': 'No hay nada nuevo para publicar: la página está vacía o igual a la publicada.',
+  'AP-CU186-09': 'No encontramos esa página. Buscala en la lista.',
+  'AP-CU187-01': 'Ese rango de fechas no sirve: como máximo un año, y el comienzo antes del final.',
   // GU-C · cuenta del operador (`/cuenta/*`). Cada pantalla de `rutas/acceso` los mapea además a su campo.
+  'AP-CU230-01': 'Ese caso no existe.',
+  'AP-CU230-02': 'Este caso ya cambió. Cerrá y volvé a abrirlo para ver cómo está.',
+  'AP-CU230-03': 'Vos explicaste este caso: lo tiene que revisar otra persona.',
+  'AP-CU230-04': 'El último control todavía no da igual. El caso se cierra cuando la diferencia esté corregida.',
+  'AP-CU230-05': 'No se pudo seguir la lista. Volvé a la primera página.',
   'AP-CU09-01': 'La clave actual no coincide. Revisala y probá de nuevo.',
   'AP-CU09-02': 'Esa clave no sirve: usá una más larga y que no contenga tu teléfono ni tu documento.',
   'AP-CU09-03': 'Esa clave ya la usaste antes. Elegí una distinta de las anteriores.',

@@ -15,7 +15,7 @@
   "codigo": "código de la definición (definicion_indicador)",
   "nombre": "nombre legible, hasta 80",
   "valor": "cadena decimal exacta (nunca double)",
-  "unidad": "moneda ISO-4217 si es dinero; si no CONTEO | PORCENTAJE | DIAS | VECES | MILISEGUNDOS",
+  "unidad": "moneda ISO-4217 si es dinero; si no CONTEO | PORCENTAJE | DIAS | VECES | MILISEGUNDOS | HORAS",
   "periodo": "AAAA | AAAA-MM | AAAA-MM-DD",
   "casos": "entero: la muestra",
   "provisorio": "booleano; ausente = definitivo",

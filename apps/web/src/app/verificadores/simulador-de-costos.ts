@@ -1,17 +1,17 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
-import type { SalidaCotizacion } from 'clientes/angular/tarifas'
+import type { SimulacionDeCosto } from 'clientes/angular/tarifas'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { GATEWAY } from '../nucleo/gateway'
 import { importeDe, OPERACIONES, type Operacion } from './operaciones-cotizables'
 
 /**
- * CU-30 — Cotizar la comisión antes de operar, en `/tarifas`. Cotiza contra el mismo cálculo que cobran los servicios, con una
- * referencia de simulación (`referenciaId` no es una operación que exista).
+ * CU-30 — Ver cuánto cuesta una operación antes de tener cuenta, en `/tarifas`. Pregunta a la consulta pública de solo lectura
+ * (`GET /comisiones/costo`): el mismo cálculo que cobran los servicios, sin sesión y sin guardar ni emitir nada.
  *
- * Un costo se muestra SOLO si lo contestó el tarifario. Que falte la tarifa, que la persona no tenga sesión o que el servicio no
- * responda son lo mismo para quien mira: no se pudo calcular. Nunca se deduce que algo es gratis de un error (condición 145).
+ * Un costo se muestra SOLO si lo contestó el tarifario. Que falte la tarifa, que se pase el límite de pedidos o que el servicio
+ * no responda son lo mismo para quien mira: no se pudo calcular. Nunca se deduce que algo es gratis de un error (condición 145).
  */
 @Component({
   selector: 'ap-simulador-de-costos',
@@ -26,7 +26,7 @@ import { importeDe, OPERACIONES, type Operacion } from './operaciones-cotizables
       <label for="monto">{{ operacion().monto }}</label>
       <input id="monto" type="text" inputmode="decimal" autocomplete="off" [value]="monto()" (input)="escribir($any($event.target).value)"
         [attr.aria-invalid]="montoInvalido() ? 'true' : null" [attr.aria-describedby]="montoInvalido() ? 'monto-error' : null" />
-      @if (montoInvalido()) { <p id="monto-error" class="error-de-campo" role="alert">Escribí un monto mayor que cero, con hasta dos decimales.</p> }
+      @if (montoInvalido()) { <p id="monto-error" class="error-de-campo" role="alert">Escribí un monto mayor que cero y de hasta 999999,99, con hasta dos decimales.</p> }
       <button type="submit" [disabled]="cotizacion.isLoading()">Calcular el costo</button>
     </form>
     <ap-estado-de-pantalla [recurso]="cotizacion" mensajeVacio="Elegí una operación y un monto para ver cuánto cuesta." etiquetaDeCarga="Calculando el costo" (reintentar)="cotizacion.reload()">
@@ -43,7 +43,7 @@ import { importeDe, OPERACIONES, type Operacion } from './operaciones-cotizables
             @for (linea of c.desglose; track $index) { <li>{{ linea.concepto }}: {{ linea.detalle }} — Bs {{ linea.monto.monto }}</li> }
           </ul>
         }
-        <p class="ayuda">Es orientativo: el costo final te lo muestra la app.</p>
+        <p class="ayuda">Es orientativo, con el tarifario de hoy: el costo final te lo muestra la app antes de confirmar.</p>
       }
     </ap-estado-de-pantalla>
   `,
@@ -68,21 +68,10 @@ export class SimuladorDeCostos {
   protected readonly montoInvalido = signal(false)
   protected readonly consultada = signal<(Operacion & { importe: string }) | undefined>(undefined)
 
-  protected readonly cotizacion = httpResource<SalidaCotizacion>(() => {
+  protected readonly cotizacion = httpResource<SimulacionDeCosto>(() => {
     const c = this.consultada()
     if (!c) return undefined
-    return {
-      url: `${this.gateway}/comisiones/cotizaciones`,
-      method: 'POST',
-      headers: { 'Idempotency-Key': crypto.randomUUID() },
-      body: {
-        codigoTarifario: 'GENERAL',
-        hechoGenerador: c.hecho,
-        referenciaTipo: c.referencia,
-        referenciaId: crypto.randomUUID(),
-        montoBase: { monto: c.importe, moneda: 'BOB' },
-      },
-    }
+    return { url: `${this.gateway}/comisiones/costo`, params: { hecho: c.hecho, monto: c.importe, moneda: 'BOB' } }
   })
 
   /** Lo dice el total que contestó el tarifario; se compara como texto, sin pasar por `number`. */

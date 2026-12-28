@@ -5,12 +5,19 @@ enum AccesoDeRuta { soloSinSesion, publica, privada }
 /// Recuperar la clave sin haber ingresado (CU-09 §4).
 const rutaDeClaveOlvidada = '/ingreso/clave-olvidada';
 
+/// La misma salida para quien perdió el teléfono o el correo (CU-09 §4b).
+const rutaDeRecuperarConAyuda = '/ingreso/recuperar-con-ayuda';
+
+/// Con sesión: frenar una recuperación de MI cuenta que no pedí.
+const rutaDeFrenarRecuperacion = '/identidad/recuperacion';
+
 const _soloSinSesion = <String>{
   '/portada',
   '/tour',
   '/ingreso',
   '/registro',
   rutaDeClaveOlvidada,
+  rutaDeRecuperarConAyuda,
 };
 const rutaDeVerificacionDeSesion = '/sesion/verificacion';
 
@@ -77,6 +84,8 @@ AccesoDeRuta accesoDe(String ruta) {
   final camino = Uri.parse(ruta).path;
   if (_soloSinSesion.contains(camino)) return AccesoDeRuta.soloSinSesion;
   if (camino.startsWith('/pasanaku/unirse/')) return AccesoDeRuta.publica;
+  // CU-188: quien abre un enlace corto no tiene por qué tener cuenta.
+  if (camino.startsWith('/enlace/')) return AccesoDeRuta.publica;
   if (_publicas.contains(camino)) return AccesoDeRuta.publica;
   return AccesoDeRuta.privada;
 }

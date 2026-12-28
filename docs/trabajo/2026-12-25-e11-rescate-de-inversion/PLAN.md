@@ -52,7 +52,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | ADR para Contabilidad con las opciones | Sin inventar cuentas | `verificar_boveda.py` | HECHO |
 | H2.S1.M2 | Generados y regresión de los dos servicios | 0 fallos | suites y scripts | HECHO |
-| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | A MEDIAS: PR abierto; faltan el CI y la revisión |
+| H2.S1.M3 | REPORTE, PR y avisos | PR abierto | URL | HECHO (cierre 2026-12-27): en `dev` (#1196); `CU12Rescate*`, `CU14ReversoDeInversionTest`, `CU125*` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -121,6 +121,7 @@ public final class PublicadorDeIndicadores {
             case DIAS -> "DIAS";
             case RAZON -> "VECES";
             case MILISEGUNDOS -> "MILISEGUNDOS";
+            case HORAS -> "HORAS";
         };
     }
 }

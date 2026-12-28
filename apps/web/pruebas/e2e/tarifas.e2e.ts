@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import path from 'node:path'
 
 /**
- * Condición 145 · `/tarifas` dice dónde se ve el costo y no lo inventa: sin sesión no hay cotización posible, así que la página
- * no la pide ni muestra importes. Las capturas (3 tamaños × 2 temas) se guardan solo si se indica `CAPTURAS_DIR`.
+ * Condición 145 · `/tarifas` dice dónde se ve el costo y no lo inventa: al abrir no muestra importes ni pide nada al tarifario;
+ * el costo aparece solo cuando la persona lo pregunta (`simulador-de-costos.e2e.ts`). Las capturas (3 tamaños × 2 temas) se guardan solo si se indica `CAPTURAS_DIR`.
  */
 const VIEWPORTS = { movil: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, escritorio: { width: 1280, height: 900 } }
 
-test('tarifas: explica dónde se ve el costo, sin importes ni pedidos al tarifario', async ({ page }) => {
+test('tarifas: explica dónde se ve el costo; al abrir, sin importes ni pedidos al tarifario', async ({ page }) => {
   const problemas: string[] = []
   page.on('console', (m) => m.type() === 'error' && problemas.push(m.text()))
   page.on('pageerror', (e) => problemas.push(e.message))

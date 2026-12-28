@@ -1,0 +1,50 @@
+{
+  "servicio": "kyc",
+  "operacion": "compararDocumento",
+  "metodo": "post",
+  "ruta": "/kyc/documentos/comparacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "IGUAL"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "IGUAL"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "IGUAL"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resultado": "IGUAL"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU143-17",
+        "mensaje": "La operación fue rechazada por la regla AP-CU143-17.",
+        "detalle": {},
+        "trazaId": "traza-compararDocumento-rechazo"
+      }
+    }
+  }
+}

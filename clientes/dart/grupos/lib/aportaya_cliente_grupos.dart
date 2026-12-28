@@ -54,6 +54,8 @@ export 'package:aportaya_cliente_grupos/src/model/freno_de_votacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_de_backoffice.dart';
 export 'package:aportaya_cliente_grupos/src/model/grupo_iniciado.dart';
 export 'package:aportaya_cliente_grupos/src/model/integrante_del_grupo.dart';
+export 'package:aportaya_cliente_grupos/src/model/invitacion_pendiente.dart';
+export 'package:aportaya_cliente_grupos/src/model/invitaciones_del_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/mi_calificacion.dart';
 export 'package:aportaya_cliente_grupos/src/model/mi_retiro_de_grupo.dart';
 export 'package:aportaya_cliente_grupos/src/model/mis_limites.dart';

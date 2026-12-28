@@ -8,4 +8,7 @@ abstract interface class EntregaDeArchivo {
     required String tipo,
     required Uint8List bytes,
   });
+
+  /// Borra lo que haya quedado en el teléfono de un archivo entregado antes.
+  Future<void> descartar();
 }

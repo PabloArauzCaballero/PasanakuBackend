@@ -38,7 +38,9 @@ String _deSoporte(String codigo, {int estado = 422}) {
 
 /// El texto que muestra la app ante [codigo]: el del catálogo general o el de su pantalla.
 String _textoDe(String servicio, String codigo) {
-  if (codigo.startsWith('AP-CU160-')) return _deSoporte(codigo);
+  if (codigo.startsWith('AP-CU160-') || codigo.startsWith('AP-CU162-')) {
+    return _deSoporte(codigo);
+  }
   if (servicio == 'conversaciones') {
     return FalloDelChat.desde(estado: 422, codigo: codigo).mensaje;
   }
@@ -53,6 +55,9 @@ String _textoDe(String servicio, String codigo) {
 const _plazos = 'cálculo de plazos y feriados: lo usan operadores y servicios';
 const _delOperador = 'atender un ticket: lo hace un operador en el backoffice';
 const _delNegocio = 'lo hace el negocio en su portal';
+const _respuestasGuardadas =
+    'respuestas guardadas: el equipo, en el backoffice';
+const _reclamoDeEntrega = 'decidir un reclamo de entrega: un operador';
 const _denunciaDeResena = 'la app todavía no permite denunciar una reseña';
 
 /// Los que están en el contrato y no llegan a la app, con el porqué.
@@ -84,6 +89,12 @@ const _noLlegan = <String, String>{
   'AP-CU161-02': _delOperador,
   'AP-CU161-03': _delOperador,
   'AP-CU161-04': _delOperador,
+  'AP-CU161-05': _respuestasGuardadas,
+  'AP-CU161-06': _respuestasGuardadas,
+  'AP-CU161-07': _respuestasGuardadas,
+  'AP-CU162-01': _reclamoDeEntrega,
+  'AP-CU162-02': _reclamoDeEntrega,
+  'AP-CU162-03': _reclamoDeEntrega,
   'AP-CU156-02': 'la app solo ofrece las duraciones admitidas',
   'AP-CU158-03': 'lo hace un operador',
   'AP-CU141-04': _delNegocio,
@@ -114,6 +125,9 @@ const _casosAjenos = <String, String>{
   'AP-CU168-': 'sucursales: $_delNegocio',
   'AP-CU175-': 'paquetes del negocio: operadores',
   'AP-CU183-': 'alta de anuncios: operadores, en el backoffice',
+  'AP-CU185-': 'enlaces cortos: operadores, en el backoffice',
+  'AP-CU186-': 'páginas de enlaces: operadores, en el backoffice',
+  'AP-CU187-': 'aperturas de enlaces: operadores, en el backoffice',
 };
 
 void main() {

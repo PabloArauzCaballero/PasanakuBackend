@@ -1,0 +1,13 @@
+despliegue/ensayos/integracion/recorridos.py reclamos · dev 84c61c883, 17 servicios juntos, datos sinteticos · 2026-12-27 20:47:48 UTC
+PASS  H13.S1.M6-efecto cumplimiento afirma que el reclamo en analisis FRENA la sancion firme y la deuda ejecutable  -> <200 {"usuarioId":"d689ae91-0968-4f10-843a-a6d3c18b3736","bloqueaSancionFirme":true,"bloqueaDeudaEjecutable":true,"motivoGlobal":null,"casos"
+PASS  H13.S1.M6-organizador-sin-permiso un ORGANIZADOR sin RECLAMO_VER recibe 403 de cumplimiento  -> <403 {"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId":"6f00341c-4591-4493
+PASS  H13.S1.M6-permiso un participante NO ve el rastro de reclamos de otra persona (403)  -> <403 {"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId":"b721ee2a-d51f-41a6
+PASS  H13.S1.M6-expediente se declara el incumplimiento (expediente con plazo de descargo)  -> <201 {"expedienteId":"fc208b8f-a392-45cb-a765-427b7ed7ebd3","codigoExpediente":"EINT-C26083","estado":"NOTIFICADO","puedeDescargarHasta":"2027-01-05T03:59:59Z","esNu
+PASS  H13.S1.M6-garantia-frena garantia NO restringe mientras el reclamo esta en revision (422 AP-CU27-07)  -> <422 {"codigo":"AP-CU27-07","mensaje":"Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: no se vuelve ejecutable la deud
+PASS  H13.S1.M6-sin-efecto no hay restriccion ni deuda ejecutable creadas por el intento  -> restricciones=0
+PASS  H13.S1.M6-garantia-plazo-elevar cerrado DESFAVORABLE el cliente aun puede elevarlo: sigue frenando (422 AP-CU27-07)  -> <422 {"codigo":"AP-CU27-07","mensaje":"Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: no se vuelve eje
+PASS  H13.S1.M6-garantia-pasa desistido el reclamo la restriccion procede (201)  -> <201 {"restriccionId":"dbe0c949-1a37-4ae2-ac26-56ecbbd0a1e0","nivel":"LIMITADO","vigenteHasta":"2027-01-26T20:47:32.369382Z","esNueva":true}>
+PASS  H13.S1.M6-organizador-frena organizador NO sanciona mientras un reclamo contra esa persona esta en analisis (422 AP-CU93-07)  -> <422 {"codigo":"AP-CU93-07","mensaje":"Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: la sanc
+PASS  H13.S1.M6-organizador-pasa cerrado el reclamo la sancion procede con su plazo de apelacion (201)  -> <201 {"sancionId":"656acc5c-9b3e-4098-b2ec-4cdfc98795ba","tipo":"ADVERTENCIA","estadoDelOrganizador":null,"puedeApelarHasta":"2027-01-06T20:47:32.726382Z
+INFO  H13.S1.M6-origen alta y resolucion del reclamo  -> cumplimiento no expone HTTP para ingresar ni cerrar un reclamo en este stack: el reclamo se siembra por SQL (declarado)
+RESUMEN integracion-real: 10 PASS, 0 FAIL, 0 GAP (brechas declaradas)

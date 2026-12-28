@@ -1,0 +1,55 @@
+Recorrido del extracto con los 17 servicios y el gateway · 2026-12-25 · -h8 en 75197db70, webs -h10 en 3434f2337
+Base descartable, personas sinteticas. Dobles: almacen de fotos, buzon de correo, proveedor de cobro y de desembolso. Guion apoyado en el de T2.
+
+  ciclo P1: PASS 
+  ciclo P2: PASS 
+  ciclo P3: PASS 
+  ciclo P4a: PASS 
+  ciclo P5·apertura: PASS 
+  ciclo P5: PASS 
+persona del recorrido: participante 1 del grupo; saldo ('50.00', '0.00')
+1 cargar 500.00 (pagada dos veces): 50.00 -> 550.00
+2 cuota del grupo: pagada en el ciclo central, 100.00 desde el saldo
+3 transferir 120.50 con segundo factor: 550.00 -> 429.50; el otro 50.00 -> 170.50
+4 retirar 100.00: (disponible, apartado) ('429.50', '0.00') -> ('329.50', '100.00') -> ('329.50', '0.00')
+  y otro de 30.00 que queda en curso: ('299.50', '30.00')
+5 planilla:
+   AportaYa · Extracto de cuenta
+   Cuenta;****a9aa
+   Moneda;Bolivianos (BOB)
+   Período;del 01/12/2026 al 25/12/2026
+   Emitido;"25/12/2026 06:11, hora de Bolivia"
+   Cierre;incluye días que Contabilidad todavía no cerró.
+   Aviso;los movimientos marcados como simulados son de prueba y no son dinero real.
+   
+   Fecha;Descripción;Referencia;Débito;Crédito;Saldo
+   01/12/2026;Saldo inicial;;;;0,00
+   25/12/2026 06:09;[SIMULADO] Depósito a tu cuenta;6CC5205F-BF29;;150,00;150,00
+   25/12/2026 06:09;Cuota de tu pasanaku;8E0424FB-D76A;100,00;;50,00
+   25/12/2026 06:09;[SIMULADO] Depósito a tu cuenta;9102B824-5BAB;;500,00;550,00
+   25/12/2026 06:10;Transferencia enviada: Devolución del almuerzo;002D4D93-59B9;120,50;;429,50
+   25/12/2026 06:10;Retiro a tu banco;2B8E9993-08A6;100,00;;329,50
+   
+   Total de débitos;320,50
+   Total de créditos;650,00
+   Saldo final;329,50
+   Retenido dentro del saldo final;30,00
+   Disponible dentro del saldo final;299,50
+   
+   el titular es el nombre que tiene identidad
+6 PDF: mismo saldo final 329,50; en la app ('299.50', '30.00') suma 329.50
+7 libro en la base (suma, movimientos): ['329.50', '5']
+8 comprobacion publica: autentico, la huella es la del archivo; campos ['autentico', 'desde', 'emitidoEn', 'hasta', 'huellaDelArchivo']
+9 el otro participante pide este extracto: 422 AP-CU15-03
+
+== operador de soporte, sesion real con autenticador
+soporte sin motivo 422 AP-CU15-06
+soporte con motivo 200 b'%PDF-'
+rastro ['FICHA_PARTICIPANTE', 'LECTURA', 'CU-15: nombre del titular para el extracto de cuenta', '1']
+rastro ['HISTORIAL_PAGOS', 'EXPORTACION', 'CU-15: descarga del extracto de otra persona. Motivo: RECLAMO', '5']
+nombres o tokens en los registros de nucleo, identidad y gateway: 0 · codigo de comprobacion: 0
+
+== pagina publica en Chromium, contra el servidor real
+codigo escrito: «Este codigo es de un extracto emitido por AportaYa», fecha y periodo; sin nombre ni montos
+archivo original: «El archivo es el original» · con el saldo final cambiado: «Este archivo no es el que emitimos»
+consola: sin errores · el codigo no aparece en ninguna direccion · unico pedido: POST /extractos/comprobacion

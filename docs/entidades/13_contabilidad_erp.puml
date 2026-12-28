@@ -214,6 +214,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - asientoContableId: UUID
     - correccionDe: UUID
     - cuentaGastoId: UUID
+    - ivaDeclarado: Decimal
     --
     + aprobar(usuarioId)
     + registrarPago(monto): PagoAProveedor
@@ -230,6 +231,8 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - autorizadoPor: UUID
     - claveIdempotencia: UUID
     - asientoContableId: UUID
+    - reemplazaA: UUID
+    - cuentaDeProveedorId: UUID
   }
 
   class AprobacionDeFactura {
@@ -253,8 +256,9 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR | COBRO>>
     - documentoId: UUID
     - motivo: String
-    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO>>
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO | DATO_EQUIVOCADO>>
     - numeroDevolucion: String
+    - sinOtraPersona: Boolean
     - solicitadaPor: UUID
     - solicitadaEn: DateTime
   }
@@ -265,6 +269,74 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - resultado: String <<CONFIRMADA | DESCARTADA>>
     - resueltaPor: UUID
     - resueltaEn: DateTime
+  }
+
+  class SegundaAprobacionFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - aprobadaPor: UUID
+    - aprobadaEn: DateTime
+  }
+
+  class TopeDeCompra {
+    - id: UUID
+    - monto: Decimal
+    - moneda: String
+    - vigenteDesde: Date
+    - provisorio: Boolean
+    - motivo: String
+    - propuestoPor: UUID
+    - propuestoEn: DateTime
+  }
+
+  class ResolucionDeTope {
+    - id: UUID
+    - topeDeCompraId: UUID
+    - resultado: String <<CONFIRMADO | DESCARTADO>>
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+  }
+
+  class CuentaDeProveedor {
+    - id: UUID
+    - terceroComercialId: UUID
+    - entidadFinanciera: String
+    - tipoCuenta: String <<CORRIENTE | AHORRO>>
+    - numeroCuentaCifrado: String
+    - versionLlave: Integer
+    - numeroEnmascarado: String
+    - moneda: String
+    - motivo: String
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+  }
+
+  class ResolucionDeCuentaDeProveedor {
+    - id: UUID
+    - cuentaDeProveedorId: UUID
+    - resultado: String <<CONFIRMADA | DESCARTADA>>
+    - resueltaPor: UUID
+    - resueltaEn: DateTime
+    - pagableDesde: DateTime
+  }
+
+  class ArchivoDeFactura {
+    - id: UUID
+    - facturaProveedorId: UUID
+    - claveObjeto: String
+    - hashSha256: String
+    - tipoContenido: String
+    - tamanoBytes: Integer
+    - subidoPor: UUID
+    - subidoEn: DateTime
+  }
+
+  class NotaDeCredito {
+    - id: UUID
+    - cuentaPorCobrarId: UUID
+    - monto: Decimal
+    - moneda: String
+    - emitidaEn: DateTime
   }
 
   class EjecucionPresupuestaria {
@@ -615,6 +687,7 @@ entity "factura_proveedor" as facprov {
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   correccion_de : UUID <<NULL>>
   # cuenta_gasto_id : UUID <<FK, NULL, M3>>
+  iva_declarado : DECIMAL(14,2) <<NULL>>
 }
 
 entity "pago_a_proveedor" as pagprov {
@@ -629,6 +702,8 @@ entity "pago_a_proveedor" as pagprov {
   # autorizado_por : UUID <<FK>>
   clave_idempotencia : UUID <<NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  reemplaza_a : UUID <<NULL>>
+  # cuenta_de_proveedor_id : UUID <<FK, IDX, NULL>>
 }
 
 entity "cuenta_por_cobrar" as cxc {
@@ -657,6 +732,22 @@ entity "cobro_cuenta_por_cobrar" as cobrocxc {
   # asiento_contable_id : UUID <<FK, NULL, M3>>
   # registrado_por : UUID <<FK, NULL>>
   clave_idempotencia : UUID <<NULL>>
+}
+
+entity "nota_de_credito" as notacred {
+  * id : UUID <<PK, polimorfica>>
+  --
+  # cuenta_por_cobrar_id : UUID <<FK, IDX>>
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  emitida_en : TIMESTAMPTZ
+}
+
+entity "correccion_de_publicidad" as corrpub {
+  * id : UUID <<PK, polimorfica>>
+  --
+  # factura_publicidad_id : UUID <<IDX>>
+  recibida_en : TIMESTAMPTZ
 }
 
 entity "categoria_activo_fijo" as catact {
@@ -737,6 +828,74 @@ entity "aprobacion_factura_proveedor" as aprfac {
   # factura_proveedor_id : UUID <<FK, UQ>>
   # aprobada_por : UUID <<FK, IDX>>
   aprobada_en : TIMESTAMPTZ
+  exige_segunda : BOOLEAN <<NULL>>
+}
+
+entity "segunda_aprobacion_factura" as segapr {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ>>
+  # aprobada_por : UUID <<FK, IDX>>
+  aprobada_en : TIMESTAMPTZ
+}
+
+entity "tope_de_compra" as topcom {
+  * id : UUID <<PK>>
+  --
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  vigente_desde : DATE
+  provisorio : BOOLEAN <<def: false>>
+  motivo : VARCHAR(300)
+  # propuesto_por : UUID <<FK, NULL>>
+  cancela_a : UUID <<NULL>>
+  propuesto_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_tope" as restop {
+  * id : UUID <<PK>>
+  --
+  # tope_de_compra_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelto_por : UUID <<FK, IDX>>
+  resuelto_en : TIMESTAMPTZ
+}
+
+entity "cuenta_de_proveedor" as ctaprov {
+  * id : UUID <<PK>>
+  --
+  # tercero_comercial_id : UUID <<FK, IDX>>
+  entidad_financiera : VARCHAR(60)
+  tipo_cuenta : VARCHAR(15) <<CK>>
+  numero_cuenta_cifrado : VARCHAR(255)
+  version_llave : SMALLINT
+  numero_enmascarado : VARCHAR(30)
+  moneda : CHAR(3)
+  motivo : VARCHAR(300)
+  # propuesta_por : UUID <<FK, IDX>>
+  propuesta_en : TIMESTAMPTZ
+}
+
+entity "resolucion_de_cuenta_de_proveedor" as resctaprov {
+  * id : UUID <<PK>>
+  --
+  # cuenta_de_proveedor_id : UUID <<FK, UQ>>
+  resultado : VARCHAR(12) <<CK>>
+  # resuelta_por : UUID <<FK, IDX>>
+  resuelta_en : TIMESTAMPTZ
+  pagable_desde : TIMESTAMPTZ <<NULL>>
+}
+
+entity "archivo_de_factura" as archfac {
+  * id : UUID <<PK>>
+  --
+  # factura_proveedor_id : UUID <<FK, UQ+hash_sha256>>
+  clave_objeto : VARCHAR(255) <<UQ>>
+  hash_sha256 : CHAR(64)
+  tipo_contenido : VARCHAR(40)
+  tamano_bytes : INTEGER <<CK: > 0>>
+  # subido_por : UUID <<FK, IDX>>
+  subido_en : TIMESTAMPTZ
 }
 
 entity "reconfirmacion_de_autor" as reconf {
@@ -757,6 +916,7 @@ entity "anulacion_de_documento" as anudoc {
   motivo : VARCHAR(300)
   caso : VARCHAR(15) <<CK, NULL>>
   numero_devolucion : VARCHAR(40) <<NULL>>
+  sin_otra_persona : BOOLEAN <<NULL>>
   # solicitada_por : UUID <<FK, IDX>>
   solicitada_en : TIMESTAMPTZ
 }
@@ -802,8 +962,15 @@ tercom ||--o{ facprov : "emite"
 ordcom ||--o{ facprov : "genera"
 facprov ||--o{ pagprov : "se paga con"
 facprov ||--o| aprfac : "se aprueba con"
+facprov ||--o| segapr : "y desde el tope, con otra"
+topcom ||--o| restop : "lo confirma"
+tercom ||--o{ ctaprov : "cobra en"
+ctaprov ||--o| resctaprov : "la confirma"
+ctaprov |o--o{ pagprov : "se pago en"
+facprov ||--o{ archfac : "respaldada por"
 tercom ||--o{ cxc : "debe"
 cxc ||--o{ cobrocxc : "se cobra con"
+cxc ||--o{ notacred : "se corrige con"
 catact ||--o{ actfij : "clasifica"
 actfij ||--o{ deprecact : "deprecia"
 asplan ||--|{ lineaplan : "detalla"

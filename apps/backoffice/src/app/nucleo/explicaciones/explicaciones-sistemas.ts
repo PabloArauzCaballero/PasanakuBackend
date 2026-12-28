@@ -55,6 +55,12 @@ export const moduloSistemasExplicacion: ExplicacionDeModulo = {
       negocio:
         'La garantía de que las promesas del sistema se cumplen siempre. Por ejemplo: si se cobra una cuota, el sistema garantiza al 100% que el comprobante se enviará por mensaje, incluso si la red de mensajería estuvo caída unos minutos al momento del cobro.',
     },
+    '/sistemas/mensajes-sin-procesar': {
+      sistemas:
+        'Las colas muertas de Kafka: cada mensaje que agotó sus reintentos, con la clase del error dicha en palabras y sin su contenido. Reprocesar vuelve a entregar lo pendiente del tópico y queda registrado con su motivo; los consumidores descartan lo repetido.',
+      negocio:
+        'Los avisos entre partes del sistema que quedaron trabados. Corregida la causa, se vuelven a entregar sin que nada se haga dos veces.',
+    },
     '/sistemas/webhooks': {
       sistemas:
         'Bandeja de recepción de notificaciones de pasarelas de pago externas. Verifica la firma criptográfica HMAC en los headers de cada petición HTTP entrante para descartar ataques de suplantación y procesa la confirmación de cobros con clave de idempotencia.',

@@ -34,7 +34,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Adaptador con credencial de servicio | correcto, límite e inválido contra el pacto | `EfectoDeReclamosPorHttpTest` | HECHO |
-| H1.S2.M2 | El ensayo usa la cuenta real | sin persona inventada | lectura de `h14.py` y recorrido | A MEDIAS |
+| H1.S2.M2 | El ensayo usa la cuenta real | sin persona inventada | lectura de `h14.py` y recorrido | HECHO (2026-12-27): `recorridos.py reclamos` con los servicios juntos, 10 PASA y 0 FALLA; restringe una cuenta con solo el rol `SERVICIO_GARANTIA` ([salida](../2026-12-27-cierre-recorridos/evidencia/reclamo-que-frena.txt)) |
 
 ### H1.S3 — Recorrido real
 **CA:** con los permisos de la semilla: sin reclamo restringe, con reclamo no, con `cumplimiento` apagado no. **DoD:** `evidencia/recorrido-real.txt`. **Estado:** TODO

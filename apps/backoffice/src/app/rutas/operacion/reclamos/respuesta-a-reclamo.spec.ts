@@ -28,13 +28,16 @@ describe('RespuestaAReclamo · [UI contra HTTP simulado] CU-52', () => {
     http = TestBed.inject(HttpTestingController)
   })
 
-  function montar(reclamo: ReclamoEnBandeja = CON_MONTO): { f: ComponentFixture<RespuestaAReclamo>; emitido: unknown[] } {
+  function montar(reclamo: ReclamoEnBandeja = CON_MONTO, tareas: unknown[] = []): { f: ComponentFixture<RespuestaAReclamo>; emitido: unknown[] } {
     const f = TestBed.createComponent(RespuestaAReclamo)
     f.componentRef.setInput('reclamo', reclamo)
     const emitido: unknown[] = []
     f.componentInstance.respondido.subscribe((s) => emitido.push(s))
     f.detectChanges()
     http.expectOne(`${GW}/reclamos/${reclamo.reclamoId}`).flush(ejemploDe('cumplimiento', 'consultarReclamo', 'ok').cuerpo as object)
+    const rechazos = http.expectOne((r) => r.url === `${GW}/reclamos/tareas`)
+    expect(rechazos.request.params.get('reclamoId')).toBe(reclamo.reclamoId)
+    rechazos.flush({ items: tareas, hayMas: false })
     f.detectChanges()
     return { f, emitido }
   }
@@ -115,5 +118,12 @@ describe('RespuestaAReclamo · [UI contra HTTP simulado] CU-52', () => {
     f.componentInstance['enviar']()
     expect(http.expectOne(URL).request.headers.get('Idempotency-Key')).toBe(clave)
     expect(emitido).toEqual([])
+  })
+
+  it('aceptado: si una devolución suya se rechazó y la tarea sigue abierta, se ve antes de contestar', async () => {
+    const { f } = montar(CON_MONTO, [{ tareaId: 'x' }])
+    await f.whenStable()
+    f.detectChanges()
+    expect(texto(f)).toContain('su tarea sigue abierta')
   })
 })

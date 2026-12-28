@@ -16,7 +16,7 @@ const PASO_DE: Readonly<Record<Faltante, Paso>> = {
   BENEFICIARIOS_FINALES: 'personas',
   CUENTA_BANCARIA_VERIFICADA: 'cuenta',
   CRIBADO: 'cuenta',
-  CRIBADO_BENEFICIARIOS: 'cuenta',
+  CRIBADO_BENEFICIARIOS: 'cuenta', COINCIDENCIA_SIN_RESOLVER: 'cuenta', COINCIDENCIA_CONFIRMADA: 'cuenta',
 }
 
 export const faltantesDe = (e: ExpedienteDeSocio, paso: Paso): Faltante[] => e.faltantes.filter((f) => PASO_DE[f] === paso)

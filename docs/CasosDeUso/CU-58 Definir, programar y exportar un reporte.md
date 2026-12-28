@@ -110,6 +110,9 @@ export const ErroresCU58 = {
   EXPORTACION_VENCIDA:    'AP-CU58-05',
   TOPE_DESCARGAS:         'AP-CU58-06',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU58-07',
+  ARCHIVO_NO_DISPONIBLE:  'AP-CU58-08',
+  RESULTADO_CAMBIADO:     'AP-CU58-09',
+  GENERACION_OCUPADA:     'AP-CU58-10',
 } as const
 ```
 
@@ -122,6 +125,14 @@ export const ErroresCU58 = {
 | `EXPORTACION_VENCIDA` | Se intenta descargar pasado `expira_en` |
 | `TOPE_DESCARGAS` | Se agotaron las descargas permitidas del archivo |
 | `FILTRO_DE_LISTADO_INVALIDO` | El historial recibió un estado desconocido, o el cursor llegó a medias |
+| `ARCHIVO_NO_DISPONIBLE` | El archivo va cifrado, su formato no se entrega todavía o no entra en un PDF |
+| `RESULTADO_CAMBIADO` | Los datos cambiaron desde la ejecución: la huella ya no coincide y hay que volver a pedirlo |
+| `GENERACION_OCUPADA` | Ya se está generando otro PDF; se reintenta en unos segundos |
+
+**Entrega del archivo** (`POST /reportes/exportaciones/{id}/archivo`). No hay almacén de archivos de reportes: el
+archivo se arma de nuevo con la consulta y los parámetros de la ejecución y solo sale si su huella coincide. El
+reporte de indicadores se recorta a las áreas y a la publicación que quien lo pide ve en el tablero. Pendiente de
+decisión del dueño: cómo se cifra el archivo de un reporte con datos sensibles (hoy no se entrega).
 
 **Catálogo e historial para el backoffice (carril A · A6).** `GET /reportes` (`listarDefinicionesDeReporte`)
 devuelve las definiciones **activas** con su `permisoRequerido` y si contienen datos sensibles, sin la
@@ -219,6 +230,10 @@ Entonces se lista sin parámetros y el catálogo no falla
 Dado un indicador con menos casos que su mínimo
 Cuando se corre el reporte de indicadores sembrado
 Entonces el valor sale vacío y dice por qué
+
+Dada una ejecución exportada en CSV
+Cuando se pide su archivo
+Entonces trae las filas de la ejecución y la descarga se cuenta
 ```
 
 ## Ver también

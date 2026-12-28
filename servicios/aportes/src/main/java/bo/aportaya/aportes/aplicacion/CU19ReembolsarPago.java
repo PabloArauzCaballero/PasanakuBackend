@@ -8,12 +8,14 @@ import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -21,6 +23,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -85,6 +88,30 @@ public class CU19ReembolsarPago {
         return pertenencia.pagoEsDelUsuario(pagoId, ctx);
     }
 
+    private CasoDeOrigen casos;
+    private final RechazoDeReembolsoRepositorio origenes = new RechazoDeReembolsoRepositorio();
+
+    /** Por setter, como la pertenencia: las pruebas de integracion arman el constructor a mano. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public void conCasos(CasoDeOrigen casos) {
+        this.casos = casos;
+    }
+
+    /**
+     * R-BIL-58 · el caso de origen lo confirma su dueño, y tiene que ser de quien pide. Se pregunta ANTES de {@link #solicitar},
+     * fuera de su transaccion. Uno ajeno y uno que no existe contestan lo mismo; sin respuesta no se pide.
+     */
+    public void exigirCasoPropio(CasoDeOrigen.Origen origen, ContextoSesion ctx) {
+        boolean propio = casos.esDe(origen, ctx.usuarioId())
+                .orElseThrow(() -> new ServicioNoDisponible(
+                        CodigoError.de(19, 11),
+                        "No pudimos comprobar el caso del que viene el pedido. Probá de nuevo en un momento.",
+                        30));
+        if (!propio) {
+            throw new ErrorDeNegocio(CodigoError.de(19, 10), "No encontramos ese caso entre los tuyos.");
+        }
+    }
+
     @Transactional
     public SalidaSolicitud solicitar(EntradaReembolso entrada, ContextoSesion ctx) {
         // El motivo se valida antes de abrir nada: la base solo admite cuatro, y
@@ -137,7 +164,14 @@ public class CU19ReembolsarPago {
             }
 
             var escrito = pagos.solicitarReembolso(
-                    dsl, pago.id(), entrada.monto(), motivo, ctx.usuarioId(), entrada.claveIdempotencia(), ahora);
+                    dsl,
+                    pago.id(),
+                    entrada.monto(),
+                    motivo,
+                    ctx.usuarioId(),
+                    entrada.claveIdempotencia(),
+                    ahora,
+                    entrada.origen());
             UUID reembolsoId = escrito.orElseThrow(PagoReembolsable::reversado);
 
             outbox.emitir(
@@ -163,7 +197,10 @@ public class CU19ReembolsarPago {
      */
     private SalidaSolicitud repetido(
             org.jooq.DSLContext dsl, PagoRepositorio.Reembolso previo, EntradaReembolso entrada, ContextoSesion ctx) {
-        if (!previo.monto().equals(entrada.monto()) || !previo.solicitadoPor().equals(ctx.usuarioId())) {
+        var origen = origenes.casoDe(dsl, previo.id()).map(c -> c.origen()).orElse(null);
+        if (!previo.monto().equals(entrada.monto())
+                || !previo.solicitadoPor().equals(ctx.usuarioId())
+                || !Objects.equals(origen, entrada.origen())) {
             throw new ErrorDeNegocio(CodigoError.de(19, 2), "La clave de idempotencia ya identifica otra solicitud.");
         }
         var pago = pagos.ver(dsl, previo.pagoId()).orElseThrow();
@@ -221,7 +258,13 @@ public class CU19ReembolsarPago {
     }
 
     /** {@code claveIdempotencia}: la {@code Idempotency-Key} de la peticion (F1.L1.M09, R-BIL-28). */
-    public record EntradaReembolso(UUID pagoId, Dinero monto, String motivo, String claveIdempotencia) {}
+    public record EntradaReembolso(
+            UUID pagoId, Dinero monto, String motivo, String claveIdempotencia, CasoDeOrigen.Origen origen) {
+
+        public EntradaReembolso(UUID pagoId, Dinero monto, String motivo, String claveIdempotencia) {
+            this(pagoId, monto, motivo, claveIdempotencia, null);
+        }
+    }
 
     public record SalidaSolicitud(UUID reembolsoId, String estado, Dinero disponibleRestante) {}
 

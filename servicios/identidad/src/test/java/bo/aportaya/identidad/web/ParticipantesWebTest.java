@@ -37,7 +37,8 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
-            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
+            bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
 class ParticipantesWebTest {
 
@@ -59,6 +60,9 @@ class ParticipantesWebTest {
 
     @MockitoBean
     private CU134LiberarEntrega liberacion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
 
     @Test
     @DisplayName("buscar: 200 con el directorio, sin contacto")

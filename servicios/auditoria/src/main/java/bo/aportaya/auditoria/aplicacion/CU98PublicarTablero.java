@@ -1,11 +1,12 @@
 package bo.aportaya.auditoria.aplicacion;
 
-import bo.aportaya.auditoria.dominio.FamiliasVisibles;
+import bo.aportaya.auditoria.dominio.AreasVisibles;
 import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas;
 import bo.aportaya.auditoria.dominio.PublicacionParaLasAreas.MotivoOculto;
 import bo.aportaya.auditoria.dominio.Publico;
 import bo.aportaya.auditoria.dominio.SentidoDeMeta;
 import bo.aportaya.auditoria.dominio.Variacion;
+import bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorSinValorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -13,6 +14,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -47,29 +49,35 @@ public class CU98PublicarTablero {
     private final IndicadorRepositorio indicadores;
     private final IndicadorSinValorRepositorio huecos;
     private final MargenMinimo margenMinimo;
+    private final IndicadorEnCursoRepositorio enCurso;
+    private final Reloj reloj;
 
     public CU98PublicarTablero(
             Datos datos,
             IndicadorRepositorio indicadores,
             IndicadorSinValorRepositorio huecos,
-            MargenMinimo margenMinimo) {
+            MargenMinimo margenMinimo,
+            IndicadorEnCursoRepositorio enCurso,
+            Reloj reloj) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
         this.margenMinimo = margenMinimo;
+        this.enCurso = enCurso;
+        this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
     public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx) {
-        return ejecutar(entrada, ctx, FamiliasVisibles.TODAS, Publico.AREAS);
+        return ejecutar(entrada, ctx, AreasVisibles.TODAS, Publico.AREAS);
     }
 
     /**
-     * Tableros por rol: solo las familias que quien pregunta puede ver. El filtro es del servidor y va ANTES de decidir
+     * Tableros por rol: solo las areas que quien pregunta puede ver. El filtro es del servidor y va ANTES de decidir
      * si el tablero es provisorio: lo que no se ve no condiciona la lectura de lo que si.
      */
     @Transactional(readOnly = true)
-    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> familias, Publico publico) {
+    public SalidaTablero ejecutar(EntradaTablero entrada, ContextoSesion ctx, Set<String> duenos, Publico publico) {
         Dimension dimension = Dimension.de(entrada.dimension());
 
         if (dimension != Dimension.GLOBAL && entrada.dimensionId().isEmpty()) {
@@ -80,11 +88,14 @@ public class CU98PublicarTablero {
         UUID dimensionId = entrada.dimensionId().orElse(null);
 
         return datos.conContexto(ctx, dsl -> {
-            List<Indicador> publicados =
+            List<Indicador> cerrados =
                     indicadores.delPeriodo(dsl, entrada.periodo(), dimension.name(), dimensionId, publico).stream()
-                            .filter(fila -> familias.contains(fila.familia()))
+                            .filter(fila -> duenos.contains(fila.duenoFamilia()))
                             .map(fila -> publicar(dsl, fila, entrada, dimension, dimensionId, publico))
                             .toList();
+            List<Indicador> publicados = dimension == Dimension.GLOBAL
+                    ? TarjetasEnCurso.sumar(dsl, enCurso, reloj, entrada.periodo(), duenos, cerrados)
+                    : cerrados;
 
             // Provisorio es del tablero entero y no de cada tarjeta: si un solo
             // indicador del periodo se calculo sin cuadrar, la lectura de todos queda
@@ -98,15 +109,15 @@ public class CU98PublicarTablero {
                     entrada.dimensionId(),
                     provisorio,
                     publicados,
-                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), familias, publicados) : List.of());
+                    dimension == Dimension.GLOBAL ? sinValor(dsl, entrada.periodo(), duenos, publicados) : List.of());
         });
     }
 
-    /** Los huecos del periodo con su motivo, solo de las familias que quien pregunta puede ver. */
+    /** Los huecos del periodo con su motivo, solo de las areas que quien pregunta puede ver. */
     private List<SinValor> sinValor(
-            org.jooq.DSLContext dsl, String periodo, Set<String> familias, List<Indicador> publicados) {
+            org.jooq.DSLContext dsl, String periodo, Set<String> duenos, List<Indicador> publicados) {
         return huecos.delPeriodo(dsl, periodo, RegistroDeIndicadores.inicio(periodo)).stream()
-                .filter(s -> familias.contains(s.familia()))
+                .filter(s -> duenos.contains(s.duenoFamilia()))
                 // Lo ya publicado a las areas no se retira: el hueco no se dice al lado del valor.
                 .filter(s -> publicados.stream().noneMatch(p -> p.codigo().equals(s.codigo())))
                 .map(s -> new SinValor(s.codigo(), s.motivo(), s.calculadoEn(), s.corregido()))
@@ -172,7 +183,7 @@ public class CU98PublicarTablero {
                                 margenMinimo.porcentaje(),
                                 IndicadorRepositorio.esImporte(fila.unidad()),
                                 fila.soloLibro(),
-                                RegistroDeIndicadores.aTiempo(entrada.periodo(), fila.calculadoEn())))
+                                RegistroDeIndicadores.aTiempo(fila.codigo(), entrada.periodo(), fila.calculadoEn())))
                         : Optional.empty(),
                 // En un conteo, los casos SON el valor: decirlos seria mostrar lo que se oculto.
                 suprimido ? Optional.empty() : fila.casos(),

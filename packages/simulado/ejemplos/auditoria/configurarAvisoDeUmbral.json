@@ -1,0 +1,74 @@
+{
+  "servicio": "auditoria",
+  "operacion": "configurarAvisoDeUmbral",
+  "metodo": "put",
+  "ruta": "/indicadores/avisos/{codigo}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "codigo": "codigo",
+        "unidad": "unidad",
+        "sentido": "SOBRE",
+        "umbral": "umbral",
+        "activo": true,
+        "ultimoAvisoDia": "2026-01-15",
+        "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "codigo": "codigo",
+        "unidad": "unidad",
+        "sentido": "SOBRE",
+        "umbral": "umbral",
+        "activo": false,
+        "ultimoAvisoDia": "2026-01-15",
+        "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "codigo": "codigo",
+        "unidad": "unidad",
+        "sentido": "SOBRE",
+        "umbral": "umbral",
+        "activo": true,
+        "ultimoAvisoDia": "2026-01-15",
+        "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "codigo": "codigo",
+        "unidad": "unidad",
+        "sentido": "SOBRE",
+        "umbral": "umbral",
+        "activo": true,
+        "ultimoAvisoDia": "2026-01-15",
+        "ultimoAvisoPeriodo": "ultimoAvisoPeriodo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU98-09",
+        "mensaje": "Indicador no disponible",
+        "detalle": {},
+        "trazaId": "traza-configurarAvisoDeUmbral-rechazo"
+      }
+    }
+  }
+}

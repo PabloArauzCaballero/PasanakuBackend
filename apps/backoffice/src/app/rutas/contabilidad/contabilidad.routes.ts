@@ -83,13 +83,20 @@ export const rutasContabilidad: Routes = [
     path: 'compras',
     loadComponent: () => import('./compras/pantalla-de-compras').then((m) => m.PantallaDeCompras),
     title: 'Compras y cuentas por pagar · AportaYa',
-    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR')],
+    canMatch: [requierePermiso('CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PAGAR', 'CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE')],
   },
   {
     path: 'cobros',
     loadComponent: () => import('./cobros/pantalla-de-cobros').then((m) => m.PantallaDeCobros),
     title: 'Cuentas por cobrar · AportaYa',
     canMatch: [requierePermiso('CONTABILIDAD_ERP_COBRAR')],
+  },
+  {
+    // CU-230: la lee quien lee el libro (`AUDITORIA_LEER`) o el rol CONTABILIDAD, lo mismo que exige `nucleo-financiero`.
+    path: 'diferencias',
+    loadComponent: () => import('./diferencias/pantalla-de-diferencias').then((m) => m.PantallaDeDiferencias),
+    title: 'Diferencias del libro · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
     path: 'activos/:periodoVigenteId',

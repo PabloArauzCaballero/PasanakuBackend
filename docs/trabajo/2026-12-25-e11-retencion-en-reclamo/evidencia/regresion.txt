@@ -1,0 +1,4 @@
+Rama -h3, antes de partir en tres la clase de prueba (única falla: su largo, 353 líneas):
+nucleo-financiero test 161 fallos 0 · webTest 182 fallos 0 · contractTest 16 fallos 0 · testBarrido 4 fallos 1 · integrationTest 884 fallos 0
+inversiones test 36 · webTest 38 · contractTest 23 · testBarrido 2 · integrationTest 163, 0 fallos
+Después de partirla: testBarrido e integrationTest --tests '*Reclamo*' → BUILD SUCCESSFUL

@@ -38,8 +38,7 @@ public class AutoresRepositorio {
                           FROM erp.cuenta_por_cobrar c
                          WHERE c.abierta_por IS NULL AND c.estado <> 'INCOBRABLE'
                            AND NOT erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id)
-                           AND c.monto > (SELECT coalesce(sum(h.monto), 0) FROM erp.cobro_cuenta_por_cobrar h
-                                           WHERE h.cuenta_por_cobrar_id = c.id AND NOT erp.fn_ctb_anulado('COBRO', h.id))) d
+                           AND c.monto > erp.fn_ctb_saldado('CUENTA_POR_COBRAR', c.id)) d
                   LEFT JOIN erp.tercero_comercial t ON t.id = d.tercero_id
                  WHERE NOT EXISTS (SELECT 1 FROM erp.reconfirmacion_de_autor r
                                     WHERE r.documento_tipo = d.tipo AND r.documento_id = d.id)

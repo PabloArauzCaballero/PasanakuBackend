@@ -48,6 +48,10 @@ String explicacionDelSegundoFactor(
         ? textos.factorEnEspera
         : TextosSegundoFactorDeRetiro.habilitadoDesde(habilitadoDesde),
   ),
+  FallaDelSegundoFactor.cuentaEnEspera => (
+    titulo: TextosSegundoFactorDeRetiro.tituloCuentaEnEspera,
+    detalle: TextosSegundoFactorDeRetiro.cuentaEnEspera(habilitadoDesde),
+  ),
   FallaDelSegundoFactor.sinCodigoPorAhora => (
     titulo: TextosSegundoFactorDeRetiro.tituloSinCodigo,
     detalle: TextosSegundoFactorDeRetiro.detalleSinCodigo(habilitadoDesde),

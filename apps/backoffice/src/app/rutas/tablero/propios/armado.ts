@@ -21,7 +21,17 @@ export const FORMAS: readonly { valor: Forma; texto: string }[] = [
   { valor: 'TABLA', texto: 'Cifra y tabla' },
 ]
 
-export const AREAS: Readonly<Record<Area, string>> = { FINANCIERO: 'Área financiera', COMERCIAL: 'Área comercial', SISTEMAS: 'Sistemas' }
+export const AREAS: Readonly<Record<Area, string>> = {
+  FINANCIERO: 'Área financiera',
+  CONTABILIDAD: 'Contabilidad',
+  RIESGOS: 'Riesgos',
+  CUMPLIMIENTO: 'Cumplimiento',
+  OPERACIONES: 'Operaciones',
+  SOPORTE: 'Soporte',
+  MARKETING: 'Marketing',
+  COMERCIAL: 'Área comercial',
+  SISTEMAS: 'Sistemas',
+}
 
 export const GRANULARIDAD: Readonly<Record<Cada, Granularidad>> = { DIA: 'dia', MES: 'mes', ANIO: 'anio' }
 

@@ -153,6 +153,10 @@ abstract final class TextosSegundoFactorDeRetiro {
       'Por seguridad, los retiros se habilitan pasado un plazo después de cambiar tu segundo factor. Probá más tarde.';
   static String habilitadoDesde(DateTime cuando) =>
       'Por seguridad hay que esperar después de cambiar tu segundo factor. Vas a poder confirmar desde el ${Fecha.formatear(cuando.toIso8601String())}.';
+  static const tituloCuentaEnEspera = 'Por ahora está en pausa';
+  static String cuentaEnEspera(DateTime? desde) =>
+      'Por seguridad, sacar plata y cambiar tu autenticador quedan en pausa por un tiempo. '
+      '${desde == null ? 'Probá más tarde.' : 'Vas a poder desde el ${Fecha.formatear(desde.toIso8601String())}.'}';
   static const tituloSinCodigo = 'Todavía no se hizo nada';
   static String detalleSinCodigo(DateTime? desde) =>
       'Ahora no podemos mandarte el código por correo. '

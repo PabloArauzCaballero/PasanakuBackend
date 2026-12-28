@@ -60,6 +60,9 @@ class ErroresDeClienteWebTest {
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU190AtenderErroresDeClientes cu190;
 
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU191AtenderColasMuertas cu191;
+
     private ResultActions enviar(String cuerpo) throws Exception {
         return mvc.perform(post("/plataforma/errores-de-cliente")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -161,7 +164,7 @@ class ErroresDeClienteWebTest {
                 .andExpect(jsonPath("$.items[0].sesiones").value(2))
                 .andExpect(jsonPath("$.descartadosUltimaHora").value(7));
         mvc.perform(get("/plataforma/errores-de-cliente/{id}", ID)
-                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+                        .with(Sesiones.como("AUDITOR_INTERNO", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pasos[0]").value("abrir (main.js:1:2)"));
         mvc.perform(cambiar().with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))

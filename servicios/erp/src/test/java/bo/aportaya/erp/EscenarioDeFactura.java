@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -20,8 +22,19 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    // Libres de 1584 (calendario gregoriano) a 1699 y de 1890 a 1939: 166 casos.
-    private static final AtomicInteger ANIO = new AtomicInteger(1583);
+    /** Los que ninguna otra prueba usa, desde el calendario gregoriano y siempre pasados: 244 casos. */
+    private static final int[] LIBRES = Stream.of(
+                    IntStream.rangeClosed(1584, 1699),
+                    IntStream.rangeClosed(1780, 1799),
+                    IntStream.rangeClosed(1831, 1849),
+                    IntStream.rangeClosed(1870, 1879),
+                    IntStream.rangeClosed(1890, 1939),
+                    IntStream.rangeClosed(1970, 1999))
+            .flatMapToInt(tramo -> tramo)
+            .filter(anio -> anio != 1898) // CU100PeriodosTest mira un año sin ejercicio
+            .toArray();
+
+    private static final AtomicInteger USADOS = new AtomicInteger();
 
     protected int anio;
     protected UUID ejercicioId;
@@ -32,9 +45,9 @@ abstract class EscenarioDeFactura extends BaseDeErp {
 
     @BeforeEach
     void escenario() {
-        int siguiente = ANIO.incrementAndGet();
-        anio = siguiente < 1700 ? siguiente : siguiente + 190;
-        assertThat(anio).as("sin años libres para esta clase").isLessThan(1940);
+        int siguiente = USADOS.getAndIncrement();
+        assertThat(siguiente).as("sin años libres para esta clase").isLessThan(LIBRES.length);
+        anio = LIBRES[siguiente];
         cargador = contextoDe(fixtura.usuario());
         aprobador = contextoDe(fixtura.usuario());
         tesoreria = contextoDe(fixtura.usuario());

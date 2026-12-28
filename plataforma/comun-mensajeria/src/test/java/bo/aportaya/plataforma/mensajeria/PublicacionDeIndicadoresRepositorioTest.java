@@ -50,8 +50,15 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         final List<String> pedidos = new ArrayList<>();
         final String falla;
 
+        int madurez;
+
         Anotador(String falla) {
             this.falla = falla;
+        }
+
+        @Override
+        public int diasDeMaduracion() {
+            return madurez;
         }
 
         @Override
@@ -119,7 +126,9 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
                         "2026-09-28",
                         "2026-09-29",
                         "2026-09-30",
-                        "2026-09");
+                        "2026-09",
+                        // Y el mes en curso, que desde E16 M6 tambien se mide.
+                        "2026-10");
         assertThat(emitidos("2026-09")).isEqualTo(1);
     }
 
@@ -141,7 +150,7 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         var a = new Anotador("2026-09-30");
         publicacion(a, "2026-10-01", 0, 0).diario();
 
-        assertThat(a.pedidos).hasSize(8).endsWith("2026-09-30", "2026-09");
+        assertThat(a.pedidos).hasSize(9).endsWith("2026-09-30", "2026-09", "2026-10");
         assertThat(emitidos("2026-09-30")).isZero();
         assertThat(emitidos("2026-09")).isEqualTo(1);
     }
@@ -162,5 +171,25 @@ class PublicacionDeIndicadoresRepositorioTest extends BaseDePruebaMensajeria {
         assertThat(emitidos("2031-09")).isEqualTo(1);
         assertThat(emitidos("2031-10-03")).isZero();
         assertThat(emitidos("2031-10")).isZero();
+    }
+
+    @Test
+    @DisplayName("límite: quien necesita 60 días para medir recibe los períodos que recién maduraron, no los de ayer")
+    void esperaLaMaduracion() {
+        var a = new Anotador("");
+        a.madurez = 60;
+
+        publicacion(a, "2026-10-05", 0, 0).diario();
+
+        assertThat(a.pedidos)
+                .containsExactly(
+                        "2026-07-30",
+                        "2026-07-31",
+                        "2026-07",
+                        "2026-08-01",
+                        "2026-08-02",
+                        "2026-08-03",
+                        "2026-08-04",
+                        "2026-08-05");
     }
 }

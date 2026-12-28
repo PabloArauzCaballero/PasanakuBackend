@@ -27,6 +27,24 @@ public class CierreDiarioRepositorio {
                 .map(f -> new Cierre(f.get("id", UUID.class), f.get("cuadrado", Boolean.class)));
     }
 
+    /** Cuantos dias de {@code [desde, hasta]} quedaron cuadrados y no reabiertos. */
+    public long cuadradosEntre(DSLContext dsl, LocalDate desde, LocalDate hasta) {
+        return dsl.fetchSingle(
+                        """
+                        SELECT count(*) FROM nucleo_financiero.cierre_diario
+                         WHERE fecha BETWEEN ? AND ? AND cuadrado AND reabierto_en IS NULL
+                        """,
+                        desde,
+                        hasta)
+                .get(0, Long.class);
+    }
+
+    /** Si hasta ese dia se cerro alguna vez un dia: sin ninguno no hay cierres que medir. */
+    public boolean huboAlgunCierre(DSLContext dsl, LocalDate hasta) {
+        return dsl.fetchSingle("SELECT EXISTS (SELECT 1 FROM nucleo_financiero.cierre_diario WHERE fecha <= ?)", hasta)
+                .get(0, Boolean.class);
+    }
+
     /**
      * Los asientos del dia que siguen en borrador.
      *

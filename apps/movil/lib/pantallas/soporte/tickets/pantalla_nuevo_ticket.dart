@@ -20,8 +20,9 @@ import 'ticket.dart';
 /// CU-160 · Pedir ayuda. El botón nunca está apagado sin motivo: al tocarlo se señala lo
 /// que falta y se lleva el foco ahí. Un fallo conserva todo lo escrito (95.3.3).
 class PantallaNuevoTicket extends ConsumerStatefulWidget {
-  const PantallaNuevoTicket({super.key, this.referencia});
+  const PantallaNuevoTicket({super.key, this.referencia, this.tema});
   final ReferenciaDeTicket? referencia;
+  final CategoriaDeTicket? tema;
 
   @override
   ConsumerState<PantallaNuevoTicket> createState() => _Estado();
@@ -38,10 +39,9 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
     'MOVIMIENTO' => CategoriaDeTicket.billetera,
     'GRUPO' => CategoriaDeTicket.grupo,
     'COMPRA' => CategoriaDeTicket.tienda,
-    _ => null,
+    _ => widget.tema,
   };
-  bool _intento = false;
-  bool _enviando = false;
+  bool _intento = false, _enviando = false;
   ErrorPresentable? _error;
 
   @override

@@ -11,6 +11,7 @@ import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaPostulacion;
+import bo.aportaya.grupos.web.generado.modelo.InvitacionesDelGrupo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
@@ -63,6 +64,16 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
         return ResponseEntity.status(201)
                 .header("Cache-Control", "no-store")
                 .body(enlaces.invitar(grupoId, idempotencyKey, cuerpo));
+    }
+
+    @Override
+    @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
+    public ResponseEntity<InvitacionesDelGrupo> listarInvitacionesDelGrupo(UUID grupoId, Integer limite) {
+        var vivas = invitaciones.pendientes(grupoId, limite, sesion.actual()).stream()
+                .map(MapeoDeGrupos::pendiente)
+                .toList();
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(new InvitacionesDelGrupo(vivas));
     }
 
     @Override

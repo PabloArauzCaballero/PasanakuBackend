@@ -97,7 +97,11 @@ public class SociosController extends RutasDelExpedienteDeSocio {
             UUID socioId, UUID usuarioId, Integer meses) {
         Traza.marcarCasoDeUso("CU-145", "vinculo");
         return ResponseEntity.ok(new VinculoConElNegocio(
-                socioId, usuarioId, vinculos.getObject().vinculado(socioId, usuarioId, meses, sesion.actual())));
+                socioId,
+                usuarioId,
+                vinculos.getObject()
+                        .vinculado(
+                                socioId, usuarioId, meses, RutasDelExpedienteDeSocio.ipDeOrigen(), sesion.actual())));
     }
 
     @Override

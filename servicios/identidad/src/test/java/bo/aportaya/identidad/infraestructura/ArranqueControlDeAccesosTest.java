@@ -27,6 +27,7 @@ class ArranqueControlDeAccesosTest {
         "spring.kafka.bootstrap-servers=localhost:9092",
         "aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
         "SEGURIDAD_PIMIENTA=pimienta-de-prueba",
+        "DOCUMENTO_HUELLA_CLAVE=",
         "aportaya.entorno.descartable=true",
         "INVITACIONES_CLAVE=invitaciones-sinteticas-de-prueba-0000000000",
         "MFA_LLAVES=1:llave-sintetica-de-prueba-de-32-caracteres-o-mas",

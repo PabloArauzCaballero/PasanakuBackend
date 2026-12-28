@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing'
 import { By } from '@angular/platform-browser'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { CuentaPorCobrar } from '../dominio/cu104-cobros'
+import { admiteAnulacion, admiteCobro, saldoPendienteDe, type CuentaPorCobrar } from '../dominio/cu104-cobros'
 import { configurarListado, esperar, GW, montarListado, textoDe } from '../listado/listado.apoyo'
 import { FichaDeCobro } from './ficha-de-cobro'
 import { PantallaDeCobros } from './pantalla-de-cobros'
@@ -51,6 +51,23 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     http.expectOne(URL).flush({ items: [cuenta({ estado: 'ANULADA' })] })
     await esperar(f)
     expect(textoDe(f)).toContain('Cuenta anulada: no se cobra')
+  })
+
+  it('aceptado · una nota de crédito que cubre la cuenta la deja «Acreditada», con el motivo y sin cobrar ni anular', async () => {
+    const cero = { monto: '0.00', moneda: 'BOB' as const }
+    const f = await montarListado(http, PantallaDeCobros, URL, { cuerpo: { items: [cuenta({ estado: 'ACREDITADA', acreditado: { monto: '300.00', moneda: 'BOB' }, saldoPendiente: cero })] } })
+    const fila = f.nativeElement.querySelector('tbody')
+    expect(fila.textContent).toContain('Acreditada')
+    expect(fila.textContent).toContain('Una nota de crédito dejó esta cuenta sin saldo')
+    expect(botonDe(fila, 'Registrar el cobro')).toBeUndefined()
+    expect(botonDe(fila, 'Anular')).toBeUndefined()
+  })
+
+  it('límite · el saldo descuenta lo cobrado y lo acreditado, y con una nota parcial se cobra el resto pero no se anula', () => {
+    const c = cuenta({ estado: 'COBRADA_PARCIAL', cobrado: { monto: '100.10', moneda: 'BOB' }, acreditado: { monto: '50.20', moneda: 'BOB' }, saldoPendiente: { monto: '149.70', moneda: 'BOB' } })
+    expect(saldoPendienteDe(c).monto).toBe('149.70')
+    expect(admiteCobro(c)).toBe(true)
+    expect(admiteAnulacion(cuenta({ acreditado: { monto: '50.20', moneda: 'BOB' } }))).toBe(false)
   })
 
   it('aceptado · el origen filtra la página; el tercero se encuentra por búsqueda sin acentos', async () => {

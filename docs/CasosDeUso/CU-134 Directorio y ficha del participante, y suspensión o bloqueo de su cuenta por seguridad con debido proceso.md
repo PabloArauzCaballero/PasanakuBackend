@@ -527,6 +527,22 @@ Entonces se avisa a Sistemas y Seguridad, sin el dato ni la persona
 Dado un operador
 Cuando otro lo lista, abre su ficha o lo busca por el correo
 Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra
+
+Dado un reloj fijo
+Cuando se revela un dato
+Entonces vence 15 minutos después
+
+Dado un padrón
+Cuando se descarga
+Entonces el archivo no trae contacto y hay una fila de rastro por persona
+
+Dado un estado sin nadie
+Cuando se descarga
+Entonces sale solo el encabezado y queda el rastro en cero
+
+Dado el tope alcanzado o un motivo corto
+Cuando se descarga
+Entonces se rechaza y no sale archivo
 ```
 
 ## Decisiones aprobadas

@@ -86,6 +86,7 @@ public class ConsumidorDeSoporteKafka {
         UUID persona = UUID.fromString(texto(carga, "personaId"));
         String clave = "soporte:" + texto(carga, "ticketId") + ":" + texto(carga, "secuencia") + ":" + persona + ":";
         String codigo = texto(carga, "codigo");
+        String novedad = carga.path("novedad").asText();
         unaVez(mensaje, contexto -> {
             UUID evento = notificaciones
                     .eventoPorTipo(contexto.dsl(), EVENTO)
@@ -99,13 +100,7 @@ public class ConsumidorDeSoporteKafka {
                                 persona,
                                 canal.name(),
                                 EVENTO + "_" + canal.name(),
-                                Map.of(
-                                        "codigo",
-                                        codigo,
-                                        "estado",
-                                        "respondido",
-                                        "detalle",
-                                        canal == Canal.IN_APP ? "Tocá para leerlo." : "Abrí la app para leerlo."),
+                                variables(codigo, novedad, canal),
                                 false,
                                 clave + canal.name()),
                         contexto.sesion());
@@ -124,6 +119,25 @@ public class ConsumidorDeSoporteKafka {
         String clave = "vencido:" + ticket + ":" + texto(carga, "vencioEn");
         UUID usuario = operador.isEmpty() ? null : UUID.fromString(operador);
         unaVez(mensaje, contexto -> avisar(contexto.dsl(), clave, usuario, ticket, codigo));
+    }
+
+    /** Un reclamo de entrega (CU-162) no es una respuesta: lo que hace falta es que la persona conteste a tiempo. */
+    private static Map<String, String> variables(String codigo, String novedad, Canal canal) {
+        return "RECLAMO_DE_ENTREGA".equals(novedad)
+                ? Map.of(
+                        "codigo",
+                        codigo,
+                        "estado",
+                        "esperar tu respuesta",
+                        "detalle",
+                        "Un negocio dice que ya te entregó una compra. Abrí la app para contestar.")
+                : Map.of(
+                        "codigo",
+                        codigo,
+                        "estado",
+                        "respondido",
+                        "detalle",
+                        canal == Canal.IN_APP ? "Tocá para leerlo." : "Abrí la app para leerlo.");
     }
 
     private void avisar(DSLContext dsl, String clave, UUID usuario, UUID ticket, String codigo) {

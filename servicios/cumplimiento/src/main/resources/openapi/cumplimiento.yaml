@@ -88,6 +88,12 @@
 #                                        devuelve el recibo, no este error)
 #   AP-CU52-07  FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al
 #                                        reves) o un estado que no existe
+#   AP-CU52-10  DEVOLUCION_NO_CORRESPONDE · no es de ese reclamo y persona, no es por ese monto o no esta autorizada (R-CON-10)
+#   AP-CU52-11  DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar
+#   AP-CU52-12  TAREA_INEXISTENTE      · no existe, o es de un reclamo propio
+#   AP-CU52-13  TAREA_DE_OTRA_PERSONA  · la tiene otra persona, nadie la tomo o ya esta resuelta
+#   AP-CU52-14  QUIEN_RECHAZO_NO_ATIENDE · la devolucion la rechazo la misma persona (R-CON-09)
+#   AP-CU52-15  NOTA_INSUFICIENTE      · la nota no explica que se decidio
 #
 # CU-53 · Elevar un reclamo a segunda instancia
 #   AP-CU53-01  RECLAMO_NO_RESPONDIDO  · todavia en plazo de primera instancia
@@ -121,10 +127,22 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.5.0   # 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.0.0   # 4.0.0 = freno de un negocio (CU-143): `evidencia` obligatoria y cuatro ojos en `resolverCribado`; `pedirDatosDeCribado`, `liberarCribado` y `consultarFrenoDeContraparte` son nuevas. Sin convivencia: ninguna pantalla usaba `resolverCribado`. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    4.0.0 (2026-12-27) · INCOMPATIBLE en un cuerpo: `resolverCribado` exige `evidencia` y tiene cuatro ojos (403 AP-CU143-18, 503
+    AP-CU143-08). Nuevas: `pedirDatosDeCribado`, `liberarCribado` y la interna `consultarFrenoDeContraparte`. `cumplimiento.cribado_resuelto`
+    suma `resueltoPor` (publicidad acepta el aviso sin el). Ninguna pantalla llamaba a `resolverCribado`: no hay convivencia.
+
+    3.6.0 (2026-12-27) · `responderReclamo` comprueba la devolucion con `tarifas` (R-CON-10): AP-CU52-10 si no es la de ese reclamo y
+    AP-CU52-11 si no se pudo comprobar. Aditivo: `listarTareasDeReclamo`, `tomarTareaDeReclamo`, `resolverTareaDeReclamo`
+    (R-CON-09) y `consultarLimitesDeReclamos`.
+
+    3.8.0 (2026-12-27) · MIS RECLAMOS (CU-52), aditivo: `listarMisReclamos` le da a la persona los suyos, con el limite para
+    responderle y la respuesta. No dice quien lo atiende. Consumidor: app.
 
 
     3.4.0 (2026-12-25) · La respuesta de `declararPep` trae solo `declaracionId`. `exigeDiligenciaReforzada` y `nivelRiesgo` pasan a
@@ -612,6 +630,30 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /reclamos/propios:
+    get:
+      operationId: listarMisReclamos           # CU-52 (App: «codigo, plazo y estado siempre a la vista»)
+      summary: Los reclamos de quien pregunta, el mas nuevo primero
+      description: >-
+        La persona sale del token: no hay parametro para preguntar por otra. Cada uno trae lo que ella escribio, el
+        limite GUARDADO para responderle y, si ya la hay, la respuesta. Nunca quien lo atiende. Pagina por cursor
+        (fechaIngreso, id).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de reclamos propios (vacia si no hizo ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisReclamos' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU52-07 FILTRO_DE_BANDEJA_INVALIDO (cursor a medias)
+        '403':
+          description: Sin sesion de participante
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: ingresarReclamoPropio       # CU-52 (H3.S7.M1: reclamar un error, p.ej. de calificacion)
       summary: Ingresar un reclamo propio
@@ -649,6 +691,109 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /reclamos/limites:
+    get:
+      operationId: consultarLimitesDeReclamos  # CU-52 y CU-33
+      summary: Hasta cuando hay para contestar unos reclamos
+      description: >-
+        Para quien autoriza la devolucion que esperan (REVERSO_AUTORIZAR) y para quien ve reclamos (RECLAMO_VER). Solo la fecha: ni
+        el texto, ni la persona, ni el monto. Los que no existen no vienen.
+      parameters:
+        - name: reclamos
+          in: query
+          required: true
+          schema: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+          style: form
+          explode: false
+      responses:
+        '200':
+          description: Los que se encontraron
+          content:
+            application/json:
+              schema: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/LimiteDeReclamo' } }
+        '403':
+          description: Sin permiso
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reclamos/tareas:
+    get:
+      operationId: listarTareasDeReclamo       # CU-52, R-CON-09
+      summary: Lo que dejo pendiente en un reclamo su devolucion rechazada
+      description: >-
+        Las que nadie resolvio: primero las urgentes (a la persona ya se le contesto) y despues por fecha limite. No viaja el texto
+        del reclamo, la persona ni el importe. Quien reclamo no ve la suya. Cursor (urgente, venceEn, tareaId). Exige RECLAMO_ATENDER.
+      parameters:
+        - { name: reclamoId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeUrgente, in: query, required: false, schema: { type: boolean } }
+        - { name: despuesDeVence, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTareasDeReclamo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU52-07 FILTRO_DE_BANDEJA_INVALIDO (cursor a medias)
+        '403':
+          description: Sin RECLAMO_ATENDER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reclamos/tareas/{tareaId}/toma:
+    post:
+      operationId: tomarTareaDeReclamo         # CU-52, R-CON-09
+      summary: Tomar una tarea de reclamo
+      description: >-
+        La toma una sola persona, que no sea quien rechazo la devolucion. Repetirlo la misma persona responde lo mismo, por eso no
+        lleva Idempotency-Key. Una vencida la puede tomar otra. Exige RECLAMO_ATENDER.
+      parameters:
+        - { name: tareaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Tomada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TareaDeReclamo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU52-12 TAREA_INEXISTENTE · AP-CU52-13 TAREA_DE_OTRA_PERSONA · AP-CU52-14 QUIEN_RECHAZO_NO_ATIENDE
+        '403':
+          description: Sin RECLAMO_ATENDER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reclamos/tareas/{tareaId}/resolucion:
+    post:
+      operationId: resolverTareaDeReclamo      # CU-52, R-CON-09
+      summary: Cerrar una tarea de reclamo con lo que se decidio
+      description: >-
+        La cierra quien la tomo. Deja escrita la decision; no reabre el reclamo ni le contesta a la persona. Es final. Repetir la
+        misma decision y nota responde lo mismo, por eso no lleva Idempotency-Key. Exige RECLAMO_ATENDER.
+      parameters:
+        - { name: tareaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeTarea' }
+      responses:
+        '200':
+          description: Resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TareaDeReclamo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU52-12 a 14 · AP-CU52-15 NOTA_INSUFICIENTE
+        '403':
+          description: Sin RECLAMO_ATENDER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /reclamos/{reclamoId}:
     get:
       operationId: consultarReclamo            # CU-52 (backoffice carril A · H3)
@@ -679,7 +824,9 @@ paths:
       summary: Responder y cerrar un reclamo
       description: >-
         Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto
-        exige la devolucion ya ejecutada por tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04).
+        exige la devolucion ya autorizada en tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Tiene que ser de ese reclamo y
+        persona, por el mismo monto y moneda (AP-CU52-10, R-CON-10; un PARCIAL admite menos). Si no se pudo comprobar, el
+        reclamo sigue abierto (AP-CU52-11).
         Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).
 
         Reintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo
@@ -702,6 +849,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU52-03 FALTA_REPARACION · AP-CU52-05 RECLAMO_INEXISTENTE · AP-CU52-06 RECLAMO_YA_CERRADO
+          # AP-CU52-10 DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR
         '403':
           description: Sin RECLAMO_ATENDER
         '401':
@@ -1353,6 +1501,8 @@ paths:
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
+  #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE · ni quien lo cargo o envio ni quien es parte del negocio (403)
+  #   AP-CU143-16  NADA_QUE_LIBERAR     · solo se libera una confirmada, y una vez (409)
   # =====================================================================================================
 
   /cribados:
@@ -1413,15 +1563,35 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /cribados/contrapartes/{referenciaId}/freno:
+    get:
+      operationId: consultarFrenoDeContraparte    # CU-143 (4.0.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si una contraparte tiene una coincidencia confirmada sin liberar"
+      description: >-
+        Solo `SERVICIO_PUBLICIDAD`, que lo pregunta antes de contestar si puede salir plata de un negocio. Es lo que vale ahora: no se
+        guarda. No dice cual ni por que (deber de reserva). Una contraparte sin controles no esta frenada.
+      parameters:
+        - { name: referenciaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El freno, ahora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeContraparte' }
+        '403': { description: No es el servicio autorizado }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /cribados/{cribadoId}/resolucion:
     post:
       operationId: resolverCribado                # CU-143 (1.2.0)
       summary: El oficial de cumplimiento confirma o descarta una coincidencia potencial
       description: >-
         Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
-        (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado};
+        (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado, resueltoPor};
         publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo
-        (deber de reserva).
+        (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente, o es dueno, representante o usuario del negocio, no la resuelve (403 AP-CU143-18); si
+        publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1437,14 +1607,132 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Cribado' }
         '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '409':
           description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-        '403': { description: Sin permiso de oficial de cumplimiento }
+        '403':
+          description: Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/pedidos-de-datos:
+    post:
+      operationId: pedirDatosDeCribado             # CU-143 (4.0.0)
+      summary: El oficial pide mas datos antes de decidir una coincidencia potencial
+      description: >-
+        No resuelve: la coincidencia sigue pendiente. Publica `cumplimiento.cribado_datos_pedidos` por outbox con
+        {cribadoId, referenciaId, datos}; publicidad deja el expediente OBSERVADO con esa lista. Mismos cuatro ojos que
+        `resolverCribado`. Ya resuelta → 409 AP-CU143-10; sin coincidencia → 409 AP-CU143-11.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeDatos' }
+      responses:
+        '200':
+          description: Pedido; el cribado sigue en COINCIDENCIA_POTENCIAL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/liberacion:
+    post:
+      operationId: liberarCribado                 # CU-143 (4.0.0)
+      summary: El oficial levanta el freno de una coincidencia confirmada
+      description: >-
+        Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El
+        resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con
+        {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`, y
+        ademas no la libera quien la confirmo (403 AP-CU143-18). Sin confirmar, o ya
+        liberada por otra persona → 409 AP-CU143-16.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeCribado' }
+      responses:
+        '200':
+          description: Liberada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-16 NADA_QUE_LIBERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reclamos/{reclamoId}/titular/{usuarioId}:
+    get:
+      operationId: consultarTitularDelReclamo    # R-BIL-58, entre servicios
+      summary: Si ese caso es de esa persona
+      description: >-
+        La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`.
+        Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: reclamoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, exista o no el caso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [propio]
+                properties:
+                  propio: { type: boolean }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
 
 components:
   parameters:
@@ -1995,6 +2283,84 @@ components:
         estado:           { type: string, enum: [INGRESADO] }
         plazoRespuesta:   { type: string, format: date-time }
         diasHabilesPlazo: { type: integer, description: Dias habiles del plazo que fija la norma. }
+    LimiteDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, limiteVigente, abierto, porVencer]
+      properties:
+        reclamoId:     { type: string, format: uuid }
+        limiteVigente: { type: string, format: date-time }
+        abierto:       { type: boolean, description: Falso si ya se contesto }
+        porVencer:     { type: boolean, description: 'Sin contestar y con el limite ya pasado o por llegar (aviso-antes-de-vencer)' }
+    PaginaDeTareasDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [items, hayMas]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/TareaDeReclamo' } }
+        hayMas: { type: boolean, description: Se sigue con los datos de la ultima fila }
+    TareaDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [tareaId, reclamoId, codigo, origen, devolucionId, motivo, retirada, rechazadaEn, venceEn, estado, urgente, laRechazaste, laTenes]
+      properties:
+        tareaId:      { type: string, format: uuid }
+        reclamoId:    { type: string, format: uuid }
+        codigo:       { type: string, description: El del reclamo }
+        origen:       { type: string, enum: [COMISION, REEMBOLSO], description: Si se rechazo la devolucion de una comision o el reembolso de una cuota }
+        devolucionId: { type: string, format: uuid, description: La devolucion de comision o el reembolso rechazado, segun origen }
+        motivo:       { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE, DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO], description: Por que se habia pedido la devolucion }
+        retirada:     { type: boolean, description: La retiro quien la habia pedido }
+        rechazadaEn:  { type: string, format: date-time }
+        venceEn:      { type: string, format: date-time }
+        estado:       { type: string, enum: [PENDIENTE, TOMADA, RESUELTA] }
+        urgente:      { type: boolean, description: A la persona ya se le contesto el reclamo }
+        laRechazaste: { type: boolean, description: Quien mira rechazo la devolucion y no puede atenderla }
+        laTenes:      { type: boolean, description: La tomo quien mira }
+        tomadaEn:     { type: string, format: date-time, description: Ausente si nadie la tomo }
+    EntradaResolucionDeTarea:
+      type: object
+      additionalProperties: false
+      required: [decision, nota]
+      properties:
+        decision: { type: string, enum: [NO_CORRESPONDE, SE_PIDIO_OTRA, SE_VOLVIO_A_RESPONDER] }
+        nota:     { type: string, minLength: 20, maxLength: 500 }
+    PaginaDeMisReclamos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MiReclamo' }
+        proximaFecha: { type: [string, 'null'], format: date-time }
+        proximoId:    { type: [string, 'null'], format: uuid }
+    MiReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, codigo, categoria, producto, descripcion, estado, fechaIngreso, limiteVigente, prorrogado, vencido]
+      properties:
+        reclamoId:     { type: string, format: uuid }
+        codigo:        { type: string }
+        categoria:     { type: string, enum: [COMISION, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO, DATOS_PERSONALES, GRUPO] }
+        producto:      { type: string }
+        descripcion:   { type: string }
+        montoReclamado:
+          type: [string, 'null']
+          pattern: '^\d+\.\d{2}$'
+          description: Cadena decimal, en la moneda de `moneda`.
+        moneda:        { type: [string, 'null'], enum: [BOB, USD, null] }
+        estado:        { type: string, enum: [INGRESADO, EN_ANALISIS, RESPONDIDO, CERRADO, ELEVADO] }
+        fechaIngreso:  { type: string, format: date-time }
+        limiteVigente:
+          type: string
+          format: date-time
+          description: Hasta cuando le tenemos que responder. La prorroga si la hay; guardado, no recalculado.
+        prorrogado:    { type: boolean }
+        vencido:       { type: boolean, description: Sin respuesta y con el limite ya pasado. }
+        resultado:     { type: [string, 'null'], enum: [FAVORABLE, DESFAVORABLE, PARCIAL, DESISTIDO, null] }
+        respuesta:     { type: [string, 'null'] }
+        fechaRespuesta: { type: [string, 'null'], format: date-time }
     EntradaRespuestaReclamo:
       type: object
       additionalProperties: false
@@ -2461,6 +2827,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
     # ---- MKT Ola 2 · cribado de contrapartes (1.2.0) ---------------------------------------------------
+    FrenoDeContraparte:
+      type: object
+      additionalProperties: false
+      required: [referenciaId, frenado]
+      properties:
+        referenciaId: { type: string, format: uuid }
+        frenado: { type: boolean }
     EntradaCribado:
       type: object
       additionalProperties: false
@@ -2496,13 +2869,32 @@ components:
         listasSimuladas: { type: boolean, description: 'true = se cotejo contra registros inventados (TEST): no vale como control real' }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+        liberadoEn: { type: [string, 'null'], format: date-time, description: 'Solo CONFIRMADA: cuando dejo de frenar al negocio' }
+    EntradaLiberacionDeCribado:
+      type: object
+      additionalProperties: false
+      required: [fundamento, evidencia]
+      properties:
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Por que se libera; no viaja a publicidad }
+        evidencia: { type: string, minLength: 5, maxLength: 500, description: 'Que se reviso para decidir (documento, consulta, fecha)' }
+    EntradaPedidoDeDatos:
+      type: object
+      additionalProperties: false
+      required: [datos, fundamento]
+      properties:
+        datos: { type: array, minItems: 1, maxItems: 5, uniqueItems: true, items: { $ref: '#/components/schemas/DatoPedido' }, description: 'Lista cerrada: es lo unico que ve quien carga el expediente, y no dice por que se pide' }
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento; no viaja a publicidad }
+    DatoPedido:
+      type: string
+      enum: [DOCUMENTO_DE_IDENTIDAD, FECHA_DE_NACIMIENTO, DOMICILIO, CONSTITUCION, ACTIVIDAD]
     EntradaResolucionDeCribado:
       type: object
       additionalProperties: false
-      required: [decision, fundamento]
+      required: [decision, fundamento, evidencia]
       properties:
         decision: { type: string, enum: [CONFIRMADA, DESCARTADA] }
         fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento; no viaja a publicidad }
+        evidencia: { type: string, minLength: 5, maxLength: 500, description: 'Que se reviso para decidir (documento, consulta, fecha). Queda en la bitacora; no viaja a publicidad' }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

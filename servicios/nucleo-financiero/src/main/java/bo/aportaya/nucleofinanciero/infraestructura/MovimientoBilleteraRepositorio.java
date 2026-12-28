@@ -1,10 +1,12 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
@@ -36,6 +38,23 @@ public class MovimientoBilleteraRepositorio {
                         Dinero.de(fila.get("saldo_retenido_posterior", BigDecimal.class), moneda),
                         fila.get("glosa", String.class),
                         fila.get("registrado_en", OffsetDateTime.class)));
+    }
+
+    /**
+     * El tipo de la transaccion de cada renglon, para decir que fue. Va como sistema porque la transaccion de una
+     * transferencia tambien es de la otra persona; solo se piden renglones que el titular ya pudo leer.
+     */
+    public Map<UUID, String> tiposDe(DSLContext dsl, List<UUID> movimientoIds) {
+        if (movimientoIds.isEmpty()) {
+            return Map.of();
+        }
+        return Datos.comoSistema(dsl, () -> dsl.select(
+                        DSL.field(DSL.name("m", "id"), UUID.class), DSL.field(DSL.name("t", "tipo"), String.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_billetera")).as("m"))
+                .join(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")).as("t"))
+                .on(DSL.field(DSL.name("t", "id"), UUID.class).eq(DSL.field(DSL.name("m", "transaccion_id"), UUID.class)))
+                .where(DSL.field(DSL.name("m", "id"), UUID.class).in(movimientoIds))
+                .fetchMap(f -> f.value1(), f -> f.value2()));
     }
 
     public record Movimiento(

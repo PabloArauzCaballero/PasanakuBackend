@@ -30,7 +30,7 @@ class CUIndicadoresRetiradosTest extends BaseDeRegistroDeIndicadores {
         sinValor(codigo, "2026-10-15", "BOB", "SIN_DATOS", true);
 
         assertThat(publicados(codigo, "2026-10-15")).isEmpty();
-        assertThat(tableroDe("2026-10-15", Set.of("FINANZAS")).sinValor())
+        assertThat(tableroDe("2026-10-15", Set.of("Tesorería")).sinValor())
                 .filteredOn(s -> s.codigo().equals(codigo))
                 .extracting(SinValor::motivo, SinValor::corregido)
                 .containsExactly(tuple("SIN_DATOS", true));

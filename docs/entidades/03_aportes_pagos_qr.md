@@ -343,6 +343,19 @@ Trigger: la suma de pagos acreditados por obligación no puede superar
 
 ---
 
+### `ClaveDePagoCerrada` / `clave_de_pago_cerrada`
+
+**Qué es.** La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.
+
+**Para qué sirve (negocio).** Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota.
+
+**Por qué debe existir.** El pedido demorado puede llegar después de haber dicho «no se hizo».
+
+**A nivel de sistema.** Una por cuota y clave (`R-BIL-61`). Se anota con la cuota bloqueada, igual que el pago, y un disparador impide que
+entre un pago con la clave cerrada. No se edita, no se borra ni se purga.
+
+---
+
 ### `ConstanciaPago` / `constancia_pago`
 
 **Qué es.** El comprobante que la plataforma emite, con código de verificación
@@ -712,6 +725,70 @@ dejó de correr».
 
 **A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. `detalle` dice
 qué cuentas difieren y por cuánto. No corrige nada: la causa la mira Contabilidad.
+
+---
+
+### `ControlContable` / `control_contable`
+
+**Qué es.** La constancia de cada noche en que el libro contable se comparó con las
+billeteras y con el banco.
+
+**Para qué sirve (negocio).** Si falta un asiento, el libro y las billeteras dejan de
+decir lo mismo. Este control lo encuentra solo, sin esperar a que alguien pida un
+extracto o cierre el mes.
+
+**Por qué debe existir.** Sin constancia no se distingue «todo coincide» de «el control
+dejó de correr» (ALR-74).
+
+**A nivel de sistema.** Una fila por corrida, que no se edita ni se borra. No corrige
+nada (R-CTB-25).
+
+---
+
+### `ResultadoControlContable` / `resultado_control_contable`
+
+**Qué es.** Lo que dio cada comparación: qué dice el libro, qué dice el otro lado y si
+coinciden.
+
+**Para qué sirve (negocio).** Dice dónde está la diferencia: en las personas, los
+grupos, el fondo, los negocios, una billetera puntual o la custodia.
+
+**Por qué debe existir.** Es la evidencia con la que Contabilidad busca la causa, y la
+que después permite cerrar el caso.
+
+**A nivel de sistema.** Append-only. `SIN_DATO` es que falta con qué comparar, y nunca
+cuenta como igual. `confirmada` es que la diferencia seguía en la corrida siguiente:
+algunos asientos llegan un momento después que su movimiento.
+
+---
+
+### `CasoContable` / `caso_contable`
+
+**Qué es.** El expediente de una diferencia confirmada.
+
+**Para qué sirve (negocio).** Una diferencia de dinero no se resuelve sola ni la
+resuelve una sola persona: alguien explica qué pasó y otra persona lo cierra.
+
+**Por qué debe existir.** Una alarma que suena y se apaga no deja quién la miró ni qué
+encontró.
+
+**A nivel de sistema.** Uno abierto por comparación, clave y moneda. La base rechaza que
+lo cierre quien lo explicó, y que se cierre mientras el control siga dando distinto
+(R-CTB-26).
+
+---
+
+### `PasoCasoContable` / `paso_caso_contable`
+
+**Qué es.** La historia de un caso: cuándo se abrió, quién lo explicó, quién lo devolvió
+y quién lo cerró.
+
+**Para qué sirve (negocio).** Si una explicación se devuelve, la anterior no se pierde.
+
+**Por qué debe existir.** El caso guarda solo su estado actual; el recorrido es la
+prueba de que lo miraron dos personas.
+
+**A nivel de sistema.** Append-only. La escribe la base con cada cambio de estado.
 
 ---
 
