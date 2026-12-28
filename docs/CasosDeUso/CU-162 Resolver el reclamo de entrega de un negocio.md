@@ -48,6 +48,8 @@ normas: [ADR-075, Regla 91.4 (debido proceso), Regla 90.2.7 (rastro de lectura)]
 | 5b | Confirma quien propuso | 409 `AP-CU162-07`, y la base tampoco lo admite |
 | 5c | El cliente contesta después de la propuesta | La propuesta se retira: se vuelve a proponer habiéndolo leído |
 | — | El cliente muestra el código con el reclamo abierto | `publicidad.reclamo_de_entrega_cerrado`: se cierra sin resolución |
+| — | El código se muestra mientras soporte confirma | Gana lo que se escribe primero en la compra. Si fue el código, la decisión que llega después no se ejecuta y el reclamo resuelto pasa a `CERRADO` sin resolución; si fue la decisión, el código recibe 409 `AP-CU162-08` |
+| — | El interruptor `PUBLICIDAD_RECLAMOS_HABILITADOS` está apagado (por omisión) | No se abre ningún reclamo ni se llama al núcleo: 409 `AP-CU162-08` |
 
 ## Postcondiciones
 
@@ -205,6 +207,30 @@ Entonces no hay pago ni aviso y el trabajo la termina despues
 Dado un reclamo abierto
 Cuando quien compro muestra su codigo
 Entonces el reclamo se cierra sin decision
+
+Dado el reclamo de entrega apagado
+Cuando el negocio reclama
+Entonces recibe AP-CU162-08, no queda nada y no se llama al nucleo
+
+Dado un reclamo ya decidido
+Cuando dos ejecuciones terminan a la vez
+Entonces hay un solo aviso de terminado y la compra cambia una sola vez
+
+Dado un reclamo entregado con el codigo
+Cuando llega despues la decision a favor del cliente
+Entonces no se anota ni se ejecuta y la compra queda PAGADA
+
+Dado un reclamo abierto y sin decision
+Cuando el codigo y la decision a favor del cliente llegan a la vez
+Entonces gana uno solo y la compra y el reclamo cuentan lo mismo
+
+Dado un reclamo ya resuelto por soporte
+Cuando llega que la entrega se confirmo con el codigo
+Entonces el reclamo y el ticket quedan cerrados sin resolucion
+
+Dado una propuesta esperando confirmacion
+Cuando se confirma y llega el cierre por codigo a la vez
+Entonces el reclamo y el ticket terminan cerrados sin resolucion
 
 Dado quien solo confirma
 Cuando pide la ficha
