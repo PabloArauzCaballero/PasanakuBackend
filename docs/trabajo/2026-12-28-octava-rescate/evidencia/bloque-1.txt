@@ -1,0 +1,5 @@
+Bloque 1 (edd70ada14 adaptado). 2026-12-28.
+:servicios:aportes test/integrationTest/webTest/contractTest/testBarrido -> verdes (00:25).
+:servicios:garantia test/contractTest/webTest (00:35), integrationTest (00:43), testBarrido y spotlessCheck (00:43) -> verdes.
+Sin el cambio de ObligacionesEnMoraPorHttp: ObligacionesEnMoraPorHttpTest y CU25AvisoViejoTest FALLAN (00:44).
+Adaptado: la espera ya no lanza DeudaSinConfirmar sino EN_ESPERA; aportes 4.17.0 y garantia 5.9.0 (44f1f14afb queda cubierto).
