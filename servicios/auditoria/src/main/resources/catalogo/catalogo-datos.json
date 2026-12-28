@@ -110648,6 +110648,7 @@
    "reglas": [
     "uq_factura_cuf",
     "uq_factura_correlativo",
+    "uq_factura_devengo_viva",
     "ck_factura_offline_evento"
    ],
    "columnas": [
@@ -110998,7 +110999,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de datos_facturacion, devengo_comision, evento_significativo_sin, identidad.usuario, lote_envio_sin. La referencian nota_credito_debito, publicidad.factura_publicidad. Reglas nombradas: uq_factura_cuf, uq_factura_correlativo, ck_factura_offline_evento.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de datos_facturacion, devengo_comision, evento_significativo_sin, identidad.usuario, lote_envio_sin. La referencian nota_credito_debito, publicidad.factura_publicidad. Reglas nombradas: uq_factura_cuf, uq_factura_correlativo, uq_factura_devengo_viva, ck_factura_offline_evento.",
    "clasificacion": {
     "personales": 1,
     "financieros": 3,
