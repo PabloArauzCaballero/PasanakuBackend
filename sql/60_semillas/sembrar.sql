@@ -46,5 +46,6 @@ SET LOCAL aportaya.semilla = 'si';
 \ir 35-catalogos-operativos.sql
 \ir 36-politica-de-campanas-push.sql
 \ir 37-publicos-de-anuncios.sql
+\ir 38-tope-de-compra.sql
 
 COMMIT;

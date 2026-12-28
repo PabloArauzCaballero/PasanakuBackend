@@ -14,6 +14,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,9 +36,20 @@ public class CU34PublicarTarifario {
     private final CambioTarifarioRepositorio tarifarios;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final boolean preavisoDesdeConstancia;
     private final RelevoDeTarifario relevo;
 
-    public CU34PublicarTarifario(Datos datos, CambioTarifarioRepositorio tarifarios, Outbox outbox, Reloj reloj) {
+    /**
+     * {@code preavisoDesdeConstancia}: apagado, el preaviso corre desde la publicacion. Se enciende recien cuando
+     * notificaciones envie el aviso y confirme que llego: sin ese envio, ningun aumento entraria en vigencia.
+     */
+    public CU34PublicarTarifario(
+            Datos datos,
+            CambioTarifarioRepositorio tarifarios,
+            Outbox outbox,
+            Reloj reloj,
+            @Value("${aportaya.tarifas.preaviso-desde-constancia:false}") boolean preavisoDesdeConstancia) {
+        this.preavisoDesdeConstancia = preavisoDesdeConstancia;
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.outbox = outbox;
@@ -148,7 +160,13 @@ public class CU34PublicarTarifario {
                     entrada.aprobadoPor(),
                     entrada.actaComite(),
                     ahora);
-            tarifarios.anotarAviso(dsl, cambioId, entrada.canalAviso(), entrada.usuariosImpactados(), ahora);
+            if (requierePreaviso && preavisoDesdeConstancia) {
+                // El preaviso no corre desde aca: corre desde que consta que la gente tiene el aviso
+                // (AvisoDeTarifario).
+                tarifarios.anotarPublicacion(dsl, cambioId, entrada.canalAviso(), ahora);
+            } else {
+                tarifarios.anotarAviso(dsl, cambioId, entrada.canalAviso(), entrada.usuariosImpactados(), ahora);
+            }
             tarifarios.cambiarEstado(dsl, nuevoId, "BORRADOR", "EN_PREAVISO");
 
             outbox.emitir(
@@ -158,6 +176,7 @@ public class CU34PublicarTarifario {
                             "tarifario",
                             nuevoId,
                             Map.of(
+                                    "tarifarioId", nuevoId.toString(),
                                     "codigo", base.codigo(),
                                     "version", Integer.toString(base.version() + 1),
                                     "entraEnVigencia", vigencia.momento().toString(),

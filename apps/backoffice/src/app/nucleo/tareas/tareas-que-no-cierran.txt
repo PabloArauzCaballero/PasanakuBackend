@@ -7,14 +7,13 @@
 rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos
 rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos/{id}/baja
+rol SUPER_ADMIN POST /plataforma/colas-muertas/{topico}/reprocesos
 rol SUPER_ADMIN POST /plataforma/errores-de-cliente/{errorId}/estado
 rol SUPER_ADMIN POST /plataforma/incidentes
 rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
 rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
 
 # La semilla le da compartir tableros (TABLERO_COMPARTIR) y ningún permiso para verlos: se lo niega también el servidor. Espera que E16 decida cuál sobra.
-rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/areas
-rol OPERATIONS_MANAGER PUT /indicadores/tableros/{tableroId}/dueno
 
 # La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
 
@@ -33,7 +32,6 @@ sin-pantalla POST /billetera/reversos
 sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
 sin-pantalla POST /comisiones/{devengoId}/devoluciones
 sin-pantalla POST /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos
-sin-pantalla POST /cribados/{cribadoId}/resolucion
 sin-pantalla POST /cumplimiento/comites/sesiones
 sin-pantalla POST /cumplimiento/diligencias/{diligenciaId}/segunda-revision
 sin-pantalla POST /cumplimiento/riesgos/eventos

@@ -96,6 +96,8 @@ class CU21Test extends BaseDeAportes {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", -10);
         fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET titular_usuario_id = ? WHERE id = ?", usuario, obligacion.id());
         ContextoSesion ctx = contextoDe(usuario);
 
         var salida = transaccion.execute(t -> cobroCU.generarRecargos(ctx));
@@ -111,6 +113,15 @@ class CU21Test extends BaseDeAportes {
                         "SELECT monto_esperado::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?",
                         obligacion.id()))
                 .isEqualTo(15);
+        // Quien avisa a la persona sale de este evento: de quien es la cuota y cuanto se le sumo.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM aportes.evento_dominio
+                         WHERE tipo = 'aportes.recargo_generado' AND payload->>'usuarioId' = ?
+                           AND payload->>'monto' = '15.00' AND payload->>'moneda' = 'BOB'
+                        """,
+                        usuario.toString()))
+                .isEqualTo(1);
     }
 
     @Test

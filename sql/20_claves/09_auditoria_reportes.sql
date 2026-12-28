@@ -14,6 +14,11 @@ ALTER TABLE auditoria.area_de_tablero
   ADD CONSTRAINT fk_area_de_tablero_tablero_id
   FOREIGN KEY (tablero_id) REFERENCES auditoria.tablero (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE auditoria.aviso_emitido DROP CONSTRAINT IF EXISTS fk_aviso_emitido_aviso_de_umbral_id;
+ALTER TABLE auditoria.aviso_emitido
+  ADD CONSTRAINT fk_aviso_emitido_aviso_de_umbral_id
+  FOREIGN KEY (aviso_de_umbral_id) REFERENCES auditoria.aviso_de_umbral (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE comun.bitacora_evento DROP CONSTRAINT IF EXISTS fk_bitacora_evento_actor_usuario_id;
 ALTER TABLE comun.bitacora_evento
   ADD CONSTRAINT fk_bitacora_evento_actor_usuario_id

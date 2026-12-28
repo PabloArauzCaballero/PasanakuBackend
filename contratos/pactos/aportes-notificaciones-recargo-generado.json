@@ -1,0 +1,38 @@
+{
+ "productor": "aportes",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-21: se sumo un recargo por mora a una cuota vencida. Productor: RecargoDeLasVencidas.",
+ "topico": "aportaya.aportes.recargo_generado",
+ "tipo": "aportes.recargo_generado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "obligacionOrigenId": "uuid de la cuota vencida",
+  "usuarioId": "uuid de la persona (aditivo); vacio si aportes no la pudo identificar, y no se avisa",
+  "monto": "cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (aditivo, regla 91.1.2)",
+  "severidad": "MORA | MORA_GRAVE | INCUMPLIMIENTO: NO se avisa"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "obligacionOrigenId": "ea000000-0000-4000-8000-000000000511",
+  "usuarioId": "ea000000-0000-4000-8000-000000000512",
+  "monto": "15.00",
+  "moneda": "BOB",
+  "severidad": "MORA"
+ },
+ "garantias": [
+  "uno por recargo, en la misma transaccion que lo crea (outbox)",
+  "el importe va en la app y en el correo, nunca en el aviso del telefono",
+  "si el recargo ya se quito, este no sale"
+ ]
+}

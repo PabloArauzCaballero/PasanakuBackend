@@ -45,6 +45,12 @@ aportaya:
     operaciones-retomables: POST /publicidad/compras
     en-proceso: PT1M
   esquema: publicidad
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
@@ -55,6 +61,8 @@ aportaya:
     # MKT Ola 2 L1 (CU-143): el cribado del socio lo hace cumplimiento por contrato (cribarContraparte).
     # Brecha L1-B7: compose/Coolify todavia no pasan URL_CUMPLIMIENTO; la omision apunta al nombre del servicio.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    # Condicion 190 (CU-145): si el documento de un dueno declarado es de la persona consultada lo contesta kyc.
+    kyc: ${URL_KYC:http://kyc:8080}
     # S2 (dec9 lote5): si una persona creo un grupo (anunciante ORGANIZADOR) lo contesta grupos por contrato.
     grupos: ${URL_GRUPOS:http://grupos:8080}
   resiliencia:
@@ -68,6 +76,10 @@ aportaya:
   publicidad:
     # ADR-087: elegir publico por historial de compras usa datos de la persona. Apagado hasta que Legal lo confirme.
     publicos-por-compras: ${PUBLICIDAD_PUBLICOS_POR_COMPRAS:false}
+    # CU-114: aprobar la correccion de una factura. Apagado hasta que erp consuma publicidad.factura_publicidad_corregida
+    # y cierre la cuenta por cobrar anterior; si no, el mismo consumo se cobra dos veces.
+    correccion-de-facturas:
+      aprobacion-habilitada: ${PUBLICIDAD_APROBAR_CORRECCIONES:false}
     # CU-183: cuanta gente es un publico, para quien lo elige. Con menos personas no se dice: describiria a personas.
     tamano-de-publico:
       dias: 30
@@ -122,6 +134,12 @@ aportaya:
     # CU-145: cada cuanto se avisa quien representa a cada negocio. Corto a proposito: quien pierde el acceso deja de leer
     # los chats enseguida. ADR-070 tolera 60 s de desfase.
     difusion-de-miembros-intervalo: PT1S
+    # Condicion 190: cuanto se espera, en total, a kyc y a identidad. Menor que los 2 s que espera nucleo; pasado, 503.
+    vinculos:
+      plazo: PT1.5S
+    freno:
+      # Conectar y leer, cada uno: juntos entran en los 2 s que nucleo-financiero espera a publicidad.
+      timeout-cumplimiento: PT0.7S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.
@@ -138,6 +156,14 @@ aportaya:
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT2S
       timeout-lectura: PT4S         # por paso; guardar tiene ademas un tope entero (PlazosDeSubida, condicion 127)
+  # CU-185 (ADR-088). Las dos vacias son validas: sin dominio no hay direccion para compartir ni QR, y sin lista todo
+  # destino lo aprueba otra persona. Un valor mal escrito NO arranca.
+  enlaces:
+    url-base: ${ENLACES_URL_BASE:}                         # https://<dominio>, sin camino. Sin decidir.
+    url-paginas: ${ENLACES_URL_PAGINAS:}                   # sitio publico (apps/web), para compartir /p/<codigo>. Sin decidir.
+    url-tienda-android: ${ENLACES_URL_TIENDA_ANDROID:}     # ficha de la app; vacia = un enlace «a la tienda» va a la web
+    url-tienda-ios: ${ENLACES_URL_TIENDA_IOS:}
+    dominios-permitidos: ${ENLACES_DOMINIOS_PERMITIDOS:}   # exactos, separados por coma; un subdominio no se hereda
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http'
 import { inject } from '@angular/core'
+import type { LimiteDeReclamo } from 'clientes/angular/cumplimiento/model/limiteDeReclamo'
 import type { PaginaDeReembolsosPendientes } from 'clientes/angular/aportes/model/paginaDeReembolsosPendientes'
 import type { ReembolsoPendiente } from 'clientes/angular/aportes/model/reembolsoPendiente'
 import type { PaginaDeReversosPendientes } from 'clientes/angular/nucleo-financiero/model/paginaDeReversosPendientes'
@@ -27,7 +28,12 @@ export type Pendiente = {
   readonly impedimento?: Impedimento
   readonly asiento?: readonly Linea[]
   readonly dejaRestitucion?: boolean
+  /** El reclamo por el que se pidió, si nació de uno. */
+  readonly reclamoId?: string
+  readonly reclamo?: PlazoDeReclamo
 }
+/** Hasta cuándo hay para contestar ese reclamo (CU-52). `sinDato`: no se pudo consultar; la firma no depende de esto. */
+export type PlazoDeReclamo = { readonly sinDato: true } | (LimiteDeReclamo & { readonly sinDato?: false })
 export const esMia = (p: Pendiente | null) => p?.impedimento === 'LA_PEDISTE'
 export type Cursor = { a: string; b: string }
 export type Pagina = { readonly items: readonly Pendiente[]; readonly siguiente: Cursor | null }
@@ -40,7 +46,7 @@ const deReverso = (r: ReversoPendiente): Pendiente => ({
 })
 const deComision = (r: DevolucionPendiente): Pendiente => ({
   id: r.devolucionId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.motivo] ?? r.motivo, detalle: r.detalle, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn,
-  sobre: { nombre: T.sobre.comision, id: r.devengoId }, impedimento: r.impedimento,
+  sobre: { nombre: T.sobre.comision, id: r.devengoId }, impedimento: r.impedimento, reclamoId: r.reclamoId,
   cifras: [{ nombre: T.cifras.cobrado, monto: r.cobrado }, { nombre: T.cifras.yaDevuelto, monto: r.yaDevuelto }, { nombre: T.cifras.sinEsta, monto: r.queda }],
 })
 const deReembolso = (r: ReembolsoPendiente): Pendiente => ({
@@ -67,6 +73,14 @@ const RECHAZOS: Record<Clase, (id: string) => string> = {
   reembolsos: (id) => `/pagos/reembolsos/${id}/rechazo`,
 }
 
+/** La fecha límite es un dato de `cumplimiento`: si no contesta, la lista se ve igual y la tarjeta lo dice. */
+async function conPlazoDelReclamo(http: HttpClient, gateway: string, items: readonly Pendiente[]): Promise<readonly Pendiente[]> {
+  const reclamos = [...new Set(items.flatMap((p) => p.reclamoId ?? []))]
+  if (!reclamos.length) return items
+  const limites = await pedirJson<LimiteDeReclamo[]>(http, `${gateway}/reclamos/limites`, { reclamos: reclamos.join(',') }).catch(() => [])
+  return items.map((p) => (p.reclamoId ? { ...p, reclamo: limites.find((l) => l.reclamoId === p.reclamoId) ?? { sinDato: true } } : p))
+}
+
 /** Fábrica en contexto de inyección. CU-14, CU-19 y CU-33: leer lo pendiente, firmarlo o rechazarlo. */
 export function pendientesDe(clase: Clase) {
   const http = inject(HttpClient)
@@ -76,7 +90,7 @@ export function pendientesDe(clase: Clase) {
       type Respuesta = PaginaDeReversosPendientes | PaginaDeDevolucionesPendientes | PaginaDeReembolsosPendientes
       const p = await pedirJson<Respuesta>(http, `${gateway}${LISTAS[clase]}`, { limite: 25, despuesDe: cursor?.a, despuesDeId: cursor?.b })
       const items = p.items.map((r) => LEER[clase](r))
-      return { items, siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
+      return { items: await conPlazoDelReclamo(http, gateway, items), siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
     },
     firmar: (id: string) => firstValueFrom(http.post<unknown>(`${gateway}${FIRMAS[clase](id)}`, null)),
     rechazar: (id: string, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}${RECHAZOS[clase](id)}`, { motivo })),

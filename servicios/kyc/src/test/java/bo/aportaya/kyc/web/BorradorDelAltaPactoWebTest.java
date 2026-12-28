@@ -49,6 +49,12 @@ class BorradorDelAltaPactoWebTest {
     private ObjectMapper json;
 
     @MockitoBean
+    private bo.aportaya.kyc.aplicacion.ControlDeHuellas controlDeHuellas;
+
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumento comparacion;
+
+    @MockitoBean
     private DocumentosDelAlta documentos;
 
     @MockitoBean

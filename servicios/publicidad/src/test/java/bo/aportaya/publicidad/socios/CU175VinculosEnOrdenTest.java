@@ -53,6 +53,18 @@ class CU175VinculosEnOrdenTest extends BaseDeSocios {
                 UUID.randomUUID().toString(),
                 sesionDe(usuario()));
         habilitar(paquete.id());
+        // Ya avisados: el trabajo de difusion de un contexto de arranque sigue vivo en esta JVM y toma los pendientes.
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET version_difundida = coalesce(version, 0) WHERE socio_comercial_id = ?",
+                socio);
+        assertThat(contar(
+                        """
+                        SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?
+                           AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0))
+                        """,
+                        socio))
+                .as("sin nada por difundir")
+                .isZero();
     }
 
     private static void fijarRol(UUID usuario, String rol) {

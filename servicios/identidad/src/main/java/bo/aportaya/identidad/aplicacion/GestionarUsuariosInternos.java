@@ -1,12 +1,11 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
-import bo.aportaya.identidad.dominio.AmbitoDeRol;
 import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
-import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.ClaseDeRol;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
@@ -29,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -91,7 +91,7 @@ public class GestionarUsuariosInternos {
         FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
         return datos.conContexto(ctx, dsl -> {
             UUID rolId = repositorio.rolDelAlta(dsl, entrada);
-            exigirRolDePersonalInterno(dsl, rolId, entrada.getRolCodigo());
+            RolDePersonalInterno.exigir(dsl, accesos, rolId, entrada.getRolCodigo());
             // Un rol de riesgo alto no se da en el alta: la cuenta nace sin rol y lo aprueba otra persona (ADR-095).
             boolean rolPendiente = pedidas.haceFalta(dsl, rolId);
             UsuarioInternoDetalle detalle = repositorio.crear(dsl, entrada, ctx.usuarioId(), ahora, !rolPendiente);
@@ -119,13 +119,10 @@ public class GestionarUsuariosInternos {
         });
     }
 
-    /** La misma lista blanca que la asignacion: ni participantes, ni socios, ni identidades de servicio (F1.L4.M10). */
-    private void exigirRolDePersonalInterno(DSLContext dsl, UUID rolId, String codigo) {
-        String ambito = accesos.ambitoDelRol(dsl, rolId).orElse("");
-        if (!AmbitoDeRol.GLOBAL.name().equals(ambito) || !RolesParaPersonalInterno.admite(codigo, ambito)) {
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "El rol " + codigo + " no esta en la lista de roles que se otorgan a personal interno");
-        }
+    /** Los codigos que ya no se ofrecen porque duplican otro rol. */
+    @Transactional(readOnly = true)
+    public Set<String> rolesDuplicados(ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> ClaseDeRol.codigosDe(dsl, "DUPLICADO"));
     }
 
     /** F1.L4.M10: ¿ese id es de personal interno? Si no, la ruta responde 404 sin tocar nada. */

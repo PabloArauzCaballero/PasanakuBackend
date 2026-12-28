@@ -36,8 +36,8 @@ final class CodigoDeConfirmacion {
         this.desafio = desafio;
     }
 
-    /** {@code deDinero}: la operacion viene completa (cuenta, destino, monto, moneda y clave). */
-    UUID mandar(boolean deDinero, ContextoSesion ctx) {
+    /** El correo dice para que es ({@code proposito}). {@code deDinero}: la operacion viene completa (cuenta, destino, monto, moneda y clave). */
+    UUID mandar(String proposito, boolean deDinero, ContextoSesion ctx) {
         String destino = datos.conContexto(ctx, dsl -> {
             // Dos pedidos a la vez de la misma persona no mandan dos correos.
             accesos.serializarPorUsuario(dsl, ctx.usuarioId());
@@ -45,7 +45,7 @@ final class CodigoDeConfirmacion {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         });
-        var emision = desafio.emitirPorCorreo(ctx.usuarioId(), destino, deDinero);
+        var emision = desafio.emitirPorCorreo(ctx.usuarioId(), destino, proposito, deDinero);
         if (emision.id() != null) {
             return emision.id();
         }

@@ -23,8 +23,21 @@ SELECT id AS cuenta_por_cobrar_id, origen_id AS factura_publicidad_id, moneda
 **Qué hacer.** Avisar a Contabilidad con los dos identificadores. No reproceses la DLT: mientras la cuenta siga igual, vuelve
 a caer. Tampoco cambies ni borres la cuenta en la base: es de solo agregar.
 
-**Pendiente de decisión (Contabilidad).** `erp` todavía no tiene un documento que anule una cuenta mal abierta. Hasta que
-exista, la diferencia queda a la vista y sin resolver. El **cliente** no se compara: el evento no lo trae.
+**Pendiente de decisión (Contabilidad).** Una cuenta mal abierta y sin cobros se puede anular con dos personas (CU-210);
+quién lo hace y cuándo lo define Contabilidad. El **cliente** no se compara: el evento no lo trae.
+
+### 1.1 La nota de crédito de una factura no entra
+
+**Síntoma.** `erp` registra `La nota de credito … de la factura de publicidad … no entra: …`, y sube
+`aportaya_kafka_cola_muerta_total{topico="aportaya.publicidad.factura_publicidad_corregida"}`. La cuenta no cambió.
+
+| Motivo | Qué hacer |
+| --- | --- |
+| `dejaria un saldo a favor` | Ya había un cobro. Contabilidad decide: si el cobro estaba mal, se anula con dos personas (CU-210) y se reprocesa el mensaje de la DLT. Si la plata entró, qué hacer con el saldo a favor **no está definido**: el mensaje queda ahí. |
+| `su cuenta esta anulada o por anularse` | Si la anulación se descarta, se reprocesa. Si se confirma, no hace falta: la cuenta ya no se cobra. |
+| `su cuenta es en otra moneda` o `ya se emitio con otros datos` | No se reprocesa. Avisar a Contabilidad y a quien opera Publicidad con los dos identificadores. |
+
+Reprocesar es seguro: la nota lleva el identificador de la corrección y no entra dos veces.
 
 ## 2. Un mes que no se puede facturar por consumo en otra moneda
 

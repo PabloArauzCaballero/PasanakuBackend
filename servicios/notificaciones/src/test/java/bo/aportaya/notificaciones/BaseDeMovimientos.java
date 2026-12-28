@@ -53,6 +53,11 @@ abstract class BaseDeMovimientos extends BaseDeAvisosDelCiclo {
         return comoServicio(() -> movimientos.avisar(movimiento, sistema()));
     }
 
+    protected Resultado llegaResolucion(String tema, UUID agregado, String cuerpo) {
+        var movimiento = MovimientosDeEnsayo.leerResolucion(tema, UUID.randomUUID(), agregado, DE_NOCHE, cuerpo);
+        return comoServicio(() -> movimientos.avisar(movimiento, sistema()));
+    }
+
     protected static String dinero(String titular, UUID persona) {
         return "{\"titularTipo\":\"PERSONA\",\"%s\":\"%s\",\"transaccionId\":\"%s\",\"monto\":\"400.00\",\"moneda\":\"BOB\",\"motivo\":\"PROVEEDOR_RECHAZO\"}"
                 .formatted(titular, persona, UUID.randomUUID());

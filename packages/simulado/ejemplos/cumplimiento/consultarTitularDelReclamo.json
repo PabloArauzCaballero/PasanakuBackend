@@ -1,0 +1,35 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarTitularDelReclamo",
+  "metodo": "get",
+  "ruta": "/reclamos/{reclamoId}/titular/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "propio": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU40-01",
+        "mensaje": "Sin limite configurado",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularDelReclamo-rechazo"
+      }
+    }
+  }
+}

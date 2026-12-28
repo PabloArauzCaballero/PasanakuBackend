@@ -249,9 +249,9 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         "PAGO_ACREDITADO, , Cobraste una venta",
         "PAGO_RECHAZADO, , Estamos revisando un pago",
         "PAGO_REVERTIDO, Te devolvimos el dinero de una compra, Se revirtió el pago de una venta",
-        "EN_CONFIRMACION, Compra en confirmación, ",
-        "CONFIRMADA, Compra confirmada, ",
-        "NO_REALIZADA, Compra no realizada, "
+        "EN_CONFIRMACION, Tu compra está en confirmación, ",
+        "CONFIRMADA, Tu compra quedó confirmada, ",
+        "NO_REALIZADA, Tu compra no se hizo, "
     })
     @DisplayName("cada paso de una compra avisa a quien le toca (pacto de publicidad)")
     void compras(String hecho, String alComprador, String alNegocio) {

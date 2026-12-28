@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class CU145VinculoConElNegocioTest extends BaseDeSocios {
 
     private boolean vinculado(UUID socio, UUID persona) {
-        return vinculos.vinculado(socio, persona, 12, sesionDe(usuario()));
+        return vinculos.vinculado(socio, persona, 12, "127.0.0.1", sesionDe(usuario()));
     }
 
     private void revocar(UUID socio, UUID persona, UUID admin) {
@@ -80,7 +80,7 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
         assertThat(vinculado(socio, persona)).isTrue();
         bajaHace(socio, persona, "12 months");
         assertThat(vinculado(socio, persona)).as("a los 12 meses justos").isFalse();
-        assertThat(vinculos.vinculado(socio, persona, 13, sesionDe(usuario())))
+        assertThat(vinculos.vinculado(socio, persona, 13, "127.0.0.1", sesionDe(usuario())))
                 .as("con un plazo más largo")
                 .isTrue();
     }
@@ -132,7 +132,7 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "rechaza decir que no a quien dejó de ser representante legal hace menos de 12 meses, y conserva los otros vínculos")
+            "rechaza decir que no a quien dejó de ser representante legal, sin importar cuándo, y conserva los otros vínculos")
     void representanteLegalReemplazado() {
         UUID operador = usuario();
         UUID socio = expedienteCompleto(operador);
@@ -156,7 +156,11 @@ class CU145VinculoConElNegocioTest extends BaseDeSocios {
         bajaHace(socio, primero, "11 months 27 days");
         assertThat(vinculado(socio, primero)).isTrue();
         bajaHace(socio, primero, "12 months");
-        assertThat(vinculado(socio, primero)).isFalse();
+        assertThat(vinculado(socio, primero))
+                .as("haber sido representante legal cuenta siempre (condición 190)")
+                .isTrue();
+        bajaHace(socio, primero, "5 years");
+        assertThat(vinculado(socio, primero)).isTrue();
 
         designar(socio, primero, sesionDe(operador));
         designar(socio, tercero, sesionDe(operador));

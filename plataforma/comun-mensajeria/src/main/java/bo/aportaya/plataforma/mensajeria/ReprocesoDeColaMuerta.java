@@ -4,11 +4,13 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.header.Header;
@@ -107,7 +109,7 @@ public class ReprocesoDeColaMuerta {
                     kafka.send(nuevo).get(30, TimeUnit.SECONDS);
                     republicados++;
                 }
-                lector.commitSync();
+                lector.commitSync(confirmable(lector, fin));
             }
         }
         BITACORA.info(
@@ -120,12 +122,20 @@ public class ReprocesoDeColaMuerta {
         return new Resultado(republicados, estacionados);
     }
 
+    /** Lo leido de cada particion, sin pasar del limite de la corrida: lo que cayo despues no se republico. */
+    private static Map<TopicPartition, OffsetAndMetadata> confirmable(
+            org.apache.kafka.clients.consumer.Consumer<?, ?> lector, Map<TopicPartition, Long> fin) {
+        Map<TopicPartition, OffsetAndMetadata> hasta = new HashMap<>();
+        fin.forEach((p, limite) -> hasta.put(p, new OffsetAndMetadata(Math.min(lector.position(p), limite))));
+        return hasta;
+    }
+
     private static boolean alcanzado(
             org.apache.kafka.clients.consumer.Consumer<?, ?> lector, Map<TopicPartition, Long> fin) {
         return fin.entrySet().stream().allMatch(e -> lector.position(e.getKey()) >= e.getValue());
     }
 
-    private static int reprocesos(ConsumerRecord<?, ?> registro) {
+    static int reprocesos(ConsumerRecord<?, ?> registro) {
         Header h = registro.headers().lastHeader(CABECERA_REPROCESOS);
         if (h == null) {
             return 0;

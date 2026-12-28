@@ -1,12 +1,15 @@
 package bo.aportaya.kyc.web;
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
+import bo.aportaya.kyc.aplicacion.CompararDocumento;
+import bo.aportaya.kyc.aplicacion.ControlDeHuellas;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.web.generado.KycApi;
 import bo.aportaya.kyc.web.generado.modelo.AprobadaVigente;
 import bo.aportaya.kyc.web.generado.modelo.AprobadasVigentes;
 import bo.aportaya.kyc.web.generado.modelo.BorradorDelAlta;
+import bo.aportaya.kyc.web.generado.modelo.ComparacionDeDocumento;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeAprobadasVigentes;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeBorrador;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDiligenciaReforzada;
@@ -15,6 +18,7 @@ import bo.aportaya.kyc.web.generado.modelo.DiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.DisponibilidadDeDocumento;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoDelAlta;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoResumido;
+import bo.aportaya.kyc.web.generado.modelo.ResultadoDeComparacion;
 import bo.aportaya.kyc.web.generado.modelo.VerificacionAbierta;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -27,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * H4.S3.M4 (AMB-F5, AMB-F11) · las operaciones INTERNAS de kyc ({@code /kyc/...}): las del alta las llama solo
  * identidad, con su credencial de servicio ({@code SERVICIO_IDENTIDAD}); la de diligencia reforzada (R-UIF-09) solo
- * organizador ({@code SERVICIO_ORGANIZADOR}). Cualquier otra sesion recibe 403 y la falta de token 401, antes de tocar
+ * organizador ({@code SERVICIO_ORGANIZADOR}); la comparacion de un documento, solo publicidad. Cualquier otra sesion recibe 403 y la falta de token 401, antes de tocar
  * nada (la guardia de permiso decide primero).
  *
  * <p>Ninguna lleva datos de personas en la URL (regla 90.2.2): el documento viaja hasheado y cifrado en el cuerpo, y el
@@ -39,16 +43,22 @@ public class KycController implements KycApi {
     private final DocumentosDelAlta documentos;
     private final BorradoresDelAlta borradores;
     private final LecturasDelExpediente lecturas;
+    private final CompararDocumento comparacion;
+    private final ControlDeHuellas huellas;
     private final SesionDeLaPeticion sesion;
 
     public KycController(
             DocumentosDelAlta documentos,
             BorradoresDelAlta borradores,
             LecturasDelExpediente lecturas,
+            CompararDocumento comparacion,
+            ControlDeHuellas huellas,
             SesionDeLaPeticion sesion) {
         this.documentos = documentos;
         this.borradores = borradores;
         this.lecturas = lecturas;
+        this.comparacion = comparacion;
+        this.huellas = huellas;
         this.sesion = sesion;
     }
 
@@ -74,8 +84,9 @@ public class KycController implements KycApi {
     public ResponseEntity<VerificacionAbierta> registrarDocumentoDelAlta(
             UUID usuarioId, UUID idempotencyKey, DocumentoDelAlta cuerpo) {
         Traza.marcarCasoDeUso("CU-01", usuarioId.toString());
-        var registro = documentos.registrar(
-                usuarioId, MapeoDelAlta.documentoDelAlta(cuerpo), cuerpo.getNumeroCifrado(), Traza.actual());
+        var documento = MapeoDelAlta.documentoDelAlta(cuerpo);
+        var registro = documentos.registrar(usuarioId, documento, cuerpo.getNumeroCifrado(), Traza.actual());
+        huellas.recibida(documento.huella());
         return ResponseEntity.status(registro.creado() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(new VerificacionAbierta(registro.verificacionId()));
     }
@@ -138,5 +149,17 @@ public class KycController implements KycApi {
                         a.revisadaPor()))
                 .toList();
         return ResponseEntity.ok(new AprobadasVigentes(salida));
+    }
+
+    /** Condicion 190: si alguno de los documentos declarados de un negocio es de esa persona. Ninguno se guarda. */
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<ResultadoDeComparacion> compararDocumento(ComparacionDeDocumento cuerpo) {
+        Traza.marcarCasoDeUso("CU-145", "comparar-documento");
+        var resultado = comparacion.comparar(
+                cuerpo.getUsuarioId(), cuerpo.getDocumentos(), OrigenDeLaPeticion.ip(), sesion.actual());
+        huellas.comparada(resultado);
+        return ResponseEntity.ok(
+                new ResultadoDeComparacion(ResultadoDeComparacion.ResultadoEnum.fromValue(resultado.name())));
     }
 }

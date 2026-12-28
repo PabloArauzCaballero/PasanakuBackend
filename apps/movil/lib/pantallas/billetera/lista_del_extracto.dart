@@ -86,13 +86,20 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
               hasta: widget.hasta,
               filtro: _filtro,
             );
+            final corta = lecturaPudoQuedarCorta(
+              r.movimientos,
+              limite: 100,
+              desde: widget.desde,
+            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (dias.isEmpty)
-                  const EstadoVacio(
+                  EstadoVacio(
                     icono: IconosDeMarca.sinDatos,
-                    mensaje: TextosBilletera.sinMovimientosConEseFiltro,
+                    mensaje: corta
+                        ? TextosBilletera.periodoSinCargar
+                        : TextosBilletera.sinMovimientosConEseFiltro,
                   )
                 // H7: en la web de escritorio, una tabla con la fecha en su columna.
                 else if (esEscritorio(context))
@@ -118,11 +125,7 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
                     for (final MovimientoBilletera m in d.filas)
                       FilaDeMovimiento(movimiento: m),
                   ],
-                if (lecturaPudoQuedarCorta(
-                  r.movimientos,
-                  limite: 100,
-                  desde: widget.desde,
-                ))
+                if (corta && dias.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: Espacio.s3),
                     child: Text(

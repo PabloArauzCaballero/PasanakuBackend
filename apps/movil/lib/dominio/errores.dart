@@ -5,6 +5,7 @@ library;
 import 'package:aportaya_diseno/errores.dart';
 import 'errores_catalogados.dart';
 import 'contexto_de_error.dart';
+import 'errores_de_transferir.dart';
 export 'contexto_de_error.dart';
 export 'error_de_red.dart';
 export 'errores_catalogados.dart'
@@ -89,15 +90,6 @@ const Map<String, String> _catalogo = {
   'AP-VAL-03': 'Este vale ya se usó. Cada vale se canjea una sola vez.',
 };
 
-/// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
-enum CampoDeErrorApi {
-  contrasena,
-  fechaExpiracion,
-  nombres,
-  apellidos,
-  fechaNacimiento,
-}
-
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
 bool tieneMensajePropio(String codigo) =>
@@ -138,6 +130,10 @@ String mensajeDe(
   }
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
+  }
+  if (contexto == ContextoErrorApi.transferencia) {
+    final deTransferir = erroresDeTransferir[codigo];
+    if (deTransferir != null) return deTransferir;
   }
   final conocido = _catalogo[codigo] ?? catalogoAparte[codigo];
   if (conocido != null) return conocido;

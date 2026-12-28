@@ -37,7 +37,8 @@ public class ConsultarRetiro {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var orden = lecturas.leer(dsl, ordenId).orElseThrow(() -> new RetiroNoEncontrado(ordenId));
-            lecturas.registrarLectura(dsl, ctx.usuarioId(), orden.titularId(), ordenId, ip, ahora);
+            var afectado = new LecturaDeRetiroRepositorio.Afectado(orden.titularId(), orden.titularSocioId());
+            lecturas.registrarLectura(dsl, ctx.usuarioId(), afectado, ordenId, ip, ahora);
             boolean vigente = orden.destinoBloqueadoHasta() != null && ahora.isBefore(orden.destinoBloqueadoHasta());
             return new Vista(orden, vigente);
         });

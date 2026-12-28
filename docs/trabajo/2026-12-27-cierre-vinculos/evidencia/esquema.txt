@@ -1,0 +1,6 @@
+aplicar.sql corrida 1: salida 0
+aplicar.sql corrida 2: salida 0
+prueba_humo: FALLA=0
+OK    · R-AUD-01 las 93 tablas append-only están selladas
+huellas en kyc.documento_identidad: 3
+tablas: 598

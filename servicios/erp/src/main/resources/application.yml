@@ -6,6 +6,11 @@ spring:
   threads:
     virtual:
       enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
+  servlet:
+    multipart:
+      # El tope que declara AmbitoArchivo.FACTURA. Rechazar en el borde evita leer ocho megas para despues decir que no.
+      max-file-size: 8MB
+      max-request-size: 10MB
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_erp
@@ -31,6 +36,18 @@ aportaya:
     operaciones-retomables: POST /erp/cuentas-por-cobrar/{id}/cobros,POST /erp/facturas-de-proveedor~4c7fd32b
     en-proceso: PT1M
   esquema: erp
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
+  archivos:
+    url: ${ARCHIVOS_URL}
+    usuario: ${ARCHIVOS_USUARIO}
+    clave: ${ARCHIVOS_CLAVE}
+    bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+    carpeta: factura    # lo unico que alcanza su cuenta del almacen (CuentaDelAlmacen)
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
@@ -49,6 +66,12 @@ aportaya:
   erp:
     # CU-114: la factura de publicidad abre su cuenta por cobrar. APAGADO hasta que Contabilidad diga el plazo: encendido
     # sin ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO, erp NO arranca (el plazo no se supone, regla 97.5.4).
+    # CU-102 · la cuenta bancaria de un proveedor (R-CTB-60). Sin la llave no se carga ninguna, y sin la espera no se confirma:
+    # responde 503 y no escribe. La espera es una duracion ISO-8601 (PT24H) y la decide Contabilidad: no tiene valor supuesto.
+    cuenta-de-proveedor:
+      llave-cifrado: ${ERP_LLAVE_CIFRADO_CUENTAS:}
+      version-llave: 1
+      espera: ${ERP_ESPERA_CUENTA_PROVEEDOR:}
     facturas-de-publicidad:
       habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
       dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}

@@ -57,13 +57,14 @@ describe('MenuLateral', () => {
       'Respaldos',
       'Proveedores',
       'Outbox por servicio',
+      'Mensajes sin procesar',
       'Webhooks',
       'Operaciones del sistema',
       'Mapa de flujos',
       'Registro del sistema',
     ])
     expect(textos(sistemas, '.subgrupo')).toEqual(['Integraciones', 'Endpoints y flujos'])
-    expect(sistemas.querySelectorAll('a ap-icono').length).toBe(10)
+    expect(sistemas.querySelectorAll('a ap-icono').length).toBe(11)
     // La pantalla actual se marca con aria-current, no solo con color; la sección, con su barra.
     expect(el.querySelector('a[aria-current="page"]')?.textContent?.trim()).toBe('Outbox por servicio')
     expect(el.querySelector('a.seccion.activo')?.textContent?.trim()).toBe('Sistemas')

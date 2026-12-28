@@ -67,6 +67,9 @@ CREATE INDEX IF NOT EXISTS ix_factura_proveedor_estado
 CREATE INDEX IF NOT EXISTS ix_pago_a_proveedor_factura_proveedor_id
   ON erp.pago_a_proveedor (factura_proveedor_id);
 
+CREATE INDEX IF NOT EXISTS ix_pago_a_proveedor_cuenta_de_proveedor_id
+  ON erp.pago_a_proveedor (cuenta_de_proveedor_id);
+
 CREATE INDEX IF NOT EXISTS ix_cuenta_por_cobrar_origen_tipo
   ON erp.cuenta_por_cobrar (origen_tipo);
 
@@ -81,6 +84,12 @@ CREATE INDEX IF NOT EXISTS ix_cuenta_por_cobrar_estado
 
 CREATE INDEX IF NOT EXISTS ix_cobro_cuenta_por_cobrar_cuenta_por_cobrar_id
   ON erp.cobro_cuenta_por_cobrar (cuenta_por_cobrar_id);
+
+CREATE INDEX IF NOT EXISTS ix_nota_de_credito_cuenta_por_cobrar_id
+  ON erp.nota_de_credito (cuenta_por_cobrar_id);
+
+CREATE INDEX IF NOT EXISTS ix_correccion_de_publicidad_factura_publicidad_id
+  ON erp.correccion_de_publicidad (factura_publicidad_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_categoria_activo_fijo_codigo
   ON erp.categoria_activo_fijo (codigo);
@@ -117,6 +126,39 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_aprobacion_factura_proveedor_factura_provee
 
 CREATE INDEX IF NOT EXISTS ix_aprobacion_factura_proveedor_aprobada_por
   ON erp.aprobacion_factura_proveedor (aprobada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_segunda_aprobacion_factura_factura_proveedor_id
+  ON erp.segunda_aprobacion_factura (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_segunda_aprobacion_factura_aprobada_por
+  ON erp.segunda_aprobacion_factura (aprobada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_tope_tope_de_compra_id
+  ON erp.resolucion_de_tope (tope_de_compra_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_tope_resuelto_por
+  ON erp.resolucion_de_tope (resuelto_por);
+
+CREATE INDEX IF NOT EXISTS ix_cuenta_de_proveedor_tercero_comercial_id
+  ON erp.cuenta_de_proveedor (tercero_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_cuenta_de_proveedor_propuesta_por
+  ON erp.cuenta_de_proveedor (propuesta_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id
+  ON erp.resolucion_de_cuenta_de_proveedor (cuenta_de_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_cuenta_de_proveedor_resuelta_por
+  ON erp.resolucion_de_cuenta_de_proveedor (resuelta_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_archivo_de_factura_hash_sha256_factura_proveedor_id
+  ON erp.archivo_de_factura (hash_sha256, factura_proveedor_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_archivo_de_factura_clave_objeto
+  ON erp.archivo_de_factura (clave_objeto);
+
+CREATE INDEX IF NOT EXISTS ix_archivo_de_factura_subido_por
+  ON erp.archivo_de_factura (subido_por);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_reconfirmacion_de_autor_documento_id_documento_tipo
   ON erp.reconfirmacion_de_autor (documento_id, documento_tipo);

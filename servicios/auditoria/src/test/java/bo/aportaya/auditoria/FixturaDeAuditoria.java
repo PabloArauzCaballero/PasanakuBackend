@@ -159,7 +159,13 @@ class FixturaDeAuditoria {
                         codigo,
                         version,
                         familia,
-                        "Gerencia de " + familia.toLowerCase(java.util.Locale.ROOT),
+                        switch (familia) {
+                            case "FINANZAS" -> "Tesorería";
+                            case "RIESGO" -> "Riesgos";
+                            case "NEGOCIO" -> "Comercial";
+                            case "OPERACION" -> "Plataforma";
+                            default -> "Cumplimiento";
+                        },
                         sentido,
                         "definicion de prueba",
                         "fixtura",

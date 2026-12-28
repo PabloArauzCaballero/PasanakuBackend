@@ -86,6 +86,17 @@ class CU106DefinitivoTest extends BaseDeErp {
                 .contains("\"situacion\":\"DEFINITIVO\"")
                 .contains("6500");
         assertThat(documento(provisorio.estadoId())).isEqualTo(antes).contains("\"situacion\":\"PROVISORIO\"");
+        for (var caso : java.util.Map.of(provisorio, "PROVISORIO", definitivo, "DEFINITIVO")
+                .entrySet()) {
+            assertThat(contar(
+                            """
+                            SELECT count(*)::int FROM erp.evento_dominio
+                             WHERE tipo = 'erp.estado_financiero_generado' AND agregado_id = ? AND payload->>'situacion' = ?
+                            """,
+                            caso.getKey().estadoId(),
+                            caso.getValue()))
+                    .isEqualTo(1);
+        }
         assertThat(definitivo.hashContenido()).isNotEqualTo(provisorio.hashContenido());
         assertThat(guardados()).isEqualTo(2);
         assertThatThrownBy(() -> estadoCU.generar(enero, "BALANCE_GENERAL", ctx))

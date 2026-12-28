@@ -17,7 +17,7 @@ public class DevolucionesPendientesRepositorio {
     /** SQL-SEGURO: literal de texto, sin entrada interpolada. */
     private static final String PAGINA =
             """
-            SELECT d.id, d.devengo_id, d.motivo, d.detalle, d.forma, d.monto_devuelto, d.solicitada_por, d.solicitada_en,
+            SELECT d.id, d.devengo_id, d.motivo, d.detalle, d.forma, d.monto_devuelto, d.solicitada_por, d.solicitada_en, d.reclamo_id,
                    v.moneda, v.usuario_obligado_id
               FROM tarifas.devolucion_comision d
               JOIN tarifas.devengo_comision v ON v.id = d.devengo_id
@@ -39,6 +39,7 @@ public class DevolucionesPendientesRepositorio {
                                 Moneda.valueOf(r.get("moneda", String.class).trim())),
                         r.get("solicitada_por", UUID.class),
                         r.get("solicitada_en", OffsetDateTime.class),
-                        r.get("usuario_obligado_id", UUID.class)));
+                        r.get("usuario_obligado_id", UUID.class),
+                        r.get("reclamo_id", UUID.class)));
     }
 }

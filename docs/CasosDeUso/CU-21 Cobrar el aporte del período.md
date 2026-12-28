@@ -76,6 +76,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
+| 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61) |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
 ## Postcondiciones
@@ -178,6 +179,7 @@ export const ErroresCU21 = {
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo. Trae `automatico` y `avisar`: de los intentos automáticos se avisa el primer fallo y el del último día de gracia; con `avisar` en `false` no se manda nada | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aportes.recargo_generado` | Un aviso por recargo, con el importe en la app y el correo y no en el teléfono; si el recargo ya se quitó, no sale. `usuarioId` va vacío si no se sabe de quién es la cuota, y no se avisa. Pacto `aportes-notificaciones-recargo-generado` | — (trabajo diario) |
 | `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
@@ -203,7 +205,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-BIL-61` · `R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 

@@ -366,19 +366,21 @@ void main() {
   });
 
   group('quien recibe el enlace', () {
-    void detalle(DioAdapter adaptador, {int cupos = 2}) => adaptador.onPost(
-      '/grupos/enlace-del-grupo/consultar',
-      (s) => s.reply(200, {
-        'grupoId': _grupo,
-        'nombre': 'Pasanaku del barrio',
-        'montoAporte': '500.00',
-        'moneda': 'BOB',
-        'periodicidad': 'MENSUAL',
-        'cuposLibres': cupos,
-        'expiraEn': _expira,
-      }),
-      data: Matchers.any,
-    );
+    void detalle(DioAdapter adaptador, {int cupos = 2, bool? yaPediste}) =>
+        adaptador.onPost(
+          '/grupos/enlace-del-grupo/consultar',
+          (s) => s.reply(200, {
+            'grupoId': _grupo,
+            'nombre': 'Pasanaku del barrio',
+            'montoAporte': '500.00',
+            'moneda': 'BOB',
+            'periodicidad': 'MENSUAL',
+            'cuposLibres': cupos,
+            'expiraEn': _expira,
+            'yaPediste': ?yaPediste,
+          }),
+          data: Matchers.any,
+        );
 
     testWidgets(
       'correcto: ve el grupo, el aviso de qué datos ve el organizador, y pide',
@@ -404,6 +406,26 @@ void main() {
           find.text('Listo, tu pedido está en la lista del organizador'),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'límite: con un pedido suyo esperando lo dice al abrirlo y no ofrece pedir otra vez',
+      (tester) async {
+        // Aunque el grupo ya esté lleno: el pedido sigue ahí.
+        for (final cupos in [2, 0]) {
+          final (:dio, :adaptador) = dioSimulado();
+          detalle(adaptador, cupos: cupos, yaPediste: true);
+          await montar(
+            tester,
+            const PantallaUnirseAlGrupo(codigo: _codigo),
+            dio,
+          );
+          expect(find.text('Ya pediste unirte a este grupo'), findsOneWidget);
+          expect(find.text('Pedir unirme'), findsNothing);
+          expect(find.text('Ir a mis grupos'), findsOneWidget);
+          await tester.pumpWidget(const SizedBox());
+        }
       },
     );
 

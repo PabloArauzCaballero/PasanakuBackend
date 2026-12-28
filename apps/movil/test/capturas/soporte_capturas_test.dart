@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../goldens/cargar_fuentes_de_aplicacion.dart';
 import '../widget/soporte/apoyo.dart';
+import '../widget/soporte/apoyo_de_reclamos.dart';
 
 /// Capturas de CU-160 y CU-52 con dobles declarados. No se versionan (regla 95.7): van a
 /// `.playwright/movil/soporte/` con `--update-goldens`.
@@ -144,6 +145,61 @@ void main() {
           _api,
           (t) => t.tap(find.text(TextosDeTickets.cerrar)),
         ),
+        '20-encuesta': (
+          '/soporte/tickets/$idTicket',
+          () => _api()
+            ..ticket = ticketDePrueba(
+              estado: EstadoDeTicket.cerrado,
+              sePuedeCalificar: true,
+            ),
+          (t) => t.tap(find.text(TextosDeTickets.encuestaEnviar)),
+        ),
+        '21-encuesta-hecha': (
+          '/soporte/tickets/$idTicket',
+          () => _api()
+            ..ticket = ticketDePrueba(
+              estado: EstadoDeTicket.cerrado,
+              puntaje: 4,
+            ),
+          null,
+        ),
+        '18-entrega-contestar': (
+          '/soporte/tickets/$idTicket',
+          () => ApiFalsa()
+            ..ticket = ticketDePrueba(
+              asunto: 'Un negocio dice que ya te entregó tu compra',
+              ultima: 0,
+              referencia: 'COMPRA',
+              reclamo: reclamoDeEntrega(),
+            )
+            ..mensajes = [],
+          null,
+        ),
+        '19-entrega-resuelta': (
+          '/soporte/tickets/$idTicket',
+          () => ApiFalsa()
+            ..ticket = ticketDePrueba(
+              asunto: 'Un negocio dice que ya te entregó tu compra',
+              estado: EstadoDeTicket.resuelto,
+              referencia: 'COMPRA',
+              reclamo: reclamoDeEntrega(
+                estado: 'RESUELTO',
+                resolucion: 'CLIENTE',
+              ),
+            )
+            ..mensajes = [
+              mensajeDePrueba(
+                1,
+                texto: 'Nunca vino. Lo esperé todo el martes.',
+              ),
+              mensajeDePrueba(
+                2,
+                mio: false,
+                texto: 'El negocio no mandó ninguna prueba de la entrega.',
+              ),
+            ],
+          null,
+        ),
         '12-reclamo': ('/pasanaku/reclamos/nuevo', _api, null),
       };
 
@@ -179,6 +235,28 @@ void main() {
           await foto(t, vista);
         });
       });
+
+      for (final (vista, items, estado) in [
+        ('15-mis-reclamos', reclamosVariados(), 200),
+        ('16-mis-reclamos-vacia', <Map<String, Object?>>[], 200),
+        ('17-mis-reclamos-error', <Map<String, Object?>>[], 0),
+      ]) {
+        testWidgets('$vista · $nombre · ${brillo.name}', (t) async {
+          tamano(t, vista.startsWith('15') ? Size(s.width, 1500) : s);
+          final servidor = ServidorDeReclamos()
+            ..paginas.add((estado, pagina(items)));
+          await t.pumpWidget(
+            montarSoporte(
+              '/pasanaku/reclamos',
+              api: _api(),
+              dio: servidor.dio(),
+              brillo: brillo,
+            ),
+          );
+          await t.pumpAndSettle();
+          await foto(t, vista);
+        });
+      }
 
       testWidgets('13-reclamo-hecho · $nombre · ${brillo.name}', (t) async {
         tamano(t, s);

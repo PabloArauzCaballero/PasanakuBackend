@@ -41,6 +41,14 @@
 #   AP-CU102-06  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, y hasta dos decimales
 #   AP-CU102-07  RECONFIRMACION_NO_ADMITIDA   · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago
 #   AP-CU102-08  ORDEN_REPETIDA               · ya hay una orden con ese numero
+#   AP-CU102-09  DOCUMENTO_SIN_IDENTIFICAR    · el documento no tiene letras ni numeros, o son todos ceros
+#   AP-CU102-10  CUENTA_NO_ADMITIDA           · R-CTB-60: el numero no lleva de 6 a 20 digitos, o no es un proveedor
+#   AP-CU102-11  CUENTA_YA_PROPUESTA          · R-CTB-60: ese proveedor ya tiene una cuenta esperando respuesta
+#   AP-CU102-12  MISMA_PERSONA_EN_LA_CUENTA   · R-CTB-60: la confirma otra persona que quien la propuso
+#   AP-CU102-13  CUENTA_SIN_RESOLVER          · esa cuenta no existe o ya se respondio
+#   AP-CU102-14  CUENTAS_NO_DISPONIBLES       · 503: falta la llave que las cifra o la espera antes de pagarles
+#   AP-CU102-15  NUMERO_NO_COINCIDE           · quien confirma la cuenta no escribio el mismo numero
+#   AP-CU102-16  MOTIVO_CON_EL_NUMERO         · el motivo o la entidad traen el numero de la cuenta
 #
 # CU-103 · Registrar y pagar una factura de proveedor
 #   AP-CU103-01  PERIODO_CERRADO              · retirado: la factura de un mes cerrado se carga en el mes abierto
@@ -52,9 +60,14 @@
 #   AP-CU103-07  MONEDA_DISTINTA              · R-CTB-12: el pago va en la moneda de la factura y esta en la de la orden
 #   AP-CU103-08  APROBACION_NO_ADMITIDA       · R-CTB-15: aprueba otra persona, una sola vez
 #   AP-CU103-09  COMPROBANTE_NO_ADMITIDO      · R-CTB-16: falta, esta repetido, o el pago es en efectivo
-#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, mayor que cero y hasta dos decimales
+#   AP-CU103-10  IMPORTE_NO_ADMITIDO          · mayor que cero y hasta dos decimales; al cargarla, por ahora solo BOB
 #   AP-CU103-11  SIN_AUTOR_CONOCIDO           · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta
 #   AP-CU103-12  SIN_PERIODO_DONDE_ASENTAR    · el mes de la factura cerro y no hay otro abierto
+#   AP-CU103-13  IVA_NO_ADMITIDO              · el IVA declarado no es menor que el total o lleva mas de dos decimales
+#   AP-CU103-14  FALTA_SEGUNDA_APROBACION     · la factura llega al tope y espera otra firma: no se paga
+#   AP-CU103-15  YA_INTERVINO                 · la segunda aprobacion la da quien no intervino antes
+#   AP-CU103-16  PAGO_POR_VOLVER_A_CARGAR     · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)
+#   AP-CU103-17  PROVEEDOR_EN_ESPERA          · R-CTB-60: su cuenta cambio y todavia no paso la espera
 #
 # CU-210 · Anular un documento de compra o de cobro (R-CTB-18)
 #   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
@@ -68,6 +81,19 @@
 #   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
 #   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otra anulacion
 #   AP-CU210-11  SIN_AUTOR_CONOCIDO           · no consta quien cargo la factura, abrio la cuenta o registro el cobro
+#   AP-CU210-12  YA_CORREGIDO                 · el pago ya es la correccion de otro
+#   AP-CU210-13  LO_PIDE_OTRA                 · quien registro el pago no pide corregirlo sin decir que no hay otra persona
+#   AP-CU211-01  TOPE_NO_ADMITIDO             · mayor que cero, dos decimales y desde hoy en adelante
+#   AP-CU211-02  CAMBIO_YA_PROPUESTO          · ya hay un tope esperando respuesta
+#   AP-CU211-03  MISMA_PERSONA                · lo confirma otra persona que quien lo propuso
+#   AP-CU211-04  NADA_QUE_RESOLVER            · no existe o ya se respondio
+#   AP-CU211-05  CAMBIO_LO_PROGRAMADO         · el tope programado no es el que se miro al proponer
+# CU-212 · Guardar el archivo de una factura (R-CTB-58)
+#   AP-CU212-01  SIN_FACTURA_O_ARCHIVO        · la factura o el archivo no existe, o la factura esta anulada
+#   AP-CU212-02  ARCHIVO_NO_ADMITIDO          · no es PDF, JPG ni PNG, o pasa de 8 MB
+#   AP-CU212-03  DEMASIADOS_ARCHIVOS          · la factura ya tiene cinco
+#   AP-CU212-04  ARCHIVO_ALTERADO             · lo guardado ya no da su huella: no se entrega
+#   AP-CU212-05  ALMACEN_NO_DISPONIBLE        · 503, el almacen de archivos no contesta
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -78,6 +104,8 @@
 #   AP-CU104-06  CLAVE_DE_OTRO_COBRO          · R-CTB-54: la clave ya se uso para otro cobro de esa cuenta
 #   AP-CU104-07  CUENTA_YA_ABIERTA            · una factura de publicidad tiene una sola cuenta (R-CTB-30)
 #   AP-CU104-08  CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)
+#   AP-CU104-09  IMPORTE_NO_ADMITIDO          · mayor que cero y hasta dos decimales
+#   AP-CU104-10  CUENTA_POR_CORREGIR          · R-CTB-59: publicidad corrigio su factura y la nota de credito todavia no entro
 #
 # CU-105 · Depreciar un activo fijo
 #   AP-CU105-01  DEPRECIACION_YA_CALCULADA    · ya hay cuota de ese activo en ese mes
@@ -114,7 +142,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.3.0
+  version: 2.0.0   # 2.0.0 (2026-12-27) = confirmar la cuenta de un proveedor exige `numeroCuenta` (incompatible); AP-CU102-15 y 16. Su unico consumidor es el backoffice, que cambia junto.
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -321,7 +349,8 @@ paths:
       summary: CU-102 · Da de alta un tercero comercial
       description: >-
         Exige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el
-        tercero que ya hay; con otro tipo devuelve AP-CU102-02.
+        tercero que ya hay; con otro tipo devuelve AP-CU102-02. Un documento sin letras ni numeros
+        devuelve AP-CU102-09.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -336,6 +365,68 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaTercero' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/terceros/{terceroId}/cuentas:
+    get:
+      operationId: listarCuentasDeProveedor
+      summary: CU-102 · Las cuentas bancarias de un proveedor, de la mas nueva a la mas vieja
+      description: >-
+        Exige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o
+        CONTABILIDAD_ERP_REPORTES. Del numero solo salen sus ultimos cuatro digitos.
+      parameters:
+        - $ref: '#/components/parameters/TerceroId'
+      responses:
+        '200':
+          description: Las ultimas veinte (vacia si no tiene ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentasDeProveedor' }
+    post:
+      operationId: proponerCuentaDeProveedor
+      summary: CU-102 · Propone la cuenta donde cobra un proveedor, que confirma otra persona
+      description: >-
+        Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. El numero se guarda cifrado y no se devuelve. Una
+        sola propuesta a la vez por proveedor (422 AP-CU102-11).
+      parameters:
+        - $ref: '#/components/parameters/TerceroId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCuentaDeProveedor' }
+      responses:
+        '201':
+          description: Propuesta, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCuentaDeProveedor' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU102-14. Falta la llave que las cifra. No escribio nada.
+
+  /erp/terceros/{terceroId}/cuentas/{cuentaId}/resolucion:
+    post:
+      operationId: resolverCuentaDeProveedor
+      summary: CU-102 · Confirma o descarta la cuenta propuesta
+      description: >-
+        Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. No la confirma quien la propuso (422 AP-CU102-12).
+        Confirmada, reemplaza a la anterior, y al proveedor no se le paga hasta `pagableDesde` (422 AP-CU103-17).
+      parameters:
+        - $ref: '#/components/parameters/TerceroId'
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeCuenta' }
+      responses:
+        '204':
+          description: Respondida
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU102-14. Falta definir la espera antes de pagarle. No escribio nada.
 
   /erp/proveedores:
     get:
@@ -700,7 +791,7 @@ paths:
         estado se derivan de los pagos registrados (la factura es append-only). aprobadaPorLaSesion la
         resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades.
         Cursor (fechaEmision, id) descendente. Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR,
-        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas.
+        CONTABILIDAD_ERP_PAGAR, CONTABILIDAD_ERP_REPORTES o CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Quien solo tiene CONTABILIDAD_ERP_PAGAR ve las aprobadas y las pagadas: ni las que esperan aprobacion ni las anuladas.
         Solo lee: no lleva Idempotency-Key. Cursor a medias (antesDe sin antesDeId o al reves) o estado desconocido: 422.
       parameters:
         - name: estados
@@ -773,6 +864,151 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaFactura' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /erp/facturas-de-proveedor/{facturaId}/segunda-aprobacion:
+    post:
+      operationId: aprobarOtraVezFacturaDeProveedor
+      summary: CU-103 · La segunda aprobacion de una compra que llega al tope
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. La da el sujeto del token, que no puede haber cargado, pedido ni
+        aprobado la compra, ni dado de alta al proveedor (422 AP-CU103-15). Recien con ella la factura se paga y su gasto va
+        al libro (R-CTB-55). Si la misma persona la repite, devuelve la factura como esta, sin hacer nada mas.
+      parameters:
+        - $ref: '#/components/parameters/FacturaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Factura APROBADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/facturas-de-proveedor/{facturaId}/archivos:
+    get:
+      operationId: listarArchivosDeFactura
+      summary: CU-212 · Los archivos de una factura, del primero al ultimo
+      description: Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Vacia si todavia no se subio ninguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivosDeFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    post:
+      operationId: subirArchivoDeFactura
+      summary: CU-212 · Sube el archivo de una factura
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. PDF, JPG o PNG de hasta 8 MB; el tipo se decide por los primeros bytes (422
+        AP-CU212-02). Hasta cinco por factura (422 AP-CU212-03) y ninguno en una anulada (422 AP-CU212-01). El mismo archivo
+        subido dos veces queda una vez. No se cambia ni se borra (R-CTB-58).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardado; devuelve los archivos de la factura
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchivosDeFactura' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU212-05 · el almacen de archivos no contesta
+
+  /erp/facturas-de-proveedor/{facturaId}/archivos/{archivoId}:
+    get:
+      operationId: descargarArchivoDeFactura
+      summary: CU-212 · Descarga un archivo de la factura
+      description: >-
+        Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR, CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES. Deja rastro de quien lo
+        descargo. Si lo guardado ya no da su huella no se entrega (422 AP-CU212-04).
+      parameters:
+        - { name: facturaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: archivoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los bytes, siempre como descarga
+          headers:
+            X-Hash-Contenido:
+              description: SHA-256 del archivo entregado
+              schema: { type: string }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU212-05 · el almacen de archivos no contesta
+
+  /erp/topes-de-compra:
+    get:
+      operationId: consultarTopesDeCompra
+      summary: CU-211 · Desde que importe una compra lleva dos aprobaciones, y los ultimos cambios
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE, CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR,
+        CONTABILIDAD_ERP_PAGAR o CONTABILIDAD_ERP_REPORTES.
+      responses:
+        '200':
+          description: El tope que rige hoy (nulo si no hay) y los ultimos veinte
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TopesDeCompra' }
+    post:
+      operationId: proponerTopeDeCompra
+      summary: CU-211 · Propone un tope nuevo, que confirma otra persona
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. Rige desde hoy o despues (422 AP-CU211-01) y solo hay un cambio
+        esperando a la vez (422 AP-CU211-02). Si hay uno PROGRAMADO se manda su id en `cancelaTopeId`: al confirmarse este, aquel
+        queda CANCELADO. Si no coincide con el que hay, 422 AP-CU211-05.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTope' }
+      responses:
+        '201':
+          description: Propuesto, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaTope' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/topes-de-compra/{topeId}/resolucion:
+    post:
+      operationId: resolverTopeDeCompra
+      summary: CU-211 · Confirma o descarta un tope propuesto
+      description: >-
+        Exige CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE. No lo confirma quien lo propuso (422 AP-CU211-03), ni nadie si lo
+        programado cambio desde entonces (422 AP-CU211-05): se descarta y se propone de nuevo.
+      parameters:
+        - { name: topeId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeTope' }
+      responses:
+        '204':
+          description: Respondido
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /erp/facturas-de-proveedor/{facturaId}/pagos:
     get:
       operationId: listarPagosDeFactura
@@ -826,7 +1062,7 @@ paths:
           required: false
           schema:
             type: array
-            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
+            items: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA, ACREDITADA] }
             minItems: 1
             maxItems: 5
           style: form
@@ -1100,6 +1336,7 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    TerceroId: { name: terceroId, in: path, required: true, schema: { type: string, format: uuid } }
     FacturaId:
       name: facturaId
       in: path
@@ -1127,6 +1364,24 @@ components:
       required: [motivo]
       properties:
         motivo: { type: string, minLength: 1, maxLength: 300 }
+    ArchivoDeFactura:
+      type: object
+      additionalProperties: false
+      required: [archivoId, tipoContenido, tamanoBytes, subidoEn]
+      properties:
+        archivoId: { type: string, format: uuid }
+        tipoContenido: { type: string, enum: [application/pdf, image/jpeg, image/png] }
+        tamanoBytes: { type: integer, minimum: 1 }
+        subidoEn: { type: string, format: date-time }
+    ArchivosDeFactura:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 5
+          items: { $ref: '#/components/schemas/ArchivoDeFactura' }
     EntradaAnulacionDePago:
       type: object
       additionalProperties: false
@@ -1135,9 +1390,16 @@ components:
         motivo: { type: string, minLength: 1, maxLength: 300 }
         caso:
           type: string
-          enum: [DINERO_VOLVIO, NUNCA_SALIO]
-          description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite.
+          enum: [DINERO_VOLVIO, NUNCA_SALIO, DATO_EQUIVOCADO]
+          description: >-
+            DINERO_VOLVIO exige numeroDevolucion; los otros dos no lo admiten. DATO_EQUIVOCADO: el dinero salio y el pago se
+            cargo mal; una vez anulado se vuelve a cargar, una sola vez, y puede repetir su comprobante (R-CTB-57).
         numeroDevolucion: { type: string, maxLength: 40 }
+        sinOtraPersona:
+          type: boolean
+          description: >-
+            Solo con DATO_EQUIVOCADO y si lo pide quien registro el pago: deja dicho que no hay otra persona que lo pida. Sin
+            esto, 422 AP-CU210-13. Queda guardado y lo ve quien confirma.
     EntradaAnulacionDeCobro:
       type: object
       additionalProperties: false
@@ -1149,6 +1411,102 @@ components:
           enum: [DINERO_VOLVIO, NUNCA_ENTRO]
           description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_ENTRO no lo admite.
         numeroDevolucion: { type: string, maxLength: 40 }
+    TopesDeCompra:
+      type: object
+      additionalProperties: false
+      required: [moneda, ultimos]
+      properties:
+        vigente:
+          type: [string, 'null']
+          description: El importe desde el que rige hoy, como cadena decimal; nulo si no hay tope y no se pide otra firma.
+        moneda: { type: string }
+        ultimos:
+          type: array
+          items: { $ref: '#/components/schemas/TopeDeCompra' }
+    TopeDeCompra:
+      type: object
+      additionalProperties: false
+      required: [topeId, monto, vigenteDesde, estado, motivo, propuestoEn, propuestoPorLaSesion]
+      properties:
+        topeId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Monto' }
+        vigenteDesde: { type: string, format: date }
+        estado: { type: string, enum: [PROVISORIO, PENDIENTE, PROGRAMADO, CONFIRMADO, CANCELADO, DESCARTADO] }
+        motivo: { type: string }
+        propuestoEn: { type: string, format: date-time }
+        propuestoPorLaSesion: { type: boolean, description: Quien lo propuso no lo confirma }
+        cancelaTopeId: { type: [string, 'null'], format: uuid, description: El programado que cancela al confirmarse }
+    EntradaTope:
+      type: object
+      additionalProperties: false
+      required: [monto, vigenteDesde, motivo]
+      properties:
+        monto: { type: string, pattern: '^\d{1,12}\.\d{2}$' }
+        vigenteDesde: { type: string, format: date }
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+        cancelaTopeId: { type: string, format: uuid, description: El que esta PROGRAMADO, si hay }
+    SalidaTope:
+      type: object
+      additionalProperties: false
+      required: [topeId]
+      properties:
+        topeId: { type: string, format: uuid }
+    TipoDeCuentaBancaria: { type: string, enum: [CORRIENTE, AHORRO] }
+    EntradaCuentaDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [entidadFinanciera, tipoCuenta, numeroCuenta, moneda, motivo]
+      properties:
+        entidadFinanciera: { type: string, minLength: 2, maxLength: 60 }
+        tipoCuenta: { $ref: '#/components/schemas/TipoDeCuentaBancaria' }
+        numeroCuenta: { type: string, pattern: '^\d{6,20}$', description: Se guarda cifrado y no se devuelve }
+        moneda: { type: string, enum: [BOB, USD] }
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+    SalidaCuentaDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [cuentaId]
+      properties:
+        cuentaId: { type: string, format: uuid }
+    EntradaResolucionDeCuenta:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [CONFIRMADA, DESCARTADA] }
+        numeroCuenta: { type: string, pattern: '^\d{6,20}$', description: 'Obligatorio para CONFIRMADA: quien confirma lo reescribe entero y se compara. No se devuelve (422 AP-CU102-15)' }
+    CuentasDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CuentaDeProveedor' }
+    CuentaDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, entidadFinanciera, tipoCuenta, numeroEnmascarado, moneda, motivo, estado, propuestaEn, propuestaPorLaSesion]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        entidadFinanciera: { type: string }
+        tipoCuenta: { $ref: '#/components/schemas/TipoDeCuentaBancaria' }
+        numeroEnmascarado: { type: string, description: 'Solo los ultimos cuatro digitos, como ****1234' }
+        moneda: { type: string }
+        motivo: { type: string }
+        estado:
+          type: string
+          enum: [PENDIENTE, EN_ESPERA, VIGENTE, REEMPLAZADA, DESCARTADA]
+          description: EN_ESPERA es la confirmada a la que todavia no se le paga
+        propuestaEn: { type: string, format: date-time }
+        propuestaPorLaSesion: { type: boolean, description: Quien la propuso no la confirma }
+        pagableDesde: { type: [string, 'null'], format: date-time, description: Desde cuando se le paga; nulo si no se confirmo }
+    EntradaResolucionDeTope:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [CONFIRMADO, DESCARTADO] }
     SalidaAnulacion:
       type: object
       additionalProperties: false
@@ -1177,11 +1535,14 @@ components:
         motivo: { type: string }
         caso:
           type: [string, 'null']
-          description: DINERO_VOLVIO o NUNCA_SALIO en un pago; DINERO_VOLVIO o NUNCA_ENTRO en un cobro; null en lo demas.
+          description: DINERO_VOLVIO, NUNCA_SALIO o DATO_EQUIVOCADO en un pago; DINERO_VOLVIO o NUNCA_ENTRO en un cobro; null en lo demas.
         solicitadaEn: { type: string, format: date-time }
         pedidaPorLaSesion:
           type: boolean
           description: Cierto si la pidio el sujeto del token (no la puede confirmar).
+        sinOtraPersona:
+          type: boolean
+          description: Cierto si la pidio quien registro el pago y dejo dicho que no habia otra persona (R-CTB-57).
     PaginaDeAnulaciones:
       type: object
       additionalProperties: false
@@ -1209,6 +1570,16 @@ components:
         anulacionSinAsentar:
           type: boolean
           description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
+        reemplazaA:
+          type: [string, 'null']
+          format: uuid
+          description: El pago anulado al que este corrige (R-CTB-57); nulo si no corrige ninguno.
+        porReemplazar:
+          type: boolean
+          description: Cierto si se anulo por un dato equivocado y falta volver a cargarlo.
+        registradoPorLaSesion:
+          type: boolean
+          description: Cierto si lo registro el sujeto del token.
     PagosDeFactura:
       type: object
       additionalProperties: false
@@ -1293,6 +1664,9 @@ components:
         estado: { type: string, enum: [ABIERTO, EN_CIERRE, CERRADO] }
         fechaInicio: { type: string, format: date }
         fechaFin: { type: string, format: date }
+        facturasSinSegundaAprobacion:
+          type: integer
+          description: Facturas del mes que esperan la segunda aprobacion. No frenan el cierre; su gasto pasaria al mes abierto.
         facturasSinAprobar:
           type: integer
           minimum: 0
@@ -1471,12 +1845,20 @@ components:
           type: boolean
           description: Cierto si el sujeto del token pidio la orden de esta factura (no puede aprobarla, R-CTB-15).
         asientoContableId: { type: [string, 'null'], format: uuid }
+        ivaDeclarado: { $ref: '#/components/schemas/Dinero' }
+        esperaSegundaAprobacion:
+          type: boolean
+          description: Cierto si ya la aprobo una persona y por su importe falta otra (R-CTB-55); su estado sigue REGISTRADA.
+        compraPartida: { $ref: '#/components/schemas/Dinero' }
         sinAsignar:
           type: boolean
           description: Cierto si su gasto no se sumo a ningun presupuesto (sin centro, sin cuenta o sin partida, R-CTB-51).
         anulacionSinAsentar:
           type: boolean
           description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
+        pagoPorReemplazar:
+          type: boolean
+          description: Cierto si un pago suyo se anulo por un dato equivocado y falta volver a cargarlo; hasta entonces no admite otro.
     PaginaDeCuentasPorCobrar:
       type: object
       additionalProperties: false
@@ -1499,9 +1881,12 @@ components:
         terceroComercialId: { type: [string, 'null'], format: uuid }
         terceroRazonSocial: { type: [string, 'null'] }
         fechaVencimiento: { type: string, format: date }
-        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA] }
+        estado: { type: string, enum: [PENDIENTE, COBRADA_PARCIAL, COBRADA, INCOBRABLE, ANULADA, ACREDITADA] }
         monto: { $ref: '#/components/schemas/Dinero' }
         cobrado: { $ref: '#/components/schemas/Dinero' }
+        acreditado:
+          description: Lo que le bajaron sus notas de credito (R-CTB-59). El saldo es monto menos cobrado menos acreditado.
+          $ref: '#/components/schemas/Dinero'
         saldoPendiente: { $ref: '#/components/schemas/Dinero' }
         anulacionPendiente:
           type: boolean
@@ -1698,6 +2083,10 @@ components:
         monto: { $ref: '#/components/schemas/Monto' }
         moneda: { type: string, enum: [BOB, USD] }
         cuentaGastoId: { type: string, format: uuid }
+        ivaDeclarado:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: El IVA que dice la factura, en su moneda. Se guarda como viene, no se calcula. Menor que el monto (422 AP-CU103-13).
         aprobar:
           type: boolean
           default: false
@@ -1716,6 +2105,9 @@ components:
         monto: { $ref: '#/components/schemas/Monto' }
         montoPagado: { $ref: '#/components/schemas/Monto' }
         saldoPendiente: { $ref: '#/components/schemas/Monto' }
+        esperaSegundaAprobacion:
+          type: boolean
+          description: Cierto si falta la segunda aprobacion (R-CTB-55).
         asientoContableId:
           type: [string, 'null']
           format: uuid
@@ -1742,6 +2134,11 @@ components:
           description: >-
             El numero de la transferencia o del cheque. Obligatorio y sin repetir (R-CTB-16): si falta o ya
             respalda otro pago, 422 AP-CU103-09.
+        corrigeAlAnulado:
+          type: boolean
+          description: >-
+            Cierto si este pago vuelve a cargar el que se anulo por un dato equivocado (R-CTB-57). Obligatorio mientras la factura
+            tenga uno por volver a cargar, y no admitido si no lo tiene: 422 AP-CU103-16.
     EntradaCuentaPorCobrar:
       type: object
       additionalProperties: false

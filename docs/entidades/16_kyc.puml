@@ -55,6 +55,9 @@ entity "documento_identidad" as docid {
   url_anverso : VARCHAR(255) <<NULL, llega con la foto, no con el alta>>
   url_reverso : VARCHAR(255) <<NULL>>
   hash_archivo : VARCHAR(64) <<NULL, es el hash del anverso>>
+  huella_numero : VARCHAR(64) <<NULL, IDX, resumen con clave del numero (condicion 125)>>
+  huella_completa : VARCHAR(64) <<NULL, idem con extension y complemento>>
+  huella_clave : VARCHAR(16) <<NULL, con que clave se calcularon>>
   estado : VARCHAR(20) <<CK>>
 }
 

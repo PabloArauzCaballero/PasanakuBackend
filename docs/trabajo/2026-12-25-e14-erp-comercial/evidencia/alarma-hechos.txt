@@ -1,0 +1,12 @@
+2026-12-25 · claude/e14-alarma-hechos-20261225 56a63aaeb (H2.S2.M48, condición 217), sobre f154a67e1
+
+gradlew :servicios:nucleo-financiero:check integrationTest, comun-pruebas:check, testBarrido  BUILD SUCCESSFUL · 1096 de integración, 0 fallas
+controles de Python del CI  R=0 · humo OK=186 FALLA=0 · esquema dos veces rc=0
+
+Con el rol de las alarmas (SET LOCAL ROLE rol_alarmas), tres pagos esperando y un cobro que no llegó:
+  detector  -> 4
+  evidencia -> NO_LLEGO | COBRO_REGISTRADO | 1  ·  EN_ESPERA | PAGO_REGISTRADO | 3
+  SELECT count(*) FROM nucleo_financiero.hecho_contable_recibido -> permission denied
+
+No cubierto: probar_con_el_rol.py y el envío del aviso, que llegan con #1164; el rol se creó a mano en la base de ensayo. Un aviso del
+mismo documento con otro importe va a la cola muerta y no lo cuenta: el libro ya tiene su asiento.

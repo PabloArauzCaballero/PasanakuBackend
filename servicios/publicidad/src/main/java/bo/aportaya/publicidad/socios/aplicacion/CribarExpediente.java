@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Persona;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
+import bo.aportaya.publicidad.socios.dominio.ControlEnListas;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Beneficiario;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Pedido;
@@ -13,13 +14,16 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -34,6 +38,8 @@ public class CribarExpediente {
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final CargaDelExpedienteRepositorio carga;
+    private final ControlesEnListasRepositorio controles;
+    private final FrenoDelNegocio freno;
     private final ExpedientesDeSocio lectura;
     private final AccesosDeIdentidad identidad;
     private final CribadoDeCumplimiento cribado;
@@ -43,6 +49,8 @@ public class CribarExpediente {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             CargaDelExpedienteRepositorio carga,
+            ControlesEnListasRepositorio controles,
+            FrenoDelNegocio freno,
             ExpedientesDeSocio lectura,
             AccesosDeIdentidad identidad,
             CribadoDeCumplimiento cribado,
@@ -50,6 +58,8 @@ public class CribarExpediente {
         this.tx = tx;
         this.expedientes = expedientes;
         this.carga = carga;
+        this.controles = controles;
+        this.freno = freno;
         this.lectura = lectura;
         this.identidad = identidad;
         this.cribado = cribado;
@@ -77,6 +87,7 @@ public class CribarExpediente {
                 .stream()
                 .findFirst()
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
+        OffsetDateTime pedidoEn = ahora();
         var resultado = cribado.cribar(
                         new Pedido(
                                 socioId,
@@ -87,6 +98,20 @@ public class CribarExpediente {
                         clave)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         int guardado = tx.en(ctx, dsl -> {
+            // Se anota siempre: si mientras tanto cambio el representante, lo que se encontro no se pierde (R-PUB-35).
+            anotar(
+                    dsl,
+                    ctx,
+                    pedidoEn,
+                    new ControlEnListas.Nuevo(
+                            socioId,
+                            resultado.cribadoId(),
+                            true,
+                            f.razonSocial(),
+                            f.nit(),
+                            f.representanteLegalId(),
+                            resultado.resultado(),
+                            resultado.listasSimuladas()));
             int n = mismaEmpresa(f, expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado))
                     ? expedientes.guardarCribado(
                             dsl,
@@ -99,6 +124,7 @@ public class CribarExpediente {
                     : 0;
             if (n == 1) {
                 carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.CRIBADO, ahora());
+                controles.observarSiEstaFrenado(dsl, socioId, ahora());
             }
             return n;
         });
@@ -126,6 +152,7 @@ public class CribarExpediente {
     private void cribar(Ficha f, BeneficiarioFinal b, String clave, ContextoSesion ctx) {
         String propia = UUID.nameUUIDFromBytes((clave + ":" + b.id()).getBytes(StandardCharsets.UTF_8))
                 .toString();
+        OffsetDateTime pedidoEn = ahora();
         var r = cribado.cribar(
                         new Pedido(
                                 f.socioId(),
@@ -136,12 +163,34 @@ public class CribarExpediente {
                         propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
+            anotar(
+                    dsl,
+                    ctx,
+                    pedidoEn,
+                    new ControlEnListas.Nuevo(
+                            f.socioId(),
+                            r.cribadoId(),
+                            false,
+                            b.nombre(),
+                            b.documento(),
+                            null,
+                            r.resultado(),
+                            r.listasSimuladas()));
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (mismaEmpresa(f, actual) && !CU143AltaDeSocioConKyb.yaResuelto(actual)) {
                 carga.guardarCribado(dsl, b.id(), r.cribadoId(), r.resultado(), r.listasSimuladas());
             }
             return null;
         });
+    }
+
+    /** Un control puede confirmar o aclarar una coincidencia que cumplimiento ya habia informado: el freno avisa si cambia. */
+    private void anotar(DSLContext dsl, ContextoSesion ctx, OffsetDateTime pedidoEn, ControlEnListas.Nuevo control) {
+        freno.avisando(
+                dsl,
+                control.socioId(),
+                UUID.fromString(ctx.traza().id()),
+                () -> controles.anotarYAclarar(dsl, control, pedidoEn, ahora()));
     }
 
     private static boolean mismaEmpresa(Ficha a, Ficha b) {

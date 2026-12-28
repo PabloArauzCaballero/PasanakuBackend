@@ -75,7 +75,7 @@ class CU134StepUpConRolRealTest extends EscenarioDeCU134 {
                 "10.0.0.1",
                 como(operador)));
 
-        assertThat(dato).contains(telefonoDe(participante));
+        assertThat(dato.map(CU134ConsultarParticipante.DatoCompleto::valor)).contains(telefonoDe(participante));
         assertThat(consumidas(jti)).isEqualTo(1);
     }
 

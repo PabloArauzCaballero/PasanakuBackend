@@ -12,7 +12,14 @@ import 'textos_de_tickets.dart';
 /// Escribir en el ticket: texto, foto o los dos, uno por vez. Si no sale, lo escrito y la
 /// foto quedan puestos y se dice por qué (95.3.3); tocar enviar reintenta lo mismo.
 class RedactorDeSoporte extends ConsumerStatefulWidget {
-  const RedactorDeSoporte({super.key, required this.enviar});
+  const RedactorDeSoporte({
+    super.key,
+    required this.enviar,
+    this.conFoto = true,
+  });
+
+  /// Falso con la cuenta suspendida: el servidor no acepta fotos ahí.
+  final bool conFoto;
   final Future<void> Function(String? texto, String? rutaDeFoto) enviar;
 
   @override
@@ -125,11 +132,12 @@ class _Estado extends ConsumerState<RedactorDeSoporte> {
                 ),
               Row(
                 children: [
-                  BotonIcono(
-                    icono: IconosDeMarca.galeria,
-                    etiqueta: TextosDeTickets.adjuntar,
-                    onPressed: _enviando ? null : _adjuntar,
-                  ),
+                  if (widget.conFoto)
+                    BotonIcono(
+                      icono: IconosDeMarca.galeria,
+                      etiqueta: TextosDeTickets.adjuntar,
+                      onPressed: _enviando ? null : _adjuntar,
+                    ),
                   const SizedBox(width: Espacio.s2),
                   Expanded(
                     child: TextField(

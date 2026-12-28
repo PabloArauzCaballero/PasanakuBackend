@@ -142,8 +142,8 @@ export const ErroresCU27 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `restriccion.aplicada` | Notificación con motivo y monto para levantarla | `COBRANZA_GESTIONAR` |
-| `restriccion.levantada` | Notificación y rehabilitación inmediata | Automático al saldar |
+| `restriccion.aplicada` (`garantia.usuario_restringido`) | Aviso por la app, el teléfono y el correo: quedó limitada, hasta cuándo y que pagar sigue abierto. Ni el motivo escrito ni el monto van en el aviso: se ven en la app, en «Tus casos». Pacto `garantia-notificaciones-usuario-restringido` | `COBRANZA_GESTIONAR` |
+| `restriccion.levantada` (`garantia.restriccion_levantada`) | Aviso y rehabilitación inmediata. Si llega antes que el de restringida, ese ya no sale. Pacto `garantia-notificaciones-restriccion-levantada` | Automático al saldar |
 | — | Trabajo diario que vence restricciones cumplidas y revisa saldos cero | — |
 
 ## Interfaz

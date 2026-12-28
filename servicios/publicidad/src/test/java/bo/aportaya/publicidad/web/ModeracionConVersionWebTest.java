@@ -52,6 +52,9 @@ class ModeracionConVersionWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    bo.aportaya.publicidad.aplicacion.CU114CorregirFactura correccionDeFactura;
+
+    @MockitoBean
     private PropiedadDeAnunciante propiedad;
 
     @MockitoBean

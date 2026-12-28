@@ -8,9 +8,9 @@ clase: FacturaProveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 17
+columnas: 18
 fk_salientes: 7
-fk_entrantes: 4
+fk_entrantes: 6
 append_only: true
 ---
 
@@ -39,6 +39,7 @@ append_only: true
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `correccion_de` | UUID | — | sí | NULL |
 | `cuenta_gasto_id` | UUID | FK | sí | FK, NULL, M3 |
+| `iva_declarado` | DECIMAL(14,2) | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -47,6 +48,7 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_factura_proveedor_aprobacion` | CHECK | `aprobada_por`, `estado` |
+| `ck_factura_proveedor_iva` | CHECK | `iva_declarado`, `monto` |
 | `ck_factura_proveedor_pagado` | CHECK | `monto`, `monto_pagado` |
 | `ck_factura_proveedor_vencimiento` | CHECK | `fecha_emision`, `fecha_vencimiento` |
 | `uq_factura_proveedor_numero` | UNIQUE | expresión |
@@ -69,12 +71,14 @@ append_only: true
 | --- | --- | :-: | --- |
 | [[activo_fijo]] | `factura_proveedor_id` | 13 | [[activo_fijo.factura_proveedor_id → factura_proveedor]] |
 | [[aprobacion_factura_proveedor]] | `factura_proveedor_id` | 13 | [[aprobacion_factura_proveedor.factura_proveedor_id → factura_proveedor]] |
+| [[archivo_de_factura]] | `factura_proveedor_id` | 13 | [[archivo_de_factura.factura_proveedor_id → factura_proveedor]] |
 | [[ejecucion_presupuestaria]] | `factura_proveedor_id` | 13 | [[ejecucion_presupuestaria.factura_proveedor_id → factura_proveedor]] |
 | [[pago_a_proveedor]] | `factura_proveedor_id` | 13 | [[pago_a_proveedor.factura_proveedor_id → factura_proveedor]] |
+| [[segunda_aprobacion_factura]] | `factura_proveedor_id` | 13 | [[segunda_aprobacion_factura.factura_proveedor_id → factura_proveedor]] |
 
 ## Entidades vecinas
 
-[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[tercero_comercial]] · [[usuario]]
+[[activo_fijo]] · [[aprobacion_factura_proveedor]] · [[archivo_de_factura]] · [[asiento_contable]] · [[centro_costo]] · [[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[orden_compra]] · [[pago_a_proveedor]] · [[segunda_aprobacion_factura]] · [[tercero_comercial]] · [[usuario]]
 
 ## Ver también
 

@@ -5,8 +5,8 @@ import java.time.Duration;
 /**
  * HTML autocontenido del OTP. La animacion tiene una presentacion estatica segura.
  *
- * <p>El mismo correo sirve para dos cosas distintas, y el texto tiene que decir cual:
- * confirmar el correo en el alta, o entrar a la cuenta. Un aviso de "confirma que este
+ * <p>El mismo correo sirve para cosas distintas, y el texto tiene que decir cual:
+ * confirmar el correo en el alta, entrar a la cuenta, o confirmar un acto con la sesion abierta. Un aviso de "confirma que este
  * correo te pertenece" que llega cuando nadie se esta registrando hace que la persona
  * lo ignore justo cuando alguien esta usando su contrasena.
  */
@@ -34,13 +34,54 @@ public final class PlantillaCorreoDeVerificacion {
                 "Elegi una clave nueva",
                 "Escribe estos ocho digitos en AportaYa para cambiar la clave de tu cuenta.",
                 "Recibiste este correo porque alguien pidio cambiar la clave de tu cuenta.<br>"
-                        + "Si no fuiste tu, no hagas nada: sin este codigo la clave no cambia.");
+                        + "Si no fuiste tu, no hagas nada: sin este codigo la clave no cambia."),
+        CORREO_NUEVO(
+                "Confirma tu correo para recuperar tu cuenta",
+                "Recuperar tu cuenta",
+                "Confirma este correo",
+                "Escribe estos ocho digitos en AportaYa para seguir con el pedido de recuperar tu cuenta.",
+                "Recibiste este correo porque alguien pidio recuperar una cuenta y puso esta direccion.<br>"
+                        + "Si no fuiste tu, puedes ignorarlo con seguridad."),
+        RETIRO("retirar plata", "Retiro de plata"),
+        PAGO_QR("pagar con QR", "Pago con QR"),
+        TRANSFERENCIA("transferir plata", "Transferencia de plata"),
+        COMPRA("pagar una compra", "Pago de una compra"),
+        CUENTA_DESTINO("cambiar la cuenta donde cobras", "Cuenta donde cobras"),
+        CAMBIO_CUENTA("cambiar datos de tu cuenta", "Cambio en tu cuenta"),
+        ADMIN("firmar una operacion del backoffice", "Firma de operador"),
+        /** Un proposito nuevo sin texto propio: no miente diciendo que es para entrar. */
+        CONFIRMACION("confirmar una operacion", "Confirmar una operacion");
 
         private final String asunto;
         private final String etiqueta;
         private final String titulo;
         private final String instruccion;
         private final String pie;
+
+        /** Los de confirmar un acto con la sesion abierta: dicen cual, nunca a quien ni cuanto. */
+        Motivo(String acto, String etiqueta) {
+            this(
+                    "Tu codigo para " + acto,
+                    etiqueta,
+                    "Tu codigo para " + acto,
+                    "Escribe estos seis digitos en AportaYa solo si estas por " + acto + ".",
+                    "Recibiste este correo porque desde tu cuenta se pidio " + acto + ".<br>"
+                            + "Si no fuiste tu, no compartas el codigo y cambia tu contrasena: sin el no se hace nada.");
+        }
+
+        /** El del acto que pide {@code proposito}, tal como viaja en el contrato. */
+        public static Motivo paraConfirmar(String proposito) {
+            return switch (proposito) {
+                case "RETIRO" -> RETIRO;
+                case "PAGO_QR" -> PAGO_QR;
+                case "TRANSFERENCIA" -> TRANSFERENCIA;
+                case "COMPRA" -> COMPRA;
+                case "CUENTA_DESTINO" -> CUENTA_DESTINO;
+                case "CAMBIO_CUENTA" -> CAMBIO_CUENTA;
+                case "ADMIN" -> ADMIN;
+                default -> CONFIRMACION;
+            };
+        }
 
         Motivo(String asunto, String etiqueta, String titulo, String instruccion, String pie) {
             this.asunto = asunto;
@@ -78,7 +119,8 @@ public final class PlantillaCorreoDeVerificacion {
     }
 
     public static String html(String codigo, Duration vigencia, Motivo motivo) {
-        int largo = motivo == Motivo.CLAVE_OLVIDADA ? DIGITOS_DE_CLAVE_OLVIDADA : DIGITOS;
+        int largo =
+                motivo == Motivo.CLAVE_OLVIDADA || motivo == Motivo.CORREO_NUEVO ? DIGITOS_DE_CLAVE_OLVIDADA : DIGITOS;
         if (codigo == null || !codigo.matches("\\d{" + largo + "}")) {
             throw new IllegalArgumentException("El codigo de correo debe tener " + largo + " digitos");
         }

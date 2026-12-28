@@ -7,6 +7,9 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(
         properties = {
             "ERP_SERVICIO_CLAVE=",
+            "ARCHIVOS_URL=http://localhost:1",
+            "ARCHIVOS_USUARIO=prueba",
+            "ARCHIVOS_CLAVE=prueba",
         })
 class ArranqueYRecorridoDelContratoTest extends PruebaDelRecorridoDelContrato {
 

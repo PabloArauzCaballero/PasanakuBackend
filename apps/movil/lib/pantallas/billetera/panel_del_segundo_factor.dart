@@ -103,6 +103,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
     final sinSalidaPorCodigo =
         falla == FallaDelSegundoFactor.sinFactorInscripto ||
         falla == FallaDelSegundoFactor.enEnfriamiento ||
+        falla == FallaDelSegundoFactor.cuentaEnEspera ||
         falla == FallaDelSegundoFactor.demasiadosIntentos;
     final puedeEscribir = conCodigo && !vencido;
     final espera = _segundosParaReenviar();

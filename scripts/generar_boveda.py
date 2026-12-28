@@ -64,6 +64,8 @@ APPEND_ONLY = {
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
     "enlace_asiento_documento", "aprobacion_factura_proveedor", "reconfirmacion_de_autor",
     "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
+    "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura", "nota_de_credito", "correccion_de_publicidad",
+    "cuenta_de_proveedor", "resolucion_de_cuenta_de_proveedor",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
@@ -176,6 +178,7 @@ POR_MODULO = {
     ("14", "categoria_id"): "categoria_comercial",
     # MKT Ola 2 (CU-143): mismo mapa que modelo.py.
     ("14", "representante_legal_id"): "usuario",
+    ("14", "representante_id"): "usuario",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(

@@ -34,10 +34,14 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
     void roles() {
         for (String rol :
                 List.of("SUPER_ADMIN", "SOPORTE", "TESORERIA", "PARTICIPANTE", "SERVICIO_KYC", "ANUNCIANTE")) {
+            // La base de prueba no trae las semillas: la clase se pone como la pone el catalogo.
             siembra.execute(
                     "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) ON CONFLICT (codigo) DO NOTHING",
                     rol,
                     "Rol " + rol);
+            siembra.execute(
+                    "UPDATE identidad.rol SET clase_catalogo = 'RAIZ' WHERE codigo = ? AND codigo IN ('SUPER_ADMIN', 'SOPORTE', 'TESORERIA')",
+                    rol);
         }
         dominio = UUID.randomUUID() + ".example";
         casilla = "persona@" + dominio;
@@ -45,11 +49,11 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
-            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol interno tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
+            "Dado una casilla para todos los roles · Cuando corre la siembra · Entonces cada rol raíz tiene una persona invitada con su alias · Y nadie tiene contraseña guardada")
     void invitaUnaPersonaPorRol() {
         Map<Resultado, Integer> cuentas = sembrador(emisor).ejecutar("*=" + casilla);
 
-        int roles = rolesInternos();
+        int roles = rolesRaiz();
         assertThat(cuentas).containsExactlyEntriesOf(Map.of(Resultado.INVITADO, roles));
         assertThat(sembrados()).isEqualTo(roles);
         assertThat(correo.enlaces).hasSize(roles).doesNotHaveDuplicates();
@@ -183,11 +187,8 @@ class CU197SiembraTest extends BaseDeAccesoDeOperador {
         return contar("SELECT count(*) FROM identidad.usuario WHERE correo LIKE ?", "%@" + dominio);
     }
 
-    private int rolesInternos() {
+    private int rolesRaiz() {
         return contar(
-                """
-                SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL
-                AND codigo NOT IN ('PARTICIPANTE','ORGANIZADOR','ANUNCIANTE') AND codigo NOT LIKE 'SERVICIO\\_%'
-                """);
+                "SELECT count(*) FROM identidad.rol WHERE es_sistema AND ambito = 'GLOBAL' AND retirado_en IS NULL AND clase_catalogo = 'RAIZ'");
     }
 }

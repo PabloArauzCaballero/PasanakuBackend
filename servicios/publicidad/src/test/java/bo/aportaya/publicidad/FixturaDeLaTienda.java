@@ -65,6 +65,9 @@ final class FixturaDeLaTienda {
         creadas.push(new String[] {"DELETE FROM publicidad.socio_comercial WHERE id = ?", id.toString()});
         if ("ACTIVO".equals(estado)) {
             base.verificar(id);
+            creadas.push(
+                    new String[] {"DELETE FROM publicidad.cribado_de_socio WHERE socio_comercial_id = ?", id.toString()
+                    });
             creadas.push(new String[] {
                 "DELETE FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", id.toString()
             });

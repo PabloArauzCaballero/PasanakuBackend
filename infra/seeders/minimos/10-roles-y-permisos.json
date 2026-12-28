@@ -7,6 +7,9 @@
       "conflicto": [
         "codigo"
       ],
+      "actualizar": [
+        "clase_catalogo"
+      ],
       "filas": [
         {
           "codigo": "ADMIN_PLATAFORMA",
@@ -18,6 +21,7 @@
         },
         {
           "codigo": "OFICIAL_CUMPLIMIENTO",
+          "clase_catalogo": "RAIZ",
           "nombre": "Oficial de cumplimiento",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -34,6 +38,7 @@
         },
         {
           "codigo": "AUDITOR_INTERNO",
+          "clase_catalogo": "RAIZ",
           "nombre": "Auditor interno",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -42,6 +47,7 @@
         },
         {
           "codigo": "RESPONSABLE_RIESGOS",
+          "clase_catalogo": "RAIZ",
           "nombre": "Responsable de gestión de riesgos",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -50,6 +56,7 @@
         },
         {
           "codigo": "RESPONSABLE_SEGURIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Responsable de seguridad de la información",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -58,6 +65,7 @@
         },
         {
           "codigo": "SOPORTE",
+          "clase_catalogo": "RAIZ",
           "nombre": "Soporte y atención al cliente",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -74,6 +82,7 @@
         },
         {
           "codigo": "TESORERIA",
+          "clase_catalogo": "RAIZ",
           "nombre": "Tesorería y conciliación",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -194,6 +203,7 @@
         },
         {
           "codigo": "CONTABILIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Contabilidad",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -218,6 +228,7 @@
         },
         {
           "codigo": "OPERADOR_PUBLICIDAD",
+          "clase_catalogo": "RAIZ",
           "nombre": "Operador de publicidad",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -242,6 +253,7 @@
         },
         {
           "codigo": "COMERCIAL",
+          "clase_catalogo": "RAIZ",
           "nombre": "Comercial",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -250,6 +262,7 @@
         },
         {
           "codigo": "INTERNAL_IDENTITY_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Administrador de identidades internas",
           "ambito": "GLOBAL",
           "departamento": "SISTEMAS",
@@ -258,6 +271,7 @@
         },
         {
           "codigo": "SYSTEMS_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Administrador técnico de servicios",
           "ambito": "GLOBAL",
           "departamento": "SISTEMAS",
@@ -266,6 +280,7 @@
         },
         {
           "codigo": "OPERATIONS_MANAGER",
+          "clase_catalogo": "RAIZ",
           "nombre": "Jefatura de operaciones",
           "ambito": "GLOBAL",
           "departamento": "OPERACIONES",
@@ -338,6 +353,7 @@
         },
         {
           "codigo": "EXECUTIVE_READONLY",
+          "clase_catalogo": "RAIZ",
           "nombre": "Acceso ejecutivo solo lectura",
           "ambito": "GLOBAL",
           "departamento": "EJECUTIVO",
@@ -370,6 +386,7 @@
         },
         {
           "codigo": "SUPER_ADMIN",
+          "clase_catalogo": "RAIZ",
           "nombre": "Superadministrador ATLAS",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -378,6 +395,7 @@
         },
         {
           "codigo": "RISK_MANAGER",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Jefatura de riesgo",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -386,6 +404,7 @@
         },
         {
           "codigo": "COMPLIANCE_MANAGER",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Jefatura de cumplimiento",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -394,6 +413,7 @@
         },
         {
           "codigo": "COMPLIANCE_ANALYST",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Analista de cumplimiento (Atlas)",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -418,6 +438,7 @@
         },
         {
           "codigo": "AUDITOR_READONLY",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Auditor solo lectura",
           "ambito": "GLOBAL",
           "es_sistema": true,
@@ -426,11 +447,28 @@
         },
         {
           "codigo": "SUPPORT_AGENT",
+          "clase_catalogo": "DUPLICADO",
           "nombre": "Soporte interno",
           "ambito": "GLOBAL",
           "es_sistema": true,
           "departamento": "SOPORTE",
           "descripcion": "Consulta información mínima para soporte a clientes y comercios"
+        },
+        {
+          "codigo": "SUPPORT_MANAGER",
+          "nombre": "Jefatura de soporte",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SOPORTE",
+          "descripcion": "Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero"
+        },
+        {
+          "codigo": "DIRECCION",
+          "nombre": "Dirección",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "EJECUTIVO",
+          "descripcion": "Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas"
         }
       ]
     },
@@ -529,6 +567,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE",
+          "descripcion": "Segunda aprobación de una compra grande y su tope (CU-103, CU-211); lo tiene solo Dirección",
+          "recurso": "orden_compra",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "CONTABILIDAD_ERP_CERRAR",
           "descripcion": "Cerrar un período o ejercicio contable",
           "recurso": "periodo_contable",
@@ -572,6 +619,24 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "CONTABILIDAD_CASOS_EXPLICAR",
+          "descripcion": "Explicar una diferencia del libro contra su origen (CU-230)",
+          "recurso": "caso_contable",
+          "accion": "EXPLICAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_CASOS_RESOLVER",
+          "descripcion": "Devolver o cerrar un caso de diferencia contable (CU-230)",
+          "recurso": "caso_contable",
+          "accion": "RESOLVER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
         },
         {
           "codigo": "CONTABILIDAD_ERP_PRESUPUESTO",
@@ -1385,11 +1450,11 @@
         },
         {
           "codigo": "TABLERO_META_APROBAR",
-          "descripcion": "Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)",
+          "descripcion": "Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)",
           "recurso": "tablero",
           "accion": "APROBAR_META",
           "requiere_mfa": false,
-          "nivel_riesgo": "MEDIO",
+          "nivel_riesgo": "ALTO",
           "exige_motivo": true
         },
         {
@@ -1625,6 +1690,42 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "ENLACES_GESTIONAR",
+          "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
+          "recurso": "enlace_corto",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "ENLACES_APROBAR",
+          "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
+          "recurso": "enlace_corto",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "RESPUESTA_SOPORTE_EDITAR",
+          "descripcion": "Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)",
+          "recurso": "respuesta_guardada",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "VOTACION_FRENAR",
+          "descripcion": "Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)",
+          "recurso": "acuerdo",
+          "accion": "FRENAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -1854,6 +1955,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_INTERNO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "BILLETERA_VER_TERCEROS"
           }
         },
@@ -1905,6 +2016,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
           }
         },
         {
@@ -4404,6 +4525,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "AUDITOR_READONLY"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "BILLETERA_VER_TERCEROS"
           }
         },
@@ -4415,6 +4546,46 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CONTABILIDAD_ERP_REPORTES"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "TESORERIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "FINANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_EXPLICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_CASOS_RESOLVER"
           }
         },
         {
@@ -5336,8 +5507,192 @@
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OPERADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "APROBADOR_PUBLICIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "ENLACES_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TICKET_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RESPUESTA_SOPORTE_EDITAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_FINANCIERO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_COMERCIAL_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "TABLERO_META_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "DIRECCION"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SOPORTE"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VOTACION_FRENAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPPORT_AGENT"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VOTACION_FRENAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_RIESGOS"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VOTACION_FRENAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RISK_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "VOTACION_FRENAR"
+          }
         }
       ]
+    },
+    {
+      "comentario": "Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.",
+      "sql": "UPDATE permiso SET nivel_riesgo = 'ALTO', descripcion = 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)'\n WHERE codigo = 'TABLERO_META_APROBAR'\n   AND (nivel_riesgo IS DISTINCT FROM 'ALTO' OR descripcion IS DISTINCT FROM 'Aprobar la meta de un indicador; lo tiene solo Dirección (ADR-098)');"
     },
     {
       "comentario": "La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).",
@@ -5352,8 +5707,8 @@
       "sql": "DELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');\nDELETE FROM rol_permiso\n WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')\n   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');"
     },
     {
-      "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.",
-      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
+      "comentario": "F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision. E13 H1.S1.M2 suma las filas 7 (quien paga no cierra los libros) y 8 (quien ejecuta no autoriza el reverso), que ningun rol junta hoy.",
+      "sql": "INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)\nSELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo\n  FROM (VALUES\n  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),\n  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),\n  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),\n  ('PUSH_CAMPANA_GESTIONAR','PUSH_CAMPANA_APROBAR','Quien arma una campana push no la aprueba (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_APROBAR_CAMPANA','Quien crea una campana no la aprueba (P-3).'),\n  ('PUBLICIDAD_ADMINISTRAR','PUBLICIDAD_MODERAR','Quien sube una pieza no la modera (P-3, R-PUB-05).'),\n  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).'),\n  ('CUSTODIA_CONCILIAR','RECARGA_ACREDITAR','Quien concilia la custodia no acredita recargas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),\n  ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),\n  ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).'),\n  ('CONTABILIDAD_ERP_CERRAR','ENTREGA_EJECUTAR','Quien ejecuta entregas no cierra los libros (ADR-095, fila 7).'),\n  ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).'),\n  ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).'),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).'),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).'),\n  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).')\n  ) AS v(a, b, motivo)\n  JOIN permiso pa ON pa.codigo = v.a\n  JOIN permiso pb ON pb.codigo = v.b\nON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;"
     }
   ]
 }

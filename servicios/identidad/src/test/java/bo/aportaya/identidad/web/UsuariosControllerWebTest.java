@@ -46,7 +46,10 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class UsuariosControllerWebTest {
 
     private static final UUID USUARIO = UUID.fromString("dddddddd-0000-4000-8000-000000000001");

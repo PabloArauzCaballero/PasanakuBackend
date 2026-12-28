@@ -15,6 +15,7 @@ import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
 import { pedidorDeReclamos, sePuedeResponder, type EstadoReclamo, type ReclamoEnBandeja } from '../dominio/cu52-reclamos'
 import { RespuestaAReclamo } from './respuesta-a-reclamo'
+import { TareasDeReclamo } from './tareas-de-reclamo'
 import { textosReclamos } from './textos'
 
 const T = textosReclamos
@@ -46,11 +47,12 @@ const EXPORTABLES: ColumnaExportable<ReclamoEnBandeja>[] = [
 @Component({
   selector: 'ap-bandeja-de-reclamos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Fecha, Icono, ImporteSinMoneda, ListadoPorCursorVista, RespuestaAReclamo],
+  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Fecha, Icono, ImporteSinMoneda, ListadoPorCursorVista, RespuestaAReclamo, TareasDeReclamo],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina data-tutorial-id="operacion-reclamos" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
       @if (hecho(); as h) { <ap-alerta tono="ok">{{ h }}</ap-alerta> }
+      @if (puedeAtender()) { <ap-tareas-de-reclamo /> }
       <p class="norma"><ap-icono nombre="reloj" tamano="s4" />{{ t.plazo }}: {{ t.norma }}. El servidor lo calculó al ingresar el reclamo.</p>
       <ap-listado-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [fuente]="l" [exportables]="EXPORTABLES" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="reclamos" nombreDeRegistro="reclamo">
         <ng-template #celda let-r let-columna="columna">

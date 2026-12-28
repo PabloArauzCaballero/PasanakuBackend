@@ -24,6 +24,7 @@ void main() {
     WidgetTester tester, {
     int cortes = 0,
     String? destinoRechazado,
+    int estadoDelRechazo = 422,
     AlmacenEnMemoria? telefono,
     bool yaSalioUnaIgual = false,
     Duration adelanto = Duration.zero,
@@ -90,7 +91,7 @@ void main() {
               'destinoDeConfirmacion': _destino,
               'destinatario': '****4321',
             })
-          : s.reply(422, {
+          : s.reply(estadoDelRechazo, {
               'codigo': destinoRechazado,
               'mensaje': 'texto crudo del servidor',
               'trazaId': 't',
@@ -306,6 +307,47 @@ void main() {
       expect(claves, isEmpty);
     },
   );
+
+  // Cada rechazo dice lo suyo: «no pudimos comprobar» no es «no existe» (e1 H4.S2.M18).
+  for (final (codigo, estado, texto) in [
+    ('AP-CU12-02', 422, 'No encontramos a esa persona en tus grupos.'),
+    ('AP-CU12-19', 503, 'No pudimos comprobar a quién le va a llegar.'),
+    ('AP-CU12-20', 422, 'Hay más de una persona con ese nombre'),
+    ('AP-CU12-21', 422, 'Ese nombre es el tuyo.'),
+    ('AP-CU12-24', 422, 'A un grupo no se le transfiere'),
+    ('AP-VAL-01', 400, 'Hay algo escrito que no se puede mandar.'),
+  ]) {
+    testWidgets('inválido: $codigo tiene su mensaje y no llega al código', (
+      tester,
+    ) async {
+      final (_, claves) = await montar(
+        tester,
+        destinoRechazado: codigo,
+        estadoDelRechazo: estado,
+      );
+      await llenar(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+      await asentar(tester);
+      expect(find.textContaining(texto), findsOneWidget);
+      expect(find.textContaining('QR'), findsNothing);
+      expect(desafios, isEmpty);
+      expect(claves, isEmpty);
+    });
+  }
+
+  testWidgets('límite: con importe cero no se puede y se dice por qué', (
+    tester,
+  ) async {
+    await montar(tester);
+    await teclearMonto(tester, '0,00');
+    await tester.enterText(find.byType(TextField).at(1), 'maria.lopez');
+    await tester.enterText(find.byType(TextField).at(2), 'Almuerzo');
+    await tester.pump();
+    expect(
+      find.text('El importe tiene que ser mayor que cero.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'inválido: se corta al enviar → en duda; comprobar repite la MISMA, sin otro código',

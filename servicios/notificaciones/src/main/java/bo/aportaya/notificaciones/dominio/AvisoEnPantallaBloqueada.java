@@ -3,6 +3,8 @@ package bo.aportaya.notificaciones.dominio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Lo que un push dice en la pantalla bloqueada y la pantalla que abre, por hecho del catalogo. Puro.
@@ -23,17 +25,20 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
 
     public static final String BANDEJA = "/notificaciones/bandeja";
     private static final String EXTRACTO = "/billetera/extracto";
-    private static final String MI_ESTADO = "/pasanaku/mi-estado";
+    static final String MI_ESTADO = "/pasanaku/mi-estado";
     /** «Tus casos»: ver el expediente por mora, responder y apelar. */
-    private static final String EXPEDIENTES = "/pasanaku/expedientes";
+    static final String EXPEDIENTES = "/pasanaku/expedientes";
 
-    private static final String GRUPOS = "/pasanaku";
-    private static final String PUNTAJE = "/pasanaku/mi-puntaje";
-    private static final String CONVERSACIONES = "/conversaciones";
-    private static final String PERFIL = "/identidad/perfil";
+    static final String GRUPOS = "/pasanaku";
+    static final String PUNTAJE = "/pasanaku/mi-puntaje";
+    static final String CONVERSACIONES = "/conversaciones";
+    static final String PERFIL = "/identidad/perfil";
     private static final String DISPOSITIVOS = "/identidad/dispositivos";
     private static final String ACCESO = "/identidad/contrasena";
-    private static final String AYUDA = "/soporte/ayuda";
+    static final String AYUDA = "/soporte/ayuda";
+    /** Frenar una recuperacion que no se pidio: pide la sesion de la duena y no mueve dinero. */
+    private static final String RECUPERACION = "/identidad/recuperacion";
+
     private static final String MIS_COMPRAS = "/alianzas/tienda/mis-compras";
 
     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
@@ -49,9 +54,10 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             ACCESO,
             AYUDA,
             MIS_COMPRAS,
-            EXPEDIENTES);
+            EXPEDIENTES,
+            RECUPERACION);
 
-    private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Map.ofEntries(
+    private static final Map<String, AvisoEnPantallaBloqueada> DE_CUENTA_Y_DINERO = Map.ofEntries(
             // Seguridad
             hecho(
                     "INICIO_SESION_NUEVO_DISPOSITIVO",
@@ -73,6 +79,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Probaron entrar a tu cuenta",
                     "No compartas ningún código. Si no fuiste vos, cambiá tu contraseña.",
                     ACCESO),
+            hecho(
+                    "RECUPERACION_ASISTIDA_EN_ESPERA",
+                    "Pidieron recuperar tu cuenta",
+                    "Si no fuiste vos, entrá a la app y frenalo ahora.",
+                    RECUPERACION),
+            hecho(
+                    "RECUPERACION_ASISTIDA_SIN_RESOLVER",
+                    "Hay un caso sin resolver",
+                    "Miralo en la bandeja del equipo.",
+                    BANDEJA),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",
@@ -166,13 +182,22 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Novedades de un pasanaku anterior",
                     "Mirá qué pasó en tus movimientos.",
                     EXTRACTO),
+            hecho(
+                    "REEMBOLSO_ATENDIDO_POR_REVERSA",
+                    "Se cerró un pedido de reembolso",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
             // Compras: sin producto, negocio ni importe
-            hecho("COMPRA_EN_CONFIRMACION", "Revisá tu compra", "Mirá la app antes de repetirla.", BANDEJA),
-            hecho("COMPRA_CONFIRMADA", "Tu compra, al día", "Mirá el detalle en la app.", BANDEJA),
-            hecho("COMPRA_NO_REALIZADA", "Estado de tu compra", "Mirá qué pasó en la app.", BANDEJA),
+            hecho(
+                    "COMPRA_EN_CONFIRMACION",
+                    "Tu compra está en confirmación",
+                    "No compres de nuevo. Mirá el detalle en la app.",
+                    BANDEJA),
+            hecho("COMPRA_CONFIRMADA", "Tu compra quedó confirmada", "Mirá el detalle en la app.", BANDEJA),
+            hecho("COMPRA_NO_REALIZADA", "Una compra no se hizo", "Mirá qué pasó en la app.", BANDEJA),
             hecho("COMPRA_ENTREGADA", "Entrega confirmada", "¿No la recibiste? Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_CANCELADA", "Cancelaste una compra", "Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_DEVUELTA", "Novedades de tu compra", "Mirá qué pasó en la app.", BANDEJA),
@@ -186,71 +211,12 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "No tenés que hacer nada. Miralo en la app.",
                     BANDEJA),
             hecho("VENTA_EN_LOCAL", "Recibiste un pago en tu local", "Miralo en la app antes de entregar.", BANDEJA),
-            hecho("VENTA_ANULADA", "Se anuló una venta", "No la entregues. Mirá cuál es en la app.", BANDEJA),
-            // Cobranza: en neutro
-            hecho("APORTE_POR_VENCER", "Se acerca la fecha de tu aporte", "Mirá cuándo vence en la app.", MI_ESTADO),
-            hecho("APORTE_VENCIDO", "Tu aporte necesita atención", "Entrá a la app para ver cómo seguir.", MI_ESTADO),
-            hecho("MORA_APLICADA", "Cambió el estado de tu aporte", "Mirá el detalle en la app.", MI_ESTADO),
-            hecho("COBERTURA_APLICADA", "Novedades de tu aporte", "Mirá qué pasó y cómo seguir en la app.", MI_ESTADO),
-            hecho("PROMESA_DE_PAGO_POR_VENCER", "Se acerca una fecha que acordaste", "Revisala en la app.", MI_ESTADO),
-            hecho("PLAN_REGULARIZACION_APROBADO", "Aprobamos tu plan", "Mirá las fechas en la app.", MI_ESTADO),
-            // Regulatorio
-            hecho("RECLAMO_RECIBIDO", "Recibimos tu reclamo", "Mirá el plazo de respuesta en la app.", BANDEJA),
-            hecho("RECLAMO_RESUELTO", "Respondimos tu reclamo", "Leé la respuesta en la app.", BANDEJA),
-            hecho("TARIFARIO_MODIFICADO", "Cambian nuestras comisiones", "Mirá desde cuándo y cuáles.", BANDEJA),
-            hecho("CONTRATO_MODIFICADO", "Cambia el contrato de la billetera", "Leelo en la app.", BANDEJA),
-            hecho("REVISION_KYC_REQUERIDA", "Actualizá tus datos", "Te mostramos qué falta en la app.", PERFIL),
-            hecho(
-                    "CUENTA_RESTRINGIDA_CUMPLIMIENTO",
-                    "Hay una novedad sobre tu cuenta",
-                    "Entrá a la app para leerla y ver qué podés hacer.",
-                    BANDEJA),
-            hecho(
-                    "DESCARGO_HABILITADO",
-                    "Podés responder un pedido",
-                    "Tiene fecha límite. Miralo en la app.",
-                    EXPEDIENTES),
-            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", EXPEDIENTES),
-            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", EXPEDIENTES),
-            hecho(
-                    "DESCARGO_RECHAZADO",
-                    "Hay una respuesta a tu descargo",
-                    "Tenés opciones y una fecha. Miralas en la app.",
-                    EXPEDIENTES),
-            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
-            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
-            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", EXPEDIENTES),
-            hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
-            // Grupos
-            hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),
-            hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo arranca y tu turno.", GRUPOS),
-            hecho("SORTEO_REALIZADO", "Ya salió el orden de turnos", "Mirá qué turno te tocó.", GRUPOS),
-            hecho("TURNO_ASIGNADO", "Ya está el orden de tu pasanaku", "Mirá qué turno te tocó.", GRUPOS),
-            hecho("ENTREGA_EN_ESPERA", "Novedades de tu turno", "Mirá cómo va en la app.", GRUPOS),
-            hecho("ENTREGA_DESTRABADA", "Tu turno avanzó", "Mirá cómo va en la app.", GRUPOS),
-            hecho("PAGO_SIN_APLICAR", "Recibimos tu pago", "Lo estamos revisando: no pagues de nuevo.", MI_ESTADO),
-            hecho("PAGO_APLICADO_DESPUES", "Tu pago ya figura", "Miralo en la app.", MI_ESTADO),
-            hecho("PAGO_DEVUELTO", "Resolvimos un pago tuyo", "Mirá cómo quedó en la app.", MI_ESTADO),
-            hecho("PASANAKU_TERMINADO", "Tu pasanaku terminó", "Mirá cómo quedó en la app.", GRUPOS),
-            hecho(
-                    "PAGO_AUTOMATICO_APAGADO",
-                    "Revisá cómo pagás tus cuotas",
-                    "Cambió algo. Miralo en la app.",
-                    MI_ESTADO),
-            hecho("PAGO_AUTOMATICO_ENCENDIDO", "Cambiaste cómo pagás tus cuotas", "Miralo en la app.", MI_ESTADO),
-            hecho("PAGO_AUTOMATICO_DESACTIVADO", "Volvés a pagar tus cuotas a mano", "Miralo en la app.", MI_ESTADO),
-            hecho(
-                    "RECLAMO_DE_ENTREGA_ABIERTO",
-                    "Necesitamos tu respuesta",
-                    "Es por una compra y tiene fecha. Mirala en la app.",
-                    BANDEJA),
-            hecho("RECLAMO_DE_ENTREGA_RESUELTO", "Se resolvió un reclamo", "Mirá cómo terminó en la app.", BANDEJA),
-            hecho("TURNO_PROXIMO", "Se acerca tu turno", "Mirá la fecha en la app.", GRUPOS),
-            hecho("ACUERDO_EN_VOTACION", "Tu grupo está votando", "Tu voto cuenta: entrá a votar.", GRUPOS),
-            hecho("INSIGNIA_OTORGADA", "Ganaste una insignia", "Mirala en tu puntaje.", PUNTAJE),
-            // Atencion
-            hecho("TICKET_ACTUALIZADO", "Novedades en tu consulta", "Soporte actualizó tu caso.", BANDEJA),
-            hecho("CHAT_MENSAJE_NUEVO", "Tenés un mensaje nuevo", "Leelo en tus conversaciones.", CONVERSACIONES));
+            hecho("VENTA_ANULADA", "Se anuló una venta", "No la entregues. Mirá cuál es en la app.", BANDEJA));
+
+    private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Stream.of(
+                    DE_CUENTA_Y_DINERO, AvisosDeCobranzaYGrupos.POR_HECHO)
+            .flatMap(mapa -> mapa.entrySet().stream())
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
     public AvisoEnPantallaBloqueada {
         if (titulo == null || titulo.isBlank() || cuerpo == null || cuerpo.isBlank()) {
@@ -266,8 +232,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
         return Optional.ofNullable(tipoDeEvento).map(POR_HECHO::get);
     }
 
-    private static Map.Entry<String, AvisoEnPantallaBloqueada> hecho(
-            String tipo, String titulo, String cuerpo, String ruta) {
+    static Map.Entry<String, AvisoEnPantallaBloqueada> hecho(String tipo, String titulo, String cuerpo, String ruta) {
         return Map.entry(tipo, new AvisoEnPantallaBloqueada(titulo, cuerpo, ruta));
     }
 }

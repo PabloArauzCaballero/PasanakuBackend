@@ -4,29 +4,31 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
+import { SelectorSegmentado } from '@aportaya/ui/selector-segmentado/selector-segmentado'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import {
   crearEjecutarReporte,
   JUSTIFICACION_MAXIMA,
   JUSTIFICACION_MINIMA,
   type DefinicionDeReporteEnLista,
+  type EntradaReporte,
   type ParametroEsperado,
   type SalidaReporte,
 } from '../dominio/cu58-reportes'
 import { textosConfiguracion } from '../textos'
+import { ArchivoDelReporte } from './archivo-del-reporte'
 
 /**
  * CU-58 · Ejecutar un reporte del catálogo. Un campo por cada `parametrosEsperados` de la definición (su lista blanca:
  * nada más se manda) y la justificación si tiene datos sensibles. El servidor vuelve a validar todo y
  * exige el `permisoRequerido`; esto solo evita mandar algo que siempre fallaría.
  *
- * No ofrece formato ni muestra la exportación: el servidor registra la ejecución y su huella, pero todavía no genera el
- * archivo. Cuando lo genere, vuelven los dos.
+ * Con un reporte no sensible ofrece el archivo en CSV o PDF. El de datos sensibles va cifrado y todavía no se entrega.
  */
 @Component({
   selector: 'ap-formulario-de-ejecucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, Boton, Campo],
+  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, ArchivoDelReporte, Boton, Campo, SelectorSegmentado],
   template: `
     <section class="tarjeta" [attr.aria-label]="t.ejecutarTitulo(definicion().nombre)">
       <ap-cabecera-de-seccion [titulo]="t.ejecutarTitulo(definicion().nombre)" />
@@ -35,6 +37,9 @@ import { textosConfiguracion } from '../textos'
           {{ t.resultado(s.estado, s.filasGeneradas) }}
           <p class="huella">{{ t.huella }}: <code>{{ s.hashResultado }}</code></p>
         </ap-alerta>
+        @if (s.exportacionId && !definicion().contieneDatosSensibles) {
+          <ap-archivo-del-reporte [exportacionId]="s.exportacionId" [formato]="formatoPedido()" />
+        }
       }
       @if (error(); as e) {
         <ap-alerta tono="error">
@@ -59,7 +64,11 @@ import { textosConfiguracion } from '../textos'
         @if (definicion().contieneDatosSensibles) {
           <ap-area-de-texto [etiqueta]="t.justificacion" [ayuda]="t.justificacionAyuda" [maximo]="maximo" [error]="errorDeJustificacion()" [deshabilitado]="enviando()" [(valor)]="justificacion" />
         }
-        <p class="ayuda">{{ t.sinArchivo }}</p>
+        @if (definicion().contieneDatosSensibles) {
+          <p class="ayuda">{{ t.archivoSensible }}</p>
+        } @else {
+          <ap-selector-segmentado [etiqueta]="t.formato" [segmentos]="t.formatos" [(elegido)]="formato" />
+        }
         <div class="acciones">
           <ap-boton variante="primario" tipo="submit" [cargando]="enviando()" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton>
           <ap-boton variante="secundario" [deshabilitado]="enviando()" (pulsado)="cerrar.emit()">{{ t.cancelar }}</ap-boton>
@@ -96,6 +105,10 @@ export class FormularioDeEjecucion {
   protected readonly salida = signal<SalidaReporte | null>(null)
   protected readonly error = signal<ErrorTraducido | null>(null)
 
+  protected readonly formato = signal('')
+  /** El formato con el que se pidió la ejecución que se muestra, no el que está marcado ahora. */
+  protected readonly formatoPedido = signal('')
+
   protected poner(nombre: string, valor: string): void {
     this.valores.update((v) => ({ ...v, [nombre]: valor }))
   }
@@ -120,9 +133,12 @@ export class FormularioDeEjecucion {
     this.enviando.set(true)
     this.error.set(null)
     this.salida.set(null)
+    const formato = sensible ? '' : this.formato()
+    this.formatoPedido.set(formato)
     this.ejecutar(this.definicion().definicionId, {
       parametros,
       ...(sensible ? { justificacion } : {}),
+      ...(formato ? { formato: formato as EntradaReporte['formato'] } : {}),
     }).subscribe({
       next: (s) => {
         this.enviando.set(false)

@@ -19,22 +19,13 @@ const categoriasDeReclamo = <CategoriaDeReclamo, String>{
   CategoriaDeReclamo.DATOS_PERSONALES: 'Mis datos personales',
 };
 
-/// Sobre qué servicio es. El contrato pide `producto` como texto libre sin catálogo
-/// publicado: estos valores son de la app (decisión pendiente en el REPORTE de E5).
-enum ProductoReclamado {
-  billetera('BILLETERA', 'Mi billetera'),
-  pasanaku('PASANAKU', 'Mi pasanaku'),
-  tienda('TIENDA', 'La tienda de aliados'),
-  cuenta('CUENTA', 'Mi cuenta en AportaYa');
-
-  const ProductoReclamado(this.codigo, this.texto);
-  final String codigo;
-  final String texto;
-}
+/// Tope de `producto` en el contrato. Va escrito por la persona: no hay un catálogo
+/// publicado de donde elegir (decisión pendiente de Cumplimiento, REPORTE de E5).
+const largoDeProducto = 30;
 
 typedef BorradorDeReclamo = ({
   CategoriaDeReclamo categoria,
-  ProductoReclamado producto,
+  String producto,
   String descripcion,
   String? monto,
 });
@@ -56,14 +47,14 @@ class IngresarReclamo extends AsyncNotifier<SalidaReclamoPropio?> {
     final clave = claves.claveDe(
       _formulario,
       contenido:
-          '${b.categoria.value}|${b.producto.codigo}|${b.monto}|${b.descripcion}',
+          '${b.categoria.value}|${b.producto}|${b.monto}|${b.descripcion}',
     );
     try {
       final r = await DefaultApi(ref.read(dioProvider)).ingresarReclamoPropio(
         idempotencyKey: clave,
         entradaReclamoPropio: EntradaReclamoPropio(
           categoria: b.categoria,
-          producto: b.producto.codigo,
+          producto: b.producto,
           descripcion: b.descripcion,
           canalIngreso: kIsWeb
               ? EntradaReclamoPropioCanalIngresoEnum.WEB

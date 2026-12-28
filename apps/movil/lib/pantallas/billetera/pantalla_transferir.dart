@@ -20,6 +20,7 @@ import 'fallo_del_pago.dart' show pagoEnDuda;
 import 'hoja_de_pago_igual.dart';
 import 'hoja_de_transferencia.dart';
 import 'pie_de_transferir.dart';
+import 'motivo_de_transferencia.dart';
 import 'textos.dart';
 import 'transferencia_hecha.dart';
 

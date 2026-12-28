@@ -1,11 +1,10 @@
-/// Textos de los errores que el backend cataloga desde 2026-10-15: el dato que ya
-/// tiene cuenta en CU-01 y las fallas de la base sin regla (`AP-BD-0n`). Aparte de
-/// `errores.dart` para que cada archivo siga legible de un vistazo.
+/// Textos de errores que el backend cataloga, aparte de `errores.dart`.
 library;
 
 import 'errores_de_grupos.dart';
 import 'errores_de_la_tienda.dart';
 import 'errores_del_dinero.dart';
+import 'errores_del_extracto.dart';
 import 'errores_del_retiro_del_grupo.dart';
 
 /// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
@@ -39,8 +38,7 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
-/// El día en que se abrió la cuenta (AP-CU15-10), tal como lo dice el servidor: ya viene en
-/// hora de Bolivia y no se convierte.
+/// La apertura de la cuenta (AP-CU15-10): ya viene en hora de Bolivia, no se convierte.
 DateTime? fechaDelDetalle(Object? detalle) => switch (detalle) {
   {'abiertaEl': final String dia} => DateTime.tryParse(dia),
   _ => null,
@@ -156,10 +154,11 @@ const Map<String, String> claveDeLaCuenta = {
   'AP-CU09-04':
       'Ese código no es correcto o ya no sirve. Revisalo o pedí otro.',
   'AP-CU09-14':
-      'Cambiaste tu contraseña hace poco. Por seguridad, sacar plata y cambiar tu '
-      'autenticador quedan en pausa por un tiempo.',
+      'Por seguridad, sacar plata y cambiar tu autenticador quedan en pausa por un '
+      'tiempo.',
+  'AP-CU09-15': 'Ese pedido ya no sirve. Empezá uno nuevo.',
+  'AP-CU09-16': 'Faltan fotos: tu carnet por los dos lados y tu cara.',
 };
-
 const Map<String, String> catalogadosPorCaso = {
   ...claveDeLaCuenta,
   'AP-CU01-17': 'Esa fecha de nacimiento no puede ser. Revisala.',
@@ -167,6 +166,7 @@ const Map<String, String> catalogadosPorCaso = {
   'AP-CU01-19': 'Escribí tu nombre y tu apellido como figuran en tu documento.',
   ...recargaPorQr,
   ...pagoPorQr,
+  ...pagoDeCuota,
   ...retiroDeSaldo,
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
@@ -189,8 +189,12 @@ const Map<String, String> rechazosConPista = {
 /// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base, los
 /// rechazos con pista y los rechazos de la tienda de aliados (CU-139).
 const Map<String, String> catalogoAparte = {
+  // CU-134: una ruta que el servidor no abre a una cuenta suspendida. Nunca dice por qué está así.
+  'AP-SEG-02':
+      'Por ahora no podés hacer esto. En el inicio ves qué podés hacer mientras revisamos tu cuenta.',
   ...fallasDeLaBase,
   ...rechazosConPista,
   ...erroresDeLaTienda,
   ...retiroDelGrupo,
+  ...erroresDelExtracto,
 };

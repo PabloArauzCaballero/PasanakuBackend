@@ -78,17 +78,23 @@
 #   AP-CU160-08  ID_CLIENTE_YA_USADO         · el idCliente ya nombra algo en otro ticket (422)
 #   AP-CU160-09  CASOS_DEL_DIA               · con la cuenta suspendida, llego al maximo de casos en 24 horas (429, Retry-After)
 #   AP-SEG-02    CUENTA_SUSPENDIDA           · con la cuenta suspendida, la operacion no esta en su lista o esta apagada (403)
+#   AP-CU160-10  ATENCION_YA_CALIFICADA      · ese ticket ya tiene otra calificacion (409)
+#   AP-CU160-11  ATENCION_NO_CALIFICABLE     · el ticket sigue abierto, o nadie de soporte contesto (409)
 #
 # CU-161 · Atender los tickets de soporte (ADR-075). Toda ruta /conversaciones/soporte/atencion exige
-# TICKET_ATENDER; un ticket que abrio el propio operador responde 404.
+# TICKET_ATENDER; un ticket que abrio el propio operador responde 404. Crear, cambiar y archivar respuestas guardadas,
+# y ver sus versiones, exige RESPUESTA_SOPORTE_EDITAR.
 #   AP-CU161-01  TICKET_YA_TOMADO            · otro operador lo tomo antes (409)
 #   AP-CU161-02  TICKET_DE_OTRO_OPERADOR     · lo atiende otra persona (409)
 #   AP-CU161-03  TRANSICION_NO_ADMITIDA      · el estado actual no admite ese cambio (409)
 #   AP-CU161-04  OPERADOR_NO_DISPONIBLE      · no uso la bandeja hace poco o es la persona del ticket (422)
+#   AP-CU161-05  TITULO_REPETIDO             · otra respuesta guardada activa ya se llama asi (409)
+#   AP-CU161-06  RESPUESTA_CAMBIADA          · otra persona la cambio o la archivo mientras la editabas (409)
+#   AP-CU161-07  DEMASIADAS_RESPUESTAS       · llego al maximo de respuestas guardadas activas (409)
 openapi: 3.1.0
 info:
   title: conversaciones
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace.
     Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.
@@ -1126,6 +1132,41 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/soporte/tickets/{ticketId}/encuesta:
+    put:
+      operationId: calificarMiTicket  # CU-160
+      summary: Como la atendieron, una sola vez y con el ticket cerrado
+      description: Repetir la misma calificacion devuelve la que quedo. El comentario lo lee el equipo de soporte.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEncuesta' }
+      responses:
+        '200':
+          description: Calificado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '409':
+          description: AP-CU160-10 o AP-CU160-11
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '400':
+          description: AP-VAL-02 · puntaje fuera de 1 a 5 o comentario demasiado largo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: El ticket no existe o no es de quien pide (BOLA)
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
   /conversaciones/soporte/tiempo-real/boletos:
     post:
       operationId: emitirBoletoDeSoporte  # CU-160
@@ -1461,7 +1502,43 @@ paths:
         '404':
           description: El ticket no existe o no es de quien pide (BOLA)
         '409':
-          description: AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA
+          description: AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA · AP-CU162-04 RECLAMO_SIN_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/resolucion:
+    post:
+      operationId: resolverReclamoDeEntrega  # CU-162
+      summary: Decide a quien le corresponde el dinero retenido de una compra
+      description: >-
+        Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo
+        va al hilo y lo lee el cliente. No mueve dinero: publica la decision.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeEntrega' }
+      responses:
+        '200':
+          description: Resuelto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe, es de quien pide o no tiene un reclamo de entrega
+        '409':
+          description: >-
+            AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO ·
+            AP-CU162-03 RESUELVE_UNA_PARTE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1588,6 +1665,92 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/soporte/atencion/respuestas:
+    get:
+      operationId: listarRespuestasGuardadas  # CU-161
+      summary: Las respuestas guardadas activas del equipo, por titulo
+      description: Sin paginar. El total de activas tiene un tope por configuracion (AP-CU161-07).
+      responses:
+        '200':
+          description: Respuestas guardadas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeRespuestas' }
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/respuestas/{respuestaId}:
+    put:
+      operationId: guardarRespuesta  # CU-161
+      summary: Crea o cambia una respuesta guardada
+      description: >-
+        El id lo elige quien crea. `version` es la que se estaba viendo; 0 al crear. Repetir el mismo contenido
+        devuelve lo que quedo, sin otra version.
+      parameters:
+        - $ref: '#/components/parameters/RespuestaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuesta' }
+      responses:
+        '200':
+          description: Vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaGuardada' }
+        '409':
+          description: AP-CU161-05, AP-CU161-06 o AP-CU161-07
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
+        '401':
+          description: Sin sesion
+    delete:
+      operationId: archivarRespuesta  # CU-161
+      summary: La saca de la lista del equipo; no borra nada y es idempotente
+      parameters:
+        - $ref: '#/components/parameters/RespuestaId'
+      responses:
+        '204':
+          description: Archivada
+        '404':
+          description: No existe
+        '403':
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/respuestas/{respuestaId}/versiones:
+    get:
+      operationId: listarVersionesDeRespuesta  # CU-161
+      summary: Quien cambio que en una respuesta guardada, lo ultimo primero
+      parameters:
+        - $ref: '#/components/parameters/RespuestaId'
+        - $ref: '#/components/parameters/Limite'
+        - name: antesDeVersion
+          in: query
+          required: false
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Versiones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeVersiones' }
+        '404':
+          description: No existe
+        '403':
+          description: Sin permiso RESPUESTA_SOPORTE_EDITAR
+        '401':
+          description: Sin sesion
+
   /conversaciones/soporte/atencion/tiempo-real/boletos:
     post:
       operationId: emitirBoletoDeAtencion  # CU-161
@@ -1606,10 +1769,40 @@ paths:
         '401':
           description: Sin sesion
 
+  /conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}:
+    get:
+      operationId: consultarTitularDelTicket    # R-BIL-58, entre servicios
+      summary: Si ese caso es de esa persona
+      description: >-
+        La lee `aportes` al pedirse un reembolso desde un caso. Un caso ajeno y uno que no existe contestan `propio: false`.
+        Exige la identidad de SERVICIO `SERVICIO_APORTES`; ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: ticketId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, exista o no el caso
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [propio]
+                properties:
+                  propio: { type: boolean }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Sin identidad de servicio
+
 components:
   parameters:
     TicketId:
       name: ticketId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    RespuestaId:
+      name: respuestaId
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -1690,7 +1883,7 @@ components:
     Ticket:
       type: object
       additionalProperties: false
-      required: [ticketId, codigo, categoria, asunto, estado, ultimaSecuencia, noLeidos, abiertoEn, ultimoMovimientoEn]
+      required: [ticketId, codigo, categoria, asunto, estado, ultimaSecuencia, noLeidos, abiertoEn, ultimoMovimientoEn, sePuedeCalificar]
       description: El ticket como lo ve su persona. Sin prioridad, sin responsable y sin version interna (ADR-075).
       properties:
         ticketId: { type: string, format: uuid }
@@ -1705,6 +1898,70 @@ components:
         ultimoMovimientoEn: { type: string, format: date-time }
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
+        reclamoDeEntrega: { $ref: '#/components/schemas/ReclamoDeEntrega' }
+        encuesta: { $ref: '#/components/schemas/EncuestaDeTicket' }
+        sePuedeCalificar: { type: boolean, description: Cerrado, contestado por soporte y sin calificar }
+    EncuestaDeTicket:
+      type: object
+      additionalProperties: false
+      required: [puntaje, creadaEn]
+      properties:
+        puntaje: { type: integer, format: int32, minimum: 1, maximum: 5 }
+        comentario: { type: string, maxLength: 500 }
+        creadaEn: { type: string, format: date-time }
+    EntradaEncuesta:
+      type: object
+      additionalProperties: false
+      required: [puntaje]
+      properties:
+        puntaje: { type: integer, format: int32, minimum: 1, maximum: 5 }
+        comentario: { type: string, maxLength: 500 }
+    RespuestaGuardada:
+      type: object
+      additionalProperties: false
+      required: [respuestaId, titulo, texto, version, actualizadaPor, actualizadaEn]
+      properties:
+        respuestaId: { type: string, format: uuid }
+        titulo: { type: string, maxLength: 80 }
+        texto: { type: string, maxLength: 4000 }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        version: { type: integer, format: int64, minimum: 1 }
+        actualizadaPor: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        actualizadaEn: { type: string, format: date-time }
+    EntradaRespuesta:
+      type: object
+      additionalProperties: false
+      required: [titulo, texto, version]
+      properties:
+        titulo: { type: string, minLength: 3, maxLength: 80 }
+        texto: { type: string, minLength: 1, maxLength: 4000 }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        version: { type: integer, format: int64, minimum: 0, maximum: 2147483647, description: La que se estaba viendo; 0 al crear }
+    VersionDeRespuesta:
+      type: object
+      additionalProperties: false
+      required: [version, titulo, texto, activa, autor, ocurridoEn]
+      properties:
+        version: { type: integer, format: int64, minimum: 1 }
+        titulo: { type: string, maxLength: 80 }
+        texto: { type: string, maxLength: 4000 }
+        categoria: { $ref: '#/components/schemas/CategoriaDeTicket' }
+        activa: { type: boolean, description: false es que esa version la archivo }
+        autor: { $ref: '#/components/schemas/OperadorDeSoporte' }
+        ocurridoEn: { type: string, format: date-time }
+    PaginaDeVersiones:
+      type: object
+      additionalProperties: false
+      required: [elementos, hayMas]
+      properties:
+        elementos: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/VersionDeRespuesta' } }
+        hayMas: { type: boolean }
+    ListaDeRespuestas:
+      type: object
+      additionalProperties: false
+      required: [elementos]
+      properties:
+        elementos: { type: array, items: { $ref: '#/components/schemas/RespuestaGuardada' } }
     PaginaDeTickets:
       type: object
       additionalProperties: false
@@ -1798,6 +2055,8 @@ components:
             «es de otra persona».
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
+        reclamoDeEntrega: { $ref: '#/components/schemas/ReclamoDeEntrega' }
+        encuesta: { $ref: '#/components/schemas/EncuestaDeTicket' }
     PaginaDeBandeja:
       type: object
       additionalProperties: false
@@ -1826,6 +2085,34 @@ components:
       properties:
         estado: { type: string, enum: [EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO] }
         mensaje: { type: string, minLength: 1, maxLength: 4000, description: Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona }
+    ReclamoDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, socioId, motivo, monto, moneda, estado, venceRespuestaEn]
+      description: >-
+        Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se
+        puede cancelar mientras no termine.
+      properties:
+        reclamoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        motivo: { type: string, maxLength: 1000, description: Lo que escribio el negocio }
+        monto: { type: string, pattern: '^[0-9]{1,12}\.[0-9]{2}$', description: Cadena decimal en la moneda de `moneda` }
+        moneda: { type: string, pattern: '^[A-Z]{3}$' }
+        estado: { type: string, enum: [ESPERANDO_CLIENTE, EN_REVISION, RESUELTO, CERRADO] }
+        venceRespuestaEn: { type: string, format: date-time, description: Hasta cuando el cliente puede contestar con garantia de ser escuchado }
+        respondidoEn: { type: string, format: date-time }
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        terminadoEn: { type: string, format: date-time }
+    ResolucionDeEntrega:
+      type: string
+      enum: [NEGOCIO, CLIENTE]
+    EntradaResolucionDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [resolucion, motivo]
+      properties:
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        motivo: { type: string, minLength: 10, maxLength: 1000, description: Lo lee el cliente en el hilo }
     EntradaNota:
       type: object
       additionalProperties: false

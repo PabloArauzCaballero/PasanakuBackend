@@ -129,7 +129,7 @@ class TablerosWebTest {
                 .crear(
                         any(),
                         eq(new Armado("Caja", "MES", List.of(new Tarjeta("SALDO_CARGADO", "LINEA")))),
-                        argThat(l -> l.familias().equals(Set.of("FINANZAS", "RIESGO"))
+                        argThat(l -> l.duenos().equals(Set.of("Tesorería", "Contabilidad", "Riesgos"))
                                 && l.areas().equals(Set.of(AreaDeTablero.FINANCIERO))));
     }
 
@@ -168,8 +168,9 @@ class TablerosWebTest {
     void areasYTomar() throws Exception {
         when(cu240.disponibles(any()))
                 .thenReturn(List.of(
-                        new bo.aportaya.auditoria.dominio.IndicadorDisponible("TASA_MORA", "RIESGO", "x"),
-                        new bo.aportaya.auditoria.dominio.IndicadorDisponible("REPORTES", "CUMPLIMIENTO", "x")));
+                        new bo.aportaya.auditoria.dominio.IndicadorDisponible("TASA_MORA", "RIESGO", "Riesgos", "x"),
+                        new bo.aportaya.auditoria.dominio.IndicadorDisponible(
+                                "REPORTES", "CUMPLIMIENTO", "Sin área", "x")));
         mvc.perform(get("/indicadores/disponibles").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].areas[0]").value("FINANCIERO"))

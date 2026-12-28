@@ -1,0 +1,66 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarColasMuertas",
+  "metodo": "get",
+  "ruta": "/plataforma/colas-muertas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true,
+        "recortada": false,
+        "ultimosPorParticion": 100,
+        "mensajes": [
+          {
+            "topico": "topico",
+            "particion": 1,
+            "posicion": 1,
+            "eventoId": "eventoId",
+            "motivo": "motivo",
+            "cayo": "2026-01-15T10:30:00Z",
+            "reprocesos": 1,
+            "situacion": "PENDIENTE"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": false,
+        "recortada": false,
+        "ultimosPorParticion": 100,
+        "mensajes": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true,
+        "recortada": false,
+        "ultimosPorParticion": 100,
+        "mensajes": [
+          {
+            "topico": "topico",
+            "particion": 1,
+            "posicion": 1,
+            "eventoId": "eventoId",
+            "motivo": "motivo",
+            "cayo": "2026-01-15T10:30:00Z",
+            "reprocesos": 1,
+            "situacion": "PENDIENTE"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU191-01",
+        "mensaje": "Nada que reprocesar",
+        "detalle": {},
+        "trazaId": "traza-listarColasMuertas-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+Hoy, sin la 224:
+  Actual: {'/pasanaku (aviso)': 'dice que no está disponible'}
+  00:00 +2 -1: Some tests failed.
+Antes del arreglo de la baja, ademas:
+  '/ (lib/pantallas/identidad/pantalla_baja.dart)': 'no existe'
+Con la 224 simulada en local (/pasanaku redirige a /pasanaku/mi-estado; no se sube):
+  00:00 +3: All tests passed!
+flutter test test/widget/pantalla_baja_test.dart -> 00:01 +6: All tests passed!

@@ -70,9 +70,44 @@ class SoporteWebTest {
     @MockitoBean
     private CU153EmitirBoleto boletos;
 
+    @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.soporte.TitularDelTicket titulares;
+
+    @Test
+    @DisplayName("el titular de un ticket lo pide solo el servicio de aportes: sin sesion 401, una persona 403")
+    void titularSoloElServicio() throws Exception {
+        var ruta = "/conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}";
+        mvc.perform(get("/conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}", T, A))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/conversaciones/tickets-de-soporte/{ticketId}/titular/{usuarioId}", T, A)
+                        .with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(titulares);
+
+        when(titulares.esDe(eq(T), eq(A), any())).thenReturn(false);
+        mvc.perform(get(ruta, T, A).with(Sesiones.como("SERVICIO_APORTES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.propio").value(false));
+    }
+
     static VistaTicket ticket(boolean repetido) {
         return new VistaTicket(
-                T, "SOP-ABCDEFGH", "PAGOS", "No veo mi pago", "ABIERTO", null, 1, 0, EN, EN, null, null, repetido);
+                T,
+                "SOP-ABCDEFGH",
+                "PAGOS",
+                "No veo mi pago",
+                "ABIERTO",
+                null,
+                1,
+                0,
+                EN,
+                EN,
+                null,
+                null,
+                repetido,
+                null,
+                null,
+                false);
     }
 
     static VistaMensaje mensaje(boolean repetido) {

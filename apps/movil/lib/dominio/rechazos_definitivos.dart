@@ -15,6 +15,8 @@
 const codigosDeRechazoDefinitivo = <String>{
   // Lo que mandó la app no pasó la validación: no llegó a ejecutarse.
   'AP-VAL-01', 'AP-VAL-02', 'AP-VAL-03', 'AP-VAL-04',
+  // La clave se cerró al preguntar por ella: no se hizo y ya no se va a hacer.
+  'AP-CU00-06',
   // Cargar saldo.
   'AP-CU10-01', 'AP-CU10-02', 'AP-CU10-03', 'AP-CU10-04', 'AP-CU10-05',
   'AP-CU10-06', 'AP-CU10-07', 'AP-CU10-08',
@@ -38,6 +40,10 @@ const codigosDeRechazoDefinitivo = <String>{
   'AP-CU12-15',
   'AP-CU12-16',
   'AP-CU12-20',
+  'AP-CU12-21',
+  'AP-CU12-22',
+  'AP-CU12-23',
+  'AP-CU12-24',
   // Pagar una cuota.
   'AP-CU21-01', 'AP-CU21-02', 'AP-CU21-03', 'AP-CU21-04', 'AP-CU21-05',
   'AP-CU21-06', 'AP-CU21-10',

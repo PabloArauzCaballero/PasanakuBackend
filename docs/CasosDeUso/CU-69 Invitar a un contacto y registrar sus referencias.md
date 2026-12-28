@@ -101,7 +101,8 @@ anule.
    quedan sin uso), y la app se lo avisa a quien pide antes de tocar «Pedir unirme». Con las mismas
    precondiciones de [[CU-68 Postular a un grupo y ser emparejado]] (KYC, restricciones,
    reputación, cupos). El organizador la acepta o la rechaza (CU-68).
-5. Repetir el pedido devuelve la misma solicitud pendiente: no se crean dos.
+5. Repetir el pedido devuelve la misma solicitud pendiente: no se crean dos. Al abrir el enlace con un
+   pedido propio esperando (`yaPediste`), la app lo dice y no ofrece pedir de nuevo.
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
@@ -109,6 +110,12 @@ anule.
 | E2 | El grupo ya no tiene cupos libres | `SIN_CUPOS_LIBRES` |
 | E3 | Quien pide ya participa del grupo | `YA_ES_PARTICIPANTE` |
 | E4 | Quien genera o anula no administra ese grupo | `EMISOR_NO_HABILITADO` |
+
+## Anular después: la lista de invitaciones sin usar — 2026-12-27
+
+Quien administra el grupo pide `GET /grupos/{grupoId}/invitaciones` y ve las invitaciones que emitió, enviadas y sin vencer:
+las que puede revocar, también después de cerrar la app o desde otro teléfono. El celular sale enmascarado y no se devuelve el
+enlace ni su secreto. Quien no administra ese grupo recibe `AP-CU69-07`.
 
 ## Postcondiciones
 
@@ -495,6 +502,10 @@ Entonces el grupo sigue abierto a inscripción
 Dado un grupo completo y transparencia sin responder
 Cuando corre el trabajo de inicio automático
 Entonces el grupo no cambia, queda para reintento y los demás grupos no se frenan
+
+Dado quien administra un grupo con invitaciones enviadas y sin vencer
+Cuando pide la lista de las que puede anular
+Entonces ve solo las suyas vivas, con tope, y la que anula deja de figurar
 ```
 
 ## Ver también

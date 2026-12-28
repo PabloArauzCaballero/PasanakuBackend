@@ -129,6 +129,9 @@ public class CU27RestringirDeudor {
                             "lista_restriccion_interna",
                             restriccionId,
                             Map.of(
+                                    // Lo traen los dos eventos: quien avisa sabe que tambien se va a enterar del
+                                    // levantamiento.
+                                    "restriccionId", restriccionId.toString(),
                                     "usuarioId", expediente.usuarioId().toString(),
                                     "nivel", entrada.nivel(),
                                     "motivo", entrada.motivo(),
@@ -163,6 +166,10 @@ public class CU27RestringirDeudor {
                                 "lista_restriccion_interna",
                                 restriccionId,
                                 Map.of(
+                                        "restriccionId",
+                                        restriccionId.toString(),
+                                        "usuarioId",
+                                        gestion.restringido(dsl, restriccionId).toString(),
                                         "motivo",
                                         motivo,
                                         "levantadaPor",

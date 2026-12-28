@@ -1,0 +1,22 @@
+Rama claude/e14-erp-comercial-20261225-h3, commit e789eed2b.
+
+$ ./gradlew :servicios:erp:spotlessCheck :servicios:erp:testBarrido :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
+BUILD SUCCESSFUL · unitarias 19, web 58, integración 185: 0 fallas
+
+CU210AnularDocumentoTest
+  OK  Dada una anulación pedida por Ana · Cuando la confirma Ana, quien hizo el pago o quien cargó la factura · Entonces el sistema devuelve MISMA_PERSONA y el pago sigue vigente
+  OK  Dada una cuenta por cobrar mal abierta · Cuando una persona pide anularla y otra lo confirma · Entonces no se cobra más, y con cobros registrados no se anula
+  OK  Dada una factura anulada · Cuando se carga otra con el mismo número · Entonces entra como su corrección, una sola vez, y la anulada no se toca
+  OK  Dada una factura con un pago vigente · Cuando se pide anularla · Entonces el sistema devuelve DOCUMENTO_CON_MOVIMIENTOS hasta que se anule el pago
+  OK  Dado un pago que nunca salió · Cuando una persona pide anularlo y otra lo confirma · Entonces la factura recupera su saldo, el pago sigue registrado y el libro recibe un solo hecho para revertir
+  OK  rechaza por R-CTB-18: sin motivo, un pago sin caso, una devolucion sin su numero o un documento que no existe
+CU210ConcurrenciaTest
+  OK  repetition 1 of 5
+  OK  repetition 2 of 5
+  OK  repetition 3 of 5
+  OK  repetition 4 of 5
+  OK  repetition 5 of 5
+
+$ psql -f sql/50_verificacion/prueba_humo.sql   (base nueva)
+168 OK, 0 FALLA
+$ sql/aplicar.sql dos veces sobre una base de dev con una factura cargada: rc 0 y 0
