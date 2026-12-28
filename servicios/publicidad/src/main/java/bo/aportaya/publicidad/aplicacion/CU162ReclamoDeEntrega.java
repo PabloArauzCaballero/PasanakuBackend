@@ -143,13 +143,26 @@ public class CU162ReclamoDeEntrega {
     // ------------------------------------------------------------------ la decision
 
     /**
-     * Anota la decision dentro de la transaccion del consumidor. Un reclamo que no es de la compra, o la decision
-     * contraria a la ya anotada, es un error: se reintenta y queda a la vista.
+     * Anota la decision dentro de la transaccion del consumidor. Si el codigo cerro antes el reclamo, la decision
+     * llego tarde y no se anota: la plata ya siguio al codigo y {@code conversaciones} corrige el ticket con el evento
+     * de cierre. Un reclamo que no es de la compra, o la decision contraria a la ya anotada, es un error: se reintenta y
+     * queda a la vista.
      */
     public void anotarDecision(DSLContext dsl, UUID compraId, UUID reclamoId, String decision) {
-        if (compras.bloqueada(dsl, compraId).isEmpty() || !reclamos.decidir(dsl, compraId, reclamoId, decision)) {
-            throw new IllegalStateException("decision de un reclamo que no corresponde a la compra " + compraId);
+        if (compras.bloqueada(dsl, compraId).isPresent()) {
+            if (reclamos.decidir(dsl, compraId, reclamoId, decision)) {
+                return;
+            }
+            var cerradoSinDecision = reclamos.ver(dsl, compraId)
+                    .filter(r -> r.id().equals(reclamoId) && r.decision().isEmpty())
+                    .flatMap(Reclamo::terminadoEn);
+            if (cerradoSinDecision.isPresent()) {
+                BITACORA.warn(
+                        "compra {}: la decision llego despues de la entrega con codigo y no se ejecuta", compraId);
+                return;
+            }
         }
+        throw new IllegalStateException("decision de un reclamo que no corresponde a la compra " + compraId);
     }
 
     /** Ejecuta en el nucleo lo decidido. Repetirlo no mueve dinero dos veces. */

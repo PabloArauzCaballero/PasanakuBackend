@@ -10,7 +10,12 @@
     "compradorId": {
       "type": "string"
     },
-    "destinatariosDelNegocio": {},
+    "destinatariosDelNegocio": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "hecho": {
       "type": "string"
     },
