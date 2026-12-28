@@ -3,6 +3,7 @@ import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { montoComoSeVe } from '../../operacion/comun/como-se-ve'
 import type { Bandeja } from '../compartido/bandeja-por-cursor'
 import { ListadoDeBandeja } from '../compartido/listado-de-bandeja'
 import { MarcoDeCumplimiento } from '../compartido/marco'
@@ -14,7 +15,7 @@ export type Celda = string | Importe
 const esImporte = (c: Celda): c is Importe => typeof c === 'object' && c !== null && 'moneda' in c
 
 /** El texto de una celda tal como se lee: el importe va con su moneda al lado, nunca solo el número. */
-export const textoDeCelda = (c: Celda): string => (esImporte(c) ? `${c.monto} ${c.moneda}` : c)
+export const textoDeCelda = (c: Celda): string => (esImporte(c) ? montoComoSeVe(c) : c)
 
 /** El buscador y el archivo leen lo mismo que la tabla muestra: una sola función de celda para los tres. */
 export function camposDeCelda<T>(columnas: readonly Columna<T>[], celda: (f: T, clave: string) => Celda): ((f: T) => string)[] {
