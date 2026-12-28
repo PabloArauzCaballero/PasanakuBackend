@@ -129,8 +129,9 @@ class CU149RetiroConfirmadoTest extends BaseDeRetiroDeSocio {
         var importe = Dinero.de("100.00", Moneda.BOB);
 
         assertThatThrownBy(() -> exigente.solicitar(socio, importe, codigo, clave, false, admin))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU11-25"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU11-25"));
         var otro = exigente.solicitar(socio, importe, codigo, clave, true, admin);
         var repetido = exigente.solicitar(socio, importe, codigo, clave, true, admin);
 

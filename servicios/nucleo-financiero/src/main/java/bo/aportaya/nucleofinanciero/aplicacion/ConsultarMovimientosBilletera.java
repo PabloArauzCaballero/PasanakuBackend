@@ -113,8 +113,8 @@ public class ConsultarMovimientosBilletera {
             // Se lee uno de mas para saber si hay pagina siguiente sin contar todo.
             var filas = movimientos.recientes(dsl, cuenta.id(), cuenta.moneda(), cantidad + 1, recorte);
             var pagina = filas.subList(0, Math.min(cantidad, filas.size()));
-            var tipos = movimientos.tiposDe(
-                    dsl, pagina.stream().map(m -> m.id()).toList());
+            var tipos =
+                    movimientos.tiposDe(dsl, pagina.stream().map(m -> m.id()).toList());
             return new Salida(
                     cuenta.id(),
                     pagina.stream()

@@ -154,7 +154,8 @@ public class CU40EvaluarLimites {
                 // Solo a su dueno: Tesoreria puede acreditar la recarga de otro. La de un negocio no tiene una persona.
                 resultado
                         .queda()
-                        .filter(q -> cuenta.usuarioId() == null || cuenta.usuarioId().equals(ctx.usuarioId())));
+                        .filter(q ->
+                                cuenta.usuarioId() == null || cuenta.usuarioId().equals(ctx.usuarioId())));
     }
 
     /** Como dato, para que nadie lea un importe de un texto. */
