@@ -3,14 +3,14 @@ import { aterrizaje } from '../../nucleo/permisos'
 import { requiereAlguno } from './compartido/acceso'
 import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
 import { rutasDeCoincidencias } from './coincidencias/coincidencias.routes'
+import { rutasDeDerechos } from './derechos/derechos.routes'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
 const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.find((e) => e.ruta === `/cumplimiento/${ruta}`)?.codigos ?? ['__sin_entrada__']))
 
 /**
- * Las rutas del dominio cumplimiento. **Este archivo lo posee el carril B (lote L2)**; el shell
- * solo lo carga por `loadChildren`. Cada pantalla tiene su propio id en la URL, para poder
- * pegar el enlace en un expediente (mismo patrón que `operacion`).
+ * Las rutas del dominio cumplimiento. **Este archivo lo posee el carril B (lote L2)**; el shell solo lo carga por
+ * `loadChildren`. Cada pantalla tiene su id en la URL, para pegar el enlace en un expediente (como `operacion`).
  *
  * Cada bandeja lleva en `canMatch` los MISMOS códigos que exige su operación en
  * `cumplimiento.yaml` (y `GuardiaDePermiso` del servidor: un código alcanza si es el rol o un
@@ -130,20 +130,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./bloqueos/bandeja-de-bloqueos').then((m) => m.BandejaDeBloqueos),
     title: 'Bloqueos de autoridad · AportaYa',
   },
-  {
-    // CU-07 · la cola de pedidos sobre datos personales y su atención. `full` por el mismo motivo que `casos`.
-    path: 'derechos',
-    pathMatch: 'full',
-    canMatch: [guardiaDe('derechos')],
-    loadComponent: () => import('./derechos/bandeja-de-derechos').then((m) => m.BandejaDeDerechos),
-    title: 'Derechos sobre datos personales · AportaYa',
-  },
-  {
-    path: 'derechos/:solicitudId',
-    canMatch: [guardiaDe('derechos')],
-    loadComponent: () => import('./derechos/pantalla-de-derecho').then((m) => m.PantallaDeDerecho),
-    title: 'Pedido sobre datos personales · AportaYa',
-  },
+  ...rutasDeDerechos(guardiaDe),
   {
     // CU-134: los códigos de `buscarParticipantes` y `abrirFichaDeParticipante` (identidad.yaml).
     path: 'participantes',
