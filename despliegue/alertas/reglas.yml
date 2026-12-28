@@ -1128,7 +1128,7 @@ reglas:
       Un precio nuevo lleva mas de una hora publicado sin que conste su aviso. Mientras tanto el plazo de preaviso no empieza y el
       precio no puede entrar en vigencia. Cuenta cambios de tarifa.
     cuenta_casos: true
-    severidad: MEDIA
+    severidad: NORMAL
     reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: FINANCE_MANAGER

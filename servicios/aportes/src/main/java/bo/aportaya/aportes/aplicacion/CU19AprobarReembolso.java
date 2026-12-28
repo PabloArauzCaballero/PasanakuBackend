@@ -93,7 +93,12 @@ public class CU19AprobarReembolso {
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
                 if (CierreDeAportesRepositorio.sigueAprobadoPor(dsl, reembolsoId, ctx.usuarioId())) {
-                    return new SalidaEjecucion(reembolsoId, reembolso.estado(), obligacion.id(), obligacion.estado());
+                    // Se vuelve a leer: el que iba delante pudo cambiarlo mientras se esperaba el candado.
+                    return new SalidaEjecucion(
+                            reembolsoId,
+                            pagos.verReembolso(dsl, reembolsoId).orElseThrow().estado(),
+                            obligacion.id(),
+                            obligacion.estado());
                 }
                 PagoReembolsable.exigir(
                         pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());

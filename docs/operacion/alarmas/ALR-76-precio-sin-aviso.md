@@ -1,6 +1,6 @@
 # ALR-76 · Un precio nuevo publicado sin que conste el aviso
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-76`, severidad MEDIA). Responsable: rol `SYSTEMS_ADMIN`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-76`, severidad NORMAL). Responsable: rol `SYSTEMS_ADMIN`.
 Umbral de una hora **provisorio**.
 
 ## Síntomas
