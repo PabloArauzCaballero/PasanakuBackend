@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -31,11 +32,13 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
 @Component({
   selector: 'ap-expedientes-sin-aviso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, Icono, ListadoDeBandeja, MarcoDeCumplimiento],
+  imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, Icono, ListadoDeBandeja, MarcoDeCumplimiento, RouterLink],
   styles: `
     .resultado:empty { display: none; }
     .freno { margin: var(--s1) 0 0; }
     .espera { color: var(--text-2); }
+    a { display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); }
+    a:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .resultado:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); border-radius: var(--r-md); }
   `,
   template: `
@@ -56,6 +59,7 @@ const COLUMNAS: Columna<ExpedienteSinAviso>[] = [
             @case ('restringida') {
               @if (x.restringida) { <ap-chip-estado tono="aviso">{{ t.restringida }}</ap-chip-estado> } @else { {{ t.sinRestriccion }} }
             }
+            @case ('codigoExpediente') { <a [routerLink]="['/cumplimiento/descargos/anulaciones', x.expedienteId]" [attr.aria-label]="t.abrir(x.codigoExpediente)">{{ x.codigoExpediente }}</a> }
             @default { {{ x[columna.clave] }} }
           }
         </ng-template>

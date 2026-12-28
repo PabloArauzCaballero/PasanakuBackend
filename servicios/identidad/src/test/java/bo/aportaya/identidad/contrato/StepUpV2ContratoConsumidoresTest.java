@@ -146,6 +146,26 @@ class StepUpV2ContratoConsumidoresTest {
     }
 
     @Test
+    @DisplayName("correcto: garantia recibe los reclamos que exige para confirmar una anulacion (CU-25)")
+    void garantiaRecibeSusReclamos() {
+        UUID expediente = UUID.randomUUID();
+        var jwt = decodificadorDelConsumidor.decode(
+                evidencia("aportaya-garantia", "CONFIRMAR_ANULACION_DE_EXPEDIENTE", expediente, "500.00", "BOB"));
+
+        assertThat(jwt.getAudience()).containsExactly("aportaya-garantia");
+        assertThat(jwt.getSubject()).isEqualTo(operador.toString());
+        assertThat(jwt.getExpiresAt()).isAfter(java.time.Instant.now());
+        assertThat(jwt.getClaims())
+                .containsEntry("proposito", "ADMIN")
+                .containsEntry("acr", "mfa")
+                .containsEntry("acto", "CONFIRMAR_ANULACION_DE_EXPEDIENTE")
+                .containsEntry("recurso", expediente.toString())
+                .containsEntry("monto", "500.00")
+                .containsEntry("moneda", "BOB");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("aportaya-identidad");
+    }
+
+    @Test
     @DisplayName("limite: neto cero se acepta; 1500.00 firmado vale contra 1500.0 leido de la base (compareTo)")
     void limites() {
         assertThat(entregas.validar(

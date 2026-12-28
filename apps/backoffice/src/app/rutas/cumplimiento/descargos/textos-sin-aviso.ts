@@ -20,6 +20,7 @@ export const textosSinAviso = {
   porQueFrenado: (porque: string, desde: string, veces: number) =>
     `${porque}. Desde el ${desde}.${veces > 1 ? ` Es la vez ${veces} desde que se abrió el expediente.` : ''}`,
   seAvisaAlVolver: 'Se avisa al volver',
+  abrir: (codigo: string) => `Abrir el expediente ${codigo} para anularlo`,
   avisar: 'Avisar de nuevo',
   avisando: 'Pidiendo…',
   pregunta: '¿Avisar de nuevo a la persona?',

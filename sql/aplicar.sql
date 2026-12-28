@@ -213,6 +213,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+\ir 10_tablas/08_garantia_incumplimiento/propuesta_de_anulacion.sql
+\ir 10_tablas/08_garantia_incumplimiento/decision_de_anulacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
 \ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
 \ir 10_tablas/08_garantia_incumplimiento/aviso_de_mora.sql
