@@ -156,8 +156,7 @@ class CU134Test extends EscenarioDeCU134 {
                                 .and(DSL.field("revocada_en").isNull())))
                 .isZero();
 
-        var notificada = transaccion.execute(
-                e -> medidas.notificar(vista.expediente().id(), OffsetDateTime.now(), como(analista)));
+        var notificada = avisar(vista.expediente().id(), analista);
         assertThat(notificada.expediente().estado()).isEqualTo("EN_DESCARGO");
         assertThat(notificada.expediente().fechaLimiteDescargo())
                 .isAfter(notificada.expediente().notificadaEn());
@@ -172,7 +171,7 @@ class CU134Test extends EscenarioDeCU134 {
         UUID responsable = persona();
         UUID participante = persona();
         var vista = proponer(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false);
-        transaccion.execute(e -> medidas.notificar(vista.expediente().id(), OffsetDateTime.now(), como(analista)));
+        avisar(vista.expediente().id(), analista);
 
         assertThatThrownBy(() -> decidir(responsable, vista.expediente().id(), "CONFIRMADA"))
                 .isInstanceOfSatisfying(

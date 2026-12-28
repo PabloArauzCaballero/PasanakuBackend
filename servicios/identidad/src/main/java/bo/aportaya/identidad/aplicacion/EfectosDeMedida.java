@@ -9,6 +9,7 @@ import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.FeriadosDeMedidas;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
+import bo.aportaya.identidad.infraestructura.TextosDeMedidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -37,6 +38,7 @@ final class EfectosDeMedida {
     private final EvidenciaDeStepUp evidencias;
     private final Outbox outbox;
     private final Datos datos;
+    final TextosDeMedidaRepositorio textos = new TextosDeMedidaRepositorio();
 
     EfectosDeMedida(
             MedidasDeCuentaRepositorio medidas,
@@ -167,6 +169,7 @@ final class EfectosDeMedida {
      * lo inventado y lo que no se le aviso responden igual, abiertos o cerrados, y no se bloquea ninguna fila ajena.
      */
     Expediente suyo(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        // esDeLaTitular ya exige que la medida este aplicada o avisada: antes de eso, para ella no existe.
         if (!medidas.esDeLaTitular(dsl, id, ctx.usuarioId())) {
             throw noExiste();
         }
@@ -192,7 +195,8 @@ final class EfectosDeMedida {
                 e,
                 medidas.lineaDeTiempo(dsl, id),
                 medidas.apelacion(dsl, id),
-                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"));
+                medidas.estadoDeCuenta(dsl, e.usuarioId()).orElse("ACTIVO"),
+                textos.de(dsl, id));
     }
 
     void emitir(DSLContext dsl, String tipo, UUID expedienteId, UUID usuarioId, ContextoSesion ctx) {

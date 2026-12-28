@@ -33,7 +33,9 @@ abstract class RutasDeMiMedida implements IdentidadApi {
                         .descargoHasta(m.expediente().fechaLimiteDescargo())
                         .apelarHasta(m.expediente().fechaLimiteApelacion())
                         .vigenteHasta(m.expediente().vigenteHasta())
-                        .descargoPresentado(m.descargoPresentado()))
+                        .descargoPresentado(m.descargoPresentado())
+                        .motivo(m.expediente().motivo())
+                        .textos(TraductorDeMedida.textos(m.textos())))
                 .orElseGet(() -> new MiMedidaDeCuenta().hayMedida(false));
         return ResponseEntity.ok()
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")

@@ -64,6 +64,12 @@ class ParticipantesWebTest {
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExplicarMedida textos;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ResolverApelacion apelaciones;
+
     @Test
     @DisplayName("buscar: 200 con el directorio, sin contacto")
     void buscarOk() throws Exception {
@@ -215,7 +221,7 @@ class ParticipantesWebTest {
         String cuerpo = "{\"resultado\":\"CONFIRMADA\",\"fundamento\":\""
                 + "La evidencia del sistema y el descargo se ponderaron y sostienen la medida propuesta.\","
                 + "\"evidenciaMfa\":\"evidencia-de-step-up-de-prueba\"}";
-        when(medidas.decidir(eq(EXPEDIENTE), anyString(), anyString(), anyString(), any()))
+        when(medidas.decidir(eq(EXPEDIENTE), anyString(), anyString(), any(), anyString(), any()))
                 .thenReturn(vista("DECIDIDA"))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(134, 8), "Quien propuso no decide."));
 
@@ -258,6 +264,41 @@ class ParticipantesWebTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @DisplayName("textos: escribe quien propone y revisa quien decide; cada uno recibe 403 en lo del otro y la persona en los dos")
+    void textosCadaUnoLoSuyo() throws Exception {
+        when(textos.escribir(eq(EXPEDIENTE), any(), any())).thenReturn(vista("CAUTELAR"));
+        when(textos.revisar(eq(EXPEDIENTE), eq(true), any(), any())).thenReturn(vista("CAUTELAR"));
+        String hechos = "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"" + "a".repeat(60) + "\"}";
+        String revision = "{\"aprobado\":true}";
+
+        enviar("hechos", hechos, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER").andExpect(status().isOk());
+        enviar("hechos/revision", revision, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
+                .andExpect(status().isOk());
+        enviar("hechos", hechos, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
+                .andExpect(status().isForbidden());
+        enviar("hechos/revision", revision, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
+                .andExpect(status().isForbidden());
+        enviar("hechos", hechos, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
+        enviar("hechos/revision", revision, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
+        enviar("hechos", "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"corto\"}", "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/identidad/medidas-cuenta/{id}/hechos", EXPEDIENTE)
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(hechos))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions enviar(
+            String ruta, String cuerpo, String rol, String permiso) throws Exception {
+        return mvc.perform(post("/identidad/medidas-cuenta/" + EXPEDIENTE + "/" + ruta)
+                .with(Sesiones.como(rol, permiso))
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo));
+    }
+
     private static RegistroDeParticipante.Fila fila() {
         return new RegistroDeParticipante.Fila(
                 PARTICIPANTE, "AY-33333333", "Juana", "Perez", "ACTIVO", "BASICO", AHORA, false, false, false);
@@ -290,6 +331,7 @@ class ParticipantesWebTest {
                 e,
                 List.of(new RegistroDeMedida.Hito(null, "CAUTELAR", null, AHORA)),
                 Optional.empty(),
-                "BLOQUEADO_SEGURIDAD");
+                "BLOQUEADO_SEGURIDAD",
+                List.of());
     }
 }

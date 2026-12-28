@@ -58,12 +58,18 @@ class MiMedidaWebTest {
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExplicarMedida textos;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ResolverApelacion apelaciones;
+
     @Test
     @DisplayName("mi medida: con la sesion restringida, 200 con los plazos y sin motivo ni responsable; sin medida, un campo")
     void miMedida() throws Exception {
         var expediente = vista("EN_DESCARGO").expediente();
         when(consulta.laMia(any()))
-                .thenReturn(Optional.of(new CU134ConsultarParticipante.MiMedida(expediente, true)))
+                .thenReturn(Optional.of(new CU134ConsultarParticipante.MiMedida(expediente, true, List.of())))
                 .thenReturn(Optional.empty());
 
         mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
@@ -116,6 +122,7 @@ class MiMedidaWebTest {
                 e,
                 List.of(new RegistroDeMedida.Hito(null, "CAUTELAR", null, AHORA)),
                 Optional.empty(),
-                "BLOQUEADO_SEGURIDAD");
+                "BLOQUEADO_SEGURIDAD",
+                List.of());
     }
 }

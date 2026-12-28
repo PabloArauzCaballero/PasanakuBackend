@@ -43,7 +43,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         assertThat(emitidos(participante)).containsExactly("NINGUNO");
 
         UUID expediente = vista.expediente().id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");
@@ -122,7 +122,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, participante, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");

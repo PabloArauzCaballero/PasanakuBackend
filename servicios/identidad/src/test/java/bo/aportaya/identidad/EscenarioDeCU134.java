@@ -1,9 +1,13 @@
 package bo.aportaya.identidad;
 
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Evidencia;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Propuesta;
+import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Hechos;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Relacion;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
@@ -42,6 +46,8 @@ abstract class EscenarioDeCU134 {
     static FixturaDeIdentidad fixtura;
     static CU134ConsultarParticipante consulta;
     static CU134GestionarMedida medidas;
+    static CU134ExplicarMedida textos;
+    static CU134ResolverApelacion apelaciones;
 
     @BeforeAll
     static void armar() {
@@ -56,6 +62,10 @@ abstract class EscenarioDeCU134 {
         consulta = new CU134ConsultarParticipante(
                 datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema(), Avisos.deIdentidad(), 120, 30);
         medidas = new CU134GestionarMedida(
+                datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
+        textos = new CU134ExplicarMedida(
+                datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
+        apelaciones = new CU134ResolverApelacion(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
         // Sinteticos: la base de prueba no trae las semillas, y sin feriados del anio el plazo no se calcula.
         siembra.execute(
@@ -100,9 +110,24 @@ abstract class EscenarioDeCU134 {
                         cautelar,
                         "Hallazgo documentado por el equipo de prevencion de fraude en la revision semanal.",
                         List.of(new Evidencia("Captura de los intentos de acceso", null)),
+                        Optional.empty(),
                         Optional.empty()),
                 clave,
                 como(por)));
+    }
+
+    static final String HECHOS = "El 12 de diciembre se cambio el telefono de tu cuenta y se pidieron tres retiros en una hora.";
+    static final String RAZONES = "Los retiros salieron desde un telefono que no reconociste y no pudimos comprobar que fueras vos.";
+
+    /** Lo que hace falta antes de avisar: alguien escribe los hechos y otra persona los aprueba. */
+    static void explicar(UUID expediente, UUID analista, Hechos hechos) {
+        transaccion.execute(e -> textos.escribir(expediente, hechos, como(analista)));
+        transaccion.execute(e -> textos.revisar(expediente, true, null, como(persona())));
+    }
+
+    static void avisar(UUID expediente, UUID analista) {
+        explicar(expediente, analista, new Hechos(Relacion.NINGUNA, HECHOS));
+        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
     }
 
     static CU134GestionarMedida.Vista decidir(UUID por, UUID expediente, String resultado) {
@@ -110,6 +135,7 @@ abstract class EscenarioDeCU134 {
                 expediente,
                 resultado,
                 "La evidencia del sistema y el descargo se ponderaron y sostienen la medida propuesta.",
+                Optional.of(RAZONES).filter(r -> "CONFIRMADA".equals(resultado)),
                 EVIDENCIA,
                 como(por)));
     }
@@ -118,7 +144,7 @@ abstract class EscenarioDeCU134 {
         UUID id = proponer(analista, participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
+        avisar(id, analista);
         transaccion.execute(e -> medidas.descargo(
                 id, "Presento mi descargo con los comprobantes de mis pagos.", List.of(), como(participante)));
         decidir(responsable, id, "CONFIRMADA");

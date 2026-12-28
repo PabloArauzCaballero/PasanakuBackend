@@ -1,9 +1,11 @@
 package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ExportarPadron;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
+import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
 import bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales;
 import bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente;
 import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
@@ -35,9 +37,11 @@ abstract class RutasDePermisoDeAvisos extends RutasDeTutoriales {
             CU134ConsultarParticipante consulta,
             CU134GestionarMedida medidas,
             CU134LiberarEntrega liberacion,
+            CU134ExplicarMedida textos,
+            CU134ResolverApelacion apelaciones,
             CU134ExportarPadron padron,
             HttpServletRequest peticion) {
-        super(contactos, sesion, consulta, medidas, liberacion, padron, peticion);
+        super(contactos, sesion, consulta, medidas, liberacion, textos, apelaciones, padron, peticion);
         this.sesion = sesion;
         this.peticion = peticion;
     }
