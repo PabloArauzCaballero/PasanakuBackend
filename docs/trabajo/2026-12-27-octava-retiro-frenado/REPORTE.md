@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100 %.** El negocio frenado no pudo pedir el retiro; el recorrido dio 5 PASS y 0 FAIL en una base limpia.
+> **AVANCE: 7 / 8 — 87,5 %.** Falta la regresión completa de H2. El negocio frenado no pudo pedir el retiro; el recorrido dio 5 PASS y 0 FAIL en una base limpia.
 
 # Reporte — octava: recorrido del retiro de un negocio frenado
 
@@ -17,7 +17,14 @@
 Control: liberado y con publicidad arriba, el mismo retiro se pide (201, una orden).
 
 ## A medias
-ninguna
+### H2.S1.M3 — Regresión de los módulos tocados
+- Qué anda: las pruebas dirigidas de H2.S1.M1 y M2 pasan (rc=0).
+- Qué no anda: todavía no hay resultado de las suites completas.
+- Qué falta exactamente: que terminen las suites de `comun-web`, `erp`, `cumplimiento` y los verificadores.
+- Dónde quedó: subido con `[skip ci]`; compila.
+
+H2 en corto: erp guarda la huella de idempotencia sellada con una llave derivada de la que ya usa. Al desplegar, un
+reintento de erp iniciado antes del cambio puede recibir 409 `AP-CU00-01` mientras dure la vigencia de su clave.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

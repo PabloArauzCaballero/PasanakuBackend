@@ -96,7 +96,8 @@ public class ConfiguracionComunWeb {
                     bo.aportaya.plataforma.web.seguridad.GuardiaDePermiso guardia,
                     @Value("${aportaya.idempotencia.campos-que-autorizan:}") java.util.Set<String> autorizan,
                     @Value("${aportaya.idempotencia.operaciones-retomables:}") java.util.Set<String> retomables,
-                    @Value("${aportaya.idempotencia.en-proceso:PT1M}") Duration enProceso) {
+                    @Value("${aportaya.idempotencia.en-proceso:PT1M}") Duration enProceso,
+                    @Value("${aportaya.idempotencia.llave-de-huella:}") String llaveDeHuella) {
         var registro =
                 new org.springframework.boot.web.servlet.FilterRegistrationBean<>(new FiltroDeIdempotenciaPersistida(
                         idempotencia,
@@ -105,7 +106,7 @@ public class ConfiguracionComunWeb {
                         sesion,
                         errores,
                         new bo.aportaya.plataforma.web.idempotencia.AjustesDeIdempotencia(
-                                autorizan, retomables, enProceso),
+                                autorizan, retomables, enProceso, llaveDeHuella),
                         new bo.aportaya.plataforma.web.seguridad.PermisoAntesDeRecibir(
                                 () -> rutas.getObject(), guardia)));
         // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
