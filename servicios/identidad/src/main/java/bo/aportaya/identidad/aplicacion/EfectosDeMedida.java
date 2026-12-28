@@ -177,7 +177,7 @@ final class EfectosDeMedida {
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
         Set<java.time.LocalDate> no =
                 medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
-        return no::contains;
+        return PlazosDeMedida.calendario(no);
     }
 
     /** La titular lee la version sin notas internas, tambien si trabaja en la casa. */
