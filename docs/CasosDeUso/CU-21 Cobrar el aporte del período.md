@@ -76,7 +76,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo, hasta el tope del grupo (`R-GRP-24`), y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
-| 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61) |
+| 2d | Quien pidió pagar no recibió respuesta y pregunta con la misma clave (condición 194) | Si el pago existe, se le dice cómo está. Si no, la clave se cierra y el pedido demorado se rechaza con 409 `AP-CU00-06`: no hay pago (R-BIL-61). La app dice «No sabemos si tu pago salió» y ofrece «Comprobar el pago»: el primer minuto repite ese mismo pago; después, pregunta. Si no salió lo dice, y pagar de nuevo es otro pago |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
 ## Postcondiciones

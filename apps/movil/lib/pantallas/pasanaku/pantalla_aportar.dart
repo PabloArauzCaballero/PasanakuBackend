@@ -3,12 +3,8 @@ import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +13,12 @@ import '../../navegacion/escritorio/corte.dart';
 import '../../proveedores/haptica.dart';
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/errores.dart';
+import '../../dominio/operacion_sin_respuesta.dart';
 import 'aporte/cuota_a_pagar.dart';
 import 'aporte/dominio/motivos_del_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'aporte/dominio/saldo_para_la_cuota.dart';
+import 'aporte/fallo_del_aporte.dart';
 import 'aporte/seccion_de_desglose.dart';
 import 'aporte/textos_del_aporte.dart';
 import 'aporte_registrado.dart';
@@ -54,7 +52,9 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
       final e = siguiente.error;
       if (anterior?.error == e) return;
       // R3-12: tras AP-CU21-01/02/04 lo que la app sabía de la cuota ya no vale.
-      if (invalidaLaCuota(e)) ref.invalidate(obligacionProvider(id));
+      if (invalidaLaCuota(e) || e is PagoQueNoSalio) {
+        ref.invalidate(obligacionProvider(id));
+      }
       if (e is ErrorDeApi && e.codigo == 'AP-CU21-03') {
         ref.invalidate(saldoProvider);
       }
@@ -75,6 +75,8 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
         ? null
         : formatearMonto(monto: c.pendiente.monto, moneda: c.pendiente.moneda);
     final errorDelPago = estado.error;
+    // En duda no se apaga: comprobar es el mismo pago, no otro.
+    final enDuda = errorDelPago is ErrorEnDuda;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -123,16 +125,9 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                               ),
                             ),
                             const SizedBox(height: Espacio.s4),
-                            if (estado.hasError &&
-                                esRechazoDeRegla(errorDelPago))
-                              Alerta(
-                                titulo:
-                                    (errorDelPago as ErrorPresentable).mensaje,
-                                tono: Tono.aviso,
-                              )
-                            else if (estado.hasError)
-                              EstadoError(
-                                error: errorDelPago!,
+                            if (errorDelPago != null)
+                              FalloDelAporte(
+                                error: errorDelPago,
                                 reintentar: () => ref.invalidate(cobrar),
                               ),
                           ],
@@ -148,7 +143,15 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                   // «Aportar» es pagar algo que vence: la única acción en naranja (A2).
                   // El verbo con la cifra del SERVIDOR; sin cuota válida, apagado con motivo.
                   // Con un pago en proceso no hay nada que pagar: se vuelve a mirar cómo quedó.
-                  child: c != null && c.pagoEnProceso
+                  child: enDuda
+                      ? Boton(
+                          texto: TextosDelAporte.comprobar,
+                          expandido: true,
+                          cargando: estado.isLoading,
+                          onPressed: () =>
+                              ref.read(cobrar.notifier).comprobar(),
+                        )
+                      : c != null && c.pagoEnProceso
                       ? Boton(
                           texto: TextosDelAporte.verComoQuedo,
                           variante: BotonVariante.secundario,
