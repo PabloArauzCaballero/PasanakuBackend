@@ -48,6 +48,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La lista de lo que hay que resolver antes de cerrar el mes: plata que se movió sin asiento, asientos que no cuadran y entregas pagadas que no llegaron al libro.',
     },
+    '/contabilidad/devoluciones': {
+      sistemas:
+        'Reversos (CU-14) y reembolsos (CU-19) en cualquier estado, cada uno leído de su servicio. Solo lectura: pedir un reverso se hace desde la operación y exige `REVERSO_SOLICITAR`; autorizarlo, `REVERSO_AUTORIZAR` y otra persona.',
+      negocio:
+        'La historia de cada devolución: quién la pidió, por qué, quién la aprobó o la rechazó y con qué asiento quedó.',
+    },
     '/contabilidad/presupuesto': {
       sistemas:
         'Control presupuestario por centro de costo (CU-101): compara el presupuesto asignado contra lo devengado y pagado en tiempo real. Exige permiso `CONTABILIDAD_ERP_PRESUPUESTO` y alerta sobre desvíos mayores al 5%.',
