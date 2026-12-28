@@ -27,7 +27,7 @@ La lista original de P3 no está en ninguna rama; la reemplaza la revisión sobr
 | N.º | Veredicto |
 |---|---|
 | 1, 2, 7 | HECHO (`bc2dd25b6`): textos de los rechazos, tope de 366 días en el selector, hora de Bolivia |
-| 3 | HECHO el aviso: un período que no se cargó ya no dice «no hubo movimientos». Pedir los movimientos por período queda sin hacer: cambia el contrato de CU-13 |
+| 3 | HECHO el aviso: un período que no se cargó ya no dice «no hubo movimientos». Los movimientos se piden por período, con cursor, como parámetros opcionales (contrato 3.54.0): `CU13MovimientosPorPeriodoTest`, `lectura_del_periodo_test.dart` |
 | 4, 6, 14, 15 | HECHO (`cbd35ac83`): el backoffice no arrastra el motivo, cuenta suspendida manda a Soporte (interruptor apagado), la fila de escritorio se abre, el comprobador suelta el archivo |
 | 5 | La hace la sesión de movimientos legibles |
 | 8, 9 | HECHO (`d753086fa`): miles en el PDF, sin «?» por un emoji |
@@ -94,7 +94,19 @@ flutter analyze                                                        No issues
 flutter test test/pasanaku/devolucion_en_camino_test.dart              +3: All tests passed!
 ```
 
+Pedidos de la revisión y movimientos por período:
+```text
+nucleo-financiero test, webTest, integrationTest       0 fallas
+erp integrationTest                                    0 fallas (antes chocaban los años de una prueba propia)
+aportes CU19/Reembolso · contractTest · CU34AvisoDeTarifarioTest · CU230*   0 fallas
+mutación: el reverso sin la billetera de cada línea     7 pruebas, 1 falla (CU12AsientoDeTransferenciaTest)
+flutter analyze                                        No issues found!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true        2 fallas, en archivos que esta rama no tocó (ver Riesgos)
+scripts/verificar_*.py                                 0 fallan
+```
+
 ## No cubierto
+- El reintento simultáneo de un reembolso no tiene prueba de carrera: se corrigió que contestara el estado leído antes de esperar.
 - El reembolso no se probó con `aportes` y `nucleo-financiero` corriendo juntos ni con la cola real; el pacto prueba cada lado.
 - Un pago que no salió de la billetera (canales apagados) quedaría en camino sin confirmación posible: lo marcaría ALR-75.
 - Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
@@ -104,11 +116,16 @@ flutter test test/pasanaku/devolucion_en_camino_test.dart              +3: All t
 
 ## Desvíos del plan
 - La parte de «cada línea dice su billetera» de `1d0483716` se portó a mano: unir el commit entero chocaba con la base.
-- ALR-76 queda sin usar. `-h19` no se trajo: la confirmación se hizo sobre el aviso que el libro ya publicaba.
+- ALR-76 se usó para los precios sin aviso (umbral de una hora, provisorio). `-h19` no se trajo: la confirmación se hizo sobre el aviso que el libro ya publicaba.
 - Dos aserciones de `PdfDeDocumentoTest` cambiaron de `-1250,00` a `-1.250,00` porque la observación 8 pide separar los miles.
 - Los instantes de `movimientos_del_periodo_test` pasaron a hora de La Paz, con las mismas aserciones, y se regeneraron cuatro imágenes de referencia donde solo cambia la hora.
 
 ## Riesgos residuales
+- Una diferencia contable que cambie de importe entre las dos corridas de cada noche no abre caso hasta que dos den el mismo.
+- Un asiento atrasado escrito directo en la base con todos los meses cerrados se cuenta en su mes ya cerrado. Por el ERP no
+  pasa (espera un mes abierto) y no hay otro camino que ponga una fecha pasada.
+- Dos pruebas de la app en rojo que vienen de la sexta tanda, sin cambios de esta rama en sus archivos:
+  `inventario_test.dart` (rutas sin captura) y `codigos_de_grupos_y_chat_test.dart` (códigos de publicidad sin texto).
 - `probar_con_el_rol.py` marca ALR-06 en la base local sin semillas; sale igual en `deeb430c9`. Falta correrlo sobre una base sembrada.
 - `dev` tomó la versión 3.50.0 del contrato de `nucleo-financiero`; los cambios de esta rama quedaron en 3.51.0 y 3.52.0. Otra rama en cola puede haberlas usado.
 
@@ -119,6 +136,7 @@ flutter test test/pasanaku/devolucion_en_camino_test.dart              +3: All t
 | `TARIFAS_PREAVISO_DESDE_CONSTANCIA` | `tarifas` | `false`, hasta que `notificaciones` emita la constancia |
 
 SQL: `sql/aplicar.sql` y después `sql/sembrar.sql` (sin la semilla nadie tiene permiso para explicar ni cerrar casos):
+- Permiso de `rol_alarmas` sobre `fn_ops_tarifarios_sin_aviso` (ALR-76).
 - R-CTB-61 (no se cierra un mes con notas de crédito sin asentar) y la función `aportes.fn_ops_reembolsos_sin_confirmar`.
 - Función nueva `fn_ctb_inicios_de_periodo` (tiene que estar antes de desplegar `nucleo-financiero`); permisos nuevos `CONTABILIDAD_CASOS_EXPLICAR` y `CONTABILIDAD_CASOS_RESOLVER` en la semilla de roles.
 - Tablas nuevas: `nucleo_financiero.control_contable`, `resultado_control_contable`, `caso_contable`, `paso_caso_contable`.
@@ -127,11 +145,11 @@ SQL: `sql/aplicar.sql` y después `sql/sembrar.sql` (sin la semilla nadie tiene 
 
 Orden:
 1. Base: `aplicar.sql`. Probado sobre una base armada con el `sql/` de `dev` (`84c61c883`), dos veces.
-2. `nucleo-financiero` (contrato 3.51.0 y 3.52.0) y `tarifas` (el evento del preaviso suma `tarifarioId`).
+2. `nucleo-financiero` (contrato hasta 3.54.0; la app nueva contra uno anterior avisa que puede faltar) y `tarifas` (el evento del preaviso suma `tarifarioId`).
 3. Borde (Kong regenerado), backoffice, web y app.
 
 El CSV del mayor suma la columna de la fecha del hecho.
-4. Reglas de alarmas (ALR-73, ALR-74 y ALR-75).
+4. Reglas de alarmas (ALR-73 a ALR-76).
 
 Reembolso: `nucleo-financiero` no cambia; `aportes` (contrato 4.16.0) empieza a consumir `nucleo_financiero.reembolso_aplicado` al mismo tiempo
 que deja de marcar ejecutado al aprobar, así que va en un solo despliegue. Si se vuelve atrás con reembolsos en APROBADO, la versión
