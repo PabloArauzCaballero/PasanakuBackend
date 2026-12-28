@@ -15,6 +15,8 @@
   ([salida](evidencia/grupo-umbral-septima.txt)); billetera del fondo alimentada por un recargo pagado
   ([salida](evidencia/fondo-por-recargo.txt), con la cobertura escrita por SQL).
 - Pactos de avisos ya definitivos ([salida](evidencia/pactos-avisos.txt)).
+- Avisos de compra: «en confirmación», «confirmada» y «no realizada» ahora avisan a quien compró; un hecho
+  desconocido va a la cola de fallos (`63c30e8a32`, [salida](evidencia/avisos-de-compra.txt)). Sin probar con el stack entero.
 - Siguen sin poder probarse: `publicidad` no publica los eventos del reclamo (e4-app-marketplace H7.S1.M2,
   e5-soporte H7.S2.M5) y `GET /identidad/medidas-cuenta/mia` solo está en ramas de E17 (e4-cuenta-suspendida H1.S3.M3).
 - Sin ejecutar: e18 H3.S2.M15 (sin el aviso de causa común en esta rama), s5 H1.S1.M3 (falla intermitente de CI).

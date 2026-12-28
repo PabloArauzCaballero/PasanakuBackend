@@ -59,7 +59,7 @@
 | H2.S1.M3 | Pago por QR en el local (`publicidad.venta_en_local`) | avisa al negocio | `LecturaDeMovimientosTest` → verde | HECHO |
 | H2.S1.M5 | Cuenta de cobro del negocio cambiada (`publicidad.cuenta_de_negocio_cambiada`) | avisa a cada persona del negocio, y otra vez si se registra de nuevo | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
 | H2.S1.M6 | Pago revertido de una compra ya entregada (séptimo hecho, pedido por E3) | avisa a quien compró y al negocio | `AvisosDeMovimientosRepositorioTest` → verde | HECHO |
-| H2.S1.M4 | Lo mismo contra los eventos reales de `publicidad` | los pactos definitivos pasan | pruebas de pacto → verde | A MEDIAS (2026-12-27): la cuenta de negocio ya pasa contra el pacto definitivo; compra-actualizada pendiente (detalle en la sesión que coordina) y venta-en-local sin pacto definitivo ([salida](../2026-12-27-cierre-recorridos/evidencia/pactos-avisos.txt)) |
+| H2.S1.M4 | Lo mismo contra los eventos reales de `publicidad` | los pactos definitivos pasan | pruebas de pacto → verde | A MEDIAS (2026-12-28): compra-actualizada y cuenta de negocio ya pasan contra el pacto definitivo ([salida](../2026-12-27-cierre-recorridos/evidencia/avisos-de-compra.txt)); venta-en-local sigue sin pacto definitivo |
 
 ## H3 — Cierre
 **CA:** revisable por R3. **DoD:** regresión, controles y reporte. **Estado:** HECHO
