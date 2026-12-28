@@ -199,7 +199,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('RESPUESTA_SOPORTE_EDITAR', 'Crear, cambiar y archivar las respuestas guardadas de soporte (CU-161)', 'respuesta_guardada', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
-  ('VOTACION_FRENAR', 'Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)', 'acuerdo', 'FRENAR', FALSE, 'ALTO', TRUE)
+  ('VOTACION_FRENAR', 'Buscar una votación de un grupo y frenarla por abuso, con motivo (CU-63)', 'acuerdo', 'FRENAR', FALSE, 'ALTO', TRUE),
+  ('BITACORA_RESERVADA_LEER', 'Ver en la bitácora los registros reservados de Cumplimiento', 'bitacora_evento', 'LEER', TRUE, 'ALTO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -599,7 +600,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR'))
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'VOTACION_FRENAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
