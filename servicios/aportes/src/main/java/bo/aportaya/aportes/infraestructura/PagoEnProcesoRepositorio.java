@@ -101,4 +101,11 @@ public class PagoEnProcesoRepositorio {
                         limite)
                 .get(0, Integer.class);
     }
+
+    /** ¿Ese pago lo hizo esta persona? */
+    public boolean loRegistro(DSLContext dsl, UUID obligacionId, String clave, UUID usuarioId) {
+        String suyo =
+                "SELECT 1 FROM aportes.pago WHERE obligacion_id = ? AND clave_idempotencia = ? AND registrado_por = ?";
+        return dsl.fetchOptional(suyo, obligacionId, clave, usuarioId).isPresent();
+    }
 }
