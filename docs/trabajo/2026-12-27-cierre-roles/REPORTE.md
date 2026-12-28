@@ -79,6 +79,8 @@ Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimient
 
 **Decisión del dueño:** vencimiento de las descargas del padrón. Hoy el sistema no guarda el archivo, así que no hay nada que venza. Recomendación: no guardarlo. No se construyó nada.
 
+**Regla de la carrera del reclamo** (acordada con la sesión coordinadora): si el código del cliente y la confirmación de Soporte se cruzan, gana lo que se escribe primero en la compra; así el ticket y la plata terminan iguales.
+
 **Pendiente de decisión del dueño:** qué cargos confirman un reclamo de entrega. Hoy quedó `RECLAMO_DE_ENTREGA_CONFIRMAR` en `SUPPORT_MANAGER`, `RESPONSABLE_RIESGOS` y `RISK_MANAGER`, por indicación de la sesión coordinadora; no hay constancia de que el dueño haya decidido que confirme la jefatura de soporte.
 
 **Para el dueño:** Tesorería no tiene un par incompatible con lo que recibe (da de alta al proveedor de pago y paga en el ERP). La compra ya pide otra persona para aprobar y otra para confirmar la cuenta. Se puede bloquear por seguridad a la penúltima persona de Seguridad, con la alarma ALR-78. La siembra marca el permiso de confirmar reclamos con motivo obligatorio y confirmar no lo pide.
