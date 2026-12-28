@@ -141,7 +141,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.9.0
+  version: 5.11.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.

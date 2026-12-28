@@ -232,3 +232,7 @@ anular el cobro para destrabar: anularlo dice que la plata nunca entró.
 - `/bloques/{bloqueId}` con algo que no es un identificador (la ruta vieja) muestra «no disponible» (404), no un 400.
 - Verde: mensajería, `auditoria`, `publicidad`, `contractTest`, `spotlessCheck`, backoffice 2773 y su navegador, la página
   en `apps/web`, `verificar_*`. Sin CI.
+- Segunda pasada: `ensayo_alarmas.sh` pasa (`fallas: 0`). Las 8 fallas eran del guion: `ALR-74` suena por diseño si el control
+  del libro nunca corrió, y el ensayo no registraba esa corrida. Contrato de `publicidad` en 5.11.0.
+- Condición nueva para encender las correcciones: el comprobante fiscal (`facturacion-de-publicidad.md` §1.3). Con cobro parcial
+  la nota va a la cola muerta y la avisa ALR-83; la salida sigue siendo decisión de Contabilidad.

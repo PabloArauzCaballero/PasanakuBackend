@@ -54,6 +54,10 @@ confirmada antes de desplegar `erp.cuenta_de_publicidad_anulada` no mandó aviso
 El interruptor no se enciende hasta que estén desplegados juntos `erp` (aviso de anulación y repetición del aviso de la nota)
 y `publicidad` (su consumidor y el hallazgo diario), y cargada la alarma ALR-83.
 
+**Tampoco se enciende sin resolver el comprobante fiscal.** La corrección no mira si la factura tiene factura electrónica, y
+todavía nada emite la nota de crédito fiscal: corregida y vuelta a facturar, el comprobante anterior queda vigente. Falta que
+Contabilidad defina quién la emite ante Impuestos, o que esas facturas no admitan esta corrección.
+
 ## 2. Un mes que no se puede facturar por consumo en otra moneda
 
 **Síntoma.** Liquidar responde `AP-CU114-06`. Desde este cambio no se genera consumo en otra moneda; puede quedar alguno
