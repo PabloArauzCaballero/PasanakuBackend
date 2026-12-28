@@ -33,15 +33,13 @@ Contrato: antes de cada salida de plata, nucleo pregunta a publicidad si el nego
 
 ## H2 — Idempotencia: huella sellada en erp y prueba de cumplimiento
 **CA:** Dado un pedido con clave a erp, cuando se guarda, entonces su huella va sellada; y las mutaciones de cumplimiento cumplen el contrato de la clave.
-**DoD:** suites de `comun-web`, `erp` y `cumplimiento` y los `verificar_*.py` en verde. **Estado:** EN CURSO
+**DoD:** suites de `comun-web`, `erp` y `cumplimiento` y los `verificar_*.py` en verde. **Estado:** HECHO
 
 ### H2.S1 — Cambio y pruebas
-**CA:** el de H2. **DoD:** el de H2. **Estado:** EN CURSO
+**CA:** el de H2. **DoD:** el de H2. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Huella con llave, activada en erp | lo guardado no es el resumen a secas | pruebas `Idempotencia` y `HuellaDeLaPeticion` | HECHO |
 | H2.S1.M2 | `IdempotenciaPersistidaTest` en cumplimiento | todas sus mutaciones pasan | `integrationTest --tests` | HECHO |
-| H2.S1.M3 | Regresión de los módulos tocados | sin fallas | suites completas y verificadores | EN CURSO |
-
-Contrato simulado de H2.S1.M3 (regla 65): no depende de un tercero; espera la corrida local en curso.
+| H2.S1.M3 | Regresión de los módulos tocados | sin fallas | suites completas y verificadores | HECHO |
