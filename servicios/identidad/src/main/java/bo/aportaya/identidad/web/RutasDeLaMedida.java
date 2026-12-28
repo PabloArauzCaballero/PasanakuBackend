@@ -18,6 +18,7 @@ import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
@@ -86,6 +87,7 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
 
     @Override
     @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
+    @PermisoAlternativo({"SERVICIO_NOTIFICACIONES"})
     public ResponseEntity<ExpedienteDeMedida> registrarNotificacionDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaNotificacionDeMedida e) {
         return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));

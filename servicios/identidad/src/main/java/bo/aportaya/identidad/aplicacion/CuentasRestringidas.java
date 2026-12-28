@@ -27,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CuentasRestringidas {
 
     static final String EVENTO = "identidad.cuenta_restringida";
+    /** Si identidad le permite sacar dinero. Lo suman nucleo-financiero y entregas a lo que decide cumplimiento; nunca dice por que. */
+    static final String SALIDAS = "identidad.salidas_actualizadas";
 
     private final Datos datos;
     private final Outbox outbox;
@@ -67,6 +69,7 @@ public class CuentasRestringidas {
      */
     static void emitir(Outbox outbox, DSLContext dsl, UUID usuarioId, String estado, ContextoSesion ctx) {
         OffsetDateTime desde = dsl.fetchSingle("SELECT clock_timestamp()").get(0, OffsetDateTime.class);
+        var acceso = PuedeAutenticarse.accesoDelParticipante(estado);
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -75,10 +78,19 @@ public class CuentasRestringidas {
                         usuarioId,
                         Map.of(
                                 "usuarioId", usuarioId.toString(),
-                                "acceso",
-                                        PuedeAutenticarse.accesoDelParticipante(estado)
-                                                .name(),
+                                "acceso", acceso.name(),
                                 "desde", desde.toInstant().toString()),
+                        UUID.fromString(ctx.traza().id())));
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        SALIDAS,
+                        "salidas_de_persona",
+                        usuarioId,
+                        Map.of(
+                                "usuarioId", usuarioId.toString(),
+                                "habilitadas", acceso == PuedeAutenticarse.Acceso.COMPLETO,
+                                "decididaEn", desde.toInstant().toString()),
                         UUID.fromString(ctx.traza().id())));
     }
 }
