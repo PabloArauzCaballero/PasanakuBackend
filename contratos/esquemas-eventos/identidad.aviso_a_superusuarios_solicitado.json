@@ -5,7 +5,12 @@
   "type": "object",
   "properties": {
     "alarmas": {},
-    "destinatarios": {},
+    "destinatarios": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "version": {
       "type": "string"
     }

@@ -3,18 +3,10 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
-import bo.aportaya.publicidad.aplicacion.CU162ReclamoDeEntrega;
-import bo.aportaya.publicidad.consumo.ConsumidorDeResolucionesKafka;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
-import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
-import bo.aportaya.publicidad.infraestructura.ReclamoDeEntregaRepositorio;
-import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
-import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
-import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,7 +16,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -32,36 +23,7 @@ import org.junit.jupiter.api.Test;
  * CU-162 del lado de la compra, contra PostgreSQL real y los dobles declarados de nucleo (regla 65): se congela antes de
  * avisar, la decision se aplica una sola vez y nada figura pagado antes de que el nucleo lo confirme.
  */
-class CU162ReclamoDeCompraTest extends BaseDeCompras {
-
-    private static final String MOTIVO = "Entregado en la puerta y sin codigo.";
-
-    DobleDeReclamosDeNucleo retenciones;
-    CU162ReclamoDeEntrega cu162;
-    ConsumidorDeResolucionesKafka resoluciones;
-
-    @BeforeEach
-    void prepararReclamos() {
-        dslFixtura.execute(
-                """
-                INSERT INTO catalogo.dia_no_habil (id, fecha, descripcion, alcance)
-                SELECT gen_random_uuid(), make_date(extract(year FROM now())::int, 1, 1), 'SINTETICO', 'NACIONAL'
-                 WHERE NOT EXISTS (SELECT 1 FROM catalogo.dia_no_habil
-                                    WHERE extract(year FROM fecha) = extract(year FROM now()))
-                """);
-        retenciones = new DobleDeReclamosDeNucleo();
-        cu162 = new CU162ReclamoDeEntrega(
-                cu139,
-                new CompraAAliadoRepositorio(),
-                new ReclamoDeEntregaRepositorio(),
-                retenciones,
-                nucleo,
-                new AutorizacionDeEntrega(new RolesDelSocio(new VinculosDelSocioRepositorio())),
-                eventosDelReclamo(),
-                3,
-                true);
-        resoluciones = new ConsumidorDeResolucionesKafka(new Datos(dsl), cu162, transaccion.getTransactionManager());
-    }
+class CU162ReclamoDeCompraTest extends BaseDeReclamoDeCompra {
 
     @Test
     @DisplayName(
@@ -206,34 +168,6 @@ class CU162ReclamoDeCompraTest extends BaseDeCompras {
         assertThat(cerrados.get(0).path("causa").asText()).isEqualTo("ENTREGADA_CON_CODIGO");
         cumpleElEsquema("cerrado", cerrados.get(0));
         assertThat(eventos("terminado", reclamo)).hasSize(1);
-    }
-
-    // ------------------------------------------------------------------ apoyo
-
-    private CU162ReclamoDeEntrega.Abierto reclamar(Vista compra) {
-        return cu162.reclamar(socio, compra.compraId(), MOTIVO, contextoDe(representante));
-    }
-
-    private UUID reclamoDe(Vista compra) {
-        return dslFixtura
-                .fetchOne("SELECT reclamo_id FROM publicidad.compra_a_aliado WHERE id = ?", compra.compraId())
-                .get(0, UUID.class);
-    }
-
-    private static String resolucion(Vista compra, UUID reclamo, String aFavorDe) {
-        return "{\"reclamoId\":\"" + reclamo + "\",\"compraId\":\"" + compra.compraId() + "\",\"resolucion\":\""
-                + aFavorDe + "\"}";
-    }
-
-    private List<JsonNode> eventos(String hecho, UUID reclamo) throws IOException {
-        List<JsonNode> todos = new ArrayList<>();
-        for (var f : dslFixtura.fetch(
-                "SELECT payload::text FROM publicidad.evento_dominio WHERE tipo = ? AND agregado_id = ?",
-                "publicidad.reclamo_de_entrega_" + hecho,
-                reclamo)) {
-            todos.add(JSON.readTree(f.get(0, String.class)));
-        }
-        return todos;
     }
 
     /** Mismos campos que el pacto de {@code contratos/esquemas-eventos}: ni uno mas ni uno menos. */

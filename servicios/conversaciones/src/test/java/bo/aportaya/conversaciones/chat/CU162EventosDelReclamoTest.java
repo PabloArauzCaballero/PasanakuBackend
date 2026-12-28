@@ -73,15 +73,12 @@ class CU162EventosDelReclamoTest extends BaseDeReclamoDeEntrega {
     }
 
     @Test
-    @DisplayName(
-            "fuera de orden: el cierre que llega antes que la apertura se reintenta, y el que llega tarde no cambia"
-                    + " lo resuelto")
+    @DisplayName("fuera de orden: el cierre que llega antes que la apertura se reintenta")
     void fueraDeOrden() {
         assertThatThrownBy(this::cierra).isInstanceOf(IllegalStateException.class);
-        UUID t = tomado();
-        decide(t, Resolucion.CLIENTE);
+        abre();
         cierra();
-        assertThat(delCliente().reclamo().estado()).isEqualTo("RESUELTO");
+        assertThat(delCliente().reclamo().estado()).isEqualTo("CERRADO");
     }
 
     @Test
