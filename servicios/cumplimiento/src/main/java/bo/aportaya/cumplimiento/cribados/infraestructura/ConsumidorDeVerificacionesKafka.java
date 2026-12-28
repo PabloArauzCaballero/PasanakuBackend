@@ -1,0 +1,73 @@
+package bo.aportaya.cumplimiento.cribados.infraestructura;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.common.header.Header;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Condicion 125 · una identidad aprobada en {@code kyc} deja a la persona en espera de su cribado. Solo anota: no llama a
+ * nadie, asi una dependencia caida no traba el topico. Idempotente por {@code verificacion_id}: repetir no agrega nada.
+ */
+@Component
+public class ConsumidorDeVerificacionesKafka {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000125");
+
+    private final Datos datos;
+    private final TransactionTemplate transaccion;
+    private final PersonasPorCribarRepositorio esperas;
+    private final Reloj reloj;
+
+    public ConsumidorDeVerificacionesKafka(
+            Datos datos, TransactionTemplate transaccion, PersonasPorCribarRepositorio esperas, Reloj reloj) {
+        this.datos = datos;
+        this.transaccion = transaccion;
+        this.esperas = esperas;
+        this.reloj = reloj;
+    }
+
+    @KafkaListener(topics = "aportaya.kyc.verificacion_resuelta", groupId = "${spring.application.name}-cribado")
+    public void alRecibir(ConsumerRecord<String, String> registro) {
+        Header h = registro.headers().lastHeader("correlation_id");
+        if (h == null || h.value() == null) {
+            throw new IllegalArgumentException("Falta la cabecera correlation_id");
+        }
+        procesar(UUID.fromString(new String(h.value(), StandardCharsets.UTF_8)), registro.value());
+    }
+
+    /** Separado del borde para probarlo sin Kafka. Devuelve si dejo a alguien en espera. */
+    public boolean procesar(UUID correlacion, String cuerpo) {
+        JsonNode e;
+        try {
+            e = JSON.readTree(cuerpo);
+        } catch (JsonProcessingException ilegible) {
+            throw new IllegalArgumentException("verificacion_resuelta ilegible", ilegible);
+        }
+        if (e == null || !e.path("decision").isTextual()) {
+            throw new IllegalArgumentException("verificacion_resuelta sin decision");
+        }
+        if (!"APROBADA".equals(e.path("decision").asText())) {
+            return false;
+        }
+        UUID usuarioId = UUID.fromString(e.path("usuarioId").asText());
+        UUID verificacionId = UUID.fromString(e.path("verificacionId").asText());
+        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlacion.toString()));
+        return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(
+                ctx,
+                dsl -> esperas.pedir(
+                        dsl, usuarioId, verificacionId, reloj.ahora().atOffset(ZoneOffset.UTC)))));
+    }
+}

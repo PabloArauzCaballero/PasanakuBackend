@@ -1,18 +1,22 @@
 package bo.aportaya.cumplimiento.cribados.dominio;
 
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.function.IntFunction;
 
 /**
  * El cotejo de una contraparte contra una instantanea de las listas (CU-143).
  *
- * <p>Coincide un registro si el NIT es el mismo, si el nombre normalizado es identico (coincidencia exacta) o si la
+ * <p>Coincide un registro si el documento es el mismo, si el nombre normalizado es identico (coincidencia exacta) o si la
  * similitud alcanza el umbral (coincidencia difusa), sobre el nombre completo o sobre su nucleo sin forma societaria y
  * con las palabras ordenadas (R0-H9, {@link NombreNormalizado#similitudParaCotejo}). El umbral es politica de cumplimiento, no una constante: llega
  * de la configuracion ({@code cumplimiento.cribado.umbral-similitud}) y esta PROPUESTO hasta que cumplimiento lo fije.
+ *
+ * <p>El documento se compara con {@link DocumentoNormalizado}: el mismo numero con otra extension o complemento tambien
+ * coincide. La {@link Fuerza} (condicion 125) dice cuanto: FUERTE si es el mismo documento, o si el nombre se parece y ademas
+ * coincide el numero o la fecha de nacimiento; A_REVISAR en lo demas. Ninguna se descarta sola.
  *
  * <p>Una coincidencia no es una condena: deja el cribado en {@code COINCIDENCIA_POTENCIAL} y lo resuelve una persona
  * (R-UIF-14). Por eso el resultado solo cuenta cuantas hubo, sin decir cuales: el motivo no sale de cumplimiento
@@ -20,16 +24,17 @@ import java.util.regex.Pattern;
  */
 public final class Cotejo {
 
-    private static final Pattern SIN_SIGNOS = Pattern.compile("[^A-Za-z0-9]");
-    private static final Pattern NUMERO = Pattern.compile("\\d{5,}");
-    private static final Pattern COMPLEMENTO = Pattern.compile("\\d[A-Z]");
-
     private Cotejo() {}
 
     /** Un registro de una lista: lo que el puerto entrega, ya normalizado. */
-    public record Registro(NombreNormalizado nombre, String nit) {
+    public record Registro(NombreNormalizado nombre, DocumentoNormalizado documento, LocalDate nacimiento) {
         public Registro {
             Objects.requireNonNull(nombre, "nombre");
+            Objects.requireNonNull(documento, "documento");
+        }
+
+        public Registro(NombreNormalizado nombre, String documento) {
+            this(nombre, DocumentoNormalizado.de(documento), null);
         }
 
         @Override
@@ -54,65 +59,86 @@ public final class Cotejo {
         COINCIDENCIA_POTENCIAL
     }
 
-    public record Veredicto(Resultado resultado, int coincidencias) {
+    public enum Fuerza {
+        NINGUNA,
+        A_REVISAR,
+        FUERTE
+    }
+
+    /** {@code fuerza} es la mayor entre todas las coincidencias. */
+    public record Veredicto(Resultado resultado, int coincidencias, Fuerza fuerza) {
+        /** Como se guarda: vacia si no hubo coincidencias. */
+        public String fuerzaGuardada() {
+            return fuerza == Fuerza.NINGUNA ? null : fuerza.name();
+        }
+
         /** El veredicto de cotejar a dos partes en un mismo cribado: las coincidencias se suman. */
         public Veredicto sumar(Veredicto otro) {
             int total = coincidencias + otro.coincidencias;
-            return new Veredicto(total == 0 ? Resultado.SIN_COINCIDENCIA : Resultado.COINCIDENCIA_POTENCIAL, total);
+            return de(total, fuerza.compareTo(otro.fuerza) >= 0 ? fuerza : otro.fuerza);
+        }
+
+        private static Veredicto de(int total, Fuerza fuerza) {
+            return new Veredicto(
+                    total == 0 ? Resultado.SIN_COINCIDENCIA : Resultado.COINCIDENCIA_POTENCIAL, total, fuerza);
         }
     }
 
     public static Veredicto cotejar(
             NombreNormalizado nombre, String nit, Instantanea listas, double umbralDeSimilitud) {
+        return cotejar(nombre, DocumentoNormalizado.de(nit), null, listas, umbralDeSimilitud);
+    }
+
+    /** {@code nacimiento} puede faltar: sin el, la fecha no suma ni resta. */
+    public static Veredicto cotejar(
+            NombreNormalizado nombre,
+            DocumentoNormalizado documento,
+            LocalDate nacimiento,
+            Instantanea listas,
+            double umbralDeSimilitud) {
+        return cotejar(
+                nombre,
+                i -> documento.comparar(listas.registros().get(i).documento()),
+                nacimiento,
+                listas,
+                umbralDeSimilitud);
+    }
+
+    /**
+     * Para quien tiene el documento en otro servicio: {@code documento} dice como dio la comparacion contra el registro de
+     * esa posicion, sin que el numero pase por aca.
+     */
+    public static Veredicto cotejar(
+            NombreNormalizado nombre,
+            IntFunction<DocumentoNormalizado.Comparacion> documento,
+            LocalDate nacimiento,
+            Instantanea listas,
+            double umbralDeSimilitud) {
         if (umbralDeSimilitud <= 0.0 || umbralDeSimilitud > 1.0) {
             throw new IllegalArgumentException("El umbral de similitud va en (0, 1]");
         }
         int coincidencias = 0;
-        for (Registro registro : listas.registros()) {
-            boolean mismoNit = mismoDocumento(nit, registro.nit());
+        Fuerza mayor = Fuerza.NINGUNA;
+        for (int i = 0; i < listas.registros().size(); i++) {
+            Registro registro = listas.registros().get(i);
             boolean mismoNombre = !nombre.estaVacio()
                     && (nombre.equals(registro.nombre())
                             || nombre.similitudParaCotejo(registro.nombre()) >= umbralDeSimilitud);
-            if (mismoNit || mismoNombre) {
+            boolean mismaFecha = nacimiento != null && nacimiento.equals(registro.nacimiento());
+            Fuerza fuerza = fuerza(documento.apply(i), mismoNombre, mismaFecha);
+            if (fuerza != Fuerza.NINGUNA) {
                 coincidencias++;
+                mayor = fuerza.compareTo(mayor) > 0 ? fuerza : mayor;
             }
         }
-        return new Veredicto(
-                coincidencias == 0 ? Resultado.SIN_COINCIDENCIA : Resultado.COINCIDENCIA_POTENCIAL, coincidencias);
+        return Veredicto.de(coincidencias, mayor);
     }
 
-    /**
-     * El mismo documento aunque cambien los guiones o las mayusculas («AB-1234» y «ab1234»), o aunque uno sea solo el
-     * numero y el otro traiga la extension o el complemento («1234567LP», «1234567-1A», «12345671A»). Ante la duda
-     * coincide: una coincidencia de mas la resuelve una persona. Dos documentos con letras distintas no son el mismo.
-     */
-    static boolean mismoDocumento(String uno, String otro) {
-        if (uno == null || otro == null) {
-            return false;
+    private static Fuerza fuerza(DocumentoNormalizado.Comparacion documento, boolean mismoNombre, boolean mismaFecha) {
+        boolean mismoNumero = documento != DocumentoNormalizado.Comparacion.DISTINTO;
+        if (documento == DocumentoNormalizado.Comparacion.IGUAL || (mismoNombre && (mismoNumero || mismaFecha))) {
+            return Fuerza.FUERTE;
         }
-        String a = SIN_SIGNOS.matcher(uno).replaceAll("").toUpperCase(Locale.ROOT);
-        String b = SIN_SIGNOS.matcher(otro).replaceAll("").toUpperCase(Locale.ROOT);
-        if (a.isEmpty() || b.isEmpty()) {
-            return false;
-        }
-        return a.equals(b) || esElNumeroDe(a, otro, b) || esElNumeroDe(b, uno, a);
-    }
-
-    /** {@code numero}, si es solo digitos, es el del documento; el complemento pegado agrega un digito y una letra. */
-    private static boolean esElNumeroDe(String numero, String documento, String sinSignos) {
-        if (!NUMERO.matcher(numero).matches()) {
-            return false;
-        }
-        return numero.equals(numeroDe(documento))
-                || (sinSignos.startsWith(numero)
-                        && COMPLEMENTO
-                                .matcher(sinSignos.substring(numero.length()))
-                                .matches());
-    }
-
-    /** La primera corrida de cinco digitos o mas; vacio si no hay. */
-    private static String numeroDe(String documento) {
-        Matcher numero = NUMERO.matcher(documento);
-        return numero.find() ? numero.group() : "";
+        return mismoNumero || mismoNombre ? Fuerza.A_REVISAR : Fuerza.NINGUNA;
     }
 }

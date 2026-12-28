@@ -30266,6 +30266,14 @@
       },
       {
         "esquema": "cumplimiento",
+        "tabla": "recorrido_de_lista",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `recorrido_de_lista` al invocar `pedirDatosDeCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",

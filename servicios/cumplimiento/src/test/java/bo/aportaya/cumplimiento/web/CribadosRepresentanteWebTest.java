@@ -66,6 +66,7 @@ class CribadosRepresentanteWebTest {
         when(cribar.ejecutar(eq(UUID.fromString(CLAVE)), any(), any()))
                 .thenReturn(new FichaDeCribado(
                         UUID.randomUUID(),
+                        "PERSONA_JURIDICA",
                         SOCIO,
                         "SIN_COINCIDENCIA",
                         0,

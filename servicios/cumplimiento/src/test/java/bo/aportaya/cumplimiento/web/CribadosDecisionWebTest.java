@@ -58,7 +58,16 @@ class CribadosDecisionWebTest {
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
         return new FichaDeCribado(
-                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO, null);
+                CRIBADO,
+                "PERSONA_JURIDICA",
+                SOCIO,
+                resultado,
+                coincidencias,
+                "DOBLE-DECLARADO-A2-11",
+                true,
+                resuelto,
+                CREADO,
+                null);
     }
 
     private static MockHttpServletRequestBuilder resolverCon(String cuerpo) {
@@ -139,7 +148,16 @@ class CribadosDecisionWebTest {
         var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
         when(decidir.liberar(eq(CRIBADO), any(), any(), any()))
                 .thenReturn(Optional.of(new FichaDeCribado(
-                        CRIBADO, SOCIO, "CONFIRMADA", 1, "DOBLE-DECLARADO-A2-11", true, CREADO, CREADO, CREADO)))
+                        CRIBADO,
+                        "PERSONA_JURIDICA",
+                        SOCIO,
+                        "CONFIRMADA",
+                        1,
+                        "DOBLE-DECLARADO-A2-11",
+                        true,
+                        CREADO,
+                        CREADO,
+                        CREADO)))
                 .thenThrow(new CU143DecidirCoincidencia.Intervino());
         java.util.function.Function<String, MockHttpServletRequestBuilder> pedido =
                 c -> post("/cribados/{id}/liberacion", CRIBADO)

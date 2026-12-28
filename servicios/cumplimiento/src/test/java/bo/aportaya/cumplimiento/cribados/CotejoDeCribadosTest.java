@@ -10,9 +10,13 @@ import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConfiguracionDeFuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasNoConfigurada;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * MKT Ola 2 · CU-143 (L3.H2.M1): el atomo {@link NombreNormalizado}, el {@link Cotejo} y el DOBLE DECLARADO
@@ -123,7 +127,9 @@ class CotejoDeCribadosTest {
         assertThat(contra("1234567", "123456789A")).as("otro numero con letra").isZero();
         assertThat(contra("XZ9871", "xz-9871")).as("menos de cinco digitos").isEqualTo(1);
         assertThat(contra("AB1234567", "CD1234567")).as("otro pasaporte").isZero();
-        assertThat(contra("1234567-1A", "1234567-2B")).as("otro complemento").isZero();
+        assertThat(contra("1234567-1A", "1234567-2B"))
+                .as("otro complemento: mismo numero, lo revisa una persona (condicion 125)")
+                .isEqualTo(1);
         assertThat(contra("1234567", "12345678")).as("otro numero").isZero();
         assertThat(contra("---", "-")).as("sin documento no hay coincidencia").isZero();
         assertThat(contra("1234567", null)).isZero();
@@ -251,5 +257,55 @@ class CotejoDeCribadosTest {
         FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(true, true, "V", REGISTROS, "");
         assertThat(fuente).isInstanceOf(FuenteDeListasDoble.class);
         assertThat(fuente.vigentes().versiones()).isEqualTo("V");
+    }
+
+    // ---- fuerza de la coincidencia (condicion 125)
+
+    @ParameterizedTest(name = "{0} · {1} · {2} → {3}")
+    @DisplayName(
+            "la fuerza sale del documento, el nombre y la fecha de nacimiento; ninguna coincidencia se descarta sola")
+    @CsvSource({
+        "Otra Persona Distinta,      1234567 LP,  ,           FUERTE",
+        "Persona Sintetica Listada,  1234567 SC,  ,           FUERTE",
+        "Persona Sintetica Listada,  ,            1990-02-03, FUERTE",
+        "Listada Sintetica Persona,  7654321,     1990-02-03, FUERTE",
+        "Otra Persona Distinta,      1234567 SC,  ,           A_REVISAR",
+        "Otra Persona Distinta,      1234567,     1990-02-03, A_REVISAR",
+        "Persona Sintetica Listada,  7654321 LP,  1991-02-03, A_REVISAR",
+        "Persona Sintetica Listada,  ,            ,           A_REVISAR",
+        "Otra Persona Distinta,      7654321 LP,  1990-02-03, NINGUNA"
+    })
+    void fuerza(String nombre, String documento, LocalDate nacimiento, Cotejo.Fuerza esperada) {
+        var lista = new FuenteDeListasDoble(true, "DOBLE", "Persona Sintetica Listada|1234567 LP|1990-02-03", "")
+                .vigentes();
+        var veredicto = Cotejo.cotejar(
+                NombreNormalizado.de(nombre), DocumentoNormalizado.de(documento), nacimiento, lista, UMBRAL);
+        assertThat(veredicto.fuerza()).isEqualTo(esperada);
+        assertThat(veredicto.coincidencias()).isEqualTo(esperada == Cotejo.Fuerza.NINGUNA ? 0 : 1);
+    }
+
+    @Test
+    @DisplayName("con varias coincidencias manda la mas fuerte, tambien al sumar a dos partes")
+    void laMasFuerte() {
+        var lista = new FuenteDeListasDoble(
+                        true, "DOBLE", "Persona Sintetica Listada|;Persona Sintetica Listada|1234567 LP", "")
+                .vigentes();
+        var fuerte = Cotejo.cotejar(
+                NombreNormalizado.de("Persona Sintetica Listada"),
+                DocumentoNormalizado.de("1234567"),
+                null,
+                lista,
+                UMBRAL);
+        assertThat(fuerte.coincidencias()).isEqualTo(2);
+        assertThat(fuerte.fuerza()).isEqualTo(Cotejo.Fuerza.FUERTE);
+        var limpia = cotejar("Panaderia Sintetica del Sur SRL", null);
+        assertThat(limpia.sumar(fuerte).fuerza()).isEqualTo(Cotejo.Fuerza.FUERTE);
+    }
+
+    @Test
+    @DisplayName("negocios: el NIT se compara con la misma normalizacion")
+    void nitConSignos() {
+        assertThat(cotejar("Panaderia Sintetica del Sur SRL", "999-0001").coincidencias())
+                .isEqualTo(1);
     }
 }

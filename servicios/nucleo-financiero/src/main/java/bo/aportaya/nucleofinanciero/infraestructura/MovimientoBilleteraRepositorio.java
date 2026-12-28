@@ -50,9 +50,12 @@ public class MovimientoBilleteraRepositorio {
         }
         return Datos.comoSistema(dsl, () -> dsl.select(
                         DSL.field(DSL.name("m", "id"), UUID.class), DSL.field(DSL.name("t", "tipo"), String.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_billetera")).as("m"))
-                .join(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")).as("t"))
-                .on(DSL.field(DSL.name("t", "id"), UUID.class).eq(DSL.field(DSL.name("m", "transaccion_id"), UUID.class)))
+                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_billetera"))
+                        .as("m"))
+                .join(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera"))
+                        .as("t"))
+                .on(DSL.field(DSL.name("t", "id"), UUID.class)
+                        .eq(DSL.field(DSL.name("m", "transaccion_id"), UUID.class)))
                 .where(DSL.field(DSL.name("m", "id"), UUID.class).in(movimientoIds))
                 .fetchMap(f -> f.value1(), f -> f.value2()));
     }

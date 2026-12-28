@@ -103,18 +103,21 @@ public class CU143ResolverCribado {
             }
             FichaDeCribado resuelto = cribados.porId(dsl, cribadoId).orElseThrow();
             bitacora.resolucion(dsl, cribadoId, decision, fundamento, evidencia, ctx, ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.cribado_resuelto",
-                            "cribado_contraparte",
-                            cribadoId,
-                            Map.of(
-                                    "cribadoId", cribadoId.toString(),
-                                    "referenciaId", resuelto.referenciaId().toString(),
-                                    "resultado", resuelto.resultado(),
-                                    "resueltoPor", ctx.usuarioId().toString()),
-                            BitacoraDeCribados.correlacion(ctx)));
+            if ("PERSONA_JURIDICA".equals(resuelto.tipo())) {
+                // Solo publicidad lo escucha, y solo por sus socios.
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "cumplimiento.cribado_resuelto",
+                                "cribado_contraparte",
+                                cribadoId,
+                                Map.of(
+                                        "cribadoId", cribadoId.toString(),
+                                        "referenciaId", resuelto.referenciaId().toString(),
+                                        "resultado", resuelto.resultado(),
+                                        "resueltoPor", ctx.usuarioId().toString()),
+                                BitacoraDeCribados.correlacion(ctx)));
+            }
             return Optional.of(resuelto);
         });
     }

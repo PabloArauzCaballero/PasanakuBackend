@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -17,10 +18,13 @@ import org.springframework.stereotype.Repository;
 public class CribadosRepositorio {
 
     public record Nuevo(
+            String tipo,
             UUID referenciaId,
             UUID usuarioId,
             String resultado,
             int coincidencias,
+            String fuerza,
+            Boolean documentoComparado,
             String versionesListas,
             boolean listasSimuladas,
             String solicitadoPor,
@@ -30,8 +34,8 @@ public class CribadosRepositorio {
     public Optional<FichaDeCribado> porClave(DSLContext dsl, String clave) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en, liberado_en
+                        SELECT id, tipo_contraparte, referencia_id, resultado, coincidencias, versiones_listas,
+                               listas_simuladas, resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE clave_idempotencia = ?
                         """,
@@ -42,8 +46,8 @@ public class CribadosRepositorio {
     public Optional<FichaDeCribado> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en, liberado_en
+                        SELECT id, tipo_contraparte, referencia_id, resultado, coincidencias, versiones_listas,
+                               listas_simuladas, resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE id = ?
                         """,
@@ -55,8 +59,8 @@ public class CribadosRepositorio {
     public Optional<FichaDeCribado> porIdParaDecidir(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
-                               resuelto_en, creado_en, liberado_en
+                        SELECT id, tipo_contraparte, referencia_id, resultado, coincidencias, versiones_listas,
+                               listas_simuladas, resuelto_en, creado_en, liberado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE id = ? FOR UPDATE
                         """,
@@ -69,16 +73,20 @@ public class CribadosRepositorio {
         return dsl.execute(
                         """
                         INSERT INTO cumplimiento.cribado_contraparte
-                            (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias,
-                             versiones_listas, listas_simuladas, solicitado_por, clave_idempotencia, creado_en)
-                        VALUES (?, 'PERSONA_JURIDICA', ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
+                            (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza,
+                             documento_comparado, versiones_listas, listas_simuladas, solicitado_por, clave_idempotencia,
+                             creado_en)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?::boolean, ?, ?, ?, ?, ?::timestamptz)
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         """,
                         UUID.randomUUID(),
+                        nuevo.tipo(),
                         nuevo.referenciaId(),
                         nuevo.usuarioId(),
                         nuevo.resultado(),
                         (short) nuevo.coincidencias(),
+                        nuevo.fuerza(),
+                        nuevo.documentoComparado(),
                         nuevo.versionesListas(),
                         nuevo.listasSimuladas(),
                         nuevo.solicitadoPor(),
@@ -142,9 +150,37 @@ public class CribadosRepositorio {
                 .map(f -> f.get("liberado_por", UUID.class));
     }
 
+    /** Los beneficiarios finales declarados y vigentes que todavia no se cribaron contra esas versiones. */
+    public List<Beneficiario> beneficiariosSinCribar(DSLContext dsl, String versiones, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT b.id, b.usuario_id, b.nombre, b.documento
+                          FROM cumplimiento.beneficiario_final b
+                         WHERE b.sustituido_en IS NULL
+                           AND NOT EXISTS (SELECT 1 FROM cumplimiento.cribado_contraparte c
+                                            WHERE c.referencia_id = b.id AND c.versiones_listas = ?)
+                         ORDER BY b.registrado_en, b.id LIMIT ?
+                        """,
+                        versiones,
+                        limite)
+                .map(f -> new Beneficiario(
+                        f.get("id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("nombre", String.class),
+                        f.get("documento", String.class)));
+    }
+
+    public record Beneficiario(UUID id, UUID declaradoPor, String nombre, String documento) {
+        @Override
+        public String toString() {
+            return "Beneficiario[" + id + "]";
+        }
+    }
+
     private static FichaDeCribado ficha(Record f) {
         return new FichaDeCribado(
                 f.get("id", UUID.class),
+                f.get("tipo_contraparte", String.class),
                 f.get("referencia_id", UUID.class),
                 f.get("resultado", String.class),
                 f.get("coincidencias", Short.class),

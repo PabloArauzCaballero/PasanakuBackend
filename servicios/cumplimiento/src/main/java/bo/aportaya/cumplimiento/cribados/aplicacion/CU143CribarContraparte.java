@@ -155,10 +155,13 @@ public class CU143CribarContraparte {
             cribados.insertar(
                     dsl,
                     new CribadosRepositorio.Nuevo(
+                            "PERSONA_JURIDICA",
                             entrada.referenciaId(),
                             entrada.representanteUsuarioId(),
                             veredicto.resultado().name(),
                             veredicto.coincidencias(),
+                            veredicto.fuerzaGuardada(),
+                            null,
                             vigentes.versiones(),
                             vigentes.simuladas(),
                             SOLICITANTE,

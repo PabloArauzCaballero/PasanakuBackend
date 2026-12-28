@@ -33,7 +33,9 @@ normas: [UIF EBR]
    el declarado; el resultado se escribe en [[desvio_perfil]] con
    `desvio_porcentual` y `severidad`.
 3. Se re-cotejan listas restrictivas y se revalida la condición PEP
-   ([[CU-03 Declaración PEP y beneficiario final]]).
+   ([[CU-03 Declaración PEP y beneficiario final]]). El cotejo no espera a la revisión: cada identidad aprobada deja a la
+   persona en [[persona_por_cribar]], y una versión nueva de las listas se aplica a todas y guarda su avance en
+   [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia.
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
    vigente.
 5. Según el resultado:
@@ -117,7 +119,8 @@ export const ErroresCU06 = {
 ## Evidencia que deja
 
 [[revision_periodica_kyc]] · [[desvio_perfil]] · [[factor_riesgo_evaluado]] ·
-[[calificacion_riesgo_cliente]] · [[expediente_cliente]]
+[[calificacion_riesgo_cliente]] · [[expediente_cliente]] · [[cribado_contraparte]] ·
+[[persona_por_cribar]] · [[recorrido_de_lista]]
 
 ## Criterios de aceptación
 

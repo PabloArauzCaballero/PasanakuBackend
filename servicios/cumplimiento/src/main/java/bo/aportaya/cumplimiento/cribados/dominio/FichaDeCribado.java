@@ -9,6 +9,7 @@ import java.util.UUID;
  */
 public record FichaDeCribado(
         UUID cribadoId,
+        String tipo,
         UUID referenciaId,
         String resultado,
         int coincidencias,

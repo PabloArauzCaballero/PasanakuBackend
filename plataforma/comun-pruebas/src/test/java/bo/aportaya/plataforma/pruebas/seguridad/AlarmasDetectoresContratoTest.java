@@ -87,6 +87,22 @@ class AlarmasDetectoresContratoTest {
     }
 
     @Test
+    @DisplayName("reserva: la alarma del recorrido a medias solo cuenta y no sale de Cumplimiento ni de la plataforma")
+    void elRecorridoAMediasNoIdentifica() {
+        var regla = ReglasDeAlarma.todas().stream()
+                .filter(r -> "ALR-08".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        String evidencia = String.valueOf(regla.get("evidencia"));
+        assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(");
+        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                .as("cada fila es un motivo y un conteo")
+                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+        assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
+                .doesNotContain("uif", "umbral", "sospech", "lista", "cribado");
+    }
+
+    @Test
     @DisplayName("reserva: la alarma de un negocio frenado no dice de quien ni por que; solo cuenta")
     void laDelNegocioFrenadoNoIdentifica() {
         var regla = ReglasDeAlarma.todas().stream()

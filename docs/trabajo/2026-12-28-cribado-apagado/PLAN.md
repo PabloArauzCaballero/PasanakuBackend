@@ -1,0 +1,35 @@
+# Plan — Unir el cribado de personas contra listas, apagado
+
+- Fecha: 2026-12-28 · Repo: pasanakubackend · Rama: claude/f1-cierre-dinero-20261227, sobre claude/f1-ensayo-septima-20261227
+- Origen del código: claude/e18-cribado-personas-20261225 (hasta 2db18f79d6). Se trae y se adapta; no se rehace.
+- Resultado observable: el código del cribado está unido, compila, sus pruebas pasan y en un ambiente sin configurar nada no frena ni cambia nada.
+- Kill-test: con la configuración por defecto, una salida de dinero de una persona con coincidencia se comporta distinto que hoy.
+
+## Alcance
+- IN: unir la rama por etapas, resolver conflictos, regenerar derivados, renumerar R-UIF-23 y R-UIF-25, correr las pruebas.
+- OUT: encender nada; reglas de negocio nuevas; PR; dev, test, main.
+- Condición: el freno nunca se enciende sin el aviso de que no corre el plazo de pago (49cfa68de2).
+- Ambigüedad: R-UIF-22 y R-UIF-24 también están usados en ramas sin unir; solo se renumeran 23 y 25, como se pidió.
+
+## H1 — Cribado unido y apagado
+**CA:** Dado un ambiente sin configuración nueva · cuando corre el sistema · entonces todo se comporta como antes.
+**DoD:** suites de los servicios tocados, testBarrido y verificar_*.py en verde.
+**Estado:** EN CURSO
+
+### H1.S1 — Unión por etapas
+**CA:** cada etapa deja un SHA que compila. **DoD:** compileJava de los servicios tocados con código 0.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Etapa base: hasta 68cf945347 | unida y compila | ./gradlew compileJava → 0 | TODO |
+| H1.S1.M2 | Etapa freno: hasta 98b038c395 (incluye 49cfa68de2) | unida y compila | ./gradlew compileJava → 0 | TODO |
+| H1.S1.M3 | Etapa encendido, bandeja y resto: hasta 2db18f79d6 | unida y compila | ./gradlew compileJava → 0 | TODO |
+| H1.S1.M4 | Renumerar R-UIF-23 y R-UIF-25 | sin choque de ids | git grep | TODO |
+
+### H1.S2 — Verificación
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Derivados regenerados | sin deriva | verificar_*.py → 0 | TODO |
+| H1.S2.M2 | Pruebas de los servicios tocados | en verde | test, integrationTest, webTest, contractTest, testBarrido | TODO |
+| H1.S2.M3 | Base de la séptima con datos se actualiza dos veces | sin pérdida | aplicar.sql y sembrar.sql | TODO |
+| H1.S2.M4 | Comprobar que apagado no cambia nada | kill-test no se cumple | prueba dirigida | TODO |
