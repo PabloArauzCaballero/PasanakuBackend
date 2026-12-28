@@ -1419,6 +1419,24 @@ ALTER TABLE historial_estado_reembolso
 ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS ck_reembolso_origen_entero;
 ALTER TABLE aportes.reembolso ADD CONSTRAINT ck_reembolso_origen_entero CHECK ((origen_clase IS NULL) = (origen_id IS NULL));
 
+-- ALR-75 · reembolsos aprobados que el libro todavía no confirmó: la plata figura en camino y puede haberse trabado (un reintento
+-- que no sale, o el mensaje en la cola muerta). Solo cuántos y desde cuándo.
+CREATE OR REPLACE FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(h.fecha_hora)
+    FROM aportes.historial_estado_reembolso h
+   WHERE h.estado_nuevo = 'APROBADO'
+     AND h.fecha_hora <= now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso d
+                      WHERE d.reembolso_id = h.reembolso_id AND d.estado_anterior = 'APROBADO')
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(INTEGER) FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION aportes.fn_ops_reembolsos_sin_confirmar(INTEGER) TO rol_alarmas;
+  END IF;
+END $$;
+
 -- R-BIL-57 · quien pagó la cuota no decide su reembolso. SECURITY DEFINER de alcance mínimo: contesta sin depender de las
 -- políticas de fila de la sesión. Retirar el propio pedido sigue permitido. Un pago automático no dice quién pagó: eso lo
 -- comprueba el servicio con `grupos`.
@@ -2337,6 +2355,11 @@ RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
    WHERE t.estado = 'EN_PREAVISO' AND c.requiere_preaviso AND c.fecha_aviso IS NULL
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_tarifarios_sin_aviso() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_tarifarios_sin_aviso() TO rol_alarmas;
+  END IF;
+END $$;
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica
@@ -6380,6 +6403,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-58 | El archivo de una factura no se cambia ni se borra: guarda su huella, quién lo subió y cuándo, y sólo en la carpeta de esa factura. Hasta cinco por factura, y ninguno más si está anulada | Código de Comercio · respaldo de la compra | [[CU-212 Guardar el archivo de una factura]] |
 | R-CTB-59 | Una nota de crédito baja el saldo de una cuenta por cobrar una sola vez, en su moneda y sin pasarse de lo que falta cobrar; si dejaría un saldo a favor, no entra hasta que Contabilidad decida. Mientras una corrección recibida no tenga su nota, esa cuenta no se cobra | Código de Comercio · idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-60 | La cuenta bancaria de un proveedor la propone una persona y la confirma otra; después hay una espera antes de pagarle, y ninguna de las dos autoriza esos pagos. El número se guarda cifrado y sólo se ven sus últimos cuatro dígitos | Control interno (fraude por cambio de cuenta) | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
+| R-CTB-61 | Un mes no se cierra mientras le quede una nota de crédito de publicidad sin asentar: la corrección recibida sin su nota, o la nota que el libro todavía no tiene. Frena su mes y no otro | Código de Comercio (asientos completos del período) | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
@@ -6861,6 +6885,34 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
+
+-- R-CTB-61 · un mes no se cierra con una nota de crédito sin asentar: la corrección recibida ese mes que no tiene su nota, o la
+-- nota emitida ese mes que el libro no tiene. Solo mira el mes que se cierra.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_notas_pendientes() RETURNS trigger AS $$
+DECLARE
+  v_desde TIMESTAMPTZ := NEW.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz';
+  v_hasta TIMESTAMPTZ := (NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz';
+  v_pendientes BIGINT;
+BEGIN
+  SELECT (SELECT count(*) FROM erp.correccion_de_publicidad k
+           WHERE k.recibida_en >= v_desde AND k.recibida_en < v_hasta
+             AND NOT EXISTS (SELECT 1 FROM erp.nota_de_credito n WHERE n.id = k.id))
+       + (SELECT count(*) FROM erp.nota_de_credito n
+           WHERE n.emitida_en >= v_desde AND n.emitida_en < v_hasta
+             AND NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento e
+                              WHERE e.origen_tipo = 'NOTA_DE_CREDITO' AND e.origen_id = n.id))
+    INTO v_pendientes;
+  IF v_pendientes > 0 THEN
+    RAISE EXCEPTION 'R-CTB-61: % nota(s) de crédito de ese mes sin asentar', v_pendientes;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_cierre_sin_notas_pendientes ON periodo_contable;
+CREATE TRIGGER tg_periodo_cierre_sin_notas_pendientes
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_notas_pendientes();
 
 -- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
 CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$

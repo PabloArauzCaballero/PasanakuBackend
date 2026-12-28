@@ -364,7 +364,7 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Reembolso ejecutado
+          description: Reembolso aprobado (en camino); EJECUTADO cuando el libro confirma que movio la plata
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEjecucionReembolso' }
@@ -1587,6 +1587,11 @@ components:
           description: >-
             3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta
             el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo.
+        devolucionEnCamino:
+          $ref: '#/components/schemas/Dinero'
+          description: >-
+            4.16.0 · Opcional. Devolucion aprobada de esta cuota que todavia no llego a la billetera. Ausente si no hay
+            ninguna o si ya se acredito.
     PagoAutomaticoDelParticipante:
       description: >-
         H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
@@ -1792,7 +1797,7 @@ components:
       required: [reembolsoId, estado, obligacionId, estadoObligacion]
       properties:
         reembolsoId:      { type: string, format: uuid }
-        estado:           { type: string, enum: [EJECUTADO] }
+        estado:           { type: string, enum: [APROBADO, EJECUTADO] }
         obligacionId:     { type: string, format: uuid }
         estadoObligacion: { type: string }
     EntradaDisputa:

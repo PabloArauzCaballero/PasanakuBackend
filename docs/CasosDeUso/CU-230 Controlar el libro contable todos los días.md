@@ -33,7 +33,7 @@ normas: [NIIF, ASFI control interno]
    - la cuenta de custodia con lo que el banco informó en la última conciliación completa.
 2. Deja la constancia en [[control_contable]] y [[resultado_control_contable]], también
    cuando todo coincide.
-3. Una diferencia que sigue en la corrida siguiente queda **confirmada** y abre un
+3. Una diferencia que sigue en la corrida siguiente, por el mismo importe, queda **confirmada** y abre un
    [[caso_contable]]. Con una sola corrida no alcanza: algunos asientos llegan un momento
    después que su movimiento.
 4. Suena ALR-73 hasta que no quede ningún caso sin cerrar.

@@ -13,6 +13,10 @@ abstract final class TextosDelAporte {
   static const enProcesoDetalle =
       'Falta que se descuente de tu saldo. No hace falta que pagues de nuevo.';
   static const verComoQuedo = 'Ver cómo quedó';
+  static String devolucionEnCamino(String importe) =>
+      'Devolución de $importe en camino';
+  static const devolucionEnCaminoDetalle =
+      'Ya está aprobada. Todavía no llegó a tu billetera.';
   static const noAdmitePago = 'Esta cuota no admite pagos ahora';
   static const sinMontoPendiente = 'Esta cuota no tiene monto pendiente';
   static const sinLectura = 'Todavía no podemos leer tu cuota';

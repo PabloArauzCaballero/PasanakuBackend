@@ -19,9 +19,8 @@ const Map<String, String> cuentaYaExistePorCampo = {
       'Ese correo ya tiene una cuenta. Volvé atrás y usá otro, o iniciá sesión si es tuyo.',
 };
 
-/// Lo que rechaza la base sin una regla de negocio detrás (`AP-BD-0n`, ver
-/// `FallaDeLaBase` en `comun-web`). Son códigos estables: el cliente distingue un
-/// duplicado de una caída, que antes salían iguales como 500.
+/// Rechazos de la base sin regla de negocio (`AP-BD-0n`, `FallaDeLaBase` en `comun-web`):
+/// códigos estables que distinguen un duplicado de una caída.
 const Map<String, String> fallasDeLaBase = {
   'AP-BD-01': 'Ya hay un registro con esos datos. Revisalos antes de seguir.',
   'AP-BD-02':
@@ -95,8 +94,7 @@ const Map<String, String> pagoDeCuotaConSaldo = {
       'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
 };
 
-/// CU-18 · cuenta bancaria destino (entregas.yaml). Cada texto dice qué corregir; el
-/// formulario de «Cobrar mi turno» lo pega al campo que corresponde.
+/// CU-18 · cuenta destino (entregas.yaml): «Cobrar mi turno» pega cada texto a su campo.
 const Map<String, String> cuentaDestino = {
   'AP-CU18-01':
       'La cuenta tiene que estar a tu nombre. Revisá el titular y el documento.',
@@ -186,8 +184,7 @@ const Map<String, String> rechazosConPista = {
       'Ya reenviaste esta invitación demasiadas veces. Probá de nuevo más tarde.',
 };
 
-/// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base, los
-/// rechazos con pista y los rechazos de la tienda de aliados (CU-139).
+/// Lo que `errores.dart` busca además de su catálogo: base, pistas y tienda (CU-139).
 const Map<String, String> catalogoAparte = {
   // CU-134: una ruta que el servidor no abre a una cuenta suspendida. Nunca dice por qué está así.
   'AP-SEG-02':
