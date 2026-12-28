@@ -32,7 +32,7 @@ class CU34MismaCuentaTest extends BaseDeTarifas {
     @BeforeEach
     void conImpuestos() {
         fixtura.limpiar();
-        facturacion.impuesto("IVA", "0.13");
+        facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO");
         facturacion.impuesto("IT", "0.03");
         nombreDelHecho = "HECHO-" + corto();
         hecho = fixtura.hechoGenerador(nombreDelHecho);

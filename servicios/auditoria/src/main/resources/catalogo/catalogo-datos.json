@@ -211,7 +211,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 34,
    "tablasDeNegocio": 27,
-   "columnas": 382,
+   "columnas": 383,
    "relaciones": 62,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -110683,6 +110683,16 @@
      "sensibilidad": "FINANCIERO"
     },
     {
+     "nombre": "monto_iva",
+     "tipo": "DECIMAL(12,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Importe monetario correspondiente a iva en nota_credito_debito.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(12,2), opcional, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
      "nombre": "cuf",
      "tipo": "VARCHAR(80)",
      "nulable": false,
@@ -110741,7 +110751,7 @@
    "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de devolucion_comision, factura_electronica. Reglas nombradas: uq_nota_cuf.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 1,
+    "financieros": 2,
     "secretos": 0,
     "derivados": 0
    },

@@ -34,9 +34,10 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
 
     private SalidaReverso autorizar(UUID solicitudId) {
         var autoriza = operadorDe(fixtura.usuario());
-        UUID original = reversoCU.verSolicitud(solicitudId, autoriza).transaccionOriginalId();
-        return transaccion.execute(
-                t -> reversoCU.autorizar(solicitudId, reversoCU.porComprobar(original, autoriza), autoriza));
+        return transaccion.execute(t -> {
+            UUID original = reversoCU.verSolicitud(solicitudId, autoriza).transaccionOriginalId();
+            return reversoCU.autorizar(solicitudId, reversoCU.porComprobar(original, autoriza), autoriza);
+        });
     }
 
     private static BigDecimal mayor(String codigo) {
@@ -78,6 +79,13 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
 
         assertThatThrownBy(() -> autorizar(solicitud)).hasMessageContaining("ya fue resuelta");
         assertThatThrownBy(() -> solicitar(cobro)).hasMessageContaining("ya fue reversada");
+        // Lo que entro a la persona no se deshace: quedaria plata sin dueño en la custodia.
+        UUID haberDeLaPersona = dslFixtura
+                .fetchOne(
+                        "SELECT id FROM nucleo_financiero.transaccion_billetera WHERE clave_idempotencia = ?",
+                        "reverso-de-cuota-por-qr:" + cobro)
+                .get(0, UUID.class);
+        assertThatThrownBy(() -> solicitar(haberDeLaPersona)).hasMessageContaining("viene de un reverso");
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("500.00");
     }
 

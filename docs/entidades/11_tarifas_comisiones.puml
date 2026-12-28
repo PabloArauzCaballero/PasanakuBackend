@@ -530,6 +530,7 @@ package "Impuestos y facturacion electronica" {
     - tipo: String <<CREDITO | DEBITO>>
     - motivo: String
     - monto: Decimal
+    - montoIva: Decimal
     - cuf: String
     - fechaEmision: DateTime
     - estadoFiscal: String
@@ -1068,6 +1069,7 @@ entity "nota_credito_debito" as notacd {
   tipo : VARCHAR(8) <<CK>>
   motivo : VARCHAR(200)
   monto : DECIMAL(12,2)
+  monto_iva : DECIMAL(12,2) <<NULL>>
   cuf : VARCHAR(80)
   fecha_emision : TIMESTAMPTZ
   estado_fiscal : VARCHAR(20) <<CK>>

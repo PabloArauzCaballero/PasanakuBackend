@@ -86,8 +86,8 @@ info:
 
     6.7.0 (2026-12-28) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
     `emitirFactura`: `montoIva` pasa a opcional; si viene y no coincide, 422 AP-CU32-05. Nueva `calcularImpuestos`
-    (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. En una nota de
-    credito va la fecha de la factura original.
+    (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. El IVA de una nota de
+    credito es la parte proporcional del IVA de la factura que corrige.
 
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
     `listarDevolucionesPendientes` suma `reclamoId`, opcional.
@@ -314,7 +314,7 @@ paths:
       summary: Los impuestos de un importe en una fecha
       description: >-
         La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa
-        la alicuota y el metodo que regian en `fecha`. En una nota de credito va la fecha de la factura ORIGINAL. Metodos:
+        la alicuota y el metodo que regian en `fecha`. En una comision va la fecha de la comision. Metodos:
         INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No
         guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.
       parameters:

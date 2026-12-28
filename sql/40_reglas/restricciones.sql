@@ -2109,8 +2109,8 @@ AS $$
              COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IVA'), false) AS iva_dentro,
              COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IT'), false) AS it_dentro
         FROM jsonb_to_recordset(p_foto -> 'impuestos') AS x(codigo TEXT, alicuota NUMERIC, metodo TEXT, desde DATE, hasta DATE)
-       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'UTC')::date
-         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'UTC')::date)) i
+       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'America/La_Paz')::date
+         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'America/La_Paz')::date)) i
     CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r
     CROSS JOIN LATERAL (
       SELECT round(r.comision
@@ -2148,12 +2148,12 @@ RETURNS TABLE (hecho UUID, monto NUMERIC, cuando TIMESTAMPTZ) AS $$
     SELECT p_desde AS cuando
     UNION SELECT v.rige_desde FROM valor v WHERE v.rige_desde > p_desde
     UNION SELECT v.rige_hasta FROM valor v WHERE v.rige_hasta > p_desde
-    -- Un impuesto rige por dia, en UTC como en el servicio: el dia en que empieza y el siguiente al ultimo.
-    UNION SELECT b.dia AT TIME ZONE 'UTC'
+    -- Un impuesto rige por dia de Bolivia, como en el servicio: el dia en que empieza y el siguiente al ultimo.
+    UNION SELECT b.dia AT TIME ZONE 'America/La_Paz'
             FROM (VALUES (p_una), (p_otra)) AS f(foto)
            CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'impuestos') AS i(desde DATE, hasta DATE)
            CROSS JOIN LATERAL (VALUES (i.desde::timestamp), ((i.hasta + 1)::timestamp)) AS b(dia)
-           WHERE b.dia AT TIME ZONE 'UTC' > p_desde
+           WHERE b.dia AT TIME ZONE 'America/La_Paz' > p_desde
   )
   SELECT i.hecho, i.monto, m.cuando FROM importe i CROSS JOIN momento m;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
@@ -5294,6 +5294,10 @@ BEGIN
                   WHERE t.id = NEW.transaccion_original_id AND t.moneda = NEW.moneda) THEN
     RAISE EXCEPTION 'R-BIL-51: la devolucion no va en la moneda del movimiento %', NEW.transaccion_original_id;
   END IF;
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+              WHERE t.id = NEW.transaccion_original_id AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%') THEN
+    RAISE EXCEPTION 'R-BIL-51: lo que entro a la persona por el reverso de una cuota no se vuelve a devolver';
+  END IF;
   IF nucleo_financiero.fn_bil_devuelto_al_cierre(NEW.transaccion_original_id) THEN
     RAISE EXCEPTION 'R-BIL-51: el movimiento % ya se devolvio al terminar su grupo', NEW.transaccion_original_id;
   END IF;
@@ -5313,6 +5317,14 @@ CREATE TRIGGER tg_devolucion_de_movimiento_sin_pasarse
 -- una tiene su propia unicidad (por beneficiario, y R-BIL-50).
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen() RETURNS trigger AS $$
 BEGIN
+  -- La segunda transaccion del reverso de una cuota por QR: no devuelve otra vez el movimiento, pasa al saldo de la persona lo
+  -- que ese reverso dejo en la custodia. Solo vale con el reverso de ESE cobro, por ese importe, y la clave es unica.
+  IF NEW.tipo = 'DEVOLUCION' AND NEW.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%'
+     AND EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                  WHERE d.transaccion_original_id = substring(NEW.clave_idempotencia FROM 25)::uuid AND d.via = 'REVERSO'
+                    AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
+    RETURN NULL;
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
                   WHERE d.transaccion_id = NEW.id AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
     RAISE EXCEPTION 'R-BIL-51: la devolucion % no dice de que movimiento sale', NEW.id;
@@ -5338,6 +5350,7 @@ CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
         + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
             WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
               AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND NOT (t.tipo = 'DEVOLUCION' AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%')
               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_de_mas() FROM PUBLIC;

@@ -10,6 +10,8 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
+import bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaCobro;
+import bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaDevengo;
 import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.EntradaFactura;
 import bo.aportaya.tarifas.aplicacion.ConsultarImpuestos;
 import bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Resultado;
@@ -43,6 +45,7 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
         fixtura.limpiar();
         facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-01-01", ULTIMO_POR_DENTRO.toString());
         facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", PRIMERO_POR_FUERA.toString(), null);
+        facturacion.impuesto("IT", "0.03", "SOBRE_PRECIO", "2026-01-01", null);
         unico = UUID.randomUUID().toString().substring(0, 8);
         tarifario = fixtura.tarifarioVigente("TAR-" + unico);
         concepto = fixtura.conceptoPorcentual(
@@ -56,6 +59,7 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
                 null,
                 true,
                 true);
+        dslFixtura.execute("UPDATE tarifas.concepto_tarifa SET gravado_it = true WHERE id = ?", concepto);
         fixtura.activar(tarifario);
         usuario = fixtura.usuario();
         facturacion.datosDeFacturacion(usuario);
@@ -101,18 +105,18 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "cuadre: la ultima factura por dentro lleva 1,37 y la primera por fuera 1,21, aunque se emitan el mismo dia")
+            "cuadre: la ultima factura por dentro lleva 1,37 y la primera por fuera 1,18, aunque se emitan el mismo dia")
     void aLosDosLados() {
         // 23:59 del 31 en La Paz ya es 1 de junio en UTC: manda el dia de Bolivia.
         assertThat(ivaFacturado(comisionDel("2026-05-31 23:59:00-04"), null)).isEqualByComparingTo("1.37");
-        assertThat(ivaFacturado(comisionDel("2026-06-01 00:00:00-04"), null)).isEqualByComparingTo("1.21");
+        assertThat(ivaFacturado(comisionDel("2026-06-01 00:00:00-04"), null)).isEqualByComparingTo("1.18");
     }
 
     @Test
     @DisplayName("compensa: la nota de credito de una factura vieja usa el metodo de esa factura, no el de hoy")
     void notaDeCredito() {
-        assertThat(impuestosDe("10.50", ULTIMO_POR_DENTRO).impuestos()).isEqualTo(bob("1.37"));
-        assertThat(impuestosDe("10.50", PRIMERO_POR_FUERA).impuestos()).isEqualTo(bob("1.21"));
+        assertThat(impuestosDe("10.50", ULTIMO_POR_DENTRO).impuestos()).isEqualTo(bob("1.64"));
+        assertThat(impuestosDe("10.50", PRIMERO_POR_FUERA).impuestos()).isEqualTo(bob("1.45"));
     }
 
     @Test
@@ -129,6 +133,48 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU32-06"));
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: la factura lleva el IVA anotado al cobrar la comision, aunque el metodo cambie antes de facturar")
+    void loAnotadoAlCobrar() {
+        dslFixtura.execute("DELETE FROM tarifas.calculo_impuesto");
+        dslFixtura.execute("DELETE FROM catalogo.impuesto");
+        facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-01-01", null);
+        facturacion.impuesto("IT", "0.03", "SOBRE_PRECIO", "2026-01-01", null);
+        var cotizacion = transaccion.execute(t -> cotizacionCU.cotizar(
+                new EntradaCotizacion(
+                        "cot-" + unico,
+                        "TAR-" + unico,
+                        "HECHO-" + unico,
+                        "ENTREGA_FONDO",
+                        UUID.randomUUID(),
+                        bob("3500.00"),
+                        Optional.empty()),
+                contextoDe(usuario)));
+        var devengo = transaccion.execute(t -> devengoCU.devengar(
+                new EntradaDevengo(
+                        "dev-" + unico,
+                        cotizacion.cotizacionId(),
+                        tarifario,
+                        "ENTREGA_FONDO",
+                        UUID.randomUUID(),
+                        usuario,
+                        Optional.empty()),
+                contadora));
+        transaccion.execute(t -> devengoCU.anotarCobro(
+                new EntradaCobro(devengo.devengoId(), "DEDUCCION_DE_ENTREGA", true, null), contadora));
+        dslFixtura.execute("UPDATE catalogo.impuesto SET tipo_calculo = 'SOBRE_PRECIO' WHERE codigo = 'IVA'");
+        // El estado del devengo no pasa solo a COBRADO (hueco declarado en EstadoDelDevengo): se fija como duena.
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision DISABLE TRIGGER USER");
+        dslFixtura.execute("UPDATE tarifas.devengo_comision SET estado = 'COBRADO' WHERE id = ?", devengo.devengoId());
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision ENABLE TRIGGER USER");
+
+        assertThat(ivaFacturado(devengo.devengoId(), null)).isEqualByComparingTo("1.37");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.calculo_impuesto WHERE devengo_id = ?", devengo.devengoId()))
+                .isEqualTo(2);
     }
 
     @Test

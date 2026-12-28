@@ -170,6 +170,19 @@ public class DevengoRepositorio {
         return id;
     }
 
+    /** El IVA que quedo anotado al devengar; vacio si ese devengo no lo tiene. */
+    public Optional<BigDecimal> ivaAnotado(DSLContext dsl, UUID devengoId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT sum(c.monto_impuesto) FROM tarifas.calculo_impuesto c
+                          JOIN catalogo.impuesto i ON i.id = c.impuesto_id
+                         WHERE c.devengo_id = ? AND i.codigo = 'IVA'
+                        HAVING count(*) > 0
+                        """,
+                        devengoId)
+                .map(f -> f.get(0, BigDecimal.class));
+    }
+
     public void registrarImpuesto(
             DSLContext dsl,
             UUID devengoId,

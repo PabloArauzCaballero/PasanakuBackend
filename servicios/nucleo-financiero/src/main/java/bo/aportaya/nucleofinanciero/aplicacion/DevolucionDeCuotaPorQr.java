@@ -35,6 +35,9 @@ public class DevolucionDeCuotaPorQr {
     private static final String ORIGEN = "OBLIGACION_APORTE";
     private static final String DEVOLUCION = "DEVOLUCION";
 
+    /** La clave de la segunda transaccion del reverso; la base la reconoce (R-BIL-51). */
+    static final String CLAVE = "reverso-de-cuota-por-qr:";
+
     private final CuentaBilleteraRepositorio cuentas;
     private final AporteAplicadoRepositorio aportes;
     private final AsientoRepositorio asientos;
@@ -106,7 +109,7 @@ public class DevolucionDeCuotaPorQr {
                 original.origenId(),
                 "API",
                 monto,
-                "reverso-de-cuota-por-qr:" + original.id(),
+                CLAVE + original.id(),
                 Optional.empty(),
                 List.of(Pata.debito(custodiaDe(original), monto, glosa), Pata.credito(persona, monto, glosa)),
                 new Vinculos(Optional.empty(), Optional.of(asiento.asientoId())),
@@ -122,6 +125,6 @@ public class DevolucionDeCuotaPorQr {
     }
 
     private static ErrorDeNegocio noSePuede(String porQue) {
-        return new ErrorDeNegocio(CodigoError.de(14, 8), porQue);
+        return new ErrorDeNegocio(CodigoError.de(14, 14), porQue);
     }
 }

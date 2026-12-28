@@ -46,6 +46,15 @@ class CU33Test extends EscenarioDeDevolucion {
                         "SELECT count(*)::int FROM tarifas.nota_credito_debito WHERE devolucion_comision_id = ?",
                         salida.devolucionId()))
                 .isEqualTo(1);
+        // El IVA de la nota es la parte del IVA DE LA FACTURA que corresponde a lo devuelto.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM tarifas.nota_credito_debito n
+                          JOIN tarifas.factura_electronica f ON f.id = n.factura_id
+                         WHERE n.devolucion_comision_id = ? AND n.monto_iva = round(f.monto_iva * n.monto / f.monto_total, 2)
+                        """,
+                        salida.devolucionId()))
+                .isEqualTo(1);
     }
 
     @Test

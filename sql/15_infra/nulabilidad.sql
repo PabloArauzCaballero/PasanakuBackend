@@ -1229,6 +1229,7 @@ ALTER TABLE tarifas.liquidacion_ingresos ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN codigo_recepcion DROP NOT NULL;
 ALTER TABLE tarifas.lote_envio_sin ALTER COLUMN respuesta DROP NOT NULL;
 ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN devolucion_comision_id DROP NOT NULL;
+ALTER TABLE tarifas.nota_credito_debito ALTER COLUMN monto_iva DROP NOT NULL;
 ALTER TABLE tarifas.parametro_congelado_grupo ALTER COLUMN nivel_codigo DROP NOT NULL;
 ALTER TABLE tarifas.parametro_financiero ALTER COLUMN unidad DROP NOT NULL;
 ALTER TABLE tarifas.regla_tarifa ALTER COLUMN monto_base_desde DROP NOT NULL;

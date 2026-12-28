@@ -45,8 +45,26 @@ Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `cont
   `calcularImpuestos` (contrato `tarifas` 6.7.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
 - El redondeo de cada impuesto pasa de bancario a mitad hacia arriba.
 - La regla de una versión por día ya había entrado como R-TAR-32: no se duplicó.
-- Falta que Contabilidad confirme método y redondeo: [PREGUNTA-IVA.md](./PREGUNTA-IVA.md) (#1139).
-- Orden: `sql/aplicar.sql`, después `tarifas`, después quien consulte `calcularImpuestos`.
+- La semilla de impuestos quedó como estaba en la rama (un `ON CONFLICT` frenado por R-TAR-32), no la de `352abb443b`.
+- El `REPORTE.md` traído en `docs/trabajo/2026-12-25-e1-metodo-del-iva/` cita evidencia que no está en el repositorio: vale
+  esta sección y sus pruebas, no aquella.
+- Segunda pasada (observaciones de la revisora): el devengo guarda el detalle (`calculo_impuesto`) y la factura lo usa; la
+  cuenta toma IVA e IT según el concepto; falta IVA = se rechaza aunque haya IT; la base cuenta los días de Bolivia; la nota de
+  crédito guarda su IVA proporcional (columna nueva `nota_credito_debito.monto_iva`).
+- Antes de desplegar: `despliegue/diagnosticos/comisiones_cobradas_sin_factura.sql`.
+- Pendiente aparte: el paso del devengo a `COBRADO` (ver `EstadoDelDevengo`).
+
+## Octava tanda: estado al detenerse (2026-12-28)
+Decisión del dueño, transmitida por la sesión coordinadora (28/12, 00:28 UTC): una cuota pagada por QR que haya que devolver
+vuelve al saldo de la persona. Los dos interruptores siguen apagados.
+- Hecho: vuelta al saldo por reembolso y por reverso (`0793c46886`, `dcbcd0f8e5`, `ba6b2f68d9` adaptados), con la excepción
+  acotada en R-BIL-51. `integrationTest` dirigido (CU14, reembolsos, CU192, CU193, CU215, devoluciones) en verde.
+- Sin volver a correr después del último cambio: `nucleo-financiero:test` (incluye `TodoMovimientoConAsientoTest`), la
+  suite completa de integración, `contractTest` y `verificar_*.py`.
+- Falta traer: `244dc6bc3a`, `3a5045249e`, `3e228149c6`, `138bab013d`, `c9deba306b`.
+- Falta del extracto: volver a emitir la confirmación al reintentar un reembolso ya pagado, prueba del corte en el primer
+  día, concepto en otro alfabeto en el CSV y aviso de lista cortada con servidor anterior.
+- Para encender los interruptores: revisión de otra persona y las pruebas de arriba.
 
 ## A medias
 Ninguna.

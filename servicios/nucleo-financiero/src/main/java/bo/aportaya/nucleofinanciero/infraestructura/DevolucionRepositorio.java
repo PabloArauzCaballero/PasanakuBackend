@@ -102,4 +102,12 @@ public class DevolucionRepositorio {
         return Datos.comoSistema(dsl, () -> dsl.fetchOne("SELECT nucleo_financiero.fn_bil_devolvible(?)", transaccionId)
                 .get(0, BigDecimal.class));
     }
+
+    public boolean tieneClaveQueEmpieza(DSLContext dsl, UUID transaccionId, String prefijo) {
+        return dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera WHERE id = ? AND starts_with(clave_idempotencia, ?))",
+                        transaccionId,
+                        prefijo)
+                .get(0, Boolean.class);
+    }
 }

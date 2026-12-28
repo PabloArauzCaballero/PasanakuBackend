@@ -13796,6 +13796,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `tipo` | VARCHAR(8) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(8), obligatoria. | NINGUNA |
 | `motivo` | VARCHAR(200) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(200), obligatoria. | NINGUNA |
 | `monto` | DECIMAL(12,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(12,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `monto_iva` | DECIMAL(12,2) | Importe monetario correspondiente a iva en `nota_credito_debito`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `cuf` | VARCHAR(80) | Atributo que representa cuf en el modelo de `nota_credito_debito`. | VARCHAR(80), obligatoria. | NINGUNA |
 | `fecha_emision` | TIMESTAMPTZ | Marca temporal o fecha de emision en `nota_credito_debito`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `estado_fiscal` | VARCHAR(20) | Atributo que representa estado fiscal en el modelo de `nota_credito_debito`. | VARCHAR(20), obligatoria. | NINGUNA |

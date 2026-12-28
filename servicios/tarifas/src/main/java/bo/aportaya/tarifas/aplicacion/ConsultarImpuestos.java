@@ -14,7 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Condicion 155 · los impuestos de un importe en una fecha, para quien factura algo que no es una comision (publicidad, el ERP).
- * La fecha es la de la factura; en una nota de credito, la de la factura ORIGINAL: asi se devuelve con el metodo con que se cobro.
+ * La fecha es la del hecho que se factura (en una comision, la de la comision). Una nota de credito no se calcula aca: su IVA es
+ * proporcional al de la factura que corrige.
  */
 @Service
 public class ConsultarImpuestos {
@@ -32,9 +33,10 @@ public class ConsultarImpuestos {
     public Resultado de(Dinero importe, boolean incluidos, LocalDate fecha, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             var vigentes = tarifarios.impuestosVigentes(dsl, fecha);
-            if (vigentes.isEmpty()) {
+            // Falta el IVA aunque haya otros: no se contesta una cuenta sin el.
+            if (vigentes.stream().noneMatch(i -> "IVA".equals(i.codigo()))) {
                 // Sin catalogo para esa fecha no se contesta «cero impuestos».
-                throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay impuestos cargados para esa fecha.");
+                throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para esa fecha.");
             }
             return incluidos
                     ? ImpuestosDelImporte.contenidosEn(importe, vigentes)

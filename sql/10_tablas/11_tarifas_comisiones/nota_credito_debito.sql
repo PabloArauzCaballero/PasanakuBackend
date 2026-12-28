@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS tarifas.nota_credito_debito (
   tipo                               VARCHAR(8) NOT NULL,
   motivo                             VARCHAR(200) NOT NULL,
   monto                              NUMERIC(12,2) NOT NULL,
+  monto_iva                          NUMERIC(12,2),
   cuf                                VARCHAR(80) NOT NULL,
   fecha_emision                      TIMESTAMPTZ DEFAULT now() NOT NULL,
   estado_fiscal                      VARCHAR(20) NOT NULL,
