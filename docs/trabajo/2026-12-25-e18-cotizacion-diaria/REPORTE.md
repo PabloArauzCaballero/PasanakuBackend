@@ -1,4 +1,4 @@
-> **AVANCE: ver abajo.** Plan traído a medias desde otra rama; no lo ejecutó quien escribe este reporte.
+> **AVANCE: 9 / 11 — 81,8 %.** Según el plan de su rama de origen; no lo ejecutó ni lo reverificó fila por fila quien escribe.
 
 # Reporte — cotización diaria (e18), estado al traer sus primeros commits
 
