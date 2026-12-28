@@ -11,18 +11,18 @@
 
 ## H1 — Recorrido del retiro frenado
 **CA:** Dado un negocio con saldo y frenado, cuando pide un retiro, entonces se rechaza y no sale plata.
-**DoD:** salida del guion pegada en `evidencia/`, y la pila borrada. **Estado:** EN CURSO
+**DoD:** salida del guion pegada en `evidencia/`, y la pila borrada. **Estado:** HECHO
 
 ### H1.S1 — Pila y recorrido
-**CA:** el de H1. **DoD:** el de H1. **Estado:** EN CURSO
+**CA:** el de H1. **DoD:** el de H1. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Pila completa arriba | servicios sanos | `ciclo_central_stack.sh` | A MEDIAS |
-| H1.S1.M2 | Negocio sintético con saldo y cuenta de cobro | puede pedir un retiro estando libre | guion | TODO |
-| H1.S1.M3 | Frenado: pedir retiro se rechaza | código de rechazo y sin orden | guion | TODO |
-| H1.S1.M4 | Publicidad apagada: tampoco sale | rechazo | guion | TODO |
-| H1.S1.M5 | Pila borrada | sin contenedores ni volúmenes | `--bajar` | TODO |
+| H1.S1.M1 | Pila completa arriba | servicios sanos | `ciclo_central_stack.sh` | HECHO |
+| H1.S1.M2 | Negocio sintético con saldo y cuenta de cobro | puede pedir un retiro estando libre | guion | HECHO |
+| H1.S1.M3 | Frenado: pedir retiro se rechaza | código de rechazo y sin orden | guion | HECHO |
+| H1.S1.M4 | Publicidad apagada: tampoco sale | rechazo | guion | HECHO |
+| H1.S1.M5 | Pila borrada | sin contenedores ni volúmenes | `--bajar` | HECHO |
 
 ### Contrato simulado mientras la pila se levanta (no reemplaza el recorrido)
 Contrato: antes de cada salida de plata, nucleo pregunta a publicidad si el negocio está frenado. Publicidad es un **doble**

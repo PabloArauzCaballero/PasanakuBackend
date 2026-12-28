@@ -1,0 +1,87 @@
+  clave_dev.py rc=0: Dispositivo 5f94bba6… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2, OPCICLOAD2
+  ingreso persona POST /sesiones X-Request-Id=96effd03-2037-40f2-be35-dbf55b2f09dc
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "36e61e38-d0d7-474c-92ec-4640aa881464", "expiraEn": "2026-12-28T08:29:50.088125Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso socio POST /sesiones X-Request-Id=eb74fccd-6112-4fd2-bf34-5fbb776206d5
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "c805f381-ecaa-499f-ac71-6ac306129f6b", "expiraEn": "2026-12-28T08:29:50.232931Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso operador 1 POST /sesiones X-Request-Id=b34784fa-e1c5-4fec-8966-2d97ad6f5ec4
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "a512ef4b-b982-4c2f-9b1a-613ce68b62a3", "expiraEn": "2026-12-28T08:29:50.863257Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  ingreso operador 2 POST /sesiones X-Request-Id=615ab5b9-63f8-4bfa-a0ca-d6ed44b6b6fd
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "e8648bb5-ac33-4f80-a0ca-414ce9c1b679", "expiraEn": "2026-12-28T08:29:51.582816Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "enrolamiento": null, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  billetera persona GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=ecf97786-1e82-4deb-8d5e-f1d47704f218
+    -> 200 {"cuentaId": "cf01850f-38c8-494c-99f4-838b4975ba37", "moneda": "BOB", "estado": "ACTIVA"}
+  cotizar POST /billetera/cotizaciones X-Request-Id=40215e88-feef-4506-a588-9a8311edeeda Idempotency-Key=0eeaa417-7973-4e45-8a1c-98f237e4271c
+    pedido: {"operacion": "RECARGA", "cuentaBilleteraId": "cf01850f-38c8-494c-99f4-838b4975ba37", "monto": {"monto": "500.00", "moneda": "BOB"}}
+    -> 200 {"cotizacionId": null, "base": {"monto": "500.00", "moneda": "BOB"}, "comision": {"monto": "0.00", "moneda": "BOB"}, "impuesto": {"monto": "0.00", "moneda": "BOB"}, "costoTotal": {"monto": "0.00", "moneda": "BOB"}, "neto": {"monto": "500.00", "moneda": "BOB"}, "validaHasta": null, "gratuita": true}
+  recarga POST /billetera/recargas X-Request-Id=53ca051f-105b-4076-998a-eded2ab7e289 Idempotency-Key=0eeaa417-7973-4e45-8a1c-98f237e4271c
+    pedido: {"cuentaBilleteraId": "cf01850f-38c8-494c-99f4-838b4975ba37", "monto": {"monto": "500.00", "moneda": "BOB"}, "medio": "QR"}
+    -> 201 {"ordenRecargaId": "caa29904-759c-4b3d-999a-7b80c816d482", "estado": "PENDIENTE", "expiraEn": "2026-12-28T00:59:52.571891Z", "acreditara": {"monto": "500.00", "moneda": "BOB"}, "cobroQr": {"contenido": "<enmascarado>", "origen": "PRUEBA"}}
+  pago de prueba (doble) POST /recargas-de-prueba/caa29904-759c-4b3d-999a-7b80c816d482/pago X-Request-Id=908a3f92-1755-4b41-8153-781ec0e9ea5c Idempotency-Key=698ce636-ee52-4ebd-86ae-cbbecc323967
+    -> 200 {"ordenRecargaId": "caa29904-759c-4b3d-999a-7b80c816d482", "transaccionId": "bae67694-5021-4718-9b10-a45c5cef4c7c", "saldoDespues": {"monto": "4089.50", "moneda": "BOB"}}
+  QR del local POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/qr X-Request-Id=36619cef-569e-42f2-832d-f04708d9fff4 Idempotency-Key=71d36749-d499-4f19-9588-77b7e9e6b202
+    pedido: {"modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "concepto": "venta sintetica"}
+    -> 201 {"qrId": "ac99977a-4a3d-4660-bf2c-93ad5ec9b3b7", "contenido": "<enmascarado>", "modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "expiraEn": "2026-12-28T00:44:53.25767Z"}
+  leer QR POST /billetera/qr/lecturas X-Request-Id=8779a3d6-5cef-4623-b38b-6d709f2d7a62 Idempotency-Key=344ae7d9-5e27-48a2-976e-d0dfc0acfcf5
+    pedido: {"contenido": "<enmascarado>"}
+    -> 200 {"qrId": "ac99977a-4a3d-4660-bf2c-93ad5ec9b3b7", "clase": "INTERNO", "modalidad": "DINAMICO", "monto": {"monto": "300.00", "moneda": "BOB"}, "destinatario": "****41c5", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "destinoDeConfirmacion": "<enmascarado>", "concepto": "venta sintetica", "expiraEn": "2026-12-28T00:44:53.25767Z"}
+  step-up PAGO_QR POST /sesiones/desafios X-Request-Id=d01f6249-50ba-4721-b71f-547c8aba79d4 Idempotency-Key=a01b10e0-0925-4a0e-94d1-d4eb628cbbda
+    pedido: {"proposito": "PAGO_QR", "ligadura": {"cuentaBilleteraId": "cf01850f-38c8-494c-99f4-838b4975ba37", "instrumentoDestinoId": "<enmascarado>", "monto": "300.00", "moneda": "BOB", "claveIdempotencia": "7d7faca7-557a-4424-9d62-8ae32d5eadf4"}}
+    -> 201 {"desafioId": "bb001fe1-d194-47d6-8158-cccc17f9f88f", "expiraEn": "2026-12-28T00:34:53.564576Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/bb001fe1-d194-47d6-8158-cccc17f9f88f/verificacion X-Request-Id=33ef822a-6a9d-4773-a6fa-688315f9b2ce Idempotency-Key=78d239a4-9ab0-4985-b935-2dd7de6c94ac
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+  pagar al negocio POST /billetera/qr/pagos X-Request-Id=91533f76-7f9e-4165-aded-e7e51d511298 Idempotency-Key=7d7faca7-557a-4424-9d62-8ae32d5eadf4
+    pedido: {"contenido": "<enmascarado>", "cuentaOrigenId": "cf01850f-38c8-494c-99f4-838b4975ba37", "evidenciaMfa": "<token-enmascarado>
+    -> 201 {"transaccionId": "6477ac5c-6a6b-4217-bde3-af0513d4020b", "qrId": "ac99977a-4a3d-4660-bf2c-93ad5ec9b3b7", "monto": {"monto": "300.00", "moneda": "BOB"}, "destinatario": "****41c5", "negocio": {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "nombre": "<enmascarado>"}, "concepto": "venta sintetica", "saldoDespues": {"monto": "3789.50", "moneda": "BOB"}, "pagadoEn": "2026-12-28T00:30:00.257239Z"}
+==> venta: PASS — HTTP 201
+  registrar cuenta PUT /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/cuenta-bancaria X-Request-Id=5d3acdda-f02e-4b11-8f20-ad22252b9d89 Idempotency-Key=538b306a-666f-4f4e-bf81-e3655b11ea71
+    pedido: {"entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "<enmascarado>", "titularNombre": "<enmascarado>", "titularDocumento": "<enmascarado>"}
+    -> 200 {"instrumentoId": "e84d1bf4-a43b-4bc7-988a-a250b4c3a4bf", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "PENDIENTE", "bloqueadoHasta": "2026-12-28T00:30:01.025974Z", "verificadoEn": null}
+  verificar cuenta POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/cuenta-bancaria/verificacion X-Request-Id=153dc486-a6e7-48e2-9781-0ae6195ed1eb Idempotency-Key=411f4456-b80e-4854-af03-ce99252c817d
+    pedido: {"decision": "VERIFICAR"}
+    -> 200 {"instrumentoId": "e84d1bf4-a43b-4bc7-988a-a250b4c3a4bf", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-28T00:30:01.025974Z", "verificadoEn": "2026-12-28T00:30:01.063234Z"}
+==> cuenta: PASS — HTTP 200 y 200
+  saldo antes de frenar GET /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1 X-Request-Id=010590b5-27dc-4e2d-b998-c8136edfa545
+    -> 200 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "moneda": "BOB", "disponible": {"monto": "300.00", "moneda": "BOB"}, "porLiberar": {"monto": "0.00", "moneda": "BOB"}, "enRetiro": {"monto": "0.00", "moneda": "BOB"}, "retirosHabilitados": true, "cuentaBancaria": {"instrumentoId": "e84d1bf4-a43b-4bc7-988a-a250b4c3a4bf", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-28T00:30:01.025974Z", "verificadoEn": "2026-12-28T00:30:01.063234Z"}, "enRevision": null, "calculadoEn": "2026-12-28T00:30:01.106756Z"}
+  billetera frenada GET /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1 X-Request-Id=e4ed6337-ba37-4223-9402-d340fa94a3bb
+    -> 200 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "moneda": "BOB", "disponible": {"monto": "300.00", "moneda": "BOB"}, "porLiberar": {"monto": "0.00", "moneda": "BOB"}, "enRetiro": {"monto": "0.00", "moneda": "BOB"}, "retirosHabilitados": true, "cuentaBancaria": {"instrumentoId": "e84d1bf4-a43b-4bc7-988a-a250b4c3a4bf", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-28T00:30:01.025974Z", "verificadoEn": "2026-12-28T00:30:01.063234Z"}, "enRevision": null, "calculadoEn": "2026-12-28T00:30:01.280191Z"}
+  step-up RETIRO POST /sesiones/desafios X-Request-Id=206eaed6-850c-483f-a869-302abcf5a355 Idempotency-Key=da1bb0f8-1012-4141-832e-5362695d4150
+    pedido: {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "instrumentoDestinoId": "<enmascarado>", "monto": "100.00", "moneda": "BOB", "claveIdempotencia": "f423cce8-2dcc-40c2-82e2-3f1f9e4a290e"}}
+    -> 201 {"desafioId": "4ac4b1aa-b782-41a0-aec0-9f6cf862b547", "expiraEn": "2026-12-28T00:35:01.31293Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/4ac4b1aa-b782-41a0-aec0-9f6cf862b547/verificacion X-Request-Id=1030ae28-5079-46bf-88fb-4d01315e3ce1 Idempotency-Key=444a7df3-2d78-4f6e-9791-57d9026af051
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+  retiro FRENADO POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/retiros X-Request-Id=a52dbf70-ceb4-412f-94b2-816addb212e6 Idempotency-Key=f423cce8-2dcc-40c2-82e2-3f1f9e4a290e
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "evidenciaMfa": "<token-enmascarado>
+    -> 409 {"codigo": "AP-CU149-06", "mensaje": "Tu cuenta esta en revision. Escribinos y te ayudamos.", "trazaId": "a52dbf70-ceb4-412f-94b2-816addb212e6"}
+    ordenes de retiro nuevas: 0
+  billetera tras el rechazo GET /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1 X-Request-Id=d263bf51-0af0-4009-bac5-b8aea578441e
+    -> 200 {"socioId": "c47a0000-0000-4000-8000-0000000000a1", "cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "moneda": "BOB", "disponible": {"monto": "300.00", "moneda": "BOB"}, "porLiberar": {"monto": "0.00", "moneda": "BOB"}, "enRetiro": {"monto": "0.00", "moneda": "BOB"}, "retirosHabilitados": true, "cuentaBancaria": {"instrumentoId": "e84d1bf4-a43b-4bc7-988a-a250b4c3a4bf", "entidadFinanciera": "BANCO SINTETICO", "enmascarado": "****0001", "titularNombre": "<enmascarado>", "moneda": "BOB", "estadoVerificacion": "VERIFICADO", "bloqueadoHasta": "2026-12-28T00:30:01.025974Z", "verificadoEn": "2026-12-28T00:30:01.063234Z"}, "enRevision": null, "calculadoEn": "2026-12-28T00:30:01.699706Z"}
+==> frenado: PASS — HTTP 409 AP-CU149-06, ordenes nuevas 0, billetera igual True
+  step-up RETIRO POST /sesiones/desafios X-Request-Id=d990e8ed-f601-4bbf-9e94-8fed1895c3eb Idempotency-Key=eb658514-387d-45ef-8168-e79b3c0c64ee
+    pedido: {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "instrumentoDestinoId": "<enmascarado>", "monto": "100.00", "moneda": "BOB", "claveIdempotencia": "841af191-6dfc-45d9-9975-dc3ed0777bea"}}
+    -> 201 {"desafioId": "4f4e96d8-8920-4ca3-9c66-7c4a7cad603c", "expiraEn": "2026-12-28T00:35:11.620957Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/4f4e96d8-8920-4ca3-9c66-7c4a7cad603c/verificacion X-Request-Id=319addaf-9cbf-49ca-9a76-d00144d108cd Idempotency-Key=2980c271-08fe-4155-9864-d3dc7ff02bb9
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+  retiro con publicidad APAGADA POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/retiros X-Request-Id=16a95d94-023f-4648-93d5-94262c044b81 Idempotency-Key=841af191-6dfc-45d9-9975-dc3ed0777bea
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "evidenciaMfa": "<token-enmascarado>
+    -> 503 {"codigo": "AP-CU148-02", "mensaje": "No pudimos confirmar tu acceso al socio en este momento. Volve a intentar en unos minutos.", "trazaId": "16a95d94-023f-4648-93d5-94262c044b81"}
+    ordenes de retiro nuevas: 0
+==> publicidad apagada: PASS — HTTP 503 AP-CU148-02, ordenes nuevas 0
+  step-up RETIRO POST /sesiones/desafios X-Request-Id=2c12ece4-ede7-4f33-bad3-109f2175329c Idempotency-Key=ea728e98-67ac-4eed-b636-511f30f107bf
+    pedido: {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": "a6af2cc4-fb42-41c5-b082-0df73ee8204e", "instrumentoDestinoId": "<enmascarado>", "monto": "100.00", "moneda": "BOB", "claveIdempotencia": "19007160-29b2-4da1-8ad3-d7d900f20f56"}}
+    -> 201 {"desafioId": "56285875-09ac-431b-9db0-85336622e3a2", "expiraEn": "2026-12-28T00:36:02.734567Z", "tipoDeFactor": "TOTP"}
+  verificar step-up POST /sesiones/desafios/56285875-09ac-431b-9db0-85336622e3a2/verificacion X-Request-Id=321e74b5-f370-4763-b172-18e21ce25dc0 Idempotency-Key=2874f2a1-1a1a-4150-a53d-cf5f82e0cd53
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<token-enmascarado>
+  retiro LIBRE POST /billeteras-de-socio/c47a0000-0000-4000-8000-0000000000a1/retiros X-Request-Id=39e29f86-3d59-48fe-ba00-98c095b10cf9 Idempotency-Key=19007160-29b2-4da1-8ad3-d7d900f20f56
+    pedido: {"monto": {"monto": "100.00", "moneda": "BOB"}, "evidenciaMfa": "<token-enmascarado>
+    -> 201 {"ordenRetiroId": "939aa7c5-1606-4681-894b-aebf22d5b342", "estado": "AUTORIZADA", "monto": {"monto": "100.00", "moneda": "BOB"}, "costoRetiro": {"monto": "0.00", "moneda": "BOB"}, "montoNeto": {"monto": "100.00", "moneda": "BOB"}, "destinoEnmascarado": "<enmascarado>", "solicitadoEn": "2026-12-28T00:31:03.612792Z", "pagadoEn": null}
+    ordenes de retiro nuevas: 1
+==> libre: PASS — HTTP 201 None, ordenes nuevas 1
+RESUMEN: 5 PASS, 0 FAIL
