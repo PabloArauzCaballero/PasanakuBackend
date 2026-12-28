@@ -13,8 +13,7 @@ const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.
  * `loadChildren`. Cada pantalla tiene su id en la URL, para pegar el enlace en un expediente (como `operacion`).
  *
  * Cada bandeja lleva en `canMatch` los MISMOS códigos que exige su operación en
- * `cumplimiento.yaml` (y `GuardiaDePermiso` del servidor: un código alcanza si es el rol o un
- * permiso de la sesión). El rol oculta, no protege: el servidor vuelve a decidir.
+ * `cumplimiento.yaml` (y `GuardiaDePermiso`: alcanza el rol o un permiso de la sesión). El rol oculta, no protege.
  * `alertas/:alertaId` (CU-97), `actas/:actaId` (detalle de CU-94) y `reclamos/:reclamoId`
  * Desde 2026-10-26 los códigos de cada bandeja salen de `ENTRADAS_DE_CUMPLIMIENTO` (`compartido/navegacion.ts`), la
  * misma lista con la que el shell dibuja las pestañas: la pestaña se ve si y solo si la guardia deja entrar
