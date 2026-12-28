@@ -240,8 +240,7 @@ class TarifasMonedaWebTest {
                 .andExpect(jsonPath("$.trazaId").isNotEmpty());
 
         assertThat(salida.getAll())
-                .containsPattern(
-                        "traza=[0-9a-f-]{36} cu=CU-35 [^\\]]*\\] - regla de negocio AP-CU35-06")
+                .containsPattern("traza=[0-9a-f-]{36} cu=CU-35 [^\\]]*\\] - regla de negocio AP-CU35-06")
                 .doesNotContain("importes en mas de una moneda");
     }
 }
