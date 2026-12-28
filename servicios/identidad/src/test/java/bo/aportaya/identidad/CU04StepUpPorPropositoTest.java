@@ -167,6 +167,6 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         for (String p : LigaduraDeRetiro.PROPOSITOS) {
             huellas.add(delVector(p, pacto().path("vector")).huella());
         }
-        assertThat(huellas).hasSize(5);
+        assertThat(huellas).hasSize(6);
     }
 }

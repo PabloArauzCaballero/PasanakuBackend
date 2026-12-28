@@ -129,7 +129,7 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
     @DisplayName(
             "Dado un operador que gastó mal el código de su correo · Cuando pide otro antes del minuto · Entonces se le dice desde cuándo puede pedirlo")
     void antesDelMinutoDiceDesdeCuando() {
-        UUID usuario = operadorSinAutenticador("+59176194007");
+        UUID usuario = operadorSinAutenticador("+59176194029");
         var antes = Instant.now();
         ingresar(usuario, CLAVE, null, null);
         ingresar(usuario, CLAVE, "no-es", null);

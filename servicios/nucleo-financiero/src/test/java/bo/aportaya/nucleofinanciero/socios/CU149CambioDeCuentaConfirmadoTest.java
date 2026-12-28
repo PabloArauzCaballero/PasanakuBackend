@@ -3,10 +3,10 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEvidenciaMfa;
 import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEvidenciaMfa;
 import bo.aportaya.nucleofinanciero.infraestructura.EmisorDeEvidenciaDePrueba;
 import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;

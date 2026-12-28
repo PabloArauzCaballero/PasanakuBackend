@@ -1,3 +1,4 @@
+import { desdeCuando } from '@aportaya/ui/fecha/fecha'
 import { ERRORES_DE_LA_EMPRESA } from './errores-de-la-empresa'
 
 /**
@@ -125,7 +126,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU08-18': 'Ya se mandó una invitación hace poco o se llegó al máximo del día. Esperá antes de mandar otra.',
 }
 
-export function mensajeDe(codigo: string | undefined, estado: number): string {
+/** El código por correo no salió porque falta esperar: `detalle.desde` dice desde cuándo pedir otro. */
+const FALTA_ESPERAR = new Set(['AP-CU04-15', 'AP-CU04-17'])
+
+export function mensajeDe(codigo: string | undefined, estado: number, detalle?: Record<string, unknown>): string {
+  const desde = codigo && FALTA_ESPERAR.has(codigo) ? desdeCuando(detalle?.['desde']) : null
+  if (desde) return `Por ahora no podemos mandarte otro código. Volvé a pedirlo a partir del ${desde}.`
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
   switch (estado) {
     case 401: return 'Tu sesión venció. Volvé a ingresar.'

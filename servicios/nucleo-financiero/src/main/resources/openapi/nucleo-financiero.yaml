@@ -67,10 +67,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.50.0
+  version: 3.56.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.56.0 (2026-12-27) · CU-149. `registrarCuentaBancariaDeSocio`: la confirmacion de un usuario del socio va con el proposito
+    CAMBIO_CUENTA y ligada a esa cuenta (ver la operacion). El operador del KYB no cambia. Necesita identidad 2.43.0.
 
     3.50.0 (2026-12-27) · ADITIVO. `recibirAvisoDeRecarga` (CU-10): el aviso firmado de la pasarela, que no acredita nada: solo hace
     que se le pregunte al banco. Suma la 3.34.0, la 3.33.0 y la 3.32.0 (ver abajo). Nada de la 3.49.0 cambia.
@@ -2968,9 +2971,13 @@ paths:
         fija `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento` (72 h por defecto, D15) y deja la cuenta
         PENDIENTE de verificacion. La misma cuenta no se registra para dos socios (R-BIL-35 → 409 AP-CU11-04).
         Cambiar la cuenta destino es el acto mas sensible del flujo (regla 91.3.3; H7 de R0 #620): cuando quien
-        registra es un usuario del socio (ADMIN del portal), `evidenciaMfa` es obligatoria, el mismo JWT de step-up de
-        identidad, de un solo uso, que exige `solicitarRetiroDeSocio` (sin ella → 422 AP-CU11-02 MFA_REQUERIDO; ajena,
-        vencida o ya usada → 422 AP-CU11-07 MFA_INVALIDO), y la cuenta no cambia. El operador durante el KYB no la
+        registra es un usuario del socio (ADMIN del portal), `evidenciaMfa` es obligatoria: el JWT de step-up de identidad con
+        `proposito: CAMBIO_CUENTA`, de un solo uso y ligado a este cambio (sin ella → 422 AP-CU11-02 MFA_REQUERIDO; ajena, vencida,
+        ya usada o de otra cuenta → 422 AP-CU11-07 MFA_INVALIDO), y la cuenta no cambia. La `ligadura` que se manda a identidad:
+        `cuentaBilleteraId` = el socioId; `monto` = `0.00`; `moneda` = `BOB`; `claveIdempotencia` = la `Idempotency-Key` de este pedido;
+        `instrumentoDestinoId` = el UUID v8 (RFC 9562) de los primeros 128 bits de
+        SHA-256(`destino|cambio-cuenta-v1|<entidadFinanciera sin espacios en los extremos>|<numeroCuenta>`): el numero no viaja a
+        identidad. El vector esta en contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json. El operador durante el KYB no la
         envia (su registro lo verifica otro operador, AP-CU149-04).
       parameters:
         - $ref: '#/components/parameters/SocioIdDeBilletera'
@@ -4681,7 +4688,7 @@ components:
           minLength: 20
           maxLength: 4096
           description: >-
-            JWT de step-up de identidad, de un solo uso (mismo esquema que en EntradaRetiroDeSocio). Obligatoria cuando
+            JWT de step-up de identidad con `proposito: CAMBIO_CUENTA`, de un solo uso y ligado a esta cuenta. Obligatoria cuando
             registra un usuario del socio (AP-CU11-02 / AP-CU11-07); el operador del KYB no la envia.
     EntradaVerificacionDeCuentaDeSocio:
       type: object

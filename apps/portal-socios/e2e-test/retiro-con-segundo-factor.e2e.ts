@@ -96,7 +96,12 @@ test.describe('portal del socio · backend REAL de TEST · retiro con segundo fa
   })
 
   test('step-up real: el desafío de RETIRO pide el código, la evidencia llega, y sin saldo el retiro se rechaza; reintentar con la misma clave no retira nada', async () => {
-    const desafio = await page.request.post('/api/v1/sesiones/desafios', { headers: cabeceras(crypto.randomUUID()), data: { proposito: 'RETIRO' } })
+    const clave = crypto.randomUUID()
+    const billetera = await page.request.get(`/api/v1/billeteras-de-socio/${socioId}`, { headers: cabeceras() })
+    const { cuentaBilleteraId, cuentaBancaria } = (await billetera.json()) as { cuentaBilleteraId?: string | null; cuentaBancaria?: { instrumentoId: string } | null }
+    // Un negocio sin ventas no tiene billetera ni cuenta todavía: con un id cualquiera el retiro se rechaza igual.
+    const ligadura = { cuentaBilleteraId: cuentaBilleteraId ?? crypto.randomUUID(), instrumentoDestinoId: cuentaBancaria?.instrumentoId ?? crypto.randomUUID(), monto: IMPORTE, moneda: 'BOB', claveIdempotencia: clave }
+    const desafio = await page.request.post('/api/v1/sesiones/desafios', { headers: cabeceras(crypto.randomUUID()), data: { proposito: 'RETIRO', ligadura } })
     expect([200, 201], 'abrir el desafío de segundo factor para el retiro').toContain(desafio.status())
     const { desafioId } = (await desafio.json()) as { desafioId: string }
     expect(typeof desafioId).toBe('string')
@@ -106,7 +111,6 @@ test.describe('portal del socio · backend REAL de TEST · retiro con segundo fa
     const { evidencia } = (await verificacion.json()) as { evidencia: string }
     expect(typeof evidencia).toBe('string')
 
-    const clave = crypto.randomUUID()
     const pedido = { headers: cabeceras(clave), data: { monto: { monto: IMPORTE, moneda: 'BOB' }, evidenciaMfa: evidencia } }
     const primero = await page.request.post(`/api/v1/billeteras-de-socio/${socioId}/retiros`, pedido)
     const rechazo = await esperarRechazo(primero, 'retiro por un importe que ningún saldo cubre')

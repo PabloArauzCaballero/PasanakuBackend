@@ -12,6 +12,9 @@ export const RETIROS = `${BILLETERA}/retiros`
 export const DESAFIOS = '/sesiones/desafios'
 export const VERIFICACION = `${DESAFIOS}/${desafio.desafioId}/verificacion`
 
+/** Lo que confirma el código de esos 500,00: lo que está en pantalla. La clave es la del retiro, y se mira en cada prueba. */
+export const LIGADURA = { cuentaBilleteraId: billetera.ok.cuentaBilleteraId, instrumentoDestinoId: billetera.ok.cuentaBancaria.instrumentoId, monto: '500.00', moneda: 'BOB' }
+
 export async function montar(b: object | null = billetera.ok, rol: Rol = 'ADMIN', habilitados = true) {
   const ctrl = configurar({ providers: [socioFijo(rol, habilitados)] })
   const f = TestBed.createComponent(VistaDeRetiro)
@@ -41,7 +44,8 @@ export async function hastaElCodigo(el: HTMLElement, ctrl: ReturnType<typeof con
   boton(el, 'Continuar')!.click()
   await estabilizar()
   const req = pedido(ctrl, 'POST', DESAFIOS)
-  expect(req.request.body).toEqual({ proposito: 'RETIRO' })
+  expect(req.request.body).toEqual({ proposito: 'RETIRO', ligadura: { ...LIGADURA, claveIdempotencia: expect.stringMatching(/^[0-9a-f-]{36}$/) } })
   req.flush(desafio)
   await estabilizar()
+  return req.request
 }

@@ -3,7 +3,7 @@
 -- Correrlo ANTES de aplicar el esquema. Con filas en `VOTACION_REPETIDA`, `aplicar.sql` termina bien pero avisa y no crea
 -- `uq_acuerdo_abierto`: se frena la que sobra desde el backoffice (Soporte o Riesgos, con su motivo) y se vuelve a aplicar.
 -- `FRENO_REPETIDO` no tiene que traer filas: el freno toma la votacion y se escribe una sola vez. Si trae, `aplicar.sql` falla sin
--- dejar nada a medias; no se aplica hasta mirarlo.
+-- dejar nada a medias. Que hacer entonces: frenos-repetidos.md.
 --
 -- Uso:    psql -X -v ON_ERROR_STOP=1 -f docs/operacion/votaciones-repetidas.sql
 -- Rol:    el administrador de la base.

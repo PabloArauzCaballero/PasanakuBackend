@@ -40,6 +40,9 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         destinos.put(Proposito.RETIRO, cuentaDeCobroLista());
         destinos.put(Proposito.PAGO_QR, destinoDe(contenido));
         destinos.put(Proposito.TRANSFERENCIA, DestinoDeConfirmacion.deTransferencia(suBilletera));
+        // El cambio de cuenta de un negocio no mueve saldo; su codigo tampoco sirve para los que si.
+        destinos.put(
+                Proposito.CAMBIO_CUENTA, DestinoDeConfirmacion.deCuentaDelNegocio("Banco Sintetico", "1000000001"));
         destinos.put(Proposito.COMPRA, DestinoDeConfirmacion.deCompra(publicacion, java.util.Optional.of(negocio)));
     }
 
@@ -66,6 +69,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
                          "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s","expiraEn":"2030-01-01T00:00:00Z","socioComercialId":"%s",
                          "confirmacionDeCompra":{"publicacionId":"%s","claveDeCompra":"%s","evidenciaMfa":"%s"}}"""
                                 .formatted(billetera, MONTO, compra, negocio, publicacion, clave, evidencia));
+            case CAMBIO_CUENTA -> throw new IllegalArgumentException("no mueve saldo: lo prueba CU149");
         };
     }
 
@@ -79,8 +83,8 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
     }
 
     @ParameterizedTest(name = "acto {0}")
-    @EnumSource(Proposito.class)
-    @DisplayName("rechaza · la evidencia de un acto no sirve para ninguno de los otros tres; la propia si")
+    @EnumSource(value = Proposito.class, mode = EnumSource.Mode.EXCLUDE, names = "CAMBIO_CUENTA")
+    @DisplayName("rechaza · la evidencia de un acto no sirve para ningun otro; la propia si")
     void cruce(Proposito acto) {
         String rechazo =
                 acto == Proposito.RETIRO ? "AP-CU11-07" : acto == Proposito.COMPRA ? "AP-CU13-13" : "AP-CU12-16";
@@ -105,7 +109,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
     }
 
     @ParameterizedTest(name = "acto {0}")
-    @EnumSource(Proposito.class)
+    @EnumSource(value = Proposito.class, mode = EnumSource.Mode.EXCLUDE, names = "CAMBIO_CUENTA")
     @DisplayName(
             "reintento · con una confirmacion NUEVA se devuelve lo ya hecho: autoriza, no identifica, y no se gasta")
     void retomarConOtraConfirmacion(Proposito acto) {
