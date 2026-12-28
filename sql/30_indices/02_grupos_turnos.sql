@@ -134,3 +134,6 @@ CREATE INDEX IF NOT EXISTS ix_acuerdo_grupo_id
 
 CREATE INDEX IF NOT EXISTS ix_voto_participante_acuerdo_id
   ON grupos.voto_participante (acuerdo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_freno_acuerdo_acuerdo_id
+  ON grupos.freno_acuerdo (acuerdo_id);

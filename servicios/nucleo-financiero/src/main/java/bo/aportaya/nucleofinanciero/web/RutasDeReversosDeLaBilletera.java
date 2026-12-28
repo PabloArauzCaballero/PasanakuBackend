@@ -18,7 +18,6 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -97,10 +96,9 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
                         sesionDelReverso.actual())));
     }
 
-    /** Pedir no es autorizar: quien solo tiene la alternativa no llega a la segunda firma. */
+    /** Pedir no es autorizar: cada acto tiene su permiso y ningun rol sembrado lleva los dos. */
     @Override
-    @Permiso("REVERSO_AUTORIZAR")
-    @PermisoAlternativo("REVERSO_SOLICITAR")
+    @Permiso("REVERSO_SOLICITAR")
     public ResponseEntity<SalidaSolicitudReverso> solicitarReverso(UUID idempotencyKey, EntradaReverso cuerpo) {
         Traza.marcarCasoDeUso("CU-14", cuerpo.getTransaccionOriginalId().toString());
         // El solicitante es el actor del token; exige sesion para que la firma sea de una persona.

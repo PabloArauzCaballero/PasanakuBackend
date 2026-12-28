@@ -110,6 +110,25 @@ public final class ErroresDeSoporte {
         return new Conflicto(CodigoError.de(162, 4), "Este ticket tiene un reclamo de entrega sin resolver.");
     }
 
+    public static Conflicto propuestaPendiente() {
+        return new Conflicto(
+                CodigoError.de(162, 5), "Ya hay una resolucion propuesta: falta que otra persona la confirme.");
+    }
+
+    public static Conflicto sinEsaPropuesta() {
+        return new Conflicto(CodigoError.de(162, 6), "Esa propuesta ya no esta pendiente. Volve a mirar el ticket.");
+    }
+
+    public static Conflicto confirmaOtraPersona() {
+        return new Conflicto(CodigoError.de(162, 7), "La propusiste vos: la tiene que confirmar otra persona.");
+    }
+
+    /** Falta la evidencia o no sirve para esta persona, este reclamo y este importe. */
+    public static ErrorDeNegocio sinSegundoFactor() {
+        return new ErrorDeNegocio(
+                CodigoError.de(162, 10), "Confirma con tu segundo factor para autorizar este movimiento.");
+    }
+
     public static Conflicto tituloRepetido() {
         return new Conflicto(CodigoError.de(161, 5), "Ya hay una respuesta guardada con ese titulo.");
     }

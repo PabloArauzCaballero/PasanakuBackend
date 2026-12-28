@@ -62,7 +62,7 @@ class RecorridoDelDineroE2ETest extends BaseDeRecorrido {
     private Http pedirReverso(UUID operador, UUID clave, UUID transaccion) {
         return postear(
                 operador,
-                "REVERSO_AUTORIZAR",
+                "REVERSO_SOLICITAR",
                 "/billetera/reversos",
                 clave,
                 "{\"transaccionOriginalId\":\"%s\",\"tipo\":\"ERROR_OPERATIVO\",\"motivo\":\"%s\"}"

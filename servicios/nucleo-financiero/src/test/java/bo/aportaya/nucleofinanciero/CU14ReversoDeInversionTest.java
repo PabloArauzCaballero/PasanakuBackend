@@ -42,7 +42,7 @@ class CU14ReversoDeInversionTest extends BaseDeRescatesReales {
                 """
                 {"transaccionOriginalId":"%s","tipo":"ERROR_OPERATIVO","motivo":"Se registro por error, se deshace a pedido"}"""
                         .formatted(original),
-                "REVERSO_AUTORIZAR");
+                "REVERSO_SOLICITAR");
     }
 
     private String solicitar(UUID original) throws Exception {

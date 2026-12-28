@@ -45,7 +45,7 @@ class CU14RechazarReversoTest extends BaseDeNegocioPorQr {
                 post("/billetera/reversos"),
                 "{\"transaccionOriginalId\":\"%s\",\"tipo\":\"ERROR_OPERATIVO\",\"motivo\":\"%s\"}"
                         .formatted(transaccion, MOTIVO),
-                "REVERSO_AUTORIZAR");
+                "REVERSO_SOLICITAR");
     }
 
     private Http autoriza(UUID quien, UUID solicitud) {

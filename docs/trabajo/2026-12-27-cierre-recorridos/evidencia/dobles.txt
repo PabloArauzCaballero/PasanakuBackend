@@ -1,0 +1,35 @@
+DOBLES, no la integracion real (regla 65) · 2026-12-27 · en copias descartables de las ramas donde viven (dev no los tiene)
+
+H1.S2.M11 · contrato CU-176/CU-162 visto por quien compro · origin/claude/t2-integracion-20261225 @ ec06634801
+  flutter test test/alianzas/reclamo_test.dart -> 14 pruebas, All tests passed
+    correcto: dice el plazo, que no responder no es perder, y sigue ofreciendo el código
+    correcto: «No la recibí» manda el motivo una vez y se actualiza
+    límite: con letra al doble no desborda
+    límite: un estado que esta versión no conoce queda «en revisión»
+    límite: resuelto A_FAVOR_DEL_NEGOCIO
+    límite: resuelto A_FAVOR_DEL_CLIENTE
+    límite: resuelto ENTREGADA_CON_CODIGO
+    límite: A_FAVOR_DEL_NEGOCIO con la plata todavía apartada
+    límite: A_FAVOR_DEL_CLIENTE con la plata todavía apartada
+    inválido: 422 AP-CU176-04 lo dice y vuelve a mirar la compra
+    inválido: 422 AP-CU176-05 lo dice y vuelve a mirar la compra
+    inválido: 422 AP-CU176-06 lo dice y vuelve a mirar la compra
+    inválido: sin motivo no se manda y lo dice en el campo
+    inválido: un corte conserva lo escrito y reintenta con la misma clave
+
+H1.S2.M12 · medida de la cuenta suspendida · origin/claude/f1-ensayo-sexta-20261227 @ ad80daeb74
+  flutter test test/cuenta_suspendida/cuenta_suspendida_test.dart -> 16 pruebas, All tests passed
+    correcto: al entrar cae en la pantalla y dice el motivo permitido, hasta cuándo y qué puede hacer
+    límite: pedir el inicio, los movimientos o retirar no llama a nada que el servidor le cierre
+    límite: sin expediente, prohibido o con una forma desconocida se ve exactamente lo mismo
+    límite: una causal que esta versión no conoce no se nombra, y se puede responder igual
+    inválido: sin conexión se puede reintentar y lo demás sigue a mano
+    límite: si el servidor no abre el pago lo dice sin parecer un error; sin cuotas, está al día
+    límite: una cuota con el pago en proceso ofrece «Ver cómo va» y no pagar otra vez
+    soporte límite: cerrado o caído, ni botón ni promesa
+    soporte correcto: abierto, lleva a sus tickets, al formulario y al hilo donde contesta, sin foto, cierre ni reclamo
+
+H1.S2.M14 · eventos de publicidad y del nucleo · la misma rama @ ad80daeb74
+  ./gradlew :servicios:conversaciones:integrationTest --tests '*CU162*' -> 11 pruebas, 0 fallos, 0 saltadas, BUILD SUCCESSFUL
+    correcto: abre y resuelve el reclamo · limite: evento dos veces, fuera de orden, dos resoluciones a la vez · invalido: evento ilegible o incompleto, 409 AP-CU162-01/03/04
+  El doble no mueve dinero: la congelacion y el pago siguen sin probar.

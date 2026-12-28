@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS publicidad.cribado_de_socio (
   cribado_id                         UUID NOT NULL,
   sobre                              VARCHAR(12) NOT NULL,
   nombre                             VARCHAR(150) NOT NULL,
-  documento                          VARCHAR(20) NOT NULL,
+  documento                          VARCHAR(30) NOT NULL,
   representante_id                   UUID,
   resultado                          VARCHAR(25) NOT NULL,
   listas_simuladas                   BOOLEAN,
@@ -21,6 +21,15 @@ CREATE TABLE IF NOT EXISTS publicidad.cribado_de_socio (
   CONSTRAINT ck_cribado_de_socio_sobre CHECK (sobre IN ('BENEFICIARIO', 'NEGOCIO')),
   CONSTRAINT ck_cribado_de_socio_resultado CHECK (resultado IN ('COINCIDENCIA_POTENCIAL', 'CONFIRMADA', 'DESCARTADA', 'SIN_COINCIDENCIA'))
 );
+
+-- Evolucion: texto mas largo (ver LARGOS_AMPLIADOS en generar_ddl.py).
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'publicidad' AND table_name = 'cribado_de_socio'
+                AND column_name = 'documento' AND character_maximum_length < 30) THEN
+    ALTER TABLE publicidad.cribado_de_socio ALTER COLUMN documento TYPE VARCHAR(30);
+  END IF;
+END $$;
 
 COMMENT ON TABLE publicidad.cribado_de_socio IS 'Módulo 14 — Publicidad y Campañas. cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
 

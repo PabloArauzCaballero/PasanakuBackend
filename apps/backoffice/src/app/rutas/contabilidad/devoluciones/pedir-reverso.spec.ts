@@ -27,8 +27,8 @@ async function completar(p: Awaited<ReturnType<typeof operacion>>, motivo = MOTI
 }
 
 describe('Pedir un reverso desde la operación · [UI contra HTTP simulado] CU-14', () => {
-  it.each([['REVERSO_SOLICITAR'], ['REVERSO_AUTORIZAR']])('con %s se pide, y queda dicho que falta otra persona', async (permiso) => {
-    const p = await operacion([...LECTOR, permiso])
+  it('con REVERSO_SOLICITAR se pide, y queda dicho que falta otra persona', async () => {
+    const p = await operacion([...LECTOR, 'REVERSO_SOLICITAR'])
     await completar(p)
     const pedido = p.http.expectOne(PEDIR)
     expect(pedido.request.body).toEqual({ transaccionOriginalId: id(1), tipo: 'ERROR_OPERATIVO', motivo: MOTIVO })
@@ -39,8 +39,8 @@ describe('Pedir un reverso desde la operación · [UI contra HTTP simulado] CU-1
     expect(boton(p.el(), 'Pedir un reverso')).toBeUndefined()
   })
 
-  it('sin ninguno de los dos permisos, o sin un movimiento que reversar, no se ofrece', async () => {
-    expect(boton((await operacion(LECTOR)).el(), 'Pedir un reverso')).toBeUndefined()
+  it.each([[LECTOR], [[...LECTOR, 'REVERSO_AUTORIZAR']]])('con %s no se ofrece: quien solo lee, o solo autoriza, no pide', async (permisos) => {
+    expect(boton((await operacion(permisos)).el(), 'Pedir un reverso')).toBeUndefined()
   })
 
   it('una operación sin nada que reversar no lo ofrece', async () => {

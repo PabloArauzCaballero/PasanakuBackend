@@ -57,7 +57,7 @@ def transferir(c, prep):
 
 
 def entregas(c):
-    for fila in c.sql(f"SELECT t.numero_turno, e.estado, e.monto_bolsa_bruto, e.monto_neto_a_entregar FROM entregas.entrega_fondo e JOIN grupos.turno t ON t.id=e.turno_id "
+    for fila in c.sql(f"SELECT t.orden_asignado, e.estado, e.monto_bolsa_bruto, e.monto_neto_a_entregar FROM entregas.entrega_fondo e JOIN grupos.turno t ON t.entrega_id=e.id "
                       f"WHERE e.grupo_id='{c.CTX['grupo']}' ORDER BY 1"):
         c.B.linea(f"    turno {fila[0]}: {fila[1]} bruto={fila[2]} neto={fila[3]}")
 

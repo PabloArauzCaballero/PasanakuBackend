@@ -154,6 +154,9 @@ public class ApelacionDelDescargo {
                         CodigoError.de(25, 9),
                         "La apelacion la resuelve otra persona: quien resolvio el descargo no puede resolverla.");
             }
+            if (EstadoDelExpediente.ANULADO_POR_ERROR.equals(expedientes.estadoCorriente(dsl, expediente.id()))) {
+                throw new ErrorDeNegocio(CodigoError.de(25, 6), "Ese expediente ya esta cerrado.");
+            }
             if (!apelaciones.resolver(
                     dsl, apelacion.id(), entrada.aceptada(), ctx.usuarioId(), entrada.resolucion(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(25, 10), "Esa apelacion ya fue resuelta.");

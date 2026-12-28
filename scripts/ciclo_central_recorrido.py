@@ -920,12 +920,12 @@ def reversa_del_aporte(prep: dict) -> None:
     gid = CTX["grupo"]
     tx = uno(f"SELECT a.origen_id FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'PAGO' AND a.grupo_id = '{gid}' ORDER BY a.numero LIMIT 1")
     marca = uno("SELECT coalesce(max(numero), 0) FROM nucleo_financiero.asiento_contable")
-    tok_r1, _ = ingresar(prep["ops"]["riesgos"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos"][1], etiqueta="sesion RESPONSABLE_RIESGOS 1")
-    tok_r2, _ = ingresar(prep["ops"]["riesgos2"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos2"][1], etiqueta="sesion RESPONSABLE_RIESGOS 2")
+    tok_r1, _ = ingresar(prep["ops"]["tesoreria"][0], prep["clave"], prep["huella"], prep["ops"]["tesoreria"][1], etiqueta="sesion TESORERIA (pide el reverso)")
+    tok_r2, _ = ingresar(prep["ops"]["riesgos2"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos2"][1], etiqueta="sesion RESPONSABLE_RIESGOS 2 (lo autoriza)")
     sol = http("POST", "/billetera/reversos", token=tok_r1, idem=True, cuerpo={"transaccionOriginalId": tx, "tipo": "ERROR_OPERATIVO",
                "motivo": "Prueba de reversa del recorrido de punta a punta (datos sinteticos)"}, etiqueta="solicitar reverso")
     sid = sol.get("solicitudId") or sol.get("id")
-    misma = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r1, etiqueta="INVALIDO autoriza la misma persona")
+    misma = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r1, etiqueta="INVALIDO autoriza quien lo pidio (su cargo no autoriza)")
     aut = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="autoriza OTRA persona")
     otra = http("POST", f"/billetera/reversos/{sid}/autorizacion", token=tok_r2, etiqueta="LIMITE autorizar otra vez")
     txr = aut.get("transaccionReversoId")
@@ -948,7 +948,7 @@ def reversa_del_aporte(prep: dict) -> None:
     firma = (f"solicitar {sol.estado}; misma persona {misma.estado} {misma.get('codigo')}; otra persona {aut.estado}; otra vez {otra.estado} "
              f"{otra.get('codigo')}; reverso={estado_rev}; espejo en billetera={en_billetera}; contra-asientos en el mayor={len(nuevos)}; "
              f"espejo exacto={espejo}")
-    ok = sol.estado in (200, 201, 202) and misma.estado == 422 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
+    ok = sol.estado in (200, 201, 202) and misma.estado == 403 and aut.estado in (200, 201) and otra.estado == 422 and espejo and original == "1"
     B.veredicto("Reversa", "PASS" if ok else "FAIL",
                 f"{firma}; el asiento original sigue ({original})" + ("" if nuevos else
                 "; B7: reverso EJECUTADO en la billetera SIN contra-asiento en el mayor"), firma)

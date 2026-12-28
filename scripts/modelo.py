@@ -601,6 +601,8 @@ APPEND_ONLY = {
     "reverso_sin_recargo",
     # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
     "constancia_aviso_expediente",
+    # R-GAR-32 · quien pidio anular un expediente, por que, y quien confirmo o rechazo: es la prueba de que fueron dos.
+    "propuesta_de_anulacion", "decision_de_anulacion",
     # R-GAR-22 · cuando no pudo entrar la persona: borrarlo haria correr un plazo que estuvo frenado.
     "acceso_de_persona",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.

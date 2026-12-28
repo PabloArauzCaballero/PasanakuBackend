@@ -56,7 +56,7 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
     @DisplayName("un autorizador en el cuerpo se rechaza como campo no declarado (400) y no se registra nada")
     void autorizadorEnElCuerpo() throws Exception {
         mvc.perform(post("/billetera/reversos")
-                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "SOPORTE", "REVERSO_AUTORIZAR"))
+                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "SOPORTE", "REVERSO_SOLICITAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CUERPO.replace("\"tipo\"", "\"autorizadaPor\":\"" + AUTORIZA + "\",\n \"tipo\"")))
@@ -178,7 +178,7 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
 
     @Test
     @DisplayName(
-            "pedir: con REVERSO_SOLICITAR 201; ese permiso no autoriza (403), y sin ninguno de los dos no se pide (403)")
+            "pedir: con REVERSO_SOLICITAR 201; ese permiso no autoriza (403), y quien solo autoriza o solo lee no pide (403)")
     void pedirSinPoderAutorizar() throws Exception {
         when(cu14.solicitar(any(), any(), any()))
                 .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(SOLICITUD, "SOLICITADA"));
@@ -192,12 +192,14 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
 
         autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR"))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/billetera/reversos")
-                        .header("Idempotency-Key", CLAVE)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(CUERPO)
-                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "CONTABILIDAD_LIBRO_LEER")))
-                .andExpect(status().isForbidden());
+        for (String ajeno : new String[] {"CONTABILIDAD_LIBRO_LEER", "REVERSO_AUTORIZAR"}) {
+            mvc.perform(post("/billetera/reversos")
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(CUERPO)
+                            .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", ajeno)))
+                    .andExpect(status().isForbidden());
+        }
         verify(cu14, never()).autorizar(any(), any(), any());
         verify(cu14).solicitar(any(), any(), any());
     }

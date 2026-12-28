@@ -34,7 +34,7 @@ export class PantallaDeDevoluciones {
   protected readonly seccion = textosDelLibro.seccion
   protected readonly t = textosDevoluciones
   private readonly sesion = inject(Sesion)
-  protected readonly puedePedir = computed(() => this.sesion.puede('REVERSO_SOLICITAR') || this.sesion.puede('REVERSO_AUTORIZAR'))
+  protected readonly puedePedir = computed(() => this.sesion.puede('REVERSO_SOLICITAR'))
   protected readonly puedeAutorizar = computed(() => this.sesion.puede('ver:operacion') && this.sesion.puede('REVERSO_AUTORIZAR'))
 
   constructor() {

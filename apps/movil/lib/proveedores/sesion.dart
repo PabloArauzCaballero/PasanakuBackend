@@ -6,6 +6,7 @@ import '../dominio/puertos/almacen_seguro.dart';
 import '../infraestructura/almacen_de_progreso_seguro.dart';
 import '../infraestructura/plataforma.dart';
 import 'vigencia_de_sesion.dart';
+import 'borrado_sin_sesion.dart';
 
 export '../dominio/reclamos_del_token.dart';
 export 'vigencia_de_sesion.dart';
@@ -184,6 +185,7 @@ final sesionProvider = Provider<Sesion>((ref) {
     ref.watch(almacenSeguroProvider),
     ref.watch(relojDeSesionProvider),
   );
+  borrarLoCompartidoAlQuedarSinSesion(ref, sesion);
   ref.onDispose(sesion.dispose);
   return sesion;
 });

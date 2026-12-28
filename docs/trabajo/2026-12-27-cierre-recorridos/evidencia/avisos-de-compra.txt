@@ -1,0 +1,4 @@
+Compras: tres hechos que no avisaban · commit 63c30e8a32 · 2026-12-28
+  :servicios:notificaciones test, integrationTest, testBarrido y spotlessCheck -> BUILD SUCCESSFUL
+  sembrar.sql dos veces: mismos conteos (310 versiones, 21 plantillas COMPRA_, 7 eventos COMPRA_)
+  no cubierto: recorrido con el stack entero (ya estaba apagado); push real a un proveedor

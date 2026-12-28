@@ -77,8 +77,8 @@ export class PedirReverso {
     return i ? (IMPEDIMENTOS[i] ?? mensajeDe(undefined, 422)) : null
   })
   private readonly sesion = inject(Sesion)
-  /** Los dos permisos que acepta el servidor. Ocultarlo no protege nada: el servidor lo exige igual. */
-  protected readonly puede = computed(() => this.sesion.puede('REVERSO_SOLICITAR') || this.sesion.puede('REVERSO_AUTORIZAR'))
+  /** El permiso que exige el servidor. Ocultarlo no protege nada: el servidor lo exige igual. */
+  protected readonly puede = computed(() => this.sesion.puede('REVERSO_SOLICITAR'))
   private readonly devoluciones = devolucionesDe()
   private readonly inyector = inject(Injector)
   private readonly resultado = viewChild<ElementRef<HTMLElement>>('resultado')

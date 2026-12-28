@@ -164,6 +164,21 @@ ALTER TABLE garantia.constancia_aviso_expediente
   ADD CONSTRAINT fk_constancia_aviso_expediente_registro_id
   FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE garantia.decision_de_anulacion DROP CONSTRAINT IF EXISTS fk_decision_de_anulacion_decidida_por;
+ALTER TABLE garantia.decision_de_anulacion
+  ADD CONSTRAINT fk_decision_de_anulacion_decidida_por
+  FOREIGN KEY (decidida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.decision_de_anulacion DROP CONSTRAINT IF EXISTS fk_decision_de_anulacion_propuesta_de_anulacion_id;
+ALTER TABLE garantia.decision_de_anulacion
+  ADD CONSTRAINT fk_decision_de_anulacion_propuesta_de_anulacion_id
+  FOREIGN KEY (propuesta_de_anulacion_id) REFERENCES garantia.propuesta_de_anulacion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.decision_de_anulacion DROP CONSTRAINT IF EXISTS fk_decision_de_anulacion_propuesta_por;
+ALTER TABLE garantia.decision_de_anulacion
+  ADD CONSTRAINT fk_decision_de_anulacion_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE garantia.descargo_participante DROP CONSTRAINT IF EXISTS fk_descargo_participante_participante_id;
 ALTER TABLE garantia.descargo_participante
   ADD CONSTRAINT fk_descargo_participante_participante_id
@@ -338,6 +353,16 @@ ALTER TABLE garantia.promesa_pago DROP CONSTRAINT IF EXISTS fk_promesa_pago_regi
 ALTER TABLE garantia.promesa_pago
   ADD CONSTRAINT fk_promesa_pago_registrada_por
   FOREIGN KEY (registrada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE garantia.propuesta_de_anulacion DROP CONSTRAINT IF EXISTS fk_propuesta_de_anulacion_propuesta_por;
+ALTER TABLE garantia.propuesta_de_anulacion
+  ADD CONSTRAINT fk_propuesta_de_anulacion_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.propuesta_de_anulacion DROP CONSTRAINT IF EXISTS fk_propuesta_de_anulacion_registro_id;
+ALTER TABLE garantia.propuesta_de_anulacion
+  ADD CONSTRAINT fk_propuesta_de_anulacion_registro_id
+  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_acuerdo_grupo_id;
 ALTER TABLE garantia.reemplazo_participante

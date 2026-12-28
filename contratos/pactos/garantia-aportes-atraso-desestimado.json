@@ -15,7 +15,7 @@
   "expedienteId": "uuid",
   "obligacionId": "uuid de la cuota atrasada, no del recargo",
   "usuarioId": "uuid de la persona a la que le dieron la razon",
-  "origen": "DESCARGO | APELACION"
+  "origen": "DESCARGO | APELACION | ANULACION"
  },
  "consumidorExige": [
   "obligacionId",
