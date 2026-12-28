@@ -3,7 +3,7 @@
  "consumidor": "notificaciones",
  "version": 1,
  "estado": "PROPUESTO por identidad (condicion 199), acordado con notificaciones. El consumidor todavia no lo escucha.",
- "descripcion": "CU-134: hay un texto revisado que la persona tiene que leer sobre su cuenta. notificaciones le avisa por la app y por correo, y registra la entrega en POST /identidad/medidas-cuenta/{expedienteId}/notificacion: ahi empieza a correr su plazo (regla 91.4). El aviso es el mismo para todos los casos: no dice la causal, ni el plazo, ni que haya un caso reservado. Productor: CU134ExplicarMedida.",
+ "descripcion": "CU-134: hay un texto revisado que la persona tiene que leer sobre su cuenta. notificaciones le avisa por la app y por correo, e informa lo que pasa con ese aviso en POST /identidad/medidas-cuenta/{expedienteId}/notificacion: de ahi sale desde cuando corre su plazo (regla 91.4). El aviso es el mismo para todos los casos: no dice la causal, ni el plazo, ni que haya un caso reservado. Productor: CU134ExplicarMedida.",
  "topico": "aportaya.identidad.medida_cuenta_para_avisar",
  "tipo": "identidad.medida_cuenta_para_avisar",
  "agregado": "expediente_medida_cuenta",
@@ -23,7 +23,10 @@
  "garantias": [
   "sale en la transaccion que aprueba el texto",
   "puede salir mas de una vez por expediente: una aclaracion es un aviso nuevo, con su event_id, y el plazo vuelve a empezar",
-  "un acuse con fecha anterior al ultimo texto aprobado se rechaza con AP-CU134-13: es de un aviso viejo y no se reintenta",
-  "la entrega se registra con la cuenta de servicio de notificaciones (SERVICIO_NOTIFICACIONES) y una Idempotency-Key estable por mensaje"
+  "notificaciones informa hechos y no decide nada: mensajeId, hecho (VISTO_EN_BANDEJA, CORREO_ACEPTADO, CORREO_RECHAZADO), entregadaEn (cuando ocurrio) y, solo en un rechazo, fuente (AL_ENVIAR, REBOTE)",
+  "identidad decide cuando queda avisada la persona: con el aviso mostrado en su bandeja; el correo aceptado no alcanza mientras IDENTIDAD_MEDIDAS_CORREO_ALCANZA este en false",
+  "el mismo hecho del mismo mensaje se anota una vez; la Idempotency-Key es mensajeId + hecho",
+  "un 422 (AP-CU134-10 cerrado o prescrito, AP-CU134-13 de un aviso viejo o incompleto) no se reintenta",
+  "se registra con la cuenta de servicio de notificaciones (SERVICIO_NOTIFICACIONES); ningun otro permiso alcanza"
  ]
 }

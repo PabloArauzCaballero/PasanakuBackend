@@ -1,9 +1,14 @@
 package bo.aportaya.identidad.web;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -21,6 +26,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
             bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
@@ -65,7 +72,8 @@ class MiMedidaWebTest {
     private bo.aportaya.identidad.aplicacion.CU134ResolverApelacion apelaciones;
 
     @Test
-    @DisplayName("mi medida: con la sesion restringida, 200 con los plazos y sin motivo ni responsable; sin medida, un campo")
+    @DisplayName(
+            "mi medida: con la sesion restringida, 200 con los plazos y sin motivo ni responsable; sin medida, un campo")
     void miMedida() throws Exception {
         var expediente = vista("EN_DESCARGO").expediente();
         when(consulta.laMia(any()))
@@ -78,7 +86,7 @@ class MiMedidaWebTest {
                 .andExpect(jsonPath("$.hayMedida").value(true))
                 .andExpect(jsonPath("$.expedienteId").value(expediente.id().toString()))
                 .andExpect(jsonPath("$.descargoPresentado").value(true))
-                .andExpect(jsonPath("$.motivo").doesNotExist())
+                .andExpect(content().string(not(containsString("Accesos anomalos"))))
                 .andExpect(jsonPath("$.propuestaPor").doesNotExist());
         mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.restringida("PARTICIPANTE", "PARTICIPANTE")))
                 .andExpect(status().isOk())
@@ -93,6 +101,28 @@ class MiMedidaWebTest {
         mvc.perform(get("/identidad/medidas-cuenta/mia").with(Sesiones.como("SOPORTE", "PARTICIPANTES_LEER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(consulta);
+    }
+
+    @Test
+    @DisplayName("medida vigente: 200 con el booleano y sin la causal")
+    void medidaVigente() throws Exception {
+        when(consulta.medidaQueRetiene(eq(PARTICIPANTE), any())).thenReturn(Optional.of(EXPEDIENTE));
+
+        mvc.perform(get("/identidad/participantes/{id}/medida-vigente", PARTICIPANTE)
+                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.retenerEntrega").value(true))
+                .andExpect(jsonPath("$.causal").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("medida vigente: la credencial de entregas no abre la ficha ni el directorio (403)")
+    void credencialDeEntregasNoLeeFichas() throws Exception {
+        mvc.perform(post("/identidad/participantes/{id}/ficha", PARTICIPANTE)
+                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"justificacion\":\"Ticket SOP-0001 de prueba\"}"))
+                .andExpect(status().isForbidden());
     }
 
     private static CU134GestionarMedida.Vista vista(String estado) {

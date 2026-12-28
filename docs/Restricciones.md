@@ -3131,6 +3131,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-32 | Lo que se le dice a la persona sobre su medida lo revisa alguien distinto de quien lo escribió, y una vez revisado no se edita | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
+| R-SEG-33 | Lo que pasó con cada aviso de una medida se anota una sola vez por mensaje y no se edita | Debido proceso (regla 91.4) · prueba del aviso | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 
 ```sql
@@ -3881,6 +3883,44 @@ ALTER TABLE expediente_medida_cuenta
          AND fundamento_decision IS NOT NULL AND length(btrim(fundamento_decision)) >= 50)),
   ADD CONSTRAINT ck_expediente_medida_firme_confirmada CHECK (
         firme_en IS NULL OR resultado_decision = 'CONFIRMADA');
+
+-- R-SEG-32 · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
+--
+-- El texto se escribe solo si el caso no tiene relación con Cumplimiento. Después de revisado, una aclaración es otra fila.
+ALTER TABLE texto_de_medida_cuenta
+  ADD CONSTRAINT ck_texto_de_medida_solo_si_se_puede CHECK (
+        (relacion_con_cumplimiento = 'NINGUNA' AND texto IS NOT NULL AND length(btrim(texto)) >= 50)
+     OR (relacion_con_cumplimiento <> 'NINGUNA' AND texto IS NULL)),
+  ADD CONSTRAINT ck_texto_de_medida_lo_revisa_otro CHECK (
+        (revision IS NULL AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (revision IS NOT NULL AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL
+         AND (tipo = 'RAZONES' OR revisado_por <> escrito_por)));
+
+CREATE OR REPLACE FUNCTION fn_seg_texto_de_medida_no_se_edita() RETURNS trigger AS $$
+BEGIN
+  IF OLD.revision IS NOT NULL
+     OR (NEW.id, NEW.expediente_medida_cuenta_id, NEW.tipo, NEW.relacion_con_cumplimiento, NEW.escrito_por, NEW.escrito_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.expediente_medida_cuenta_id, OLD.tipo, OLD.relacion_con_cumplimiento, OLD.escrito_por, OLD.escrito_en)
+     OR NEW.texto IS DISTINCT FROM OLD.texto THEN
+    RAISE EXCEPTION 'R-SEG-32: un texto para la persona no se edita; se agrega una aclaracion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_texto_de_medida_no_se_edita
+  BEFORE UPDATE ON texto_de_medida_cuenta
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- R-SEG-33 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
+CREATE UNIQUE INDEX uq_hecho_del_aviso_de_medida
+  ON hecho_del_aviso_de_medida (mensaje_id, hecho);
+ALTER TABLE hecho_del_aviso_de_medida
+  ADD CONSTRAINT ck_hecho_del_aviso_fuente CHECK ((hecho = 'CORREO_RECHAZADO') = (fuente IS NOT NULL));
+
+-- Un solo texto esperando revisión por expediente.
+CREATE UNIQUE INDEX uq_texto_de_medida_por_revisar
+  ON texto_de_medida_cuenta (expediente_medida_cuenta_id) WHERE (revision IS NULL);
 
 -- R-SEG-17 · la entrega retenida por una medida firme se libera con quién, cuándo y por qué (CU-134, A-1)
 --

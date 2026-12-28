@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,7 +62,8 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
+    @DisplayName(
+            "con cada cambio sale tambien si puede sacar dinero, a la misma hora, con los campos del pacto y sin el motivo")
     void salidasDeDinero() throws Exception {
         UUID analista = persona();
         UUID participante = persona();
@@ -76,7 +76,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         decidir(persona(), expediente, "DESESTIMADA");
         var cargas = dsl.fetch(
                 """
-                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado_tipo, s.payload->>'decididaEn' = r.payload->>'desde'
+                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado, s.payload->>'decididaEn' = r.payload->>'desde'
                   FROM identidad.evento_dominio s
                   JOIN identidad.evento_dominio r ON r.agregado_id = s.agregado_id AND r.tipo = 'identidad.cuenta_restringida'
                    AND r.payload->>'desde' = s.payload->>'decididaEn'
@@ -86,14 +86,13 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
                 participante);
         assertThat(cargas.getValues(1, String.class)).containsExactly("false", "true");
         var json = new ObjectMapper();
-        JsonNode pacto = json.readTree(
-                Files.readString(Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
+        JsonNode pacto = json.readTree(Files.readString(
+                Path.of("../../contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json")));
         assertThat(cargas.getValues(2, String.class))
                 .containsOnly(pacto.path("agregado").asText());
         assertThat(json.readTree(cargas.get(0).get(0, String.class)).fieldNames())
                 .toIterable()
-                .containsExactlyInAnyOrderElementsOf(
-                        () -> pacto.path("campos").fieldNames());
+                .containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos").fieldNames());
     }
 
     @Test

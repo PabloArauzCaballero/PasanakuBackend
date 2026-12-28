@@ -81,16 +81,38 @@ public class CuentasRestringidas {
                                 "acceso", acceso.name(),
                                 "desde", desde.toInstant().toString()),
                         UUID.fromString(ctx.traza().id())));
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        SALIDAS,
-                        "salidas_de_persona",
-                        usuarioId,
-                        Map.of(
-                                "usuarioId", usuarioId.toString(),
-                                "habilitadas", acceso == PuedeAutenticarse.Acceso.COMPLETO,
-                                "decididaEn", desde.toInstant().toString()),
-                        UUID.fromString(ctx.traza().id())));
+        UUID traza = UUID.fromString(ctx.traza().id());
+        // Dos sitios con el valor escrito: asi el extractor de esquemas sabe que `habilitadas` es booleano.
+        if (acceso == PuedeAutenticarse.Acceso.COMPLETO) {
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            SALIDAS,
+                            "salidas_de_persona",
+                            usuarioId,
+                            Map.of(
+                                    "usuarioId",
+                                    usuarioId.toString(),
+                                    "habilitadas",
+                                    true,
+                                    "decididaEn",
+                                    desde.toInstant().toString()),
+                            traza));
+        } else {
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            SALIDAS,
+                            "salidas_de_persona",
+                            usuarioId,
+                            Map.of(
+                                    "usuarioId",
+                                    usuarioId.toString(),
+                                    "habilitadas",
+                                    false,
+                                    "decididaEn",
+                                    desde.toInstant().toString()),
+                            traza));
+        }
     }
 }

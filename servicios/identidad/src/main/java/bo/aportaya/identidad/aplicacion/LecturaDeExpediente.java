@@ -1,7 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
-import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
+import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

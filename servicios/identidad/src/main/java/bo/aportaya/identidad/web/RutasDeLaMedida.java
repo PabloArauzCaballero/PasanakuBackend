@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.web;
 
+import bo.aportaya.identidad.aplicacion.CU134AvisarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
@@ -7,6 +8,7 @@ import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
 import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDecisionDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDescargoDeMedida;
+import bo.aportaya.identidad.web.generado.modelo.EntradaHechoDeAviso;
 import bo.aportaya.identidad.web.generado.modelo.EntradaLiberacionDeEntrega;
 import bo.aportaya.identidad.web.generado.modelo.EntradaMedidaDeCuenta;
 import bo.aportaya.identidad.web.generado.modelo.EntradaNotificacionDeMedida;
@@ -15,15 +17,16 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaRevisionDeHechos;
 import bo.aportaya.identidad.web.generado.modelo.ExpedienteDeMedida;
 import bo.aportaya.identidad.web.generado.modelo.HechosParaLaPersona;
 import bo.aportaya.identidad.web.generado.modelo.MedidaVigente;
+import bo.aportaya.identidad.web.generado.modelo.MedidasSinAviso;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
-import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -36,6 +39,7 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     private final CU134ExplicarMedida textos;
     private final CU134ResolverApelacion apelaciones;
     private final SesionDeLaPeticion sesion;
+    private CU134AvisarMedida avisos;
 
     protected RutasDeLaMedida(
             CU134ConsultarParticipante consulta,
@@ -52,6 +56,11 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
         this.textos = textos;
         this.apelaciones = apelaciones;
         this.sesion = sesion;
+    }
+
+    @Autowired
+    void conAvisosDeMedida(CU134AvisarMedida avisos) {
+        this.avisos = avisos;
     }
 
     @Override
@@ -87,10 +96,25 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
 
     @Override
     @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
-    @PermisoAlternativo({"SERVICIO_NOTIFICACIONES"})
     public ResponseEntity<ExpedienteDeMedida> registrarNotificacionDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaNotificacionDeMedida e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));
+        return ResponseEntity.ok(
+                TraductorDeMedida.expediente(medidas.notificar(expedienteId, e.getEntregadaEn(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_NOTIFICACIONES")
+    public ResponseEntity<ExpedienteDeMedida> registrarHechoDeAvisoDeMedida(
+            UUID idempotencyKey, UUID expedienteId, EntradaHechoDeAviso e) {
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                avisos.registrar(expedienteId, TraductorDeMedida.aviso(e), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PARTICIPANTES_LEER")
+    public ResponseEntity<MedidasSinAviso> listarMedidasSinAviso(UUID despuesDe, Integer limite) {
+        var fila = avisos.sinAviso(despuesDe, limite, sesion.actual());
+        return ResponseEntity.ok(TraductorDeMedida.sinAviso(fila, limite));
     }
 
     @Override
@@ -98,8 +122,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     @PermitidoEnRestriccion
     public ResponseEntity<ExpedienteDeMedida> presentarDescargoDeMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaDescargoDeMedida e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(
-                medidas.descargo(expedienteId, e.getArgumento(), TraductorDeMedida.evidencias(e.getEvidencias()), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.descargo(
+                expedienteId, e.getArgumento(), TraductorDeMedida.evidencias(e.getEvidencias()), sesion.actual())));
     }
 
     @Override
@@ -107,15 +131,20 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     public ResponseEntity<ExpedienteDeMedida> decidirMedidaDeCuenta(
             UUID idempotencyKey, UUID expedienteId, EntradaDecisionDeMedida e) {
         return ResponseEntity.ok(TraductorDeMedida.expediente(medidas.decidir(
-                expedienteId, e.getResultado().getValue(), e.getFundamento(), Optional.ofNullable(e.getRazonesParaLaPersona()), e.getEvidenciaMfa(), sesion.actual())));
+                expedienteId,
+                e.getResultado().getValue(),
+                e.getFundamento(),
+                Optional.ofNullable(e.getRazonesParaLaPersona()),
+                e.getEvidenciaMfa(),
+                sesion.actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTES_MEDIDA_DECIDIR")
     public ResponseEntity<ExpedienteDeMedida> liberarEntregaRetenidaPorMedida(
             UUID idempotencyKey, UUID expedienteId, EntradaLiberacionDeEntrega e) {
-        return ResponseEntity.ok(
-                TraductorDeMedida.expediente(liberacion.ejecutar(expedienteId, e.getFundamento(), e.getEvidenciaMfa(), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                liberacion.ejecutar(expedienteId, e.getFundamento(), e.getEvidenciaMfa(), sesion.actual())));
     }
 
     @Override
@@ -149,8 +178,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     @Permiso("PARTICIPANTES_MEDIDA_PROPONER")
     public ResponseEntity<ExpedienteDeMedida> escribirHechosDeMedida(
             UUID idempotencyKey, UUID expedienteId, HechosParaLaPersona e) {
-        return ResponseEntity.ok(TraductorDeMedida.expediente(textos.escribir(
-                expedienteId, TraductorDeMedida.hechos(e).orElseThrow(), sesion.actual())));
+        return ResponseEntity.ok(TraductorDeMedida.expediente(
+                textos.escribir(expedienteId, TraductorDeMedida.hechos(e).orElseThrow(), sesion.actual())));
     }
 
     @Override

@@ -43,11 +43,22 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     /** Todo lo que la persona recibe, sin lo que es propio de cada expediente. */
     private static String loQueLee(Vista v) {
         var e = v.expediente();
-        return String.join("|", e.causal(), e.motivo(), e.medida(), e.estado(), v.textos().toString(), v.lineaDeTiempo().toString(), String.valueOf(e.fundamentoDecision()), String.valueOf(e.propuestaPor()), String.valueOf(e.decididaPor()));
+        return String.join(
+                "|",
+                e.causal(),
+                e.motivo(),
+                e.medida(),
+                e.estado(),
+                v.textos().toString(),
+                v.lineaDeTiempo().toString(),
+                String.valueOf(e.fundamentoDecision()),
+                String.valueOf(e.propuestaPor()),
+                String.valueOf(e.decididaPor()));
     }
 
     @Test
-    @DisplayName("cuadre · la persona lee el motivo claro y los hechos escritos para ella, nunca las notas ni quien decidio")
+    @DisplayName(
+            "cuadre · la persona lee el motivo claro y los hechos escritos para ella, nunca las notas ni quien decidio")
     void leeLoSuyo() {
         UUID analista = persona();
         UUID ana = persona();
@@ -74,7 +85,8 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("cuadre · con relacion con Cumplimiento, sin saberlo o sin clasificar, la persona lee exactamente lo mismo")
+    @DisplayName(
+            "cuadre · con relacion con Cumplimiento, sin saberlo o sin clasificar, la persona lee exactamente lo mismo")
     void losTresSeLeenIgual() {
         UUID analista = persona();
         UUID conRelacion = persona();
@@ -95,13 +107,14 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         UUID d = cautelar(analista, persona());
         explicar(d, analista, new Hechos(Relacion.NINGUNA, HECHOS));
         explicar(d, analista, new Hechos(Relacion.NO_SE_SABE, null));
-        UUID suya = (UUID) dsl.fetchValue(
-                "SELECT usuario_id FROM identidad.expediente_medida_cuenta WHERE id = ?", d);
+        UUID suya =
+                (UUID) siembra.fetchValue("SELECT usuario_id FROM identidad.expediente_medida_cuenta WHERE id = ?", d);
         assertThat(loQueLee(leer(d, suya).orElseThrow())).isEqualTo(neutra);
     }
 
     @Test
-    @DisplayName("rechaza · una medida propuesta sin avisar no existe para la persona, igual que un identificador inventado")
+    @DisplayName(
+            "rechaza · una medida propuesta sin avisar no existe para la persona, igual que un identificador inventado")
     void sinAvisarNoExiste() {
         UUID analista = persona();
         UUID ana = persona();
@@ -122,14 +135,15 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         UUID analista = persona();
         UUID id = cautelar(analista, persona());
         rechaza("AP-CU134-13", () -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisos.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         transaccion.execute(e -> textos.escribir(id, new Hechos(Relacion.NINGUNA, HECHOS), como(analista)));
-        rechaza("AP-CU134-13", () -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisos.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         rechaza("AP-CU134-08", () -> textos.revisar(id, true, null, como(analista)));
         rechaza("AP-CU134-14", () -> textos.revisar(id, false, " ", como(persona())));
         transaccion.execute(e -> textos.revisar(id, false, "Falta la fecha", como(persona())));
-        rechaza("AP-CU134-13", () -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
+        rechaza("AP-CU134-13", () -> avisos.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
         rechaza("AP-CU134-14", () -> textos.escribir(id, new Hechos(Relacion.TIENE, HECHOS), como(analista)));
-        rechaza("AP-CU134-13", () -> textos.escribir(id, new Hechos(Relacion.NINGUNA, "corto"), como(analista)));
+        rechaza("AP-CU134-13", () -> textos.escribir(id, new Hechos(Relacion.NINGUNA, "  "), como(analista)));
     }
 
     @Test
@@ -141,15 +155,20 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         avisar(id, analista);
         contestar(id, ana);
         OffsetDateTime acuseViejo = OffsetDateTime.now().minusMinutes(1);
-        String aclaracion = "Aclaramos la fecha: los tres retiros se pidieron el 13 de diciembre, no el 12 como decia antes.";
+        String aclaracion =
+                "Aclaramos la fecha: los tres retiros se pidieron el 13 de diciembre, no el 12 como decia antes.";
         explicar(id, analista, new Hechos(Relacion.NINGUNA, aclaracion));
 
-        rechaza("AP-CU134-07", () -> medidas.decidir(
-                id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
-        rechaza("AP-CU134-13", () -> medidas.notificar(id, acuseViejo, como(analista)));
-        transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
-        rechaza("AP-CU134-07", () -> medidas.decidir(
-                id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
+        rechaza(
+                "AP-CU134-07",
+                () -> medidas.decidir(
+                        id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
+        rechaza("AP-CU134-13", () -> avisos.registrar(id, visto(acuseViejo), notificaciones()));
+        transaccion.execute(e -> avisos.registrar(id, visto(OffsetDateTime.now()), notificaciones()));
+        rechaza(
+                "AP-CU134-07",
+                () -> medidas.decidir(
+                        id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
         assertThat(leer(id, ana).orElseThrow().textos())
                 .extracting(LoQueLeeLaPersona.Texto::texto)
                 .containsExactly(HECHOS, aclaracion);
@@ -158,7 +177,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         assertThat(rechazaLaBase(
                         "UPDATE identidad.texto_de_medida_cuenta SET texto = texto || ' .' WHERE expediente_medida_cuenta_id = ?",
                         id))
-                .contains("R-SEG-15");
+                .contains("R-SEG-32");
     }
 
     @Test
@@ -169,7 +188,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         for (int i = 0; i < 2; i++) {
             transaccion.execute(e -> textos.escribir(id, new Hechos(Relacion.NINGUNA, HECHOS), como(analista)));
         }
-        assertThat(dsl.fetchValue(
+        assertThat(siembra.fetchValue(
                         "SELECT count(*)::int FROM identidad.texto_de_medida_cuenta WHERE expediente_medida_cuenta_id = ?",
                         id))
                 .isEqualTo(1);
@@ -177,19 +196,23 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("rechaza · un expediente viejo, avisado sin textos, no se confirma hasta completarlo y avisar de nuevo")
+    @DisplayName(
+            "rechaza · un expediente viejo, avisado sin textos, no se confirma hasta completarlo y avisar de nuevo")
     void expedienteViejo() {
         UUID analista = persona();
         UUID ana = persona();
         UUID id = cautelar(analista, ana);
-        dsl.execute(
+        siembra.execute(
                 "UPDATE identidad.expediente_medida_cuenta SET estado = 'EN_DESCARGO', notificada_en = now() - interval '30 days',"
                         + " fecha_limite_descargo = now() - interval '20 days' WHERE id = ?",
                 id);
-        rechaza("AP-CU134-13", () -> medidas.decidir(
-                id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
+        rechaza(
+                "AP-CU134-13",
+                () -> medidas.decidir(
+                        id, "CONFIRMADA", "x".repeat(60), Optional.of(RAZONES), EVIDENCIA, como(persona())));
         avisar(id, analista);
-        assertThat(leer(id, ana).orElseThrow().expediente().fechaLimiteDescargo()).isAfter(OffsetDateTime.now());
+        assertThat(leer(id, ana).orElseThrow().expediente().fechaLimiteDescargo())
+                .isAfter(OffsetDateTime.now());
         contestar(id, ana);
         assertThat(decidir(persona(), id, "CONFIRMADA").expediente().estado()).isEqualTo("DECIDIDA");
     }

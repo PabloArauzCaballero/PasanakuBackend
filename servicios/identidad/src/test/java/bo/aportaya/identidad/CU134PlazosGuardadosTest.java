@@ -133,21 +133,21 @@ class CU134PlazosGuardadosTest extends EscenarioDeCU134 {
     }
 
     private static void guardar(UUID id, Field<OffsetDateTime> columna, OffsetDateTime limite) {
-        dsl.update(EXPEDIENTE_MEDIDA_CUENTA)
+        siembra.update(EXPEDIENTE_MEDIDA_CUENTA)
                 .set(columna, limite)
                 .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))
                 .execute();
     }
 
     private static OffsetDateTime leer(UUID id, Field<OffsetDateTime> columna) {
-        return dsl.select(columna)
+        return siembra.select(columna)
                 .from(EXPEDIENTE_MEDIDA_CUENTA)
                 .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))
                 .fetchSingle(columna);
     }
 
     private static int rastros(UUID id) {
-        return dsl.fetchSingle(
+        return siembra.fetchSingle(
                         "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad_id = ? AND origen = 'MIGRACION'",
                         id)
                 .get(0, Integer.class);

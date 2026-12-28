@@ -28,17 +28,17 @@ abstract class RutasDeMiMedida implements IdentidadApi {
                 .map(m -> new MiMedidaDeCuenta()
                         .hayMedida(true)
                         .expedienteId(m.expediente().id())
-                        .causal(m.expediente().causal())
+                        // Se recorta otra vez aca: de esta ruta no sale el motivo interno aunque quien la llame lo
+                        // traiga.
+                        .causal(m.expediente().paraLaTitular(m.textos()).causal())
                         .estado(m.expediente().estado())
                         .descargoHasta(m.expediente().fechaLimiteDescargo())
                         .apelarHasta(m.expediente().fechaLimiteApelacion())
                         .vigenteHasta(m.expediente().vigenteHasta())
                         .descargoPresentado(m.descargoPresentado())
-                        .motivo(m.expediente().motivo())
+                        .motivo(m.expediente().paraLaTitular(m.textos()).motivo())
                         .textos(TraductorDeMedida.textos(m.textos())))
-                .orElseGet(() -> new MiMedidaDeCuenta().hayMedida(false));
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(salida);
+                .orElseGet(() -> new MiMedidaDeCuenta().hayMedida(false).textos(null));
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 }

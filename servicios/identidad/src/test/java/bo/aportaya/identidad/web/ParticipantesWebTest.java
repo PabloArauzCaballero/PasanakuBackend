@@ -37,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
             bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU134AvisarMedida.class,
             bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class,
             bo.aportaya.identidad.aplicacion.ComprobarPermisoVigente.class
         })
@@ -240,63 +241,6 @@ class ParticipantesWebTest {
                         .content(cuerpo))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU134-08"));
-    }
-
-    @Test
-    @DisplayName("medida vigente: 200 con el booleano y sin la causal")
-    void medidaVigente() throws Exception {
-        when(consulta.medidaQueRetiene(eq(PARTICIPANTE), any())).thenReturn(Optional.of(EXPEDIENTE));
-
-        mvc.perform(get("/identidad/participantes/{id}/medida-vigente", PARTICIPANTE)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.retenerEntrega").value(true))
-                .andExpect(jsonPath("$.causal").doesNotExist());
-    }
-
-    @Test
-    @DisplayName("medida vigente: la credencial de entregas no abre la ficha ni el directorio (403)")
-    void credencialDeEntregasNoLeeFichas() throws Exception {
-        mvc.perform(post("/identidad/participantes/{id}/ficha", PARTICIPANTE)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS", "PARTICIPANTES_MEDIDA_VIGENTE_LEER"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"justificacion\":\"Ticket SOP-0001 de prueba\"}"))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @DisplayName("textos: escribe quien propone y revisa quien decide; cada uno recibe 403 en lo del otro y la persona en los dos")
-    void textosCadaUnoLoSuyo() throws Exception {
-        when(textos.escribir(eq(EXPEDIENTE), any(), any())).thenReturn(vista("CAUTELAR"));
-        when(textos.revisar(eq(EXPEDIENTE), eq(true), any(), any())).thenReturn(vista("CAUTELAR"));
-        String hechos = "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"" + "a".repeat(60) + "\"}";
-        String revision = "{\"aprobado\":true}";
-
-        enviar("hechos", hechos, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER").andExpect(status().isOk());
-        enviar("hechos/revision", revision, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
-                .andExpect(status().isOk());
-        enviar("hechos", hechos, "RESPONSABLE_SEGURIDAD", "PARTICIPANTES_MEDIDA_DECIDIR")
-                .andExpect(status().isForbidden());
-        enviar("hechos/revision", revision, "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
-                .andExpect(status().isForbidden());
-        enviar("hechos", hechos, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
-        enviar("hechos/revision", revision, "PARTICIPANTE", "PARTICIPANTE").andExpect(status().isForbidden());
-        enviar("hechos", "{\"relacionConCumplimiento\":\"NINGUNA\",\"texto\":\"corto\"}", "FRAUD_ANALYST", "PARTICIPANTES_MEDIDA_PROPONER")
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/identidad/medidas-cuenta/{id}/hechos", EXPEDIENTE)
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(hechos))
-                .andExpect(status().isUnauthorized());
-    }
-
-    private org.springframework.test.web.servlet.ResultActions enviar(
-            String ruta, String cuerpo, String rol, String permiso) throws Exception {
-        return mvc.perform(post("/identidad/medidas-cuenta/" + EXPEDIENTE + "/" + ruta)
-                .with(Sesiones.como(rol, permiso))
-                .header("Idempotency-Key", UUID.randomUUID().toString())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpo));
     }
 
     private static RegistroDeParticipante.Fila fila() {

@@ -47,6 +47,7 @@ parametros:
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
+  medida_sin_aviso_dias: 3           # dias que una medida de cuenta puede esperar sin que conste el aviso  (sintetico)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
 # lectura suelta no despierta a nadie y una condicion que va y viene si. Se da por resuelta con `vueltas_en_calma` seguidas; si
@@ -1141,6 +1142,38 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_coincidencias_por_aclarar()
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()
+
+  - id: ALR-58
+    nombre: medida_de_cuenta_sin_aviso
+    aviso: "Hay medidas sobre cuentas de personas que esperan que conste el aviso."
+    descripcion: >-
+      Hay una medida sobre la cuenta de una persona que hace mas de :medida_sin_aviso_dias dias espera que conste el aviso,
+      o cuyo correo volvio despues de decidirse. Mientras tanto su plazo para defenderse no corre y el caso no avanza.
+    severidad: ALTA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_MEDIDA_SIN_AVISO
+    runbook: docs/operacion/alarmas/ALR-58-medida-de-cuenta-sin-aviso.md
+    detector: |
+      SELECT count(*)
+        FROM identidad.expediente_medida_cuenta e
+        LEFT JOIN LATERAL (SELECT max(t.revisado_en) AS listo_en FROM identidad.texto_de_medida_cuenta t
+                            WHERE t.expediente_medida_cuenta_id = e.id AND t.tipo = 'HECHOS'
+                              AND t.revision = 'APROBADO') t ON TRUE
+       WHERE e.cerrada_en IS NULL
+         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL
+               AND coalesce(t.listo_en, e.propuesta_en) < now() - make_interval(days => :medida_sin_aviso_dias))
+           OR (e.avisada_por = 'CORREO' AND e.decidida_en IS NOT NULL AND EXISTS (
+                 SELECT 1 FROM identidad.hecho_del_aviso_de_medida h
+                  WHERE h.expediente_medida_cuenta_id = e.id AND h.hecho = 'CORREO_RECHAZADO'
+                    AND h.ocurrido_en >= coalesce(t.listo_en, e.propuesta_en))))
+    evidencia: |
+      SELECT e.id, e.estado, e.cautelar, e.propuesta_en
+        FROM identidad.expediente_medida_cuenta e
+       WHERE e.cerrada_en IS NULL
+         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL) OR e.avisada_por = 'CORREO')
+       ORDER BY e.propuesta_en LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

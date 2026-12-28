@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS identidad.expediente_medida_cuenta (
   propuesta_por                      UUID NOT NULL,
   propuesta_en                       TIMESTAMPTZ NOT NULL,
   notificada_en                      TIMESTAMPTZ,
+  avisada_por                        VARCHAR(10),
   fecha_limite_descargo              TIMESTAMPTZ,
   decidida_por                       UUID,
   decidida_en                        TIMESTAMPTZ,
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS identidad.expediente_medida_cuenta (
   CONSTRAINT ck_expediente_medida_cuenta_medida CHECK (medida IN ('BLOQUEO_CAUTELAR', 'SUSPENSION_TEMPORAL')),
   CONSTRAINT ck_expediente_medida_cuenta_estado CHECK (estado IN ('CAUTELAR', 'CUMPLIDA', 'DECIDIDA', 'DESESTIMADA', 'EN_APELACION', 'EN_DESCARGO', 'FIRME', 'NOTIFICACION_PENDIENTE', 'PRESCRITO', 'PROPUESTA', 'REVOCADA')),
   CONSTRAINT ck_expediente_medida_cuenta_estado_cuenta_previo CHECK (estado_cuenta_previo IN ('ACTIVO', 'INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION', 'PRE_REGISTRO')),
+  CONSTRAINT ck_expediente_medida_cuenta_avisada_por CHECK (avisada_por IN ('BANDEJA', 'CORREO')),
   CONSTRAINT ck_expediente_medida_cuenta_resultado_decision CHECK (resultado_decision IN ('CONFIRMADA', 'DESESTIMADA'))
 );
 
@@ -49,6 +51,7 @@ COMMENT ON COLUMN identidad.expediente_medida_cuenta.estado IS 'CK, IDX';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.estado_cuenta_previo IS 'estado de la cuenta antes de la medida, al que vuelve cuando la medida termina.';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.propuesta_por IS 'FK';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.notificada_en IS 'NULL';
+COMMENT ON COLUMN identidad.expediente_medida_cuenta.avisada_por IS 'CK: BANDEJA|CORREO, NULL';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.fecha_limite_descargo IS 'plazo de descargo calculado en días hábiles al notificar y guardado; no se recalcula.';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.decidida_por IS 'FK, NULL';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.decidida_en IS 'NULL';

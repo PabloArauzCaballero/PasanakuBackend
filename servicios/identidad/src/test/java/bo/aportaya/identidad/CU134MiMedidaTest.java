@@ -47,7 +47,9 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
     }
 
     private static UUID propuesta(UUID analista, UUID sobre, String causal, boolean cautelar) {
-        return proponer(analista, sobre, causal, "SUSPENSION_TEMPORAL", cautelar).expediente().id();
+        return proponer(analista, sobre, causal, "SUSPENSION_TEMPORAL", cautelar)
+                .expediente()
+                .id();
     }
 
     private static void contestar(UUID expediente, UUID titular) {

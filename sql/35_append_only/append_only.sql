@@ -308,6 +308,11 @@ CREATE TRIGGER tg_hecho_contable_recibido_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.hecho_contable_recibido
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_hecho_del_aviso_de_medida_append_only ON identidad.hecho_del_aviso_de_medida;
+CREATE TRIGGER tg_hecho_del_aviso_de_medida_append_only
+  BEFORE UPDATE OR DELETE ON identidad.hecho_del_aviso_de_medida
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_enlace_append_only ON publicidad.historial_enlace;
 CREATE TRIGGER tg_historial_enlace_append_only
   BEFORE UPDATE OR DELETE ON publicidad.historial_enlace

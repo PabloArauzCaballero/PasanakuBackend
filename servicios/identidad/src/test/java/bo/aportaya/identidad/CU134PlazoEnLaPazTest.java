@@ -139,7 +139,8 @@ class CU134PlazoEnLaPazTest extends EscenarioDeCU134 {
 
     /** El dia de La Paz que la base guardo como ultimo para apelar. */
     private static ZonedDateTime ultimoDia(UUID id) {
-        return dsl.fetchSingle("SELECT fecha_limite_apelacion FROM identidad.expediente_medida_cuenta WHERE id = ?", id)
+        return siembra.fetchSingle(
+                        "SELECT fecha_limite_apelacion FROM identidad.expediente_medida_cuenta WHERE id = ?", id)
                 .get(0, OffsetDateTime.class)
                 .atZoneSameInstant(Reloj.ZONA);
     }

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Vista;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Hechos;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Relacion;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -70,6 +72,7 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
         UUID analista = persona();
         UUID ana = persona();
         UUID id = propuesta(ana, analista, true);
+        explicar(id, analista, new Hechos(Relacion.NINGUNA, HECHOS));
         transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
 
         Vista leida = leer(id, ana).orElseThrow();
@@ -83,12 +86,13 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
         assertThat(apelada.expediente().estado()).isEqualTo("EN_APELACION");
 
         for (Vista v : List.of(leida, contestada, decidida, apelada)) {
-            assertThat(v.expediente().motivo()).isNull();
+            // 2.45.0: el motivo es el texto claro escrito para ella, nunca la nota del personal; la linea de tiempo no
+            // va.
+            assertThat(v.expediente().motivo()).isNotBlank().doesNotContain("Hallazgo documentado");
             assertThat(v.expediente().fundamentoDecision()).isNull();
             assertThat(v.expediente().propuestaPor()).isNull();
             assertThat(v.expediente().decididaPor()).isNull();
-            assertThat(v.lineaDeTiempo()).isNotEmpty().allSatisfy(h -> assertThat(h.motivo())
-                    .isNull());
+            assertThat(v.lineaDeTiempo()).isEmpty();
         }
     }
 
@@ -99,6 +103,7 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
         UUID ana = persona();
         UUID eva = persona();
         UUID id = propuesta(ana, analista, true);
+        explicar(id, analista, new Hechos(Relacion.NINGUNA, HECHOS));
         transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
         assertThat(leer(id, eva)).isEmpty();
         assertThatThrownBy(

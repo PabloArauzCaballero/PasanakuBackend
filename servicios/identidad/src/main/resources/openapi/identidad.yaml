@@ -26,7 +26,8 @@ info:
     ya no trae el motivo, el fundamento ni la linea de tiempo internos: trae `textosParaLaPersona`, escritos para ella y revisados
     por otra persona, o un texto general. `causal` puede ser `SIN_DETALLE`. El personal sigue viendo todo. (2) No se registra el
     aviso ni se confirma una medida sin esos textos: `AP-CU134-13`. Un expediente abierto antes de esta version se completa con
-    `escribirHechosDeMedida`. El backoffice tiene que mandar `hechosParaLaPersona` y `razonesParaLaPersona`.
+    `escribirHechosDeMedida`. El backoffice tiene que mandar `hechosParaLaPersona` y `razonesParaLaPersona`. (3) El aviso lo
+    registra solo notificaciones, con `hecho` y `mensajeId`; `listarMedidasSinAviso` muestra los casos que esperan.
 
     2.25.0 (2026-12-25) · ADITIVO, tres codigos de error nuevos: los correos que manda identidad comparten un cupo por 24 horas
     corridas. `solicitarVerificacionCorreo` puede responder 422 `AP-CU01-15` (desde esa red ya se pidieron los del dia) o
@@ -2762,6 +2763,26 @@ paths:
               schema: { $ref: '#/components/schemas/MiMedidaDeCuenta' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /identidad/medidas-cuenta/sin-aviso:
+    get:
+      tags: [Participantes]
+      operationId: listarMedidasSinAviso
+      summary: Medidas abiertas cuya persona todavia no quedo avisada (CU-134)
+      description: >-
+        Del caso que mas espera al que menos. Mientras un caso esta aca, su plazo de descargo no corre. No dice de quien es ni
+        la causal: para eso se abre el expediente, con su rastro.
+      parameters:
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Pagina de casos (vacia si no hay ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedidasSinAviso' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /identidad/medidas-cuenta/{expedienteId}:
     get:
       tags: [Participantes]
@@ -2789,8 +2810,8 @@ paths:
       operationId: registrarNotificacionDeMedida
       summary: Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)
       description: >-
-        La invoca el servicio de notificaciones con el acuse de entrega. El plazo de descargo se
-        calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve.
+        La registra el personal cuando entrego el aviso a mano. El plazo de descargo se calcula aca, en dias habiles,
+        y se guarda; un segundo acuse no lo mueve. Sin un texto revisado para la persona no se puede avisar (AP-CU134-13).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -2799,6 +2820,37 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaNotificacionDeMedida' }
+      responses:
+        '200':
+          description: Expediente con el plazo guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-10 EXPEDIENTE_PRESCRITO
+
+  /identidad/medidas-cuenta/{expedienteId}/hechos-de-aviso:
+    post:
+      tags: [Participantes]
+      operationId: registrarHechoDeAvisoDeMedida
+      summary: Lo que paso con un aviso de la medida (CU-134)
+      description: >-
+        La invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide
+        cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso
+        mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo
+        despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el
+        hecho; `hecho` y `mensajeId` son obligatorios (sin ellos, AP-CU134-13).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaHechoDeAviso' }
       responses:
         '200':
           description: Expediente con el plazo guardado
@@ -4760,6 +4812,34 @@ components:
       properties:
         entregadaEn: { type: string, format: date-time }
         mensajeId:   { type: string, format: uuid }
+    EntradaHechoDeAviso:
+      type: object
+      additionalProperties: false
+      required: [entregadaEn]
+      properties:
+        entregadaEn: { type: string, format: date-time }
+        mensajeId:   { type: string, format: uuid }
+        hecho:       { type: string, enum: [VISTO_EN_BANDEJA, CORREO_ACEPTADO, CORREO_RECHAZADO] }
+        fuente:      { type: string, enum: [AL_ENVIAR, REBOTE], description: 'Solo con CORREO_RECHAZADO: no lo acepto el proveedor, o volvio despues' }
+
+    MedidasSinAviso:
+      type: object
+      additionalProperties: false
+      required: [medidas]
+      properties:
+        medidas:   { type: array, maxItems: 100, items: { $ref: '#/components/schemas/MedidaSinAviso' } }
+        siguiente: { type: string, format: uuid, description: 'Se manda en `despuesDe` para la pagina que sigue; ausente si no hay mas' }
+
+    MedidaSinAviso:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, cautelar, esperaDesde, dias, situacion]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        cautelar:     { type: boolean, description: 'La cuenta ya esta frenada mientras espera' }
+        esperaDesde:  { type: string, format: date-time }
+        dias:         { type: integer, minimum: 0, description: 'Dias corridos de espera' }
+        situacion:    { type: string, enum: [FALTA_EL_TEXTO, SIN_CONFIRMAR, CORREO_RECHAZADO, RECHAZADO_CON_DECISION] }
     EntradaDescargoDeMedida:
       type: object
       additionalProperties: false

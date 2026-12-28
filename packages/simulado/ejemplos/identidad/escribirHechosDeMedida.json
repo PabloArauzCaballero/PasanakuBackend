@@ -1,0 +1,171 @@
+{
+  "servicio": "identidad",
+  "operacion": "escribirHechosDeMedida",
+  "metodo": "post",
+  "ruta": "/identidad/medidas-cuenta/{expedienteId}/hechos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "09669147-c9b8-4c3d-80de-dd7ad31edd84",
+        "usuarioId": "5ad36e08-763f-42cc-8cec-0cc4d112d0d4",
+        "causal": "causal",
+        "medida": "medida",
+        "cautelar": true,
+        "motivo": "motivo",
+        "estado": "PROPUESTA",
+        "estadoCuenta": "estadoCuenta",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "notificadaEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteDescargo": "2026-01-15T10:30:00Z",
+        "resultadoDecision": "CONFIRMADA",
+        "fundamentoDecision": "fundamentoDecision",
+        "fechaLimiteApelacion": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "prescribeEn": "2026-01-15T10:30:00Z",
+        "apelacionEstado": "PRESENTADA",
+        "fechaLimiteResolucionApelacion": "2026-01-15T10:30:00Z",
+        "lineaDeTiempo": [
+          {
+            "estadoAnterior": "estadoAnterior",
+            "estado": "estado",
+            "motivo": "motivo",
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "textosParaLaPersona": [
+          {
+            "tipo": "HECHOS",
+            "texto": "texto",
+            "escritoEn": "2026-01-15T10:30:00Z",
+            "revision": "revision",
+            "observacion": "observacion"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "09669147-c9b8-4c3d-80de-dd7ad31edd84",
+        "usuarioId": "5ad36e08-763f-42cc-8cec-0cc4d112d0d4",
+        "causal": "causal",
+        "medida": "medida",
+        "cautelar": false,
+        "motivo": "motivo",
+        "estado": "PROPUESTA",
+        "estadoCuenta": "estadoCuenta",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "notificadaEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteDescargo": "2026-01-15T10:30:00Z",
+        "resultadoDecision": "CONFIRMADA",
+        "fundamentoDecision": "fundamentoDecision",
+        "fechaLimiteApelacion": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "prescribeEn": "2026-01-15T10:30:00Z",
+        "apelacionEstado": "PRESENTADA",
+        "fechaLimiteResolucionApelacion": "2026-01-15T10:30:00Z",
+        "lineaDeTiempo": [],
+        "textosParaLaPersona": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "09669147-c9b8-4c3d-80de-dd7ad31edd84",
+        "usuarioId": "5ad36e08-763f-42cc-8cec-0cc4d112d0d4",
+        "causal": "causal",
+        "medida": "medida",
+        "cautelar": true,
+        "motivo": "motivo",
+        "estado": "PROPUESTA",
+        "estadoCuenta": "estadoCuenta",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "notificadaEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteDescargo": "2026-01-15T10:30:00Z",
+        "resultadoDecision": "CONFIRMADA",
+        "fundamentoDecision": "fundamentoDecision",
+        "fechaLimiteApelacion": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "prescribeEn": "2026-01-15T10:30:00Z",
+        "apelacionEstado": "PRESENTADA",
+        "fechaLimiteResolucionApelacion": "2026-01-15T10:30:00Z",
+        "lineaDeTiempo": [
+          {
+            "estadoAnterior": "estadoAnterior",
+            "estado": "estado",
+            "motivo": "motivo",
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "textosParaLaPersona": [
+          {
+            "tipo": "HECHOS",
+            "texto": "texto",
+            "escritoEn": "2026-01-15T10:30:00Z",
+            "revision": "revision",
+            "observacion": "observacion"
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "expedienteId": "09669147-c9b8-4c3d-80de-dd7ad31edd84",
+        "usuarioId": "5ad36e08-763f-42cc-8cec-0cc4d112d0d4",
+        "causal": "causal",
+        "medida": "medida",
+        "cautelar": true,
+        "motivo": "motivo",
+        "estado": "PROPUESTA",
+        "estadoCuenta": "estadoCuenta",
+        "propuestaEn": "2026-01-15T10:30:00Z",
+        "notificadaEn": "2026-01-15T10:30:00Z",
+        "fechaLimiteDescargo": "2026-01-15T10:30:00Z",
+        "resultadoDecision": "CONFIRMADA",
+        "fundamentoDecision": "fundamentoDecision",
+        "fechaLimiteApelacion": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z",
+        "prescribeEn": "2026-01-15T10:30:00Z",
+        "apelacionEstado": "PRESENTADA",
+        "fechaLimiteResolucionApelacion": "2026-01-15T10:30:00Z",
+        "lineaDeTiempo": [
+          {
+            "estadoAnterior": "estadoAnterior",
+            "estado": "estado",
+            "motivo": "motivo",
+            "ocurridoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "textosParaLaPersona": [
+          {
+            "tipo": "HECHOS",
+            "texto": "texto",
+            "escritoEn": "2026-01-15T10:30:00Z",
+            "revision": "revision",
+            "observacion": "observacion"
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU134-02",
+        "mensaje": "Actua sobre si mismo",
+        "detalle": {},
+        "trazaId": "traza-escribirHechosDeMedida-rechazo"
+      }
+    }
+  }
+}

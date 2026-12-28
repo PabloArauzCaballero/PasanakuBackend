@@ -3887,6 +3887,48 @@ ALTER TABLE expediente_medida_cuenta
   ADD CONSTRAINT ck_expediente_medida_firme_confirmada CHECK (
         firme_en IS NULL OR resultado_decision = 'CONFIRMADA');
 
+-- R-SEG-32 · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
+--
+-- El texto se escribe solo si el caso no tiene relación con Cumplimiento. Después de revisado, una aclaración es otra fila.
+ALTER TABLE texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS ck_texto_de_medida_solo_si_se_puede;
+ALTER TABLE texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS ck_texto_de_medida_lo_revisa_otro;
+ALTER TABLE texto_de_medida_cuenta
+  ADD CONSTRAINT ck_texto_de_medida_solo_si_se_puede CHECK (
+        (relacion_con_cumplimiento = 'NINGUNA' AND texto IS NOT NULL AND length(btrim(texto)) >= 50)
+     OR (relacion_con_cumplimiento <> 'NINGUNA' AND texto IS NULL)),
+  ADD CONSTRAINT ck_texto_de_medida_lo_revisa_otro CHECK (
+        (revision IS NULL AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (revision IS NOT NULL AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL
+         AND (tipo = 'RAZONES' OR revisado_por <> escrito_por)));
+
+CREATE OR REPLACE FUNCTION fn_seg_texto_de_medida_no_se_edita() RETURNS trigger AS $$
+BEGIN
+  IF OLD.revision IS NOT NULL
+     OR (NEW.id, NEW.expediente_medida_cuenta_id, NEW.tipo, NEW.relacion_con_cumplimiento, NEW.escrito_por, NEW.escrito_en)
+        IS DISTINCT FROM
+        (OLD.id, OLD.expediente_medida_cuenta_id, OLD.tipo, OLD.relacion_con_cumplimiento, OLD.escrito_por, OLD.escrito_en)
+     OR NEW.texto IS DISTINCT FROM OLD.texto THEN
+    RAISE EXCEPTION 'R-SEG-32: un texto para la persona no se edita; se agrega una aclaracion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_texto_de_medida_no_se_edita ON texto_de_medida_cuenta;
+CREATE TRIGGER tg_texto_de_medida_no_se_edita
+  BEFORE UPDATE ON texto_de_medida_cuenta
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
+
+-- R-SEG-33 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_del_aviso_de_medida
+  ON hecho_del_aviso_de_medida (mensaje_id, hecho);
+ALTER TABLE hecho_del_aviso_de_medida DROP CONSTRAINT IF EXISTS ck_hecho_del_aviso_fuente;
+ALTER TABLE hecho_del_aviso_de_medida
+  ADD CONSTRAINT ck_hecho_del_aviso_fuente CHECK ((hecho = 'CORREO_RECHAZADO') = (fuente IS NOT NULL));
+
+-- Un solo texto esperando revisión por expediente.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_texto_de_medida_por_revisar
+  ON texto_de_medida_cuenta (expediente_medida_cuenta_id) WHERE (revision IS NULL);
+
 -- R-SEG-17 · la entrega retenida por una medida firme se libera con quién, cuándo y por qué (CU-134, A-1)
 --
 -- Nada se libera solo: la liberación existe únicamente sobre una medida que llegó a firme, la

@@ -4,20 +4,20 @@
   "description": "Carga de aportaya.identidad.salidas_actualizadas. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CuentasRestringidas.java",
   "type": "object",
   "properties": {
-    "usuarioId": {
+    "decididaEn": {
       "type": "string"
     },
     "habilitadas": {
       "type": "boolean"
     },
-    "decididaEn": {
+    "usuarioId": {
       "type": "string"
     }
   },
   "required": [
-    "usuarioId",
+    "decididaEn",
     "habilitadas",
-    "decididaEn"
+    "usuarioId"
   ],
   "additionalProperties": false
 }

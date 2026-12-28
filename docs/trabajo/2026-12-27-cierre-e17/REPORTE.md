@@ -35,3 +35,8 @@ Salidas en el comando de cada fila. Sin capturas: sin cambio visual.
 
 ## Decisiones
 - El codigo de la operacion retirada es AP-CU69-21: AP-CU69-20 ya lo usa grupos.
+
+## Parada (2026-12-28 01:00 UTC)
+Se detuvo el trabajo por orden recibida de la coordinadora. Los commits posteriores a 216d873f2e (plazos y textos/avisos de la medida) quedan
+A MEDIAS y SIN VERIFICAR: no se confirmo ninguna corrida de pruebas sobre ellos.
+Sin traer: ce3f252b28, 4ba828d9b6, 4aed5820d5, 29ccd5d13a, 73b6d4978e, 3389a316a2 y lo que reste de ed35191a4b, a88f6eb4f4, 3c15298034.

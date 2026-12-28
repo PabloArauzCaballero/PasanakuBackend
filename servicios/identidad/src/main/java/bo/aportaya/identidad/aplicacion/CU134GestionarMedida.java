@@ -4,7 +4,6 @@ import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.CausalDeMedida;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona;
 import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Texto;
-import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;

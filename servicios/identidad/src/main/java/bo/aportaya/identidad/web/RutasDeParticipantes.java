@@ -38,9 +38,7 @@ abstract class RutasDeParticipantes extends RutasDeMiMedida {
     private final HttpServletRequest peticion;
 
     protected RutasDeParticipantes(
-            CU134ConsultarParticipante consulta,
-            SesionDeLaPeticion sesion,
-            HttpServletRequest peticion) {
+            CU134ConsultarParticipante consulta, SesionDeLaPeticion sesion, HttpServletRequest peticion) {
         super(consulta, sesion);
         this.consulta = consulta;
         this.sesion = sesion;
@@ -99,7 +97,8 @@ abstract class RutasDeParticipantes extends RutasDeMiMedida {
                         .telefonoEnmascarado(f.telefonoEnmascarado())
                         .correoEnmascarado(f.correoEnmascarado())
                         .medidas(f.medidas().stream()
-                                .map(m -> TraductorDeMedida.resumen(m, f.resumen().estado()))
+                                .map(m ->
+                                        TraductorDeMedida.resumen(m, f.resumen().estado()))
                                 .toList())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

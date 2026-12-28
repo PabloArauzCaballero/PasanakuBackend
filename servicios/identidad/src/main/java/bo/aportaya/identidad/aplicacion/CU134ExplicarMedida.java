@@ -44,8 +44,7 @@ public class CU134ExplicarMedida {
     }
 
     @Transactional
-    public CU134GestionarMedida.Vista escribir(
-            UUID expedienteId, Hechos hechos, ContextoSesion ctx) {
+    public CU134GestionarMedida.Vista escribir(UUID expedienteId, Hechos hechos, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             Expediente e = sinDecidir(efectos.abierto(dsl, expedienteId), ctx, ahora);
@@ -70,7 +69,8 @@ public class CU134ExplicarMedida {
             if (!aprobado && (observacion == null || observacion.isBlank())) {
                 throw ReglasDelTexto.noCorresponde("Para devolver el texto, escribi que hay que corregir.");
             }
-            efectos.textos.revisar(dsl, t.id(), aprobado ? "APROBADO" : "DEVUELTO", observacion, ctx.usuarioId(), ahora);
+            efectos.textos.revisar(
+                    dsl, t.id(), aprobado ? "APROBADO" : "DEVUELTO", observacion, ctx.usuarioId(), ahora);
             if (aprobado) {
                 medidas.pedirAvisoNuevo(dsl, e.id());
                 if ("EN_DESCARGO".equals(e.estado())) {

@@ -68,8 +68,7 @@ public final class RegistroDeMedida {
         }
     }
 
-    public record Hito(String estadoAnterior, String estado, String motivo, OffsetDateTime ocurridoEn) {
-    }
+    public record Hito(String estadoAnterior, String estado, String motivo, OffsetDateTime ocurridoEn) {}
 
     public record Apelacion(UUID id, String estado, OffsetDateTime fechaLimiteResolucion) {}
 }
