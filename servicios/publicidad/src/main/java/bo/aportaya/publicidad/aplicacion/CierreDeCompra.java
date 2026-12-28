@@ -102,6 +102,11 @@ final class CierreDeCompra {
             if (!"RETENIDA".equals(c.estado())) {
                 throw enOtroEstado(c);
             }
+            if (ReclamoAlEntregar.abierto(dsl, c.id())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(139, 6),
+                        "El negocio dice que te entrego esta compra: mientras soporte no decida, no se cancela.");
+            }
             aMedias.pedirCancelacion(dsl, c.id(), cu.ahora());
             return compras.ver(dsl, c.id()).orElseThrow();
         });

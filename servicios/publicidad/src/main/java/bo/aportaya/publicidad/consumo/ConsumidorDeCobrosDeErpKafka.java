@@ -29,6 +29,7 @@ public class ConsumidorDeCobrosDeErpKafka {
     static final String COBRO = "aportaya.erp.cobro_registrado";
     static final String NOTA = "aportaya.erp.nota_de_publicidad_emitida";
     static final String ANULADA = "aportaya.erp.cuenta_de_publicidad_anulada";
+    static final String SIN_COBROS = "aportaya.erp.cuenta_de_publicidad_sin_cobros";
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Datos datos;
@@ -45,7 +46,7 @@ public class ConsumidorDeCobrosDeErpKafka {
     }
 
     @KafkaListener(
-            topics = {CUENTA_ABIERTA, COBRO, NOTA, ANULADA},
+            topics = {CUENTA_ABIERTA, COBRO, NOTA, ANULADA, SIN_COBROS},
             groupId = "${spring.application.name}-cobros")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         Header h = registro.headers().lastHeader("correlation_id");
@@ -71,6 +72,8 @@ public class ConsumidorDeCobrosDeErpKafka {
                         dsl,
                         cuentaPorCobrar,
                         UUID.fromString(e.path("facturaPublicidadId").asText()));
+            } else if (SIN_COBROS.equals(topico)) {
+                notas.anotarSinCobros(dsl, cuentaPorCobrar);
             } else if (NOTA.equals(topico) || ANULADA.equals(topico)) {
                 notas.anotarNotaEmitida(
                         dsl,

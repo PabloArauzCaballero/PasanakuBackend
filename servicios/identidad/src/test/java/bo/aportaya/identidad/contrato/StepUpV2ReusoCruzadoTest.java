@@ -68,7 +68,7 @@ class StepUpV2ReusoCruzadoTest {
     void armar() {
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         var datos = ContextoSinBase.datos();
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));

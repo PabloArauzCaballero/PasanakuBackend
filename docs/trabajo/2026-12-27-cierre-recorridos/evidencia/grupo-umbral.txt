@@ -1,0 +1,18 @@
+Ciclo de grupo iniciado con aportes de 4000 · dev 84c61c883 · 2026-12-27 21:34:10 UTC · guiones/grupo_umbral.py
+precondicion SINTETICA: limites de billetera de la diligencia SIMPLIFICADA ampliados en catalogo (base descartable)
+## P5u · participante 1: aporte 4000.00 ya pagado; ahora transfiere 3000.00
+    registros antes: ninguno
+    -> 201 {"desafioId": "839fa973-278e-4c67-b9ef-9ab081929aa8", "expiraEn": "2026-12-27T21:31:24.129489Z", "tipoDeFactor": "TOTP"}
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    TOTP 200; pago al QR de participante 2: 201 
+    registros despues: PCC-01 CARGA_BILLETERA monto=6000.00 acumulado_usd=1724.14 ; ROG-03 TRANSFERENCIA_BILLETERA monto=3000.00 acumulado_usd=1005.74
+==> P5u: PASS — transferencia 201; registro al sumar aporte+transferencia
+==> P1: PASS — [real; buzon y S3 contra doble] alta a819addb… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 f
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo c9ca3989… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 pagos ACREDITADO; duplicado mismo pagoId esNuevo=Fals
+==> Cuadre: PASS — descuadrados=0; mayor 12000.00 == contrato 12000.00 == pozo de entregas 12000.00
+==> P7·periodo 2: PASS — periodo 2 ABIERTO por el trabajo programado real; grupos.periodo_abierto PUBLICADO -> aportes creo 3 cuotas SIN el endpoint manual (marca de consumido=1); mismo mensaje re-entregado por Kafka 
+entregas (estado | bruto | deducciones | neto | efectivamente entregado):
+ENTREGADA|12000.00|0.00|12000.00|12000.00
+PROGRAMADA|12000.00|0.00|12000.00|0.00
+La corrida se corto a mano en P8 (turno 2 PROGRAMADA): los turnos 2 y 3 no son parte de la fila.

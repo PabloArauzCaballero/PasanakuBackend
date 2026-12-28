@@ -64,8 +64,11 @@ public class CU15EmitirExtracto {
      *
      * <p>Un descuadre se DEVUELVE en vez de lanzarse: el criterio pide bloquear la emision y dejar constancia, y una
      * excepcion revierte la constancia.
+     *
+     * <p>El tope de tiempo va aca porque esta es la transaccion de afuera: Spring ignora el de {@link ArmarExtracto}
+     * cuando se une a una que ya esta abierta.
      */
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    @Transactional(isolation = Isolation.REPEATABLE_READ, timeout = ArmarExtracto.SEGUNDOS_DE_LECTURA)
     public SalidaExtracto emitir(EntradaExtracto entrada, ContextoSesion ctx) {
         // AP-CU15-03: solo el titular, o quien tenga permiso explicito sobre la cuenta.
         var armado = armar.armar(

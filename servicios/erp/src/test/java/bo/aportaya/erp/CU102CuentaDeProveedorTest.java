@@ -93,7 +93,7 @@ class CU102CuentaDeProveedorTest extends EscenarioDeCuentaDeProveedor {
         rechazaCon(
                 "AP-CU102-13",
                 () -> conSuRol(() -> {
-                    cuentas.resolver(otro, cuenta, true, aprobador);
+                    cuentas.resolver(otro, cuenta, true, NUMERO, aprobador);
                     return null;
                 }));
     }
@@ -108,13 +108,43 @@ class CU102CuentaDeProveedorTest extends EscenarioDeCuentaDeProveedor {
         assertThat(lista(cargador)).isEmpty();
         UUID cuenta = proponer(NUMERO, cargador);
         var sinEspera = caso(LLAVE, "");
-        assertThatThrownBy(() ->
-                        transaccion.executeWithoutResult(t -> sinEspera.resolver(proveedor, cuenta, true, aprobador)))
+        assertThatThrownBy(() -> transaccion.executeWithoutResult(
+                        t -> sinEspera.resolver(proveedor, cuenta, true, NUMERO, aprobador)))
                 .isInstanceOf(ServicioNoDisponible.class);
         assertThat(lista(cargador).get(0).estado()).isEqualTo("PENDIENTE");
-        transaccion.executeWithoutResult(t -> sinEspera.resolver(proveedor, cuenta, false, aprobador));
+        transaccion.executeWithoutResult(t -> sinEspera.resolver(proveedor, cuenta, false, null, aprobador));
         assertThatThrownBy(() -> caso("corta", "PT24H")).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> caso(LLAVE, "PT0S")).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuenta propuesta · Cuando quien confirma escribe otro número, o ninguno · Entonces el sistema"
+                    + " devuelve NUMERO_NO_COINCIDE y sigue pendiente; descartar no lo pide")
+    void seReescribe() {
+        UUID cuenta = proponer(NUMERO, cargador);
+        for (String otro : java.util.Arrays.asList("10009998887778", "99997777", "", null)) {
+            rechazaCon("AP-CU102-15", () -> responder(cuenta, true, otro, aprobador));
+        }
+        assertThat(lista(aprobador)).singleElement().satisfies(c -> assertThat(c.estado())
+                .isEqualTo("PENDIENTE"));
+        responder(cuenta, false, null, aprobador);
+        assertThat(lista(aprobador).get(0).estado()).isEqualTo("DESCARTADA");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un motivo o una entidad que traen el número, con o sin separadores · Cuando se propone · Entonces el"
+                    + " sistema devuelve MOTIVO_CON_EL_NUMERO y no guarda nada")
+    void elMotivoNoLoTrae() {
+        for (String texto : List.of(
+                "Alta " + NUMERO, "cuenta 1000 9998 887777", "1000-9998-887777", "nro:1000.9998/887777 nueva")) {
+            var motivo = new CuentaBancaria.Datos("Banco", "AHORRO", "BOB", texto);
+            rechazaCon("AP-CU102-16", () -> conSuRol(() -> cuentas.proponer(proveedor, motivo, NUMERO, cargador)));
+            var entidad = new CuentaBancaria.Datos(texto, "AHORRO", "BOB", "Alta");
+            rechazaCon("AP-CU102-16", () -> conSuRol(() -> cuentas.proponer(proveedor, entidad, NUMERO, cargador)));
+        }
+        assertThat(lista(cargador)).isEmpty();
     }
 
     @Test

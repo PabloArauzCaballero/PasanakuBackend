@@ -53,6 +53,9 @@ class ComparacionDeDocumentoPactoWebTest {
     private ObjectMapper json;
 
     @MockitoBean
+    private bo.aportaya.kyc.aplicacion.ControlDeHuellas controlDeHuellas;
+
+    @MockitoBean
     private CompararDocumento comparacion;
 
     @MockitoBean

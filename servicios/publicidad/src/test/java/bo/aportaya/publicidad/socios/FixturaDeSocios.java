@@ -1,14 +1,26 @@
 package bo.aportaya.publicidad.socios;
 
+import bo.aportaya.plataforma.dominio.ArchivoPorLeer;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.SufijoUnico;
+import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
+import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.jooq.DSLContext;
 
 /** Las filas, los archivos y las sesiones SINTETICAS de las pruebas de socios; {@code fixtura} entra como duena de la base. */
 abstract class FixturaDeSocios {
+
+    static volatile bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta diceCumplimiento =
+            bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta.LIBRE;
+
+    static final bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento enCumplimiento = socio -> diceCumplimiento;
+    static final io.micrometer.core.instrument.MeterRegistry metricas =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
 
     static final AtomicLong SECUENCIA = new AtomicLong(System.nanoTime() % 1_000_000_000L);
 
@@ -137,5 +149,60 @@ abstract class FixturaDeSocios {
     static String uno(String sql, Object... p) {
         var f = fixtura.fetchOne(sql, p);
         return f == null ? null : String.valueOf(f.get(0));
+    }
+
+    static boolean frenado(UUID socio) {
+        return "true".equals(uno("SELECT publicidad.negocio_frenado(?)", socio));
+    }
+
+    /** Un control en listas con coincidencia sin resolver, anotado como lo anota el alta. Devuelve su cribado. */
+    static UUID controlAnotado(UUID socio) {
+        UUID cribado = UUID.randomUUID();
+        new bo.aportaya.publicidad.socios.infraestructura.ControlesEnListasRepositorio()
+                .anotar(
+                        fixtura,
+                        new bo.aportaya.publicidad.socios.dominio.ControlEnListas.Nuevo(
+                                socio,
+                                cribado,
+                                false,
+                                "Persona Sintetica",
+                                "3000020",
+                                null,
+                                "COINCIDENCIA_POTENCIAL",
+                                false),
+                        java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        return cribado;
+    }
+
+    static BeneficiarioFinal beneficiario(String nombre, String documento, String porcentaje) {
+        return new BeneficiarioFinal(
+                UUID.randomUUID(),
+                nombre,
+                documento,
+                BeneficiarioFinal.Criterio.PARTICIPACION,
+                new java.math.BigDecimal(porcentaje),
+                false,
+                null);
+    }
+
+    static int version(UUID socio) {
+        return contar(
+                "SELECT COALESCE(version, 0) FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio);
+    }
+
+    static boolean existe(UUID usuario) {
+        return contar("SELECT count(*) FROM identidad.usuario WHERE id = ?", usuario) == 1;
+    }
+
+    static AsignacionDeAcceso rol(String rol) {
+        return new AsignacionDeAcceso(rol, List.of(), true, java.util.Set.of());
+    }
+
+    static AsignacionDeAcceso aMedida(PermisoDelSocio... permisos) {
+        return new AsignacionDeAcceso("A_MEDIDA", List.of(permisos), true, java.util.Set.of());
+    }
+
+    static ArchivoPorLeer porLeer(byte[] datos) {
+        return ArchivoPorLeer.de(datos);
     }
 }

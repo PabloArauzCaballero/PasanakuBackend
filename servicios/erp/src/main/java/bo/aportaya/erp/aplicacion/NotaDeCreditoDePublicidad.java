@@ -89,8 +89,13 @@ public class NotaDeCreditoDePublicidad {
             if (!cuenta.moneda().equals(nota.moneda())) {
                 throw new NotaQueNoEntra("su cuenta es en otra moneda", correccion);
             }
+            if (cobranzas.anulada(dsl, cuenta.id())) {
+                // La cuenta ya no cobra ese consumo: no hay nota que emitir. Queda atendida y se repite el aviso.
+                AvisosDeCuentaDePublicidad.cuentaAnulada(outbox, dsl, cuenta.id(), correccion.facturaId(), ctx);
+                return Resultado.SIN_EFECTO;
+            }
             if (cuenta.conAnulacion()) {
-                throw new NotaQueNoEntra("su cuenta esta anulada o por anularse", correccion);
+                throw new NotaQueNoEntra("su cuenta esta por anularse", correccion);
             }
             if (cuenta.saldoCon(cuenta.montoCobrado()).compareTo(nota.monto()) < 0) {
                 throw new NotaQueNoEntra("dejaria un saldo a favor, lo decide Contabilidad", correccion);
@@ -126,7 +131,9 @@ public class NotaDeCreditoDePublicidad {
 
     public enum Resultado {
         EMITIDA,
-        YA_EMITIDA
+        YA_EMITIDA,
+        /** La cuenta ya estaba anulada. */
+        SIN_EFECTO
     }
 
     public record Correccion(UUID ajusteId, UUID facturaId, BigDecimal monto, Moneda moneda) {}

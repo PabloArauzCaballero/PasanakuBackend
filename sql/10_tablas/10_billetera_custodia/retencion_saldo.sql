@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.retencion_saldo (
   expira_en                          TIMESTAMPTZ,
   ejecucion_pendiente                BOOLEAN DEFAULT FALSE NOT NULL,
   socio_comercial_id                 UUID,
+  reclamo_id                         UUID,
+  reclamo_resuelto_en                TIMESTAMPTZ,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   liberada_en                        TIMESTAMPTZ,
   CONSTRAINT pk_retencion_saldo PRIMARY KEY (id),

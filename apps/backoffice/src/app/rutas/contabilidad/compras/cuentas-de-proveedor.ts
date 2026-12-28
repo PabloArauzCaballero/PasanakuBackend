@@ -3,13 +3,13 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CajonLateral } from '@aportaya/ui/cajon-lateral/cajon-lateral'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { CARGAR_CUENTA, crearResolucionDeCuenta, cuentasDeProveedor, textosDeCuentas, type CuentaDeProveedor } from '../dominio/cu102-cuentas'
+import { ConfirmarCuentaDeProveedor } from './confirmar-cuenta-de-proveedor'
 import { NuevaCuentaDeProveedor } from './nueva-cuenta-de-proveedor'
 
 const TONOS = { PENDIENTE: 'aviso', EN_ESPERA: 'aviso', VIGENTE: 'ok', REEMPLAZADA: 'neutro', DESCARTADA: 'neutro' } as const
@@ -18,7 +18,7 @@ const TONOS = { PENDIENTE: 'aviso', EN_ESPERA: 'aviso', VIGENTE: 'ok', REEMPLAZA
 @Component({
   selector: 'ap-cuentas-de-proveedor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CajonLateral, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, EstadoDePantalla, Fecha, NuevaCuentaDeProveedor],
+  imports: [Alerta, Boton, CajonLateral, ChipEstado, ConfirmarCuentaDeProveedor, ErrorDeEnvio, EstadoDePantalla, Fecha, NuevaCuentaDeProveedor],
   template: `
     <ap-cajon-lateral [titulo]="'Cuenta bancaria de ' + nombre()" [abierto]="true" (cerrado)="cerrada.emit()">
       <div class="todo">
@@ -37,7 +37,7 @@ const TONOS = { PENDIENTE: 'aviso', EN_ESPERA: 'aviso', VIGENTE: 'ok', REEMPLAZA
                   @if (puede()) {
                     <div class="linea">
                       @if (!c.propuestaPorLaSesion) { <ap-boton tamano="sm" icono="aprobar" [cargando]="enviando()" (pulsado)="confirmar(c)">Confirmar</ap-boton> }
-                      <ap-boton tamano="sm" icono="rechazar" [cargando]="enviando()" (pulsado)="resolver(c, 'DESCARTADA')">{{ c.propuestaPorLaSesion ? 'Retirar' : 'Descartar' }}</ap-boton>
+                      <ap-boton tamano="sm" icono="rechazar" [cargando]="enviando()" (pulsado)="descartar(c)">{{ c.propuestaPorLaSesion ? 'Retirar' : 'Descartar' }}</ap-boton>
                     </div>
                   }
                   @if (c.propuestaPorLaSesion) { <p>La propusiste vos: la confirma otra persona.</p> }
@@ -50,7 +50,7 @@ const TONOS = { PENDIENTE: 'aviso', EN_ESPERA: 'aviso', VIGENTE: 'ok', REEMPLAZA
     </ap-cajon-lateral>
     @if (proponiendo()) { <ap-nueva-cuenta-de-proveedor [terceroId]="terceroId()" [nombre]="nombre()" (propuesta)="alProponer()" (cerrado)="proponiendo.set(false)" /> }
     @if (elegida(); as c) {
-      <ap-dialogo-de-confirmacion [titulo]="'Confirmar la cuenta ' + c.numeroEnmascarado" [descripcion]="t.antesDeConfirmar" textoDeConfirmar="Confirmar la cuenta" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="resolver(c, 'CONFIRMADA')" (cancelar)="elegida.set(null)" />
+      <ap-confirmar-cuenta-de-proveedor [terceroId]="terceroId()" [cuenta]="c" (confirmada)="alConfirmar()" (cerrado)="alCerrarConfirmacion()" />
     }
   `,
   styles: `
@@ -77,7 +77,6 @@ export class CuentasDeProveedor {
   protected readonly puede = computed(() => CARGAR_CUENTA.some((p) => this.sesion.puede(p)))
   protected readonly proponiendo = signal(false)
   protected readonly elegida = signal<CuentaDeProveedor | null>(null)
-  protected readonly abierto = signal(false)
   protected readonly enviando = signal(false)
   protected readonly hecho = signal<string | null>(null)
   protected readonly errorDeEnvio = signal<ErrorTraducido | null>(null)
@@ -89,17 +88,27 @@ export class CuentasDeProveedor {
   }
 
   protected confirmar(c: CuentaDeProveedor): void {
+    this.hecho.set(null)
+    this.errorDeEnvio.set(null)
     this.elegida.set(c)
-    this.abierto.set(true)
   }
 
-  protected resolver(c: CuentaDeProveedor, resultado: 'CONFIRMADA' | 'DESCARTADA'): void {
+  protected alConfirmar(): void {
+    this.terminar('Cuenta confirmada. Empieza la espera antes de pagarle.', null)
+  }
+
+  protected alCerrarConfirmacion(): void {
+    this.elegida.set(null)
+    this.cuentas.reload()
+  }
+
+  protected descartar(c: CuentaDeProveedor): void {
     if (this.enviando()) return
     this.enviando.set(true)
     this.hecho.set(null)
     this.errorDeEnvio.set(null)
-    this.enviar(this.terceroId(), c.cuentaId, resultado).subscribe({
-      next: () => this.terminar(resultado === 'CONFIRMADA' ? 'Cuenta confirmada. Empieza la espera antes de pagarle.' : 'La cuenta propuesta no se usa.', null),
+    this.enviar(this.terceroId(), c.cuentaId, 'DESCARTADA').subscribe({
+      next: () => this.terminar('La cuenta propuesta no se usa.', null),
       error: (e: ErrorTraducido) => this.terminar(null, e),
     })
   }
@@ -107,7 +116,6 @@ export class CuentasDeProveedor {
   private terminar(hecho: string | null, error: ErrorTraducido | null): void {
     this.enviando.set(false)
     this.elegida.set(null)
-    this.abierto.set(false)
     this.hecho.set(hecho)
     this.errorDeEnvio.set(error)
     this.cuentas.reload()

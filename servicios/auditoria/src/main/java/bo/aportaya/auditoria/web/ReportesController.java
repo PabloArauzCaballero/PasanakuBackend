@@ -162,7 +162,9 @@ public class ReportesController implements ReportesApi {
                                 contexto,
                                 permisos,
                                 AreasVisibles.para(contexto.rol(), permisos, cargosQueVenTodo),
-                                cargosQueVenElLibro.contains(contexto.rol()) ? Publico.LIBRO : Publico.AREAS));
+                                AreasVisibles.tieneCargo(contexto.rol(), permisos, cargosQueVenElLibro)
+                                        ? Publico.LIBRO
+                                        : Publico.AREAS));
         return RespuestaDeArchivo.de(salida.archivo(), salida.formato(), "reporte-" + exportacionId);
     }
 }

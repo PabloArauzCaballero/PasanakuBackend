@@ -36,4 +36,16 @@ final class AvisosDeCuentaDePublicidad {
                         Map.of("cuentaPorCobrarId", cuentaId.toString(), "facturaPublicidadId", facturaId.toString()),
                         UUID.fromString(ctx.traza().id())));
     }
+
+    /** Ya no queda ningun cobro vigente sobre la cuenta: publicidad puede volver a corregir esa factura. */
+    static void sinCobros(Outbox outbox, DSLContext dsl, UUID cuentaId, UUID facturaId, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "erp.cuenta_de_publicidad_sin_cobros",
+                        "cuenta_por_cobrar",
+                        cuentaId,
+                        Map.of("cuentaPorCobrarId", cuentaId.toString(), "facturaPublicidadId", facturaId.toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
 }

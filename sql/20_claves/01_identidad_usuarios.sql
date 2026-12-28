@@ -119,6 +119,26 @@ ALTER TABLE identidad.evidencia_step_up_consumida
   ADD CONSTRAINT fk_evidencia_step_up_consumida_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.excepcion_segregacion DROP CONSTRAINT IF EXISTS fk_excepcion_segregacion_pedida_por;
+ALTER TABLE identidad.excepcion_segregacion
+  ADD CONSTRAINT fk_excepcion_segregacion_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.excepcion_segregacion DROP CONSTRAINT IF EXISTS fk_excepcion_segregacion_resuelta_por;
+ALTER TABLE identidad.excepcion_segregacion
+  ADD CONSTRAINT fk_excepcion_segregacion_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE identidad.excepcion_segregacion DROP CONSTRAINT IF EXISTS fk_excepcion_segregacion_rol_id;
+ALTER TABLE identidad.excepcion_segregacion
+  ADD CONSTRAINT fk_excepcion_segregacion_rol_id
+  FOREIGN KEY (rol_id) REFERENCES identidad.rol (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.excepcion_segregacion DROP CONSTRAINT IF EXISTS fk_excepcion_segregacion_usuario_id;
+ALTER TABLE identidad.excepcion_segregacion
+  ADD CONSTRAINT fk_excepcion_segregacion_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.expediente_medida_cuenta DROP CONSTRAINT IF EXISTS fk_expediente_medida_cuenta_decidida_por;
 ALTER TABLE identidad.expediente_medida_cuenta
   ADD CONSTRAINT fk_expediente_medida_cuenta_decidida_por

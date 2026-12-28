@@ -96,10 +96,11 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
                         """
                         SELECT count(*) FROM erp.evento_dominio
                          WHERE agregado_id = ? AND tipo = ? AND payload->>'cuentaPorCobrarId' = agregado_id::text
-                           AND payload->>'facturaPublicidadId' IS NOT NULL
+                           AND payload->>'facturaPublicidadId' = ?
                         """,
                         cuenta,
-                        tipo)
+                        tipo,
+                        factura.toString())
                 .get(0, Integer.class);
     }
 
@@ -149,6 +150,7 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
         noSeCobra(cuenta);
 
         anular(Tipo.COBRO, cobro);
+        assertThat(avisos(cuenta, "erp.cuenta_de_publicidad_sin_cobros")).isEqualTo(1);
         noSeCobra(cuenta);
         assertThat(llega()).as("el mismo mensaje, reprocesado").isEqualTo(NotaDeCreditoDePublicidad.Resultado.EMITIDA);
         assertThat(porCobrar(cuenta)).isEqualByComparingTo("0");

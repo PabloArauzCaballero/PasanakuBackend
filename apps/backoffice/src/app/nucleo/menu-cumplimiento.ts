@@ -21,7 +21,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/verificaciones',
       texto: 'Verificaciones',
       icono: 'verificado',
-      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('negocios', 'Negocios', 'banco')],
+      grupo: [cum('verificaciones', 'Verificación de identidad', 'verificado'), cum('cuentas-destino', 'Cuentas destino', 'banco'), cum('coincidencias', 'Coincidencias de negocios', 'escudo'), cum('negocios', 'Negocios', 'banco')],
     },
     cum('alertas', 'Alertas de monitoreo', 'alerta'),
     cum('casos', 'Casos de investigación', 'carpeta'),
@@ -31,7 +31,7 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       ruta: '/cumplimiento/bloqueos',
       texto: 'Bloqueos y descargos',
       icono: 'candado',
-      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('apelaciones', 'Apelaciones por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana')],
+      grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('apelaciones', 'Apelaciones por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana'), cum('descargos/anulaciones', 'Anulaciones por confirmar', 'balanza')],
     },
     {
       ruta: '/cumplimiento/uif/reportes',

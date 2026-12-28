@@ -38,6 +38,8 @@ public class ReclamoDelTicket {
                     r.setEstado(EN_REVISION);
                     r.setRespondidoEn(ahora);
                     r.store();
+                    // Lo que se propuso sin haberlo leido ya no vale: se vuelve a proponer.
+                    reclamos.retirarPropuesta(dsl, r.getId());
                     plazos.fijar(t, ahora);
                 });
     }

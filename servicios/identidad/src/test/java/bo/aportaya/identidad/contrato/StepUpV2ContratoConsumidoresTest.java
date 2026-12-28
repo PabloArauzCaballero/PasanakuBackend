@@ -75,7 +75,7 @@ class StepUpV2ContratoConsumidoresTest {
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
@@ -143,6 +143,26 @@ class StepUpV2ContratoConsumidoresTest {
             assertThat(nucleo.validar(operador, jwt, pedido(acto, orden, "250.75", "USD")))
                     .isPresent();
         }
+    }
+
+    @Test
+    @DisplayName("correcto: garantia recibe los reclamos que exige para confirmar una anulacion (CU-25)")
+    void garantiaRecibeSusReclamos() {
+        UUID expediente = UUID.randomUUID();
+        var jwt = decodificadorDelConsumidor.decode(
+                evidencia("aportaya-garantia", "CONFIRMAR_ANULACION_DE_EXPEDIENTE", expediente, "500.00", "BOB"));
+
+        assertThat(jwt.getAudience()).containsExactly("aportaya-garantia");
+        assertThat(jwt.getSubject()).isEqualTo(operador.toString());
+        assertThat(jwt.getExpiresAt()).isAfter(java.time.Instant.now());
+        assertThat(jwt.getClaims())
+                .containsEntry("proposito", "ADMIN")
+                .containsEntry("acr", "mfa")
+                .containsEntry("acto", "CONFIRMAR_ANULACION_DE_EXPEDIENTE")
+                .containsEntry("recurso", expediente.toString())
+                .containsEntry("monto", "500.00")
+                .containsEntry("moneda", "BOB");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("aportaya-identidad");
     }
 
     @Test

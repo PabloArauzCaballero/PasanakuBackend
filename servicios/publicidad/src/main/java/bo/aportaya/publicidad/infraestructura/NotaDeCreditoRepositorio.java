@@ -17,14 +17,15 @@ public class NotaDeCreditoRepositorio {
     public Optional<Factura> factura(DSLContext dsl, UUID facturaId) {
         return dsl.resultQuery(
                         """
-                        SELECT cuenta_publicitaria_id, monto_total, moneda, estado FROM publicidad.factura_publicidad WHERE id = ?::uuid
+                        SELECT cuenta_publicitaria_id, monto_total, moneda, estado, factura_electronica_id FROM publicidad.factura_publicidad WHERE id = ?::uuid
                         """,
                         facturaId)
                 .fetchOptional(f -> new Factura(
                         f.get("cuenta_publicitaria_id", UUID.class),
                         f.get("monto_total", BigDecimal.class),
                         f.get("moneda", String.class),
-                        f.get("estado", String.class)));
+                        f.get("estado", String.class),
+                        f.get("factura_electronica_id", UUID.class) != null));
     }
 
     public boolean tieneCobros(DSLContext dsl, UUID facturaId) {
@@ -165,6 +166,16 @@ public class NotaDeCreditoRepositorio {
                 cuando);
     }
 
+    /**
+     * {@code erp} anulo el ultimo cobro. Si este aviso llegara despues de un cobro nuevo, la correccion igual se frena en
+     * {@code erp} (la nota dejaria saldo a favor) y el consumo no se vuelve a facturar.
+     */
+    public void anotarSinCobros(DSLContext dsl, UUID cuentaPorCobrarId) {
+        dsl.execute(
+                "UPDATE publicidad.cobro_de_factura_publicidad SET cobrado_en = NULL WHERE id = ?::uuid",
+                cuentaPorCobrarId);
+    }
+
     /** {@code erp} confirma que la cuenta dejo de cobrar (nota o anulacion): desde aca el consumo se puede volver a facturar. */
     public void anotarNotaEmitida(DSLContext dsl, UUID cuentaPorCobrarId, UUID facturaId, OffsetDateTime cuando) {
         dsl.execute(
@@ -190,5 +201,6 @@ public class NotaDeCreditoRepositorio {
                 .fetch(f -> f.get("id", UUID.class));
     }
 
-    public record Factura(UUID cuentaId, BigDecimal monto, String moneda, String estado) {}
+    public record Factura(
+            UUID cuentaId, BigDecimal monto, String moneda, String estado, boolean conComprobanteFiscal) {}
 }

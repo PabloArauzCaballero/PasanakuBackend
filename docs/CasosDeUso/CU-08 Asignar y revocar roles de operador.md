@@ -186,6 +186,12 @@ export const ErroresCU08 = {
 | `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
 | `SIN_SUPERUSUARIOS` | `AP-CU08-19` · el evaluador de alarmas pide avisar por correo y nadie tiene hoy un cargo de superusuario de sistemas con la cuenta activa: no se da por entregado (condición 173, [[CU-80 Despachar una notificación]]) |
 | `CLAVE_DE_OTRAS_ALARMAS` | `AP-CU08-20` · el evaluador repite la clave de un aviso con otras alarmas: contestar «aceptado» sería decir que se avisaron |
+| `EXCEPCION_NO_ADMITIDA` | `AP-CU08-21` · no hay conflicto que cubrir o esas funciones no se juntan nunca (ADR-095) |
+| `EXCEPCION_NO_VIGENTE` | `AP-CU08-22` · la excepción ya se resolvió o venció |
+| `PLAZO_DE_EXCEPCION_INVALIDO` | `AP-CU08-23` · el vencimiento no es futuro o pasa de 24 horas (valor provisorio, D-4) |
+
+Decisión D-1 (2026-12-27): una vez aplicada, los administradores no reciben de nuevo las tareas que dejaron (`R-SEG-32`), y
+Seguridad no baja de dos personas activas sin nombrar antes a otra (`R-SEG-33`); hoy la base rechaza el cambio como dato inválido.
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -420,7 +426,7 @@ Entonces espera hasta que la primera termina
 
 Dado el catalogo sembrado de pares incompatibles
 Cuando se lo consulta
-Entonces trae los diecisiete pares de P-3, D-2, avisos comerciales y ADR-095, y cada uno produce rechazo
+Entonces trae los veinte pares de P-3, D-2, avisos comerciales, ADR-095 y la segunda firma de compras, y cada uno produce rechazo
 
 Dado un codigo de permiso inexistente
 Cuando se lo declara en un par incompatible
@@ -596,6 +602,50 @@ Entonces sigue valiendo, sin error
 Dado el catálogo de roles
 Cuando se listan los que se pueden dar
 Entonces los originales y la jefatura financiera se ofrecen y los duplicados no
+
+Dado quien ejecuta entregas
+Cuando se le suma el rol que las autoriza
+Entonces la base lo rechaza (R-SEG-21)
+
+Dado un par que admite excepcion
+Cuando la aprueba otra persona
+Entonces el rol queda hasta que vence
+
+Dado un par que no admite excepcion, o un plazo de mas de 24 horas
+Cuando se pide
+Entonces se rechaza
+
+Dado un pedido vencido o rechazado
+Cuando se aprueba
+Entonces se rechaza y no hay rol
+
+Dado un pedido sin aprobar
+Cuando se escribe la asignacion directo en la base
+Entonces la base la rechaza
+
+Dada una excepcion aprobada
+Cuando se estira el rol mas alla de su plazo
+Entonces la base lo rechaza
+
+Dado personas en los cargos que reciben
+Cuando se aplica D-1
+Entonces el administrador general no mueve plata ni restablece claves y sus tareas pasan a Tesoreria
+
+Dado D-1 aplicada
+Cuando se va quien recibio la tarea y se siembra otra vez
+Entonces el administrador sigue sin ella
+
+Dado D-1 aplicada
+Cuando se concede la tarea a mano al administrador
+Entonces la base lo rechaza
+
+Dado D-1 aplicada
+Cuando la penultima persona de Seguridad pierde el cargo o se suspende sin relevo
+Entonces se rechaza
+
+Dado D-1 aplicada
+Cuando hay relevo nombrado o se contiene una cuenta comprometida
+Entonces no se bloquea
 ```
 
 ## Ver también

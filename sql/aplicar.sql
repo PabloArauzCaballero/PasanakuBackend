@@ -42,6 +42,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/referencia_personal.sql
 \ir 10_tablas/01_identidad_usuarios/rol.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
+\ir 10_tablas/01_identidad_usuarios/excepcion_segregacion.sql
+\ir 10_tablas/01_identidad_usuarios/decision_de_acceso.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
 \ir 10_tablas/01_identidad_usuarios/par_incompatible.sql
@@ -104,6 +106,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/qr_cobro.sql
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql
+\ir 10_tablas/03_aportes_pagos_qr/clave_de_pago_cerrada.sql
 \ir 10_tablas/03_aportes_pagos_qr/pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/constancia_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/reembolso.sql
@@ -210,6 +213,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/evidencia_incumplimiento.sql
 \ir 10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+\ir 10_tablas/08_garantia_incumplimiento/propuesta_de_anulacion.sql
+\ir 10_tablas/08_garantia_incumplimiento/decision_de_anulacion.sql
 \ir 10_tablas/08_garantia_incumplimiento/constancia_aviso_expediente.sql
 \ir 10_tablas/08_garantia_incumplimiento/acceso_de_persona.sql
 \ir 10_tablas/08_garantia_incumplimiento/aviso_de_mora.sql
@@ -284,6 +289,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
 \ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql
 \ir 10_tablas/10_billetera_custodia/cierre_de_grupo.sql
+\ir 10_tablas/10_billetera_custodia/clave_cerrada.sql
 \ir 10_tablas/10_billetera_custodia/devolucion_de_movimiento.sql
 \ir 10_tablas/10_billetera_custodia/transferencia_p2p.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_custodia.sql
@@ -442,6 +448,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
 \ir 10_tablas/14_publicidad_campanas/representante_legal_anterior.sql
+\ir 10_tablas/14_publicidad_campanas/coincidencia_por_aclarar.sql
+\ir 10_tablas/14_publicidad_campanas/cribado_de_socio.sql
 \ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio.sql
 \ir 10_tablas/14_publicidad_campanas/paquete_socio_categoria.sql

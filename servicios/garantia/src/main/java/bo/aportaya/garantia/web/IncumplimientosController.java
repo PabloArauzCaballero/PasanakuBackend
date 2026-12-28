@@ -11,7 +11,6 @@ import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes;
 import bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
-import bo.aportaya.garantia.web.generado.IncumplimientosApi;
 import bo.aportaya.garantia.web.generado.modelo.AtrasosDelGrupo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
@@ -51,7 +50,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Las paginas de {@code /incumplimientos}: el debido proceso (declarar, descargar, resolver y recien despues cubrir). */
 @RestController
-public class IncumplimientosController implements IncumplimientosApi {
+public class IncumplimientosController extends AnulacionesController {
 
     private final CU25DeclararIncumplimiento cu25;
     private final ConsultarExpediente lectura;

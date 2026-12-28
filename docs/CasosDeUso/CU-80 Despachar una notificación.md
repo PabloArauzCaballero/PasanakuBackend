@@ -388,6 +388,10 @@ Entonces sale un solo correo a quien lo puso, sin cifras
 Dada una persona a la que le están por devolver la cuenta a otro correo
 Cuando notificaciones recibe el aviso
 Entonces sale por todos sus canales con la fecha en que se habilita
+
+Dado que no se sabe si el saldo se apartó
+Cuando el hecho llega dos veces
+Entonces hay un solo aviso, y si la compra ya se confirmó, ninguno de «no compres de nuevo»
 ```
 
 ## Ver también

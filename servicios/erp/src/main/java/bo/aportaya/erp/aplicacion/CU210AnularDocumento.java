@@ -86,6 +86,9 @@ public class CU210AnularDocumento {
                 if (tipo == Tipo.CUENTA_POR_COBRAR) {
                     avisarSiEsDePublicidad(dsl, documentoId, ctx);
                 }
+                if (tipo == Tipo.COBRO) {
+                    avisarSiQuedoSinCobros(dsl, documentoId, ctx);
+                }
             }
             return null;
         }));
@@ -98,6 +101,18 @@ public class CU210AnularDocumento {
                 .map(CobranzasRepositorio.Cuenta::procedencia)
                 .filter(p -> CuentaPorFacturaDePublicidad.ORIGEN.equals(p.tipo()))
                 .ifPresent(p -> AvisosDeCuentaDePublicidad.cuentaAnulada(outbox, dsl, cuentaId, p.id(), ctx));
+    }
+
+    /** Anulado el ultimo cobro de una factura de publicidad, se avisa; con otros cobros vigentes, no. */
+    private void avisarSiQuedoSinCobros(DSLContext dsl, UUID cobroId, ContextoSesion ctx) {
+        cobranzas
+                .cuentaDelCobro(dsl, cobroId)
+                .flatMap(cuentaId -> cobranzas.bloqueada(dsl, cuentaId))
+                .filter(c -> CuentaPorFacturaDePublicidad.ORIGEN.equals(
+                        c.procedencia().tipo()))
+                .filter(c -> c.montoCobrado().signum() == 0)
+                .ifPresent(c -> AvisosDeCuentaDePublicidad.sinCobros(
+                        outbox, dsl, c.id(), c.procedencia().id(), ctx));
     }
 
     /** El libro asienta el contra-asiento del original. Lo que nunca se informo no tiene asiento que revertir. */

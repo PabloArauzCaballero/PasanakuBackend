@@ -136,7 +136,7 @@
 | H3.S1.M2 | Riesgos y mora | Coincide con la consulta directa | pruebas de `aportes` y `garantia` | HECHO — `0f413cf3d`, pruebas de `aportes`, `garantia`, `entregas` (`claude/f1-cierre-tableros-20261227`) |
 | H3.S1.M3 | Cumplimiento y Soporte | Ningún dato de reportes reservados | pruebas de `cumplimiento` | A MEDIAS: falta `REQUERIMIENTOS_VENCIDOS` (decide el dueño si el cálculo automático puede contar requerimientos); tickets y reclamos pasan (`c72da9952`, `994d50afe`) |
 | H3.S1.M4 | Operaciones | Coincide con la consulta directa | pruebas de `kyc` y `notificaciones` | HECHO — `c72da9952`, pruebas de `kyc` y `notificaciones` (`claude/f1-cierre-tableros-20261227`) |
-| H3.S1.M5 | Marketing | Coincide con la medición de E8 | pruebas de `publicidad` | A MEDIAS: falta `CLICS_EN_ENLACES` (lo destraba E9, los enlaces cortos); `AVISOS_COMERCIALES_ABIERTOS` hecho (`CU184IndicadoresTest`) |
+| H3.S1.M5 | Marketing | Coincide con la medición de E8 | pruebas de `publicidad` | HECHO: `CLICS_EN_ENLACES` sobre `apertura_diaria` (`CUIndicadoresDePublicidadTest`, clics en enlaces); `AVISOS_COMERCIALES_ABIERTOS` (`CU184IndicadoresTest`) |
 | H3.S1.M6 | Comercial | Coincide con la consulta directa | pruebas de `grupos` | HECHO — `0f413cf3d`, pruebas de `grupos` (`claude/f1-cierre-tableros-20261227`) |
 | H3.S1.M7 | Sistemas y Dirección | Dirección ve de todas las áreas | prueba web | HECHO — `147c7df38`, `IndicadoresPermisosWebTest`, `e2e/tableros-por-area.e2e.ts` (`claude/f1-cierre-tableros-20261227`) |
 | H3.S1.M8 | Descarga en CSV y PDF | Lo oculto en pantalla sale oculto | prueba del archivo | HECHO — `f3b7e4374`, `CU98ArchivoDelTableroTest` (`claude/f1-cierre-tableros-20261227`) |

@@ -206,7 +206,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
                 .ficha()
                 .cribadoId();
         var consumidor =
-                new ConsumidorDeCribadosKafka(datos, expedientesRepo, cargaRepo, transacciones, Reloj.delSistema());
+                new ConsumidorDeCribadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
         UUID evento = UUID.randomUUID();
         String cuerpo =
                 "{\"cribadoId\":\"" + cribadoId + "\",\"referenciaId\":\"" + socio + "\",\"resultado\":\"DESCARTADA\"}";
@@ -225,7 +225,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     @DisplayName("rechaza un cribado_resuelto con un resultado fuera del contrato (R-UIF-14 lo resuelve cumplimiento)")
     void eventoInvalido() {
         var consumidor =
-                new ConsumidorDeCribadosKafka(datos, expedientesRepo, cargaRepo, transacciones, Reloj.delSistema());
+                new ConsumidorDeCribadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
         assertThatThrownBy(() -> consumidor.procesar(
                         UUID.randomUUID(),
                         UUID.randomUUID(),

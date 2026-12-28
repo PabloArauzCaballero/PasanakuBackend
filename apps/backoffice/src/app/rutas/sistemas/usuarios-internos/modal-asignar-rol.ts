@@ -7,6 +7,9 @@ import { mensajeDeError } from '../compartido/carga'
 import { ROL_SIN_PERMISOS, accionesDeAccesos, rolesAsignables, type AmbitoDeRol, type RespuestaDeAsignacion } from '../dominio/gobierno-de-accesos'
 import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import { conflictoDeRol } from '../dominio/excepciones-de-segregacion'
+import { AvisoDeConflicto } from './aviso-de-conflicto'
+import { ModalPedirExcepcion } from './modal-pedir-excepcion'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const AMBITOS: Opcion[] = [
@@ -29,8 +32,13 @@ export function finDelDia(fecha: string): string | null {
 @Component({
   selector: 'ap-modal-asignar-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Campo, DialogoDeActo, Esqueleto, ListaDeOpciones],
+  imports: [Alerta, AvisoDeConflicto, Campo, DialogoDeActo, Esqueleto, ListaDeOpciones, ModalPedirExcepcion],
   template: `
+    @if (pidiendoExcepcion()) {
+      <ap-modal-pedir-excepcion [usuarioId]="usuarioId()" [rolId]="rolId()" (cerrar)="cerrar.emit()" (pedida)="excepcionPedida.set(true); pidiendoExcepcion.set(false)" />
+    } @else if (excepcionPedida()) {
+      <ap-alerta tono="ok" titulo="Excepción pedida">Todavía no tiene el rol: otra persona la tiene que aprobar en «Excepciones de segregación».</ap-alerta>
+    } @else {
     <ap-dialogo-de-acto [camposPropios]="['rol', 'ambito', 'vigencia']" [atadura]="{ acto: 'ASIGNAR_ROL', recurso: usuarioId() }" titulo="Asignar un rol" textoDeConfirmar="Asignar rol" etiquetaDeMotivo="Justificación" [minimoDeMotivo]="10" [maximoDeMotivo]="200" [valido]="esValido()" [accion]="accion" [abierto]="true" (abiertoChange)="!$event && cerrar.emit()" [(error)]="error" (completado)="alCompletar($event)">
       @if (roles.isLoading()) {
         <ap-esqueleto [lineas]="3" etiqueta="Cargando los roles que se pueden asignar" />
@@ -46,8 +54,10 @@ export function finDelDia(fecha: string): string | null {
           <ap-campo etiqueta="Vigente hasta (opcional)" tipo="date" [(valor)]="hasta" [error]="errorDeVigencia()" [ayuda]="hasta() ? 'El acceso vence al terminar ese día.' : 'Sin fecha, el acceso no vence.'" />
         </div>
         @if (sinPermisos()) { <ap-alerta tono="aviso">{{ avisoSinPermisos }}</ap-alerta> }
+        <ap-aviso-de-conflicto [conflicto]="conflicto.hasValue() ? conflicto.value() : undefined" [cargando]="conflicto.isLoading()" [fallo]="!!conflicto.error()" (reintentar)="conflicto.reload()" (pedir)="pidiendoExcepcion.set(true)" />
       }
     </ap-dialogo-de-acto>
+    }
   `,
   styles: `
     .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s3); }
@@ -74,6 +84,10 @@ export class ModalAsignarRol {
   protected readonly sinPermisos = computed(() => (this.roles.hasValue() ? (this.roles.value() ?? []) : []).some((r) => r.id === this.rolId() && r.permisos.length === 0))
   protected readonly errorDeCatalogo = computed(() => mensajeDeError(this.roles.error(), 'No se pudo cargar la lista de roles. Cerrá y volvé a abrir.').mensaje)
   protected readonly idValido = computed(() => UUID.test(this.ambitoId().trim()))
+  protected readonly conflicto = conflictoDeRol(this.usuarioId, this.rolId)
+  protected readonly pidiendoExcepcion = signal(false)
+  protected readonly excepcionPedida = signal(false)
+  private readonly enConflicto = computed(() => this.conflicto.isLoading() || (this.conflicto.hasValue() && !!this.conflicto.value()?.pares.length))
   private readonly vigenciaVencida = computed(() => {
     const fin = finDelDia(this.hasta())
     return fin !== null && new Date(fin).getTime() <= Date.now()
@@ -82,7 +96,7 @@ export class ModalAsignarRol {
     if (this.vigenciaVencida()) return 'La fecha de fin tiene que ser futura.'
     return this.error()?.campo === 'vigencia' ? this.error()!.mensaje : undefined
   })
-  protected readonly esValido = computed(() => this.rolId() !== '' && (this.ambito() !== 'GRUPO' || this.idValido()) && !this.vigenciaVencida())
+  protected readonly esValido = computed(() => this.rolId() !== '' && (this.ambito() !== 'GRUPO' || this.idValido()) && !this.vigenciaVencida() && !this.enConflicto())
 
   protected errorDeCampo(campo: 'rol' | 'ambito'): string | undefined {
     const e = this.error()

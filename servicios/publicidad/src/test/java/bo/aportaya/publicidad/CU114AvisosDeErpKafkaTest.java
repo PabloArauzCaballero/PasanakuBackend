@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -59,6 +60,51 @@ class CU114AvisosDeErpKafkaTest {
             Thread.sleep(200);
         }
         assertThat(acreditadas(cuenta, factura)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una factura cobrada · Cuando erp avisa por Kafka que se anuló el cobro · Entonces queda sin cobros")
+    void sinCobros() throws Exception {
+        JsonNode pacto = leer("erp-publicidad-cuenta-sin-cobros");
+        JsonNode ejemplo = pacto.get("ejemplo");
+        UUID factura = UUID.fromString(ejemplo.get("facturaPublicidadId").asText());
+        UUID cuenta = UUID.fromString(ejemplo.get("cuentaPorCobrarId").asText());
+        sembrarFactura(factura);
+        ejecutar(
+                "INSERT INTO publicidad.cobro_de_factura_publicidad (id, factura_publicidad_id, cobrado_en) VALUES (?, ?, now())",
+                cuenta,
+                factura);
+
+        PublicadoAntesDeArrancar.publicar(pacto.get("tipo").asText(), cuenta, ejemplo.toString());
+
+        Instant limite = Instant.now().plusSeconds(60);
+        while (cobradas(cuenta) == 1 && Instant.now().isBefore(limite)) {
+            Thread.sleep(200);
+        }
+        assertThat(cobradas(cuenta)).isZero();
+    }
+
+    private static void ejecutar(String sql, Object... valores) throws SQLException {
+        try (var c = BaseDePrueba.conexion();
+                var s = c.prepareStatement(sql)) {
+            for (int i = 0; i < valores.length; i++) {
+                s.setObject(i + 1, valores[i]);
+            }
+            s.executeUpdate();
+        }
+    }
+
+    private static int cobradas(UUID cuenta) throws SQLException {
+        try (var c = BaseDePrueba.conexion();
+                var s = c.prepareStatement(
+                        "SELECT count(*) FROM publicidad.cobro_de_factura_publicidad WHERE id = ? AND cobrado_en IS NOT NULL")) {
+            s.setObject(1, cuenta);
+            try (var r = s.executeQuery()) {
+                r.next();
+                return r.getInt(1);
+            }
+        }
     }
 
     private static JsonNode leer(String nombre) throws IOException {

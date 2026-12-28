@@ -11,6 +11,8 @@ import bo.aportaya.publicidad.aplicacion.CU114CorregirFactura;
 import bo.aportaya.publicidad.consumo.ConsumidorDeCobrosDeErpKafka;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
+import bo.aportaya.publicidad.trabajos.MedidorDeCorreccionesSinConfirmar;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -175,6 +177,64 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
                         .orElseThrow()
                         .acreditada())
                 .isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una factura con comprobante fiscal · Cuando se pide corregirla · Entonces se rechaza y la resuelve Contabilidad")
+    void conComprobanteFiscal() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = comoServicio(() -> liquidacionCU.liquidar(
+                        new CU114LiquidarPublicidad.Entrada(cuentaId, ENERO.toString(), UUID.randomUUID(), null),
+                        operaciones))
+                .facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
+
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide)))
+                .hasMessageContaining("comprobante fiscal");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una factura cobrada · Cuando erp avisa que se anuló el cobro · Entonces se puede volver a pedir su corrección")
+    void sinCobrosDeNuevo() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        UUID cuenta = UUID.randomUUID();
+        aviso(factura, cuenta, true);
+        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide)))
+                .hasMessageContaining("ya tiene cobros");
+
+        comoServicio(() -> {
+            cobros.procesar(
+                    "aportaya.erp.cuenta_de_publicidad_sin_cobros",
+                    UUID.randomUUID().toString(),
+                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}".formatted(cuenta, factura));
+            return null;
+        });
+
+        assertThat(comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide))
+                        .estado())
+                .isEqualTo("PENDIENTE");
+    }
+
+    @Test
+    @DisplayName(
+            "la medida de correcciones sin confirmar sale de la base: un proceso recien arrancado la informa igual")
+    void medidaSinConfirmar() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        cuentaAbierta(factura, UUID.randomUUID());
+        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
+        comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba));
+        var metricas = new SimpleMeterRegistry();
+
+        new MedidorDeCorreccionesSinConfirmar(consulta, metricas, -1).medir();
+
+        assertThat(metricas.get("aportaya.publicidad.correcciones.sin_confirmar")
+                        .gauge()
+                        .value())
+                .isGreaterThanOrEqualTo(1);
     }
 
     private List<UUID> sinConfirmar(int horas) {

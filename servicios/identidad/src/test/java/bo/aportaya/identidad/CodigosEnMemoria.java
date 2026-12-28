@@ -1,5 +1,6 @@
 package bo.aportaya.identidad;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -17,22 +18,23 @@ import java.util.UUID;
  */
 public final class CodigosEnMemoria implements CodigosDeDesafio {
 
-    private record Fila(UUID id, String codigo, Instant expira, Instant entregadoEn) {}
+    private record Fila(UUID id, OperacionAConfirmar operacion, String codigo, Instant expira, Instant entregadoEn) {}
 
     private final Map<UUID, Fila> vivos = new HashMap<>();
     /** Cuando salio el ultimo que se presento mal: ese tambien hace esperar. */
     private final Map<UUID, Instant> errados = new HashMap<>();
 
     @Override
-    public UUID guardar(UUID usuarioId, String codigo, Instant ahora, Duration vigencia) {
+    public UUID guardar(
+            UUID usuarioId, OperacionAConfirmar operacion, String codigo, Instant ahora, Duration vigencia) {
         UUID id = UUID.randomUUID();
-        vivos.put(usuarioId, new Fila(id, codigo, ahora.plus(vigencia), null));
+        vivos.put(usuarioId, new Fila(id, operacion, codigo, ahora.plus(vigencia), null));
         return id;
     }
 
     @Override
     public void marcarEntregado(UUID usuarioId, Instant ahora) {
-        vivos.computeIfPresent(usuarioId, (u, f) -> new Fila(f.id(), f.codigo(), f.expira(), ahora));
+        vivos.computeIfPresent(usuarioId, (u, f) -> new Fila(f.id(), f.operacion(), f.codigo(), f.expira(), ahora));
     }
 
     @Override
@@ -41,17 +43,18 @@ public final class CodigosEnMemoria implements CodigosDeDesafio {
     }
 
     @Override
-    public boolean entregado(UUID usuarioId, Instant ahora) {
+    public boolean entregado(UUID usuarioId, OperacionAConfirmar operacion, Instant ahora) {
         var f = vivos.get(usuarioId);
-        return f != null && f.entregadoEn() != null && ahora.isBefore(f.expira());
+        return f != null && f.operacion().equals(operacion) && f.entregadoEn() != null && ahora.isBefore(f.expira());
     }
 
     @Override
-    public boolean consumir(UUID usuarioId, String presentado, Instant ahora) {
-        var f = vivos.remove(usuarioId);
-        if (f == null || !ahora.isBefore(f.expira())) {
+    public boolean consumir(UUID usuarioId, OperacionAConfirmar operacion, String presentado, Instant ahora) {
+        var f = vivos.get(usuarioId);
+        if (f == null || !f.operacion().equals(operacion) || !ahora.isBefore(f.expira())) {
             return false;
         }
+        vivos.remove(usuarioId);
         boolean coincide = MessageDigest.isEqual(
                 f.codigo().getBytes(StandardCharsets.UTF_8),
                 (presentado == null ? "" : presentado).getBytes(StandardCharsets.UTF_8));

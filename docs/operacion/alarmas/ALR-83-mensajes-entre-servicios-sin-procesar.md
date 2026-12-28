@@ -5,7 +5,7 @@ Escala a: `ADMIN_PLATAFORMA`. Umbral **provisorio**.
 
 ## Síntomas
 
-- `aportaya_kafka_cola_muerta_total{topico=…}` subió en las últimas 24 horas: un consumidor no pudo procesar un mensaje.
+- `aportaya_kafka_cola_muerta_pendientes{topico=…}` es mayor que cero: un consumidor no pudo procesar un mensaje y sigue sin atender.
 
 ## Diagnóstico
 
@@ -23,8 +23,8 @@ Escala a: `ADMIN_PLATAFORMA`. Umbral **provisorio**.
 
 ## Validación
 
-- La bandeja no muestra pendientes de ese tópico. La alarma se apaga sola 24 horas después de la última caída: que se apague no
-  quiere decir que la cola esté vacía.
+- La bandeja no muestra pendientes de ese tópico. La alarma se apaga en la medición siguiente; un reinicio no la apaga.
+- Un mensaje estacionado (agotó sus reprocesos) la mantiene encendida hasta que la cola lo retire: hay que resolver lo que pedía.
 
 ## Escalamiento
 

@@ -103,6 +103,12 @@ export const moduloSistemasExplicacion: ExplicacionDeModulo = {
       negocio:
         'La división de poderes en la empresa. Asegura que nadie tenga superpoderes absolutos: quien aprueba pagos no puede crear cuentas ficticias, y quien audita no puede mover fondos. Esta segregación protege a la empresa y a los usuarios contra fraudes internos.',
     },
+    '/sistemas/excepciones-de-segregacion': {
+      sistemas:
+        'Excepciones temporales a la segregación de funciones (CU-08, ADR-095): quedan pendientes hasta que otra persona, que no las pidió ni las recibe, las aprueba o rechaza. Vencen como mucho a las 24 horas.',
+      negocio:
+        'Permisos de urgencia con dos firmas. Cuando alguien necesita por unas horas un rol que normalmente no puede combinar, una segunda persona lo autoriza y el acceso se apaga solo.',
+    },
     '/sistemas/permisos-internos': {
       sistemas:
         'Inventario atómico de capacidades del sistema (e.g. `REVERSO_AUTORIZAR`, `BILLETERA_VER_TERCEROS`, `AUDITORIA_LEER`). Cada endpoint del gateway y cada acción crítica en el backend valida la presencia explícita de estos permisos en el token JWT.',

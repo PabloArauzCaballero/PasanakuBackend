@@ -1,0 +1,22 @@
+{
+ "productor": "erp",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "CU-210 → CU-114. erp avisa que se anulo el ultimo cobro vigente de una factura de publicidad: vuelve a poder corregirse.",
+ "topico": "aportaya.erp.cuenta_de_publicidad_sin_cobros",
+ "tipo": "erp.cuenta_de_publicidad_sin_cobros",
+ "agregado": "cuenta_por_cobrar",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "cuentaPorCobrarId",
+  "facturaPublicidadId"
+ ],
+ "ejemplo": {
+  "cuentaPorCobrarId": "e8000000-0000-4000-8000-0000000000c3",
+  "facturaPublicidadId": "e8000000-0000-4000-8000-0000000000f3"
+ }
+}

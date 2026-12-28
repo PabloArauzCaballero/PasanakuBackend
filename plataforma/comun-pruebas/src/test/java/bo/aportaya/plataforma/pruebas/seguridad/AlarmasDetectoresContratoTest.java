@@ -87,6 +87,25 @@ class AlarmasDetectoresContratoTest {
     }
 
     @Test
+    @DisplayName("reserva: la alarma de un negocio frenado no dice de quien ni por que; solo cuenta")
+    void laDelNegocioFrenadoNoIdentifica() {
+        var regla = ReglasDeAlarma.todas().stream()
+                .filter(r -> "ALR-50".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        assertThat(String.valueOf(regla.get("evidencia")).strip())
+                .isEqualTo("SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()");
+        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                .as("no sale de Cumplimiento")
+                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        for (String clave : List.of("nombre", "aviso", "al_resolver", "enlace", "evento_notificable", "runbook")) {
+            assertThat(String.valueOf(regla.get(clave)).toLowerCase(java.util.Locale.ROOT))
+                    .as(clave)
+                    .doesNotContain("coincidencia", "lista", "cribado", "uif", "sospech");
+        }
+    }
+
+    @Test
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {

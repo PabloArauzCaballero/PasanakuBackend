@@ -26,7 +26,7 @@ import { textosContabilidad } from '../textos'
       </ap-acciones-de-fila>
       @if (segunda()) { <span class="motivo">Es la segunda aprobación: otra persona ya dio la primera.</span> }
     }
-    @if (factura().compraPartida; as suma) { <span class="motivo">Este proveedor factura {{ importe(suma) }} en siete días. Juntas llegan al importe que pide otra aprobación: revisá si es una sola compra.</span> }
+    @if (factura().compraPartida; as suma) { <span class="motivo">Este proveedor factura {{ importe(suma) }} en siete días. Juntas llegan al tope: al aprobarla va a pedir la segunda aprobación. Revisá si es una sola compra.</span> }
     @if (abierto()) {
       <ap-dialogo-de-confirmacion [titulo]="'Aprobar la factura ' + factura().numeroFactura" [descripcion]="t.confirmarAprobacion(factura().terceroRazonSocial, importe(factura().monto))" textoDeConfirmar="Aprobar la factura" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="aprobar()" (cancelar)="abierto.set(false)" />
     }

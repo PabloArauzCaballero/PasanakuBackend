@@ -18,7 +18,7 @@ final class LecturaDeCompras {
 
     private LecturaDeCompras() {}
 
-    /** El contrato de {@code publicidad.compra_actualizada}: sin importes. Un hecho que no se conoce no avisa a nadie. */
+    /** El contrato de {@code publicidad.compra_actualizada}: sin importes. Un hecho que no se conoce se rechaza. */
     static List<Aviso> compra(JsonNode cuerpo) {
         Map<String, String> variables =
                 Map.of("comprobante", uuid(cuerpo, "compraId").toString());
@@ -26,6 +26,9 @@ final class LecturaDeCompras {
         JsonNode negocio = destinatariosDelNegocio(cuerpo);
         List<Aviso> avisos = new ArrayList<>();
         switch (texto(cuerpo, "hecho")) {
+            case "EN_CONFIRMACION" -> avisos.add(new Aviso("COMPRA_EN_CONFIRMACION", comprador, variables));
+            case "CONFIRMADA" -> avisos.add(new Aviso("COMPRA_CONFIRMADA", comprador, variables));
+            case "NO_REALIZADA" -> avisos.add(new Aviso("COMPRA_NO_REALIZADA", comprador, variables));
             // A quien compro no se le avisa lo que acaba de hacer en la app.
             case "APARTADA" -> alNegocio(avisos, "VENTA_NUEVA", negocio, variables);
             case "ENTREGADA" -> avisos.add(new Aviso("COMPRA_ENTREGADA", comprador, variables));
@@ -43,7 +46,8 @@ final class LecturaDeCompras {
                 avisos.add(new Aviso("COMPRA_REEMBOLSADA", comprador, variables));
                 alNegocio(avisos, "VENTA_REVERTIDA", negocio, variables);
             }
-            default -> {}
+            // Un hecho nuevo del productor no se descarta callado: va a la cola de fallos.
+            default -> throw new IllegalArgumentException("Hecho de compra desconocido");
         }
         return avisos;
     }

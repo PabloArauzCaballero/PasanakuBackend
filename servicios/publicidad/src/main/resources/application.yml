@@ -88,6 +88,13 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
+    # CU-162: cuanto tiene quien compro para contestar un reclamo de entrega (3 dias habiles, configurable).
+    reclamos:
+      dias-habiles-para-responder: 3
+      # Apagado. No se enciende hasta que TODAS las replicas de nucleo-financiero tengan el codigo de la congelacion.
+      # Si se vuelve atras con reclamos abiertos, esas compras quedan retenidas. Orden de encendido, vuelta atras y
+      # como se resuelve: docs/operacion/Encendido del reclamo de entrega.md
+      habilitado: ${PUBLICIDAD_RECLAMOS_HABILITADOS:false}
     # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
     tienda:
       sucursales-por-negocio: 100
@@ -137,6 +144,9 @@ aportaya:
     # Condicion 190: cuanto se espera, en total, a kyc y a identidad. Menor que los 2 s que espera nucleo; pasado, 503.
     vinculos:
       plazo: PT1.5S
+    freno:
+      # Conectar y leer, cada uno: juntos entran en los 2 s que nucleo-financiero espera a publicidad.
+      timeout-cumplimiento: PT0.7S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.

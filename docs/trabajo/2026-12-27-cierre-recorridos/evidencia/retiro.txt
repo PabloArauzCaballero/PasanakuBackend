@@ -1,0 +1,9 @@
+dinero_p1.py · dev 84c61c883, 17 servicios juntos, datos sinteticos · 20:25:42 UTC
+[personas] PASA (37s) c1, c2, c3, x1, x2, q1, q2, r1, r2 · CUADRA: billeteras = movimientos, 0 transacciones con un asiento cada una
+[retirar-feliz] PASA (67s) costo 0.00; saldo (disponible, apartado) ('600.00', '0.00') -> pedido ('500.00', '100.00') -> pagado ('500.00', '0.00'); otro que el banco rechaza: ('500.00', '0.00') · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una
+[retirar-peor] PASA (94s) muere al pedir: ve 502 AP-BOR-01, saldo ('500.00', '0.00') -> ('500.00', '0.00'); mismo pedido 201 AUTORIZADA; otra vez 201 AUTORIZADA; ordenes +1; ('440.00', '60.00'); muere al avisar el banco: ve 502 AP-BOR-01, el aviso repetido 200 PAGADA y 200 PAGADA: ('440.00', '0.00') · CUADRA: billeteras = movimientos, 1 transacciones con un asiento cada una
+[retirar-limite] PASA (205s) un centavo de mas (300.01): 422 AP-CU11-01 · 1000.01 (tope 1000): 422 AP-CU11-01 · el codigo de 10.00 usado para 11.00: 422 AP-CU11-07 · seis toques: ['201 AUTORIZADA'] ordenes +1 · dos a la vez por todo (290.00): ['201 AUTORIZADA', '422 AP-CU11-25'] queda ('0.00', '300.00') · tercero del dia: 201 AUTORIZADA · cuarto (tope 3 por dia): 422 AP-CU11-25 · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una
+retiro_cuentas.py · dev 84c61c883, datos sinteticos · 20:41:17 UTC
+BIEN cuenta propia SIN verificar: HTTP 422 AP-CU11-04; saldo ('440.00', '0.00') -> ('440.00', '0.00'); transacciones de retiro 4 -> 4
+BIEN cuenta verificada de OTRA persona: HTTP 422 AP-CU11-04; saldo ('440.00', '0.00') -> ('440.00', '0.00'); transacciones de retiro 4 -> 4
+MAL: 0

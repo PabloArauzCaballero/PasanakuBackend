@@ -10,6 +10,9 @@ final class Celdas {
 
     private static final Pattern NUMERO = Pattern.compile("-?\\d+(\\.\\d+)?");
 
+    /** Cada posicion de la parte entera a la que le quedan grupos de tres enteros por delante. */
+    private static final Pattern MILES = Pattern.compile("(?<=\\d)(?=(\\d{3})+$)");
+
     private Celdas() {}
 
     /** Una celda por columna, y en las de numero, un decimal exacto o nada. El valor no va al error (regla 90.2.1). */
@@ -27,9 +30,18 @@ final class Celdas {
         }
     }
 
-    /** Un numero con coma decimal, como se escribe en Bolivia y como sale en el CSV para personas; un texto, igual. */
+    /**
+     * Un importe como se lee en Bolivia, para el PDF: {@code 1.234.567,89}. Los miles se separan solo si trae decimales: un
+     * numero entero puede ser un numero de cuenta o un año. Un texto, igual.
+     */
     static String paraPersonas(String valor) {
-        return esNumero(valor) ? valor.replace('.', ',') : valor;
+        if (!esNumero(valor)) {
+            return valor;
+        }
+        int punto = valor.indexOf('.');
+        return punto < 0
+                ? valor
+                : MILES.matcher(valor.substring(0, punto)).replaceAll(".") + ',' + valor.substring(punto + 1);
     }
 
     static boolean esNumero(String valor) {

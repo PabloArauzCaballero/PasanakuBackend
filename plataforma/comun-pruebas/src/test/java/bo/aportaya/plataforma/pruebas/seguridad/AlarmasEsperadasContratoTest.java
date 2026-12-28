@@ -24,6 +24,7 @@ class AlarmasEsperadasContratoTest {
             "servicio_sin_senal",
             "mensajes_en_cola_muerta",
             "mensajes_entre_servicios_sin_procesar",
+            "correcciones_de_publicidad_sin_confirmar",
             "compras_trabadas",
             "errores_de_la_app_sin_registrar",
             "dinero_sin_asentar",
@@ -49,6 +50,7 @@ class AlarmasEsperadasContratoTest {
             "sobra_dinero_en_custodia",
             "aprobada_sin_activar",
             "prueba_de_alarmas",
+            "control_de_negocio_por_aclarar",
             "hechos_de_la_empresa_sin_asentar",
             "accesos_de_negocio_sin_avisar",
             "control_del_erp_incompleto",
@@ -62,7 +64,10 @@ class AlarmasEsperadasContratoTest {
             "entrega_devuelta_sin_saber_de_quien",
             "reclamo_por_vencer",
             "control_contable_detenido",
-            "diferencia_contable");
+            "diferencia_contable",
+            "huella_de_documento_sin_comparar",
+            "reembolso_sin_confirmar",
+            "precio_sin_aviso");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

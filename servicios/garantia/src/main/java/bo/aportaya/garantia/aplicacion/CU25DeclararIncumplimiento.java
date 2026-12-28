@@ -168,6 +168,10 @@ public class CU25DeclararIncumplimiento {
             }
 
             String actual = expedientes.estadoCorriente(dsl, expediente.id());
+            // Anulado: ya se resolvio a favor y no queda nada que responder (la excepcion deshace lo de arriba).
+            if (EstadoDelExpediente.ANULADO_POR_ERROR.equals(actual)) {
+                throw new ErrorDeNegocio(CodigoError.de(25, 6), "Ese expediente ya esta cerrado.");
+            }
             // Uno que se cerro mientras tanto (pago, anulacion) no se reabre porque se rechace el descargo.
             boolean cerrado = EstadoDelExpediente.esTerminal(actual);
             String siguiente = cerrado

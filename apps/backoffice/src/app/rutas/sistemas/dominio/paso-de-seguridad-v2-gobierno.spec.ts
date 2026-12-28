@@ -47,6 +47,15 @@ describe('paso de seguridad v2 · actos de gobierno (identidad 1.1.0)', () => {
       await expect(p).resolves.toBe(EVIDENCIA)
     })
 
+    it('confirmar un reclamo de entrega (no es de gobierno) va a conversaciones con recurso, monto y moneda', async () => {
+      const p = pedir({ acto: 'CONFIRMAR_RECLAMO_DE_ENTREGA', recurso: ROL, monto: '10.00', moneda: 'BOB' })
+      const desafio = http.expectOne(`${GW}/sesiones/desafios`)
+      expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-conversaciones', acto: 'CONFIRMAR_RECLAMO_DE_ENTREGA', recurso: ROL.toLowerCase(), monto: '10.00', moneda: 'BOB' })
+      desafio.flush({ desafioId: 'd4', expiraEn: 'x' })
+      http.expectOne(`${GW}/sesiones/desafios/d4/verificacion`).flush({ evidencia: EVIDENCIA, expiraEn: 'x', jti: 'j4' })
+      await expect(p).resolves.toBe(EVIDENCIA)
+    })
+
     it('un alta abre el desafío sin recurso', async () => {
       const p = pedir({ acto: 'CREAR_USUARIO_INTERNO' })
       const desafio = http.expectOne(`${GW}/sesiones/desafios`)
@@ -87,6 +96,7 @@ describe('paso de seguridad v2 · actos de gobierno (identidad 1.1.0)', () => {
     it('un recurso que no es uuid → rechazo local', () => sinRed({ acto: 'DAR_DE_BAJA_OPERADOR', recurso: 'operador-1' }, 'recurso'))
     it('un acto que no es del contrato → rechazo local', () => sinRed({ acto: 'BORRAR_TODO' } as unknown as Atadura, 'acto'))
     it('un acto de gobierno con monto → rechazo local', () => sinRed({ acto: 'EDITAR_ROL', recurso: ROL, monto: '1.00' } as unknown as Atadura, 'monto'))
+    it('confirmar un reclamo de entrega sin monto → rechazo local', () => sinRed({ acto: 'CONFIRMAR_RECLAMO_DE_ENTREGA', recurso: ROL } as unknown as Atadura, 'monto'))
     it('un acto de dinero sin monto → rechazo local', () => sinRed({ acto: 'APROBAR_RETIRO', recurso: ROL } as unknown as Atadura, 'monto'))
 
     it('identidad rechaza la atadura (422 AP-CU04-12) → error traducido, sin verificación', async () => {

@@ -82,15 +82,31 @@ de liquidar:
 | Ya tiene una nota pendiente o aprobada | `AP-CU114-14` |
 | Quien la pidió intenta resolverla | `AP-CU114-15` |
 | No hay una nota pendiente con ese identificador | `AP-CU114-16` |
+| Tiene comprobante fiscal y todavía no se puede emitir su nota | `AP-CU114-19`: lo resuelve Contabilidad |
 
 Publicidad sabe de los cobros por `erp.cuenta_de_publicidad_abierta` y `erp.cobro_registrado`. Un cobro que todavía no
 llegó no frena la aprobación, pero `erp` rechaza la nota y el consumo no se vuelve a facturar.
+
+Anulado en `erp` el último cobro, `erp.cuenta_de_publicidad_sin_cobros` lo avisa y la factura vuelve a poder corregirse.
+Una nota que llega sobre una cuenta ya anulada queda atendida, sin efecto.
 
 Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y la corrección se rechaza
 (AP-CU114-17). Las facturas cuya cuenta se abrió antes de este cambio quedan así y las resuelve Contabilidad.
 
 **Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). Se enciende cuando estén desplegados el
 `erp` que consume la corrección y confirma la nota, y este `publicidad`. Pedir y rechazar funcionan igual.
+
+```gherkin
+Escenario: comprobante fiscal
+  Dada una factura con comprobante fiscal
+  Cuando se pide corregirla
+  Entonces se rechaza y la resuelve Contabilidad
+
+Escenario: cobro anulado
+  Dada una factura cobrada
+  Cuando erp avisa que se anuló el cobro
+  Entonces se puede volver a pedir su corrección
+```
 
 ## Control diario
 

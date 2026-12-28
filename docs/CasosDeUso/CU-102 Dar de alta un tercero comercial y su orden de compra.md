@@ -90,6 +90,8 @@ export const ErroresCU102 = {
   MISMA_PERSONA_EN_LA_CUENTA: 'AP-CU102-12',
   CUENTA_SIN_RESOLVER: 'AP-CU102-13',
   CUENTAS_NO_DISPONIBLES: 'AP-CU102-14',
+  NUMERO_NO_COINCIDE: 'AP-CU102-15',
+  MOTIVO_CON_EL_NUMERO: 'AP-CU102-16',
 } as const
 ```
 
@@ -109,6 +111,8 @@ export const ErroresCU102 = {
 | `MISMA_PERSONA_EN_LA_CUENTA` | La confirma quien la propuso |
 | `CUENTA_SIN_RESOLVER` | Esa cuenta no existe, es de otro proveedor o ya se respondió |
 | `CUENTAS_NO_DISPONIBLES` | 503: falta la llave que las cifra o la espera antes de pagarles |
+| `NUMERO_NO_COINCIDE` | Quien confirma escribe un número distinto del propuesto, o ninguno; la cuenta sigue pendiente |
+| `MOTIVO_CON_EL_NUMERO` | El motivo o la entidad traen el número de la cuenta; no se guarda |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 
@@ -188,6 +192,14 @@ Entonces el sistema rechaza la operación
 Dada una cuenta nueva propuesta por Ana
 Cuando la confirma Ana
 Entonces el sistema devuelve MISMA_PERSONA_EN_LA_CUENTA; con otra persona queda confirmada y empieza la espera
+
+Dada una cuenta propuesta
+Cuando quien confirma escribe otro número, o ninguno
+Entonces el sistema devuelve NUMERO_NO_COINCIDE y sigue pendiente; descartar no lo pide
+
+Dado un motivo o una entidad que traen el número, con o sin separadores
+Cuando se propone
+Entonces el sistema devuelve MOTIVO_CON_EL_NUMERO y no guarda nada
 
 Dado un proveedor con su cuenta vigente
 Cuando se confirma otra

@@ -1,0 +1,78 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "cerrarClaveDeRetiroDeSocio",
+  "metodo": "post",
+  "ruta": "/billeteras-de-socio/{socioId}/retiros/claves/cierre",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "HECHA",
+        "operacionId": "cd8ae80a-5a39-42c8-87b3-2ac227c4aad2",
+        "estado": "estado",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "hechaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "HECHA",
+        "operacionId": "cd8ae80a-5a39-42c8-87b3-2ac227c4aad2",
+        "estado": "estado",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "hechaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "resultado": "HECHA",
+        "operacionId": "cd8ae80a-5a39-42c8-87b3-2ac227c4aad2",
+        "estado": "estado",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "hechaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resultado": "HECHA",
+        "operacionId": "cd8ae80a-5a39-42c8-87b3-2ac227c4aad2",
+        "estado": "estado",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "hechaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU11-01",
+        "mensaje": "Saldo insuficiente",
+        "detalle": {},
+        "trazaId": "traza-cerrarClaveDeRetiroDeSocio-rechazo"
+      }
+    }
+  }
+}

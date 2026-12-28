@@ -77,6 +77,12 @@ CREATE INDEX IF NOT EXISTS ix_historial_estado_incumplimiento_registro_id
 CREATE INDEX IF NOT EXISTS ix_historial_estado_incumplimiento_fecha_hora
   ON garantia.historial_estado_incumplimiento (fecha_hora);
 
+CREATE INDEX IF NOT EXISTS ix_propuesta_de_anulacion_registro_id
+  ON garantia.propuesta_de_anulacion (registro_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_de_anulacion_propuesta_de_anulacion_id
+  ON garantia.decision_de_anulacion (propuesta_de_anulacion_id);
+
 CREATE INDEX IF NOT EXISTS ix_constancia_aviso_expediente_registro_id
   ON garantia.constancia_aviso_expediente (registro_id);
 

@@ -78,6 +78,7 @@ final class AvisosDeCobranzaYGrupos {
                     "Mirá qué cambió en la app.",
                     EXPEDIENTES),
             hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
+            hecho("EXPEDIENTE_ANULADO", "Hay una novedad en tu caso", "Mirala en la app.", EXPEDIENTES),
             hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
             hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", EXPEDIENTES),
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),

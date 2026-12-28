@@ -1039,7 +1039,7 @@ entity "voto_participante" as voto {
 entity "freno_acuerdo" as frenoac {
   * id : UUID <<PK>>
   --
-  # acuerdo_id : UUID <<FK, UK>>
+  # acuerdo_id : UUID <<FK, UQ>>
   motivo : VARCHAR(500)
   frenado_por : UUID
   frenado_en : TIMESTAMPTZ

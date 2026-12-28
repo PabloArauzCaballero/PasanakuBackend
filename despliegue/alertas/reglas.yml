@@ -46,6 +46,7 @@ parametros:
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
+  reembolso_minutos: 30     # minutos que un reembolso aprobado puede estar en camino; el libro reintenta antes (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -317,13 +318,13 @@ reglas:
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
-  # CU-114: un mensaje de Kafka que nadie pudo procesar. La serie nace ya en 1: por eso la resta con `offset` y el `or`.
+  # CU-114: mensajes de Kafka que nadie pudo procesar. Cuenta lo que SIGUE sin atender (lo mide auditoria contra el broker).
   - id: ALR-83
     nombre: mensajes_entre_servicios_sin_procesar
     aviso: "Hay un mensaje entre sistemas que no se pudo procesar. Algo quedó a medias: revisalo en mensajes sin procesar."
     enlace: /sistemas/mensajes-sin-procesar
     descripcion: >-
-      Cayeron mas de :cola_muerta_maximo mensajes en una cola muerta de Kafka en las ultimas 24 horas.
+      Hay mas de :cola_muerta_maximo mensajes sin atender en una cola muerta de Kafka.
     cuenta_casos: true
     severidad: ALTA
     reservada: false
@@ -333,7 +334,25 @@ reglas:
     runbook: docs/operacion/alarmas/ALR-83-mensajes-entre-servicios-sin-procesar.md
     fuente: prometheus
     detector: |
-      count(sum by (topico) ((aportaya_kafka_cola_muerta_total - aportaya_kafka_cola_muerta_total offset 24h) >= 0 or aportaya_kafka_cola_muerta_total) > :cola_muerta_maximo)
+      count(max by (topico) (aportaya_kafka_cola_muerta_pendientes) > :cola_muerta_maximo)
+
+  # CU-114: una correccion aprobada que erp no confirma deja ese consumo sin volver a facturar.
+  - id: ALR-84
+    nombre: correcciones_de_publicidad_sin_confirmar
+    aviso: "Hay correcciones de facturas de publicidad que Contabilidad no confirmó. Ese consumo no se está volviendo a facturar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Alguna correccion aprobada lleva mas de las horas configuradas (24) sin que erp la confirme.
+    cuenta_casos: true
+    severidad: MEDIA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-84-correcciones-sin-confirmar.md
+    fuente: prometheus
+    detector: |
+      count(max(aportaya_publicidad_correcciones_sin_confirmar) > 0)
 
   - id: ALR-09
     nombre: compras_trabadas
@@ -1118,6 +1137,45 @@ reglas:
     evidencia: |
       SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
 
+  - id: ALR-75
+    nombre: reembolso_sin_confirmar
+    aviso: "Hay reembolsos aprobados que todavía no llegaron a la billetera de la persona. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un reembolso aprobado lleva mas de :reembolso_minutos minutos en camino: el libro no confirmo que movio la plata. El aviso no
+      salio, el libro lo esta reintentando (por ejemplo, la cuenta del grupo sin saldo) o quedo en la cola muerta.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_REEMBOLSO_SIN_CONFIRMAR
+    runbook: docs/operacion/alarmas/ALR-75-reembolso-sin-confirmar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
+
+  - id: ALR-76
+    nombre: precio_sin_aviso
+    aviso: "Hay precios nuevos publicados y todavía no consta que se haya avisado a la gente: su preaviso no corre."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un precio nuevo lleva mas de una hora publicado sin que conste su aviso. Mientras tanto el plazo de preaviso no empieza y el
+      precio no puede entrar en vigencia. Cuenta cambios de tarifa.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: FINANCE_MANAGER
+    evento_notificable: OPERACION_PRECIO_SIN_AVISO
+    runbook: docs/operacion/alarmas/ALR-76-precio-sin-aviso.md
+    detector: |
+      SELECT CASE WHEN desde < now() - interval '1 hour' THEN cuantos ELSE 0 END
+        FROM aportes.fn_ops_tarifarios_sin_aviso()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_tarifarios_sin_aviso()
+
   # CU-52: lo que espera autorizacion muestra su fecha limite en el backoffice; esta avisa aunque nadie abra esa pantalla.
   - id: ALR-77
     nombre: reclamo_por_vencer
@@ -1137,6 +1195,65 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_reclamos_por_vencer(:reclamo_horas)
+
+  - id: ALR-50
+    nombre: control_de_negocio_por_aclarar
+    # Se enciende (borrando esta linea) cuando el proceso de E6 sepa callar fuera de Cumplimiento el codigo de una alarma reservada.
+    apagada: "espera el aviso reservado: el correo a los superusuarios diria de que tipo es"
+    aviso: "Hay un negocio frenado que Cumplimiento tiene que aclarar. Entrá a Cumplimiento para ver cuál."
+    al_resolver: "Ya no queda ninguno por aclarar. Un negocio puede seguir frenado si apareció el control que faltaba."
+    enlace: /cumplimiento
+    descripcion: >-
+      Un negocio quedo frenado, sin cobrar ni retirar, y falta un registro que lo respalde (R-PUB-35). La evidencia es cuantos hay
+      y desde cuando: el detalle solo se ve en Cumplimiento, con su permiso.
+    cuenta_casos: true
+    severidad: CRITICA
+    reservada: true
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER  # queda dentro de Cumplimiento: nadie mas recibe cuantos hay ni de que tipo
+    evento_notificable: OPERACION_NEGOCIO_POR_ACLARAR
+    runbook: docs/operacion/alarmas/ALR-50-control-de-negocio-por-aclarar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_coincidencias_por_aclarar()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()
+
+  - id: ALR-78
+    nombre: huella_de_documento_sin_comparar
+    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
+      documento es de una persona parte de un negocio.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-78-huella-de-documento-sin-comparar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
+
+  # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
+  - id: ALR-79
+    nombre: cargo_bajo_su_minimo
+    aviso: "Un cargo que recibió tareas del administrador general quedó con menos personas de las necesarias. Nombrá a alguien."
+    enlace: /sistemas/usuarios-internos
+    descripcion: >-
+      Con D-1 aplicada, Seguridad quedo con menos de dos personas activas o Tesoreria sin ninguna. Las tareas no vuelven a los
+      administradores: se resuelve dando el cargo. Cuenta cargos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: RESPONSABLE_SEGURIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CARGO_BAJO_MINIMO
+    runbook: docs/operacion/alarmas/ALR-79-cargo-bajo-su-minimo.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

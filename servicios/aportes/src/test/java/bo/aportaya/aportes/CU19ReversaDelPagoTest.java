@@ -284,7 +284,7 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         assertThat(transaccion
                         .execute(t -> aprobacionCU.aprobar(reembolso, aprueba))
                         .estado())
-                .isEqualTo("EJECUTADO");
+                .isEqualTo("APROBADO");
         revertir(reversoDelPago(c.pago(), c.obligacion(), "500.00"));
 
         assertThat(catchThrowableOfType(

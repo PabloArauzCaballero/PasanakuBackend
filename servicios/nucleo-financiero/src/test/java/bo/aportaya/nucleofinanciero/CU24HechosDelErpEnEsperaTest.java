@@ -71,6 +71,26 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
 
     @Test
     @DisplayName(
+            "cuadre, limite: la anulacion atrasada que llega con todos los meses cerrados espera y no escribe nada")
+    void anulacionConTodoCerrado() {
+        sinOtroMesAbierto(() -> {
+            mes(1, "ABIERTO");
+            UUID factura = UUID.randomUUID();
+            recibir(hecho(Tipo.FACTURA_APROBADA, factura, enero(5), "8.00", null));
+            asentar(Tipo.FACTURA_APROBADA, factura);
+            sinOtroMesAbierto(() -> {
+                assertThat(anular(Tipo.FACTURA_APROBADA, factura, enero(9))).isTrue();
+                quedaEnEspera(Tipo.FACTURA_APROBADA, factura, "mes abierto");
+                assertThat(asientosDe(factura)).containsExactly("CONFIRMADO " + enero(5));
+            });
+            // Con el mes otra vez abierto se escribe, y no queda nada en espera para las demas pruebas.
+            asentar(Tipo.FACTURA_APROBADA, factura);
+            assertThat(asientosDe(factura)).containsExactly("CONFIRMADO " + enero(5), "REVERSADO " + enero(9));
+        });
+    }
+
+    @Test
+    @DisplayName(
             "cuadre, limite: con el banco propio sin confirmar el pago espera; el reintento lo asienta cuando se confirma, una vez")
     void interruptorDelBancoPropio() {
         mes(1, "ABIERTO");

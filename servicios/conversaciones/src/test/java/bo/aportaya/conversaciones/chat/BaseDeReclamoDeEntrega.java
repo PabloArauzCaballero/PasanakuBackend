@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.chat;
 
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega.Resolucion;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAtencion;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
 import bo.aportaya.conversaciones.infraestructura.soporte.ConsumidorDeReclamosDeEntregaKafka;
@@ -25,6 +26,7 @@ abstract class BaseDeReclamoDeEntrega extends BaseDeSoporte {
     UUID cliente;
     UUID vendedor;
     UUID operador;
+    UUID jefatura;
     OffsetDateTime hasta;
 
     @BeforeEach
@@ -36,6 +38,7 @@ abstract class BaseDeReclamoDeEntrega extends BaseDeSoporte {
         cliente = usuario();
         vendedor = usuario();
         operador = usuario();
+        jefatura = usuario();
         hasta = reloj.ahora().atOffset(ZoneOffset.UTC).plusDays(3);
     }
 
@@ -68,6 +71,20 @@ abstract class BaseDeReclamoDeEntrega extends BaseDeSoporte {
         UUID t = abierto();
         atender.tomar(t, como(operador));
         return t;
+    }
+
+    /** Las dos personas: quien atiende propone y otra confirma. */
+    VistaEnAtencion decide(UUID t, Resolucion resolucion) {
+        resolver.proponer(t, resolucion, DECISION, como(operador));
+        return confirmar(t, resolucion, jefatura);
+    }
+
+    String mfa(UUID quien) {
+        return "mfa:" + quien + ":" + reclamo;
+    }
+
+    VistaEnAtencion confirmar(UUID t, Resolucion resolucion, UUID quien) {
+        return confirmar.confirmar(t, resolucion, mfa(quien), como(quien));
     }
 
     UUID miembroDelNegocio() {
