@@ -155,4 +155,24 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
             assertThat(seEncuentra(id, false)).as(servicio).isEqualTo(!"svc_cumplimiento".equals(servicio));
         }
     }
+
+    @Test
+    @DisplayName(
+            "la siembra da BITACORA_RESERVADA_LEER, con segundo factor, a los tres cargos de Cumplimiento y a ninguno mas")
+    void quienLoRecibe() {
+        var cargos = dslFixtura.fetch(
+                """
+                SELECT r.codigo, p.requiere_mfa,
+                       EXISTS (SELECT 1 FROM identidad.rol_permiso x JOIN identidad.permiso a ON a.id = x.permiso_id
+                                WHERE x.rol_id = r.id AND a.codigo = 'AUDITORIA_LEER') AS audita
+                  FROM identidad.permiso p
+                  JOIN identidad.rol_permiso rp ON rp.permiso_id = p.id
+                  JOIN identidad.rol r ON r.id = rp.rol_id
+                 WHERE p.codigo = 'BITACORA_RESERVADA_LEER'
+                """);
+        assertThat(cargos.getValues("codigo", String.class))
+                .containsExactlyInAnyOrder("OFICIAL_CUMPLIMIENTO", "SUPERVISOR_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        assertThat(cargos.getValues("requiere_mfa", Boolean.class)).containsOnly(true);
+        assertThat(cargos.getValues("audita", Boolean.class)).containsOnly(true);
+    }
 }

@@ -147,4 +147,23 @@ class ReportesHistorialWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(historial);
     }
+
+    @Test
+    @DisplayName("200: el historial se pide con los permisos de la sesion, los que deciden que corridas trae")
+    void historialConLosPermisosDeLaSesion() throws Exception {
+        when(historial.ejecuciones(any(), any(), any(), anyInt(), any(), any()))
+                .thenReturn(new Pagina<>(List.of(), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/reportes/ejecuciones").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isOk());
+
+        org.mockito.Mockito.verify(historial)
+                .ejecuciones(
+                        any(),
+                        any(),
+                        any(),
+                        anyInt(),
+                        any(),
+                        org.mockito.ArgumentMatchers.eq(java.util.Set.of("AUDITORIA_LEER")));
+    }
 }

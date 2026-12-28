@@ -131,4 +131,17 @@ class BitacoraControllerWebTest {
                         .with(Sesiones.como("SUPERVISOR", "BITACORA_RESERVADA_LEER")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("403: una persona ajena al personal no lee la bitacora, ni por la lista ni por id")
+    void personaAjena() throws Exception {
+        for (var sesionAjena : List.of(
+                Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"),
+                Sesiones.como("PARTICIPANTE", "BITACORA_RESERVADA_LEER"))) {
+            mvc.perform(get("/auditoria/bitacora").with(sesionAjena)).andExpect(status().isForbidden());
+            mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID).with(sesionAjena))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(consultarBitacora);
+    }
 }
