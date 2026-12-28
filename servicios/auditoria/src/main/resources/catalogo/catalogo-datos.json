@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 37,
    "tablasDeNegocio": 32,
-   "columnas": 294,
+   "columnas": 295,
    "relaciones": 69,
    "appendOnly": 21,
    "conDatosPersonales": 5,
@@ -40074,6 +40074,16 @@
      "negocio": "Atributo que representa iva declarado en el modelo de factura_proveedor.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cargada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cargada en factura_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -99468,12 +99478,12 @@
     },
     {
      "nombre": "documento",
-     "tipo": "VARCHAR(20)",
+     "tipo": "VARCHAR(30)",
      "nulable": false,
      "pk": false,
      "negocio": "su documento o NIT; hacia afuera sale enmascarado.",
      "origenNegocio": "ficha",
-     "sistema": "VARCHAR(20), obligatoria, sensibilidad personal.",
+     "sistema": "VARCHAR(30), obligatoria, sensibilidad personal.",
      "sensibilidad": "PERSONAL"
     },
     {

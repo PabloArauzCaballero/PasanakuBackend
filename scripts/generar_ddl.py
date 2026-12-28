@@ -232,6 +232,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-27 · a que cuenta del proveedor salio cada transferencia. NULL en efectivo, cheque y en los pagos de antes: no
     # se guardaba, y no se inventa.
     ("pago_a_proveedor", "cuenta_de_proveedor_id"),
+    # 2026-12-27 · cuando se cargo la factura (R-CTB-55): la pone la base. NULL en las de antes.
+    ("factura_proveedor", "cargada_en"),
     ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
@@ -480,6 +482,8 @@ TIPOS_AMPLIADOS = {
 # Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
 LARGOS_AMPLIADOS = {
     ("hecho_contable_recibido", "hecho"): 30,
+    # El NIT del negocio admite 30 (socio_comercial.numero_documento) y el control lo copia.
+    ("cribado_de_socio", "documento"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.

@@ -5218,6 +5218,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `correccion_de` | UUID | Atributo que representa correccion de en el modelo de `factura_proveedor`. | UUID, opcional. | NINGUNA |
 | `cuenta_gasto_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 | `iva_declarado` | DECIMAL(14,2) | Atributo que representa iva declarado en el modelo de `factura_proveedor`. | DECIMAL(14,2), opcional. | NINGUNA |
+| `cargada_en` | TIMESTAMPTZ | Marca temporal o fecha de cargada en `factura_proveedor`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `linea_plantilla_asiento`
 
@@ -12127,7 +12128,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `cribado_id` | UUID | el cribado de cumplimiento, por valor; una fila por cada uno. | UUID, obligatoria, restricción única. | NINGUNA |
 | `sobre` | VARCHAR(12) | `NEGOCIO` (con su representante) o `BENEFICIARIO`. | VARCHAR(12), obligatoria. | NINGUNA |
 | `nombre` | VARCHAR(150) | a quién se controló. Dato personal: no va a bitácoras. | VARCHAR(150), obligatoria. | NINGUNA |
-| `documento` | VARCHAR(20) | su documento o NIT; hacia afuera sale enmascarado. | VARCHAR(20), obligatoria, sensibilidad personal. | PERSONAL |
+| `documento` | VARCHAR(30) | su documento o NIT; hacia afuera sale enmascarado. | VARCHAR(30), obligatoria, sensibilidad personal. | PERSONAL |
 | `representante_id` | UUID | quién era el representante legal cuando se hizo; vacío en el de un beneficiario. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez. | VARCHAR(25), obligatoria. | NINGUNA |
 | `listas_simuladas` | BOOLEAN | si salió de listas inventadas para pruebas. | BOOLEAN, opcional. | NINGUNA |
