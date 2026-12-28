@@ -81,13 +81,16 @@ public class ReclamoDeEntregaRepositorio {
                 compraId);
     }
 
-    /** Falso si ese reclamo no es el de la compra o ya tiene la decision contraria. */
+    /**
+     * Falso si ese reclamo no es el de la compra, ya tiene la decision contraria o termino sin decision (gano el
+     * codigo): un reclamo terminado no recibe una decision nueva.
+     */
     public boolean decidir(DSLContext dsl, UUID compraId, UUID reclamoId, String decision) {
         return dsl.execute(
                         """
                         UPDATE publicidad.compra_a_aliado SET reclamo_decision = ?
                          WHERE id = ?::uuid AND reclamo_id = ?::uuid
-                           AND (reclamo_decision IS NULL OR reclamo_decision = ?)
+                           AND (reclamo_decision = ? OR (reclamo_decision IS NULL AND reclamo_terminado_en IS NULL))
                         """,
                         decision,
                         compraId,
