@@ -40,8 +40,9 @@ class CU162CarrerasDelReclamoTest extends BaseDeReclamoDeCompra {
                         compra.compraId()))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.evento_dominio WHERE tipo LIKE 'publicidad.reclamo%'"
-                                + " AND payload ->> 'compraId' = ?",
+                        """
+                        SELECT count(*) FROM publicidad.evento_dominio WHERE tipo LIKE 'publicidad.reclamo%'
+                         AND payload ->> 'compraId' = ?""",
                         compra.compraId().toString()))
                 .isZero();
     }

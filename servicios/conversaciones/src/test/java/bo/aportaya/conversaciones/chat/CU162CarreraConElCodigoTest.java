@@ -28,8 +28,9 @@ class CU162CarreraConElCodigoTest extends BaseDeReclamoDeEntrega {
 
         terminoComoEntrega();
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_ticket WHERE ticket_atencion_id = ?"
-                                + " AND datos ->> 'motivo' = 'ENTREGADA_CON_CODIGO'",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_ticket WHERE ticket_atencion_id = ?
+                         AND datos ->> 'motivo' = 'ENTREGADA_CON_CODIGO'""",
                         t))
                 .isEqualTo(1);
     }
