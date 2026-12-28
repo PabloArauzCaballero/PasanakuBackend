@@ -40,6 +40,17 @@ mixin _EnvioDelTraspaso on ConsumerState<PantallaTraspaso> {
             ),
           );
 
+  /// La hoja avisa, antes de confirmar, que con un voto ya no se cancela. Al cerrarla se vuelve a
+  /// leer: pudo quedar aprobada, o haberse cerrado mientras tanto.
+  Future<void> _votar(VotacionDelCupo? votacion) async {
+    if (_confirmando || votacion is! VotacionAbierta) return;
+    setState(() => _confirmando = true);
+    await abrirHojaDeVoto(context, votacion);
+    if (!mounted) return;
+    setState(() => _confirmando = false);
+    ref.invalidate(votacionDelCupoProvider(_cupo));
+  }
+
   /// Un toque abre UNA hoja: mientras está abierta (o se envía), la acción no responde.
   Future<void> _confirmarYEnviar(
     IntegranteDelGrupo mio,

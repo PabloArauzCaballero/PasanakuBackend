@@ -15,6 +15,17 @@ describe('Detalle de un asiento · [UI contra HTTP simulado] CU-192', () => {
     expect([...el().querySelectorAll('button')].filter((b) => /editar|eliminar|borrar|corregir/i.test(b.textContent ?? ''))).toEqual([])
   })
 
+  it('una transferencia dice de qué billetera es cada línea; sin dato, no inventa', async () => {
+    const { http, el, asentar } = await abrir(`/contabilidad/asientos/${id(7)}`)
+    const linea = (debe: string, haber: string, billeteraId?: string) => ({ cuentaCodigo: '2.1.01', cuentaNombre: 'Saldos de usuarios', debe, haber, moneda: 'BOB', billeteraId })
+    http.expectOne(`${LIBRO}/asientos/${id(7)}`).flush(asiento(7, { lineas: [linea('5.00', '0.00', id(41)), linea('0.00', '5.00', id(42)), linea('0.00', '0.00')] }))
+    await asentar()
+    const filas = [...el().querySelectorAll('tbody tr th')].map((c) => c.textContent)
+    expect(filas[0]).toContain(`Billetera ${id(41)}`)
+    expect(filas[1]).toContain(`Billetera ${id(42)}`)
+    expect(filas[2]).not.toContain('Billetera')
+  })
+
   it('la reversa se recorre en los dos sentidos sin volver a montar', async () => {
     const { http, h, el, asentar } = await abrir(`/contabilidad/asientos/${id(7)}`)
     http.expectOne(`${LIBRO}/asientos/${id(7)}`).flush(asiento(7, { situacion: 'REVERSADO', reversadoPor: id(8) }))

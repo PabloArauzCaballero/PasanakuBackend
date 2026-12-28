@@ -40,7 +40,10 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  */
 @PruebaWeb(
         value = UsuariosController.class,
-        properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
+        properties = {
+            "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
+            "aportaya.seguridad.clave-huella-documento="
+        })
 class RutasParaKycWebTest {
 
     private static final UUID TITULAR = UUID.fromString("dddddddd-0000-4000-8000-0000000000a1");

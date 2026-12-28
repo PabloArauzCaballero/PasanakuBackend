@@ -1,0 +1,9 @@
+backend=true
+frontend=true
+base=true
+contracts=true
+mobile=true
+images=true
+security=true
+dependencies=true
+categories=backend-core,backend-service,contracts,database,dependencies,docs,frontend-backoffice,frontend-mobile,frontend-web,infra,shared-packages

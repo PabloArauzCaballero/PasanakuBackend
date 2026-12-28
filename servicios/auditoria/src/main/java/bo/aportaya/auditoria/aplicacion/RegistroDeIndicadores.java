@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.aplicacion;
 
+import bo.aportaya.auditoria.infraestructura.IndicadorEnCursoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio;
 import bo.aportaya.auditoria.infraestructura.IndicadorGuardadoRepositorio.Calculado;
 import bo.aportaya.auditoria.infraestructura.IndicadorPublicadoRepositorio;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -28,8 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
  * cada servicio dueño calculo y publico ({@code <modulo>.indicador_calculado}). Despues {@link CU98PublicarTablero}
  * lo publica con meta, privacidad y variacion.
  *
- * <p>Solo llegan periodos CERRADOS (tableros, ambiguedad A7). Un valor no se actualiza: si el dueño lo recalculo y dio otra
- * cosa, entra una correccion y el anterior queda (ADR-098).
+ * <p>En {@code indicador_kpi} solo entran periodos CERRADOS (tableros, ambiguedad A7). Un valor no se actualiza: si el
+ * dueño lo recalculo y dio otra cosa, entra una correccion y el anterior queda (ADR-098). Lo calculado de un periodo
+ * todavia abierto va aparte, a {@code indicador_en_curso}, y solo si es una cantidad sin minimo de personas: ahi no hay
+ * historia, correcciones, publicacion a las areas ni avisos.
  */
 @Service
 public class RegistroDeIndicadores {
@@ -42,6 +46,9 @@ public class RegistroDeIndicadores {
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000098");
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
 
+    /** Dias que un indicador tarda en tener su valor despues del cierre: el dueño lo calcula recien entonces (C7). */
+    private static final Map<String, Integer> MADURACION = Map.of("RETENCION_60D", 60);
+
     public enum Resultado {
         GUARDADO,
         /** El periodo ya tenia valor y este es el mismo, o es una foto que no se corrige. */
@@ -49,6 +56,10 @@ public class RegistroDeIndicadores {
         /** El dueño recalculo el periodo y dio otra cosa: se agrega, y el valor anterior queda. */
         CORREGIDO,
         DUPLICADO,
+        /** Cantidad del mes abierto: quedo en {@code indicador_en_curso}. */
+        EN_CURSO,
+        /** De un periodo abierto y no es una cantidad no sensible del mes: no se guarda. */
+        EN_CURSO_IGNORADO,
         /** AP-CU98-02: el codigo no tiene definicion vigente; sin ella el numero no se puede interpretar. */
         SIN_DEFINICION
     }
@@ -81,7 +92,9 @@ public class RegistroDeIndicadores {
     private final IndicadorSinValorRepositorio huecos;
     private final IndicadorPublicadoRepositorio publicados;
     private final MargenMinimo margenMinimo;
+    private final EvaluarUmbrales umbrales;
     private final Reloj reloj;
+    private final IndicadorEnCursoRepositorio enCurso;
     private final Consumidos consumidos = new Consumidos("auditoria");
 
     public RegistroDeIndicadores(
@@ -90,13 +103,17 @@ public class RegistroDeIndicadores {
             IndicadorSinValorRepositorio huecos,
             IndicadorPublicadoRepositorio publicados,
             MargenMinimo margenMinimo,
-            Reloj reloj) {
+            EvaluarUmbrales umbrales,
+            Reloj reloj,
+            IndicadorEnCursoRepositorio enCurso) {
         this.datos = datos;
         this.indicadores = indicadores;
         this.huecos = huecos;
         this.publicados = publicados;
         this.margenMinimo = margenMinimo;
+        this.umbrales = umbrales;
         this.reloj = reloj;
+        this.enCurso = enCurso;
     }
 
     @Transactional
@@ -106,6 +123,9 @@ public class RegistroDeIndicadores {
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
+            }
+            if (deUnPeriodoAbierto(e)) {
+                return guardarEnCurso(dsl, e);
             }
             var definicion = indicadores.definicionVigente(dsl, e.codigo(), inicio(e.periodo()));
             if (definicion.isEmpty()) {
@@ -132,8 +152,41 @@ public class RegistroDeIndicadores {
             publicados.deAUno(dsl, e.codigo());
             Resultado resultado = guardar(dsl, e, calculado);
             publicar(dsl, e.codigo(), e.calculadoEn());
+            umbrales.evaluar(dsl, e.codigo(), e.correlationId());
             return resultado;
         });
+    }
+
+    /**
+     * Abierto cuando se calculo. El dueño solo publica asi el mes; un dia o un año se reconoce por venir marcado
+     * provisorio. Se mira la fecha del calculo y no la de llegada: lo provisorio que llega tarde no se vuelve definitivo.
+     */
+    private static boolean deUnPeriodoAbierto(IndicadorCalculado e) {
+        var rango = PeriodoDeTablero.de(e.periodo()).rango();
+        LocalDate dia = e.calculadoEn().atZoneSameInstant(LA_PAZ).toLocalDate();
+        return !dia.isBefore(rango.inicio())
+                && !dia.isAfter(rango.fin())
+                && (e.periodo().length() == 7 || e.provisorio());
+    }
+
+    /** El dueño ya filtra; aca se vuelve a exigir, con la definicion vigente, que es la que sabe del minimo. */
+    private Resultado guardarEnCurso(DSLContext dsl, IndicadorCalculado e) {
+        boolean cantidad = e.periodo().length() == 7
+                && "CONTEO".equals(e.unidad())
+                && !e.soloLibro()
+                && !e.detras().esSaldo();
+        if (!cantidad) {
+            return Resultado.EN_CURSO_IGNORADO;
+        }
+        var definicion = indicadores.definicionVigente(dsl, e.codigo(), e.calculadoEn());
+        if (definicion.isEmpty()) {
+            return Resultado.SIN_DEFINICION;
+        }
+        if (definicion.get().minimoCasos() > 0) {
+            return Resultado.EN_CURSO_IGNORADO;
+        }
+        enCurso.guardar(dsl, e.codigo(), e.nombre(), e.unidad(), e.periodo(), e.valor(), e.casos(), e.calculadoEn());
+        return Resultado.EN_CURSO;
     }
 
     private Resultado guardar(DSLContext dsl, IndicadorCalculado e, Calculado calculado) {
@@ -158,9 +211,8 @@ public class RegistroDeIndicadores {
     private void publicar(DSLContext dsl, String codigo, OffsetDateTime calculadoEn) {
         LocalDate hoy = calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        publicados.publicarMeses(
-                dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora, margenMinimo.porcentaje());
-        publicados.publicarAnios(dsl, codigo, hoy, PublicacionDeIndicadores.DIAS_QUE_RECUPERA, ahora);
+        publicados.publicarMeses(dsl, codigo, hoy, espera(codigo), ahora, margenMinimo.porcentaje());
+        publicados.publicarAnios(dsl, codigo, hoy, espera(codigo), ahora);
     }
 
     @Transactional
@@ -172,18 +224,21 @@ public class RegistroDeIndicadores {
                 publicados.deAUno(dsl, e.hueco().codigo());
                 huecos.guardar(dsl, e.hueco());
                 publicar(dsl, e.hueco().codigo(), e.hueco().calculadoEn());
+                // Ese calculo tambien pudo publicar un mes a las areas.
+                umbrales.evaluar(dsl, e.hueco().codigo(), e.correlationId());
             }
             return null;
         });
     }
 
     /** Si ese calculo todavia entraba en la publicacion del periodo. */
-    static boolean aTiempo(String periodo, OffsetDateTime calculadoEn) {
+    static boolean aTiempo(String codigo, String periodo, OffsetDateTime calculadoEn) {
         LocalDate cierre = PeriodoDeTablero.de(periodo).rango().fin();
-        return !calculadoEn
-                .atZoneSameInstant(LA_PAZ)
-                .toLocalDate()
-                .isAfter(cierre.plusDays(PublicacionDeIndicadores.DIAS_QUE_RECUPERA));
+        return !calculadoEn.atZoneSameInstant(LA_PAZ).toLocalDate().isAfter(cierre.plusDays(espera(codigo)));
+    }
+
+    private static int espera(String codigo) {
+        return PublicacionDeIndicadores.DIAS_QUE_RECUPERA + MADURACION.getOrDefault(codigo, 0);
     }
 
     /** El primer instante del periodo AAAA, AAAA-MM o AAAA-MM-DD, en hora de La Paz. */

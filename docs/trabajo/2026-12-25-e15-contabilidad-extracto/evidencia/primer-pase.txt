@@ -1,0 +1,22 @@
+Todo contra PostgreSQL 16 real (Testcontainers), base de cada rama: origin/dev d3d7f9ca5, salvo -h7 (E6 -h6).
+
+[-h4] ROJO con el codigo de dev · cuota 500, entrega 500, reembolso 200
+  CU24EntregaEnBilleteraTest > cuota, entrega y reembolso: el reembolso no se paga con la plata que ya se entrego FAILED
+    expected: 0.00
+     but was: 300.00
+[-h4] regresion del modulo sobre 5c0299782
+  test 161 · webTest 166 · integrationTest 756 · fallos 0 · omitidas 0
+
+[-h2] ASIENTOS con el plan sembrado y el application.yml real
+  devengo 1.2.01 D 11.30 / 2.2.01 H 1.30 / 4.1.01 H 10.00 · debe=11.30 haber=11.30
+  reversa 4.1.01 D 10.00 / 2.2.01 D 1.30 / 1.2.01 H 11.30 · debe=11.30 haber=11.30
+  sobre 18a14e357: nucleo test 161, integrationTest 750 · tarifas test 83, integrationTest 25 · fallos 0
+
+[-h3] la base, aplicada dos veces sobre lo ya aplicado
+  OK · R-CTB-01 asiento contra periodo cerrado -> rechazado
+  OK · R-CTB-01 asiento sin periodo recibe el que le toca
+  :servicios:erp:integrationTest -> exit 0
+
+[-h6] :servicios:nucleo-financiero:test -> exit 0 · integrationTest '*Arranque*' '*Socio*' -> exit 0 · test_generar_compose 16 OK
+
+[-h7] integrationTest '*Reembolso*' '*Aporte*' -> exit 0

@@ -7,7 +7,7 @@ tabla: pago_a_proveedor
 clase: PagoAProveedor
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 10
+columnas: 11
 fk_salientes: 3
 fk_entrantes: 0
 append_only: true
@@ -31,6 +31,7 @@ append_only: true
 | `autorizado_por` | UUID | FK | no | FK |
 | `clave_idempotencia` | UUID | — | sí | NULL |
 | `asiento_contable_id` | UUID | FK | sí | FK, NULL, M3 |
+| `reemplaza_a` | UUID | UQ | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -39,7 +40,8 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `uq_pago_a_proveedor_clave` | UNIQUE | `factura_proveedor_id`, `clave_idempotencia` |
-| `uq_pago_a_proveedor_comprobante` | UNIQUE parcial | expresión |
+| `uq_pago_a_proveedor_comprobante_original` | UNIQUE parcial | expresión |
+| `uq_pago_a_proveedor_reemplaza_a` | UNIQUE | `reemplaza_a` |
 
 ## Claves foráneas salientes
 

@@ -1,0 +1,87 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarRecuperacionesAsistidas",
+  "metodo": "get",
+  "ruta": "/recuperaciones-asistidas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "9baea5be-ec45-46e0-87eb-735e87f47c9e",
+            "usuarioId": "3cb02a90-3b4a-4244-87fa-78d477fa7cd4",
+            "nombres": "nombres",
+            "apellidos": "apellidos",
+            "estado": "EN_REVISION",
+            "enviadaEn": "2026-01-15T10:30:00Z",
+            "correoNuevoDeOtraCuenta": true,
+            "perdioAutenticador": true,
+            "vecesFrenada": 0,
+            "otrosPedidosVivos": 0,
+            "verificadaPor": "7278ed2a-83e9-4f2e-8191-3204f662cc58",
+            "verificadaEn": "2026-01-15T10:30:00Z",
+            "motivoVerificacion": "motivoVerificacion",
+            "aprobadaPor": "d2fe3fd0-0292-4942-806c-1692d5906912",
+            "aprobadaEn": "2026-01-15T10:30:00Z",
+            "motivoAprobacion": "motivoAprobacion",
+            "rechazadaPor": "1e1e70a7-6ced-4d31-82f3-ed968b0c0dd8",
+            "rechazadaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "esperaHasta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "siguienteAntesDe": "2026-01-15T10:30:00Z",
+        "siguienteAntesDeId": "d43956af-1e9f-4a8d-8aa6-4c22f2d8713c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "siguienteAntesDe": "2026-01-15T10:30:00Z",
+        "siguienteAntesDeId": "d43956af-1e9f-4a8d-8aa6-4c22f2d8713c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "9baea5be-ec45-46e0-87eb-735e87f47c9e",
+            "usuarioId": "3cb02a90-3b4a-4244-87fa-78d477fa7cd4",
+            "nombres": "nombres",
+            "apellidos": "apellidos",
+            "estado": "EN_REVISION",
+            "enviadaEn": "2026-01-15T10:30:00Z",
+            "correoNuevoDeOtraCuenta": true,
+            "perdioAutenticador": true,
+            "vecesFrenada": 0,
+            "otrosPedidosVivos": 0,
+            "verificadaPor": "7278ed2a-83e9-4f2e-8191-3204f662cc58",
+            "verificadaEn": "2026-01-15T10:30:00Z",
+            "motivoVerificacion": "motivoVerificacion",
+            "aprobadaPor": "d2fe3fd0-0292-4942-806c-1692d5906912",
+            "aprobadaEn": "2026-01-15T10:30:00Z",
+            "motivoAprobacion": "motivoAprobacion",
+            "rechazadaPor": "1e1e70a7-6ced-4d31-82f3-ed968b0c0dd8",
+            "rechazadaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "esperaHasta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "siguienteAntesDe": "2026-01-15T10:30:00Z",
+        "siguienteAntesDeId": "d43956af-1e9f-4a8d-8aa6-4c22f2d8713c"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU09-14",
+        "mensaje": "Cuenta en espera",
+        "detalle": {},
+        "trazaId": "traza-listarRecuperacionesAsistidas-rechazo"
+      }
+    }
+  }
+}

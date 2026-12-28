@@ -200,9 +200,15 @@ $q$);
 -- (ADR-075) (2026-12-25).
 -- 90 → 91 al sellar auditoria.indicador_publicado (ADR-098): lo publicado a las áreas no cambia.
 -- 91 → 92 al sellar aportes.corrida_pago_automatico (ALR-62, 2026-12-27).
-SELECT CASE WHEN count(*) = 92
-            THEN 'OK    · R-AUD-01 las 92 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 92 tablas selladas' END
+-- 92 → 93 al sellar publicidad.historial_enlace (CU-185, 2026-12-27).
+-- 93 → 95 al sellar conversaciones.encuesta_ticket (R-TKT-06) y conversaciones.version_respuesta_guardada (2026-12-27).
+-- 95 → 99 al unir la sexta tanda: control_contable, resultado_control_contable y paso_caso_contable (R-CTB-25 y 26) y
+-- auditoria.aviso_emitido (ADR-098).
+-- 99 → 108 al unir ERP (101 por si solo) con enlaces, contabilidad y tableros: el total se conto en la base unida.
+-- 108 → 109 al sellar grupos.freno_acuerdo (R-GRP-25).
+SELECT CASE WHEN count(*) = 109
+            THEN 'OK    · R-AUD-01 las 109 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 109 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

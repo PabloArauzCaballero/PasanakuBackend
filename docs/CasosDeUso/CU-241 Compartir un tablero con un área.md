@@ -51,7 +51,7 @@ El área ve el armado. Los valores los sigue decidiendo CU-98 en cada lectura.
 
 ```ts
 export const EntradaCU241 = z.object({
-  areas: z.array(z.enum(['FINANCIERO','COMERCIAL','SISTEMAS'])).max(10),
+  areas: z.array(z.enum(['FINANCIERO','CONTABILIDAD','RIESGOS','CUMPLIMIENTO','OPERACIONES','SOPORTE','MARKETING','COMERCIAL','SISTEMAS'])).max(10),
   version: z.number().int().min(1),
 }).strict()
 ```

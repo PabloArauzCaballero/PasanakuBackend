@@ -42,7 +42,7 @@ class CU11DespachoDeRetirosTest extends BaseDeBilletera {
                 new ColaDeRetirosRepositorio(),
                 FlujosDePrueba.retiros(proveedor),
                 proveedor,
-                new BanderaDeRetirosDeSocio(true));
+                new BanderaDeRetirosDeSocio(false)); // los de personas salen con la de negocios apagada
     }
 
     @AfterEach

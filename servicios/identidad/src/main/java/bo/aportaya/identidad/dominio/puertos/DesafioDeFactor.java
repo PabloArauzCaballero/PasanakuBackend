@@ -26,9 +26,9 @@ public interface DesafioDeFactor {
 
     /**
      * El codigo por correo para algo que la persona pidio con su sesion abierta: a ella se le puede decir si no salio y desde
-     * cuando volver a pedirlo. {@code deDinero}: confirma una operacion, y gasta de la parte de correos que es solo para eso.
+     * cuando volver a pedirlo. El correo nombra el acto ({@code proposito}). {@code deDinero}: confirma una operacion, y gasta de la parte de correos que es solo para eso.
      */
-    default Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
+    default Emision emitirPorCorreo(UUID usuarioId, String destino, String proposito, boolean deDinero) {
         return Emision.salio(emitir(usuarioId, "CORREO", destino));
     }
 

@@ -1,0 +1,80 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verVersionesDePagina",
+  "metodo": "get",
+  "ruta": "/paginas-de-enlaces/{paginaId}/versiones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "versionId": "31b3c70a-1333-4748-8280-804244e70e52",
+            "numero": 1,
+            "estado": "PENDIENTE",
+            "via": "LISTA_PERMITIDA",
+            "restauradaDe": 1,
+            "bloques": [
+              {
+                "tipo": "TITULO",
+                "texto": "texto",
+                "destino": "destino"
+              }
+            ],
+            "propuestaPor": "a99effad-a0db-41fb-8945-2e564a7ad1a8",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "0c962e57-8708-481d-8b9e-464a939e9674",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoDecision": "motivoDecision",
+            "esPropia": true
+          }
+        ],
+        "proximoNumero": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoNumero": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "versionId": "31b3c70a-1333-4748-8280-804244e70e52",
+            "numero": 1,
+            "estado": "PENDIENTE",
+            "via": "LISTA_PERMITIDA",
+            "restauradaDe": 1,
+            "bloques": [
+              {
+                "tipo": "TITULO",
+                "texto": "texto",
+                "destino": "destino"
+              }
+            ],
+            "propuestaPor": "a99effad-a0db-41fb-8945-2e564a7ad1a8",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "0c962e57-8708-481d-8b9e-464a939e9674",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoDecision": "motivoDecision",
+            "esPropia": true
+          }
+        ],
+        "proximoNumero": 1
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU186-09",
+        "mensaje": "Pagina no encontrada",
+        "detalle": {},
+        "trazaId": "traza-verVersionesDePagina-rechazo"
+      }
+    }
+  }
+}

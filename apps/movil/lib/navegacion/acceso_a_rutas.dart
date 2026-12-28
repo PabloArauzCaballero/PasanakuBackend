@@ -5,12 +5,19 @@ enum AccesoDeRuta { soloSinSesion, publica, privada }
 /// Recuperar la clave sin haber ingresado (CU-09 §4).
 const rutaDeClaveOlvidada = '/ingreso/clave-olvidada';
 
+/// La misma salida para quien perdió el teléfono o el correo (CU-09 §4b).
+const rutaDeRecuperarConAyuda = '/ingreso/recuperar-con-ayuda';
+
+/// Con sesión: frenar una recuperación de MI cuenta que no pedí.
+const rutaDeFrenarRecuperacion = '/identidad/recuperacion';
+
 const _soloSinSesion = <String>{
   '/portada',
   '/tour',
   '/ingreso',
   '/registro',
   rutaDeClaveOlvidada,
+  rutaDeRecuperarConAyuda,
 };
 const rutaDeVerificacionDeSesion = '/sesion/verificacion';
 
@@ -47,6 +54,19 @@ bool exigeIdentidadVerificada(String ruta) {
   return _exigenIdentidad.any((r) => r.hasMatch(camino));
 }
 
+/// Lo único que ve una cuenta suspendida (CU-134). Lo demás el servidor lo rechaza: en vez de un error
+/// suelto, lleva acá.
+const rutaDeCuentaSuspendida = '/cuenta/suspendida';
+
+/// Lista cerrada: una ruta nueva queda afuera hasta que alguien la sume.
+final _conCuentaSuspendida = <RegExp>[
+  RegExp(r'^/cuenta/suspendida(/|$)'),
+  RegExp(r'^/pasanaku/expedientes(/|$)'),
+  RegExp(r'^/pasanaku/obligaciones/[^/]+/aportar$'),
+  // Solo se llega si el servidor lo abre: el botón lo pregunta antes (CU-160).
+  RegExp(r'^/soporte/tickets(/|$)'),
+];
+
 const _publicas = <String>{
   '/identidad/mfa',
   '/identidad/verificacion-basica',
@@ -64,6 +84,8 @@ AccesoDeRuta accesoDe(String ruta) {
   final camino = Uri.parse(ruta).path;
   if (_soloSinSesion.contains(camino)) return AccesoDeRuta.soloSinSesion;
   if (camino.startsWith('/pasanaku/unirse/')) return AccesoDeRuta.publica;
+  // CU-188: quien abre un enlace corto no tiene por qué tener cuenta.
+  if (camino.startsWith('/enlace/')) return AccesoDeRuta.publica;
   if (_publicas.contains(camino)) return AccesoDeRuta.publica;
   return AccesoDeRuta.privada;
 }
@@ -72,6 +94,7 @@ String? decidirRuta({
   required EstadoDeSesion estado,
   required Uri destino,
   bool requiereVerificacion = false,
+  bool limitada = false,
 }) {
   final acceso = accesoDe(destino.toString());
   switch (estado) {
@@ -85,6 +108,14 @@ String? decidirRuta({
         queryParameters: {'volver': destino.toString()},
       ).toString();
     case EstadoDeSesion.activa:
+      final permitida = _conCuentaSuspendida.any(
+        (r) => r.hasMatch(destino.path),
+      );
+      if (limitada) return permitida ? null : rutaDeCuentaSuspendida;
+      // Ya no está suspendida: esa pantalla no tiene nada que decirle.
+      if (destino.path.startsWith(rutaDeCuentaSuspendida)) {
+        return '/billetera/inicio';
+      }
       // Sin la identidad verificada se entra igual a la app: el aviso del shell lo
       // dice. Encerrar a la persona en una pantalla con «Salir» como única salida
       // era lo que la hacía desinstalar la app. La verificación se pide recién al

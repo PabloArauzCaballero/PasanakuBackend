@@ -1,0 +1,29 @@
+{
+  "servicio": "identidad",
+  "operacion": "verFotoDeRecuperacionAsistida",
+  "metodo": "get",
+  "ruta": "/recuperaciones-asistidas/{id}/fotos/{cara}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU09-14",
+        "mensaje": "Cuenta en espera",
+        "detalle": {},
+        "trazaId": "traza-verFotoDeRecuperacionAsistida-rechazo"
+      }
+    }
+  }
+}

@@ -147,20 +147,30 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                   ),
                   // «Aportar» es pagar algo que vence: la única acción en naranja (A2).
                   // El verbo con la cifra del SERVIDOR; sin cuota válida, apagado con motivo.
-                  child: Boton(
-                    texto: c != null && c.pagada
-                        ? TextosDelAporte.yaPagaste
-                        : (importe == null
-                              ? TextosDelAporte.aportarCuota
-                              : TextosDeConversion.aportarCon(importe)),
-                    variante: BotonVariante.urgencia,
-                    expandido: true,
-                    cargando: estado.isLoading,
-                    motivoDeBloqueo: motivo,
-                    onPressed: motivo != null
-                        ? null
-                        : () => ref.read(cobrar.notifier).pagar(),
-                  ),
+                  // Con un pago en proceso no hay nada que pagar: se vuelve a mirar cómo quedó.
+                  child: c != null && c.pagoEnProceso
+                      ? Boton(
+                          texto: TextosDelAporte.verComoQuedo,
+                          variante: BotonVariante.secundario,
+                          expandido: true,
+                          cargando: cuota.isLoading,
+                          onPressed: () =>
+                              ref.invalidate(obligacionProvider(id)),
+                        )
+                      : Boton(
+                          texto: c != null && c.pagada
+                              ? TextosDelAporte.yaPagaste
+                              : (importe == null
+                                    ? TextosDelAporte.aportarCuota
+                                    : TextosDeConversion.aportarCon(importe)),
+                          variante: BotonVariante.urgencia,
+                          expandido: true,
+                          cargando: estado.isLoading,
+                          motivoDeBloqueo: motivo,
+                          onPressed: motivo != null
+                              ? null
+                              : () => ref.read(cobrar.notifier).pagar(),
+                        ),
                 ),
             ],
           ),

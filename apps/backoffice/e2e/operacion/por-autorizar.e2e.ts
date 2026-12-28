@@ -15,12 +15,14 @@ const asiento = [
 const reverso = (n: number, p: object) => ({ ...base, solicitudId: ID(n), transaccionOriginalId: ID(n + 40), tipoDeTransaccion: 'APORTE_A_GRUPO', ocurridaEn: base.solicitadaEn, tipo: 'ERROR_OPERATIVO', motivo: 'Se cobró dos veces la misma cuota de diciembre por un corte.', monto: '1250.00', yaDevuelto: '0.00', queda: '1250.00', dejaRestitucion: false, contraAsiento: asiento, ...p })
 const DATOS: Record<string, object[]> = {
   '/billetera/reversos/pendientes': [reverso(1, {}), reverso(2, { impedimento: 'LA_PEDISTE', monto: '80.00' }), reverso(3, { dejaRestitucion: true, contraAsiento: [], monto: '35.50' })],
-  '/comisiones/devoluciones/pendientes': [{ ...base, devolucionId: ID(11), devengoId: ID(51), motivo: 'RECLAMO_PROCEDENTE', detalle: 'El reclamo salió a favor de la persona.', forma: 'ABONO_BILLETERA', monto: '10.00', cobrado: '18.00', yaDevuelto: '10.00', queda: '8.00', impedimento: 'NO_QUEDA' }],
+  '/comisiones/devoluciones/pendientes': [{ ...base, devolucionId: ID(11), devengoId: ID(51), motivo: 'RECLAMO_PROCEDENTE', detalle: 'El reclamo salió a favor de la persona.', forma: 'ABONO_BILLETERA', monto: '10.00', cobrado: '18.00', yaDevuelto: '10.00', queda: '8.00', impedimento: 'NO_QUEDA', reclamoId: ID(70) }],
   '/pagos/reembolsos/pendientes': [{ reembolsoId: ID(21), pagoId: ID(61), motivo: 'DUPLICADO', solicitadoPor: ID(30), solicitadoEn: base.solicitadaEn, moneda: 'BOB', monto: '40.00', montoDelPago: '100.00', otrosReembolsos: '35.00', queda: '25.00' }],
 }
 
 async function doble(page: Page, datos: Record<string, object[] | null>): Promise<string[]> {
   const escritos: string[] = []
+  // La fecha límite del reclamo del que nació una comisión: falta poco, así que alarma.
+  await page.route(/\/api\/v1\/reclamos\/limites/, (route) => route.fulfill({ json: [{ reclamoId: ID(70), limiteVigente: '2099-01-10T23:00:00Z', abierto: true, porVencer: true }] }))
   await page.route(/\/api\/v1\/(billetera\/reversos|comisiones\/devoluciones|pagos\/reembolsos)\//, async (route) => {
     const ruta = new URL(route.request().url()).pathname.replace(/^.*\/api\/v1/, '')
     if (route.request().method() === 'POST') {
@@ -39,6 +41,7 @@ test('autorizar con teclado: confirma, sale un solo pedido y vuelve a la lista s
   await navegarSinRecargar(page, '/operacion/por-autorizar')
   const tarjetas = page.locator('ap-tarjeta-de-pendiente')
   await expect(tarjetas).toHaveCount(5)
+  await expect(tarjetas.filter({ hasText: 'Nació de un reclamo sin contestar' })).toContainText('Por vencer')
   const boton = tarjetas.first().getByRole('button', { name: 'Autorizar' })
   await boton.focus()
   await page.keyboard.press('Enter')

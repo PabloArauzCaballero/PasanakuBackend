@@ -84,7 +84,11 @@ final class MapeoDeListados {
                 .sinAutor(f.sinAutor())
                 .anulacionPendiente(f.anulacionPendiente())
                 .sinAsignar(f.sinAsignar())
+                .ivaDeclarado(f.ivaDeclarado().map(MapeoDeListados::dinero).orElse(null))
+                .esperaSegundaAprobacion(f.esperaSegunda())
+                .compraPartida(f.compraPartida().map(MapeoDeListados::dinero).orElse(null))
                 .anulacionSinAsentar(f.anulacionSinAsentar())
+                .pagoPorReemplazar(f.pagoPorReemplazar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -99,6 +103,7 @@ final class MapeoDeListados {
                 .estado(CuentaPorCobrarEnLista.EstadoEnum.fromValue(c.estado()))
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
+                .acreditado(dinero(c.acreditado()))
                 .anulacionPendiente(c.anulacionPendiente())
                 .abiertaPorLaSesion(c.abiertaPorLaSesion())
                 .sinAutor(c.sinAutor())

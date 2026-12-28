@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../dominio/diagnostico_api.dart';
 import '../pantallas/alianzas/rutas.dart';
+import '../pantallas/enlaces/rutas.dart';
 import '../pantallas/billetera/rutas.dart';
 import '../pantallas/conversaciones/rutas.dart';
+import '../pantallas/cuenta_suspendida/rutas_de_cuenta_suspendida.dart';
 import '../pantallas/identidad/rutas.dart';
 import '../pantallas/identidad/pantalla_estado_de_verificacion.dart';
 import '../pantallas/identidad/pantalla_identidad_requerida.dart';
@@ -49,6 +51,7 @@ GoRouter crearEnrutador({
             estado: sesion.estado,
             destino: destino,
             requiereVerificacion: sesion.requiereVerificacion,
+            limitada: sesion.limitada,
           ) ??
           interna;
     },
@@ -106,6 +109,7 @@ GoRouter crearEnrutador({
           ),
         ],
       ),
+      ...rutasEnlaces,
       // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
       // de tener sesión, y una barra de pestañas debajo de un formulario de acceso
       // ofrece destinos a los que todavía no se puede ir.
@@ -131,6 +135,7 @@ GoRouter crearEnrutador({
         name: 'identidad.verificar',
         builder: (context, state) => const PantallaVerificarIdentidad(),
       ),
+      ...rutasDeCuentaSuspendida,
       ...rutasDeInvitacion,
       // El escáner de pagar va arriba, como el de la barra: dentro de una pestaña la cámara
       // seguiría prendida al cambiar a otra (la rama queda montada por detrás).

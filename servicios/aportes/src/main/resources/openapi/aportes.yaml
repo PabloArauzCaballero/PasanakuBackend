@@ -81,7 +81,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.14.0
+  version: 4.15.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -253,6 +253,10 @@ paths:
             B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
             `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
             su `codigo` no es de un CU). No se solicita nada.
+        '503':
+          description: >-
+            `AP-CU19-11`: el dueño del caso de `origen` no contestó y no se puede comprobar que sea de quien pide.
+            No se pide nada; se reintenta (`Retry-After`).
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
         # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
@@ -366,7 +370,7 @@ paths:
       summary: Los proveedores de pago dados de alta, por prioridad
       description: >-
         Solo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y
-        codigo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+        codigo. Exige TABLERO_SISTEMAS_VER.
       responses:
         '200':
           description: Los proveedores
@@ -377,7 +381,7 @@ paths:
                 maxItems: 200
                 items: { $ref: '#/components/schemas/ProveedorDePagoResumen' }
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           description: Sin sesion
     post:
@@ -536,8 +540,7 @@ paths:
       summary: Los ultimos webhooks recibidos de las pasarelas
       description: >-
         Solo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve
-        el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER
-        o AUDITORIA_LEER.
+        el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
       responses:
@@ -552,7 +555,7 @@ paths:
         '400':
           description: limite fuera de su dominio
         '403':
-          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+          description: Sin TABLERO_SISTEMAS_VER
         '401':
           description: Sin sesion
 
@@ -1721,6 +1724,17 @@ components:
           # DESCARGO_ACEPTADO no se ofrece aca: lo pone el servidor en `pedirDevolucionDeRecargo`. El CU-19 nombra otros tres que
           # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
+        origen: { $ref: '#/components/schemas/CasoDeOrigenDelReembolso' }
+    CasoDeOrigenDelReembolso:
+      type: object
+      additionalProperties: false
+      required: [clase, id]
+      description: >-
+        El reclamo o el caso de soporte desde el que se pide. Tiene que ser de quien pide (422 `AP-CU19-10`); si su dueño no
+        contesta no se pide (503 `AP-CU19-11`). Si el reembolso se rechaza, el caso se entera. Sin caso no se manda.
+      properties:
+        clase: { type: string, enum: [RECLAMO, TICKET] }
+        id: { type: string, format: uuid }
     SalidaReembolso:
       type: object
       additionalProperties: false

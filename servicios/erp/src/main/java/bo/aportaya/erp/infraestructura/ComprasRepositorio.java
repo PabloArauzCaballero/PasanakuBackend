@@ -39,7 +39,8 @@ public class ComprasRepositorio {
             String moneda,
             UUID registradaPor,
             UUID correccionDe,
-            UUID cuentaGastoId) {
+            UUID cuentaGastoId,
+            BigDecimal ivaDeclarado) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -60,6 +61,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("registrada_por", UUID.class), registradaPor)
                 .set(DSL.field("correccion_de", UUID.class), correccionDe)
                 .set(DSL.field("cuenta_gasto_id", UUID.class), cuentaGastoId)
+                .set(DSL.field("iva_declarado", BigDecimal.class), ivaDeclarado)
                 .execute();
         return id;
     }
@@ -101,6 +103,8 @@ public class ComprasRepositorio {
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
                        f.orden_compra_id IS NOT NULL AS con_orden,
                        coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
+                       erp.fn_ctb_espera_segunda(f.id) AS espera_segunda,
+                       (SELECT s.aprobada_por FROM erp.segunda_aprobacion_factura s WHERE s.factura_proveedor_id = f.id) AS segunda,
                        erp.fn_ctb_autor('FACTURA', f.id) AS registrada_por,
                        erp.fn_ctb_autor('ORDEN', f.orden_compra_id) AS solicitada_por,
                        erp.fn_ctb_autor('PROVEEDOR', f.tercero_comercial_id) AS proveedor_creado_por
@@ -126,11 +130,13 @@ public class ComprasRepositorio {
                 pagado,
                 factura.get("estado", String.class),
                 factura.get("anulacion_pendiente", Boolean.class),
+                factura.get("espera_segunda", Boolean.class),
                 new FacturaBloqueada.Personas(
                         factura.get("registrada_por", UUID.class),
                         factura.get("solicitada_por", UUID.class),
                         factura.get("proveedor_creado_por", UUID.class),
                         factura.get("aprobada_por", UUID.class),
+                        factura.get("segunda", UUID.class),
                         factura.get("con_orden", Boolean.class))));
     }
 
@@ -143,17 +149,50 @@ public class ComprasRepositorio {
                 .execute();
     }
 
+    /** La otra firma de una compra grande (R-CTB-55). */
+    public void aprobarOtraVez(DSLContext dsl, UUID facturaId, UUID aprobadaPor, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("erp", "segunda_aprobacion_factura")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("factura_proveedor_id", UUID.class), facturaId)
+                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("aprobada_en", OffsetDateTime.class), ahora)
+                .execute();
+    }
+
+    /** Si la aprobacion recien escrita pide otra firma: lo decide la base, contra el tope de hoy. */
+    public boolean esperaSegunda(DSLContext dsl, UUID facturaId) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_espera_segunda(?)", facturaId).get(0, Boolean.class);
+    }
+
     /** Si ese comprobante ya respalda otro pago, comparado como lo compara la base (R-CTB-16). */
-    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante) {
+    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante, UUID salvoElPago) {
         return dsl.fetchOne(
                         """
                         SELECT EXISTS (SELECT 1 FROM erp.pago_a_proveedor
                                         WHERE forma_pago = ?
-                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?))
+                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?)
+                                          AND id IS DISTINCT FROM ?::uuid)
                         """,
                         formaPago,
-                        numeroComprobante)
+                        numeroComprobante,
+                        salvoElPago)
                 .get(0, Boolean.class);
+    }
+
+    /** El pago de esa factura que falta volver a cargar (R-CTB-57). Si hay dos, el del mismo comprobante; si no, el mas viejo. */
+    public Optional<UUID> pagoPorReemplazar(DSLContext dsl, UUID facturaId, String formaPago, String comprobante) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT p.id FROM erp.pago_a_proveedor p
+                 WHERE p.factura_proveedor_id = ? AND erp.fn_ctb_pago_por_reemplazar(p.id)
+                 ORDER BY (p.forma_pago = ? AND erp.fn_ctb_normalizar(p.numero_comprobante) = erp.fn_ctb_normalizar(?)) DESC NULLS LAST,
+                          p.fecha_pago, p.id
+                 LIMIT 1
+                """,
+                        facturaId,
+                        formaPago,
+                        comprobante))
+                .map(f -> f.get(0, UUID.class));
     }
 
     /**
@@ -210,6 +249,7 @@ public class ComprasRepositorio {
             String numeroComprobante,
             UUID autorizadoPor,
             UUID claveIdempotencia,
+            UUID reemplazaA,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -223,11 +263,25 @@ public class ComprasRepositorio {
                 .set(DSL.field("numero_comprobante", String.class), numeroComprobante)
                 .set(DSL.field("autorizado_por", UUID.class), autorizadoPor)
                 .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
+                .set(DSL.field("reemplaza_a", UUID.class), reemplazaA)
                 .execute();
 
         // La factura NO se toca: es append-only. Su estado se deriva de la suma de sus
         // pagos, y esa suma es la que manda.
         return id;
+    }
+
+    /** Hasta cuando no entra ese pago porque el proveedor cambio su cuenta (R-CTB-60). */
+    public Optional<OffsetDateTime> esperaDeLaCuenta(
+            DSLContext dsl, UUID facturaId, BigDecimal monto, UUID reemplazaA) {
+        return Optional.ofNullable(
+                dsl.fetchOne("SELECT erp.fn_ctb_espera_de_la_cuenta(?, ?, ?::uuid)", facturaId, monto, reemplazaA)
+                        .get(0, OffsetDateTime.class));
+    }
+
+    public boolean intervinoEnLaCuenta(DSLContext dsl, UUID facturaId, UUID persona) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_intervino_en_la_cuenta(?, ?)", facturaId, persona)
+                .get(0, Boolean.class);
     }
 
     public record Pago(

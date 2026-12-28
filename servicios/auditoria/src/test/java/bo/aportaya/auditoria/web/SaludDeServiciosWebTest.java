@@ -117,7 +117,7 @@ class SaludDeServiciosWebTest {
     }
 
     @Test
-    @DisplayName("estado · AUDITORIA_LEER también la ve")
+    @DisplayName("estado · auditoría entra con TABLERO_SISTEMAS_VER; con AUDITORIA_LEER sola, 403")
     void auditor() throws Exception {
         when(salud.consultar())
                 .thenReturn(new SaludDeServicios.Salida(
@@ -125,7 +125,10 @@ class SaludDeServiciosWebTest {
                         List.of(),
                         java.util.Map.of(),
                         new java.math.BigDecimal("99.5")));
-        mvc.perform(get("/indicadores/operacion/servicios").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/indicadores/operacion/servicios").with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/indicadores/operacion/servicios")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk());
     }
 

@@ -124,7 +124,8 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H4.S2.M11 | 24 horas de espera para una cuenta nueva (decisión del usuario): unidad, borde y cómo se carga | 23:59 rechaza, 24:00 deja, y el rechazo dice desde cuándo | `:servicios:nucleo-financiero:integrationTest --tests '*CU11RetiroRechazado*'` PASS | TODO: PR siguiente |
 | H4.S2.M12 | Segunda confirmación al pagar una cuota con saldo (`PAGO_CUOTA`, decisión del usuario) | Sin ella no se mueve saldo | pruebas de `aportes` e identidad | TODO: PR siguiente |
 | H4.S2.M6 | Encender los dos interruptores en TEST: la omisión de `docker-compose.coolify.yml` pasa a `true` | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | TODO: escrito en la rama `…-h7`. **Quién:** E1 abre el PR y F1 lo fusiona. **Cuándo:** junto con la app de E2 (`-h3`), la de E4 (`-h2`) y `publicidad` de E3, y con el pacto publicidad → nucleo en verde. Antes, una app vieja no sabría pedir el código |
-| H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | TODO: PR aparte, después de que E7 se fusione |
+| H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | HECHO (`docs/trabajo/2026-12-27-cierre-dinero/evidencia/m7-correo.txt`) |
+| H4.S2.M18 | Transferir: distinguir «no se pudo comprobar» de «no existe», rechazar transferirse a una misma y mensajes claros para importe cero o texto inválido (P2 de A1) | Cada caso con su mensaje | servidor: `*ResolverDestino*` (plan e1-transferir-claro); app: `flutter test test/widget/pantalla_transferir_test.dart` PASS | HECHO (`docs/trabajo/2026-12-27-cierre-dinero/evidencia/m6-transferir.txt`) |
 
 ## H5 — Libro de asientos para operadores
 **CA:** Un operador con permiso filtra por operación, fecha y cuenta, pagina sin repetir y su lectura queda registrada.
@@ -145,7 +146,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 |---|---|---|---|---|
 | H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
 | H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: al día gateway, compose, postman, catálogos, simulado, flujos y clientes Dart; 32 esquemas de eventos con deriva que ya estaban en `dev` |
-| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12, M6 y M7 |
+| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12 y M6 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

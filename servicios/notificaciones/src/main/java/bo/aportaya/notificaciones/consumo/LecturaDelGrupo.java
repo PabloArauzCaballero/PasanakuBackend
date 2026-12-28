@@ -67,6 +67,27 @@ final class LecturaDelGrupo {
         return LecturaDeMovimientos.deDinero(tipo, "usuarioId", "transaccionId", cuerpo, agregado);
     }
 
+    /** Soporte o Riesgos frenaron una votacion: uno por integrante. El evento no trae quien fue ni por que, y el aviso tampoco. */
+    static List<Aviso> votacionFrenada(JsonNode cuerpo) {
+        String que =
+                switch (LecturaDeMovimientos.texto(cuerpo, "tipo")) {
+                    case "TRASPASO_CUPO" -> "cambiar quién ocupa un lugar";
+                    case "DISOLUCION" -> "terminar el grupo antes de tiempo";
+                    default -> throw new IllegalArgumentException("tipo de votacion fuera del pacto");
+                };
+        JsonNode personas = cuerpo.path("usuarioIds");
+        if (!personas.isArray()) {
+            throw new IllegalArgumentException("usuarioIds no cumple el pacto");
+        }
+        Map<String, String> variables = Map.of(
+                "grupo", LecturaDeMovimientos.texto(cuerpo, "grupoNombre").strip(), "que", que);
+        Set<UUID> unicas = new LinkedHashSet<>();
+        personas.forEach(p -> unicas.add(UUID.fromString(p.asText())));
+        return unicas.stream()
+                .map(p -> new Aviso("VOTACION_FRENADA", p, variables))
+                .toList();
+    }
+
     private static LocalDate dia(JsonNode c, String campo) {
         try {
             return LocalDate.parse(LecturaDeMovimientos.texto(c, campo));

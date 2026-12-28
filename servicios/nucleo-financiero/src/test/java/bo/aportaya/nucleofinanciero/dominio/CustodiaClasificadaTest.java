@@ -60,7 +60,8 @@ class CustodiaClasificadaTest {
             // (R-CTB-24).
             "PAGO_PROVEEDOR",
             "CUENTA_POR_COBRAR",
-            "COBRO_ERP");
+            "COBRO_ERP",
+            "NOTA_DE_CREDITO");
 
     private static final Set<String> CUENTAS_LOGICAS = Set.of(
             "FONDO_DE_GARANTIA",

@@ -49,6 +49,9 @@ class AtencionPermisoWebTest {
     private CU161Atender atender;
 
     @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega resolver;
+
+    @MockitoBean
     private CU153EmitirBoleto boletos;
 
     private static final String REASIGNACION = "{\"operadorId\":\"" + OP + "\",\"motivo\":\"turno\"}";
@@ -114,6 +117,11 @@ class AtencionPermisoWebTest {
                             .with(quien)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(ESTADO))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post("/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/resolucion")
+                            .with(quien)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"un motivo largo\"}"))
                     .andExpect(status().isForbidden());
             mvc.perform(get("/conversaciones/soporte/atencion/tickets/" + T + "/notas")
                             .with(quien))

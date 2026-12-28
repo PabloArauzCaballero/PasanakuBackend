@@ -14,6 +14,7 @@ import {
   type ResultadoReclamo,
   type SalidaRespuestaReclamo,
 } from '../dominio/cu52-reclamos'
+import { tareasDeReclamo } from '../dominio/cu52-tareas'
 import { textosReclamos } from './textos'
 
 const T = textosReclamos.respuesta
@@ -40,6 +41,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
         <h3>{{ T.queReclamo }}</h3>
         <p class="descripcion">{{ ficha()!.descripcion }}</p>
       }
+      @if (tarea()) { <ap-alerta tono="aviso">{{ tarea() }}</ap-alerta> }
       <p>{{ T.consecuencia }}</p>
       @if (aviso()) { <ap-alerta [tono]="sinConfirmar() ? 'aviso' : 'error'">{{ aviso() }}</ap-alerta> }
       <fieldset class="bloque" [disabled]="enviando()">
@@ -71,6 +73,8 @@ export class RespuestaAReclamo implements OnInit {
   private readonly consultar = crearConsultarReclamo()
   private readonly responder = crearResponderReclamo()
   protected readonly opciones: OpcionDeRadio[] = (Object.keys(T.resultados) as ResultadoReclamo[]).map((v) => ({ valor: v, texto: T.resultados[v] }))
+  private readonly tareas = tareasDeReclamo()
+  protected readonly tarea = signal('')
   protected readonly ficha = signal<FichaDeReclamo | null>(null)
   protected readonly fichaError = signal<ErrorTraducido | null>(null)
   protected readonly resultado = signal<string | null>(null)
@@ -84,6 +88,11 @@ export class RespuestaAReclamo implements OnInit {
   protected readonly sinConfirmar = signal(false)
 
   ngOnInit(): void {
+    // Antes de contestar «te lo devolvemos»: si una devolución de este reclamo ya se rechazó, se dice acá.
+    this.tareas.pedir(undefined, this.reclamo().reclamoId).then(
+      (p) => this.tarea.set(p.items.length ? T.devolucionRechazada : ''),
+      () => this.tarea.set(T.sinComprobarRechazos),
+    )
     this.consultar(this.reclamo().reclamoId).subscribe({ next: (f) => this.ficha.set(f), error: (e: ErrorTraducido) => this.fichaError.set(e) })
   }
 
@@ -129,6 +138,7 @@ export class RespuestaAReclamo implements OnInit {
       return
     }
     if (e.codigo === 'AP-CU52-03') return this.errorDevolucion.set(T.faltaReparacion)
+    if (e.codigo === 'AP-CU52-10') return this.errorDevolucion.set(e.mensaje)
     this.aviso.set(e.codigo === 'AP-CU52-06' ? T.yaCerrado : e.mensaje)
   }
 }

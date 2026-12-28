@@ -2,15 +2,23 @@ package bo.aportaya.plataforma.mensajeria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.consumer.Consumer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 
 /**
@@ -142,6 +150,78 @@ class ReprocesoDeColaMuertaKafkaTest {
             assertThat(INTENTOS_BUCLE.get()).isEqualTo(4);
             assertThat(muertos.getAsDouble()).isEqualTo(4.0);
         });
+    }
+
+    @Test
+    @DisplayName(
+            "B-13: Dado un mensaje que cae en la cola muerta DURANTE la corrida · Cuando la corrida lo lee · Entonces no lo confirma y la proxima lo republica")
+    void loQueCaeDuranteLaCorridaQuedaParaLaProxima() {
+        String topico = "prueba.dlt.durante." + UUID.randomUUID();
+        String muerta = topico + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA;
+        ColaMuertaKafkaTest.contexto().run(ctx -> {
+            assertThat(ctx).hasNotFailed();
+            @SuppressWarnings("unchecked")
+            KafkaTemplate<Object, Object> plantilla = ctx.getBean(KafkaTemplate.class);
+            try (var admin = Admin.create(
+                    Map.of("bootstrap.servers", (Object) BaseDePrueba.kafka().getBootstrapServers()))) {
+                admin.createTopics(List.of(new NewTopic(muerta, 2, (short) 1)))
+                        .all()
+                        .get(30, TimeUnit.SECONDS);
+            }
+            caer(plantilla, muerta, 0);
+            caer(plantilla, muerta, 1);
+            ConsumerFactory<?, ?> reales = ctx.getBean(ConsumerFactory.class);
+            // Otros dos caen en la particion 0 justo despues de que la corrida fijo su limite.
+            var reproceso = new ReprocesoDeColaMuerta(
+                    plantilla,
+                    alFijarElLimite(reales, () -> {
+                        caer(plantilla, muerta, 0);
+                        caer(plantilla, muerta, 0);
+                    }),
+                    3,
+                    null);
+
+            assertThat(reproceso.reprocesar(topico, Duration.ofSeconds(60)))
+                    .isEqualTo(new ReprocesoDeColaMuerta.Resultado(2, 0));
+
+            var siguiente = ctx.getBean(ReprocesoDeColaMuerta.class);
+            assertThat(siguiente.reprocesar(topico, Duration.ofSeconds(60)))
+                    .as("los dos que cayeron durante la corrida anterior")
+                    .isEqualTo(new ReprocesoDeColaMuerta.Resultado(2, 0));
+            assertThat(siguiente.reprocesar(topico, Duration.ofSeconds(15)))
+                    .isEqualTo(new ReprocesoDeColaMuerta.Resultado(0, 0));
+        });
+    }
+
+    private static void caer(KafkaTemplate<Object, Object> plantilla, String muerta, int particion) throws Exception {
+        plantilla.send(muerta, particion, "agregado-1", "{}").get(30, TimeUnit.SECONDS);
+    }
+
+    /** La fabrica real; su consumidor corre {@code durante} apenas entrega los offsets finales. */
+    private static ConsumerFactory<?, ?> alFijarElLimite(ConsumerFactory<?, ?> reales, Accion durante) {
+        return interceptar(
+                ConsumerFactory.class,
+                reales,
+                "createConsumer",
+                lector -> interceptar(Consumer.class, lector, "endOffsets", fin -> {
+                    durante.correr();
+                    return fin;
+                }));
+    }
+
+    private interface Accion {
+        void correr() throws Exception;
+    }
+
+    private interface Cambio {
+        Object de(Object resultado) throws Exception;
+    }
+
+    private static <T> T interceptar(Class<T> tipo, Object real, String metodo, Cambio cambio) {
+        return tipo.cast(Proxy.newProxyInstance(tipo.getClassLoader(), new Class<?>[] {tipo}, (p, m, args) -> {
+            Object resultado = m.invoke(real, args);
+            return m.getName().equals(metodo) ? cambio.de(resultado) : resultado;
+        }));
     }
 
     /** Espera por condicion (regla 80.3.4), con tope. */

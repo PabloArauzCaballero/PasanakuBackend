@@ -44,7 +44,10 @@ persona no debe ver nunca.
    después de haberle escrito. Cambiar la prioridad corre los vencimientos por la diferencia. Horario y tiempos son configuración con **valores de prueba**.
 7. **Un ticket no es un reclamo.** El reclamo formal sigue en `cumplimiento` (CU-52), con su número, su plazo legal y
    su segunda instancia. Un ticket no lo reemplaza ni lo convierte solo.
-8. `auditoria.ticket_soporte` queda superada. La retira su dueño con el mecanismo `CONTRAER_*`; acá no se toca.
+8. **El reclamo de entrega de un negocio cuelga de un ticket del cliente** ([[CU-162 Resolver el reclamo de entrega de un negocio]]).
+   Reusa el hilo, el plazo guardado, la alarma y los avisos. `conversaciones` lleva el caso y la decisión de una persona;
+   `publicidad` habla con el núcleo, que congela la retención y ejecuta. Acá no se mueve dinero.
+9. `auditoria.ticket_soporte` queda superada. La retira su dueño con el mecanismo `CONTRAER_*`; acá no se toca.
 
 ## Motivo
 

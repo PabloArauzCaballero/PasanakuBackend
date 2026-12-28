@@ -153,6 +153,8 @@ export function conUnidad(valor: string, unidad: string): string {
       return n === '1' ? '1 día' : `${n} días`
     case 'VECES':
       return n === '1' ? '1 vez' : `${n} veces`
+    case 'HORAS':
+      return n === '1' ? '1 hora' : `${n} horas`
     case 'MILISEGUNDOS':
       return `${n} ms`
     default:

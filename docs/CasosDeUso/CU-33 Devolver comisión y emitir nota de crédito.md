@@ -180,6 +180,10 @@ Entonces se rechaza con AP-CU33-06 y no sale plata ni nota de crédito
 Dado una devolución SOLICITADA
 Cuando otra persona del cargo la rechaza con su motivo
 Entonces queda RECHAZADA sin nota de crédito ni evento y no cambia más
+
+Dada una devolución pedida por un reclamo y otra sin reclamo
+Cuando otra persona mira lo pendiente
+Entonces solo la primera dice de qué reclamo nació
 ```
 
 ## Ver también

@@ -25,6 +25,8 @@ dependencies {
     implementation(project(":plataforma:comun-datos"))
     implementation(project(":plataforma:comun-web"))
     implementation(project(":plataforma:comun-mensajeria"))
+    // CU-212: el archivo de la factura va al servidor de archivos (ADR-034), no al disco del contenedor.
+    implementation(project(":plataforma:comun-archivos"))
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)

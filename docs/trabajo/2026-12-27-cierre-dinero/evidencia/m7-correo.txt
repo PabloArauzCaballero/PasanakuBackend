@@ -1,0 +1,4 @@
+M7 · el correo del código dice qué se autoriza (e1 H4.S2.M7) · 2026-12-27
+identidad: PlantillaCorreo*, DesafioPorCorreo*, GmailApi*, TodoLoQuePideTurno* (unidad) y
+CodigoDeConfirmacionRepositorio*, CupoDeCorreosRepositorio*, CU04StepUp* (base): exit 0.
+Sin el cambio (mandar el de entrar, y RETIRO sin texto propio): 2 rojas de 23.

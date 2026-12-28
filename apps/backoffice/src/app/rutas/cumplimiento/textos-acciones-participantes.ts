@@ -9,6 +9,8 @@ export const textosAcciones = {
       'Verás el dato completo una sola vez en esta pantalla. La lectura queda registrada con tu justificación.',
     motivo: 'Por qué necesitás verlo',
     revelado: (campo: string) => `${campo} completo`,
+    seBorra: (minutos: number) => `Se oculta en ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}.`,
+    vencido: 'La revelación venció. Si lo necesitás, pedilo de nuevo.',
   },
   decidir: {
     confirmar: 'Confirmar medida',

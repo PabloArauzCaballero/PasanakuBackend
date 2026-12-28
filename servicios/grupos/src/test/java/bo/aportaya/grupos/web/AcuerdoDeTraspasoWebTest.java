@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.FrenarVotacion;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -57,6 +58,9 @@ class AcuerdoDeTraspasoWebTest {
 
     @MockitoBean
     private Consultas consultas;
+
+    @MockitoBean
+    private FrenarVotacion frenar;
 
     private static final UUID PROPONENTE = UUID.fromString("c2200000-0000-4000-8000-000000000006");
 

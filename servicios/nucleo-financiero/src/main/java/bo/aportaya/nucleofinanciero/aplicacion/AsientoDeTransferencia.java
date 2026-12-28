@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -36,8 +37,12 @@ public class AsientoDeTransferencia {
         this.logicas = logicas;
     }
 
-    /** @param transaccionId la transaccion de billetera que va a existir: es el {@code origen_id} del asiento */
-    public UUID asentar(DSLContext dsl, UUID transaccionId, Dinero monto, ContextoSesion ctx) {
+    /**
+     * @param transaccionId la transaccion de billetera que va a existir: es el {@code origen_id} del asiento
+     * @param de la billetera de la que sale: es el auxiliar de la linea del debe
+     * @param a la billetera a la que entra: el de la linea del haber
+     */
+    public UUID asentar(DSLContext dsl, UUID transaccionId, Dinero monto, UUID de, UUID a, ContextoSesion ctx) {
         String codigo = logicas.codigoDe(SALDO_USUARIOS, monto.moneda())
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(24, 2),
@@ -45,8 +50,8 @@ public class AsientoDeTransferencia {
                                 + ": no se transfiere sin su asiento.",
                         Map.of("moneda", monto.moneda().name())));
         var partidas = List.of(
-                new Partida(codigo, monto.monto(), BigDecimal.ZERO, monto.moneda()),
-                new Partida(codigo, BigDecimal.ZERO, monto.monto(), monto.moneda()));
+                new Partida(codigo, monto.monto(), BigDecimal.ZERO, monto.moneda(), Optional.of(de)),
+                new Partida(codigo, BigDecimal.ZERO, monto.monto(), monto.moneda(), Optional.of(a)));
         // Sin el concepto que escribio la persona: es texto libre y el mayor no carga datos personales (regla 90.2).
         return cu24.ejecutar(
                         dsl,

@@ -47,23 +47,27 @@ public class ConsultarRetirosPendientes {
             // Ordenes de todos: la politica de fila solo le muestra a cada persona las suyas.
             var filas = Datos.comoSistema(dsl, () -> pendientes.listar(dsl, cursor, limite + 1));
             boolean hayMas = filas.size() > limite;
-            var items = filas.stream().limit(limite).map(this::conEspera).toList();
+            var items = filas.stream()
+                    .limit(limite)
+                    .map(r -> conEspera(r, ctx.usuarioId()))
+                    .toList();
             return new Pagina(items, hayMas ? Optional.of(items.getLast().retiro()) : Optional.empty());
         });
     }
 
-    private Espera conEspera(RetiroPendiente r) {
+    private Espera conEspera(RetiroPendiente r, UUID quienMira) {
         return new Espera(
                 r,
                 Math.max(
                         0,
                         Duration.between(r.solicitadoEn().toInstant(), reloj.ahora())
                                 .toHours()),
-                r.liberacion(negocios.salenDesde()));
+                r.liberacion(negocios.salenDesde()),
+                r.propuestaPor().filter(quienMira::equals).isPresent());
     }
 
     /** @param horas completas desde que se pidio. */
-    public record Espera(RetiroPendiente retiro, long horas, Liberacion liberacion) {}
+    public record Espera(RetiroPendiente retiro, long horas, Liberacion liberacion, boolean propuestaPropia) {}
 
     public record Pagina(List<Espera> items, Optional<RetiroPendiente> ultimo) {}
 }

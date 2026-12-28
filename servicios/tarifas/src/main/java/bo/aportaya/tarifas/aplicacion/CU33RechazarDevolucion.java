@@ -5,11 +5,16 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
 import bo.aportaya.tarifas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.tarifas.infraestructura.RechazoDeDevolucionRepositorio;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +31,7 @@ public class CU33RechazarDevolucion {
     private final DevolucionRepositorio devoluciones;
     private final RechazoDeDevolucionRepositorio rechazos;
     private final ReglasDeDevolucion reglas;
+    private final Outbox outbox;
     private final Reloj reloj;
 
     public CU33RechazarDevolucion(
@@ -33,11 +39,13 @@ public class CU33RechazarDevolucion {
             DevengoRepositorio devengos,
             DevolucionRepositorio devoluciones,
             RechazoDeDevolucionRepositorio rechazos,
+            Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.devoluciones = devoluciones;
         this.rechazos = rechazos;
         this.reglas = new ReglasDeDevolucion(devengos, devoluciones);
+        this.outbox = outbox;
         this.reloj = reloj;
     }
 
@@ -64,7 +72,31 @@ public class CU33RechazarDevolucion {
             if (!rechazos.rechazar(dsl, devolucionId, ctx.usuarioId(), limpio, ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(33, 5), "Esa devolucion ya fue resuelta.");
             }
+            devolucion.reclamoId().ifPresent(reclamo -> avisar(dsl, devolucion, reclamo, ahora, ctx));
             return null;
         });
+    }
+
+    /** A quien atiende el reclamo. Identificadores y motivo codificado: ni importe ni el texto del rechazo. */
+    private void avisar(
+            DSLContext dsl,
+            DevolucionRepositorio.Devolucion devolucion,
+            UUID reclamo,
+            OffsetDateTime ahora,
+            ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "tarifas.devolucion_rechazada",
+                        "devolucion_comision",
+                        devolucion.id(),
+                        Map.of(
+                                "devolucionId", devolucion.id().toString(),
+                                "reclamoId", reclamo.toString(),
+                                "motivo", devolucion.motivo(),
+                                "retirada", Boolean.toString(ctx.usuarioId().equals(devolucion.solicitadaPor())),
+                                "rechazadaPor", ctx.usuarioId().toString(),
+                                "rechazadaEn", ahora.toString()),
+                        UUID.fromString(ctx.traza().id())));
     }
 }

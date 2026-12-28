@@ -38,5 +38,11 @@ export const serverRoutes: ServerRoute[] = [
   },
   // El código del QR viaja en el fragmento; ni eso ni la dirección se le pasan a otro sitio.
   { path: 'comprobar-extracto', renderMode: RenderMode.Prerender, headers: { 'Referrer-Policy': 'no-referrer' } },
+  // CU-186: se pide desde el navegador de quien mira, que es a quien se le cuenta la vista (CU-187).
+  {
+    path: 'p/:codigo',
+    renderMode: RenderMode.Client,
+    headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' },
+  },
   { path: '**', renderMode: RenderMode.Prerender },
 ]

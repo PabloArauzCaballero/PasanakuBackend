@@ -14,6 +14,11 @@ bool? billeteraPermitidaDelToken(String? token) {
   return permisos.whereType<String>().contains('BILLETERA_VER');
 }
 
+/// CU-134: identidad emite `alcance: RESTRINGIDO` para una cuenta suspendida, y cada servicio la deja
+/// llegar solo a unas pocas rutas. Orienta la navegación; no autoriza nada.
+bool cuentaLimitadaDelToken(String? token) =>
+    _cargaDelToken(token)?['alcance'] == 'RESTRINGIDO';
+
 Map<String, dynamic>? _cargaDelToken(String? token) {
   if (token == null) return null;
   final partes = token.split('.');

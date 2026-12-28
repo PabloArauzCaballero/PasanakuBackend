@@ -39,6 +39,7 @@ class RetiroPorIdWebTest extends BaseDeOperacionesWeb {
                 java.time.OffsetDateTime.parse("2026-12-02T10:00:00Z"),
                 null,
                 x,
+                null,
                 "CUENTA_BANCARIA",
                 "BNB",
                 "****1234",

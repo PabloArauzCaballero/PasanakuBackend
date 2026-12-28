@@ -39,6 +39,16 @@ ALTER TABLE erp.aprobacion_factura_proveedor
   ADD CONSTRAINT fk_aprobacion_factura_proveedor_factura_proveedor_id
   FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.archivo_de_factura DROP CONSTRAINT IF EXISTS fk_archivo_de_factura_factura_proveedor_id;
+ALTER TABLE erp.archivo_de_factura
+  ADD CONSTRAINT fk_archivo_de_factura_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.archivo_de_factura DROP CONSTRAINT IF EXISTS fk_archivo_de_factura_subido_por;
+ALTER TABLE erp.archivo_de_factura
+  ADD CONSTRAINT fk_archivo_de_factura_subido_por
+  FOREIGN KEY (subido_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.asiento_plantilla DROP CONSTRAINT IF EXISTS fk_asiento_plantilla_creada_por;
 ALTER TABLE erp.asiento_plantilla
   ADD CONSTRAINT fk_asiento_plantilla_creada_por
@@ -83,6 +93,21 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar DROP CONSTRAINT IF EXISTS fk_cobro_cuent
 ALTER TABLE erp.cobro_cuenta_por_cobrar
   ADD CONSTRAINT fk_cobro_cuenta_por_cobrar_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE erp.correccion_de_publicidad DROP CONSTRAINT IF EXISTS fk_correccion_de_publicidad_factura_publicidad_id;
+ALTER TABLE erp.correccion_de_publicidad
+  ADD CONSTRAINT fk_correccion_de_publicidad_factura_publicidad_id
+  FOREIGN KEY (factura_publicidad_id) REFERENCES publicidad.factura_publicidad (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_cuenta_de_proveedor_propuesta_por;
+ALTER TABLE erp.cuenta_de_proveedor
+  ADD CONSTRAINT fk_cuenta_de_proveedor_propuesta_por
+  FOREIGN KEY (propuesta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_cuenta_de_proveedor_tercero_comercial_id;
+ALTER TABLE erp.cuenta_de_proveedor
+  ADD CONSTRAINT fk_cuenta_de_proveedor_tercero_comercial_id
+  FOREIGN KEY (tercero_comercial_id) REFERENCES erp.tercero_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE erp.cuenta_por_cobrar DROP CONSTRAINT IF EXISTS fk_cuenta_por_cobrar_tercero_comercial_id;
 ALTER TABLE erp.cuenta_por_cobrar
@@ -179,6 +204,11 @@ ALTER TABLE erp.linea_plantilla_asiento
   ADD CONSTRAINT fk_linea_plantilla_asiento_plantilla_id
   FOREIGN KEY (plantilla_id) REFERENCES erp.asiento_plantilla (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.nota_de_credito DROP CONSTRAINT IF EXISTS fk_nota_de_credito_cuenta_por_cobrar_id;
+ALTER TABLE erp.nota_de_credito
+  ADD CONSTRAINT fk_nota_de_credito_cuenta_por_cobrar_id
+  FOREIGN KEY (cuenta_por_cobrar_id) REFERENCES erp.cuenta_por_cobrar (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.orden_compra DROP CONSTRAINT IF EXISTS fk_orden_compra_aprobada_por;
 ALTER TABLE erp.orden_compra
   ADD CONSTRAINT fk_orden_compra_aprobada_por
@@ -274,6 +304,36 @@ ALTER TABLE erp.resolucion_de_anulacion
   ADD CONSTRAINT fk_resolucion_de_anulacion_resuelta_por
   FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id;
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
+  ADD CONSTRAINT fk_resolucion_de_cuenta_de_proveedor_cuenta_de_proveedor_id
+  FOREIGN KEY (cuenta_de_proveedor_id) REFERENCES erp.cuenta_de_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_resolucion_de_cuenta_de_proveedor_resuelta_por;
+ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
+  ADD CONSTRAINT fk_resolucion_de_cuenta_de_proveedor_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_resuelto_por;
+ALTER TABLE erp.resolucion_de_tope
+  ADD CONSTRAINT fk_resolucion_de_tope_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_tope_de_compra_id;
+ALTER TABLE erp.resolucion_de_tope
+  ADD CONSTRAINT fk_resolucion_de_tope_tope_de_compra_id
+  FOREIGN KEY (tope_de_compra_id) REFERENCES erp.tope_de_compra (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.segunda_aprobacion_factura DROP CONSTRAINT IF EXISTS fk_segunda_aprobacion_factura_aprobada_por;
+ALTER TABLE erp.segunda_aprobacion_factura
+  ADD CONSTRAINT fk_segunda_aprobacion_factura_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.segunda_aprobacion_factura DROP CONSTRAINT IF EXISTS fk_segunda_aprobacion_factura_factura_proveedor_id;
+ALTER TABLE erp.segunda_aprobacion_factura
+  ADD CONSTRAINT fk_segunda_aprobacion_factura_factura_proveedor_id
+  FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_creado_por;
 ALTER TABLE erp.tercero_comercial
   ADD CONSTRAINT fk_tercero_comercial_creado_por
@@ -283,3 +343,8 @@ ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial
 ALTER TABLE erp.tercero_comercial
   ADD CONSTRAINT fk_tercero_comercial_cuenta_contable_id
   FOREIGN KEY (cuenta_contable_id) REFERENCES nucleo_financiero.cuenta_contable (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE erp.tope_de_compra DROP CONSTRAINT IF EXISTS fk_tope_de_compra_propuesto_por;
+ALTER TABLE erp.tope_de_compra
+  ADD CONSTRAINT fk_tope_de_compra_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;

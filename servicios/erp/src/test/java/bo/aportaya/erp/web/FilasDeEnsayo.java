@@ -32,7 +32,11 @@ final class FilasDeEnsayo {
                 false,
                 Optional.empty(),
                 true,
-                true);
+                true,
+                true,
+                Optional.of(bob("115.04")),
+                false,
+                Optional.empty());
     }
 
     static FilasDeErp.CuentaPorCobrar cuenta(UUID id, UUID otro) {
@@ -46,6 +50,7 @@ final class FilasDeEnsayo {
                 "COBRADA_PARCIAL",
                 bob("500.00"),
                 bob("120.40"),
+                bob("0.00"),
                 bob("379.60"),
                 false,
                 true,

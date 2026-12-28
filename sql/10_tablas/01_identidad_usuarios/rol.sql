@@ -10,11 +10,13 @@ CREATE TABLE IF NOT EXISTS identidad.rol (
   departamento                       VARCHAR(60),
   descripcion                        VARCHAR(255),
   es_sistema                         BOOLEAN DEFAULT FALSE NOT NULL,
+  clase_catalogo                     VARCHAR(12),
   creado_por                         UUID,
   creado_en                          TIMESTAMPTZ,
   retirado_en                        TIMESTAMPTZ,
   CONSTRAINT pk_rol PRIMARY KEY (id),
-  CONSTRAINT ck_rol_ambito CHECK (ambito IN ('GLOBAL', 'GRUPO', 'ORGANIZACION'))
+  CONSTRAINT ck_rol_ambito CHECK (ambito IN ('GLOBAL', 'GRUPO', 'ORGANIZACION')),
+  CONSTRAINT ck_rol_clase_catalogo CHECK (clase_catalogo IN ('RAIZ', 'DUPLICADO'))
 );
 
 COMMENT ON TABLE identidad.rol IS 'Módulo 01 — Identidad, Usuarios y Seguridad. Un conjunto nombrado de permisos: administrador, soporte, auditor, organizador, participante, invitado.';

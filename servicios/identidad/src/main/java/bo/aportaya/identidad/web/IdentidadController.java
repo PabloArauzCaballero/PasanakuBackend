@@ -2,6 +2,7 @@ package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.AvisarASuperusuarios;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134ExportarPadron;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
 import bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo;
@@ -35,9 +36,10 @@ public class IdentidadController extends RutasDePermisoDeAvisos {
             CU134ConsultarParticipante consulta,
             CU134GestionarMedida medidas,
             CU134LiberarEntrega liberacion,
+            CU134ExportarPadron padron,
             HttpServletRequest peticion,
             AvisarASuperusuarios avisos) {
-        super(contactos, sesion, consulta, medidas, liberacion, peticion);
+        super(contactos, sesion, consulta, medidas, liberacion, padron, peticion);
         this.avisos = avisos;
         this.sesion = sesion;
     }

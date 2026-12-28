@@ -96,4 +96,28 @@ describe('Libro de asientos · [UI contra HTTP simulado] CU-192', () => {
     expect(el().textContent).toContain('pasa los 5000 asientos')
     vi.unstubAllGlobals()
   })
+
+  it('CU-193 · sumas y saldos y mayor piden las fechas filtradas; sin fechas o sin cuenta no se puede', async () => {
+    const sinFechas = await abrir('/contabilidad/asientos', [...LECTOR, 'CONTABILIDAD_ERP_REPORTES'])
+    expect(boton(sinFechas.el(), 'Sumas y saldos')!.disabled).toBe(true)
+    expect(sinFechas.el().textContent).toContain('filtrá con «Desde» y «Hasta»')
+    TestBed.resetTestingModule()
+
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }))
+    const { http, el, asentar } = await abrir('/contabilidad/asientos?desde=2026-12-01&hasta=2026-12-10&cuentaCodigo=1.1.01', [...LECTOR, 'CONTABILIDAD_ERP_REPORTES'])
+    http.expectOne((r) => r.url === `${LIBRO}/asientos`).flush(pagina([]))
+    await asentar()
+    for (const [texto, ruta, claves] of [
+      ['Sumas y saldos', 'sumas-y-saldos', ['desde', 'hasta']],
+      ['Mayor de la cuenta', 'mayor', ['cuentaCodigo', 'desde', 'hasta']],
+    ] as const) {
+      boton(el(), texto)!.click()
+      const p = http.expectOne((r) => r.url === `${LIBRO}/reportes/${ruta}`)
+      expect(p.request.params.keys().sort()).toEqual([...claves])
+      p.flush(new Blob(['x']), { headers: { 'X-Hash-Contenido': 'abcdef1234' } })
+      await asentar()
+      expect(el().textContent).toContain('Archivo descargado')
+    }
+    vi.unstubAllGlobals()
+  })
 })

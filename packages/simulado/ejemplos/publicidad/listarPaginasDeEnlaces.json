@@ -1,0 +1,63 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarPaginasDeEnlaces",
+  "metodo": "get",
+  "ruta": "/paginas-de-enlaces",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "paginaId": "dd23a54a-ede3-45b6-80c0-00fccb074b00",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "publicada": true,
+            "porAprobar": true,
+            "urlPublica": "urlPublica",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "65de60c8-a234-42fe-87ea-d236081313c6"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "65de60c8-a234-42fe-87ea-d236081313c6"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "paginaId": "dd23a54a-ede3-45b6-80c0-00fccb074b00",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "publicada": true,
+            "porAprobar": true,
+            "urlPublica": "urlPublica",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "actualizadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "65de60c8-a234-42fe-87ea-d236081313c6"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU186-09",
+        "mensaje": "Pagina no encontrada",
+        "detalle": {},
+        "trazaId": "traza-listarPaginasDeEnlaces-rechazo"
+      }
+    }
+  }
+}

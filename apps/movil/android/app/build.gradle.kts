@@ -49,6 +49,10 @@ android {
         // -PhostDeLaAppWeb=... y publica su propio assetlinks.json.
         manifestPlaceholders["hostDeLaAppWeb"] =
             (project.findProperty("hostDeLaAppWeb") as String?) ?: "app.aportaya.161.97.85.216.sslip.io"
+        // CU-188: el dominio de los enlaces cortos (/e/ y /q/). Sin decidir: mientras no se pase
+        // -PhostDeEnlaces=..., es el de la app web, que es quien hoy sirve esas rutas.
+        manifestPlaceholders["hostDeEnlaces"] =
+            (project.findProperty("hostDeEnlaces") as String?) ?: manifestPlaceholders.getValue("hostDeLaAppWeb")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

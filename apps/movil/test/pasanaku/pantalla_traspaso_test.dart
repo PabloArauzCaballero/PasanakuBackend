@@ -19,7 +19,16 @@ const _motivo = 'Me mudo de ciudad y Ana sigue en el grupo';
 const _acuerdo = '44444444-4444-4444-8444-444444444444';
 
 /// La votación del traspaso de este cupo (CU-63), como la lista el servidor.
-Map<String, dynamic> _votacion(String estado, {String entrante = _ana}) => {
+Map<String, dynamic> _votacion(
+  String estado, {
+  String entrante = _ana,
+  bool? loPropuse,
+  bool? yaVote,
+  bool? conVotos,
+}) => {
+  'loPropuse': ?loPropuse,
+  'yaVote': ?yaVote,
+  'conVotos': ?conVotos,
   'acuerdoId': _acuerdo,
   'tipo': 'TRASPASO_CUPO',
   'estado': estado,
@@ -98,7 +107,8 @@ Future<(DioAdapter, List<_Envio>)> _montar(
     0,
     InterceptorsWrapper(
       onRequest: (o, h) {
-        if (o.method == 'POST' && (o.path == _post || o.path == '/acuerdos')) {
+        if (o.method == 'POST' &&
+            (o.path == _post || o.path.startsWith('/acuerdos'))) {
           envios.add((
             clave: o.headers['Idempotency-Key'] as String?,
             cuerpo: o.data,
@@ -247,6 +257,96 @@ void main() {
     );
     await asentar(t);
     expect(envios, isEmpty);
+  });
+
+  group('votar', () {
+    const aviso = 'Si votás, ya no la podés cancelar';
+    const ruta = '/acuerdos/$_acuerdo/votos';
+
+    Future<(DioAdapter, List<_Envio>)> abrir(
+      WidgetTester t, {
+      bool loPropuse = true,
+      bool conVotos = false,
+    }) async {
+      final r = await _montar(
+        t,
+        votaciones: [
+          _votacion(
+            'ABIERTO',
+            loPropuse: loPropuse,
+            yaVote: false,
+            conVotos: conVotos,
+          ),
+        ],
+      );
+      await _hastaRevisar(t);
+      await t.tap(find.text('Votar'));
+      await t.pumpAndSettle();
+      return r;
+    }
+
+    testWidgets('a quien la pidió le avisa antes de confirmar y vota una vez', (
+      t,
+    ) async {
+      final (adaptador, envios) = await abrir(t);
+      adaptador.onPost(
+        ruta,
+        (s) => s.reply(201, {
+          'acuerdoId': _acuerdo,
+          'estado': 'ABIERTO',
+        }, delay: const Duration(milliseconds: 200)),
+        data: Matchers.any,
+      );
+      expect(find.text(aviso), findsOneWidget);
+      await t.tap(find.text('Confirmar mi voto'));
+      await t.pump();
+      expect(envios, isEmpty, reason: 'sin elegir no se vota');
+      await t.tap(find.text('A favor'));
+      await t.pump();
+      expect(find.text(aviso), findsOneWidget);
+      await t.tap(find.text('Confirmar mi voto'));
+      await t.tap(find.text('Confirmar mi voto'), warnIfMissed: false);
+      await asentar(t);
+      expect(envios, hasLength(1));
+      expect(envios.single.clave, isNotEmpty);
+      expect(_cuerpo(envios.single.cuerpo)['voto'], 'A_FAVOR');
+      expect(find.text('¿Qué votás?'), findsNothing);
+    });
+
+    testWidgets('no avisa a quien no la pidió, ni si ya hay un voto', (
+      t,
+    ) async {
+      await abrir(t, loPropuse: false);
+      expect(find.text('¿Qué votás?'), findsOneWidget);
+      expect(find.text(aviso), findsNothing);
+      await t.tap(find.text('Cancelar'));
+      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox());
+      await abrir(t, conVotos: true);
+      expect(find.text(aviso), findsNothing);
+    });
+
+    testWidgets('un rechazo queda en la hoja, con lo elegido', (t) async {
+      final (adaptador, _) = await abrir(t);
+      adaptador.onPost(
+        ruta,
+        (s) => s.reply(422, _rechazo('AP-CU63-04')),
+        data: Matchers.any,
+      );
+      await t.tap(find.text('En contra'));
+      await t.pump();
+      await t.tap(find.text('Confirmar mi voto'));
+      await asentar(t);
+      expect(find.textContaining('La votación ya terminó'), findsOneWidget);
+      expect(find.text('¿Qué votás?'), findsOneWidget);
+    });
+
+    testWidgets('quien ya votó espera', (t) async {
+      await _montar(t, votaciones: [_votacion('ABIERTO', yaVote: true)]);
+      await _hastaRevisar(t);
+      expect(find.text('Votar'), findsNothing);
+      expect(find.textContaining('Ya votaste.'), findsOneWidget);
+    });
   });
 
   testWidgets('sin confirmar no se envía nada', (t) async {

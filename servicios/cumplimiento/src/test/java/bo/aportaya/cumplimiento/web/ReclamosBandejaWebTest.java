@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -56,6 +57,9 @@ class ReclamosBandejaWebTest {
 
     @MockitoBean
     private CU52AtenderReclamo cu52;
+
+    @MockitoBean
+    private CU52ResponderReclamo respuestas;
 
     private static RequestPostProcessor quienVe() {
         return Sesiones.como("OFICIAL_CUMPLIMIENTO", "RECLAMO_VER");
@@ -189,7 +193,7 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("200: responder llega al caso de uso con resultado, texto y devolucion, y devuelve el recibo")
     void responde() throws Exception {
-        when(cu52.responder(any(), any()))
+        when(respuestas.responder(any(), any()))
                 .thenReturn(new CU52AtenderReclamo.SalidaReclamo(RECLAMO, null, PLAZO, 5, "CERRADO"));
 
         mvc.perform(post("/reclamos/{id}/respuesta", RECLAMO)
@@ -202,7 +206,7 @@ class ReclamosBandejaWebTest {
                 .andExpect(jsonPath("$.reclamoId").value(RECLAMO.toString()))
                 .andExpect(jsonPath("$.estado").value("CERRADO"))
                 .andExpect(jsonPath("$.resultado").value("DESFAVORABLE"));
-        verify(cu52)
+        verify(respuestas)
                 .responder(
                         eq(new CU52AtenderReclamo.EntradaRespuesta(
                                 RECLAMO, "DESFAVORABLE", "Corresponde al tarifario vigente.", null)),
@@ -212,7 +216,7 @@ class ReclamosBandejaWebTest {
     @Test
     @DisplayName("422: otra respuesta sobre un reclamo cerrado sale con AP-CU52-06")
     void yaCerrado() throws Exception {
-        when(cu52.responder(any(), any()))
+        when(respuestas.responder(any(), any()))
                 .thenThrow(
                         new ErrorDeNegocio(CodigoError.de(52, 6), "Ese reclamo ya estaba cerrado con otra respuesta."));
 

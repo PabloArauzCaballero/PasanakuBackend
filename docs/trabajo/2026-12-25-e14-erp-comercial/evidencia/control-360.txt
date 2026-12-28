@@ -1,0 +1,9 @@
+$ npx playwright test --trace off --retries 0 e2e/visual-erp-360.e2e.ts     (rama claude/e14-control-360-20261225, 3fba12321)
+  22 passed (1.5m)
+Diez pantallas x 2 temas (cargando, datos, vacio, error y reintento) y «generar un estado» x 2 temas
+(antes, generando, error, generado). Red simulada, 360x800. Comprueba desborde y textos cortados.
+
+$ yarn ng test --watch=false     (mismos cambios de src, antes de agregar el recorrido de «generar»)
+  332 archivos, 2142 pruebas, 0 fallas
+$ npx eslint e2e/visual-erp-360.e2e.ts src/app
+  sin errores

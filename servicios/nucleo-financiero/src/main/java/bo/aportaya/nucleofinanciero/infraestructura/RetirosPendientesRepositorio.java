@@ -60,6 +60,24 @@ public class RetirosPendientesRepositorio {
                         Optional.ofNullable(f.get("socio_comercial_id", UUID.class))));
     }
 
+    /** El titular de la cuenta de cobro, solo de un negocio y mientras el retiro espera firma. */
+    public Optional<Titular> titularPorFirmar(DSLContext dsl, UUID orden) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT i.titular_nombre, c.socio_comercial_id
+                          FROM nucleo_financiero.orden_retiro o
+                          JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                          JOIN nucleo_financiero.instrumento_fondeo i ON i.id = o.instrumento_destino_id
+                         WHERE o.id = ? AND c.tipo = 'SOCIO_COMERCIAL'
+                           AND o.estado = 'AUTORIZADA' AND o.liberada_por IS NULL
+                        """,
+                        orden)
+                .map(f -> new Titular(f.get("titular_nombre", String.class), f.get("socio_comercial_id", UUID.class)));
+    }
+
+    /** @param negocio el afectado del rastro. */
+    public record Titular(String nombre, UUID negocio) {}
+
     /** La primera firma. La precondicion va en la escritura: solo si nadie la propuso y todavia no salio. */
     public int proponer(DSLContext dsl, UUID orden, UUID actor) {
         return dsl.execute(
@@ -111,7 +129,7 @@ public class RetirosPendientesRepositorio {
                         Moneda.valueOf(f.get("moneda", String.class).strip())),
                 f.get("solicitada_en", OffsetDateTime.class),
                 Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class)),
-                f.get("liberacion_propuesta_por", UUID.class) != null,
+                Optional.ofNullable(f.get("liberacion_propuesta_por", UUID.class)),
                 f.get("liberada_por", UUID.class) != null);
     }
 }

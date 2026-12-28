@@ -24,7 +24,9 @@ public class AsientoRepositorio {
 
     public record AsientoExistente(UUID id, String origenTipo, UUID origenId, UUID grupoId, String estado) {}
 
-    public record MovimientoExistente(UUID cuentaId, BigDecimal debe, BigDecimal haber, String moneda) {}
+    /** {@code auxiliarId}: la billetera de la que es la linea, si la cuenta es comun a muchas; puede ser nulo. */
+    public record MovimientoExistente(
+            UUID cuentaId, BigDecimal debe, BigDecimal haber, String moneda, UUID auxiliarId) {}
 
     /**
      * {@code periodo_contable_id} no se escribe aca: el periodo es del ERP y lo pone la base por la fecha del asiento
@@ -62,6 +64,7 @@ public class AsientoRepositorio {
             BigDecimal debe,
             BigDecimal haber,
             String moneda,
+            UUID auxiliarId,
             String descripcion) {
         dsl.insertInto(MOVIMIENTO_CONTABLE)
                 .set(MOVIMIENTO_CONTABLE.ASIENTO_ID, asientoId)
@@ -69,6 +72,7 @@ public class AsientoRepositorio {
                 .set(MOVIMIENTO_CONTABLE.DEBE, debe)
                 .set(MOVIMIENTO_CONTABLE.HABER, haber)
                 .set(MOVIMIENTO_CONTABLE.MONEDA, moneda)
+                .set(MOVIMIENTO_CONTABLE.AUXILIAR_ID, auxiliarId)
                 .set(MOVIMIENTO_CONTABLE.DESCRIPCION, descripcion)
                 .execute();
     }
@@ -144,10 +148,11 @@ public class AsientoRepositorio {
                         MOVIMIENTO_CONTABLE.CUENTA_ID,
                         MOVIMIENTO_CONTABLE.DEBE,
                         MOVIMIENTO_CONTABLE.HABER,
-                        MOVIMIENTO_CONTABLE.MONEDA)
+                        MOVIMIENTO_CONTABLE.MONEDA,
+                        MOVIMIENTO_CONTABLE.AUXILIAR_ID)
                 .from(MOVIMIENTO_CONTABLE)
                 .where(MOVIMIENTO_CONTABLE.ASIENTO_ID.eq(asientoId))
-                .fetch(r -> new MovimientoExistente(r.value1(), r.value2(), r.value3(), r.value4()));
+                .fetch(r -> new MovimientoExistente(r.value1(), r.value2(), r.value3(), r.value4(), r.value5()));
     }
 
     /**

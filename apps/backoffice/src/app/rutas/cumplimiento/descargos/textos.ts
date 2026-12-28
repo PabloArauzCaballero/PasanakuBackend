@@ -26,6 +26,7 @@ export const textosDescargos = {
     yaResuelto: 'Este descargo ya fue resuelto. La decisión queda en el historial del expediente.',
     sinConexion: 'Sin conexión: lo que escribiste se conserva. Reintentá cuando vuelva.',
     referencia: (tipo: string, descripcion: string) => `${tipo}: ${descripcion}`,
+    reemplazaA: 'Ver el expediente anulado al que este reemplaza',
     campos: {
       codigo: 'Código',
       tipo: 'Tipo',

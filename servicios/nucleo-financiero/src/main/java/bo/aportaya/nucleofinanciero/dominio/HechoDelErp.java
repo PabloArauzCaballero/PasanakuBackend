@@ -31,7 +31,8 @@ public record HechoDelErp(
         FACTURA_APROBADA(OrigenAsiento.FACTURA_PROVEEDOR),
         PAGO_REGISTRADO(OrigenAsiento.PAGO_PROVEEDOR),
         CUENTA_ABIERTA(OrigenAsiento.CUENTA_POR_COBRAR),
-        COBRO_REGISTRADO(OrigenAsiento.COBRO_ERP);
+        COBRO_REGISTRADO(OrigenAsiento.COBRO_ERP),
+        NOTA_DE_CREDITO_EMITIDA(OrigenAsiento.NOTA_DE_CREDITO);
 
         private final OrigenAsiento origen;
 
@@ -85,6 +86,8 @@ public record HechoDelErp(
             case PAGO_REGISTRADO -> Optional.of(new Regla("PROVEEDORES_POR_PAGAR", "BANCO_PROPIO"));
             case CUENTA_ABIERTA -> documentoTipo.map(d -> new Regla("POR_COBRAR_" + d, "INGRESO_" + d));
             case COBRO_REGISTRADO -> documentoTipo.map(d -> new Regla("BANCO_PROPIO", "POR_COBRAR_" + d));
+            // El inverso de CUENTA_ABIERTA, por lo que dice la nota: baja el ingreso y lo que falta cobrar.
+            case NOTA_DE_CREDITO_EMITIDA -> documentoTipo.map(d -> new Regla("INGRESO_" + d, "POR_COBRAR_" + d));
         };
     }
 
