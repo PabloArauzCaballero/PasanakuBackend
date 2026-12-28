@@ -81,6 +81,12 @@ Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimient
 
 **Para el dueño:** Tesorería no tiene un par incompatible con lo que recibe (da de alta al proveedor de pago y paga en el ERP). La compra ya pide otra persona para aprobar y otra para confirmar la cuenta. Se puede bloquear por seguridad a la penúltima persona de Seguridad, con la alarma ALR-78. La siembra marca el permiso de confirmar reclamos con motivo obligatorio y confirmar no lo pide.
 
+**Evidencia de la séptima** (sobre la unión con la sexta; 28/12, 00:08 UTC):
+- `verificar_*.py` 19/19; `sql/aplicar.sql` en limpio y siembra dos veces, salida 0.
+- Identidad: `test` 372, `webTest` 286, `integrationTest` 784, `contractTest` 26. Cumplimiento: `test` 71, `webTest` 161, `integrationTest` 531, `contractTest` 7. Conversaciones: `test` 64, `webTest` 150 (una falló, se corrigió y se corrió su clase), `integrationTest` 283. Publicidad: `test` 265 (una agotó 5 s con la máquina cargada; su clase pasa sola), `webTest` 260, `integrationTest` 654. `comun-pruebas` 84 y 89. Sin fallas pendientes.
+- Backoffice: 2661 de 2661, typecheck y lint.
+- Sin correr sobre esta punta: pruebas de navegador del backoffice, `flutter test`, y las suites de aportes, tarifas, auditoría, notificaciones, organizador, transparencia, grupos (solo compila), núcleo y las demás que trae la sexta.
+
 **Despliegue:** `sql/aplicar.sql` → dar los cargos → `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql` (repetir si avisó que faltaba gente) → identidad → conversaciones y backoffice → demás servicios. Publicidad, según `docs/operacion/Encendido del reclamo de entrega.md`.
 
 ## Cambios de base, contratos y despliegue
