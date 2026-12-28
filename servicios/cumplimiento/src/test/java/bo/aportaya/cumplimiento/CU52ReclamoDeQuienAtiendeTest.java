@@ -49,16 +49,20 @@ class CU52ReclamoDeQuienAtiendeTest extends BaseDeCumplimiento {
     }
 
     private int enEstado(String tabla, UUID id, String estado) {
-        String sql = switch (tabla) {
-            case "instancia_reclamo" -> "SELECT count(*)::int FROM cumplimiento.instancia_reclamo WHERE id = ? AND estado = ?";
-            case "reclamo_cliente" -> "SELECT count(*)::int FROM cumplimiento.reclamo_cliente WHERE id = ? AND estado = ?";
-            default -> throw new IllegalArgumentException(tabla);
-        };
+        String sql =
+                switch (tabla) {
+                    case "instancia_reclamo" ->
+                        "SELECT count(*)::int FROM cumplimiento.instancia_reclamo WHERE id = ? AND estado = ?";
+                    case "reclamo_cliente" ->
+                        "SELECT count(*)::int FROM cumplimiento.reclamo_cliente WHERE id = ? AND estado = ?";
+                    default -> throw new IllegalArgumentException(tabla);
+                };
         return contar(sql, id, estado);
     }
 
     @Test
-    @DisplayName("Dado un reclamo propio · Cuando quien atiende lo responde · Entonces recibe AP-CU52-16, sigue abierto y otra persona si puede")
+    @DisplayName(
+            "Dado un reclamo propio · Cuando quien atiende lo responde · Entonces recibe AP-CU52-16, sigue abierto y otra persona si puede")
     void noRespondeElPropio() {
         assertThatThrownBy(() -> responder(suSesion))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU52-16"));
@@ -79,7 +83,8 @@ class CU52ReclamoDeQuienAtiendeTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("Dado una instancia de un reclamo propio · Cuando quien atiende la resuelve · Entonces recibe AP-CU53-04 y otra persona si puede")
+    @DisplayName(
+            "Dado una instancia de un reclamo propio · Cuando quien atiende la resuelve · Entonces recibe AP-CU53-04 y otra persona si puede")
     void noResuelveElPropio() {
         responder(quienAtiende());
         UUID instancia = transaccion
