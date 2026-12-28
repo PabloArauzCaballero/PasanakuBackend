@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Humo · tarifas",
-    "description": "# Humo · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**23 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/tarifas.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
+    "description": "# Humo · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**27 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/tarifas.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -5824,6 +5824,11 @@
             "method": "POST",
             "header": [
               {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
               }
@@ -5911,6 +5916,11 @@
             "method": "POST",
             "header": [
               {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
               }
@@ -5966,7 +5976,13 @@
           "name": "3 · error · sin sesion",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              }
+            ],
             "url": {
               "raw": "{{base_url}}{{prefijo_api}}/tarifas/cotizaciones-del-dolar/:cotizacionId/autorizacion",
               "host": [
@@ -6030,6 +6046,11 @@
                 "value": "application/json"
               },
               {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
               }
@@ -6130,6 +6151,11 @@
                 "value": "application/json"
               },
               {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
               }
@@ -6198,6 +6224,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
               }
             ],
             "url": {
@@ -6264,6 +6295,11 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
               },
               {
                 "key": "Authorization",
