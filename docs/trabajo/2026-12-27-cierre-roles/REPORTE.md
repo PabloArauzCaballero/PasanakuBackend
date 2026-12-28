@@ -75,9 +75,9 @@ Rutas de Sistemas, quién las pierde por API (buscado a propósito): Cumplimient
 - Reclamo de entrega con dos personas, segundo factor y permiso propio; publicidad apagada (`PUBLICIDAD_RECLAMOS_HABILITADOS=false`).
 - Observaciones de la revisora: rutas de plataforma con prueba negativa, reclamo propio, aviso de corte del padrón, recuperación asistida sin cuentas del personal, prueba de «otra persona aprueba».
 
-**No hecho (octava):** D-2, parámetros del tarifario, propuesta → publicación del tarifario y H2.S1.M9. Mientras tanto los administradores **siguen publicando y administrando tarifas**. También H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3, H4.S1.M1, H4.S1.M5 y H4.S1.M11.
+**No hecho (octava):** D-2, parámetros del tarifario, propuesta → publicación del tarifario y H2.S1.M9. D-1 en tarifas se completa en la octava. También H1.S4.M5, H2.S1.M4, H3.S1.M1, H3.S1.M3, H4.S1.M1, H4.S1.M5 y H4.S1.M11.
 
-**Bloqueado:** vencimiento de las descargas del padrón. Decide el dueño si el sistema guarda el archivo y lo entrega con un enlace que venza, con qué vigencia y cuántas descargas.
+**Decisión del dueño:** vencimiento de las descargas del padrón. Hoy el sistema no guarda el archivo, así que no hay nada que venza. Recomendación: no guardarlo. No se construyó nada.
 
 **Para el dueño:** Tesorería no tiene un par incompatible con lo que recibe (da de alta al proveedor de pago y paga en el ERP). La compra ya pide otra persona para aprobar y otra para confirmar la cuenta. Se puede bloquear por seguridad a la penúltima persona de Seguridad, con la alarma ALR-78. La siembra marca el permiso de confirmar reclamos con motivo obligatorio y confirmar no lo pide.
 
