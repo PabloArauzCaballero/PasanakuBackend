@@ -61,7 +61,9 @@ final class MapeoDePostulacion {
                 reputacion.tieneHistorial() ? BigDecimal.ONE : afinidadNeutra,
                 // Sin historial (o sin respuesta del servicio) no es reputacion cero: es SIN_DATOS y lo ve una persona.
                 !reputacion.tieneHistorial(),
-                moroso == HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
+                moroso == HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS,
+                false,
+                !restriccion.confirmada());
     }
 
     /**

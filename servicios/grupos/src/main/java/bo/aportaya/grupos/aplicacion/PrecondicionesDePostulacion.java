@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.CriterioDeEmparejamiento;
+import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.Restriccion;
 import bo.aportaya.grupos.infraestructura.EmparejamientoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -30,6 +31,7 @@ final class PrecondicionesDePostulacion {
             OffsetDateTime ahora) {
         // Iniciado el grupo no se pide entrar (2026-10-30): ni la postulacion, ni el canje, ni el enlace del grupo.
         GrupoAbierto.exigir(dsl, entrada.grupoId());
+        if (entrada.restriccionSinConfirmar()) throw Restriccion.errorSinConfirmar();
         // La restriccion se responde diciendo QUE la levanta: rechazar sin decir
         // como salir deja a alguien fuera sin camino de vuelta.
         if (entrada.tieneRestriccionVigente()) {

@@ -251,8 +251,7 @@ public class CU69Invitar {
     public List<InvitacionVigente> pendientes(UUID grupoId, int limite, ContextoSesion ctx) {
         comprobarAdministrador(grupoId, ctx);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(
-                ctx, dsl -> invitaciones.vigentesDe(dsl, grupoId, ctx.usuarioId(), ahora, limite));
+        return datos.conContexto(ctx, dsl -> invitaciones.vigentesDe(dsl, grupoId, ctx.usuarioId(), ahora, limite));
     }
 
     private void exigirQueAdministre(org.jooq.DSLContext dsl, UUID grupoId, ContextoSesion ctx) {

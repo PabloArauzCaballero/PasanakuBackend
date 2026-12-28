@@ -69,6 +69,7 @@ normas: [UIF conocimiento del cliente, no discriminación, gobernanza del grupo]
 | 5a | La propuesta expira sin aceptaciones suficientes | Se disuelve sin efecto, los postulantes vuelven a la bolsa y se recompone con otro conjunto |
 | 6a | Un postulante acepta y después se arrepiente antes de materializar | Puede retirar su aceptación hasta la materialización; después es [[CU-65 Retirarse de un grupo]] |
 | 5b | Dos propuestas incluyen al mismo postulante | Solo puede aceptar una; la aceptación de una libera su postulación de las demás |
+| — | `garantia` no responde al comprobar la restricción | No entra nadie: 503 `AP-CU68-21`, reintentable, sin afirmar que la persona tenga una restricción. Repetir un pedido ya hecho devuelve el mismo |
 | — | El criterio de emparejamiento cambia | Las propuestas abiertas conservan el criterio con el que se armaron; el nuevo rige para las siguientes |
 | — | Postulación con dos cupos en el mismo grupo | Permitida si el reglamento lo admite; cada cupo es una obligación independiente y así se le muestra |
 
@@ -182,6 +183,10 @@ Y la respuesta incluye el motivo legible del puntaje
 Dado un usuario con restricción SIN_GRUPOS_NUEVOS vigente
 Cuando postula
 Entonces se rechaza con RESTRICCION_VIGENTE indicando el monto que la levanta
+
+Dado que no se puede comprobar si hay una restricción
+Cuando alguien pide entrar a un grupo
+Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción
 
 Dada una propuesta de grupo que alcanza las aceptaciones antes de expirar
 Cuando el último postulante acepta
