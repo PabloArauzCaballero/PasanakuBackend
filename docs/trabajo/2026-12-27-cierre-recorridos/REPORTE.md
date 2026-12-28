@@ -6,6 +6,25 @@
 - Peldaño: `TESTED` para el arreglo de tarifas; cada recorrido HECHO está `VERIFIED` contra el stack local con datos sintéticos.
 - **Producción, TEST y servidor real: no se tocaron.** Sin PR.
 
+## Después del primer cierre
+- Doble factura (`57eb30c560`): emitir la factura de un mismo devengo toma un candado y la base admite una sola viva
+  (R-TAR-09). `tarifas` 523 pruebas, 0 fallas; con los dos controles quitados salen 8 facturas donde va 1.
+  Si ya hubiera duplicados, `aplicar.sql` se detiene sin tocar filas. No se corrieron las pruebas de `auditoria`
+  tras regenerar su catálogo.
+- `septima` (`cbd97b840f`) con el stack entero: cuota por banco y pago con saldo
+  ([salida](evidencia/grupo-umbral-septima.txt)); billetera del fondo alimentada por un recargo pagado
+  ([salida](evidencia/fondo-por-recargo.txt), con la cobertura escrita por SQL).
+- Pactos de avisos ya definitivos ([salida](evidencia/pactos-avisos.txt)).
+- Avisos de compra: «en confirmación», «confirmada» y «no realizada» ahora avisan a quien compró; un hecho
+  desconocido va a la cola de fallos (`63c30e8a32`, [salida](evidencia/avisos-de-compra.txt)). Sin probar con el stack entero.
+- R-TAR-09 (`0e8ea2a7c0`): el mensaje ya no manda anular con nota de crédito, que no anula. `aplicar.sql` dos veces, rc 0.
+  **Propuesta, a decidir:** una operación «anular factura» con dos personas (una propone, otra aprueba), motivo,
+  registro ante el SIN y bitácora; hoy ninguna ruta pasa una factura a `ANULADA`.
+- Para la octava: retirar `CU21EmitirOrdenDeCobro` (sin llamador), con la prueba de que nada lo usa. No se hizo.
+- Siguen sin poder probarse: `publicidad` no publica los eventos del reclamo (e4-app-marketplace H7.S1.M2,
+  e5-soporte H7.S2.M5) y `GET /identidad/medidas-cuenta/mia` solo está en ramas de E17 (e4-cuenta-suspendida H1.S3.M3).
+- Sin ejecutar: e18 H3.S2.M15 (sin el aviso de causa común en esta rama), s5 H1.S1.M3 (falla intermitente de CI).
+
 ## Las filas pedidas
 | Origen | HECHO | Abiertas |
 |---|---|---|
