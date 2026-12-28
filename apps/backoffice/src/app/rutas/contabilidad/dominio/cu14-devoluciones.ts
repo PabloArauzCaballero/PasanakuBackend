@@ -64,16 +64,16 @@ const RUTAS: Record<ClaseDeDevolucion, string> = { reversos: '/billetera/reverso
 /** Una fábrica en contexto de inyección: ninguna pantalla importa `HttpClient`. */
 export function devolucionesDe() {
   const http = inject(HttpClient)
-  const base = inject(GATEWAY)
+  const gateway = inject(GATEWAY)
   return {
     listar: (clase: ClaseDeDevolucion): PedirPorCursor<Devolucion, Cursor> => async ({ limite, cursor, filtros }) => {
       const params = { ...filtros, limite: String(limite), ...(cursor ? { antesDe: cursor.a, antesDeId: cursor.b } : {}) }
-      const p = await firstValueFrom(http.get<PaginaDeSolicitudesDeReverso | PaginaDeReembolsos>(`${base}${RUTAS[clase]}`, { params }))
+      const p = await firstValueFrom(http.get<PaginaDeSolicitudesDeReverso | PaginaDeReembolsos>(`${gateway}${RUTAS[clase]}`, { params }))
       const items = clase === 'reversos' ? (p as PaginaDeSolicitudesDeReverso).items.map(deReverso) : (p as PaginaDeReembolsos).items.map(deReembolso)
       return { items, siguiente: p.proximoAntesDe && p.proximoAntesDeId ? { a: p.proximoAntesDe, b: p.proximoAntesDeId } : null }
     },
     /** Primer acto de CU-14: queda pedido y no mueve plata. El reintento sin respuesta lleva la misma clave. */
     pedirReverso: (transaccionOriginalId: string, tipo: string, motivo: string) =>
-      firstValueFrom(http.post<unknown>(`${base}/billetera/reversos`, { transaccionOriginalId, tipo, motivo }, { context: contextoIdempotente() })),
+      firstValueFrom(http.post<unknown>(`${gateway}/billetera/reversos`, { transaccionOriginalId, tipo, motivo }, { context: contextoIdempotente() })),
   }
 }

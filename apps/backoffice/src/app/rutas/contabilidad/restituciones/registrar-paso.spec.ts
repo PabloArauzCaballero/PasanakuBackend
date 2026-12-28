@@ -93,7 +93,7 @@ describe('Registrar un paso de una restitución · [UI contra HTTP simulado] CU-
   it('sin la cuenta de pérdida no se ofrece asumirla', async () => {
     const p = await abrirCon('RECUPERADA', { sePuedeAsumir: false })
     expect([...campo(p, 'Qué pasó').querySelectorAll('option')].map((o) => o.getAttribute('value'))).not.toContain('ASUMIDA')
-    expect(p.el().textContent).toContain('Contabilidad no definió esa cuenta.')
+    expect(p.el().textContent).toContain('Asumir la pérdida todavía no está habilitado.')
   })
 
   it('corregir va por el importe del paso, y si falla no se pierde lo escrito', async () => {
