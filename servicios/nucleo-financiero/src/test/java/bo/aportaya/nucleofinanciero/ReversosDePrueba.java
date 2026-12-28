@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
+import bo.aportaya.nucleofinanciero.aplicacion.DestinoDelReembolso;
 import bo.aportaya.nucleofinanciero.aplicacion.DevolucionDeCuotaPorQr;
 import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
@@ -15,6 +16,12 @@ import java.util.Optional;
 public final class ReversosDePrueba {
 
     private ReversosDePrueba() {}
+
+    public static DestinoDelReembolso destinoDelReembolso() {
+        return new DestinoDelReembolso(
+                new AporteAplicadoRepositorio(),
+                (cuenta, moneda) -> Optional.ofNullable(BaseDeAportes.MAPEO.get(cuenta + "." + moneda.name())));
+    }
 
     public static DevolucionDeCuotaPorQr cuotaPorQr() {
         return new DevolucionDeCuotaPorQr(

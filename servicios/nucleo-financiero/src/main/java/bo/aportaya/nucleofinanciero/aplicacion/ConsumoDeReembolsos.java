@@ -170,9 +170,7 @@ public class ConsumoDeReembolsos {
             UUID quienRecibe = reciben.billetera();
 
             // Las dos billeteras, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
-            List.of(quienRecibe, aporte.cuentaDestino()).stream()
-                    .sorted()
-                    .forEach(id -> cuentas.bloquear(dsl, id));
+            List.of(quienRecibe, aporte.cuentaDestino()).stream().sorted().forEach(id -> cuentas.bloquear(dsl, id));
             // Con las billeteras tomadas: el cierre del grupo toma las mismas, asi que ya decidio o todavia no empezo.
             if (r.monto().monto().compareTo(devoluciones.devolvible(dsl, aporte.transaccionId())) > 0) {
                 outbox.emitir(dsl, rechazo(r));

@@ -16,14 +16,14 @@ import org.springframework.stereotype.Component;
  * destino lo confirma el usuario.</i>
  */
 @Component
-class DestinoDelReembolso {
+public class DestinoDelReembolso {
 
     record Destino(UUID billetera, String cuentaContable) {}
 
     private final AporteAplicadoRepositorio aportes;
     private final CuentasLogicas logicas;
 
-    DestinoDelReembolso(AporteAplicadoRepositorio aportes, CuentasLogicas logicas) {
+    public DestinoDelReembolso(AporteAplicadoRepositorio aportes, CuentasLogicas logicas) {
         this.aportes = aportes;
         this.logicas = logicas;
     }
@@ -42,7 +42,8 @@ class DestinoDelReembolso {
                         CodigoError.de(12, 2),
                         "La persona no tiene billetera donde recibir el reembolso: se reintenta.",
                         Map.of("pagoId", r.pagoId().toString())));
-        String personas = logicas.codigoDe(ConsumoDeAportes.SALDO_USUARIOS, r.monto().moneda())
+        String personas = logicas.codigoDe(
+                        ConsumoDeAportes.SALDO_USUARIOS, r.monto().moneda())
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(24, 2),
                         "El saldo de las personas no tiene cuenta del plan en esa moneda.",

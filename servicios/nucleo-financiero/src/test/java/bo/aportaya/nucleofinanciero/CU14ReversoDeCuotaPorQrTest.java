@@ -27,13 +27,16 @@ class CU14ReversoDeCuotaPorQrTest extends BaseDeAportes {
         return transaccion
                 .execute(t -> reversoCU.solicitar(
                         new EntradaReverso(UUID.randomUUID().toString(), transaccionId, "ERROR_OPERATIVO", MOTIVO),
+                        reversoCU.porComprobar(transaccionId, pide),
                         pide))
                 .solicitudId();
     }
 
     private SalidaReverso autorizar(UUID solicitudId) {
         var autoriza = operadorDe(fixtura.usuario());
-        return transaccion.execute(t -> reversoCU.autorizar(solicitudId, autoriza));
+        UUID original = reversoCU.verSolicitud(solicitudId, autoriza).transaccionOriginalId();
+        return transaccion.execute(
+                t -> reversoCU.autorizar(solicitudId, reversoCU.porComprobar(original, autoriza), autoriza));
     }
 
     private static BigDecimal mayor(String codigo) {

@@ -41,7 +41,7 @@ class CUReembolsoDeRecargoTest extends BaseDeRecargo {
                     Reloj.delSistema()),
             new AsientoRepositorio(),
             new CuentaContableRepositorio(),
-            (l, m) -> java.util.Optional.ofNullable(MAPEO.get(l + "." + m.name())),
+            ReversosDePrueba.destinoDelReembolso(),
             new Outbox("nucleo_financiero"),
             Reloj.delSistema());
 

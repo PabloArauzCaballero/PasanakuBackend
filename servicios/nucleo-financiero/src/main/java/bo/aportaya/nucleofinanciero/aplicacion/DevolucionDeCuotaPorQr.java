@@ -108,9 +108,7 @@ public class DevolucionDeCuotaPorQr {
                 monto,
                 "reverso-de-cuota-por-qr:" + original.id(),
                 Optional.empty(),
-                List.of(
-                        Pata.debito(custodiaDe(original), monto, glosa),
-                        Pata.credito(persona, monto, glosa)),
+                List.of(Pata.debito(custodiaDe(original), monto, glosa), Pata.credito(persona, monto, glosa)),
                 new Vinculos(Optional.empty(), Optional.of(asiento.asientoId())),
                 ahora);
     }
