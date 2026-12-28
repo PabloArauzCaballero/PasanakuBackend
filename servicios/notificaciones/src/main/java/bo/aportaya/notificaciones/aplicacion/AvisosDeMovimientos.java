@@ -40,6 +40,15 @@ public class AvisosDeMovimientos {
     /** Avisos que dejan de ser ciertos si antes salio alguno de estos del mismo hecho. */
     private static final Map<String, List<String>> SUPERADOS_POR = Map.of(
             "VENTA_NUEVA", List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA"),
+            // «No compres de nuevo» deja de ser cierto cuando la compra ya se resolvio.
+            "COMPRA_EN_CONFIRMACION",
+                    List.of(
+                            "COMPRA_CONFIRMADA",
+                            "COMPRA_ENTREGADA",
+                            "COMPRA_CANCELADA",
+                            "COMPRA_DEVUELTA",
+                            "COMPRA_REEMBOLSADA",
+                            "COMPRA_NO_REALIZADA"),
             "PAGO_SIN_APLICAR", List.of("PAGO_APLICADO_DESPUES", "PAGO_DEVUELTO"));
 
     private final Datos datos;

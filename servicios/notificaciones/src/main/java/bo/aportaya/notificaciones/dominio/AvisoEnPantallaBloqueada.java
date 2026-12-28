@@ -170,6 +170,9 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
             // Compras: sin producto, negocio ni importe
+            hecho("COMPRA_EN_CONFIRMACION", "Revisá tu compra", "Mirá la app antes de repetirla.", BANDEJA),
+            hecho("COMPRA_CONFIRMADA", "Tu compra, al día", "Mirá el detalle en la app.", BANDEJA),
+            hecho("COMPRA_NO_REALIZADA", "Estado de tu compra", "Mirá qué pasó en la app.", BANDEJA),
             hecho("COMPRA_ENTREGADA", "Entrega confirmada", "¿No la recibiste? Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_CANCELADA", "Cancelaste una compra", "Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_DEVUELTA", "Novedades de tu compra", "Mirá qué pasó en la app.", BANDEJA),

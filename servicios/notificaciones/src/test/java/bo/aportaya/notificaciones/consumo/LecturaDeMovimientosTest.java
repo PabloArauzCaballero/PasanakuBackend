@@ -28,9 +28,6 @@ class LecturaDeMovimientosTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Path RAIZ =
             Path.of("").toAbsolutePath().resolve("../..").normalize();
-    private static final Path DOBLE_DE_COMPRAS =
-            Path.of("src/test/resources/pactos-en-camino/publicidad-notificaciones-compra-actualizada.json");
-
     private static final Path DOBLE_DE_VENTA_EN_LOCAL =
             Path.of("src/test/resources/pactos-en-camino/publicidad-notificaciones-venta-en-local.json");
 
@@ -114,16 +111,18 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
-    @DisplayName("pacto de compras (doble declarado): todos sus hechos avisan a alguien con plantillas que existen")
+    @DisplayName("pacto de compras: cada hecho con aviso se puede escribir; uno desconocido se rechaza")
     void pactoDeCompras() throws IOException {
-        JsonNode pacto = json(DOBLE_DE_COMPRAS);
-        for (JsonNode hecho : pacto.path("hechos")) {
-            ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
-            cuerpo.set("hecho", hecho);
-            var movimiento = leer(pacto.path("topico").asText(), cuerpo);
-            assertThat(movimiento.avisos()).as(hecho.asText()).isNotEmpty();
+        JsonNode pacto = pacto("publicidad-notificaciones-compra-actualizada");
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+        for (var it = pacto.path("hechos").fieldNames(); it.hasNext(); ) {
+            String hecho = it.next();
+            var movimiento = leer(pacto.path("topico").asText(), cuerpo.put("hecho", hecho));
+            assertThat(movimiento.avisos()).as(hecho).isNotEmpty();
             sePuedenEscribir(movimiento);
         }
+        assertThatThrownBy(() -> leer(pacto.path("topico").asText(), cuerpo.put("hecho", "OTRO")))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

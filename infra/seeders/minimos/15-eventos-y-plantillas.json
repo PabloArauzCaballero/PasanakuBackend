@@ -463,6 +463,45 @@
           "activo": true
         },
         {
+          "tipo": "COMPRA_EN_CONFIRMACION",
+          "descripcion": "Todavía no se sabe si el saldo de una compra se apartó",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_CONFIRMADA",
+          "descripcion": "Se supo que el saldo de una compra se apartó",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "COMPRA_NO_REALIZADA",
+          "descripcion": "Se supo que no se apartó saldo: la compra no se hizo",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
           "tipo": "COMPRA_CANCELADA",
           "descripcion": "Quien compró canceló y el saldo volvió",
           "categoria": "TRANSACCIONAL",
@@ -3054,6 +3093,123 @@
           },
           "canal": "CORREO",
           "descripcion": "Entrega confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_EN_CONFIRMACION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_EN_CONFIRMACION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Compra en confirmación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_EN_CONFIRMACION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_EN_CONFIRMACION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Compra en confirmación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_EN_CONFIRMACION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_EN_CONFIRMACION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Compra en confirmación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CONFIRMADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CONFIRMADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Compra confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CONFIRMADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CONFIRMADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Compra confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_CONFIRMADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_CONFIRMADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Compra confirmada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_NO_REALIZADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_NO_REALIZADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Compra no realizada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_NO_REALIZADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_NO_REALIZADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Compra no realizada",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "COMPRA_NO_REALIZADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "COMPRA_NO_REALIZADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Compra no realizada",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7923,6 +8079,168 @@
           "idioma": "es-BO",
           "asunto": "Entrega confirmada",
           "cuerpo": "{{fecha}} · El negocio confirmó que te entregó tu compra {{comprobante}}. ¿No la recibiste? Avisanos ahora desde Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_EN_CONFIRMACION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra en confirmación",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} está en confirmación. No compres de nuevo.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_EN_CONFIRMACION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra en confirmación",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} está en confirmación. No compres de nuevo.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_EN_CONFIRMACION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra en confirmación",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} está en confirmación. No compres de nuevo.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CONFIRMADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra confirmada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} quedó confirmada.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CONFIRMADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra confirmada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} quedó confirmada.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_CONFIRMADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra confirmada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} quedó confirmada.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_NO_REALIZADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra no realizada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_NO_REALIZADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra no realizada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró.",
+          "variables": {
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "COMPRA_NO_REALIZADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Compra no realizada",
+          "cuerpo": "{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró.",
           "variables": {
             "comprobante": "string",
             "fecha": "string"

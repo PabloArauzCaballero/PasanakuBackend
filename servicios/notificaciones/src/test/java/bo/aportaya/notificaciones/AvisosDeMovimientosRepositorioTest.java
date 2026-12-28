@@ -249,9 +249,11 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         "PAGO_ACREDITADO, , Cobraste una venta",
         "PAGO_RECHAZADO, , Estamos revisando un pago",
         "PAGO_REVERTIDO, Te devolvimos el dinero de una compra, Se revirtió el pago de una venta",
-        "UN_HECHO_NUEVO, , "
+        "EN_CONFIRMACION, Compra en confirmación, ",
+        "CONFIRMADA, Compra confirmada, ",
+        "NO_REALIZADA, Compra no realizada, "
     })
-    @DisplayName("cada paso de una compra avisa a quien le toca (contra el doble del pacto de publicidad)")
+    @DisplayName("cada paso de una compra avisa a quien le toca (pacto de publicidad)")
     void compras(String hecho, String alComprador, String alNegocio) {
         UUID comprador = fixtura.usuario();
         UUID negocio = fixtura.usuario();
