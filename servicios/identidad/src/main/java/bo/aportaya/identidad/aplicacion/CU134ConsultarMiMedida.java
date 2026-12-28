@@ -37,8 +37,9 @@ final class CU134ConsultarMiMedida {
     }
 
     Optional<CU134ConsultarParticipante.MiMedida> ejecutar(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> medidas.enCursoDelTitular(dsl, ctx.usuarioId())
+        // La politica de fila solo muestra expedientes al personal: aqui lee el proceso, filtrando por el titular del token.
+        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> medidas.enCursoDelTitular(dsl, ctx.usuarioId())
                 .filter(e -> seDice(e.causal()))
-                .map(e -> new CU134ConsultarParticipante.MiMedida(e, medidas.tieneDescargo(dsl, e.id()))));
+                .map(e -> new CU134ConsultarParticipante.MiMedida(e, medidas.tieneDescargo(dsl, e.id())))));
     }
 }

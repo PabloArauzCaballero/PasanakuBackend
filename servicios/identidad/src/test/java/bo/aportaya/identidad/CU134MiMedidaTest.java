@@ -1,6 +1,7 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
@@ -106,13 +107,13 @@ class CU134MiMedidaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("fuera de orden · con dos expedientes abiertos se ve el que tiene la cuenta frenada, aunque sea el mas viejo")
+    @DisplayName("fuera de orden · con un expediente abierto no se abre otro, y la persona sigue viendo el que frena")
     void elQueFrena() {
         UUID analista = persona();
         UUID ana = persona();
         UUID frena = propuesta(analista, ana, "FRAUDE_CON_EVIDENCIA", true);
-        UUID otro = propuesta(analista, ana, "ABUSO_CONTRA_PARTICIPANTES", false);
-        avisar(otro, analista);
+        assertThatThrownBy(() -> propuesta(analista, ana, "ABUSO_CONTRA_PARTICIPANTES", false))
+                .hasMessageContaining("Ya hay un expediente abierto");
         assertThat(laDe(ana).orElseThrow().expediente().id()).isEqualTo(frena);
     }
 }
