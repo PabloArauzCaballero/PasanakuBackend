@@ -1,0 +1,81 @@
+{
+  "servicio": "tarifas",
+  "operacion": "calcularImpuestos",
+  "metodo": "get",
+  "ruta": "/facturas/impuestos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "total": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impuestos": [
+          {
+            "impuestoId": "5e859fc5-3ea0-429f-8025-ed5a9d261264",
+            "codigo": "codigo",
+            "alicuota": "alicuota",
+            "metodo": "INCLUIDO_EN_PRECIO",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "neto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "total": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "impuestos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "neto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "total": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "impuestos": [
+          {
+            "impuestoId": "5e859fc5-3ea0-429f-8025-ed5a9d261264",
+            "codigo": "codigo",
+            "alicuota": "alicuota",
+            "metodo": "INCLUIDO_EN_PRECIO",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU32-06",
+        "mensaje": "La operación fue rechazada por la regla AP-CU32-06.",
+        "detalle": {},
+        "trazaId": "traza-calcularImpuestos-rechazo"
+      }
+    }
+  }
+}

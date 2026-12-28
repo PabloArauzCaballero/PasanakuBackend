@@ -71,7 +71,7 @@ class FacturasControllerWebTest {
         String ruta = "/facturas/impuestos?fecha=2026-05-31&monto=10.50&moneda=BOB&incluidos=true";
         for (String permiso : new String[] {"CONTABILIDAD", "SERVICIO_PUBLICIDAD", "SERVICIO_ERP"}) {
             mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
-                            .with(Sesiones.como(permiso, permiso)))
+                            .with(Sesiones.como(permiso, "CONTABILIDAD".equals(permiso) ? "FACTURA_EMITIR" : permiso)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.neto.monto").value("9.13"))
                     .andExpect(jsonPath("$.impuestos[0].monto.monto").value("1.37"))
@@ -83,7 +83,7 @@ class FacturasControllerWebTest {
                 .andExpect(status().isForbidden());
         for (String mala : new String[] {ruta.replace("10.50", "-1.00"), ruta.replace("05-31", "13-01")}) {
             mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(mala)
-                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD")))
+                            .with(Sesiones.como("CONTABILIDAD", "FACTURA_EMITIR")))
                     .andExpect(status().isBadRequest());
         }
     }

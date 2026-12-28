@@ -132,7 +132,7 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza por R-TAR-26")
+    @DisplayName("rechaza por R-TAR-32")
     void rechazaRTAR26() {
         // Dos versiones del mismo impuesto que se pisan: la base no las admite, ni para siempre ni por un dia.
         assertThatThrownBy(() -> facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-07-01", null))

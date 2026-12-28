@@ -39,6 +39,15 @@ La lista original de P3 no está en ninguna rama; la reemplaza la revisión sobr
 | 19 | No se hizo: no es de una línea (la consulta no trae la moneda) y es del certificado, no del extracto |
 | 20 | HECHO (`33a9a873c`): la página dice que el código no vence; qué configurar quedó en `docs/operacion/extracto-comprobacion.md` |
 
+## Octava tanda: IVA calculado por el servidor
+Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `contractTest` y verificadores en verde.
+- El servidor calcula con el método cargado para la fecha y rechaza un IVA distinto; `montoIva` pasa a opcional; nueva
+  `calcularImpuestos` (contrato `tarifas` 6.7.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
+- El redondeo de cada impuesto pasa de bancario a mitad hacia arriba.
+- La regla de una versión por día ya había entrado como R-TAR-32: no se duplicó.
+- Falta que Contabilidad confirme método y redondeo: [PREGUNTA-IVA.md](./PREGUNTA-IVA.md) (#1139).
+- Orden: `sql/aplicar.sql`, después `tarifas`, después quien consulte `calcularImpuestos`.
+
 ## A medias
 Ninguna.
 
