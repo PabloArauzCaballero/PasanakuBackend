@@ -34,54 +34,54 @@ Una tabla de actos (`acto_de_restitucion`), todos con el mismo camino: lo pide u
 
 ## H1 — Tesorería cierra lo que quedó pendiente
 **CA:** Dada una restitución pendiente, cuando una persona de Tesorería pide un acto y otra lo autoriza, entonces queda su asiento, baja lo que falta y nadie pudo hacerlo solo.
-**DoD:** integración con el rol real, matriz negativa, mutaciones y regresión. **Estado:** TODO
+**DoD:** integración con el rol real, matriz negativa, mutaciones y regresión. **Estado:** A MEDIAS
 
 ### H1.S1 — Base y reglas
-**CA:** la base rechaza lo que el servicio rechaza. **DoD:** `integrationTest --tests '*CU245*'`. **Estado:** TODO
+**CA:** la base rechaza lo que el servicio rechaza. **DoD:** `integrationTest --tests '*CU245*'`. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Unir la 180 y la unión 8+9 | La regresión de núcleo pasa | `:servicios:nucleo-financiero` completo, 0 fallos | TODO |
-| H1.S1.M2 | R-BIL-62: dos personas, ninguna del caso, lo resuelto no se edita | La inserción directa se rechaza | `*CU245Base*` PASS | TODO |
-| H1.S1.M3 | R-BIL-63: nunca más de lo que falta, y un acuerdo suma justo lo que falta | ídem | ídem | TODO |
-| H1.S1.M4 | El esquema se aplica dos veces y sobre una base existente | 0 diferencias | tres bases, `evidencia/` | TODO |
+| H1.S1.M1 | Unir la 180 y la unión 8+9 | La regresión de núcleo pasa | `:servicios:nucleo-financiero` completo, 0 fallos | A MEDIAS |
+| H1.S1.M2 | R-BIL-62: dos personas, ninguna del caso, lo resuelto no se edita | La inserción directa se rechaza | `*CU245Base*` PASS | A MEDIAS |
+| H1.S1.M3 | R-BIL-63: nunca más de lo que falta, y un acuerdo suma justo lo que falta | ídem | ídem | A MEDIAS |
+| H1.S1.M4 | El esquema se aplica dos veces y sobre una base existente | 0 diferencias | tres bases, `evidencia/` | A MEDIAS |
 
 ### H1.S2 — Servicio
-**CA:** repetir no duplica y nada toca una billetera. **DoD:** ídem. **Estado:** TODO
+**CA:** repetir no duplica y nada toca una billetera. **DoD:** ídem. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pedir, autorizar y rechazar cada acto | Asiento que cuadra; saldo que falta exacto | `*CU245CerrarRestitucion*` PASS | TODO |
-| H1.S2.M2 | Sin cuentas de Contabilidad no se pide nada | AP-CU245-05 | ídem | TODO |
-| H1.S2.M3 | Corregir con contra-asiento | El saldo que falta vuelve | ídem | TODO |
-| H1.S2.M4 | Dos autorizaciones a la vez | Un solo asiento | ídem | TODO |
-| H1.S2.M5 | Listado con actos, acuerdo y rastro de lectura | 401 y 403 sin leer | `webTest --tests '*Restituciones*'` PASS | TODO |
+| H1.S2.M1 | Pedir, autorizar y rechazar cada acto | Asiento que cuadra; saldo que falta exacto | `*CU245CerrarRestitucion*` PASS | A MEDIAS |
+| H1.S2.M2 | Sin cuentas de Contabilidad no se pide nada | AP-CU245-05 | ídem | A MEDIAS |
+| H1.S2.M3 | Corregir con contra-asiento | El saldo que falta vuelve | ídem | A MEDIAS |
+| H1.S2.M4 | Dos autorizaciones a la vez | Un solo asiento | ídem | A MEDIAS |
+| H1.S2.M5 | Listado con actos, acuerdo y rastro de lectura | 401 y 403 sin leer | `webTest --tests '*Restituciones*'` PASS | A MEDIAS |
 
 ### H1.S3 — Lo que dependía del reverso sin espejo
-**CA:** un acuerdo al día no alarma y uno atrasado sí. **DoD:** ídem, con `rol_alarmas`. **Estado:** TODO
+**CA:** un acuerdo al día no alarma y uno atrasado sí. **DoD:** ídem, con `rol_alarmas`. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Alarma ALR-19 y su guía | Cerrada o al día no cuenta; atrasada o solo pedida, sí | `*CU245Alarma*` y `probar_con_el_rol.py` | TODO |
-| H1.S3.M2 | Listados de reversos e indicador del mayor | Cerrada deja de figurar pendiente; lo recuperado baja, lo asumido no | `*CU14*`, `*Indicadores*` PASS | TODO |
+| H1.S3.M1 | Alarma ALR-19 y su guía | Cerrada o al día no cuenta; atrasada o solo pedida, sí | `*CU245Alarma*` y `probar_con_el_rol.py` | A MEDIAS |
+| H1.S3.M2 | Listados de reversos e indicador del mayor | Cerrada deja de figurar pendiente; lo recuperado baja, lo asumido no | `*CU14*`, `*Indicadores*` PASS | A MEDIAS |
 
 ## H2 — La pantalla
 **CA:** Dada Tesorería, cuando mira una restitución, entonces ve cuánto falta y qué hacer, y no puede equivocarse de saldo.
-**DoD:** specs, a11y, e2e con capturas miradas. **Estado:** TODO
+**DoD:** specs, a11y, e2e con capturas miradas. **Estado:** A MEDIAS
 
 ### H2.S1 — Restituciones
-**CA:** cuatro estados resueltos. **DoD:** los de H2. **Estado:** TODO
+**CA:** cuatro estados resueltos. **DoD:** los de H2. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Listado y ficha | Muestra lo que falta y cada acto | spec PASS | TODO |
-| H2.S1.M2 | Pedir, autorizar, rechazar | Lo escrito no se pierde; sin doble envío | spec PASS | TODO |
-| H2.S1.M3 | Capturas | Tres anchos y dos temas | e2e PASS | TODO |
+| H2.S1.M1 | Listado y ficha | Muestra lo que falta y cada acto | spec PASS | A MEDIAS |
+| H2.S1.M2 | Pedir, autorizar, rechazar | Lo escrito no se pierde; sin doble envío | spec PASS | A MEDIAS |
+| H2.S1.M3 | Capturas | Tres anchos y dos temas | e2e PASS | A MEDIAS |
 
 ## H3 — Cierre
-**CA:** nada se rompe. **DoD:** abajo. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** abajo. **Estado:** A MEDIAS
 
 ### H3.S1 — Regresión
-**CA:** 0 fallos. **DoD:** salidas en `evidencia/`. **Estado:** TODO
+**CA:** 0 fallos. **DoD:** salidas en `evidencia/`. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Regresión, front y verificadores | 0 fallos | `check` de los servicios tocados, `yarn test:front`, `verificar_*` | TODO |
+| H3.S1.M1 | Regresión, front y verificadores | 0 fallos | `check` de los servicios tocados, `yarn test:front`, `verificar_*` | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
