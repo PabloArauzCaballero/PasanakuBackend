@@ -236,3 +236,8 @@
 | E3 cambia `conversaciones` a la vez | conflictos | archivos y tablas nuevas; en los compartidos, solo agregados |
 | Una nota interna llega a la persona | fuga grave | tabla aparte, sin evento con contenido, prueba dedicada |
 | Horario y SLA sin definir | promesa falsa | parámetros de prueba declarados; la app no promete hora exacta |
+
+SIMULACION-65 (solo H7.S2.M5, 2026-12-27): contrato `publicidad.reclamo_de_entrega_*` contra un doble en `conversaciones`,
+`CU162*` 11/11 — aceptado: abre y resuelve; limite: evento dos veces, fuera de orden, dos resoluciones a la vez; invalido:
+evento ilegible o incompleto y 409 ([salida](../2026-12-27-cierre-recorridos/evidencia/dobles.txt)). El doble no mueve dinero:
+el recorrido con los tres servicios sigue sin hacer.
