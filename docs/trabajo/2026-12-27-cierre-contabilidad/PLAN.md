@@ -34,3 +34,13 @@
 |---|---|---|
 | Ramas viejas con choques en esquema y contratos | Regresión silenciosa | Unir de a una, regenerar y correr las suites |
 | Android, iOS y teléfono real | No se pueden probar acá | BLOQUEADO con quién lo destraba |
+
+## H4 — Octava tanda (pedido de la coordinadora, 2026-12-28)
+**CA:** Dado el código ya escrito que no entró, cuando se trae a esta rama, entonces compila, sus pruebas pasan y los interruptores siguen apagados.
+**DoD:** suites de los módulos tocados, `contractTest` y `scripts/verificar_*.py` en verde. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | IVA calculado por el servidor | Un IVA distinto del calculado se rechaza | `tarifas:test/webTest/integrationTest`, `contractTest` | HECHO (`93fc5c987`) |
+| H4.S1.M2 | Reembolsos aprobados sin devolver: lista, pantalla y alarma | Un reembolso de cuota no pagada con saldo queda por devolver | `aportes:integrationTest`, `contractTest` | EN CURSO |
+| H4.S1.M3 | La cuota por QR reembolsada o reversada vuelve al saldo (apagado) | Con el interruptor encendido en prueba, se acredita una sola vez | `nucleo-financiero:integrationTest` | TODO |
