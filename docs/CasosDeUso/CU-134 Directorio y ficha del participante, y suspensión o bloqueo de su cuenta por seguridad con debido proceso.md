@@ -148,13 +148,19 @@ Este caso **no** reemplaza a ninguno de estos; los invoca o se aparta de ellos.
 9. **Cautelar.** Si la causal lo admite y quien propone marca `cautelar`, en la misma
    transacción: se cambia `usuario.estado`, se crea [[bloqueo_cuenta]], se revocan sus
    [[sesion]] vivas y sus refrescos (`R-SEG-09`), y el expediente pasa a `CAUTELAR`.
-10. **Notificar.** Se envía por [[CU-80 Despachar una notificación]] la causal, la evidencia
-    que la persona puede ver, la medida, **cómo presentar descargo** y el plazo. **El plazo
-    corre desde la entrega probada** con [[evento_entrega_mensaje]], no desde el envío; si
-    la persona no tiene canal verificado activo, el plazo **no corre** hasta acreditar el
-    aviso por otra vía. La fecha límite se calcula en días hábiles
-    ([[CU-59 Mantener el calendario de días no hábiles]]) **al notificar y se guarda**; nunca
-    se recalcula.
+10. **Notificar.** Primero un analista escribe lo que la persona va a leer y **otra persona lo revisa** (`R-SEG-21`); si el
+    caso tiene relación con Cumplimiento o no se sabe, lee un texto general. Al aprobarse, se avisa por
+    [[CU-80 Despachar una notificación]] con un mensaje igual para todos: sin la causal ni el plazo. **El plazo corre desde
+    que la persona queda avisada**, no desde el envío: cuando el aviso se le mostró en su bandeja o, si la configuración lo
+    permite, el día hábil siguiente a un correo aceptado. Vale lo primero. Si ese correo vuelve, el plazo se detiene. Lo que
+    pasa con cada aviso queda anotado y no se edita (`R-SEG-22`). Sin aviso, el plazo **no corre** y el caso está en la lista
+    de Cumplimiento con su antigüedad (ALR-58). La fecha límite se calcula en días hábiles
+    ([[CU-59 Mantener el calendario de días no hábiles]]) al quedar avisada **y se guarda**.
+    *PROVISORIO: las dos formas de quedar avisada las confirman Cumplimiento y Legal; el correo solo está apagado.*
+    Todo plazo de defensa, también el de apelación, cuenta solo días hábiles —ni sábados, ni domingos, ni feriados
+    nacionales— y termina a las 23:59:59 de La Paz del último. Si faltan cargar los feriados de un año, no se calcula: falla
+    con aviso. Los que se guardaron con otra cuenta se recalculan una vez, sin acortar ninguno, con
+    `docs/operacion/plazos-de-medida-recalcular.sql`.
 11. **Descargo.** El participante presenta su argumento y evidencias desde la app. Con
     `SUSPENDIDO` la app **no** se le cierra del todo (ver paso 15 y D-6): puede entrar en
     modo restringido para ver la medida y defenderse. Con `BLOQUEADO_SEGURIDAD` por cuenta

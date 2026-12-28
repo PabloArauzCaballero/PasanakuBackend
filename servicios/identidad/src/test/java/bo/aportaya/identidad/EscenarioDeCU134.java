@@ -57,6 +57,14 @@ abstract class EscenarioDeCU134 {
                 datos, new ParticipantesRepositorio(), repo, stepUp, Reloj.delSistema(), Avisos.deIdentidad(), 120, 30);
         medidas = new CU134GestionarMedida(
                 datos, repo, new AccesosRepositorio(), stepUp, new Outbox("identidad"), Reloj.delSistema());
+        // Sinteticos: la base de prueba no trae las semillas, y sin feriados del anio el plazo no se calcula.
+        siembra.execute(
+                """
+                INSERT INTO catalogo.dia_no_habil (fecha, descripcion, alcance)
+                SELECT make_date(anio, 1, 1), 'Feriado sintetico de prueba', 'NACIONAL'
+                  FROM generate_series(extract(year FROM now())::int - 1, extract(year FROM now())::int + 2) AS anio
+                 WHERE NOT EXISTS (SELECT 1 FROM catalogo.dia_no_habil d WHERE d.fecha = make_date(anio, 1, 1))
+                """);
         siembra.execute(
                 """
                 INSERT INTO identidad.politica_medida_cuenta
