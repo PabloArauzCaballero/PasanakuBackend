@@ -1,0 +1,13 @@
+Cobertura automatica y anulacion de un expediente · PostgreSQL 16 real, rol svc_garantia, datos sinteticos.
+
+./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest
+          :servicios:garantia:jacocoTestReport :servicios:garantia:jacocoTestCoverageVerification
+          :servicios:garantia:spotlessCheck --continue
+  BUILD SUCCESSFUL in 10m 57s
+  (pruebas / fallas / errores / salteadas)
+  test             185 0 0 0
+  webTest          113 0 0 0
+  integrationTest  387 0 0 0
+  CUCoberturaYAnulacionTest: 15 0 0 0
+
+python3 scripts/verificar_*.py: los 18 terminan con codigo 0.

@@ -1,6 +1,6 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 16 / 18 — 88,9 %.**
+> **AVANCE: 17 / 19 — 89,5 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
@@ -24,6 +24,7 @@
 | M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió no lo recibe | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
 | M18 | La descarga respeta las áreas y CU-58 recorta y oculta | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | PASS |
 | M14 | `CLICS_EN_ENLACES`: clics de enlaces y páginas por día, sin robots (E9 ya entró) | `CUIndicadoresDePublicidadTest` · publicidad test, webTest, integrationTest y cobertura | PASS |
+| M19 | La cobertura automática aplica solo sobre expedientes abiertos y comparte el candado con la anulación; es condición para encender el modelo A, que sigue apagado | `CUCoberturaYAnulacionTest` (ambos órdenes y en paralelo) · garantia test, webTest, integrationTest, cobertura y spotless | PASS, `evidencia/cobertura-y-anulacion.txt` |
 
 ## A medias
 ### M12 — Cumplimiento y Soporte
