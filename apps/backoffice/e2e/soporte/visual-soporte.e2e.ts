@@ -81,9 +81,9 @@ for (const v of VIEWPORTS) {
       await page.getByRole('button', { name: 'A favor del cliente' }).click()
       await page.getByLabel('Por qué se decide así').fill('El negocio no mandó ninguna prueba de la entrega.')
       await foto('9-decidir')
-      await page.getByRole('dialog').getByRole('button', { name: 'Decidir a favor del cliente' }).click()
-      await expect(page.getByText('Resuelto a favor del cliente')).toBeVisible()
-      await foto('10-decidido')
+      await page.getByRole('dialog').getByRole('button', { name: 'Proponer a favor del cliente' }).click()
+      await expect(page.getByText('El negocio no mandó ninguna prueba de la entrega.')).toBeVisible()
+      await foto('10-propuesto')
 
       await navegarSinRecargar(page, `/soporte/tickets/${T1}`)
       await page.getByRole('button', { name: 'Usar una respuesta guardada' }).click()

@@ -3144,6 +3144,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
+| R-SEG-32 | Una tarea quitada a los administradores por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-33 | Aplicada D-1, quien restablece accesos no baja de dos personas activas sin nombrar antes a otra; contener una cuenta comprometida no se bloquea | Nadie queda sin salida · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -3694,6 +3696,110 @@ ALTER TABLE solicitud_cambio_rol
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
   ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
   WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
+-- ADR-095 (H1.S2.M4) · la excepcion temporal de segregacion: la aprueba alguien que no la pidio ni la recibe y dura como
+-- mucho 24 horas (valor provisorio, D-4). Solo nace pendiente, se resuelve una vez y lo pedido no cambia.
+ALTER TABLE excepcion_segregacion
+  ADD CONSTRAINT ck_excepcion_segregacion_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_excepcion_segregacion_plazo CHECK (vence_en > pedida_en AND vence_en <= pedida_en + interval '24 hours'),
+  ADD CONSTRAINT ck_excepcion_segregacion_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_excepcion_segregacion_pendiente
+  ON excepcion_segregacion (usuario_id, rol_id) WHERE (estado = 'PENDIENTE');
+CREATE OR REPLACE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-SEG-21: una excepcion nace pendiente' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.usuario_id, NEW.rol_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en, NEW.vence_en)
+        IS DISTINCT FROM (OLD.usuario_id, OLD.rol_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en, OLD.vence_en) THEN
+    RAISE EXCEPTION 'R-SEG-21: una excepcion se resuelve una sola vez y lo pedido no cambia' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregacion;
+CREATE TRIGGER tg_excepcion_segregacion_resolucion
+  BEFORE INSERT OR UPDATE ON excepcion_segregacion
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve();
+
+-- R-SEG-32 · una tarea quitada a los administradores por decision del duenio no vuelve sola
+-- La siembra repone sus concesiones en cada corrida: se ignoran. Cualquier otro que lo intente recibe el rechazo.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_tarea_decidida() RETURNS trigger AS $$
+DECLARE
+  v_rol TEXT;
+  v_permiso TEXT;
+BEGIN
+  SELECT codigo INTO v_rol FROM identidad.rol WHERE id = NEW.rol_id;
+  SELECT codigo INTO v_permiso FROM identidad.permiso WHERE id = NEW.permiso_id;
+  IF v_rol IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA')
+     AND v_permiso IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR',
+                       'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')
+     AND EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    IF current_setting('aportaya.semilla', true) = 'si' THEN
+      RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'R-SEG-32: el administrador general no vuelve a recibir esa tarea' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_rol_permiso_decidido ON rol_permiso;
+CREATE TRIGGER tg_rol_permiso_decidido
+  BEFORE INSERT OR UPDATE ON rol_permiso
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_tarea_decidida();
+
+-- R-SEG-33 · con D-1 aplicada, Seguridad no baja de dos personas activas sin nombrar antes a otra
+CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_de_seguridad(p_sin_asignacion UUID, p_sin_usuario UUID)
+RETURNS INTEGER AS $$
+  SELECT count(DISTINCT a.usuario_id)::int
+    FROM identidad.asignacion_rol a
+    JOIN identidad.rol r ON r.id = a.rol_id
+    JOIN identidad.usuario u ON u.id = a.usuario_id
+   WHERE r.codigo = 'RESPONSABLE_SEGURIDAD' AND a.revocada_en IS NULL AND a.vigente_hasta IS NULL
+     AND u.estado = 'ACTIVO'
+     AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_seguridad_con_relevo() RETURNS trigger AS $$
+DECLARE
+  v_antes INTEGER;
+  v_despues INTEGER;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('seguridad-con-relevo', 0));
+  v_antes := identidad.fn_seg_personas_de_seguridad(NULL, NULL);
+  IF TG_TABLE_NAME = 'usuario' THEN
+    -- Contener una cuenta comprometida no espera un relevo: ese estado pasa y lo avisa la alarma.
+    IF NEW.estado IN ('ACTIVO', 'BLOQUEADO_SEGURIDAD') OR OLD.estado <> 'ACTIVO' THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(NULL, OLD.id);
+  ELSE
+    IF TG_OP = 'UPDATE' AND NEW.revocada_en IS NULL AND NEW.vigente_hasta IS NULL
+       AND (NEW.usuario_id, NEW.rol_id) IS NOT DISTINCT FROM (OLD.usuario_id, OLD.rol_id) THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(OLD.id, NULL);
+  END IF;
+  IF v_despues < v_antes AND v_despues < 2 THEN
+    RAISE EXCEPTION 'R-SEG-33: Seguridad quedaria con menos de dos personas: antes nombra a otra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_seguridad_con_relevo ON asignacion_rol;
+CREATE TRIGGER tg_asignacion_rol_seguridad_con_relevo
+  BEFORE UPDATE OR DELETE ON asignacion_rol
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+DROP TRIGGER IF EXISTS tg_usuario_seguridad_con_relevo ON usuario;
+CREATE TRIGGER tg_usuario_seguridad_con_relevo
+  BEFORE UPDATE OF estado ON usuario
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio
   ADD CONSTRAINT ck_cuenta_servicio_revocacion CHECK (
@@ -4050,6 +4156,7 @@ CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS t
 DECLARE
   v_uno TEXT;
   v_otro TEXT;
+  v_nunca BOOLEAN;
 BEGIN
   IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
     RETURN NEW;
@@ -4084,7 +4191,11 @@ BEGIN
     UNION
     SELECT permiso_id FROM del_rol
   )
-  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+  -- Nunca admiten excepcion el par marcado asi ni el que un solo rol reune entero: la excepcion es la del segundo rol.
+  SELECT pa.codigo, pb.codigo,
+         NOT pi.admite_excepcion
+           OR (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol) AND pi.permiso_b_id IN (SELECT permiso_id FROM del_rol))
+    INTO v_uno, v_otro, v_nunca
     FROM identidad.par_incompatible pi
     JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
     JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
@@ -4092,9 +4203,12 @@ BEGIN
           AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
       OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
           AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
-   ORDER BY pa.codigo, pb.codigo
+   ORDER BY 3 DESC, pa.codigo, pb.codigo
    LIMIT 1;
-  IF FOUND THEN
+  IF FOUND AND (v_nunca OR NOT EXISTS (
+       SELECT 1 FROM identidad.excepcion_segregacion e
+        WHERE e.usuario_id = NEW.usuario_id AND e.rol_id = NEW.rol_id AND e.estado = 'APROBADA'
+          AND e.vence_en > now() AND NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= e.vence_en)) THEN
     RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
       NEW.usuario_id, v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
@@ -8275,6 +8389,23 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- Cargos bajo su minimo despues de aplicada D-1 (alarma ALR-79).
+CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(d.aplicada_en)
+    FROM identidad.decision_de_acceso d
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+   WHERE d.codigo = 'D-1'
+     AND (SELECT count(DISTINCT a.usuario_id)
+            FROM identidad.asignacion_rol a
+            JOIN identidad.rol r ON r.id = a.rol_id
+            JOIN identidad.usuario u ON u.id = a.usuario_id
+           WHERE r.codigo = ANY (m.cargos) AND a.revocada_en IS NULL
+             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < m.minimo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_cargos_bajo_minimo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cargos_bajo_minimo() TO rol_alarmas;
+
 -- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
 CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()
 RETURNS TABLE (rol TEXT, cuantos BIGINT) AS $$
@@ -8570,7 +8701,7 @@ CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_aporte_aplicado ON nucleo_financiero
 | R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
 | R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
-| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado o con un reclamo decidido a favor del negocio (CU-162), y queda quién y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 | R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
@@ -9531,8 +9662,9 @@ CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigge
 BEGIN
   IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
      AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
-          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
-                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+          OR (NEW.reclamo_decision IS DISTINCT FROM 'NEGOCIO'
+              AND NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                               WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL))) THEN
     RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
   END IF;
   RETURN NEW;
@@ -10160,7 +10292,7 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
-| R-TKT-05 | La resolución de un reclamo de entrega se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-05 | La resolución de un reclamo de entrega la propone una persona y la confirma otra, se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
 | R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
@@ -10270,6 +10402,26 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
       cliente_id <> abierto_por
   AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+-- Dos personas: la propuesta esta entera o no esta, y solo se resuelve lo que propuso OTRA. NOT VALID: lo resuelto
+-- antes de la regla no se reescribe.
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_dos_personas CHECK (
+      ((propuesta_resolucion IS NULL) = (propuesta_motivo IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_por IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_en IS NULL))
+  AND (propuesta_por IS NULL OR (propuesta_por <> cliente_id AND propuesta_por <> abierto_por))
+  AND (estado <> 'RESUELTO' OR (propuesta_por IS NOT NULL AND resuelto_por <> propuesta_por
+       AND resolucion = propuesta_resolucion AND motivo_resolucion = propuesta_motivo))) NOT VALID;
+
+-- R-TKT-05 (lado de la compra): la decision es una de dos y no hay reclamo a medias sin su motivo.
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_reclamo CHECK (
+      (reclamo_decision IS NULL OR reclamo_decision IN ('NEGOCIO', 'CLIENTE'))
+  AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
+       AND reclamo_terminado_en IS NULL)));
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN

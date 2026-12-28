@@ -50,6 +50,8 @@ final class VerificadoresDeReferencia {
             "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
             "RECHAZAR_RETIRO", "aportaya-nucleo-financiero",
+            // conversaciones · reclamo de entrega, con monto (doble declarado: el consumidor se programa aparte).
+            "CONFIRMAR_RECLAMO_DE_ENTREGA", "aportaya-conversaciones",
             // E6 · notificaciones GobernarProveedores.ACTO, sin monto (EvidenciaDeStepUpJwt lo rechaza si lo trae).
             "CAMBIAR_PROVEEDOR_DE_MENSAJERIA", "aportaya-notificaciones");
 

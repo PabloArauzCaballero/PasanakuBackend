@@ -67,7 +67,7 @@ class CU52FrenoDeReclamoTest extends BaseDeCumplimiento {
         assertThat(frena(garantia)).isTrue();
         transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(reclamo, "DESISTIDO", "La persona desistio", null),
-                sesion(persona, "PARTICIPANTE")));
+                sesion(fixtura.usuario(), "BACKOFFICE")));
         assertThat(frena(garantia)).isFalse();
         assertThat(rastros()).isEqualTo(3);
     }

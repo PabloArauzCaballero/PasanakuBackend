@@ -230,6 +230,20 @@
 | H8.S2.M3 | App: encuesta en el ticket cerrado | sin estrellas no manda; si falla, lo escrito sigue | `flutter test test/widget/soporte` | HECHO |
 | H8.S2.M4 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
 
+## H9 — El reclamo de entrega lo decide una persona y lo confirma otra (lote D, 2026-12-27)
+**CA:** Dado un reclamo abierto, cuando quien atiende propone a quién le corresponde el dinero, entonces no se publica nada hasta
+que otra persona, con un permiso que ya autoriza devoluciones, lo confirma; y nada dice «pagado» antes del pago.
+**DoD:** suites de `conversaciones` y `publicidad`, `ng test`, `flutter test` de soporte, aplicar el esquema dos veces.
+**Decidido por el dueño (lo transmite la orquestadora, 2026-12-27):** va antes de conectar `publicidad`. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | Propuesta, confirmación y rechazo en `conversaciones`, con la precondición en la escritura y en la base | quien propone no confirma; un agente común recibe 403 | `*CU162*`, `*ReclamoDeEntregaWebTest*` | HECHO — `conversaciones`: 64 unitarias, 149 web, 280 de integración, 0 fallas |
+| H9.S1.M2 | Backoffice: propuesta pendiente, confirmar y rechazar; app y backoffice sin «se le paga» | se ve quién falta; ningún texto afirma un pago | `ng test`, `flutter test test/widget/soporte` | HECHO — `ng test` soporte 46/46; `flutter test test/widget/soporte` 79/79 |
+| H9.S1.M3 | `publicidad` abre el reclamo (congela en el núcleo y publica) | sin congelación no sale evento; repetir no abre otro | `*ReclamoDeEntrega*` de `publicidad` | HECHO — contra el doble del núcleo: `publicidad` 195 unitarias, 235 web, 601 de integración, 0 fallas |
+| H9.S1.M4 | `publicidad` consume la resolución una vez y la ejecuta en el núcleo | el mismo mensaje dos veces mueve una vez | `*ReclamoDeEntrega*` de `publicidad` | HECHO — misma corrida; `CU162ReclamoDeCompraTest` prueba la decisión duplicada y el núcleo caído |
+| H9.S1.M5 | Confirmar pide el segundo factor atado al reclamo y su importe | sin paso, o de otro reclamo u otro monto, se rechaza | `*SegundoFactorDeReclamo*`, `*CU162*`, `ng test` soporte | HECHO — `conversaciones`: 64 unitarias, 149 web, 280 de integración, 1 de memoria, 0 fallas |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

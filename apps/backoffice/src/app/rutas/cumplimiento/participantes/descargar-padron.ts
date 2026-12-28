@@ -9,6 +9,7 @@ import { crearDescargaDelPadron, justificacionValida } from '../dominio/cu134-pa
 import { textosParticipantes } from '../textos-participantes';
 
 const T = textosParticipantes;
+const CORTE = /\nAVISO: archivo recortado a (\d+) filas/;
 
 /** CU-134 · descarga enmascarada del padrón. La arma el servidor, que deja el rastro de cada persona. */
 @Component({
@@ -22,6 +23,9 @@ const T = textosParticipantes;
       <ap-alerta tono="error" [titulo]="t.falloDescarga">{{ f }}</ap-alerta>
     }
     <p class="listo" role="status">{{ listo() }}</p>
+    @if (recortado(); as filas) {
+      <ap-alerta tono="aviso" [titulo]="t.recortado">{{ t.avisoRecortado(filas) }}</ap-alerta>
+    }
   `,
   styles: `
     :host { display: grid; gap: var(--s2); justify-items: start; }
@@ -40,11 +44,13 @@ export class DescargarPadron {
   protected readonly bajando = signal(false);
   protected readonly fallo = signal('');
   protected readonly listo = signal('');
+  protected readonly recortado = signal('');
 
   protected bajar(): void {
     if (this.bajando()) return;
     this.fallo.set('');
     this.listo.set('');
+    this.recortado.set('');
     if (!justificacionValida(this.justificacion())) {
       this.faltaJustificacion.emit();
       return;
@@ -60,6 +66,8 @@ export class DescargarPadron {
           this.bajando.set(false);
           if (guardarArchivo(archivo, 'padron-de-participantes.csv')) this.listo.set(T.descargado);
           else this.fallo.set(T.sinGuardar);
+          // El servidor cierra con una línea de aviso el archivo que no entró entero.
+          void archivo.text().then((t) => this.recortado.set(CORTE.exec(t)?.[1] ?? ''));
         },
         error: (e: ErrorTraducido) => {
           this.bajando.set(false);

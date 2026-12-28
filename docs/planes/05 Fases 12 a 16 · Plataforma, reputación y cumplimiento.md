@@ -536,7 +536,11 @@ efectos del acta se aplican en su misma transacción.
 ## 🏁 Hito: el sistema está completo
 
 Al cerrar la Fase 16, los **87 casos de uso del núcleo** están implementados, las
+<<<<<<< HEAD
 **477 tablas** tienen código que las escribe y las **332 restricciones** tienen prueba
+=======
+**475 tablas** tienen código que las escribe y las **331 restricciones** tienen prueba
+>>>>>>> adb1cd2f85
 de rechazo. Falta endurecerlo y desplegarlo: [[06 Fase 17 · Endurecimiento, E2E y despliegue]].
 
 ## Ver también

@@ -1159,6 +1159,26 @@ reglas:
     detector: |
       ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
 
+  # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
+  - id: ALR-79
+    nombre: cargo_bajo_su_minimo
+    aviso: "Un cargo que recibió tareas del administrador general quedó con menos personas de las necesarias. Nombrá a alguien."
+    enlace: /sistemas/usuarios-internos
+    descripcion: >-
+      Con D-1 aplicada, Seguridad quedo con menos de dos personas activas o Tesoreria sin ninguna. Las tareas no vuelven a los
+      administradores: se resuelve dando el cargo. Cuenta cargos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: RESPONSABLE_SEGURIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CARGO_BAJO_MINIMO
+    runbook: docs/operacion/alarmas/ALR-79-cargo-bajo-su-minimo.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
