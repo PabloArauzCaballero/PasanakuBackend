@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../dominio/puertos/almacen_seguro.dart';
 import '../infraestructura/almacen_de_progreso_seguro.dart';
 import '../infraestructura/plataforma.dart';
 import 'vigencia_de_sesion.dart';
+import 'entrega_de_archivo.dart';
 
 export '../dominio/reclamos_del_token.dart';
 export 'vigencia_de_sesion.dart';
@@ -184,6 +187,18 @@ final sesionProvider = Provider<Sesion>((ref) {
     ref.watch(almacenSeguroProvider),
     ref.watch(relojDeSesionProvider),
   );
+  // Lo que se dejó para compartir (un extracto) es de la persona: se borra al quedar sin sesión,
+  // la cierre ella, venza o la rechace el servidor.
+  void borrarLoCompartido() {
+    if (sesion.estado != EstadoDeSesion.anonima) return;
+    unawaited(
+      Future(
+        () => ref.read(entregaDeArchivoProvider).descartar(),
+      ).catchError((Object _) {}),
+    );
+  }
+
+  sesion.addListener(borrarLoCompartido);
   ref.onDispose(sesion.dispose);
   return sesion;
 });

@@ -86,7 +86,7 @@ void main() {
                 saldoDisponiblePosterior: _bob('100.00'),
                 saldoRetenidoPosterior: _bob('0.00'),
                 glosa: 'Recarga de prueba',
-                registradoEn: DateTime(2026, 9, 12, 10),
+                registradoEn: DateTime.utc(2026, 9, 12, 14),
               ),
             ],
           ),

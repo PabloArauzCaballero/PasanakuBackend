@@ -134,6 +134,7 @@ scripts/verificar_*.py                                 0 fallan
 | Variable | Servicio | Valor en TEST |
 |---|---|---|
 | `TARIFAS_PREAVISO_DESDE_CONSTANCIA` | `tarifas` | `false`, hasta que `notificaciones` emita la constancia |
+| `URL_COMPROBAR_EXTRACTO` | `nucleo-financiero` | vacía por defecto: el QR del PDF lleva solo el código. Ver `docs/operacion/extracto-comprobacion.md` |
 
 SQL: `sql/aplicar.sql` y después `sql/sembrar.sql` (sin la semilla nadie tiene permiso para explicar ni cerrar casos):
 - Permiso de `rol_alarmas` sobre `fn_ops_tarifarios_sin_aviso` (ALR-76).

@@ -34,6 +34,14 @@ final class DescripcionDeMovimiento {
     }
 
     private static String conConcepto(String que, String concepto) {
-        return concepto == null || concepto.isBlank() ? que : que + ": " + concepto.strip();
+        // Un concepto de solo emojis no se puede dibujar en el PDF: queda la descripcion sola.
+        return concepto == null || concepto.codePoints().noneMatch(DescripcionDeMovimiento::seLee)
+                ? que
+                : que + ": " + concepto.strip();
+    }
+
+    private static boolean seLee(int c) {
+        return Character.isDigit(c)
+                || Character.isLetter(c) && Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN;
     }
 }
