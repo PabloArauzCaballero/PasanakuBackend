@@ -40,7 +40,7 @@ public class ExportarUsuariosInternos {
     }
 
     @Transactional
-    public String exportar(String estado, String rol, String busqueda, ContextoSesion ctx, String ipOrigen) {
+    public String exportar(String estado, String rol, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             List<UsuarioInternoResumen> filas = new ArrayList<>();
@@ -48,9 +48,7 @@ public class ExportarUsuariosInternos {
             UUID antesDeId = null;
             while (filas.size() < FILAS_MAXIMAS_DEL_ARCHIVO) {
                 var pagina = repositorio.listar(
-                        dsl,
-                        new FiltroDeUsuariosInternos(estado, rol, busqueda, POR_PAGINA, antesDe, antesDeId),
-                        ahora);
+                        dsl, new FiltroDeUsuariosInternos(estado, rol, POR_PAGINA, antesDe, antesDeId), ahora);
                 filas.addAll(pagina);
                 if (pagina.size() < POR_PAGINA) {
                     break;
