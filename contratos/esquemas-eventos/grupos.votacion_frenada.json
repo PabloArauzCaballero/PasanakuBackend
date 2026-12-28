@@ -9,7 +9,12 @@
     },
     "grupoNombre": {},
     "tipo": {},
-    "usuarioIds": {}
+    "usuarioIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   },
   "required": [
     "grupoId",

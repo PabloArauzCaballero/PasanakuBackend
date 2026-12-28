@@ -9,7 +9,6 @@ import bo.aportaya.publicidad.infraestructura.ReclamoDeEntregaRepositorio.Reclam
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -26,6 +25,8 @@ public class EventosDelReclamo {
     public static final String A_FAVOR_DEL_CLIENTE = "A_FAVOR_DEL_CLIENTE";
     public static final String ENTREGADA_CON_CODIGO = "ENTREGADA_CON_CODIGO";
 
+    private static final String AGREGADO = "reclamo_entrega";
+
     private final VinculosDelSocioRepositorio vinculos;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -37,56 +38,67 @@ public class EventosDelReclamo {
     }
 
     void abierto(DSLContext dsl, Compra c, Reclamo r, OffsetDateTime responderHasta, ContextoSesion ctx) {
-        var cuerpo = base(r, c);
-        cuerpo.put("socioId", c.socioId().toString());
-        cuerpo.put("clienteId", c.compradaPor().toString());
-        cuerpo.put("abiertoPor", r.abiertoPor().toString());
-        cuerpo.put("motivo", r.motivo());
-        cuerpo.put("monto", c.monto().setScale(2, RoundingMode.UNNECESSARY).toPlainString());
-        cuerpo.put("moneda", c.moneda());
-        cuerpo.put("responderHasta", responderHasta.toString());
-        cuerpo.put("version", "1");
-        emitir(dsl, "publicidad.reclamo_de_entrega_abierto", r.id(), cuerpo, ctx);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "publicidad.reclamo_de_entrega_abierto",
+                        AGREGADO,
+                        r.id(),
+                        Map.ofEntries(
+                                Map.entry("reclamoId", r.id().toString()),
+                                Map.entry("compraId", c.id().toString()),
+                                Map.entry("ocurridoEn", reloj.ahora().toString()),
+                                Map.entry("socioId", c.socioId().toString()),
+                                Map.entry("clienteId", c.compradaPor().toString()),
+                                Map.entry("abiertoPor", r.abiertoPor().toString()),
+                                Map.entry("motivo", String.valueOf(r.motivo())),
+                                Map.entry(
+                                        "monto",
+                                        String.valueOf(c.monto()
+                                                .setScale(2, RoundingMode.UNNECESSARY)
+                                                .toPlainString())),
+                                Map.entry("moneda", String.valueOf(c.moneda())),
+                                Map.entry("responderHasta", responderHasta.toString()),
+                                Map.entry("version", "1")),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     /** El cliente mostro su codigo: se cierra sin decision. */
     void cerradoPorEntrega(DSLContext dsl, Compra c, Reclamo r, ContextoSesion ctx) {
-        var cuerpo = base(r, c);
-        cuerpo.put("causa", ENTREGADA_CON_CODIGO);
-        emitir(dsl, "publicidad.reclamo_de_entrega_cerrado", r.id(), cuerpo, ctx);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "publicidad.reclamo_de_entrega_cerrado",
+                        AGREGADO,
+                        r.id(),
+                        Map.of(
+                                "reclamoId", r.id().toString(),
+                                "compraId", c.id().toString(),
+                                "ocurridoEn", reloj.ahora().toString(),
+                                "causa", ENTREGADA_CON_CODIGO),
+                        UUID.fromString(ctx.traza().id())));
         terminado(dsl, c, r, ENTREGADA_CON_CODIGO, ctx);
     }
 
     /** Recien cuando la plata ya se movio (o la entrega se confirmo). */
     void terminado(DSLContext dsl, Compra c, Reclamo r, String resultado, ContextoSesion ctx) {
-        var cuerpo = base(r, c);
-        cuerpo.put("clienteId", c.compradaPor().toString());
-        cuerpo.put(
-                "destinatariosDelNegocio",
-                vinculos.quienesAtiendenVentas(dsl, c.socioId(), c.sucursalId()).stream()
-                        .limit(AvisosDeCompra.DESTINATARIOS_POR_EVENTO)
-                        .map(UUID::toString)
-                        .toList());
-        cuerpo.put("resultado", resultado);
-        emitir(dsl, "publicidad.reclamo_de_entrega_terminado", r.id(), cuerpo, ctx);
-    }
-
-    private Map<String, Object> base(Reclamo r, Compra c) {
-        var cuerpo = new LinkedHashMap<String, Object>();
-        cuerpo.put("reclamoId", r.id().toString());
-        cuerpo.put("compraId", c.id().toString());
-        cuerpo.put("ocurridoEn", reloj.ahora().toString());
-        return cuerpo;
-    }
-
-    private void emitir(DSLContext dsl, String tipo, UUID reclamo, Map<String, Object> cuerpo, ContextoSesion ctx) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
-                        tipo,
-                        "reclamo_entrega",
-                        reclamo,
-                        cuerpo,
+                        "publicidad.reclamo_de_entrega_terminado",
+                        AGREGADO,
+                        r.id(),
+                        Map.of(
+                                "reclamoId", r.id().toString(),
+                                "compraId", c.id().toString(),
+                                "ocurridoEn", reloj.ahora().toString(),
+                                "clienteId", c.compradaPor().toString(),
+                                "destinatariosDelNegocio",
+                                        vinculos.quienesAtiendenVentas(dsl, c.socioId(), c.sucursalId()).stream()
+                                                .limit(AvisosDeCompra.DESTINATARIOS_POR_EVENTO)
+                                                .map(UUID::toString)
+                                                .toList(),
+                                "resultado", String.valueOf(resultado)),
                         UUID.fromString(ctx.traza().id())));
     }
 }

@@ -7,7 +7,12 @@
     "conversacionId": {
       "type": "string"
     },
-    "destinatarios": {},
+    "destinatarios": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "ladoDestino": {
       "type": "string"
     },
