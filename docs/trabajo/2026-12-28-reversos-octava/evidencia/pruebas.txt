@@ -1,0 +1,19 @@
+Corridas del 2026-12-28 (UTC). La ultima tanda se freno por pedido de coordinacion.
+
+Despues de unir la septima (354233443c), conteo de los XML de resultados:
+  nucleo-financiero test             321 pruebas, 0 fallos
+  nucleo-financiero webTest          261 pruebas, 0 fallos
+  nucleo-financiero integrationTest   36 pruebas, 0 fallos  (cortada: no es la suite entera)
+  aportes test                       137 pruebas, 0 fallos
+  aportes webTest                    180 pruebas, 0 fallos
+  aportes integrationTest            346 pruebas, 1 fallo   (cortada; CU19ListadoTest)
+  aplicar.sql dos vueltas            exit 0 y 0  (base con semillas, sin volumen)
+  verificar_boveda.py                TODO OK
+  verificar_*.py menos frontend      exit 0 todos
+  test_*.py                          10 de 11 en 0
+
+Antes de unir la septima (hay que repetirlas):
+  integrationTest CU14, CU19, CU192, CU245, indicadores   BUILD SUCCESSFUL
+  backoffice nucleo y contabilidad   917 pasan, 1 falla (tareas-por-rol); el arreglo no se volvio a correr
+  flutter analyze                    No issues found
+  flutter test billetera y a11y      202 pasan, 9 fallan por correr sin --dart-define=PAGOS_DE_PRUEBA=true

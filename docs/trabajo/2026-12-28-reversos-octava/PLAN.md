@@ -19,51 +19,51 @@
 
 ## H1 — Devoluciones a la vista y pedir un reverso
 **CA:** Dado un contador, cuando abre una operación del libro, entonces puede pedir su reverso y después lo ve con su estado.
-**DoD:** integración, web, specs y recorrido con capturas miradas. **Estado:** TODO
+**DoD:** integración, web, specs y recorrido con capturas miradas. **Estado:** A MEDIAS
 
 ### H1.S1 — Traer 180 y el aviso
-**CA:** pide quien puede pedir; autoriza otra persona. **DoD:** los de abajo. **Estado:** TODO
+**CA:** pide quien puede pedir; autoriza otra persona. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | TODO |
-| H1.S1.M2 | El aviso dice quién pidió y quién autorizó | El pacto lo exige | `integrationTest --tests '*CU14PactoConAportes*'` → PASS | TODO |
-| H1.S1.M3 | Pantalla y la línea borrada de `tareas-que-no-cierran.txt` | La tarea cierra | `vitest` de `tareas-por-rol` y `devoluciones` → PASS | TODO |
+| H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | A MEDIAS |
+| H1.S1.M2 | El aviso dice quién pidió y quién autorizó | El pacto lo exige | `integrationTest --tests '*CU14PactoConAportes*'` → PASS | A MEDIAS |
+| H1.S1.M3 | Pantalla y la línea borrada de `tareas-que-no-cierran.txt` | La tarea cierra | `vitest` de `tareas-por-rol` y `devoluciones` → PASS | A MEDIAS |
 
 ## H2 — Cerrar una restitución (CU-245)
 **CA:** Dado un reverso autorizado sin plata, cuando dos personas registran cómo se resolvió, entonces queda constancia, asiento y nada pendiente.
-**DoD:** integración con carrera, esquema dos veces, recorrido. **Estado:** TODO
+**DoD:** integración con carrera, esquema dos veces, recorrido. **Estado:** A MEDIAS
 
 ### H2.S1 — Traer 200 y dejar apagado lo que absorbe
-**CA:** sin decisión del dueño no se condona ni absorbe nada. **DoD:** los de abajo. **Estado:** TODO
+**CA:** sin decisión del dueño no se condona ni absorbe nada. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | TODO |
-| H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | TODO |
-| H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | TODO |
-| H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | TODO |
+| H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | A MEDIAS |
+| H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
+| H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
+| H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | A MEDIAS |
 
 ## H3 — Arreglos sueltos
-**CA:** cada uno se ve o se prueba. **DoD:** los de abajo. **Estado:** TODO
+**CA:** cada uno se ve o se prueba. **DoD:** los de abajo. **Estado:** A MEDIAS
 
 ### H3.S1 — Tres arreglos
-**CA:** los de abajo. **DoD:** los de abajo. **Estado:** TODO
+**CA:** los de abajo. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Repetir una cuota pagada sin `grupos` | Con `grupos` caído responde lo mismo | `integrationTest --tests '*CU21Repetir*'` → PASS | TODO |
-| H3.S1.M2 | «Bs 500,00» en Cumplimiento | Formato común | `vitest` de cumplimiento → PASS | TODO |
-| H3.S1.M3 | Botón e icono del extracto | Piezas de la base visual | `flutter test` de billetera → PASS, captura mirada | TODO |
+| H3.S1.M1 | Repetir una cuota pagada sin `grupos` | Con `grupos` caído responde lo mismo | `integrationTest --tests '*CU21Repetir*'` → PASS | A MEDIAS |
+| H3.S1.M2 | «Bs 500,00» en Cumplimiento | Formato común | `vitest` de cumplimiento → PASS | A MEDIAS |
+| H3.S1.M3 | Botón e icono del extracto | Piezas de la base visual | `flutter test` de billetera → PASS, captura mirada | A MEDIAS |
 
 ## H4 — Cierre
-**CA:** nada se rompe. **DoD:** los de abajo. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** los de abajo. **Estado:** A MEDIAS
 
 ### H4.S1 — Regresión
-**CA:** cero fallas nuevas. **DoD:** salida en `evidencia/`. **Estado:** TODO
+**CA:** cero fallas nuevas. **DoD:** salida en `evidencia/`. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | TODO |
-| H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | TODO |
-| H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | TODO |
-| H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | TODO |
+| H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | A MEDIAS |
+| H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | A MEDIAS |
+| H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | A MEDIAS |
+| H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
