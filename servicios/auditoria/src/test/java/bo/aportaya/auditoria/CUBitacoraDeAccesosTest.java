@@ -94,7 +94,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                                 null,
                                 null,
                                 contexto(),
-                                "10.0.0.8"));
+                                "10.0.0.8",
+                                false));
 
         assertThat(pagina.getItems())
                 .anySatisfy(e -> assertThat(e.getEntidadId()).isEqualTo(usuario));
@@ -121,7 +122,7 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
 
         var leido = transaccion.execute(
                 t -> new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper())
-                        .buscarPorId(id, contexto(), "10.0.0.8")
+                        .buscarPorId(id, contexto(), "10.0.0.8", false)
                         .orElseThrow());
 
         assertThat(leido.getMotivo()).isEqualTo("Llamo del •••");
@@ -144,7 +145,17 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
         var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
 
         transaccion.execute(t -> consulta.listar(
-                "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), "10.0.0.8"));
+                "usuario_interno",
+                "CAMBIO_PERMISOS",
+                actor,
+                null,
+                null,
+                100,
+                null,
+                null,
+                contexto(),
+                "10.0.0.8",
+                false));
 
         // dos eventos del mismo actor: una sola fila (una por persona listada)
         assertThat((Long) dslFixtura.fetchValue(
@@ -154,7 +165,17 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                 .isEqualTo(1L);
 
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(t -> consulta.listar(
-                        "usuario_interno", "CAMBIO_PERMISOS", actor, null, null, 100, null, null, contexto(), null)))
+                        "usuario_interno",
+                        "CAMBIO_PERMISOS",
+                        actor,
+                        null,
+                        null,
+                        100,
+                        null,
+                        null,
+                        contexto(),
+                        null,
+                        false)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

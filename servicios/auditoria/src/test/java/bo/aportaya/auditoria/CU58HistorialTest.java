@@ -54,7 +54,8 @@ class CU58HistorialTest extends BaseDeAuditoria {
         do {
             var a = antesDe;
             var b = antesDeId;
-            var p = transaccion.execute(t -> historial().ejecuciones(estados, a, b, limite, operador()));
+            var p = transaccion.execute(
+                    t -> historial().ejecuciones(estados, a, b, limite, operador(), Set.of(PERMISO)));
             filas.addAll(p.items());
             antesDe = p.proximo();
             antesDeId = p.proximoId();
@@ -185,7 +186,13 @@ class CU58HistorialTest extends BaseDeAuditoria {
     @DisplayName("rechaza un estado desconocido o un cursor a medias con AP-CU58-07")
     void rechazaFiltroInvalido() {
         assertThatThrownBy(() -> transaccion.execute(t -> historial()
-                        .ejecuciones(List.of("PERDIDA"), Optional.empty(), Optional.empty(), 10, operador())))
+                        .ejecuciones(
+                                List.of("PERDIDA"),
+                                Optional.empty(),
+                                Optional.empty(),
+                                10,
+                                operador(),
+                                Set.of(PERMISO))))
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU58-07"));
         assertThatThrownBy(() -> transaccion.execute(
