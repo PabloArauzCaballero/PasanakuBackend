@@ -45396,6 +45396,721 @@
     }
   },
   {
+    "id": "garantia-listarAnulacionesPendientes",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/anulaciones",
+    "operationId": "listarAnulacionesPendientes",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Las anulaciones propuestas que esperan a una segunda persona, de la mas antigua a la mas reciente",
+    "explicacionNegocio": "No trae a la persona del expediente ni quien propuso: `esMia` dice si la propuso quien pregunta. No lista expedientes terminados ni el propio. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarAnulacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de propuestas sin decidir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-consultarAnulacion",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion",
+    "operationId": "consultarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "La anulacion de un expediente",
+    "explicacionNegocio": "Si se puede proponer, por que no, y la propuesta sin decidir. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `propuesta_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-proponerAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/propuesta",
+    "operationId": "proponerAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Pedir que se anule un expediente",
+    "explicacionNegocio": "No cambia el estado ni publica nada. Repetir la misma propuesta por la misma persona devuelve la que hay.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPropuestaDeAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 300",
+          "descripcion": "Sin datos personales."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-confirmarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/confirmacion",
+    "operationId": "confirmarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Confirmar la anulacion propuesta por otra persona",
+    "explicacionNegocio": "Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `confirmarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-rechazarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/rechazo",
+    "operationId": "rechazarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Rechazar (o retirar) una anulacion propuesta",
+    "explicacionNegocio": "La descarta una sola persona; quien la propuso puede retirarla. El expediente no cambia.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `rechazarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-consultarExpediente",
     "servicio": "garantia",
     "metodo": "GET",
@@ -59789,7 +60504,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-identidad",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-garantia",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -59797,14 +60512,14 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones, CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
@@ -84290,21 +85005,21 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "3.54.0 · primer día del período, hora de Bolivia, incluido."
+          "descripcion": "3.56.0 · primer día del período, hora de Bolivia, incluido."
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "3.54.0 · último día del período, hora de Bolivia, incluido."
+          "descripcion": "3.56.0 · último día del período, hora de Bolivia, incluido."
         },
         {
           "nombre": "antesDe",
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue."
+          "descripcion": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue."
         }
       ]
     },
@@ -84330,7 +85045,7 @@
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "3.54.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`."
+          "descripcion": "3.56.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`."
         }
       ]
     },
@@ -122075,6 +122790,14 @@
         "tabla": "codigo_de_entrega",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `reclamarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "cribado_de_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `reclamarEntregaDeVenta`.",
         "principal": true,
         "auditoria": false
       },

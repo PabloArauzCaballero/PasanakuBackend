@@ -235,6 +235,10 @@ ALTER TABLE identidad.rol ADD CONSTRAINT ck_rol_clase_catalogo CHECK (clase_cata
 COMMENT ON COLUMN identidad.rol.clase_catalogo IS 'NULL, CK: RAIZ|DUPLICADO, raiz de la matriz o duplicado que ya no se da (E13)';
 ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
+ALTER TABLE identidad.token_verificacion ADD COLUMN IF NOT EXISTS huella_operacion VARCHAR(64);
+COMMENT ON COLUMN identidad.token_verificacion.huella_operacion IS 'NULL, subtipo OTP';
+ALTER TABLE identidad.token_verificacion ADD COLUMN IF NOT EXISTS proposito_operacion VARCHAR(35);
+COMMENT ON COLUMN identidad.token_verificacion.proposito_operacion IS 'NULL, subtipo OTP';
 ALTER TABLE kyc.documento_identidad ADD COLUMN IF NOT EXISTS huella_clave VARCHAR(16);
 COMMENT ON COLUMN kyc.documento_identidad.huella_clave IS 'NULL, con que clave se calcularon';
 ALTER TABLE kyc.documento_identidad ADD COLUMN IF NOT EXISTS huella_completa VARCHAR(64);

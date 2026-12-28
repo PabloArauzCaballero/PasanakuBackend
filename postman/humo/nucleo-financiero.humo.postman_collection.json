@@ -488,19 +488,19 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · primer día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · último día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "antesDe",
                   "value": "{{antesDe}}",
-                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+                  "description": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
                   "disabled": false
                 }
               ]
@@ -600,19 +600,19 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · primer día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · último día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "antesDe",
                   "value": "{{antesDe}}",
-                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+                  "description": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
                   "disabled": false
                 }
               ]
@@ -677,19 +677,19 @@
                 {
                   "key": "desde",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · primer día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · primer día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "hasta",
                   "value": "{{fecha_hoy}}",
-                  "description": "3.54.0 · último día del período, hora de Bolivia, incluido.",
+                  "description": "3.56.0 · último día del período, hora de Bolivia, incluido.",
                   "disabled": false
                 },
                 {
                   "key": "antesDe",
                   "value": "{{antesDe}}",
-                  "description": "3.54.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
+                  "description": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue.",
                   "disabled": false
                 }
               ]
