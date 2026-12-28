@@ -35,6 +35,8 @@ void main() {
     '/identidad/avisos',
     '/identidad/baja',
     '/identidad/recuperacion',
+    '/identidad/mis-datos',
+    '/identidad/mis-datos/pedir',
     '/soporte/ayuda',
     '/soporte/tickets',
     '/soporte/tickets/nuevo',
@@ -67,7 +69,7 @@ void main() {
   test(
     'todas las rutas inventariadas tienen acceso predeterminado explícito',
     () {
-      expect(rutas, hasLength(53));
+      expect(rutas, hasLength(55));
       for (final ruta in privadas) {
         expect(accesoDe(ruta), AccesoDeRuta.privada, reason: ruta);
       }

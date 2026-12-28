@@ -52,6 +52,8 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
         cum('participantes', 'Participantes', 'persona'),
         // E17: la verifica soporte, que no tiene Configuración; va junto a la búsqueda de personas.
         { ruta: '/acceso/recuperaciones-asistidas', texto: 'Recuperar cuentas de personas', icono: 'llave', requiere: [{ permisos: ['RECUPERACION_PERSONA_VERIFICAR', 'RECUPERACION_PERSONA_APROBAR'] }] },
+        // CU-07: acá, junto a las personas, para no pasar de ocho pestañas.
+        cum('derechos', 'Derechos sobre datos', 'escudo'),
       ],
     },
   ],

@@ -42,7 +42,7 @@ class BitacoraControllerWebTest {
     private bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos catalogosCasoDeUso;
 
     @MockitoBean
-    private bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos cu07;
+    private DerechosDeDatosWeb derechos;
 
     @Test
     @DisplayName("401: sin sesion no lee la bitacora")

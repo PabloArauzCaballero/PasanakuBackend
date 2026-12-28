@@ -711,6 +711,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "DERECHOS_DATOS_ATENDER",
+          "descripcion": "Atender los pedidos de las personas sobre sus datos personales",
+          "recurso": "solicitud_datos_personales",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "BLOQUEO_AUTORIDAD_REGISTRAR",
           "descripcion": "Registrar un bloqueo de saldo ordenado por una autoridad",
           "recurso": "bloqueo_saldo",
@@ -1815,6 +1824,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_ALERTAS"
           }
         },
@@ -1846,6 +1865,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "OPERACIONES_RELEVANTES_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
           }
         },
         {
@@ -1896,6 +1925,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUDITORIA_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
           }
         },
         {
@@ -4306,6 +4345,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_APELACION_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DERECHOS_DATOS_ATENDER"
           }
         },
         {

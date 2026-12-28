@@ -6,7 +6,7 @@ tabla: solicitud_datos_personales
 clase: SolicitudDatosPersonales
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
 clave_primaria: [id]
-columnas: 10
+columnas: 19
 fk_salientes: 2
 fk_entrantes: 1
 append_only: false
@@ -28,8 +28,26 @@ append_only: false
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `fecha_limite_legal` | TIMESTAMPTZ | IDX | no | IDX |
 | `respuesta` | TEXT | — | sí | NULL |
+| `respuesta_fija` | VARCHAR(30) | — | sí | CK, NULL |
+| `nota_interna` | VARCHAR(2000) | — | sí | NULL |
 | `recibida_en` | TIMESTAMPTZ | — | no | — |
 | `atendida_en` | TIMESTAMPTZ | — | sí | NULL |
+| `clave_idempotencia` | UUID | UQ | sí | UQ, NULL |
+| `ultima_actividad` | DATE | — | sí | NULL |
+| `borrado_propuesto_por` | UUID | — | sí | NULL |
+| `borrado_propuesto_en` | TIMESTAMPTZ | — | sí | NULL |
+| `borrado_motivo` | VARCHAR(500) | — | sí | NULL |
+| `borrado_confirmado_por` | UUID | — | sí | NULL |
+| `borrado_confirmado_en` | TIMESTAMPTZ | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_soldatos_firmas` | CHECK | `atendida_por`, `borrado_confirmado_en`, `borrado_confirmado_por`, `borrado_motivo`, `borrado_propuesto_en`, `borrado_propuesto_por`, `tipo`, `ultima_actividad`, `usuario_id` |
+| `uq_soldatos_abierta` | UNIQUE parcial | `usuario_id`, `tipo` |
 
 ## Claves foráneas salientes
 

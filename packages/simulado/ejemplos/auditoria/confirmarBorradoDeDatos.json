@@ -1,0 +1,58 @@
+{
+  "servicio": "auditoria",
+  "operacion": "confirmarBorradoDeDatos",
+  "metodo": "post",
+  "ruta": "/auditoria/derechos/{solicitudId}/borrado/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "142f13b6-4d1d-43ec-8932-c05a614ce7a2",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "142f13b6-4d1d-43ec-8932-c05a614ce7a2",
+        "estado": "RECIBIDA",
+        "borradoAprobado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "142f13b6-4d1d-43ec-8932-c05a614ce7a2",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "solicitudId": "142f13b6-4d1d-43ec-8932-c05a614ce7a2",
+        "estado": "RECIBIDA",
+        "borradoAprobado": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU07-03",
+        "mensaje": "Retencion legal vigente",
+        "detalle": {},
+        "trazaId": "traza-confirmarBorradoDeDatos-rechazo"
+      }
+    }
+  }
+}

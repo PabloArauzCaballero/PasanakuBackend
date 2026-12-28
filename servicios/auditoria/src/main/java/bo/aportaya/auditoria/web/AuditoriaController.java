@@ -1,20 +1,27 @@
 package bo.aportaya.auditoria.web;
 
-import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
 import bo.aportaya.auditoria.aplicacion.ConsultarBitacora;
 import bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos;
 import bo.aportaya.auditoria.dominio.CamposDeElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.AuditoriaApi;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoDetalle;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoResumen;
+import bo.aportaya.auditoria.web.generado.modelo.DerechoAtendido;
+import bo.aportaya.auditoria.web.generado.modelo.DetalleDeDerecho;
 import bo.aportaya.auditoria.web.generado.modelo.ElementoCatalogoOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaActualizarElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaBajaElementoCatalogo;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaBorradoDeDatos;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaCrearElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaDerechos;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaEditarElementoCatalogo;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaMiDerecho;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaRespuestaDeDerecho;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
+import bo.aportaya.auditoria.web.generado.modelo.MiDerecho;
+import bo.aportaya.auditoria.web.generado.modelo.MisDerechos;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
+import bo.aportaya.auditoria.web.generado.modelo.PaginaDeDerechos;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaDerechos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -36,17 +43,17 @@ public class AuditoriaController implements AuditoriaApi {
 
     private final GestionarCatalogosOperativos catalogosCasoDeUso;
     private final ConsultarBitacora bitacoraCasoDeUso;
-    private final CU07EjercerDerechos cu07;
+    private final DerechosDeDatosWeb derechos;
     private final SesionDeLaPeticion sesion;
 
     public AuditoriaController(
             GestionarCatalogosOperativos catalogosCasoDeUso,
             ConsultarBitacora bitacoraCasoDeUso,
-            CU07EjercerDerechos cu07,
+            DerechosDeDatosWeb derechos,
             SesionDeLaPeticion sesion) {
         this.catalogosCasoDeUso = catalogosCasoDeUso;
         this.bitacoraCasoDeUso = bitacoraCasoDeUso;
-        this.cu07 = cu07;
+        this.derechos = derechos;
         this.sesion = sesion;
     }
 
@@ -173,28 +180,59 @@ public class AuditoriaController implements AuditoriaApi {
     // ==========================================
 
     @Override
-    @Permiso("DATOS_SENSIBLES_LEER")
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<MisDerechos> listarMisDerechos() {
+        return ResponseEntity.ok(derechos.mios());
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<MiDerecho> pedirMiDerecho(UUID idempotencyKey, EntradaMiDerecho cuerpo) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(derechos.pedirElMio(idempotencyKey, cuerpo));
+    }
+
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<PaginaDeDerechos> listarDerechos(
+            Boolean abiertas, Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        return ResponseEntity.ok(derechos.cola(abiertas, limite, despuesDe, despuesDeId));
+    }
+
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
     public ResponseEntity<SalidaDerechos> ejercerDerechos(UUID idempotencyKey, EntradaDerechos cuerpo) {
-        Traza.marcarCasoDeUso("CU-07", String.valueOf(cuerpo.getUsuarioId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(derechos.abrirParaOtro(idempotencyKey, cuerpo));
+    }
 
-        var salida = cu07.ejecutar(
-                new CU07EjercerDerechos.EntradaDerechos(
-                        cuerpo.getUsuarioId(),
-                        cuerpo.getTipo().getValue(),
-                        cuerpo.getDescripcion(),
-                        cuerpo.getUltimaActividad()),
-                sesion.actual());
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<DetalleDeDerecho> consultarDerecho(UUID solicitudId) {
+        return ResponseEntity.ok(derechos.abrir(solicitudId));
+    }
 
-        SalidaDerechos respuesta = new SalidaDerechos(
-                salida.solicitudId(),
-                salida.fechaLimiteLegal(),
-                SalidaDerechos.EstadoEnum.fromValue(salida.estado()),
-                salida.datosRetenidosPorLey());
-        salida.procesoAnonimizacionId().ifPresent(respuesta::setProcesoAnonimizacionId);
-        if (salida.estrategia() != null) {
-            respuesta.setEstrategia(SalidaDerechos.EstrategiaEnum.fromValue(salida.estrategia()));
-        }
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<DerechoAtendido> responderDerecho(
+            UUID solicitudId, UUID idempotencyKey, EntradaRespuestaDeDerecho cuerpo) {
+        return ResponseEntity.ok(derechos.responder(solicitudId, cuerpo));
+    }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<DerechoAtendido> proponerBorradoDeDatos(
+            UUID solicitudId, UUID idempotencyKey, EntradaBorradoDeDatos cuerpo) {
+        return ResponseEntity.ok(derechos.proponerBorrado(solicitudId, cuerpo));
+    }
+
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<DerechoAtendido> confirmarBorradoDeDatos(UUID solicitudId, UUID idempotencyKey) {
+        return ResponseEntity.ok(derechos.confirmarBorrado(solicitudId));
+    }
+
+    @Override
+    @Permiso("DERECHOS_DATOS_ATENDER")
+    public ResponseEntity<DerechoAtendido> descartarBorradoDeDatos(UUID solicitudId, UUID idempotencyKey) {
+        return ResponseEntity.ok(derechos.descartarBorrado(solicitudId));
     }
 }
