@@ -17,7 +17,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Cuotas (condición 182) | suites de `garantia` y `aportes` pasan | `gradlew` de ambos | HECHO · garantia y aportes en verde; dos pruebas caen sin el arreglo |
-| H1.S1.M2 | Plazos de defensa en hora de La Paz | pasan | `identidad` | EN CURSO |
-| H1.S1.M3 | Cuando un servicio no contesta | pasan | `grupos`, `entregas` | TODO |
+| H1.S1.M2 | Plazos de defensa en hora de La Paz | pasan | `identidad` | DESCARTADO · lo trae la sesión de ramas (471f188047 y 83fb8073d2, posteriores), a la que le asignaron CU-134 |
+| H1.S1.M3 | Cuando un servicio no contesta | pasan | `grupos`, `entregas` | EN CURSO |
 | H1.S1.M4 | Avisos y app | pasan | `entregas`, `notificaciones`, `flutter test` | TODO |
 | H1.S1.M5 | Chicos | pasan | los de cada uno | TODO |
