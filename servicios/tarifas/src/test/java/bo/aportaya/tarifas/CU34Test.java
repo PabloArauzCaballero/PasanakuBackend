@@ -82,7 +82,8 @@ class CU34Test extends BaseDeTarifas {
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "INCREMENTO", 30), b.ctx()));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("preaviso");
 
@@ -103,7 +104,7 @@ class CU34Test extends BaseDeTarifas {
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0), b.ctx()));
 
-        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona()));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'",
@@ -126,7 +127,7 @@ class CU34Test extends BaseDeTarifas {
         escenario.congelarTarifa(grupo, b.tarifarioId());
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0), b.ctx()));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona()));
 
         var cotizacion = transaccion.execute(t -> cotizacionCU.cotizar(
                 new EntradaCotizacion(
@@ -157,9 +158,10 @@ class CU34Test extends BaseDeTarifas {
         Base b = base();
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0), b.ctx()));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona()));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("inmutable");
         assertThat(contar(
@@ -176,7 +178,7 @@ class CU34Test extends BaseDeTarifas {
         Base b = base();
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0), b.ctx()));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), otraPersona()));
 
         assertThat(rechazaLaBase(
                         """

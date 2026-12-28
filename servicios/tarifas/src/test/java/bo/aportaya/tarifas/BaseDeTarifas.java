@@ -160,6 +160,11 @@ abstract class BaseDeTarifas {
                 usuarioId, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
+    /** Quien pone en marcha lo que otra persona dejo listo (R-TAR-24). */
+    protected ContextoSesion otraPersona() {
+        return contextoDe(fixtura.usuario());
+    }
+
     protected int contar(String consulta, Object... parametros) {
         return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }

@@ -34,6 +34,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',
   'AP-CU34-07': 'Ya rige una versión más nueva de este tarifario: no se vuelve a una anterior. Actualizá la lista.',
   'AP-CU34-08': 'A esta versión le falta la tarifa de una operación que hoy se cobra, o de algunos importes. Sigue rigiendo la anterior. Cargá lo que falta, aunque sea gratuito, y volvé a intentar.',
+  'AP-CU34-09': 'Lo tiene que poner en vigencia otra persona: quien publicó un tarifario no puede ponerlo a regir.',
   'AP-CU68-01': 'La persona tiene una restricción vigente y no puede entrar a un grupo hasta que se levante.',
   'AP-CU68-02': 'La persona necesita elevar su nivel de verificación antes de entrar a este grupo.',
   'AP-CU68-03': 'La reputación de la persona todavía no alcanza para este grupo.',
