@@ -236,3 +236,14 @@ anular el cobro para destrabar: anularlo dice que la plata nunca entró.
   del libro nunca corrió, y el ensayo no registraba esa corrida. Contrato de `publicidad` en 5.11.0.
 - Condición nueva para encender las correcciones: el comprobante fiscal (`facturacion-de-publicidad.md` §1.3). Con cobro parcial
   la nota va a la cola muerta y la avisa ALR-83; la salida sigue siendo decisión de Contabilidad.
+
+## Detenido el 2026-12-28 por pedido del dueño (a medias)
+
+- **Qué está en la rama:** unión de la séptima (`354233443c`) y los seis puntos de publicidad en `6e55b814a4`.
+- **Probado de ese commit:** solo `ensayo_metricas.py` (casos ALR-83 y ALR-84 en verde). Java, `contractTest`, `spotlessCheck`,
+  verificadores y `ensayo_alarmas.sh` **no se corrieron**; un `contractTest` anterior a los últimos cambios falló sin diagnosticar
+  y hubo errores de compilación de jOOQ en `conversaciones` sin diagnosticar.
+- **`regenerar.sh`** termina con `FALLO` en `registrar_esquemas.py extraer` por los tres `publicidad.reclamo_de_entrega_*`; la
+  séptima sola falla igual.
+- **Falta:** probar lo anterior y aplicar incidentes (parche en `docs/trabajo/2026-12-28-incidentes-octava/`, sobre
+  `e0a422605a`; choca con la séptima actual en 16 archivos) renumerando `R-SEG-32` y la versión 4.1.0 de `cumplimiento`.
