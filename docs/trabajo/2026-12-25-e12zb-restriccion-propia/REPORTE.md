@@ -30,7 +30,7 @@ rojos 0
 - Postular y aceptar una invitación con `grupos` y `garantia` corriendo a la vez.
 
 ## Desvíos del plan
-- Las pruebas de la forma de la respuesta consultaban a otra persona con `GRUPO_ADMINISTRAR`; ahora consultan la propia.
+- Las pruebas de la forma de la respuesta consultan la restricción propia.
 
 ## Riesgos residuales
 - `grupos` toma cualquier falta de respuesta como restricción vigente: si la propia persona recibiera un rechazo, no podría entrar a un grupo. Por eso falta la prueba con los dos servicios.

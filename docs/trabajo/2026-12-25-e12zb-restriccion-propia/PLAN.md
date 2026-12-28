@@ -29,3 +29,20 @@
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Un consumidor no visto | Recibiría 403 | Búsqueda en `servicios/`, `apps/` y `packages/` |
+
+## H2 — Integración sobre `claude/f1-cierre-tableros-20261227` (2026-12-28)
+**CA:** Dada la punta `4ae5d347cf`, cuando una persona pregunta por la deuda o la restricción de otra, entonces solo la recibe
+quien tiene el cargo con permiso para ese expediente; la persona dueña recibe lo suyo.
+**DoD:** `regenerar.sh`, `verificar_*.py`, suites de `garantia`, cobertura y `spotlessCheck` en verde.
+**Estado:** EN CURSO
+
+### H2.S1 — Unir y comprobar
+**CA:** el cambio de H1 queda sobre la punta y las lecturas de deuda quedan inventariadas.
+**DoD:** la tabla.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Unir H1 y ajustar la versión | garantia 6.1.0 sin marcas de conflicto | `scripts/regenerar.sh` → 0 | EN CURSO |
+| H2.S1.M2 | Inventario de lecturas de deuda | cada lectura con su control | revisión de contratos y controladores | HECHO |
+| H2.S1.M3 | Verificación | suites en verde | `gradlew` y `verificar_*.py` | TODO |
