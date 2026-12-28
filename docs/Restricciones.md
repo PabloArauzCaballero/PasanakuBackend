@@ -2310,7 +2310,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM tarifas.factura_electronica
               WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA'
               GROUP BY devengo_id HAVING count(*) > 1) THEN
-    RAISE EXCEPTION 'R-TAR-09: hay devengos con mas de una factura sin anular; anule las sobrantes con su nota de credito y vuelva a aplicar (no se borro nada)';
+    RAISE EXCEPTION 'R-TAR-09: hay devengos con mas de una factura sin anular; la aplicacion no tiene como anularlas (la nota de credito no anula): no siga y escale a quien responde por la facturacion para anularlas ante el SIN (no se borro nada)';
   END IF;
 END $unica$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_devengo_viva ON tarifas.factura_electronica (devengo_id)
