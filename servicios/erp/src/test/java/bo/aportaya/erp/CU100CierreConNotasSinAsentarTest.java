@@ -33,11 +33,11 @@ class CU100CierreConNotasSinAsentarTest extends EscenarioDeAnulacion {
     @Test
     @DisplayName("cuadre: una correccion recibida sin su nota frena el cierre de su mes, y el de otro mes no")
     void correccionSinNota() {
-        var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(1840, contextoDe(fixtura.usuario())));
+        var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(1550, contextoDe(fixtura.usuario())));
         dslFixtura.execute(
                 """
                 INSERT INTO erp.correccion_de_publicidad (id, factura_publicidad_id, recibida_en)
-                VALUES (gen_random_uuid(), ?, CAST('1840-02-29T23:30:00-04:00' AS timestamptz))
+                VALUES (gen_random_uuid(), ?, CAST('1550-02-28T23:30:00-04:00' AS timestamptz))
                 """,
                 fixtura.facturaDePublicidad(UUID.randomUUID(), "10.00", "BOB"));
 
@@ -51,17 +51,17 @@ class CU100CierreConNotasSinAsentarTest extends EscenarioDeAnulacion {
     @Test
     @DisplayName("cuadre: una nota emitida que el libro no tiene frena su mes hasta que entra su asiento")
     void notaSinAsiento() {
-        var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(1841, contextoDe(fixtura.usuario())));
+        var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(1551, contextoDe(fixtura.usuario())));
         UUID factura = fixtura.facturaDePublicidad(UUID.randomUUID(), "50.00", "BOB");
         UUID cuenta = transaccion.execute(t -> cobroCU.abrir(
                 new EntradaCuenta(
-                        "FACTURA_PUBLICIDAD", factura, null, new BigDecimal("50.00"), "BOB", LocalDate.of(1841, 6, 1)),
+                        "FACTURA_PUBLICIDAD", factura, null, new BigDecimal("50.00"), "BOB", LocalDate.of(1551, 6, 1)),
                 cargador));
         UUID nota = UUID.randomUUID();
         dslFixtura.execute(
                 """
                 INSERT INTO erp.nota_de_credito (id, cuenta_por_cobrar_id, monto, moneda, emitida_en)
-                VALUES (?, ?, 50.00, 'BOB', CAST('1841-01-10T10:00:00-04:00' AS timestamptz))
+                VALUES (?, ?, 50.00, 'BOB', CAST('1551-01-10T10:00:00-04:00' AS timestamptz))
                 """,
                 nota,
                 cuenta);
