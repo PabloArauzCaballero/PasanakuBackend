@@ -164,6 +164,11 @@ aportaya:
       # Lo mismo para una cuota pagada con QR. APAGADO hasta que la persona vuelva a figurar debiendola y se decida si la plata
       # vuelve a su saldo o a su banco.
       habilitado: ${REVERSO_DE_CUOTA_CON_QR_HABILITADO:false}
+  restituciones:
+    asumir-perdida:
+      # CU-245: si dos personas pueden dar por perdido lo que un reverso no pudo devolver, a costa de la empresa. APAGADO en todos los
+      # perfiles hasta que lo decida el dueno. Recuperar y acordar pagos no dependen de esta llave.
+      habilitado: ${RESTITUCION_ASUMIR_PERDIDA_HABILITADO:false}
 
   socios:
     retiros:
@@ -347,6 +352,17 @@ aportaya:
       DEDUCCION_COMISION_PLATAFORMA:
         BOB: ${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB:}
         USD: ${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD:}
+      # CU-245 · cerrar una restitucion pendiente. SIN codigo por omision: que cuentas llevan lo recuperado, lo que se le sigue debiendo a
+      # quien esperaba el reverso y la perdida lo dice Contabilidad por escrito. Vacias, ningun acto se puede pedir (AP-CU245-05).
+      RESTITUCION_COBRADA:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_COBRADA_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_COBRADA_USD:}
+      RESTITUCION_POR_DEVOLVER:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_POR_DEVOLVER_USD:}
+      RESTITUCION_PERDIDA:
+        BOB: ${CUENTA_LOGICA_RESTITUCION_PERDIDA_BOB:}
+        USD: ${CUENTA_LOGICA_RESTITUCION_PERDIDA_USD:}
       DEDUCCION_COSTO_TRANSFERENCIA:
         BOB: ${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB:}
         USD: ${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD:}

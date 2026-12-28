@@ -1,0 +1,137 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "rechazarActoDeRestitucion",
+  "metodo": "post",
+  "ruta": "/contabilidad/restituciones/actos/{actoId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "d12be1b7-2fa4-47a5-8e8f-a61200d0295c",
+        "tipo": "RECUPERADA",
+        "importe": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "comprobante": "comprobante",
+        "recibidoEn": "2026-01-15",
+        "toleranciaDias": 1,
+        "corrigeId": "bd15e1f6-782c-4006-8539-11f03542d1fc",
+        "estado": "SOLICITADO",
+        "solicitadoPor": "abced7f6-fadb-45f4-8115-3202a6aabdea",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoPor": "befb6474-279a-4924-8961-0d50e695cd98",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "asientoId": "f6e9c49a-fa83-4c46-8c6a-18dcf16da0e0",
+        "cuotas": [
+          {
+            "venceEn": "2026-01-15",
+            "monto": "444444.44"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "d12be1b7-2fa4-47a5-8e8f-a61200d0295c",
+        "tipo": "RECUPERADA",
+        "importe": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "comprobante": "comprobante",
+        "recibidoEn": "2026-01-15",
+        "toleranciaDias": 0,
+        "corrigeId": "bd15e1f6-782c-4006-8539-11f03542d1fc",
+        "estado": "SOLICITADO",
+        "solicitadoPor": "abced7f6-fadb-45f4-8115-3202a6aabdea",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoPor": "befb6474-279a-4924-8961-0d50e695cd98",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "asientoId": "f6e9c49a-fa83-4c46-8c6a-18dcf16da0e0",
+        "cuotas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "d12be1b7-2fa4-47a5-8e8f-a61200d0295c",
+        "tipo": "RECUPERADA",
+        "importe": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "comprobante": "comprobante",
+        "recibidoEn": "2026-01-15",
+        "toleranciaDias": 1,
+        "corrigeId": "bd15e1f6-782c-4006-8539-11f03542d1fc",
+        "estado": "SOLICITADO",
+        "solicitadoPor": "abced7f6-fadb-45f4-8115-3202a6aabdea",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoPor": "befb6474-279a-4924-8961-0d50e695cd98",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "asientoId": "f6e9c49a-fa83-4c46-8c6a-18dcf16da0e0",
+        "cuotas": [
+          {
+            "venceEn": "2026-01-15",
+            "monto": "444444.44"
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "d12be1b7-2fa4-47a5-8e8f-a61200d0295c",
+        "tipo": "RECUPERADA",
+        "importe": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "motivo": "motivo",
+        "comprobante": "comprobante",
+        "recibidoEn": "2026-01-15",
+        "toleranciaDias": 1,
+        "corrigeId": "bd15e1f6-782c-4006-8539-11f03542d1fc",
+        "estado": "SOLICITADO",
+        "solicitadoPor": "abced7f6-fadb-45f4-8115-3202a6aabdea",
+        "solicitadoEn": "2026-01-15T10:30:00Z",
+        "resueltoPor": "befb6474-279a-4924-8961-0d50e695cd98",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo",
+        "asientoId": "f6e9c49a-fa83-4c46-8c6a-18dcf16da0e0",
+        "cuotas": [
+          {
+            "venceEn": "2026-01-15",
+            "monto": "444444.44"
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU245-02",
+        "mensaje": "Acto no pendiente",
+        "detalle": {},
+        "trazaId": "traza-rechazarActoDeRestitucion-rechazo"
+      }
+    }
+  }
+}

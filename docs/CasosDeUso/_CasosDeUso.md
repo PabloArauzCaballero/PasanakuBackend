@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 170
+total_casos: 171
 fecha: 2026-08-14
 ---
 
@@ -281,6 +281,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-215 Repartir lo que queda al terminar el grupo]] | Cada uno recibe lo que le falta, desde el libro | Sistema, Tesorería | ASFI Consumidor Financiero |
 | [[CU-240 Armar un tablero propio]] | Juntar en una pantalla los indicadores que cada persona ya puede ver | Backoffice | ADR-098 |
 | [[CU-241 Compartir un tablero con un área]] | Compartir el armado, nunca el permiso | Backoffice | ADR-098 |
+| [[CU-245 Cerrar una restitución pendiente]] | Recuperada, acordada en pagos o asumida: dos personas, constancia y asiento | Tesorería · Contabilidad | ASFI riesgo operativo |
 
 ### Inversiones voluntarias
 

@@ -109,6 +109,15 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU51-08': 'Aportes no informó el recaudo de ese día: no se cierra a ciegas. Probá de nuevo en un momento.',
   'AP-CU51-09': 'Los días se cierran en orden, sin saltear ninguno. Cerrá el que sigue al último cerrado.',
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
+  // CU-245 · cerrar una restitución.
+  'AP-CU245-01': 'Ese reverso no existe o no dejó nada pendiente. Actualizá la lista.',
+  'AP-CU245-02': 'Ya hay un paso esperando autorización, o el que querés resolver ya se resolvió. Actualizá la lista.',
+  'AP-CU245-03': 'El importe no coincide con lo que falta. Actualizá la lista y revisalo.',
+  'AP-CU245-04': 'Este paso lo tiene que resolver otra persona: vos lo registraste, o pediste o autorizaste el reverso.',
+  'AP-CU245-05': 'Contabilidad todavía no definió con qué cuentas se registra. No se guardó nada.',
+  'AP-CU245-06': 'Esa constancia ya respalda otro pago. Revisá el número.',
+  'AP-CU245-07': 'Falta un dato o alguno no corresponde a lo que elegiste. Revisá el formulario.',
+  'AP-CU245-08': 'Asumir la pérdida no está habilitado. No se guardó nada.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
   // CU-240 y CU-241 · tableros armados por la gente del backoffice.
   'AP-CU98-08': 'Ese período ya empezó: la meta se propone y se aprueba antes.',

@@ -17,7 +17,7 @@ import { textosReversos } from './textos'
 const T = textosReversos
 type Estado = keyof typeof T.estados
 type Tipo = keyof typeof T.tipos
-const TONO: Record<Estado, 'ok' | 'aviso' | 'error' | 'info'> = { SOLICITADO: 'info', AUTORIZADO: 'aviso', EJECUTADO: 'ok', RECHAZADO: 'error', PENDIENTE_DE_RESTITUCION: 'aviso' }
+const TONO: Record<Estado, 'ok' | 'aviso' | 'error' | 'info'> = { SOLICITADO: 'info', AUTORIZADO: 'aviso', EJECUTADO: 'ok', RECHAZADO: 'error', PENDIENTE_DE_RESTITUCION: 'aviso', RESTITUCION_CERRADA: 'ok' }
 const CLAVES = ['solicitadaEn', 'tipo', 'estado', 'montoReversado', 'motivo', 'autorizadaPor', 'transaccionOriginalId', 'ejecutadaEn'] as const
 const COLUMNAS: Columna<ReversoEnLista>[] = CLAVES.map((clave) => ({ clave, titulo: T.columnas[clave], numerica: clave === 'montoReversado' }))
 const estadoDe = (r: ReversoEnLista) => T.estados[r.estado as Estado] ?? r.estado

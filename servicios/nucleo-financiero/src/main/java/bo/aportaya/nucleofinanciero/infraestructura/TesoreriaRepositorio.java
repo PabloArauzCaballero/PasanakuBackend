@@ -166,7 +166,9 @@ public class TesoreriaRepositorio {
                        CASE WHEN r.estado_real = 'EJECUTADO' THEN r.ejecutada_en END AS ejecutada_en
                   -- AP-CU14-03: autorizado sin transaccion de reverso = la plata ya se habia gastado y no se movio nada.
                   FROM (SELECT x.*, CASE WHEN x.estado = 'EJECUTADO' AND x.transaccion_reverso_id IS NULL
-                                         THEN 'PENDIENTE_DE_RESTITUCION' ELSE x.estado END AS estado_real
+                                         THEN CASE WHEN nucleo_financiero.fn_bil_restitucion_pendiente(x.id) > 0
+                                                   THEN 'PENDIENTE_DE_RESTITUCION' ELSE 'RESTITUCION_CERRADA' END
+                                         ELSE x.estado END AS estado_real
                           FROM nucleo_financiero.reverso_transaccion x) r
                   -- EJEC-7: la moneda del monto es la de la transaccion original del mayor (NOT NULL, FK NOT NULL).
                   JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_original_id

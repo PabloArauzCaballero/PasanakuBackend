@@ -2,6 +2,7 @@ import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
 import { abrir, asiento, id, LECTOR, movimiento } from '../listado/libro.apoyo'
 import { reembolso, reverso } from '../devoluciones/devoluciones.apoyo'
+import { acto, conLista, restitucion } from '../restituciones/restituciones.apoyo'
 
 /** Las pantallas del libro, con datos y con los casos que agregan enlaces y avisos. */
 const CASOS: [string, object][] = [
@@ -27,6 +28,15 @@ describe('Libro de asientos · accesibilidad', () => {
     await asentar()
     expect(el().querySelectorAll('tbody tr')).toHaveLength(3)
     expect(await axe(el())).toHaveNoViolations()
+  })
+
+  it('sin violaciones en Restituciones, con un paso esperando, un acuerdo y el formulario abierto', async () => {
+    const acuerdo = acto(6, { tipo: 'ACUERDO', recibidoEn: null, asientoId: null, toleranciaDias: 5, cuotas: [{ venceEn: '2026-12-30', monto: '100.00' }] })
+    const p = await conLista([restitucion(1, { actos: [acto(5, { estado: 'SOLICITADO' })] }), restitucion(2, { acuerdoAlDia: true, actos: [acuerdo] })])
+    expect(await axe(p.el())).toHaveNoViolations()
+    ;[...p.el().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Registrar un paso')!.click()
+    await p.asentar()
+    expect(await axe(p.el())).toHaveNoViolations()
   })
 
   it('sin violaciones en el control', async () => {

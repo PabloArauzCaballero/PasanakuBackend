@@ -9,12 +9,13 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Diagnóstico
 
-En el backoffice, Operación → Reversos, con el estado «Pendiente de restitución» (llega con #1041). Dice hace cuánto espera cada uno. Desde la base, sin importes:
+En el backoffice, Contabilidad → Restituciones: hace cuánto espera cada una, cuánto falta y qué se hizo. Un acuerdo aparece acá cuando se atrasó más que su tolerancia. Desde la base, sin importes:
 
 ```sql
 SELECT id, transaccion_original_id, tipo, ejecutada_en
   FROM nucleo_financiero.reverso_transaccion
- WHERE estado = 'EJECUTADO' AND transaccion_reverso_id IS NULL
+ WHERE nucleo_financiero.fn_bil_restitucion_pendiente(id) > 0
+   AND NOT nucleo_financiero.fn_bil_acuerdo_al_dia(id, (now() AT TIME ZONE 'America/La_Paz')::date)
  ORDER BY ejecutada_en;
 ```
 
@@ -26,7 +27,15 @@ SELECT id, transaccion_original_id, tipo, ejecutada_en
 
 ## Recuperación
 
-- **Pendiente de una decisión de negocio:** si se cobra, se perdona o la asume la empresa. Todavía no hay una operación para cerrarlo, y el mismo reverso no se puede volver a pedir.
+En la misma pantalla, siempre entre dos personas de Tesorería que no hayan pedido ni autorizado el reverso ni tengan parte (CU-245):
+
+1. **Volvió la plata:** se registra lo recuperado, con su constancia. Otra persona lo autoriza y queda el asiento.
+2. **La persona devuelve en pagos:** se registra el acuerdo con sus fechas y después cada pago. Mientras va al día, la alarma no suena.
+3. **La empresa asume la pérdida:** queda como pérdida en el libro.
+
+- Si la pantalla dice que Contabilidad no definió las cuentas, no se puede registrar nada todavía: pedírselas por escrito.
+- Un cierre equivocado no se borra: se registra su corrección, también entre dos.
+- Nada de esto le descuenta ni le acredita saldo a nadie. Cómo cobra quien esperaba el reverso lo deciden Tesorería y Contabilidad.
 
 ## Validación
 
