@@ -153,6 +153,21 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
+    @DisplayName("correcto: con la fila tal como la guarda la carga diaria (USD a BOB) una operacion en bolivianos se mide")
+    void conLaFilaDeLaCargaDiaria() {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.tipo_cambio
+                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
+                VALUES (gen_random_uuid(), 'USD', 'BOB', ?::date, 6.96, 'BCB', 'https://www.bcb.gob.bo/', now())
+                """,
+                mediodia(0).toLocalDate().toString());
+        UUID carga = confirmar("RECARGA", "90000.00", "BOB", mediodia(0));
+        avisar(carga);
+        assertThat(estado(carga)).isEqualTo("EVALUADA");
+    }
+
+    @Test
     @DisplayName("invalido: sin un umbral que rija ese dia queda pendiente con su motivo")
     void sinUmbral() {
         dslFixtura.execute("UPDATE catalogo.umbral_reporte_uif SET vigente_desde = DATE '2026-12-01' WHERE activo");
