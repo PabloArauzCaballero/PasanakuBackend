@@ -7347,7 +7347,7 @@
           "tipo": "boolean",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Hay mensajes mas viejos que no se revisaron"
+          "descripcion": "No se miro toda la cola"
         },
         {
           "nombre": "ultimosPorParticion",
@@ -124334,14 +124334,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: path",
-          "descripcion": "Parámetro bloqueId"
+          "descripcion": "Identificador del bloque (UUID); cualquier otra cosa es 404"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
       "codigo": "1",
-      "bloqueId": "ejemplo-uuid"
+      "bloqueId": "1"
     },
     "payloadRespuesta": null,
     "decisiones": [

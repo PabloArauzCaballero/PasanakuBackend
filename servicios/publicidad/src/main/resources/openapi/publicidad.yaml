@@ -3714,7 +3714,7 @@ paths:
       security: []
       parameters:
         - { name: codigo, in: path, required: true, schema: { type: string } }
-        - { name: bloqueId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: bloqueId, in: path, required: true, schema: { type: string }, description: Identificador del bloque (UUID); cualquier otra cosa es 404 }
       responses:
         '302':
           description: Al destino publicado

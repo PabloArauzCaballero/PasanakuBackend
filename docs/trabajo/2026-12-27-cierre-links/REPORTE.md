@@ -224,3 +224,11 @@ mientras se aprueba, la nota no entra y la cuenta queda sin poder cobrarse hasta
 
 Antes de decidir: confirmar con quien lleve impuestos qué documento fiscal exige cada opción. Mientras no haya decisión, no
 anular el cobro para destrabar: anularlo dice que la plata nunca entró.
+
+## Octava: avisos de la revisión
+
+- La bandeja marca recorte también si la lectura se corta a los 10 segundos; sin nada que mostrar ya no dice que no hay
+  pendientes. El texto aclara que los registros contados incluyen los atendidos. Prueba del borde exacto y del corte.
+- `/bloques/{bloqueId}` con algo que no es un identificador (la ruta vieja) muestra «no disponible» (404), no un 400.
+- Verde: mensajería, `auditoria`, `publicidad`, `contractTest`, `spotlessCheck`, backoffice 2773 y su navegador, la página
+  en `apps/web`, `verificar_*`. Sin CI.

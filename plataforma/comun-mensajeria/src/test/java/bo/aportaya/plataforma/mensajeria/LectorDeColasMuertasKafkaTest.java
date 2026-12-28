@@ -72,6 +72,15 @@ class LectorDeColasMuertasKafkaTest {
                     .filteredOn(m -> m.topico().equals(topico))
                     .hasSize(1);
 
+            // En el borde justo (dos registros, lugar para dos) se miro todo.
+            var justa = new LectorDeColasMuertas(consumidores, 3, 2).lectura(topico);
+            assertThat(justa.recortada()).isFalse();
+            assertThat(justa.mensajes()).hasSize(2);
+            // Sin tiempo para leer: la lista vacia no puede pasar por «no hay pendientes».
+            var cortada = new LectorDeColasMuertas(consumidores, 3, 100, Duration.ZERO).lectura(topico);
+            assertThat(cortada.mensajes()).isEmpty();
+            assertThat(cortada.recortada()).isTrue();
+
             assertThat(reproceso.reprocesar(topico, Duration.ofSeconds(60)))
                     .isEqualTo(new ReprocesoDeColaMuerta.Resultado(1, 1));
             assertThat(lector.de(topico))
