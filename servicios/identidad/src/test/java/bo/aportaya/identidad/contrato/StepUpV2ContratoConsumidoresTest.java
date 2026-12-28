@@ -75,7 +75,7 @@ class StepUpV2ContratoConsumidoresTest {
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));

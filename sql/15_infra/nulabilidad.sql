@@ -769,9 +769,11 @@ ALTER TABLE identidad.token_verificacion ALTER COLUMN dispositivo_id DROP NOT NU
 ALTER TABLE identidad.token_verificacion ALTER COLUMN enviado_en DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN familia_id DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN firma_hmac DROP NOT NULL;
+ALTER TABLE identidad.token_verificacion ALTER COLUMN huella_operacion DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN invalidado_en DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN longitud DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN motivo_invalidacion DROP NOT NULL;
+ALTER TABLE identidad.token_verificacion ALTER COLUMN proposito_operacion DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN rotado_de_id DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN url_destino DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN uso_unico DROP NOT NULL;

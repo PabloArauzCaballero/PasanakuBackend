@@ -338,7 +338,7 @@ vale para siempre.
 
 **Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
 
-**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. El código lleva en `proposito_operacion` y `huella_operacion` para qué se pidió, y confirma solo eso. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
 
 *Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
 

@@ -160,8 +160,15 @@ abstract final class TextosSegundoFactorDeRetiro {
   static const tituloSinCodigo = 'Todavía no se hizo nada';
   static String detalleSinCodigo(DateTime? desde) =>
       'Ahora no podemos mandarte el código por correo. '
-      '${desde == null ? 'Pedí otro en un rato' : 'Podés pedir otro desde el ${Fecha.formatear(desde.toIso8601String())}'}. '
+      '${desde == null ? 'Pedí otro en un rato' : 'Podés pedir otro desde el ${Fecha.formatear(_alMinuto(desde).toIso8601String())}'}. '
       'Con un autenticador en tu teléfono no hace falta esperar.';
+
+  /// La hora se muestra sin segundos: se dice el minuto en que ya se puede, no el anterior.
+  static DateTime _alMinuto(DateTime d) => DateTime.fromMillisecondsSinceEpoch(
+    (d.millisecondsSinceEpoch / Duration.millisecondsPerMinute).ceil() *
+        Duration.millisecondsPerMinute,
+    isUtc: true,
+  );
   static const activarAutenticador = 'Activar mi autenticador';
   static const tituloNoSePudoConfirmar = 'No pudimos confirmar tu código';
   static const detalleNoSePudoConfirmar =
