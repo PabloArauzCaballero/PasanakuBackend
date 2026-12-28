@@ -277,7 +277,7 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
-    # 2026-12-25 · R-TAR-24 y R-ORG-09 (E13): quien puso en vigencia un tarifario, y quien definio y quien encendio una
+    # 2026-12-25 · R-TAR-30 y R-ORG-09 (E13): quien puso en vigencia un tarifario, y quien definio y quien encendio una
     # regla automatica. NULL en los de antes: nadie lo sabe. Una regla apagada de antes se vuelve a definir.
     ("tarifario", "puesto_vigente_por"),
     ("regla_automatizacion", "definida_por"),

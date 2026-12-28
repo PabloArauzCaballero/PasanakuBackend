@@ -179,7 +179,7 @@ final class TarifasReal {
     static String tarifario(DSLContext dsl, String hecho, String tasa) {
         String sufijo = UUID.randomUUID().toString().substring(0, 8);
         UUID tarifario = UUID.randomUUID();
-        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-24).
+        // Nace vigente, como el de la semilla: ponerlo en vigencia despues pide dos personas (R-TAR-30).
         dsl.execute(
                 """
                 INSERT INTO catalogo.tarifario

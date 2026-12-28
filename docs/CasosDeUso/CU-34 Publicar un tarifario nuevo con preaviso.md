@@ -48,7 +48,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
    `url_publica`, `hash_documento` y `vigente_desde`.
 7. Cumplido el preaviso, el tarifario pasa a `VIGENTE` y el anterior a
    `SUSTITUIDO` **sin borrarse** (`R-TAR-01`, `R-TAR-02`). Lo pone en vigencia **otra persona** que quien lo
-   publicó, y queda escrito quién fue (`R-TAR-24`).
+   publicó, y queda escrito quién fue (`R-TAR-30`).
 8. Los grupos con [[tarifa_congelada_grupo]] siguen con su snapshot (`R-TAR-07`).
 
 ## Flujos alternativos
@@ -57,7 +57,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
 | 5b | El envío falla, no llegó a todos o no tuvo a quién llegar | El preaviso no empieza: el tarifario nuevo no puede pasar a `VIGENTE` |
-| 4c | Lo intenta poner en vigencia quien lo publicó | Se rechaza y el tarifario sigue en preaviso (`R-TAR-24`) |
+| 4c | Lo intenta poner en vigencia quien lo publicó | Se rechaza y el tarifario sigue en preaviso (`R-TAR-30`) |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
 | 4c | Se publicó sin preaviso y cobra más, o algo nuevo, respecto de la versión que rige (por ejemplo, rebaja una versión que todavía no entró) | `AP-CU34-01`: se publica como `INCREMENTO`, con su preaviso, o espera a que entre la anterior |
 | 4d | Hay que corregir una versión ya avisada | Vuelve a `BORRADOR`, pierde su aviso, se corrige y se avisa otra vez: el plazo arranca de nuevo. Pasos en `docs/operacion/corregir-tarifario-en-preaviso.md` |
@@ -113,7 +113,7 @@ export const ErroresCU34 = {
 | `APROBADOR_EN_EL_CUERPO` | Reservado: desde la 2.0.0 el aprobador inventado en el cuerpo es 400 AP-VAL-02 |
 | `VERSION_SIGUIENTE_EXISTENTE` | La versión base ya tiene una posterior: se publica desde la última |
 | `VERSION_INCOMPLETA` | A la versión que va a regir le falta la tarifa de una operación que hoy la tiene, o de algún importe: sigue rigiendo la de antes |
-| `MISMA_PERSONA` (`AP-CU34-08`, en el contrato) | Quien publicó el tarifario intenta ponerlo en vigencia (R-TAR-24) |
+| `MISMA_PERSONA` (`AP-CU34-09`, en el contrato) | Quien publicó el tarifario intenta ponerlo en vigencia (R-TAR-30) |
 
 **Historial de tarifarios (backoffice carril A · A6).** `GET /tarifas/tarifarios` (`listarTarifarios`,
 `TARIFARIO_PUBLICAR` o `AUDITORIA_LEER`) lista las versiones de los tarifarios —filtrables por `codigo` y
@@ -148,7 +148,7 @@ resultado JSON de la simulación. Pagina por `(vigenteDesde, id)` de la más rec
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-TAR-24` · `R-CON-07` · `R-LIC-03`
+`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-TAR-30` · `R-CON-07` · `R-LIC-03`
 
 ## Evidencia que deja
 
@@ -236,7 +236,7 @@ Entonces AP-CU34-08 y sigue rigiendo la de antes
 Dado un tarifario que no reemplaza a ninguno
 Cuando se lo pone en vigencia
 Entonces entra sin preaviso
-# Dos personas para poner en vigencia (R-TAR-24)
+# Dos personas para poner en vigencia (R-TAR-30)
 Dado un tarifario publicado por una persona
 Cuando esa misma persona lo pone en vigencia
 Entonces AP-CU34-08 y el tarifario sigue en preaviso

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-34 · R-TAR-24: quien publica un tarifario no lo pone en vigencia. Todo corre como {@code svc_tarifas}. */
+/** CU-34 · R-TAR-30: quien publica un tarifario no lo pone en vigencia. Todo corre como {@code svc_tarifas}. */
 class CU34DosPersonasTest extends BaseDeTarifas {
 
     @AfterEach
@@ -63,7 +63,7 @@ class CU34DosPersonasTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "Dado un tarifario publicado por una persona · Cuando esa misma persona lo pone en vigencia · Entonces AP-CU34-08 y el tarifario sigue en preaviso")
+            "Dado un tarifario publicado por una persona · Cuando esa misma persona lo pone en vigencia · Entonces AP-CU34-09 y el tarifario sigue en preaviso")
     void laMismaPersonaNo() {
         var quien = contextoDe(fixtura.usuario());
         UUID nuevo = publicadoPor(quien);
@@ -71,7 +71,7 @@ class CU34DosPersonasTest extends BaseDeTarifas {
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, quien)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU34-08"));
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU34-09"));
         assertThat(estado(nuevo)).isEqualTo("EN_PREAVISO");
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.evento_dominio WHERE tipo = 'tarifas.tarifario_vigente' AND agregado_id = ?",
@@ -98,22 +98,22 @@ class CU34DosPersonasTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("rechaza por R-TAR-24: la base tampoco lo deja, aunque el servicio escriba sin el caso de uso")
-    void rechazaRTAR24() {
+    @DisplayName("rechaza por R-TAR-30: la base tampoco lo deja, aunque el servicio escriba sin el caso de uso")
+    void rechazaRTAR30() {
         UUID quien = fixtura.usuario();
         UUID otra = fixtura.usuario();
         UUID nuevo = publicadoPor(contextoDe(quien));
         String vigente = "UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?";
         String vigentePor = "UPDATE catalogo.tarifario SET estado = 'VIGENTE', puesto_vigente_por = ? WHERE id = ?";
 
-        assertThat(comoServicio(vigente, nuevo)).contains("R-TAR-24");
-        assertThat(comoServicio(vigentePor, quien, nuevo)).contains("R-TAR-24");
+        assertThat(comoServicio(vigente, nuevo)).contains("R-TAR-30");
+        assertThat(comoServicio(vigentePor, quien, nuevo)).contains("R-TAR-30");
         assertThat(comoServicio("UPDATE catalogo.tarifario SET aprobado_por = ? WHERE id = ?", otra, nuevo))
-                .contains("R-TAR-24");
+                .contains("R-TAR-30");
         assertThat(comoServicio("UPDATE catalogo.tarifario SET aprobado_por = NULL WHERE id = ?", nuevo))
-                .contains("R-TAR-24");
+                .contains("R-TAR-30");
         assertThat(comoServicio("UPDATE catalogo.tarifario SET puesto_vigente_por = ? WHERE id = ?", otra, nuevo))
-                .contains("R-TAR-24");
+                .contains("R-TAR-30");
         assertThat(
                         comoServicio(
                                 """
@@ -123,7 +123,7 @@ class CU34DosPersonasTest extends BaseDeTarifas {
                         VALUES (gen_random_uuid(), 'NACE-VIGENTE', 1, 'x', 'VIGENTE', 'BOB', now(), 0, now(),
                                 'https://x.test', repeat('d', 64))
                         """))
-                .contains("R-TAR-24");
+                .contains("R-TAR-30");
         assertThat(estado(nuevo)).isEqualTo("EN_PREAVISO");
     }
 }

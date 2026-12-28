@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.tarifas.infraestructura.CambioTarifarioRepositorio;
 import bo.aportaya.tarifas.infraestructura.CambioTarifarioRepositorio.Tarifario;
 import java.time.OffsetDateTime;
+import java.util.UUID;
 import org.jooq.DSLContext;
 
 /** CU-34 · la version que entra reemplaza a la que rige, si no pierde ninguna operacion, es mas nueva y no sube nada sin aviso. */
@@ -17,7 +18,7 @@ final class RelevoDeTarifario {
     }
 
     /** Pone en vigencia la nueva y cierra la que rige, si hay. */
-    void hacer(DSLContext dsl, Tarifario nuevo, OffsetDateTime ahora) {
+    void hacer(DSLContext dsl, Tarifario nuevo, UUID persona, OffsetDateTime ahora) {
         // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
         var rige = tarifarios.vigenteDe(dsl, nuevo.codigo());
         rige.ifPresent(r -> exigirQueSeaMasNueva(r, nuevo));
@@ -31,7 +32,7 @@ final class RelevoDeTarifario {
             exigirQueNoPierda(dsl, r, nuevo);
             tarifarios.sustituir(dsl, r.id(), ahora);
         });
-        if (!tarifarios.cambiarEstado(dsl, nuevo.id(), nuevo.estado(), "VIGENTE")) {
+        if (!tarifarios.ponerVigente(dsl, nuevo.id(), nuevo.estado(), persona)) {
             throw new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
         }
     }

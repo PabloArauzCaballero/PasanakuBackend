@@ -208,12 +208,19 @@ public class CU34PublicarTarifario {
                         CodigoError.de(34, 2),
                         "Un tarifario " + nuevo.estado() + " es inmutable: hay que crear una version nueva.");
             }
-            // AP-CU34-08 · R-TAR-24: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
+            // AP-CU34-08 · R-TAR-30: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
             UUID publicadoPor = tarifarios.publicadoPor(dsl, tarifarioNuevoId);
             if (publicadoPor == null || publicadoPor.equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 8),
                         "El tarifario lo pone en vigencia otra persona: quien lo publico no puede.");
+            }
+
+            // AP-CU34-09 · R-TAR-30: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
+            UUID publicadoPor = tarifarios.publicadoPor(dsl, tarifarioNuevoId);
+            if (publicadoPor == null || publicadoPor.equals(ctx.usuarioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 9), "El tarifario lo pone en vigencia otra persona: quien lo publico no puede.");
             }
 
             if (tarifarios.cambioDe(dsl, tarifarioNuevoId).isEmpty()) {
@@ -222,7 +229,7 @@ public class CU34PublicarTarifario {
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
             // Despues de esperar: con la hora de antes, la que rige se cerraria antes que la que acaba de cerrarse.
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-            relevo.hacer(dsl, nuevo, ahora);
+            relevo.hacer(dsl, nuevo, ctx.usuarioId(), ahora);
 
             outbox.emitir(
                     dsl,
