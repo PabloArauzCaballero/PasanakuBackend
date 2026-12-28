@@ -1,0 +1,23 @@
+# Plan — Octava: traer código ya escrito que nunca se unió
+
+- Fecha: 2026-12-28 · Rama: `claude/f1-cierre-recorridos-20261227` · Predecesor: cierre de recorridos
+- Resultado observable: cada bloque queda unido, adaptado y con sus pruebas en verde, con un SHA propio.
+- Kill-test: una prueba del bloque sigue verde al quitar el cambio que dice probar, o no corre.
+
+## Alcance
+- IN: los commits de cada bloque, adaptados. OUT: `e46ca84f7b`, `bd42aab4ba`, retirar CU-21, «anular factura».
+- Ambigüedades: ninguna.
+
+## H1 — Bloques unidos
+**CA:** dada la rama, cuando se corren las suites de los módulos tocados, entonces pasan. **DoD:** salida en `evidencia/`. **Estado:** EN CURSO
+
+### H1.S1 — Un bloque por fila
+**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Cuotas (condición 182) | suites de `garantia` y `aportes` pasan | `gradlew` de ambos | EN CURSO |
+| H1.S1.M2 | Plazos de defensa en hora de La Paz | pasan | `identidad` | TODO |
+| H1.S1.M3 | Cuando un servicio no contesta | pasan | `grupos`, `entregas` | TODO |
+| H1.S1.M4 | Avisos y app | pasan | `entregas`, `notificaciones`, `flutter test` | TODO |
+| H1.S1.M5 | Chicos | pasan | los de cada uno | TODO |
