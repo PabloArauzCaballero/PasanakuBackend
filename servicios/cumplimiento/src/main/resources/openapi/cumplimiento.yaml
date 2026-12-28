@@ -129,7 +129,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.1.0   # 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.1.0   # 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.

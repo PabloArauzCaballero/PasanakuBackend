@@ -207,8 +207,7 @@ $q$);
 -- 99 → 108 al unir ERP (101 por si solo) con enlaces, contabilidad y tableros: el total se conto en la base unida.
 -- 108 → 109 al sellar grupos.freno_acuerdo (R-GRP-25).
 -- 109 → 111 al unir ramas: nucleo_financiero.clave_cerrada (R-BIL-60) y aportes.clave_de_pago_cerrada (R-BIL-61).
--- 111 → 113: garantia.propuesta_de_anulacion y garantia.decision_de_anulacion (CU-25, anular un expediente con dos
--- personas): quien propuso y quien confirmo no se reescribe.
+-- 111 → 113 al unir tableros: garantia.propuesta_de_anulacion y garantia.decision_de_anulacion (CU-25).
 SELECT CASE WHEN count(*) = 113
             THEN 'OK    · R-AUD-01 las 113 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 113 tablas selladas' END
