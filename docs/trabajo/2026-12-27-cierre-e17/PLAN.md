@@ -13,7 +13,7 @@ CA: cada FALTA queda traida con su prueba o declarada pendiente. DoD: pruebas de
 |---|---|---|---|---|
 | H1.S1.M1 | Ruta `medidas-cuenta/mia` en identidad | La titular ve su medida | `gradlew :servicios:identidad:{test,webTest} --tests '*CU134*' --tests '*ParticipantesWebTest'` | HECHO |
 | H1.S1.M2 | Guion de rutas llamadas sin contrato | Marca la que falte | `python3 scripts/verificar_rutas_llamadas.py` | HECHO |
-| H1.S1.M3 | Doble de la app con los campos del contrato | Sus pruebas pasan | `flutter test test/cuenta_suspendida` | EN CURSO |
+| H1.S1.M3 | Doble de la app con los campos del contrato | Sus pruebas pasan | `flutter test test/cuenta_suspendida` | HECHO |
 | H1.S2.M1 | Textos para la persona y desde cuando queda avisada | Segun E17 | `gradlew :servicios:identidad:test` | TODO |
 | H1.S2.M2 | Plazos en hora de Bolivia y recalculo | Segun E17 | igual | TODO |
 | H1.S3.M1 | Tope de correos por red al entrar y recuperar | Segun E17 | igual | TODO |
