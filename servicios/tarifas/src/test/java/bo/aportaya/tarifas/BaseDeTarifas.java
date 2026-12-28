@@ -60,6 +60,7 @@ abstract class BaseDeTarifas {
     protected static CU33DevolverComision devolucionCU;
     protected static CU34PublicarTarifario tarifarioCU;
     protected static CU35CerrarLiquidacion liquidacionCU;
+    protected static bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario propuestaCU;
     protected static CU36ResolverPrecio precioCU;
 
     @BeforeAll
@@ -132,6 +133,12 @@ abstract class BaseDeTarifas {
                                 momento.toInstant().toEpochMilli()));
         tarifarioCU =
                 new CU34PublicarTarifario(datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema(), false);
+        propuestaCU = new bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario(
+                datos,
+                new bo.aportaya.tarifas.infraestructura.PropuestaDeTarifarioRepositorio(),
+                new CambioTarifarioRepositorio(),
+                tarifarioCU,
+                Reloj.delSistema());
         liquidacionCU = new CU35CerrarLiquidacion(datos, new LiquidacionRepositorio(), outbox, Reloj.delSistema());
         precioCU = new CU36ResolverPrecio(datos, new SegmentoRepositorio(), outbox);
     }

@@ -16,7 +16,6 @@ import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion;
 import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,6 +33,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
  * con el permiso de publicar podia atribuirle la aprobacion a otra persona.
  */
 @PruebaWeb(TarifasController.class)
+@org.springframework.context.annotation.Import(PropuestasWeb.class)
 class TarifarioAprobadorWebTest {
 
     private static final UUID TARIFARIO = UUID.fromString("b7100000-0000-4000-8000-000000000001");
@@ -61,6 +61,9 @@ class TarifarioAprobadorWebTest {
     private CU34PublicarTarifario cu34;
 
     @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario cu34Propuesta;
+
+    @MockitoBean
     private CU35CerrarLiquidacion cu35;
 
     @MockitoBean
@@ -69,66 +72,59 @@ class TarifarioAprobadorWebTest {
     @MockitoBean
     private ParametrosWeb parametrosWeb;
 
-    @BeforeEach
-    void publicacionAceptada() {
-        when(cu34.publicar(any(), any(), any()))
-                .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
-                        TARIFARIO, UUID.randomUUID(), 2, "EN_PREAVISO", null, true));
-    }
-
     private static String cuerpo(String aprobador) {
         String campo = aprobador == null ? "" : "\"aprobadoPor\":\"" + aprobador + "\",";
         return BASE.formatted(campo, "ab".repeat(32));
     }
 
     private ResultActions publicar(RequestPostProcessor quien, String cuerpo) throws Exception {
-        return mvc.perform(post("/tarifas/tarifarios")
+        return mvc.perform(post("/tarifas/tarifarios/propuestas")
                 .with(quien)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo));
     }
 
-    private UUID aprobadorQueRecibeElCasoDeUso() {
-        var entrada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(entrada.capture(), any(), any());
-        return entrada.getValue().aprobadoPor();
-    }
-
     @Test
-    @DisplayName("Correcto · sin aprobador en el cuerpo, el aprobador registrado es el actor de la sesión")
+    @DisplayName("Correcto · al publicar no hay cuerpo: quien aprueba es el actor de la sesión")
     void elAprobadorEsLaSesion() throws Exception {
-        publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"), cuerpo(null))
+        when(cu34Propuesta.publicar(any(), any()))
+                .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
+                        TARIFARIO, UUID.randomUUID(), 2, "EN_PREAVISO", null, true));
+        mvc.perform(post("/tarifas/tarifarios/propuestas/{id}/publicacion", TARIFARIO)
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR")))
                 .andExpect(status().isCreated());
-        assertThat(aprobadorQueRecibeElCasoDeUso()).isEqualTo(Sesiones.USUARIO);
+        var ctx = ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        verify(cu34Propuesta).publicar(any(), ctx.capture());
+        assertThat(ctx.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
     }
 
     @Test
     @DisplayName("Límite · el campo retirado con el MISMO actor tampoco se acepta: 400 AP-VAL-02, no se publica nada")
     void elMismoActorTampocoSeAcepta() throws Exception {
-        publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"), cuerpo(Sesiones.USUARIO.toString()))
+        publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PROPONER"), cuerpo(Sesiones.USUARIO.toString()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
-        verifyNoInteractions(cu34);
+        verifyNoInteractions(cu34Propuesta);
     }
 
     @Test
     @DisplayName(
             "Inválido · un aprobador inventado en el cuerpo es 400 AP-VAL-02 (campo no declarado) y no se publica nada")
     void aprobadorInventadoSeRechaza() throws Exception {
-        publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"), cuerpo(Sesiones.OTRO_USUARIO.toString()))
+        publicar(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PROPONER"), cuerpo(Sesiones.OTRO_USUARIO.toString()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
-        verifyNoInteractions(cu34);
+        verifyNoInteractions(cu34Propuesta);
     }
 
     @Test
     @DisplayName("Inválido · rol insuficiente 403 y sin token 401: no se publica nada")
     void sinPermisoNiToken() throws Exception {
         publicar(Sesiones.sinPermisos(), cuerpo(null)).andExpect(status().isForbidden());
-        mvc.perform(post("/tarifas/tarifarios")
+        mvc.perform(post("/tarifas/tarifarios/propuestas")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo(null)))
                 .andExpect(status().isUnauthorized());
-        verifyNoInteractions(cu34);
+        verifyNoInteractions(cu34Propuesta);
     }
 }

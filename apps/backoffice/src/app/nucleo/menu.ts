@@ -160,8 +160,8 @@ export const MENU: readonly Grupo[] = [
         texto: 'Configuración',
         prefijos: ['/configuracion'],
         pantallas: [
-          { ruta: '/configuracion/tarifario', texto: 'Tarifario', icono: 'etiqueta', requiere: [CONFIGURACION, p('TARIFARIO_PUBLICAR', 'AUDITORIA_LEER')] },
-          { ruta: '/configuracion/parametros-financieros', texto: 'Parámetros financieros', icono: 'moneda', requiere: [CONFIGURACION, p('TARIFARIO_ADMINISTRAR')] },
+          { ruta: '/configuracion/tarifario', texto: 'Tarifario', icono: 'etiqueta', requiere: [CONFIGURACION, p('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'AUDITORIA_LEER')] },
+          { ruta: '/configuracion/parametros-financieros', texto: 'Parámetros financieros', icono: 'moneda', requiere: [CONFIGURACION, p('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')] },
           { ruta: '/configuracion/mensajeria', texto: 'Mensajería', icono: 'correo', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           { ruta: '/configuracion/reportes', texto: 'Reportes', icono: 'documento', requiere: [CONFIGURACION, p('AUDITORIA_LEER')] },
           sis('catalogos-operativos', 'Catálogos operativos', 'engranaje'),

@@ -109,6 +109,7 @@ describe('PantallaDeTarifario · poner en vigencia (CU-34, contra HTTP simulado)
     await fixture.whenStable()
     const http = TestBed.inject(HttpTestingController)
     http.expectOne((r) => r.url === URL).flush({ items: [FILA, { ...FILA, tarifarioId: 't-0', version: 2, estado: 'VIGENTE' }] })
+    http.expectOne((r) => r.url === `${URL}/propuestas`).flush({ items: [] })
     await pintar(fixture)
     return { fixture, http, raiz: fixture.nativeElement as HTMLElement }
   }

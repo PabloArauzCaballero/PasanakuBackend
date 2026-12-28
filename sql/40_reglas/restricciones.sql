@@ -2314,6 +2314,42 @@ CREATE TRIGGER tg_tarifario_personas_no_se_borran
      OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
   EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
 
+-- R-TAR-31 · un tarifario se propone y lo publica o devuelve OTRA persona. Nada propuesto rige: la version del tarifario nace
+-- al publicarse. Lo propuesto no se corrige (se devuelve y se propone de nuevo) y lo resuelto no cambia.
+ALTER TABLE propuesta_tarifario DROP CONSTRAINT IF EXISTS ck_propuesta_tarifario_dos_personas;
+ALTER TABLE propuesta_tarifario
+  ADD CONSTRAINT ck_propuesta_tarifario_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> propuesta_por);
+ALTER TABLE propuesta_tarifario DROP CONSTRAINT IF EXISTS ck_propuesta_tarifario_resolucion;
+ALTER TABLE propuesta_tarifario
+  ADD CONSTRAINT ck_propuesta_tarifario_resolucion CHECK (
+        (estado = 'PROPUESTA' AND resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_devolucion IS NULL AND tarifario_id IS NULL)
+     OR (estado = 'PUBLICADA' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_devolucion IS NULL
+         AND tarifario_id IS NOT NULL)
+     OR (estado = 'DEVUELTA' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND tarifario_id IS NULL
+         AND length(btrim(motivo_devolucion)) > 0));
+
+CREATE OR REPLACE FUNCTION fn_tar_propuesta_fija() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PROPUESTA' THEN RAISE EXCEPTION 'R-TAR-31: una propuesta nace sin resolver'; END IF;
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    IF current_user LIKE 'svc\_%' THEN RAISE EXCEPTION 'R-TAR-31: una propuesta no se borra'; END IF;
+    RETURN OLD;
+  END IF;
+  IF OLD.estado <> 'PROPUESTA' THEN RAISE EXCEPTION 'R-TAR-31: la propuesta % ya esta resuelta y no cambia', OLD.id; END IF;
+  IF (to_jsonb(NEW) - ARRAY['estado', 'resuelta_por', 'resuelta_en', 'motivo_devolucion', 'tarifario_id'])
+     IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['estado', 'resuelta_por', 'resuelta_en', 'motivo_devolucion', 'tarifario_id']) THEN
+    RAISE EXCEPTION 'R-TAR-31: lo propuesto no se cambia: se devuelve y se propone de nuevo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_propuesta_tarifario_fija ON propuesta_tarifario;
+CREATE TRIGGER tg_propuesta_tarifario_fija
+  BEFORE INSERT OR UPDATE OR DELETE ON propuesta_tarifario
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_propuesta_fija();
+
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_correlativo;
@@ -3731,6 +3767,16 @@ BEGIN
       RETURN NULL;
     END IF;
     RAISE EXCEPTION 'R-SEG-32: el administrador general no vuelve a recibir esa tarea' USING ERRCODE = 'check_violation';
+  END IF;
+  -- D-2: el tarifario lo propone Finanzas y lo decide Contabilidad; Comercial solo consulta.
+  IF ((v_rol IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA')
+       AND v_permiso IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'))
+      OR (v_rol = 'COMERCIAL' AND v_permiso IN ('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR')))
+     AND EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-2') THEN
+    IF current_setting('aportaya.semilla', true) = 'si' THEN
+      RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'R-SEG-32: ese cargo no vuelve a recibir esa tarea del tarifario' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;

@@ -56,6 +56,8 @@
 #   AP-CU34-08  VERSION_INCOMPLETA     · 422: a la version que va a regir le falta la tarifa de una operacion que hoy la tiene
 #                                        carril L9): se publica desde la ultima
 #   AP-CU34-09  MISMA_PERSONA          · quien publico el tarifario no lo pone en vigencia (R-TAR-30)
+#   AP-CU34-10  PROPUESTA_NO_PENDIENTE · 422: la propuesta no existe, o ya se publico o se devolvio
+#   AP-CU34-11  PROPONE_Y_DECIDE       · 422: quien propuso un tarifario no lo publica ni lo devuelve (R-TAR-31)
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -78,10 +80,17 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 6.6.0
+  version: 7.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    7.0.0 (2026-12-28) · INCOMPATIBLE (decision D-2 del dueno): se retira `publicarTarifario` (`POST /tarifas/tarifarios`). Un
+    tarifario se propone (`proponerTarifario`) y otra persona lo publica (`publicarPropuestaDeTarifario`) o lo devuelve con motivo
+    (`devolverPropuestaDeTarifario`); quien propuso no decide (422 AP-CU34-11) y nada propuesto rige. Poner en vigencia lo hace otra
+    persona que quien publico (422 AP-CU34-09). Los parametros los propone quien tiene TARIFARIO_ADMINISTRAR y los decide
+    TARIFARIO_PARAMETRO_DECIDIR. ORDEN DE DESPLIEGUE: esquema y semilla, tarifas, backoffice.
 
 
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
@@ -465,7 +474,7 @@ paths:
         publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor
         (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0):
         simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige
-        TARIFARIO_PUBLICAR o AUDITORIA_LEER.
+        TARIFARIO_PUBLICAR, TARIFARIO_PROPONER, TARIFARIO_CONSULTAR o AUDITORIA_LEER.
       parameters:
         - { name: codigo, in: query, required: false, schema: { type: string, maxLength: 30 } }
         - name: estados
@@ -498,15 +507,43 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/tarifarios/propuestas:
+    get:
+      operationId: listarPropuestasDeTarifario   # CU-34
+      summary: Propuestas de tarifario, de la mas reciente a la mas antigua
+      description: >-
+        Cursor (propuestaEn, id) descendente. Sin filtro trae todos los estados. Exige TARIFARIO_PROPONER, TARIFARIO_PUBLICAR,
+        TARIFARIO_CONSULTAR o AUDITORIA_LEER.
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, enum: [PROPUESTA, PUBLICADA, DEVUELTA] }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDePropuestas' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU34-05
+        '403':
+          description: Sin ninguno de los permisos de consulta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
     post:
-      operationId: publicarTarifario           # CU-34
-      summary: Publicar la version siguiente de un tarifario
+      operationId: proponerTarifario             # CU-34
+      summary: Proponer la version siguiente de un tarifario; no rige hasta que otra persona la publica
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
-      description: >-
-        Un incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se
-        borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se
-        cobraba en una fecha pasada es lo unico que responde un reclamo viejo.
       requestBody:
         required: true
         content:
@@ -514,23 +551,89 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaPublicacion' }
       responses:
         '201':
+          description: Propuesta registrada (o la misma, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PropuestaDeTarifario' }
+        '400':
+          description: El cuerpo no cumple el contrato, o `moneda` no es la `monedaBase` del tarifario base
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin TARIFARIO_PROPONER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/tarifarios/propuestas/{propuestaId}/publicacion:
+    post:
+      operationId: publicarPropuestaDeTarifario  # CU-34
+      summary: Publicar lo propuesto por otra persona
+      description: >-
+        Recien aca nace la version del tarifario, con su preaviso. Quien aprueba es quien firma con su sesion y no puede ser quien
+        propuso. Repetirlo la misma persona devuelve lo ya publicado.
+      parameters:
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
           description: Version nueva en preaviso
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPublicacion' }
-        '400':
-          description: >-
-            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la `monedaBase` del tarifario
-            base: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no `Error`:
-            su `codigo` no es de un CU). No se publica nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin TARIFARIO_PUBLICAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/tarifarios/propuestas/{propuestaId}/devolucion:
+    post:
+      operationId: devolverPropuestaDeTarifario  # CU-34
+      summary: Devolver lo propuesto por otra persona, con motivo
+      parameters:
+        - { name: propuestaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDevolucionDePropuesta' }
+      responses:
+        '200':
+          description: Propuesta devuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PropuestaDeTarifario' }
+        '400':
+          description: Sin motivo, o mas largo que 500
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403':
+          description: Sin TARIFARIO_PUBLICAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /tarifas/tarifarios/{tarifarioId}/vigencia:
     post:
       operationId: ponerTarifarioVigente       # CU-34
       summary: Poner en vigencia un tarifario cuyo preaviso ya se cumplio
       description: >-
-        Lo hace otra persona que quien lo publico (R-TAR-30): si es la misma, 422 AP-CU34-08 y nada cambia.
+        Lo hace otra persona que quien lo publico (R-TAR-30): si es la misma, 422 AP-CU34-09 y nada cambia.
       parameters:
         - name: tarifarioId
           in: path
@@ -641,7 +744,7 @@ paths:
       description: >-
         Codigo, unidad y si es por nivel, con la version APROBADA vigente de cada uno y las
         propuestas pendientes. Un parametro sin version vigente viaja con `vigentes` vacio: es
-        lo que el backoffice tiene que cargar. Exige TARIFARIO_ADMINISTRAR.
+        lo que el backoffice tiene que cargar. Exige TARIFARIO_ADMINISTRAR, TARIFARIO_PARAMETRO_DECIDIR o TARIFARIO_CONSULTAR.
       responses:
         '200':
           description: El catalogo entero (es cerrado y chico)
@@ -667,7 +770,7 @@ paths:
       description: >-
         Devuelve todas las versiones (PROPUESTA, APROBADA y RECHAZADA) del codigo, de la
         vigencia mas reciente a la mas antigua. No expone identidades de operadores. Exige
-        TARIFARIO_ADMINISTRAR, como el catalogo y las operaciones de CU-132.
+        TARIFARIO_ADMINISTRAR, TARIFARIO_PARAMETRO_DECIDIR o TARIFARIO_CONSULTAR, como el catalogo y las operaciones de CU-132.
       parameters:
         - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 50 } }
       responses:
@@ -784,7 +887,7 @@ paths:
           # AP-CU132-01 VERSION_INEXISTENTE · AP-CU132-03 MISMA_PERSONA · AP-CU132-04 VERSION_YA_RESUELTA
           # AP-CU132-02 SIN_UNIDAD_DECIDIDA
         '403':
-          description: Sin TARIFARIO_ADMINISTRAR
+          description: Sin TARIFARIO_PARAMETRO_DECIDIR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -826,7 +929,7 @@ paths:
           # AP-CU132-01 VERSION_INEXISTENTE · AP-CU132-03 MISMA_PERSONA · AP-CU132-04 VERSION_YA_RESUELTA
           # AP-CU132-07 MOTIVO_INVALIDO
         '403':
-          description: Sin TARIFARIO_ADMINISTRAR
+          description: Sin TARIFARIO_PARAMETRO_DECIDIR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1095,6 +1198,49 @@ components:
             OPCIONAL (desde 1.1.0). ISO-4217 de `deltaIngresoEstimado`. Si llega, tiene que ser la `monedaBase`
             del tarifario base; si no, 400 AP-VAL-01 en el campo `moneda`. Ausente, rige la del tarifario base.
         usuariosImpactados:   { type: integer, minimum: 0 }
+    PropuestaDeTarifario:
+      type: object
+      additionalProperties: false
+      required: [id, tarifarioBaseId, nombre, tipoCambio, diasPreaviso, actaComite, estado, propuestaPor, propuestaEn,
+                 deltaIngresoEstimado, moneda, usuariosImpactados]
+      properties:
+        id:              { type: string, format: uuid }
+        tarifarioBaseId: { type: string, format: uuid }
+        codigo:          { type: string }
+        nombre:          { type: string }
+        tipoCambio:      { type: string, enum: [INCREMENTO, REDUCCION, NUEVO_CONCEPTO, ELIMINACION] }
+        diasPreaviso:    { type: integer }
+        actaComite:      { type: string }
+        urlPublicacion:  { type: string }
+        hashDocumento:   { type: string }
+        canalAviso:      { type: string }
+        permiteRescisionSinCosto: { type: boolean }
+        deltaIngresoEstimado: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En `moneda`.' }
+        moneda:          { type: string, enum: [BOB, USD] }
+        usuariosImpactados: { type: integer }
+        estado:          { type: string, enum: [PROPUESTA, PUBLICADA, DEVUELTA] }
+        propuestaPor:    { type: string, format: uuid }
+        propuestaEn:     { type: string, format: date-time }
+        resueltaPor:     { type: [string, 'null'], format: uuid }
+        resueltaEn:      { type: [string, 'null'], format: date-time }
+        motivoDevolucion: { type: [string, 'null'] }
+        tarifarioId:     { type: [string, 'null'], format: uuid }
+    PaginaDePropuestas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PropuestaDeTarifario' }
+        proximoAntesDe:   { type: [string, 'null'], format: date-time }
+        proximoAntesDeId: { type: [string, 'null'], format: uuid }
+    EntradaDevolucionDePropuesta:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 3, maxLength: 500, pattern: '\S' }
     SalidaPublicacion:
       type: object
       additionalProperties: false

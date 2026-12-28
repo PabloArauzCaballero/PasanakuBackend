@@ -29,6 +29,9 @@ class CU34ElAvisoNoSeAcortaTest extends BaseDeTarifas {
     private UUID uno;
     private ContextoSesion ctx;
 
+    /** R-TAR-30: la pone en vigencia alguien distinto de quien la publico. */
+    private ContextoSesion activa;
+
     /** Rige la version 1 y cobra 5,00 fijos. */
     @BeforeEach
     void rigeLaUno() {
@@ -48,6 +51,7 @@ class CU34ElAvisoNoSeAcortaTest extends BaseDeTarifas {
         dslFixtura.execute(PRECIO, new BigDecimal("5.00"), uno);
         fixtura.activar(uno);
         ctx = contextoDe(fixtura.usuario());
+        activa = otraPersona();
     }
 
     @AfterEach
@@ -249,7 +253,7 @@ class CU34ElAvisoNoSeAcortaTest extends BaseDeTarifas {
 
     private String alEntrar(UUID version) {
         var error = catchThrowableOfType(
-                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, ctx)));
+                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, activa)));
         return error == null ? "entra" : error.codigo().valor();
     }
 }

@@ -17,6 +17,7 @@ import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion;
 import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.dominio.SegmentoAplicable;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * distintos</b>. Quien crea un segmento no puede además subir los precios.
  */
 @PruebaWeb(TarifasController.class)
+@org.springframework.context.annotation.Import(PropuestasWeb.class)
 class TarifasControllerWebTest {
 
     private static final UUID TARIFARIO = UUID.fromString("b7000000-0000-4000-8000-000000000001");
@@ -78,26 +80,59 @@ class TarifasControllerWebTest {
     private CU34PublicarTarifario cu34;
 
     @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.CU34ProponerTarifario cu34Propuesta;
+
+    @MockitoBean
     private CU35CerrarLiquidacion cu35;
 
     @MockitoBean
     private CU36ResolverPrecio cu36;
 
+    private static bo.aportaya.tarifas.dominio.Propuesta propuesta() {
+        return new bo.aportaya.tarifas.dominio.Propuesta(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "TAR",
+                "Tarifario sintetico",
+                "INCREMENTO",
+                30,
+                "ACTA-SINT",
+                "https://ejemplo.invalid/t",
+                "ab".repeat(32),
+                "CORREO",
+                true,
+                BigDecimal.ZERO,
+                "BOB",
+                0,
+                "PROPUESTA",
+                UUID.randomUUID(),
+                OffsetDateTime.now(ZoneOffset.UTC),
+                null,
+                null,
+                null,
+                null);
+    }
+
     @Nested
     @DisplayName("CU-34 · publicar un tarifario nuevo")
     class Publicar {
 
-        private org.springframework.test.web.servlet.ResultActions publicar(String cuerpo) throws Exception {
-            return mvc.perform(post("/tarifas/tarifarios")
-                    .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"))
+        private org.springframework.test.web.servlet.ResultActions proponer(String cuerpo) throws Exception {
+            return mvc.perform(post("/tarifas/tarifarios/propuestas")
+                    .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PROPONER"))
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(cuerpo));
+        }
+
+        private org.springframework.test.web.servlet.ResultActions publicar() throws Exception {
+            return mvc.perform(post("/tarifas/tarifarios/propuestas/{id}/publicacion", TARIFARIO)
+                    .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR")));
         }
 
         @Test
         @DisplayName("CU-34 · 201 en preaviso: un incremento NO entra en vigencia el mismo día")
         void incrementoRequierePreaviso() throws Exception {
-            when(cu34.publicar(any(), any(), any()))
+            when(cu34Propuesta.publicar(any(), any()))
                     .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                             TARIFARIO,
                             CAMBIO,
@@ -106,7 +141,7 @@ class TarifasControllerWebTest {
                             OffsetDateTime.of(2026, 4, 15, 0, 0, 0, 0, ZoneOffset.UTC),
                             true));
 
-            publicar(PUBLICACION)
+            publicar()
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.tarifarioNuevoId").value(TARIFARIO.toString()))
                     .andExpect(jsonPath("$.version").value(3))
@@ -119,11 +154,11 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · una reducción no necesita preaviso y puede quedar vigente")
         void reduccionSinPreaviso() throws Exception {
-            when(cu34.publicar(any(), any(), any()))
+            when(cu34Propuesta.publicar(any(), any()))
                     .thenReturn(
                             new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 4, "VIGENTE", null, false));
 
-            publicar(PUBLICACION.replace("INCREMENTO", "REDUCCION"))
+            publicar()
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.requierePreaviso").value(false))
                     .andExpect(jsonPath("$.estado").value("VIGENTE"));
@@ -132,14 +167,12 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · el acta, el aprobador y el hash del documento llegan al caso de uso")
         void laEvidenciaDelCambioLlegaEntera() throws Exception {
-            when(cu34.publicar(any(), any(), any()))
-                    .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
-                            TARIFARIO, CAMBIO, 3, "EN_PREAVISO", null, true));
+            when(cu34Propuesta.proponer(any(), any(), any())).thenReturn(propuesta());
 
-            publicar(PUBLICACION).andExpect(status().isCreated());
+            proponer(PUBLICACION).andExpect(status().isCreated());
 
             var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-            verify(cu34).publicar(capturada.capture(), any(), any());
+            verify(cu34Propuesta).proponer(capturada.capture(), any(), any());
             var entrada = capturada.getValue();
 
             // Subir precios sin acta ni aprobador es lo que un regulador pide primero.
@@ -153,16 +186,16 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · 400: un tipo de cambio que el contrato no enumera")
         void tipoDeCambioFueraDelContrato() throws Exception {
-            publicar(PUBLICACION.replace("INCREMENTO", "AJUSTE_TECNICO")).andExpect(status().isBadRequest());
-            verifyNoInteractions(cu34);
+            proponer(PUBLICACION.replace("INCREMENTO", "AJUSTE_TECNICO")).andExpect(status().isBadRequest());
+            verifyNoInteractions(cu34Propuesta);
         }
 
         @Test
         @DisplayName("CU-34 · 400: sin acta de comité no se publica un tarifario")
         void sinActaNoSePublica() throws Exception {
-            publicar(PUBLICACION.replace("\"actaComite\":\"ACTA-2026-014\",", ""))
+            proponer(PUBLICACION.replace("\"actaComite\":\"ACTA-2026-014\",", ""))
                     .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu34);
+            verifyNoInteractions(cu34Propuesta);
         }
 
         @Test
@@ -183,12 +216,15 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · publicar exige TARIFARIO_PUBLICAR: editar el catálogo no alcanza")
         void editarCatalogoNoEsPublicarPrecios() throws Exception {
-            mvc.perform(post("/tarifas/tarifarios")
+            mvc.perform(post("/tarifas/tarifarios/propuestas")
                             .with(Sesiones.como("ADMIN_PLATAFORMA", "CATALOGO_EDITAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(PUBLICACION))
                     .andExpect(status().isForbidden());
-            verifyNoInteractions(cu34);
+            mvc.perform(post("/tarifas/tarifarios/propuestas/{id}/publicacion", TARIFARIO)
+                            .with(Sesiones.como("ADMIN_PLATAFORMA", "CATALOGO_EDITAR", "TARIFARIO_PROPONER")))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(cu34Propuesta);
         }
     }
 

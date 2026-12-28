@@ -67,6 +67,9 @@ class TarifariosListadoWebTest {
     private CU35CerrarLiquidacion cu35;
 
     @MockitoBean
+    private PropuestasWeb propuestasWeb;
+
+    @MockitoBean
     private CU36ResolverPrecio cu36;
 
     private static ConsultarTarifarios.Pagina unaEnPreaviso(boolean llena) {

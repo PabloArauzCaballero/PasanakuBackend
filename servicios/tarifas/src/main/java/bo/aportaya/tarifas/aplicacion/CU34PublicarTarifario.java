@@ -38,6 +38,7 @@ public class CU34PublicarTarifario {
     private final Reloj reloj;
     private final boolean preavisoDesdeConstancia;
     private final RelevoDeTarifario relevo;
+    private final ReglasDePublicacion reglas;
 
     /**
      * {@code preavisoDesdeConstancia}: apagado, el preaviso corre desde la publicacion. Se enciende recien cuando
@@ -55,6 +56,7 @@ public class CU34PublicarTarifario {
         this.outbox = outbox;
         this.reloj = reloj;
         this.relevo = new RelevoDeTarifario(tarifarios);
+        this.reglas = new ReglasDePublicacion(tarifarios);
     }
 
     @Transactional
@@ -86,45 +88,8 @@ public class CU34PublicarTarifario {
                             t.id(), cambio.id(), t.version(), t.estado(), t.vigenteDesde(), cambio.requierePreaviso());
                 }
             }
-            var base = tarifarios
-                    .ver(dsl, entrada.tarifarioBaseId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
-
-            // AP-CU34-07 (contract 5.2.0): one successor per base. Without this, a second publish from the same base
-            // hits uq_tarifario_version_codigo as a constraint error instead of a business rule. The lock per code
-            // serializes two publishes with different keys; the unique index stays as the net below.
-            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + base.codigo());
-            var posterior = tarifarios.posteriorA(dsl, base.codigo(), base.version());
-            if (posterior.isPresent()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 7),
-                        "Ya existe la version " + posterior.get().version() + " ("
-                                + posterior.get().estado() + ") de este tarifario: se publica desde la ultima.");
-            }
-
-            // Regla 91.1.2: el delta estimado esta en la moneda del tarifario base, que es la que hereda la version
-            // nueva. La moneda de la entrada es opcional; si llega y es otra, se rechaza ANTES de escribir: guardar
-            // un delta en USD como si fuera de un tarifario en BOB es un numero que miente.
-            if (entrada.moneda() != null && !entrada.moneda().equals(base.monedaBase())) {
-                throw new MonedaQueNoCoincide(
-                        "moneda",
-                        "La moneda del delta (" + entrada.moneda() + ") no es la del tarifario base ("
-                                + base.monedaBase() + ").");
-            }
-
-            // AP-CU34-03 · R-LIC-03: toda politica vigente tiene acta de aprobacion.
-            // Un tarifario sin acta es un precio que alguien puso solo.
-            if (entrada.actaComite() == null || entrada.actaComite().isBlank()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 3), "No se publica un tarifario sin acta de aprobacion del comite.");
-            }
-
+            var base = reglas.validar(dsl, entrada);
             boolean requierePreaviso = EntradaEnVigencia.exigePreaviso(entrada.tipoCambio());
-            // R-TAR-08: un preaviso de cero dias no avisa. El minimo en dias no esta definido: lo decide el dueno.
-            if (requierePreaviso && entrada.diasPreaviso() <= 0) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 1), "Un incremento o un concepto nuevo lleva al menos un dia de preaviso.");
-            }
             // Una reduccion puede entrar sin preaviso, pero igual se publica y se
             // registra: bajar el precio sin decirlo tambien deja al usuario sin saber
             // que le cobran.
@@ -208,19 +173,12 @@ public class CU34PublicarTarifario {
                         CodigoError.de(34, 2),
                         "Un tarifario " + nuevo.estado() + " es inmutable: hay que crear una version nueva.");
             }
-            // AP-CU34-08 · R-TAR-30: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
-            UUID publicadoPor = tarifarios.publicadoPor(dsl, tarifarioNuevoId);
-            if (publicadoPor == null || publicadoPor.equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 8),
-                        "El tarifario lo pone en vigencia otra persona: quien lo publico no puede.");
-            }
-
             // AP-CU34-09 · R-TAR-30: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
             UUID publicadoPor = tarifarios.publicadoPor(dsl, tarifarioNuevoId);
             if (publicadoPor == null || publicadoPor.equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(34, 9), "El tarifario lo pone en vigencia otra persona: quien lo publico no puede.");
+                        CodigoError.de(34, 9),
+                        "El tarifario lo pone en vigencia otra persona: quien lo publico no puede.");
             }
 
             if (tarifarios.cambioDe(dsl, tarifarioNuevoId).isEmpty()) {

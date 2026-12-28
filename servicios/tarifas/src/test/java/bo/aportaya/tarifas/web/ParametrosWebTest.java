@@ -57,6 +57,7 @@ class ParametrosWebTest {
     private static final UUID VERSION = UUID.fromString("c1320000-0000-4000-8000-000000000002");
     private static final String CLAVE = "c1320000-0000-4000-8000-0000000000ff";
     private static final String PERMISO = "TARIFARIO_ADMINISTRAR";
+    private static final String DECIDIR = "TARIFARIO_PARAMETRO_DECIDIR";
     private static final String CUERPO =
             """
             {"valor":"5","vigenteDesde":"2026-12-01T00:00:00Z",
@@ -65,6 +66,9 @@ class ParametrosWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
 
     @MockitoBean
     private CU132RegistroDeParametros cu132;
@@ -157,7 +161,7 @@ class ParametrosWebTest {
         when(cu132.propuestaPor(eq(VERSION), any())).thenReturn(Sesiones.USUARIO);
         when(cu132.aprobar(eq(VERSION), any())).thenReturn(version("APROBADA"));
 
-        aprobar(Sesiones.enSesion(Sesiones.OTRO_USUARIO, UUID.randomUUID(), "ADMIN_PLATAFORMA", PERMISO))
+        aprobar(Sesiones.enSesion(Sesiones.OTRO_USUARIO, UUID.randomUUID(), "ADMIN_PLATAFORMA", DECIDIR))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("APROBADA"))
                 .andExpect(jsonPath("$.propuestoPor").value(Sesiones.USUARIO.toString()))
@@ -169,7 +173,7 @@ class ParametrosWebTest {
     void mismaPersonaNoAprueba() throws Exception {
         when(cu132.propuestaPor(eq(VERSION), any())).thenReturn(Sesiones.USUARIO);
 
-        aprobar(Sesiones.enSesion(Sesiones.USUARIO, UUID.randomUUID(), "ADMIN_PLATAFORMA", PERMISO))
+        aprobar(Sesiones.enSesion(Sesiones.USUARIO, UUID.randomUUID(), "ADMIN_PLATAFORMA", DECIDIR))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU132-03"));
         verify(cu132, never()).aprobar(any(), any());
@@ -191,6 +195,8 @@ class ParametrosWebTest {
                 .andExpect(status().isForbidden());
         proponer(Sesiones.sinPermisos(), CUERPO).andExpect(status().isForbidden());
         aprobar(Sesiones.comoOtro("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR")).andExpect(status().isForbidden());
+        aprobar(Sesiones.comoOtro("FINANCE_MANAGER", PERMISO)).andExpect(status().isForbidden());
+        proponer(Sesiones.comoOtro("CONTABILIDAD", DECIDIR), CUERPO).andExpect(status().isForbidden());
         verifyNoInteractions(cu132);
     }
 

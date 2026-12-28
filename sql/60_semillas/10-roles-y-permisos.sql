@@ -109,6 +109,9 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('SEGURIDAD_ACCESO_RESTABLECER', 'Aprobar el restablecimiento de la credencial de un operador (ADR-038, R-SEG-11)', 'acceso_operador', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('SEGURIDAD_FACTOR_REINSCRIBIR', 'Dar de baja y volver a enrolar el segundo factor de un operador (ADR-038)', 'factor_mfa', 'EJECUTAR', TRUE, 'CRITICO', TRUE),
   ('TARIFARIO_PUBLICAR', 'Publicar un tarifario nuevo', 'tarifario', 'PUBLICAR', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_PROPONER', 'Proponer un tarifario nuevo; lo publica o devuelve otra persona (CU-34, R-TAR-31)', 'tarifario', 'PROPONER', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_PARAMETRO_DECIDIR', 'Aprobar o rechazar el valor de un parámetro financiero que propuso otra persona (CU-132)', 'tarifario', 'DECIDIR', TRUE, 'CRITICO', TRUE),
+  ('TARIFARIO_CONSULTAR', 'Consultar tarifarios, propuestas y parámetros financieros, sin cambiarlos', 'tarifario', 'LEER', FALSE, 'BAJO', FALSE),
   ('VERIFICACION_RESOLVER', 'Aprobar o rechazar la verificación de identidad de una persona', 'verificacion_kyc', 'RESOLVER', TRUE, 'ALTO', TRUE),
   ('RECLAMO_VER', 'Ver el rastro de reclamos de una persona y su efecto sobre sanciones y deudas (CU-52)', 'reclamo_cliente', 'LEER', FALSE, 'BAJO', FALSE),
   ('SOLICITUD_INGRESO_VER', 'Ver las solicitudes de ingreso a un grupo escaladas a revision humana (CU-68)', 'solicitud_ingreso', 'LEER', FALSE, 'BAJO', FALSE),
@@ -621,7 +624,15 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'RESENA_MODERAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR'))
+  ((SELECT id FROM rol WHERE codigo = 'RISK_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPER_ADMIN'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PROPONER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.
@@ -720,5 +731,48 @@ BEGIN
    WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))
      AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR', 'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR'));
   INSERT INTO decision_de_acceso (codigo) VALUES ('D-1');
+END
+$$;
+
+-- D-2 (decisión del dueño, 2026-12-28): la jefatura de Finanzas propone el tarifario y sus parámetros y Contabilidad los publica, devuelve o decide; Comercial solo consulta y el administrador general deja de proponer y de publicar. Solo se aplica si hay personas activas en los cargos que reciben la tarea; si faltan, avisa cuáles y no cambia nada. Aplicada queda anotada en decision_de_acceso y no se devuelve sola (R-SEG-32). Re-ejecutable.
+-- GUARDA D-2
+DO $$
+DECLARE
+  v_falta TEXT[] := '{}';
+BEGIN
+  IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-2') THEN
+    RETURN;
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo = 'FINANCE_MANAGER' AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 1 THEN
+    v_falta := array_append(v_falta, 'Jefatura de Finanzas (FINANCE_MANAGER), que propone el tarifario y sus parámetros: 1 o más');
+  END IF;
+  IF (SELECT count(DISTINCT a.usuario_id) FROM asignacion_rol a
+        JOIN rol r ON r.id = a.rol_id JOIN usuario u ON u.id = a.usuario_id
+       WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL
+         AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < 2 THEN
+    v_falta := array_append(v_falta, 'Contabilidad (CONTABILIDAD), que publica el tarifario y, con otra persona, lo pone en vigencia: 2 o más');
+  END IF;
+  IF cardinality(v_falta) > 0 THEN
+    RAISE WARNING 'D-2 NO se aplica y todo queda como estaba. Faltan personas activas en: %. Dados los cargos, volver a correr: psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql', array_to_string(v_falta, '; ');
+    RETURN;
+  END IF;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'FINANCE_MANAGER' AND p.codigo IN ('TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_CONSULTAR')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO rol_permiso (rol_id, permiso_id)
+  SELECT r.id, p.id FROM rol r, permiso p
+   WHERE r.codigo = 'CONTABILIDAD' AND p.codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'TARIFARIO_CONSULTAR')
+  ON CONFLICT DO NOTHING;
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));
+  DELETE FROM rol_permiso
+   WHERE rol_id IN (SELECT id FROM rol WHERE codigo IN ('COMERCIAL'))
+     AND permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'));
+  INSERT INTO decision_de_acceso (codigo) VALUES ('D-2');
 END
 $$;

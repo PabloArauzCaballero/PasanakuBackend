@@ -12,14 +12,17 @@ import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarios;
 import bo.aportaya.tarifas.web.generado.TarifasApi;
 import bo.aportaya.tarifas.web.generado.modelo.CostoDeProveedor;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucionDePropuesta;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaSegmento;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaVersionParametro;
+import bo.aportaya.tarifas.web.generado.modelo.PaginaDePropuestas;
 import bo.aportaya.tarifas.web.generado.modelo.PaginaDeTarifarios;
 import bo.aportaya.tarifas.web.generado.modelo.ParametroFinanciero;
 import bo.aportaya.tarifas.web.generado.modelo.PonerTarifarioVigente200Response;
+import bo.aportaya.tarifas.web.generado.modelo.PropuestaDeTarifario;
 import bo.aportaya.tarifas.web.generado.modelo.ResolverPrecioRequest;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaPublicacion;
@@ -55,6 +58,7 @@ public class TarifasController implements TarifasApi {
     private final ConsultarCostosDeProveedor costos;
     private final SesionDeLaPeticion sesion;
     private final ParametrosWeb parametros;
+    private final PropuestasWeb propuestas;
 
     public TarifasController(
             ConsultarTarifarioVigente vigentes,
@@ -64,7 +68,8 @@ public class TarifasController implements TarifasApi {
             CU36ResolverPrecio cu36,
             ConsultarCostosDeProveedor costos,
             SesionDeLaPeticion sesion,
-            ParametrosWeb parametros) {
+            ParametrosWeb parametros,
+            PropuestasWeb propuestas) {
         this.vigentes = vigentes;
         this.historial = historial;
         this.cu34 = cu34;
@@ -73,6 +78,7 @@ public class TarifasController implements TarifasApi {
         this.costos = costos;
         this.sesion = sesion;
         this.parametros = parametros;
+        this.propuestas = propuestas;
     }
 
     /**
@@ -95,10 +101,10 @@ public class TarifasController implements TarifasApi {
         return ResponseEntity.ok(respuesta);
     }
 
-    // Plataforma lo publica (TARIFARIO_PUBLICAR) y Auditoria lo lee: ninguno de los dos cambia un precio desde aca.
+    // Lo leen quien lo propone, quien lo decide, quien solo consulta y Auditoria: desde aca no se cambia ningun precio.
     @Override
     @Permiso("TARIFARIO_PUBLICAR")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @PermisoAlternativo({"TARIFARIO_PROPONER", "TARIFARIO_CONSULTAR", "AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeTarifarios> listarTarifarios(
             String codigo, List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-34", "historial");
@@ -117,47 +123,30 @@ public class TarifasController implements TarifasApi {
     }
 
     @Override
+    @Permiso("TARIFARIO_PROPONER")
+    public ResponseEntity<PropuestaDeTarifario> proponerTarifario(EntradaPublicacion cuerpo, UUID idempotencyKey) {
+        return propuestas.proponer(cuerpo, idempotencyKey);
+    }
+
+    @Override
     @Permiso("TARIFARIO_PUBLICAR")
-    public ResponseEntity<SalidaPublicacion> publicarTarifario(EntradaPublicacion cuerpo, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-34", cuerpo.getNombre());
-        // F1.L5.M28 · 2.0.0: quien aprueba la publicacion es quien firma con su sesion; el cuerpo ya no trae aprobador.
-        var ctx = sesion.actual();
-        UUID aprobadoPor = ctx.usuarioId();
+    public ResponseEntity<SalidaPublicacion> publicarPropuestaDeTarifario(UUID propuestaId) {
+        return propuestas.publicar(propuestaId);
+    }
 
-        var salida = cu34.publicar(
-                new CU34PublicarTarifario.EntradaPublicacion(
-                        cuerpo.getTarifarioBaseId(),
-                        cuerpo.getNombre(),
-                        cuerpo.getTipoCambio().getValue(),
-                        cuerpo.getDiasPreaviso(),
-                        aprobadoPor,
-                        cuerpo.getActaComite(),
-                        cuerpo.getUrlPublicacion().toString(),
-                        cuerpo.getHashDocumento(),
-                        cuerpo.getCanalAviso(),
-                        Boolean.TRUE.equals(cuerpo.getPermiteRescisionSinCosto()),
-                        // El escenario y el resultado de la simulacion de impacto no
-                        // viajan en el contrato. Van vacios y queda declarado: es un
-                        // hueco de contrato, no una simulacion que dio cero.
-                        "{}",
-                        "{}",
-                        cuerpo.getDeltaIngresoEstimado() == null
-                                ? BigDecimal.ZERO
-                                : new BigDecimal(cuerpo.getDeltaIngresoEstimado()),
-                        cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados(),
-                        // Opcional (contrato 1.1.0): si contradice la moneda del tarifario base, 400 AP-VAL-01.
-                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
-                idempotencyKey,
-                sesion.actual());
+    @Override
+    @Permiso("TARIFARIO_PUBLICAR")
+    public ResponseEntity<PropuestaDeTarifario> devolverPropuestaDeTarifario(
+            UUID propuestaId, EntradaDevolucionDePropuesta cuerpo) {
+        return propuestas.devolver(propuestaId, cuerpo);
+    }
 
-        var respuesta = new SalidaPublicacion();
-        respuesta.setTarifarioNuevoId(salida.tarifarioNuevoId());
-        respuesta.setCambioId(salida.cambioId());
-        respuesta.setVersion(salida.version());
-        respuesta.setEstado(SalidaPublicacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setEntraEnVigencia(salida.entraEnVigencia());
-        respuesta.setRequierePreaviso(salida.requierePreaviso());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    @Override
+    @Permiso("TARIFARIO_PROPONER")
+    @PermisoAlternativo({"TARIFARIO_PUBLICAR", "TARIFARIO_CONSULTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<PaginaDePropuestas> listarPropuestasDeTarifario(
+            String estado, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
+        return propuestas.listar(estado, limite, antesDe, antesDeId);
     }
 
     @Override
@@ -251,6 +240,7 @@ public class TarifasController implements TarifasApi {
     // tiene que ser de otra persona (ParametrosWeb + CuatroOjos), no de otro permiso.
     @Override
     @Permiso("TARIFARIO_ADMINISTRAR")
+    @PermisoAlternativo({"TARIFARIO_PARAMETRO_DECIDIR", "TARIFARIO_CONSULTAR"})
     public ResponseEntity<List<ParametroFinanciero>> listarParametrosFinancieros() {
         return ResponseEntity.ok(parametros.catalogo());
     }
@@ -265,6 +255,7 @@ public class TarifasController implements TarifasApi {
 
     @Override
     @Permiso("TARIFARIO_ADMINISTRAR")
+    @PermisoAlternativo({"TARIFARIO_PARAMETRO_DECIDIR", "TARIFARIO_CONSULTAR"})
     public ResponseEntity<List<VersionDeParametro>> listarVersionesDeParametro(String codigo) {
         return ResponseEntity.ok(parametros.historial(codigo));
     }
@@ -278,14 +269,14 @@ public class TarifasController implements TarifasApi {
 
     // La aprobación es idempotente por estado: repetirla con el mismo token devuelve la misma versión aprobada.
     @Override
-    @Permiso("TARIFARIO_ADMINISTRAR")
+    @Permiso("TARIFARIO_PARAMETRO_DECIDIR")
     public ResponseEntity<VersionDeParametro> aprobarVersionDeParametro(UUID versionId, UUID idempotencyKey) {
         return ResponseEntity.ok(parametros.aprobar(versionId));
     }
 
     // L10: el rechazo con motivo, con el mismo permiso y la misma regla de otra persona que la aprobacion.
     @Override
-    @Permiso("TARIFARIO_ADMINISTRAR")
+    @Permiso("TARIFARIO_PARAMETRO_DECIDIR")
     public ResponseEntity<VersionDeParametro> rechazarVersionDeParametro(
             UUID versionId, UUID idempotencyKey, EntradaRechazoVersionParametro cuerpo) {
         return ResponseEntity.ok(parametros.rechazar(versionId, cuerpo));

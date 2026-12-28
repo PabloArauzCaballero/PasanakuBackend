@@ -90,7 +90,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
   // Tarifario, mensajería y reportes: `listarTarifarios` pide TARIFARIO_PUBLICAR o AUDITORIA_LEER (tarifas.yaml); los listados de
   // `notificaciones.yaml` y `auditoria.yaml` piden AUDITORIA_LEER. La sección la abren TARIFARIO_PUBLICAR y quien tiene AUDITORIA_LEER, que es lo que
   // el servidor pide para ver y correr reportes (2026-12-25: once roles podían y no llegaban); `TARIFARIO_ADMINISTRAR` abre la sección solo para CU-132.
-  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_ADMINISTRAR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
+  'ver:configuracion': ['TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_CONSULTAR', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR', 'OFICIAL_CUMPLIMIENTO', 'AUDITOR_INTERNO', 'RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'],
 }
 
 /**

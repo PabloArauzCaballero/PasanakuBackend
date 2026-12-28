@@ -126,7 +126,7 @@ OVERRIDES = {
     "limite_id": "limite_operativo_billetera",
     # --- M11: tarifas y comisiones ---
     "hecho_generador_id": "catalogo_hecho_generador",
-    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario",
+    "tarifario_anterior_id": "tarifario", "tarifario_nuevo_id": "tarifario", "tarifario_base_id": "tarifario",
     "segmento_id": "segmento_comercial",
     "cotizacion_id": "cotizacion_comision",
     "devengo_id": "devengo_comision",
