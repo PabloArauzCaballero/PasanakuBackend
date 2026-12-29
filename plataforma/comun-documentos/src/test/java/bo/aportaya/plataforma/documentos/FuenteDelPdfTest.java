@@ -19,7 +19,9 @@ class FuenteDelPdfTest {
             assertThat(fuente.limpiar("Transferencia enviada: \u5348\u9910")).isEqualTo("Transferencia enviada");
             assertThat(fuente.limpiar("Transferencia enviada: \u041e\u0431\u0435\u0434"))
                     .isEqualTo("Transferencia enviada: \u041e\u0431\u0435\u0434");
-            assertThat(fuente.limpiar("Titular:")).as("un «:» escrito se respeta").isEqualTo("Titular:");
+            assertThat(fuente.limpiar("Titular:"))
+                    .as("un «:» escrito se respeta")
+                    .isEqualTo("Titular:");
         }
     }
 }

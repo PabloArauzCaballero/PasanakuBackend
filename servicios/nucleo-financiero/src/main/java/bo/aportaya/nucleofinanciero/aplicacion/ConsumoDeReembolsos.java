@@ -140,8 +140,11 @@ public class ConsumoDeReembolsos {
             libro.bloquearIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             var previa = libro.porClaveIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             if (previa.isPresent()) {
-                // Quien lo vuelve a mandar no se entero de que ya esta pagado: se repite el aviso, sin mover nada.
-                volverAConfirmar(dsl, r, previa.get());
+                // Un pedido NUEVO de lo ya pagado: quien lo manda no se entero, se repite el aviso sin mover nada.
+                // La reentrega del mismo evento no publica: su aviso ya salio con el outbox (pacto con garantia).
+                if (nuevo) {
+                    volverAConfirmar(dsl, r, previa.get());
+                }
                 return new Salida(nuevo ? Resultado.YA_APLICADO : Resultado.DUPLICADO, previa, Optional.empty());
             }
             if (!nuevo) {
