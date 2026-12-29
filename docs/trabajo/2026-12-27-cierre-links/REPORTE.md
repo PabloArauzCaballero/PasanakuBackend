@@ -1,7 +1,6 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 29 / 33 — 87,9 %.** En rojo: `SalidasDeDineroContratoTest` (cuatro rutas de la séptima, que se arregla aparte).
-> Ver «Incidentes aplicado (2026-12-29)».
+> **AVANCE: 29 / 33 — 87,9 %.** Ver «Cierre para la unión (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -340,3 +339,19 @@ Sin ejecutar: `AvisoALosAfectadosRepositorioTest` de `notificaciones` y los cons
 
 Después, `AfectadosPorIncidenteWebTest` pasó sus dobles ajenos a `DoblesAjenosAlAviso` para quedar bajo 300 líneas:
 `cumplimiento:spotlessCheck`, `testBarrido` y esa prueba web (8/0) en verde.
+
+## Cierre para la unión (2026-12-29)
+
+Con `ed537ea0e` unido (merge limpio):
+
+```text
+gradle (BUILD SUCCESSFUL): spotlessCheck · testClasses · testBarrido 0 fallas
+  test      auditoria 145/0 · cumplimiento 81/0 · erp 36/0 · notificaciones 245/0 · publicidad 268/0
+  webTest   auditoria 184/0 · cumplimiento 174/0 · erp 77/0 · notificaciones 109/0 · publicidad 262/0
+  contractTest de comun-pruebas 102/0 (incluye SalidasDeDineroContratoTest; no falta ninguna ruta nueva)
+scripts/verificar_*.py: 18 en 0
+backoffice: lint 0 · pruebas de accesibilidad de cumplimiento y sistemas 55/55
+```
+
+**Lo cubre solo la CI:** integración completa (la pasada con base local se canceló al cerrar), Kafka, e2e
+`aviso-a-afectados.e2e.ts` e imágenes. **Listo para revisión independiente**, con esas salvedades y las tres filas A MEDIAS.
