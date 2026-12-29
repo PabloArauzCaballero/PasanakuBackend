@@ -83,6 +83,7 @@ abstract class BaseDeRecuperacionAsistida extends BaseDeClaveOlvidada {
                 reloj,
                 new bo.aportaya.identidad.aplicacion.TopesDeRecuperacionAsistida(expedientes, 3, 50, 5, 1000),
                 new bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio(),
+                new bo.aportaya.identidad.infraestructura.PersonaQueRecuperaRepositorio(),
                 Duration.ofDays(90),
                 Duration.ofDays(7),
                 0);

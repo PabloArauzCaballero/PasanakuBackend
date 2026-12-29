@@ -247,6 +247,18 @@ Entonces figura por vencer y la alarma lo cuenta
 Dado un reembolso de cuota pedido desde un reclamo
 Cuando llega dos veces el aviso de que se rechazó
 Entonces queda una sola tarea de reembolso
+
+Dado un reclamo propio
+Cuando quien atiende lo responde
+Entonces recibe AP-CU52-16, sigue abierto y otra persona si puede
+
+Dado un reclamo propio
+Cuando se intenta cerrarlo en la base
+Entonces no se toca ninguna fila
+
+Dado una instancia de un reclamo propio
+Cuando quien atiende la resuelve
+Entonces recibe AP-CU53-04 y otra persona si puede
 ```
 
 ## Ver también

@@ -229,6 +229,10 @@ Dadas dos compras del mismo proveedor en siete días que juntas llegan al tope
 Cuando van a aprobarse
 Entonces cada una lo avisa y pide la segunda aprobación
 
+Dadas dos compras del mismo proveedor cargadas la misma semana con fechas de emisión alejadas
+Cuando se aprueba la segunda
+Entonces pide la segunda aprobación
+
 Dado el tope que la base trae cargado
 Cuando se aprueba una compra de 9.999,99 y otra de 10.000,00
 Entonces la primera queda aprobada y la segunda espera a Dirección

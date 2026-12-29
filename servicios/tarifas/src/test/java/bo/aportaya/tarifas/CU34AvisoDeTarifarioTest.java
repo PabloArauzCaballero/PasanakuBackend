@@ -201,6 +201,27 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("cuadre, limite: ALR-76 calla con un precio recien publicado y suena pasada una hora sin su aviso")
+    void alarmaSinAviso() {
+        assertThat(alarmaDePrecio()).as("recien publicado").isZero();
+
+        retroceder(1);
+
+        assertThat(alarmaDePrecio()).as("un dia sin aviso").isPositive();
+        avisar(nuevo, ahora(), 10);
+    }
+
+    /** El detector de reglas.yml, con el rol que lo consulta. */
+    private int alarmaDePrecio() {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE rol_alarmas");
+            return dsl.fetchSingle(
+                            "SELECT CASE WHEN desde < now() - interval '1 hour' THEN cuantos ELSE 0 END FROM aportes.fn_ops_tarifarios_sin_aviso()")
+                    .get(0, Integer.class);
+        });
+    }
+
+    @Test
     @DisplayName("cuadre: lo que se publica lleva justo lo que notificaciones exige en el pacto")
     void pacto() throws IOException {
         var json = new ObjectMapper();

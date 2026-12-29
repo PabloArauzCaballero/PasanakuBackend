@@ -139,6 +139,8 @@ export const MENU: readonly Grupo[] = [
             grupo: [sis('operaciones', 'Operaciones del sistema', 'lista'), sis('flujos', 'Mapa de flujos', 'relacion')],
           },
           sis('bitacora', 'Registro del sistema', 'historial'),
+          // ADR-095: la segunda persona. Solo quien puede aprobar, con el permiso que el servidor exige.
+          { ...sis('excepciones-de-segregacion', 'Excepciones de segregación', 'candado'), requiere: [...SISTEMAS, p('SEGREGACION_EXCEPCION_APROBAR')] },
         ],
       },
       // Sección propia desde GU-09 (2026-11-24): la abren los permisos de gobierno de personal, no el rol de Sistemas.

@@ -61,7 +61,8 @@ public class CU167EntregarConCodigo {
     CodigoEmitido emitir(DSLContext dsl, Compra compra, OffsetDateTime ahora) {
         CodigoSecreto cifra = secreto.orElseThrow(CodigoNoDisponible::new);
         OffsetDateTime vence = compra.expiraEn()
-                .filter(limite -> limite.isBefore(ahora.plus(vigencia)))
+                // Con un reclamo abierto la retencion esta quieta en el nucleo: el vencimiento no recorta el codigo.
+                .filter(limite -> limite.isBefore(ahora.plus(vigencia)) && !ReclamoAlEntregar.abierto(dsl, compra.id()))
                 .orElse(ahora.plus(vigencia));
         if (!"RETENIDA".equals(compra.estado()) || !vence.isAfter(ahora)) {
             throw new ErrorDeNegocio(

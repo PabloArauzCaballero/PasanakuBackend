@@ -168,6 +168,9 @@ class CU12AsientoDeTransferenciaTest extends BaseDeBilletera {
                         "SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE asiento_reversa_id = ? AND estado = 'REVERSADO'",
                         original))
                 .isEqualTo(1);
+        // Cada linea del contra-asiento queda en la misma billetera que la que anula: debe primero, al reves.
+        assertThat(billeterasDe(t))
+                .containsExactly(origen.toString(), destino.toString(), destino.toString(), origen.toString());
         Asentado.exigir(dslFixtura, t);
     }
 

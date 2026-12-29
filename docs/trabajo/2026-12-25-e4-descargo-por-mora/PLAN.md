@@ -89,11 +89,22 @@ MiExpediente:
 | H2.S2.M1 | Volver a avisar una vez por expediente | Dos corridas, una sola publicación más | `CU25AvisarDeNuevoTest` | HECHO |
 | H2.S2.M2 | Lista de vencidos sin aviso y «Avisar de nuevo» (servidor) | Una vez por día, con quién lo pidió | ídem y `LecturaDeExpedienteWebTest` | HECHO |
 | H2.S2.M3 | Botón «Avisar de nuevo» en el backoffice | Riesgos lo usa sin llamar a la API a mano | `expedientes-sin-aviso.spec.ts` y `expedientes-sin-aviso.e2e.ts` | HECHO |
-| H2.S2.M4 | «Anular» con motivo y segunda persona | Cierra a favor de la persona | por definir | TODO |
+| H2.S2.M4 | «Anular» con motivo y segunda persona | Cierra a favor de la persona | `CU25AnulacionTest`, `CU25AnulacionEnColasTest`, `AnulacionDeExpedienteWebTest`, `pantalla-de-anulacion.spec.ts` y su a11y, `scripts/verificar_*.py` | HECHO |
 | H2.S2.M5 | Abrir el expediente propio en la app deja constancia (decisión de la orquestadora) | Una sola vez, aunque se abra dos veces a la vez; la lista no cuenta | `CU25MisExpedientesTest` | HECHO |
 | H2.S2.M6 | «Expedientes sin aviso» desde el primer día hábil, con antigüedad y foco | Abierto el lunes, aparece al terminar el martes | `PrimerDiaSinAvisoTest`, `CU25AvisarDeNuevoTest`, E2E del backoffice | HECHO |
 | H2.S2.M7 | Si constan el aviso y la app, vale la fecha más tardía (R5) | El descargo dentro de la fecha del aviso entra | `CU25MisExpedientesTest` | HECHO |
 | H2.S2.M8 | Repetir el recorrido hasta que el caso salga de la lista | Con el aviso guardado, no aparece más | recorrido con servicios reales | HECHO |
+| H2.S2.M9 | Confirmar la anulación pide segundo factor, atado al acto, el expediente y su importe | Sin firma, con firma de otra cosa o repetida en otro expediente: `AP-CU25-28` | `CU25AnulacionConSegundoFactorTest`, suites de garantia e identidad, `pantalla-de-anulacion.spec.ts` | HECHO |
+| H2.S2.M10 | Proponer y confirmar dicen que anular no perdona la cuota | El texto se ve en los dos pasos | `pantalla-de-anulacion.spec.ts` | HECHO |
+
+#### H2.S2.M4 — supuestos tomados (2026-12-27, R-GAR-32)
+
+- Mismo servicio (`garantia`). Proponer y decidir exigen `INCUMPLIMIENTO_RESOLVER`; no hay permisos nuevos.
+- Quien confirma no es quien propuso y ninguno es la persona del expediente, en el servicio y en la base. Rechazar lo hace una persona (quien propuso puede retirar).
+- Proponer no publica ni cambia el estado. Confirmar manda el `propuestaId` visto; la propuesta no se edita.
+- No se anula un expediente terminado ni, **a confirmar por el dueño**, uno por el que ya se movió dinero (cobertura no rechazada o deuda).
+- Confirmar deja `ANULADO_POR_ERROR` (no reemplazable), revoca sanciones, levanta la restricción y publica `atraso_desestimado` con origen `ANULACION`, en una transacción.
+- Desvío: el plan no se actualizó antes de escribir el código; se registra aquí al cerrar.
 
 ### H2.S4 — Con la cuenta bloqueada por seguridad el plazo se frena (R-GAR-22, P1 de R3)
 **CA:** Dada una persona que no puede entrar a su cuenta, cuando vence el plazo que le corría, entonces su expediente no queda firme ni se la restringe, y al recuperar el acceso el plazo empieza entero con un aviso nuevo.
@@ -122,6 +133,16 @@ MiExpediente:
 | H2.S3.M2 | Aplicar `evidencia/destino-del-aviso.patch` al unir con `dev` | El mismo resultado sobre la unión real | ídem, sobre la rama unida | HECHO |
 
 M1 se cerró contra un doble: una copia de la rama de E12, que ya trae #978. M2 sigue pendiente porque los archivos que cambia no están en `dev`.
+
+### H2.S5 — Avisar la anulación
+**CA:** Dada una persona a la que se le avisó la apertura, cuando se anula su expediente por mora, entonces recibe un solo aviso, sin motivo interno, y lee que anular el caso no cancela la cuota.
+**DoD:** microtareas en verde; `scripts/verificar_*.py`.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S5.M1 | Plantillas `EXPEDIENTE_ANULADO` y texto de pantalla bloqueada | El catálogo las tiene en los tres canales | `generar_semillas.py`, `:servicios:notificaciones:test` | HECHO |
+| H2.S5.M2 | Consumir `garantia.atraso_desestimado` (`ANULACION`) | Avisa una vez; sin apertura avisada no avisa; no afirma si debe; dice que anular no cancela la cuota | `AvisosDelExpedienteRepositorioTest` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

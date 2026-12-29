@@ -205,7 +205,7 @@ final class OrganizadorDecideIngreso {
         if (solicitante.equals(ctx.usuarioId())) {
             throw new ErrorDeNegocio(CodigoError.de(68, 8), "Esa solicitud no existe.");
         }
-        if ("ADMIN_PLATAFORMA".equals(ctx.rol()) || "BACKOFFICE".equals(ctx.rol())) {
+        if ("BACKOFFICE".equals(ctx.rol())) {
             exigirAjenoAlGrupo(dsl, grupoId, ctx.usuarioId());
             return;
         }

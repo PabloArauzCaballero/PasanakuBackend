@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS identidad.par_incompatible (
   permiso_a_id                       UUID NOT NULL,
   permiso_b_id                       UUID NOT NULL,
   motivo                             VARCHAR(160) NOT NULL,
+  admite_excepcion                   BOOLEAN DEFAULT FALSE NOT NULL,
   CONSTRAINT pk_par_incompatible PRIMARY KEY (id)
 );
 

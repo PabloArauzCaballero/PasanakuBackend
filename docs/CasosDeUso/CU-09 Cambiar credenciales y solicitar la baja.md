@@ -477,6 +477,11 @@ Dada una persona que ya usaba su cuenta en su teléfono
 Cuando otros piden códigos para ella desde teléfonos donde nunca ingresó
 Entonces no sale ningún correo
 Y ella pide el suyo y le sirve
+
+Dada una cuenta del personal
+Cuando alguien pide recuperarla con ayuda
+Entonces ve lo mismo que con una inexistente
+Y el equipo no recibe nada
 ```
 
 ## Ver también

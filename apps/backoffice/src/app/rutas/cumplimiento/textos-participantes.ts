@@ -21,6 +21,9 @@ export const textosParticipantes = {
   ayudaDescarga:
     'Baja la lista con los nombres abreviados y sin contacto. Usa el estado elegido y deja registro de cada persona.',
   descargado: 'Padrón descargado.',
+  recortado: 'El archivo está incompleto',
+  avisoRecortado: (filas: string) =>
+    `Se cortó en ${filas} filas y hay más participantes que no están. Elegí un estado y descargá por partes.`,
   topeDeDescarga: 'Llegaste al tope de consultas por hora. Esperá un rato antes de volver a descargar.',
   falloDescarga: 'No se pudo descargar el padrón',
   sinGuardar: 'El navegador no permitió guardar el archivo.',
