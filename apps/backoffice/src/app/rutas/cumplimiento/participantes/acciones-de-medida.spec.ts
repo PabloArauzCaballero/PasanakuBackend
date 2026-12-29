@@ -21,6 +21,8 @@ import {
 } from './acciones.pruebas';
 import { AccionesDeMedida } from './acciones-de-medida';
 
+const RAZONES = 'Los ingresos no fueron tuyos y el descargo no explica cómo se hicieron.';
+
 describe('CU-134 · actos sobre una medida, con segundo factor', () => {
   let http: HttpTestingController;
   beforeEach(() => {
@@ -31,6 +33,15 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
     atenderDesafioAlAbrir(http, GW);
     http.verify();
   });
+
+  function responderTextos(hechos: string | undefined): void {
+    http.expectOne(`${GW}/identidad/medidas-cuenta/${EXP}`).flush({
+      ...medida('EN_DESCARGO'),
+      textosParaLaPersona: [
+        { tipo: 'HECHOS', texto: hechos, revision: 'APROBADO', escritoEn: '2026-11-02T10:00:00Z' },
+      ],
+    });
+  }
 
   async function acciones(estado: string, permisos: string[]) {
     TestBed.inject(Sesion).abrir('t', permisos, 'r');
@@ -55,8 +66,11 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
     expect(await axe(el)).toHaveNoViolations();
     pulsar(el, 'Confirmar medida');
     await estabilizar(f);
+    responderTextos('Entraron a tu cuenta desde un equipo que no habías usado antes, el 3.');
+    await estabilizar(f);
     const d = dialogo(el);
     expect(texto(d)).toContain('corre el plazo de apelación');
+    escribir(d, 'Razones para la persona', RAZONES);
     escribir(d, 'Fundamento de la decisión', FUNDAMENTO);
     escribirCodigoDePrueba(d);
     await estabilizar(f);
@@ -67,12 +81,31 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
       resultado: 'CONFIRMADA',
       fundamento: FUNDAMENTO,
       evidenciaMfa: EVIDENCIA_DE_PRUEBA,
+      razonesParaLaPersona: RAZONES,
     });
     expect(req.request.headers.has('Idempotency-Key')).toBe(true);
     req.flush(medida('DECIDIDA'));
     await estabilizar(f);
     expect(cambios()).toBe(1);
     expect(dialogo(el)).toBeNull();
+  });
+
+  it('confirmar con el texto general: no ofrece razones ni las manda', async () => {
+    const { f, el } = await acciones('EN_DESCARGO', ['PARTICIPANTES_MEDIDA_DECIDIR']);
+    pulsar(el, 'Confirmar medida');
+    await estabilizar(f);
+    responderTextos(undefined);
+    await estabilizar(f);
+    const d = dialogo(el);
+    expect(texto(d)).not.toContain('Razones para la persona');
+    escribir(d, 'Fundamento de la decisión', FUNDAMENTO);
+    escribirCodigoDePrueba(d);
+    await estabilizar(f);
+    pulsar(d, 'Confirmar medida');
+    verificarPasoDeSeguridad(http, GW, { acto: 'DECIDIR_MEDIDA', recurso: EXP });
+    const req = http.expectOne(`${GW}/identidad/medidas-cuenta/${EXP}/decision`);
+    expect(req.request.body).not.toHaveProperty('razonesParaLaPersona');
+    req.flush(medida('DECIDIDA'));
   });
 
   it('un fundamento corto no habilita confirmar y no se pide nada', async () => {

@@ -86,8 +86,10 @@ info:
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    4.19.0 (2026-12-29, ROMPE) · `generarObligacionesDelPeriodo` exige `motivo` (10 a 500 caracteres) y lo deja en la bitacora.
-    No tiene pantalla: la usan los ensayos y quien opera a mano.
+    4.19.0 (2026-12-29, ROMPE: INCOMPATIBLE) · `generarObligacionesDelPeriodo` exige `motivo` (10 a 500 caracteres) y lo deja en
+    la bitacora.
+    No tiene pantalla: la usan los ensayos y quien opera a mano. Ademas, `fijarMiPagoAutomatico` con `activo: true` responde
+    AP-CU21-16 a quien todavia no firmo.
     4.16.0 (2026-12-27, compatible) · `cerrarClaveDePagoDeCuota` (condicion 194): quien no recibio respuesta pregunta con la misma
     `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Pagar con una clave cerrada responde 409 AP-CU00-06, y ese
     rechazo es definitivo: se paga con una clave nueva.
