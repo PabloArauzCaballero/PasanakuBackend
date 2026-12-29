@@ -3,6 +3,7 @@ package bo.aportaya.grupos.web;
 import bo.aportaya.grupos.aplicacion.CU69Enlace;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.AdmisionSinConfirmar;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DetalleEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
@@ -148,7 +149,9 @@ public class InvitacionesWeb {
         enlaces.exigirQueNoIntegre(cuerpo.getTokenId(), ctx);
         var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
         exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
-        if (afuera.restriccion(ctx.usuarioId()).vigente()) {
+        var restriccion = afuera.restriccion(ctx.usuarioId());
+        if (!restriccion.confirmada()) throw AdmisionSinConfirmar.alEntrar();
+        if (restriccion.vigente()) {
             throw new ErrorDeNegocio(CodigoError.de(68, 1), "Tenés una restricción vigente.");
         }
         // La etapa minima del grupo y el desbloqueo de la etapa propia (2026-10-30): sin historial cuenta la etapa del

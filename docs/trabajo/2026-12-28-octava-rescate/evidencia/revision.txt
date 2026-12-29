@@ -1,0 +1,8 @@
+# Arreglos de la revisión, 2026-12-29 (un turno con pesado-db.sh 1220, sin Docker)
+spotless rc=0 · entregas-it rc=0 · grupos (test, testBarrido, spotlessCheck) y entregas (spotlessCheck, testBarrido) rc=0
+backoffice typecheck rc=0 · lint rc=0 · dart analyze rc=0 · dart format rc=0
+AvisosDeCobroSinCuentaRepositorioTest  tests=8  failures=0 errors=0
+CU22MiCobroTest tests=6 failures=0 · CU22TurnoEnProcesoTest tests=13 failures=0
+notificaciones integrationTest dirigido: 180 pruebas, 7 fallas, todas de clases *KafkaTest (piden Docker)
+flutter test test/pasanaku: 7 fallas -> 1 corregida (turno_en_proceso, texto nuevo; repetida: PASS),
+  2 goldens de tarjeta_compartible (imagen de Linux, corrida en Mac) y 4 de mi_cuenta_de_cobro_test (FALLAN, sin arreglar)

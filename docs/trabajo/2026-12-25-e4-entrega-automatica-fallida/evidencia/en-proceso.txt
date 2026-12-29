@@ -1,0 +1,15 @@
+Condicion 192, 2026-12-25. Datos sinteticos.
+
+./gradlew :servicios:entregas:check :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:auditoria:test
+BUILD SUCCESSFUL in 4m 11s   (entregas: 563 pruebas, 0 omitidas, 0 fallas; base real y rol svc_entregas)
+
+CU22TurnoEnProcesoTest: en proceso sin entrega todavia, FALLIDA, medida sobre la cuenta, orden RETENIDA, fecha pasada.
+No en proceso: ENTREGADA, ANULADA, REVERSADA, RECHAZADA_POR_BENEFICIARIO, BLOQUEADA_POR_FONDO_INCOMPLETO, orden anulada
+o por anularse, cerrada por una persona, sin dueno, a la espera de recaudo. Otro integrante del grupo no lo ve.
+
+flutter analyze: No issues found!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true test/pasanaku test/widget/mi_turno_llego_test.dart y dos goldens
++384: All tests passed!
+
+Capturas miradas: 360 y 800 px, claro y oscuro, con entrega atrasada, sin entrega y sin cuenta.
+No cubierto: 1200 px, lector de pantalla y el recorrido con la app contra el servidor real.

@@ -37,12 +37,13 @@ public class LecturaDeMiCobro {
     @Transactional
     public ConsultarMiCobro.MiCobro leer(UUID grupoId, UUID participanteId, String ip, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            var entrega = lecturas.miEntrega(dsl, grupoId, participanteId);
+            var enProceso = lecturas.turnoEnProceso(dsl, grupoId, participanteId, reloj.hoy());
+            var entrega = lecturas.miEntrega(dsl, grupoId, participanteId, enProceso);
             var lineas = entrega.map(x -> deducciones.deducciones(dsl, x.id())).orElse(List.of());
             var cuenta = lecturas.miCuenta(dsl, ctx.usuarioId());
             lecturas.registrarLectura(
                     dsl, ctx.usuarioId(), grupoId, ip, reloj.ahora().atOffset(ZoneOffset.UTC));
-            return new ConsultarMiCobro.MiCobro(grupoId, cuenta, entrega, lineas);
+            return new ConsultarMiCobro.MiCobro(grupoId, cuenta, entrega, lineas, enProceso);
         });
     }
 }

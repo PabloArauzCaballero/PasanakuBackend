@@ -114,17 +114,18 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
 
     @ParameterizedTest
     @CsvSource({
-        "DISPARADA,Hay una alarma reservada de Cumplimiento sin atender.",
-        "SIGUE,Hay una alarma reservada de Cumplimiento sin atender.",
-        "RESUELTA,Ya no hay alarmas reservadas de Cumplimiento sin atender."
+        "DISPARADA,false,Hay una alarma reservada de Cumplimiento sin atender.",
+        "SIGUE,false,Hay una alarma reservada de Cumplimiento sin atender.",
+        "RESUELTA,false,Ya no hay alarmas reservadas de Cumplimiento sin atender.",
+        "DISPARADA,true,Es una prueba del aviso reservado de Cumplimiento: no pasó nada."
     })
     @DisplayName(
             "Dada una alarma reservada de Cumplimiento junto con otra · Cuando notificaciones consume el pedido · Entonces sale en un correo aparte que no dice cuál es")
-    void laReservadaNoSeRevela(String situacion, String texto) {
+    void laReservadaNoSeRevela(String situacion, boolean prueba, String texto) {
         enTransaccionQueSeDeshace(() -> {
             UUID uno = conCorreo();
             var pedido = new Aviso(
-                    List.of(new Alarma("ALR-16", "DISPARADA", false), new Alarma("ALR-00", situacion, false)),
+                    List.of(new Alarma("ALR-16", "DISPARADA", false), new Alarma("ALR-00", situacion, prueba)),
                     List.of(uno),
                     UUID.randomUUID());
 

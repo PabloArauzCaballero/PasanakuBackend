@@ -506,6 +506,10 @@ Entonces el grupo no cambia, queda para reintento y los demás grupos no se fren
 Dado quien administra un grupo con invitaciones enviadas y sin vencer
 Cuando pide la lista de las que puede anular
 Entonces ve solo las suyas vivas, con tope, y la que anula deja de figurar
+
+Dado que no se puede comprobar si hay una restricción
+Cuando alguien pide entrar a un grupo
+Entonces no entra, recibe AP-CU68-21 para reintentar y no se le atribuye ninguna restricción
 ```
 
 ## Ver también

@@ -8,11 +8,13 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.20.0
+  version: 3.22.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.22.0 (2026-12-29, compatible) · sin respuesta de identidad, crear un grupo responde 503 AP-CU20-10 (no se creo nada,
+    se reintenta) en vez de afirmar que falta la verificacion. Lo mismo al postular y al entrar por enlace.
     3.20.0 (2026-12-27, compatible; condicion 312): se AGREGA listarInvitacionesDelGrupo (GET /grupos/{grupoId}/invitaciones), las
     invitaciones vivas que quien pregunta puede anular, para anularlas despues de cerrar la app o desde otro telefono.
 
@@ -119,6 +121,9 @@ paths:
           # AP-CU69-03 YA_ES_PARTICIPANTE (se le dice a la propia persona; el enlace no se consume)
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
   /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
     post:
       operationId: revocarInvitacionDelGrupo     # CU-69
@@ -973,6 +978,9 @@ paths:
           # AP-CU68-02 KYC_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-01 RESTRICCION_VIGENTE
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/invitaciones/enlace/consultar:
     post:
@@ -991,6 +999,9 @@ paths:
               schema: { $ref: '#/components/schemas/DetalleEnlaceInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: identidad no contesto; el enlace sigue sirviendo
 
   /grupos/invitaciones/enlace/aceptar:
     post:
@@ -1020,6 +1031,9 @@ paths:
           # AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos/obligaciones/admisibilidad:
     get:
@@ -1327,6 +1341,9 @@ paths:
           # AP-CU68-07 PROPUESTA_EXPIRADA
           # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 tambien por etapa minima (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU68-21 ADMISION_SIN_CONFIRMAR: garantia o identidad no contesto; nadie entro y se puede reintentar
 
   /grupos:
     post:
@@ -1374,6 +1391,9 @@ paths:
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
           # AP-CU20-11 TOPE_DEL_RECARGO_INVALIDO (otra moneda, cero o mas de 100 · detalle.maximo, detalle.moneda)
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU20-10 VERIFICACION_SIN_CONFIRMAR: identidad no contesto; no se creo ningun grupo y se puede reintentar
 
   /grupos/participantes/resolver-alias:
     post:

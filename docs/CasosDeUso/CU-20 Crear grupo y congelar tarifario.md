@@ -23,7 +23,7 @@ normas: [ASFI transparencia y consumidor financiero]
 
 ## Precondiciones
 
-1. Quien crea es un participante con KYC aprobado (mínimo `BASICO`); sin ese nivel rechaza con `AP-CU20-05`.
+1. Quien crea es un participante con KYC aprobado (mínimo `BASICO`); sin ese nivel rechaza con `AP-CU20-05`. Si `identidad` no responde, no se crea nada: 503 `AP-CU20-10`, reintentable.
    Ya no se exige organizador habilitado: la postulación, la habilitación y el contrato de organizador se retiraron
    (D25). El creador queda como administrador (`participante.es_organizador`) y `grupo.organizador_id` queda nulo.
 2. Existe [[tarifario]] `VIGENTE` publicado.

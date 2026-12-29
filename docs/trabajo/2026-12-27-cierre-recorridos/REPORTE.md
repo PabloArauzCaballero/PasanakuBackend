@@ -21,6 +21,9 @@
   **Propuesta, a decidir:** una operación «anular factura» con dos personas (una propone, otra aprueba), motivo,
   registro ante el SIN y bitácora; hoy ninguna ruta pasa una factura a `ANULADA`.
 - Para la octava: retirar `CU21EmitirOrdenDeCobro` (sin llamador), con la prueba de que nada lo usa. No se hizo.
+- Recibido al final y **no empezado** por el corte de las 00:30 UTC: retirar `CU21EmitirOrdenDeCobro` (no es un
+  borrado simple: 8 archivos de prueba de `aportes` arman sus órdenes con esa clase, entre ellos los de CU-100),
+  «anular factura» con dos personas, y traer `49d2a8dde1`, `46efe45ab4`, `2e294af43e`, `b9cf401a18`.
 - Siguen sin poder probarse: `publicidad` no publica los eventos del reclamo (e4-app-marketplace H7.S1.M2,
   e5-soporte H7.S2.M5) y `GET /identidad/medidas-cuenta/mia` solo está en ramas de E17 (e4-cuenta-suspendida H1.S3.M3).
 - Sin ejecutar: e18 H3.S2.M15 (sin el aviso de causa común en esta rama), s5 H1.S1.M3 (falla intermitente de CI).

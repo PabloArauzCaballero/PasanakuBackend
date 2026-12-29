@@ -68,7 +68,12 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('VENTA_PAGO_EN_REVISION', 'El pago de una venta entregada quedó en revisión', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_EN_LOCAL', 'Alguien pagó con QR en el local', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('RETIRO_DEL_NEGOCIO_EJECUTADO', 'El retiro del negocio salió hacia su cuenta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 5, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('RETIRO_DEL_NEGOCIO_FALLIDO', 'El retiro del negocio fue rechazado y el dinero volvió a su saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('RETIRO_DEL_NEGOCIO_FALLIDO', 'El retiro del negocio fue rechazado y el dinero volvió a su saldo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COBRO_FALTA_CUENTA_ANTES', 'Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COBRO_FALTA_CUENTA', 'Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COBRO_FALTA_CUENTA_RECORDATORIO', 'Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COBRO_CUENTA_SIN_VERIFICAR', 'Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COBRO_CUENTA_EN_ESPERA', 'Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Cobranza: sí se agrupan y sí cuentan contra el tope de contactos por semana de la estrategia de cobranza (archivo 18).
@@ -459,7 +464,22 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('RESTRICCION_POR_DEUDA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA'), 'CORREO', 'Limitamos tu cuenta por una deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RESTRICCION_POR_DEUDA_LEVANTADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'IN_APP', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('RESTRICCION_POR_DEUDA_LEVANTADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'PUSH', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('RESTRICCION_POR_DEUDA_LEVANTADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'CORREO', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('RESTRICCION_POR_DEUDA_LEVANTADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'RESTRICCION_POR_DEUDA_LEVANTADA'), 'CORREO', 'Levantamos la restricción por deuda', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_ANTES_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_ANTES'), 'IN_APP', 'Cargá tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_ANTES_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_ANTES'), 'PUSH', 'Cargá tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_ANTES_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_ANTES'), 'CORREO', 'Cargá tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA'), 'IN_APP', 'Falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA'), 'PUSH', 'Falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA'), 'CORREO', 'Falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_RECORDATORIO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_RECORDATORIO'), 'IN_APP', 'Todavía falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_RECORDATORIO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_RECORDATORIO'), 'PUSH', 'Todavía falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_FALTA_CUENTA_RECORDATORIO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_FALTA_CUENTA_RECORDATORIO'), 'CORREO', 'Todavía falta tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_SIN_VERIFICAR_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_SIN_VERIFICAR'), 'IN_APP', 'Falta verificar tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_SIN_VERIFICAR_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_SIN_VERIFICAR'), 'PUSH', 'Falta verificar tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_SIN_VERIFICAR_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_SIN_VERIFICAR'), 'CORREO', 'Falta verificar tu cuenta de cobro', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_EN_ESPERA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'IN_APP', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_EN_ESPERA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'PUSH', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COBRO_CUENTA_EN_ESPERA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COBRO_CUENTA_EN_ESPERA'), 'CORREO', 'Tu cuenta de cobro está en la espera de seguridad', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -1090,5 +1110,30 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MORA_APLICADA_PUSH'), 2, 'es-BO', 'Se sumó un recargo a tu cuota', '{{fecha}} · Se sumó un recargo por una cuota que venció sin pagarse. Mirá el detalle en la app.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MORA_APLICADA_CORREO'), 2, 'es-BO', 'Se sumó un recargo a tu cuota', '{{fecha}} · Se sumó un recargo de {{monto}} por una cuota que venció sin pagarse, según las reglas de tu grupo. Mirá el detalle y pagalo en la app. Si creés que no corresponde, escribinos por la app, en Ayuda.
 
-AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "monto": "money"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_ANTES_IN_APP'), 1, 'es-BO', 'Cargá tu cuenta de cobro', '{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_ANTES_PUSH'), 1, 'es-BO', 'Cargá tu cuenta de cobro', '{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_ANTES_CORREO'), 1, 'es-BO', 'Cargá tu cuenta de cobro', '{{fecha}} · Se acerca tu turno y todavía no tenés una cuenta de cobro lista. Cargala en la app, en «Mi cuenta de cobro», para poder recibirlo.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_IN_APP'), 1, 'es-BO', 'Falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_PUSH'), 1, 'es-BO', 'Falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_CORREO'), 1, 'es-BO', 'Falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno hace falta una cuenta de cobro, y todavía no tenés una lista. Cargala en la app, en «Mi cuenta de cobro».
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_RECORDATORIO_IN_APP'), 1, 'es-BO', 'Todavía falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_RECORDATORIO_PUSH'), 1, 'es-BO', 'Todavía falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_FALTA_CUENTA_RECORDATORIO_CORREO'), 1, 'es-BO', 'Todavía falta tu cuenta de cobro', '{{fecha}} · Para recibir tu turno todavía falta tu cuenta de cobro. Cargala en la app, en «Mi cuenta de cobro». No te lo vamos a volver a recordar.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_SIN_VERIFICAR_IN_APP'), 1, 'es-BO', 'Falta verificar tu cuenta de cobro', '{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_SIN_VERIFICAR_PUSH'), 1, 'es-BO', 'Falta verificar tu cuenta de cobro', '{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_SIN_VERIFICAR_CORREO'), 1, 'es-BO', 'Falta verificar tu cuenta de cobro', '{{fecha}} · Para recibir tu turno falta que tu cuenta de cobro quede verificada. Mirá cómo va en la app, en «Mi cuenta de cobro».
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_IN_APP'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_PUSH'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COBRO_CUENTA_EN_ESPERA_CORREO'), 1, 'es-BO', 'Tu cuenta de cobro está en la espera de seguridad', '{{fecha}} · Tu cuenta de cobro está en la espera de seguridad y se puede usar desde el {{desde}}. No tenés que hacer nada.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "desde": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

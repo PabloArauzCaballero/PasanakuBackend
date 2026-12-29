@@ -114,6 +114,7 @@ public interface HechosDeOtrosServicios {
     TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono, UUID quienInvita);
 
     /** Identidad coteja el secreto y el telefono con la sesion autenticada, sin consumir el enlace. */
+    /** Falla con 503 si identidad no contesta: un enlace que no se pudo mirar no es un enlace vencido. */
     boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo);
 
     ConsumoInvitacion consumirInvitacion(UUID tokenId, UUID grupoId, UUID clave, String token);
@@ -127,15 +128,15 @@ public interface HechosDeOtrosServicios {
 
     /**
      * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice
-     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. Es lo que usan
-     * el alta de grupo y la postulacion; el traspaso distingue la caida con {@link #nivelDeKycSiResponde}.
+     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. A una
+     * persona no se le dice con esto que le falta verificarse: para eso esta {@link #nivelDeKycSiResponde}.
      */
     String nivelDeKyc(UUID usuarioId);
 
     /**
      * Como {@link #nivelDeKyc} pero sin disfrazar la caida: vacio SOLO si {@code identidad} no contesto (red, circuito
      * abierto, 5xx, cuerpo ilegible u otro rechazo que no sea «no existe»); una persona sin KYC es {@code NINGUNO}, no
-     * vacio. Lo usa el traspaso (D26): la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
+     * vacio. Lo usan el traspaso (D26), el ingreso y el alta de grupo: la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
      * cerrada, pero con su causa). Por omision responde como {@link #nivelDeKyc}, para los dobles que no la distinguen.
      */
     default java.util.Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
@@ -174,6 +175,18 @@ public interface HechosDeOtrosServicios {
     /**
      * {@code montoQueLaLevanta} es {@code null} cuando garantia (1.5.0) no puede dar una sola suma: hay deudas vivas en
      * mas de una moneda. En ese caso {@code vigente} es siempre {@code true} (R7-31).
+     *
+     * <p>{@code confirmada} es falso cuando garantia no contesto: tampoco deja pasar, pero no se le dice a la persona
+     * que tiene una restriccion que nadie confirmo.
      */
-    record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {}
+    record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta, boolean confirmada) {
+        public Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {
+            this(vigente, montoQueLaLevanta, true);
+        }
+
+        /** Sin respuesta de garantia. */
+        public static Restriccion sinConfirmar() {
+            return new Restriccion(true, null, false);
+        }
+    }
 }

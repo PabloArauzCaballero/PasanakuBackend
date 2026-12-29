@@ -167,4 +167,25 @@ class PactosDeLaEntregaAutomaticaTest {
         assertThatThrownBy(() -> ConsumidorDeTurnosAsignadosKafka.leer(registro(e, "event_id", EVENTO.toString())))
                 .hasMessageContaining("correlation_id");
     }
+
+    @Test
+    @DisplayName("periodo_abierto: el ejemplo del pacto se lee; sin fecha, con fecha ilegible o sin moneda se rechaza")
+    void periodoAbierto() throws IOException {
+        JsonNode e = ejemplo("grupos-entregas-periodo-abierto.json");
+        assertThat(e).as("el mismo evento que lee aportes").isEqualTo(ejemplo("grupos-aportes-periodo-abierto.json"));
+
+        var abierto = ConsumidorDePeriodoAbiertoKafka.leer(conSobre(e));
+
+        assertThat(abierto.periodoId()).hasToString(e.get("periodoId").asText());
+        assertThat(abierto.moneda()).isEqualTo("BOB");
+        assertThat(abierto.fechaLimitePago()).hasToString("2026-12-31");
+        var ilegible = ((ObjectNode) e.deepCopy()).put("fechaLimitePago", "31/12/2026");
+        for (JsonNode malo : java.util.List.of(
+                ((ObjectNode) e.deepCopy()).without("fechaLimitePago"),
+                ilegible,
+                ((ObjectNode) e.deepCopy()).without("cupos"))) {
+            assertThatThrownBy(() -> ConsumidorDePeriodoAbiertoKafka.leer(conSobre(malo)))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
 }

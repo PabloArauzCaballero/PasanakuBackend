@@ -21,6 +21,7 @@ import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -117,13 +118,14 @@ class GruposControllerWebTest {
 
         @Test
         void sinKycDelCreadorNoInvocaElAlta() throws Exception {
+            when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("NINGUNO"));
             crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
             verifyNoInteractions(cu20);
         }
 
         @Test
         void elContrato3NoAceptaOrganizadorId() throws Exception {
-            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
             String pedido = GRUPO_NUEVO.replaceFirst("\\{", "{\"organizadorId\":\"" + UUID.randomUUID() + "\",");
             crear(pedido).andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
@@ -133,7 +135,7 @@ class GruposControllerWebTest {
         @ValueSource(strings = {"NINGUNO", "DESCONOCIDO", ""})
         @DisplayName("CU-20 · un creador sin el KYC minimo (o con un nivel que no se entiende) no abre grupo")
         void creadorSinKycSuficiente(String nivel) throws Exception {
-            when(afuera.nivelDeKyc(any())).thenReturn(nivel);
+            when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of(nivel));
             crear(GRUPO_NUEVO)
                     .andExpect(status().isUnprocessableEntity())
                     .andExpect(jsonPath("$.codigo").value("AP-CU20-05"));
@@ -141,9 +143,12 @@ class GruposControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-20 · sin respuesta de identidad el nivel es NINGUNO: no se abre grupo")
+        @DisplayName(
+                "CU-20 · 503 AP-CU20-10: sin respuesta de identidad no se abre grupo ni se dice que falte verificacion")
         void creadorSinRespuestaDeIdentidad() throws Exception {
-            crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
+            crear(GRUPO_NUEVO)
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU20-10"));
             verifyNoInteractions(cu20);
         }
 
@@ -158,7 +163,7 @@ class GruposControllerWebTest {
         @Test
         @DisplayName("CU-20 · 202: el grupo queda PEDIDO, no armado")
         void crearGrupo() throws Exception {
-            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            when(afuera.nivelDeKycSiResponde(any())).thenReturn(Optional.of("BASICO"));
             // La etapa del organizador (2026-10-30): ALTA solo trae un desbloqueo PROPUESTO, que no limita.
             when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("800.00"));
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "250.00"));

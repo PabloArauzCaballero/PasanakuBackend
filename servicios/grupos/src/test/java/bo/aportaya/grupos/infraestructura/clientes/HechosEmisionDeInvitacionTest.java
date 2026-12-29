@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -163,12 +164,12 @@ class HechosEmisionDeInvitacionTest {
             "el rastro de un enlace que no se pudo validar lleva la clase o el estado HTTP, nunca el telefono ni el secreto")
     void validarDejaRastroSeguro() throws Exception {
         var conRespuesta = contra(500, "{\"detalle\":\"" + TELEFONO + SECRETO + "\"}");
-        assertThat(conRespuesta.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
-                .isFalse();
+        assertThatThrownBy(() -> conRespuesta.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                .isInstanceOf(ServicioNoDisponible.class);
         servidor.stop(0);
         var sinRed = conectado("http://127.0.0.1:1");
-        assertThat(sinRed.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
-                .isFalse();
+        assertThatThrownBy(() -> sinRed.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                .isInstanceOf(ServicioNoDisponible.class);
 
         var mensajes =
                 bitacora.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
@@ -176,6 +177,22 @@ class HechosEmisionDeInvitacionTest {
         assertThat(mensajes.get(0)).contains("HTTP 500");
         assertThat(mensajes.get(1)).containsAnyOf("ResourceAccessException", "Exception");
         assertThat(String.join("|", mensajes)).doesNotContain(TELEFONO).doesNotContain(SECRETO);
+    }
+
+    @Test
+    @DisplayName(
+            "invalido: ningun estado de error al validar se lee como «invitacion no valida»; solo 200 valido=false")
+    void soloElRechazoPactadoInvalidaElEnlace() throws Exception {
+        for (int estado : new int[] {400, 401, 403, 404, 422, 429, 503}) {
+            var hechos = contra(estado, "{\"codigo\":\"AP-CU69-05\",\"mensaje\":\"x\"}");
+
+            assertThatThrownBy(() -> hechos.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                    .isInstanceOf(ServicioNoDisponible.class);
+            servidor.stop(0);
+        }
+        var rechazado = contra(200, "{\"valido\":false}");
+        assertThat(rechazado.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                .isFalse();
     }
 
     @Test

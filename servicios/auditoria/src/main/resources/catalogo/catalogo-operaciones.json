@@ -3312,6 +3312,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-20",
+        "http": 404,
+        "condicion": "OBLIGACION_INEXISTENTE · 404: la obligacion que pregunta otro servicio no existe (3.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",
@@ -4075,7 +4081,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)",
-    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).",
+    "explicacionNegocio": "Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado + recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` son los dias desde el fin de la gracia hasta hoy, contados al contestar; cero si la gracia no termino o no se debe nada. Una cuota anulada, exonerada o condonada no se debe: saldo cero. La moneda viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una obligacion inexistente es 404 con AP-CU21-20; cualquier otro 404 no dice nada de la obligacion.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `consultarObligacionParaDeclaracion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -4224,7 +4230,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "La obligacion no existe",
+        "condicion": "La obligacion no existe (AP-CU21-20)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32539,6 +32545,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU18-21 no se pudo comprobar si la cuenta es de quien la registra (kyc no contesto). No es un «no coincide»: la cuenta no se registro ni cambio, y se puede reintentar despues de `Retry-After`.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -33405,6 +33417,12 @@
         "http": null,
         "condicion": "SEGUNDO_FACTOR_INVALIDO · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-21",
+        "http": 503,
+        "condicion": "TITULAR_SIN_COMPROBAR · kyc no pudo contestar si el titular coincide: 503 con Retry-After, sin tocar la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -34150,6 +34168,13 @@
           "descripcion": "siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)"
         },
         {
+          "nombre": "enProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "7.3.0 · el turno ya llego y todavia no se pago. Nunca dice el motivo. Es `false` si alguien decidio no pagarla, si falta recaudo o si el turno todavia no llego. Ausente en un servidor anterior."
+        },
+        {
           "nombre": "cuentaDestino",
           "tipo": [
             "object",
@@ -34178,6 +34203,7 @@
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "turnoNumero": "valor",
+      "enProceso": true,
       "cuentaDestino": "valor",
       "entrega": "valor"
     },
@@ -48020,7 +48046,13 @@
       {
         "codigo": "AP-CU27-07",
         "http": null,
-        "condicion": "RECLAMO_EN_CURSO · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6",
+        "condicion": "RECLAMO_EN_CURSO · la persona tiene un reclamo que frena: H13.S1.M6",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU27-09",
+        "http": 503,
+        "condicion": "RECLAMO_SIN_CONFIRMAR · cumplimiento no contesto si lo tiene: no se restringe (503, reintentable)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -48410,6 +48442,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Cumplimiento no contesto si la persona tiene un reclamo en curso (AP-CU27-09). No se aplico nada; reintentable",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -49940,6 +49978,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -53459,6 +53503,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU68-02",
         "http": null,
         "condicion": "KYC_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-01 RESTRICCION_VIGENTE",
@@ -53652,6 +53702,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -53786,6 +53842,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -55049,6 +55111,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -55187,6 +55255,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

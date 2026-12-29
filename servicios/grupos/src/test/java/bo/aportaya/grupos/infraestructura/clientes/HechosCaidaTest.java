@@ -106,6 +106,7 @@ class HechosCaidaTest {
             assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
             assertThat(hechos.reputacion(USUARIO).tieneHistorial()).isFalse();
             assertThat(hechos.restriccion(USUARIO).vigente()).isTrue();
+            assertThat(hechos.restriccion(USUARIO).confirmada()).isFalse();
             assertThat(hechos.contactoSuprimido("+59171234567", "INVITACION", QUIEN))
                     .isTrue();
             assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
@@ -139,8 +140,8 @@ class HechosCaidaTest {
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
-            assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
-                    .isFalse();
+            assertThatThrownBy(() -> hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
+                    .isInstanceOf(bo.aportaya.plataforma.dominio.ServicioNoDisponible.class);
             assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
             assertThat(identidad.peticionesRecibidas()).isZero();
         }
