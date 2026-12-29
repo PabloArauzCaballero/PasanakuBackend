@@ -230,8 +230,8 @@ end
 --         nombra uno) lleva strip_path: false y paths `~/api/v1(?<camino>B)$` con B cerrada (camino_es_el_sufijo);
 --       * plugins: los que no tocan el camino (PLUGINS_SIN_CAMINO, verificados en la imagen: ninguno llama set_path,
 --         set_raw_path, ngx.req.set_uri ni escribe upstream_uri); request-transformer SOLO global con
---         replace.uri = $(uri_captures.camino), o vacio en una terminadora del borde; pre-function SOLO global con el
---         codigo del generador (huella md5); post-function SOLO global, SOLO header_filter y body_filter y con el codigo
+--         replace.uri = $(uri_captures.camino), o vacio en una terminadora del borde; pre-function global con el
+--         codigo del generador (huella md5), y en una route SOLO ese mismo codigo seguido de la espera larga (huella md5); post-function SOLO global, SOLO header_filter y body_filter y con el codigo
 --         del generador (H3.S2.M8, huellas md5). Todo lo demas (otro post-function, otro request-transformer, grpc-*, ai-*,
 --         uno desconocido) no arranca.
 local CLAVES_CONFIG = { _format_version = true, _transform = true, services = true, upstreams = true, routes = true,
@@ -249,6 +249,7 @@ local PLUGINS_SIN_CAMINO = { jwt = true, ["rate-limiting"] = true, cors = true, 
 -- Las dos formas que el generador emite; scripts/test_generar_gateway.py comprueba que siguen siendo esas.
 local URI_GLOBAL = "$(uri_captures.camino)"
 local HUELLA_PRE_FUNCTION = "2e8cead5bf3a73851d9f8405d875985f" -- md5 de generar_gateway.VALIDAR_X_REQUEST_ID
+local HUELLA_ESPERA_LARGA = "540e633b2940a6fff9d909a3cab309bd" -- md5 de generar_gateway.ESPERA_LARGA (pre-function de route)
 -- H3.S2.M8: el post-function global del error del borde (502/503/504 con el contrato de la casa). Corre en header_filter
 -- y body_filter, despues de proxiar: no puede tocar el camino al upstream. Se admite SOLO global, SOLO esas dos fases y
 -- SOLO con el codigo del generador (huellas md5 de ERROR_DEL_BORDE_ENCABEZADO y ERROR_DEL_BORDE_CUERPO).
@@ -565,12 +566,17 @@ local function plugin_admitido(pl, global, en_terminadora)
     return en_terminadora and not presente(pl.config)
   end
   if pl.name == "pre-function" then
-    if not global or clave_ajena(pl, SOLO) or type(pl.config) ~= "table" or clave_ajena(pl.config, { access = true }) then
+    if clave_ajena(pl, SOLO) or type(pl.config) ~= "table" or clave_ajena(pl.config, { access = true }) then
       return false
     end
+    -- La de una route reemplaza a la global: tiene que repetir su codigo y solo le puede sumar la espera larga.
+    local huellas = global and { HUELLA_PRE_FUNCTION } or { HUELLA_PRE_FUNCTION, HUELLA_ESPERA_LARGA }
     local a = pl.config.access
-    if type(a) ~= "table" or clave_ajena(a, { [1] = true }) or type(a[1]) ~= "string" then return false end
-    return ngx.md5(a[1]) == HUELLA_PRE_FUNCTION
+    if type(a) ~= "table" or clave_ajena(a, global and { true } or { true, true }) then return false end
+    for i, esperada in ipairs(huellas) do
+      if type(a[i]) ~= "string" or ngx.md5(a[i]) ~= esperada then return false end
+    end
+    return true
   end
   if pl.name == "post-function" then
     if not global or clave_ajena(pl, SOLO) or type(pl.config) ~= "table" or clave_ajena(pl.config, HUELLAS_POST_FUNCTION) then
