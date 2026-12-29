@@ -45,6 +45,7 @@ public class LibroPorHttp implements LibroDelTitular {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String SALDO_INSUFICIENTE = "AP-CU13-01";
+    private static final String CUENTA_NO_DISPONIBLE = "AP-CU13-20";
     private static final String SOBRE_EL_CAPITAL = "AP-CU12-18";
 
     private final URI base;
@@ -61,7 +62,7 @@ public class LibroPorHttp implements LibroDelTitular {
                     .failureRateThreshold(50)
                     .waitDurationInOpenState(Duration.ofSeconds(30))
                     .permittedNumberOfCallsInHalfOpenState(3)
-                    .ignoreExceptions(SaldoInsuficiente.class, SobreElCapital.class)
+                    .ignoreExceptions(SaldoInsuficiente.class, CuentaNoDisponible.class, SobreElCapital.class)
                     .recordExceptions(LibroNoDisponible.class)
                     .build());
 
@@ -237,6 +238,9 @@ public class LibroPorHttp implements LibroDelTitular {
                 String codigo = JSON.readTree(r.body()).path("codigo").asText();
                 if (SALDO_INSUFICIENTE.equals(codigo)) {
                     throw new SaldoInsuficiente();
+                }
+                if (CUENTA_NO_DISPONIBLE.equals(codigo)) {
+                    throw new CuentaNoDisponible();
                 }
                 if (SOBRE_EL_CAPITAL.equals(codigo)) {
                     throw new SobreElCapital();

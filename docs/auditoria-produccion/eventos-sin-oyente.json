@@ -21,6 +21,7 @@
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
+  "nucleo_financiero.plazo_de_persona": {"duena": "E4 · garantia y aportes", "que_falta": "Detener el plazo de pago de quien no puede pagar (condicion 142). Con el cribado apagado no se emite; no se enciende en produccion sin este oyente."},
   "grupos.retiro_liquidado": {
    "duena": "E11 · grupos",
    "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."

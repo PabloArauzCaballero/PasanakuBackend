@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
+import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -17,8 +18,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Condicion 125 · una identidad aprobada en {@code kyc} deja a la persona en espera de su cribado. Solo anota: no llama a
- * nadie, asi una dependencia caida no traba el topico. Idempotente por {@code verificacion_id}: repetir no agrega nada.
+ * Condicion 125 · una identidad aprobada en {@code kyc} deja a la persona en espera de su cribado. Solo anota y la frena
+ * hasta que se la criba: no llama a nadie, asi una dependencia caida no traba el topico. Idempotente por {@code verificacion_id}: repetir no agrega nada.
  */
 @Component
 public class ConsumidorDeVerificacionesKafka {
@@ -29,13 +30,19 @@ public class ConsumidorDeVerificacionesKafka {
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final PersonasPorCribarRepositorio esperas;
+    private final FrenoDeSalidas freno;
     private final Reloj reloj;
 
     public ConsumidorDeVerificacionesKafka(
-            Datos datos, TransactionTemplate transaccion, PersonasPorCribarRepositorio esperas, Reloj reloj) {
+            Datos datos,
+            TransactionTemplate transaccion,
+            PersonasPorCribarRepositorio esperas,
+            FrenoDeSalidas freno,
+            Reloj reloj) {
         this.datos = datos;
         this.transaccion = transaccion;
         this.esperas = esperas;
+        this.freno = freno;
         this.reloj = reloj;
     }
 
@@ -65,9 +72,11 @@ public class ConsumidorDeVerificacionesKafka {
         UUID usuarioId = UUID.fromString(e.path("usuarioId").asText());
         UUID verificacionId = UUID.fromString(e.path("verificacionId").asText());
         ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(correlacion.toString()));
-        return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(
-                ctx,
-                dsl -> esperas.pedir(
-                        dsl, usuarioId, verificacionId, reloj.ahora().atOffset(ZoneOffset.UTC)))));
+        return Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            var espera =
+                    esperas.pedir(dsl, usuarioId, verificacionId, reloj.ahora().atOffset(ZoneOffset.UTC));
+            espera.ifPresent(id -> freno.porAlta(dsl, usuarioId, id, correlacion));
+            return espera.isPresent();
+        })));
     }
 }

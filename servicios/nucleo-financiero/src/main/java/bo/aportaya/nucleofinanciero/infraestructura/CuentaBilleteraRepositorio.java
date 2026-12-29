@@ -272,7 +272,8 @@ public class CuentaBilleteraRepositorio {
                 libro.disponible(),
                 libro.retenido(),
                 fila.get("permite_saldo_negativo", Boolean.class),
-                fila.get("version", Integer.class));
+                fila.get("version", Integer.class),
+                SalidasDePersonaRepositorio.habilitadas(dsl, fila.get("usuario_id", UUID.class)));
     }
 
     public record Cuenta(
@@ -284,7 +285,8 @@ public class CuentaBilleteraRepositorio {
             Dinero disponible,
             Dinero retenido,
             boolean permiteNegativo,
-            int version) {
+            int version,
+            boolean salidasHabilitadas) {
 
         /** De quien es la plata, para los eventos: la billetera de un socio comercial no tiene usuario. */
         public String titularTipo() {

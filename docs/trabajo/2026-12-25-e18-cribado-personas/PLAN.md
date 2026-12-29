@@ -7,7 +7,7 @@
 
 ## Alcance
 - IN: normalización única del documento para personas, negocios y beneficiario final; fuerza de la coincidencia; cribado en el alta
-  y ante una versión nueva de lista; freno de salidas; resolución por dos personas; alarma; marca de mes ya remitido.
+  y ante una versión nueva de lista; freno de salidas; resolución por dos personas; alarma; control de registros posteriores al reporte de su mes.
 - OUT: el contenido real de las listas y su fuente; la condición 92; la 102.
 
 ## Hechos
@@ -31,6 +31,13 @@
 
 | D8 | `kyc` guarda dos huellas con clave (HMAC, clave fuera de la base, con su identificador): número solo y número con extensión. La huella anterior no cambia | Orquestadora |
 | D9 | Sin huella nueva la persona queda «documento sin comparar», contada en pantalla; nunca limpia. `kyc` caído deja el control pendiente | Orquestadora |
+| D11 | Hay un freno por control. Las salidas vuelven cuando no queda ninguno, y el aviso sale solo cuando eso cambia | E18 |
+| D12 | Permisos propios `CRIBADO_VER` y `CRIBADO_RESOLVER` (con segundo factor y motivo), con los códigos de E13, en lugar del cargo. La base comprueba además que `liberado_por` sea quien está en sesión | E13 y E18 |
+| D13 | Una decisión de descarte vale para el mismo registro de lista sin cambios y los mismos datos de la persona. Vence a los 12 meses o si sube su nivel de riesgo, y se anota cada vez que se aplica. Una confirmada nunca se libera sola | Orquestadora, provisoria |
+| D14 | La cuota del grupo también se frena y su plazo se detiene; de `aportes` y `garantia` se ocupa E4 con un evento neutro (condición 142) | Orquestadora |
+| D15 | Lo que ya está en el proveedor y las compras ya confirmadas se completan: son compromisos anteriores. Un retiro autorizado que no salió espera con su importe apartado | E18 |
+| D17 | En `entregas` la espera usa el estado, el código y el texto de la retención que ya existía: quien opera ve la entrega retenida y no la causa | E18 |
+| D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
 ## Ambigüedades
@@ -82,12 +89,15 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | TODO |
-| H3.S1.M2 | Salidas frenadas en `nucleo-financiero` | Retiro, transferencia, pago y aporte rechazados con el mensaje común; lo que entra, entra | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
-| H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | TODO |
-| H3.S1.M4 | Dos personas | Quien confirmó no puede liberar | `integrationTest --tests '*CU143ResolverCribado*'` → verde | TODO |
+| H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | HECHO |
+| H3.S1.M2 | Salidas frenadas en `nucleo-financiero` | Retiro, transferencia, pago, compra, inversión y cuota no salen; el texto y el código son los comunes; lo que entra, entra | `integrationTest --tests '*SalidasFrenadas*'` → verde | HECHO |
+| H3.S1.M9 | Inversiones ante una billetera que no opera | La orden termina rechazada, no se reintenta y no cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` → verde | HECHO |
+| H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | HECHO |
+| H3.S1.M4 | Dos personas | Quien descartó no puede liberar; la base también lo comprueba (R-UIF-22) | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` → verde | HECHO |
 | H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | TODO |
+| H3.S1.M7 | Decisión anterior que sigue valiendo | Misma coincidencia y mismos datos: no frena y queda anotado; si cambia algo, vence o sube el riesgo, se revisa | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | TODO |
+| H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa; se repite a diario con la misma hora de decisión | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` → verde | HECHO |
 
 ## H4 — Lo que ve Cumplimiento
 **CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde
@@ -98,8 +108,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
+| H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | TODO |
 | H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
-| H4.S1.M2 | Marca de mes ya remitido | Un registro que entra tarde en un mes remitido se ve marcado y no reabre nada | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
+| H4.S1.M2 | Registros posteriores al reporte de su mes (condición 148) | El control los cuenta, se listan con mes y antigüedad, suena una alarma sin importes ni nombres, y el reporte ya generado no cambia | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
 
 ## Orden
 H2.S1.M1, M5 y M6 tocan `identidad` y `kyc`: salen de la base que dé F1 después de #1080 y #1097. Mientras tanto, el lado de

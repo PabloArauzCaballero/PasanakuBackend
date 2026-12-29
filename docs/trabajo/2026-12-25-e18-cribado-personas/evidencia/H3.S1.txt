@@ -1,0 +1,5 @@
+FrenoDeSalidasRepositorioTest, 9 casos, rol svc_cumplimiento y base real: BUILD SUCCESSFUL
+  alta limpia: no, y despues si · alta con coincidencia: sigue en no, sin abrirse · cuenta abierta: solo la fuerte
+  recarga de documento con cuenta abierta: sin freno · descartar no libera, quien descarto no libera, la segunda persona si
+  confirmada: freno y un caso · con dos frenos, liberar uno no alcanza · la base rechaza lo mismo (R-UIF-22) · pacto
+LiberacionDeSalidasWebTest: 200, 404, 400, 401 y 403 -> BUILD SUCCESSFUL

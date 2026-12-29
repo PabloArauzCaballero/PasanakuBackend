@@ -68,10 +68,11 @@ public class CribadosRepositorio {
                 .map(CribadosRepositorio::ficha);
     }
 
-    /** {@code false} si la clave ya estaba (otro pedido gano la carrera). */
-    public boolean insertar(DSLContext dsl, Nuevo nuevo) {
-        return dsl.execute(
-                        """
+    /** El id del cribado, o vacio si la clave ya estaba (otro pedido gano la carrera). */
+    public Optional<UUID> insertar(DSLContext dsl, Nuevo nuevo) {
+        UUID id = UUID.randomUUID();
+        int escritas = dsl.execute(
+                """
                         INSERT INTO cumplimiento.cribado_contraparte
                             (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza,
                              documento_comparado, versiones_listas, listas_simuladas, solicitado_por, clave_idempotencia,
@@ -79,20 +80,20 @@ public class CribadosRepositorio {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?::boolean, ?, ?, ?, ?, ?::timestamptz)
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         """,
-                        UUID.randomUUID(),
-                        nuevo.tipo(),
-                        nuevo.referenciaId(),
-                        nuevo.usuarioId(),
-                        nuevo.resultado(),
-                        (short) nuevo.coincidencias(),
-                        nuevo.fuerza(),
-                        nuevo.documentoComparado(),
-                        nuevo.versionesListas(),
-                        nuevo.listasSimuladas(),
-                        nuevo.solicitadoPor(),
-                        nuevo.clave(),
-                        nuevo.ahora())
-                == 1;
+                id,
+                nuevo.tipo(),
+                nuevo.referenciaId(),
+                nuevo.usuarioId(),
+                nuevo.resultado(),
+                (short) nuevo.coincidencias(),
+                nuevo.fuerza(),
+                nuevo.documentoComparado(),
+                nuevo.versionesListas(),
+                nuevo.listasSimuladas(),
+                nuevo.solicitadoPor(),
+                nuevo.clave(),
+                nuevo.ahora());
+        return escritas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     /**
@@ -127,7 +128,7 @@ public class CribadosRepositorio {
                         """
                         UPDATE cumplimiento.cribado_contraparte
                            SET liberado_por = ?, liberado_en = ?::timestamptz, motivo_liberacion = ?
-                         WHERE id = ? AND resultado = 'CONFIRMADA' AND liberado_en IS NULL
+                         WHERE id = ? AND tipo_contraparte = 'PERSONA_JURIDICA' AND resultado = 'CONFIRMADA' AND liberado_en IS NULL
                         """,
                         oficial,
                         ahora,

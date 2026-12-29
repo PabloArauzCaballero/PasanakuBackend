@@ -38,6 +38,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_generacion_repor
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_incidente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_liberacion_de_cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pedido_de_datos.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_liberacion_de_salidas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep_beneficiarios_finales_inner.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_prueba_de_continuidad.dart';

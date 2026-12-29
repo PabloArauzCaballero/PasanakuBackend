@@ -18,17 +18,17 @@ public class PersonasPorCribarRepositorio {
 
     public record Recorrido(Optional<UUID> ultimo, boolean terminado) {}
 
-    /** {@code false} si esa verificacion ya estaba anotada. */
-    public boolean pedir(DSLContext dsl, UUID usuarioId, UUID verificacionId, OffsetDateTime ahora) {
-        return dsl.execute(
+    /** Vacio si esa verificacion ya estaba anotada. */
+    public Optional<UUID> pedir(DSLContext dsl, UUID usuarioId, UUID verificacionId, OffsetDateTime ahora) {
+        return dsl.fetchOptional(
                         """
                         INSERT INTO cumplimiento.persona_por_cribar (usuario_id, verificacion_id, pedido_en)
-                        VALUES (?, ?, ?::timestamptz) ON CONFLICT (verificacion_id) DO NOTHING
+                        VALUES (?, ?, ?::timestamptz) ON CONFLICT (verificacion_id) DO NOTHING RETURNING id
                         """,
                         usuarioId,
                         verificacionId,
                         ahora)
-                == 1;
+                .map(f -> f.get("id", UUID.class));
     }
 
     /** Las que esperan, de la mas vieja a la mas nueva, despues de {@code tras}. */

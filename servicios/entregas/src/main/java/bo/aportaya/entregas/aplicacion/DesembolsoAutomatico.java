@@ -4,6 +4,7 @@ import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.ProveedorDeLasOrdenes;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.PagosAPersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -26,7 +27,8 @@ import org.springframework.transaction.support.TransactionOperations;
  * <ol>
  *   <li>la cuenta es la VERIFICADA del beneficiario y tiene que estar fuera de su enfriamiento (regla 91.3.3): si no hay
  *       una apta, la orden ESPERA y no se autoriza nada;
- *   <li>una medida vigente sobre el beneficiario retiene el pago (se pregunta a identidad FUERA de toda transaccion);
+ *   <li>una medida vigente sobre el beneficiario retiene el pago (se pregunta a identidad FUERA de toda transaccion), y tambien si no
+ *       tiene salidas ({@link AplicarSalidasDePersona});
  *   <li>el recaudo del periodo se vuelve a preguntar a {@code aportes} justo antes de emitir (EJEC-20b): si ya no esta
  *       completo, no se ordena el pago;
  *   <li>una sola orden viva por entrega y la clave {@code desembolso-auto-<periodoId>}: repetir el paso no duplica nada.
@@ -63,7 +65,10 @@ public class DesembolsoAutomatico {
     private static final Set<String> CERRADA = Set.of("ANULADA", "RECHAZADA_POR_BENEFICIARIO", "REVERSADA");
 
     private record Destino(
-            String estado, Optional<UUID> beneficiario, Optional<CuentaDestinoRepositorio.Cuenta> cuenta) {}
+            String estado,
+            Optional<UUID> beneficiario,
+            Optional<CuentaDestinoRepositorio.Cuenta> cuenta,
+            boolean habilitado) {}
 
     private final Datos datos;
     private final TransactionOperations transaccion;
@@ -119,6 +124,10 @@ public class DesembolsoAutomatico {
         if (destino.cuenta().isEmpty()) {
             return espera(Resultado.ESPERA_DESTINO, periodoId);
         }
+        // Las dos causas se ven igual: el turno espera.
+        if (!destino.habilitado()) {
+            return espera(Resultado.ESPERA_MEDIDA, periodoId);
+        }
         switch (medidas.consultar(destino.beneficiario().orElseThrow())) {
             case RETENIDA -> {
                 return espera(Resultado.ESPERA_MEDIDA, periodoId);
@@ -157,7 +166,10 @@ public class DesembolsoAutomatico {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         var cuenta = beneficiario.flatMap(
                 b -> cuentas.aptaDe(dsl, b, entrega.neto().moneda().name(), ahora));
-        return new Destino(entrega.estado(), beneficiario, cuenta);
+        boolean habilitado = beneficiario
+                .map(b -> PagosAPersonaRepositorio.habilitados(dsl, b))
+                .orElse(true);
+        return new Destino(entrega.estado(), beneficiario, cuenta, habilitado);
     }
 
     /** Lo reintentable espera (el barrido lo retoma); lo que cambia la cifra no avanza; el resto lo decide la saga. */

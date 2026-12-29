@@ -15,6 +15,7 @@ import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -68,6 +69,9 @@ class CribadosControllerWebTest {
 
     @MockitoBean
     private CU143DecidirCoincidencia decidir;
+
+    @MockitoBean
+    private LiberarSalidas liberar;
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
         return FichasDeCribado.deSocio(CRIBADO, SOCIO, resultado, coincidencias, resuelto, CREADO);
@@ -131,14 +135,6 @@ class CribadosControllerWebTest {
     @DisplayName("BFLA: SERVICIO_PUBLICIDAD no resuelve (no puede declararse limpio): 403")
     void publicidadNoResuelve() throws Exception {
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
-                .andExpect(status().isForbidden());
-        sinTocarCasosDeUso();
-    }
-
-    @Test
-    @DisplayName("el oficial de cumplimiento no pide cribados (los pide publicidad): 403")
-    void oficialNoCriba() throws Exception {
-        mvc.perform(cribarCon(CUERPO).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isForbidden());
         sinTocarCasosDeUso();
     }

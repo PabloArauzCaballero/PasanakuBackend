@@ -8,6 +8,8 @@ import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
 import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad.Persona;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio.Causa;
 import bo.aportaya.cumplimiento.cribados.infraestructura.PersonasPorCribarRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.PersonasPorCribarRepositorio.Pedida;
 import bo.aportaya.plataforma.datos.Datos;
@@ -47,6 +49,8 @@ public class CribarPersonas {
     private final TransactionTemplate transaccion;
     private final CribadosRepositorio cribados;
     private final PersonasPorCribarRepositorio esperas;
+    private final FrenoDeSalidas freno;
+    private final FrenosRepositorio frenos;
     private final FuenteDeListas listas;
     private final PersonasDeIdentidad identidad;
     private final DocumentosEnKyc kyc;
@@ -61,6 +65,8 @@ public class CribarPersonas {
             TransactionTemplate transaccion,
             CribadosRepositorio cribados,
             PersonasPorCribarRepositorio esperas,
+            FrenoDeSalidas freno,
+            FrenosRepositorio frenos,
             FuenteDeListas listas,
             PersonasDeIdentidad identidad,
             DocumentosEnKyc kyc,
@@ -72,6 +78,8 @@ public class CribarPersonas {
         this.transaccion = transaccion;
         this.cribados = cribados;
         this.esperas = esperas;
+        this.freno = freno;
+        this.frenos = frenos;
         this.listas = listas;
         this.identidad = identidad;
         this.kyc = kyc;
@@ -103,8 +111,11 @@ public class CribarPersonas {
                 for (Pedida p : pendientes) {
                     Persona persona = personas.get(p.usuarioId());
                     if (persona != null) {
-                        cribados.insertar(
-                                dsl, c.cribado(persona, p.verificacionId().toString(), sinComparar));
+                        var cribado = c.cribado(persona, p.verificacionId().toString(), sinComparar);
+                        boolean esAlta = !frenos.yaPasoElAlta(dsl, p.usuarioId());
+                        guardar(dsl, cribado, esAlta);
+                        // Primero el freno de la coincidencia y despues se suelta el del alta: no queda un hueco.
+                        freno.liberar(dsl, p.usuarioId(), p.id(), Optional.empty(), UUID.randomUUID());
                         esperas.hecha(dsl, p.id(), ahora());
                         n++;
                     }
@@ -143,7 +154,7 @@ public class CribarPersonas {
                 Set<UUID> ya = esperas.yaCribadas(dsl, ids, c.versiones());
                 pagina.stream()
                         .filter(p -> !ya.contains(p.usuarioId()))
-                        .forEach(p -> cribados.insertar(dsl, c.cribado(p, "LISTA", sinComparar)));
+                        .forEach(p -> guardar(dsl, c.cribado(p, "LISTA", sinComparar), false));
                 return true;
             });
             if (!mia) {
@@ -156,6 +167,16 @@ public class CribarPersonas {
             ultimo = hasta;
         }
         return miradas;
+    }
+
+    /** En el alta frena cualquier coincidencia; con la cuenta ya abierta, solo una fuerte. */
+    private void guardar(DSLContext dsl, CribadosRepositorio.Nuevo cribado, boolean esAlta) {
+        cribados.insertar(dsl, cribado).ifPresent(id -> {
+            if (cribado.coincidencias() > 0
+                    && (esAlta || Cotejo.Fuerza.FUERTE.name().equals(cribado.fuerza()))) {
+                freno.poner(dsl, cribado.usuarioId(), Causa.COINCIDENCIA, id, UUID.randomUUID());
+            }
+        });
     }
 
     private OffsetDateTime ahora() {

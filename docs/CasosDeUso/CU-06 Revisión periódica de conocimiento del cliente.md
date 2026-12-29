@@ -35,7 +35,8 @@ normas: [UIF EBR]
 3. Se re-cotejan listas restrictivas y se revalida la condición PEP
    ([[CU-03 Declaración PEP y beneficiario final]]). El cotejo no espera a la revisión: cada identidad aprobada deja a la
    persona en [[persona_por_cribar]], y una versión nueva de las listas se aplica a todas y guarda su avance en
-   [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia.
+   [[recorrido_de_lista]]. Con una fuente caída la persona sigue en espera; nunca queda por limpia. Mientras se
+   resuelve puede regir un [[freno_de_salidas]], que levantan dos personas (`R-UIF-22`).
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
    vigente.
 5. Según el resultado:
@@ -114,13 +115,13 @@ export const ErroresCU06 = {
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-UIF-11` · `R-LIM-01` · `R-AUD-04`
+`R-UIF-09` · `R-UIF-11` · `R-UIF-22` · `R-LIM-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[revision_periodica_kyc]] · [[desvio_perfil]] · [[factor_riesgo_evaluado]] ·
 [[calificacion_riesgo_cliente]] · [[expediente_cliente]] · [[cribado_contraparte]] ·
-[[persona_por_cribar]] · [[recorrido_de_lista]]
+[[persona_por_cribar]] · [[freno_de_salidas]] · [[recorrido_de_lista]]
 
 ## Criterios de aceptación
 

@@ -1,0 +1,133 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.Resultado;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
+import bo.aportaya.plataforma.datos.Datos;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Condicion 125 · de la billetera de una persona frenada no sale dinero por ningun camino, lo que entra entra, y el rechazo es el
+ * mismo que el de una cuenta que no opera. Contra la base real y con el
+ * rol del servicio.
+ */
+class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
+
+    @Test
+    @DisplayName("frenada: ni retiro, ni transferencia, ni compra, ni inversion, ni cuota; el saldo queda igual")
+    void nadaSale() {
+        aplicar(a.usuario(), false, AYER);
+
+        assertThat(rechazo(() -> pedirRetiro("100.00")).codigo().valor()).isEqualTo("AP-CU11-22");
+        UUID otra = otraBilletera();
+        assertThat(rechazo(() -> transferir(a.usuario(), a.billetera(), otra, "100.00"))
+                        .codigo()
+                        .valor())
+                .isEqualTo("AP-CU12-03");
+        for (String motivo : List.of("INVERSION_VOLUNTARIA", "COMPRA_EN_MERCADO", "APORTE_PROGRAMADO")) {
+            assertThat(rechazo(() -> apartar(motivo)).codigo().valor())
+                    .as(motivo)
+                    .isEqualTo("AP-CU13-20");
+        }
+        var cuota = cobrado(a, "100.00", "BOB", "BILLETERA_MOVIL");
+        assertThat(comoServicio(() -> procesar(cuota)).resultado())
+                .isEqualTo(ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA);
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.aporte_no_aplicado' AND agregado_id = ?
+                           AND payload ->> 'motivo' = 'CUENTA_NO_OPERATIVA'
+                        """,
+                        a.obligacion()))
+                .isEqualTo(1);
+        assertThat(saldo()).isEqualTo("1000.00");
+    }
+
+    @Test
+    @DisplayName("lo que entra, entra; y al levantarlo todo vuelve a salir")
+    void entraYSeLevanta() {
+        aplicar(a.usuario(), false, AYER);
+        UUID quienPaga = fixtura.usuario();
+        UUID otra = fixtura.billetera(quienPaga, "ESTANDAR", BigDecimal.ZERO);
+        fixtura.acreditar(otra, new BigDecimal("300.00"));
+        transferir(quienPaga, otra, a.billetera(), "250.00");
+        assertThat(saldo()).isEqualTo("1250.00");
+
+        aplicar(a.usuario(), true, AYER.plusHours(1));
+        transferir(a.usuario(), a.billetera(), otra, "200.00");
+        assertThat(saldo()).isEqualTo("1050.00");
+        assertThat(pedirRetiro("100.00")).isNotNull();
+    }
+
+    @Test
+    @DisplayName("reserva: el rechazo es el mismo, letra por letra, que el de una cuenta que no opera")
+    void noSeDistingue() {
+        UUID otra = otraBilletera();
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'LIMITADA' WHERE id = ?", a.billetera());
+        var limitada = List.of(
+                rechazo(() -> pedirRetiro("100.00")),
+                rechazo(() -> transferir(a.usuario(), a.billetera(), otra, "100.00")),
+                rechazo(() -> apartar("INVERSION_VOLUNTARIA")));
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", a.billetera());
+        aplicar(a.usuario(), false, AYER);
+        var frenada = List.of(
+                rechazo(() -> pedirRetiro("100.00")),
+                rechazo(() -> transferir(a.usuario(), a.billetera(), otra, "100.00")),
+                rechazo(() -> apartar("INVERSION_VOLUNTARIA")));
+        for (int i = 0; i < limitada.size(); i++) {
+            assertThat(frenada.get(i).codigo().valor())
+                    .isEqualTo(limitada.get(i).codigo().valor());
+            assertThat(frenada.get(i).getMessage()).isEqualTo(limitada.get(i).getMessage());
+            assertThat(frenada.get(i).detalle()).isEqualTo(limitada.get(i).detalle());
+            assertThat(frenada.get(i).getMessage().toLowerCase(java.util.Locale.ROOT))
+                    .doesNotContain("lista", "cumplimiento", "control", "uif", "coincid", "fren", "bloque");
+        }
+        // Con la sesion de la persona la fila no se ve.
+        int visibles = comoServicio(() -> new Datos(dsl).conContexto(contextoDe(a.usuario()), d -> d.fetchOne(
+                        "SELECT count(*)::int FROM nucleo_financiero.salidas_de_persona")
+                .get(0, Integer.class)));
+        assertThat(visibles).isZero();
+    }
+
+    @Test
+    @DisplayName("un retiro ya autorizado que no salio espera con su importe apartado, y sale cuando se levanta")
+    void retiroYaAutorizado() {
+        UUID orden = pedirRetiro("400.00");
+        aplicar(a.usuario(), false, AYER);
+        assertThat(rechazo(() -> despachar(orden)).codigo().valor()).isEqualTo("AP-CU11-22");
+        assertThat(estadoDe(orden)).isEqualTo("AUTORIZADA");
+        aplicar(a.usuario(), true, AYER.plusHours(1));
+        despachar(orden);
+        assertThat(estadoDe(orden)).isNotEqualTo("AUTORIZADA");
+    }
+
+    @Test
+    @DisplayName("evento duplicado: se aplica una vez; uno anterior que llega tarde no pisa al nuevo")
+    void duplicadoYCruzado() {
+        UUID evento = UUID.randomUUID();
+        assertThat(aplicar(evento, a.usuario(), false, AYER)).isEqualTo(Resultado.APLICADO);
+        assertThat(aplicar(evento, a.usuario(), false, AYER)).isEqualTo(Resultado.DUPLICADO);
+        assertThat(aplicar(a.usuario(), true, AYER.minusHours(1))).isEqualTo(Resultado.ANTERIOR);
+        rechazo(() -> pedirRetiro("100.00"));
+    }
+
+    @Test
+    @DisplayName("si el aviso llega antes que la billetera, la que se abre despues ya nace sin salidas")
+    void antesDeLaBilletera() {
+        UUID nueva = fixtura.usuario();
+        assertThat(aplicar(nueva, false, AYER)).isEqualTo(Resultado.APLICADO);
+        UUID suya = fixtura.billetera(nueva, "ESTANDAR", BigDecimal.ZERO);
+        fixtura.acreditar(suya, new BigDecimal("50.00"));
+        assertThat(rechazo(() -> transferir(nueva, suya, a.billetera(), "10.00"))
+                        .codigo()
+                        .valor())
+                .isEqualTo("AP-CU12-03");
+    }
+}

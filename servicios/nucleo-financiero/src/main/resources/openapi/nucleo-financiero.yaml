@@ -55,6 +55,8 @@
 #   AP-CU12-24  DESTINO_GRUPO        · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.23.0)
 #   AP-CU12-25  TRANSFERENCIA_IGUAL_RECIENTE · ya mando lo mismo a esa persona hace menos de 5 minutos: si es otra, `esOtro: true` (3.46.0)
 #   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
+#   AP-CU13-20  CUENTA_NO_DISPONIBLE · de esa billetera no sale dinero por ahora; no dice la causa
+#   AP-CU11-22  CUENTA_NO_DISPONIBLE · idem, al retirar o al instruir un retiro ya autorizado
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
 #                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
@@ -833,6 +835,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-01 SALDO_INSUFICIENTE · AP-CU13-02 VENCIMIENTO_REQUERIDO
+          # AP-CU13-20 CUENTA_NO_DISPONIBLE
           # AP-CU13-03 RETENCION_YA_EJECUTADA · AP-CU13-12 SEGUNDO_FACTOR_REQUERIDO · AP-CU13-13 SEGUNDO_FACTOR_INVALIDO
         '401':
           $ref: '#/components/responses/NoAutenticado'
@@ -1241,6 +1244,7 @@ paths:
           #   (AP-CU11-03 por la espera de seguridad trae `detalle.disponibleDesde`, ISO-8601 en UTC: desde cuando se puede)
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
+          # AP-CU11-22 CUENTA_NO_DISPONIBLE · de esa billetera no sale dinero por ahora
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)
           # AP-CU11-15 PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO (no se retuvo nada) · AP-CU11-18 DESTINO_NO_VERIFICABLE
           # AP-CU24-02 la moneda no tiene cuenta del mayor: no se retiene

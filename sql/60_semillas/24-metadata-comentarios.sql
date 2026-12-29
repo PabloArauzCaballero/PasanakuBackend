@@ -1695,6 +1695,12 @@ COMMENT ON COLUMN entregas.verificacion_cuenta_destino.bloqueada_hasta IS '[NEGO
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.entidad_decidida IS '[NEGOCIO] Atributo que representa entidad decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(60), opcional.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.tipo_decidido IS '[NEGOCIO] Atributo que representa tipo decidido en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.moneda_decidida IS '[NEGOCIO] Atributo que representa moneda decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] char(3), opcional.';
+COMMENT ON TABLE entregas.pagos_a_persona IS '[NEGOCIO] Si a una persona se le puede ordenar un pago, según el último aviso recibido.. Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
+COMMENT ON COLUMN entregas.pagos_a_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN entregas.pagos_a_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN entregas.pagos_a_persona.habilitados IS '[NEGOCIO] Atributo que representa habilitados en el modelo de `pagos_a_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `pagos_a_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 05 — NOTIFICACIONES Y COMUNICACIONES
@@ -3947,6 +3953,12 @@ COMMENT ON COLUMN nucleo_financiero.qr_transferencia.estado IS '[NEGOCIO] Estado
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.usado_en IS '[NEGOCIO] Marca temporal o fecha de usado en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE nucleo_financiero.salidas_de_persona IS '[NEGOCIO] Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.. Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.habilitadas IS '[NEGOCIO] Atributo que representa habilitadas en el modelo de `salidas_de_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `salidas_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 11 — TARIFAS, COMISIONES, IMPUESTOS Y FACTURACIÓN
@@ -5222,6 +5234,14 @@ COMMENT ON COLUMN cumplimiento.persona_por_cribar.usuario_id IS '[NEGOCIO] por v
 COMMENT ON COLUMN cumplimiento.persona_por_cribar.verificacion_id IS '[NEGOCIO] por valor, sin clave foránea entre servicios. La verificación no se repite. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN cumplimiento.persona_por_cribar.pedido_en IS '[NEGOCIO] cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.persona_por_cribar.cribada_en IS '[NEGOCIO] cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. [SISTEMA] timestamptz, opcional, con índice B-tree.';
+COMMENT ON TABLE cumplimiento.freno_de_salidas IS '[NEGOCIO] El registro de que una persona no puede sacar dinero por ahora, de qué control lo puso y de quién lo levantó.. Que un control de cumplimiento tenga efecto sobre el dinero mientras se resuelve, y que levantarlo pida dos personas. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.causa IS '[NEGOCIO] el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.origen_id IS '[NEGOCIO] el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.puesto_en IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_por IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_en IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
 COMMENT ON TABLE cumplimiento.recorrido_de_lista IS '[NEGOCIO] El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.. Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
 COMMENT ON COLUMN cumplimiento.recorrido_de_lista.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN cumplimiento.recorrido_de_lista.versiones_listas IS '[NEGOCIO] qué versiones se aplicaron; hay un recorrido por cada una. [SISTEMA] varchar(200), obligatoria (NOT NULL), restricción UNIQUE.';

@@ -61,7 +61,9 @@ public class ConsumidorDeAportesKafka {
                     aporte.pagoId());
         }
         if (salida.resultado() == ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA) {
-            BITACORA.warn("pago {}: la billetera de quien paga no esta operativa; se rechazo", aporte.pagoId());
+            BITACORA.warn(
+                    "pago {}: la billetera no opera; se publico aporte_no_aplicado para que aportes compense el pago",
+                    aporte.pagoId());
         }
         if (salida.resultado() == ConsumoDeAportes.Resultado.CANAL_SIN_BILLETERA) {
             BITACORA.warn(

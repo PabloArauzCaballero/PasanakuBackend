@@ -64,6 +64,14 @@ final class SobreDeEvento {
         return cuerpo.get(campo).asText();
     }
 
+    /** Un si o no de verdad: «false» entre comillas, o cualquier otra cosa, se rechaza en lugar de adivinar. */
+    boolean booleano(String campo) {
+        if (cuerpo.get(campo) == null || !cuerpo.get(campo).isBoolean()) {
+            throw new IllegalArgumentException("El campo " + campo + " no es un si o no");
+        }
+        return cuerpo.get(campo).booleanValue();
+    }
+
     /** Un campo de texto que los eventos anteriores a el no traen: vacio si falta; en blanco se rechaza. */
     java.util.Optional<String> opcional(String campo) {
         JsonNode nodo = cuerpo.get(campo);

@@ -129,11 +129,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.1.0   # 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.2.0   # 4.2.0 = liberarSalidasDePersona, aditivo. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    4.2.0 (2026-12-29) · ADITIVO. `liberarSalidasDePersona` (ruta `liberacion-de-salidas`): otra persona de Cumplimiento devuelve
+    las salidas de dinero de una persona despues de que la primera descarto la coincidencia (CU-143).
 
     4.0.0 (2026-12-27) · INCOMPATIBLE en un cuerpo: `resolverCribado` exige `evidencia` y tiene cuatro ojos (403 AP-CU143-18, 503
     AP-CU143-08). Nuevas: `pedirDatosDeCribado`, `liberarCribado` y la interna `consultarFrenoDeContraparte`. `cumplimiento.cribado_resuelto`
@@ -1503,6 +1506,8 @@ paths:
   #   AP-CU143-09  SOLO_SERVICIO        · cribarContraparte solo la pide SERVICIO_PUBLICIDAD
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
+  #   AP-CU143-13  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-22)
+  #   AP-CU143-14  MISMA_PERSONA · libera alguien distinto de quien descarto (R-UIF-22)
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
   #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE · ni quien lo cargo o envio ni quien es parte del negocio (403)
   #   AP-CU143-16  NADA_QUE_LIBERAR     · solo se libera una confirmada, y una vez (409)
@@ -1709,6 +1714,37 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/liberacion-de-salidas:
+    post:
+      operationId: liberarSalidasDePersona        # CU-143 (4.2.0)
+      summary: Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada
+      description: >-
+        Exige que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto
+        (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeSalidas' }
+      responses:
+        '200':
+          description: Liberadas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe o no puso ningun freno }
+        '409':
+          description: AP-CU143-13 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-14 MISMA_PERSONA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin CRIBADO_RESOLVER }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2890,6 +2926,12 @@ components:
     DatoPedido:
       type: string
       enum: [DOCUMENTO_DE_IDENTIDAD, FECHA_DE_NACIMIENTO, DOMICILIO, CONSTITUCION, ACTIVIDAD]
+    EntradaLiberacionDeSalidas:
+      type: object
+      additionalProperties: false
+      required: [fundamento]
+      properties:
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento }
     EntradaResolucionDeCribado:
       type: object
       additionalProperties: false

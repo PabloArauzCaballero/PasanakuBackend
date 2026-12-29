@@ -1,0 +1,74 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "liberarSalidasDePersona",
+  "metodo": "post",
+  "ruta": "/cribados/{cribadoId}/liberacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "f8cb79ed-94bc-416d-8c77-78808d877b5a",
+        "referenciaId": "bcc974b1-d280-4fb3-8e49-db028f4a2464",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "f8cb79ed-94bc-416d-8c77-78808d877b5a",
+        "referenciaId": "bcc974b1-d280-4fb3-8e49-db028f4a2464",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "f8cb79ed-94bc-416d-8c77-78808d877b5a",
+        "referenciaId": "bcc974b1-d280-4fb3-8e49-db028f4a2464",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cribadoId": "f8cb79ed-94bc-416d-8c77-78808d877b5a",
+        "referenciaId": "bcc974b1-d280-4fb3-8e49-db028f4a2464",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-13",
+        "mensaje": "Coincidencia sin descartar",
+        "detalle": {},
+        "trazaId": "traza-liberarSalidasDePersona-rechazo"
+      }
+    }
+  }
+}
