@@ -16,15 +16,19 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PropuestaDeTarifarioRepositorio {
 
-    private static final String LEER = "SELECT p.*, t.codigo FROM tarifas.propuesta_tarifario p "
-            + "JOIN catalogo.tarifario t ON t.id = p.tarifario_base_id";
+    private static final String LEER = """
+            SELECT p.*, t.codigo FROM tarifas.propuesta_tarifario p
+            JOIN catalogo.tarifario t ON t.id = p.tarifario_base_id
+            """;
 
     public UUID insertar(DSLContext dsl, Propuesta p, UUID clave) {
         dsl.execute(
-                "INSERT INTO tarifas.propuesta_tarifario (id, tarifario_base_id, nombre, tipo_cambio, dias_preaviso, "
-                        + "acta_comite, url_publicacion, hash_documento, canal_aviso, permite_rescision_sin_costo, "
-                        + "delta_ingreso_estimado, moneda, usuarios_impactados, estado, propuesta_por, propuesta_en, "
-                        + "clave_idempotencia) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'PROPUESTA',?,?::timestamptz,?)",
+                """
+                INSERT INTO tarifas.propuesta_tarifario (id, tarifario_base_id, nombre, tipo_cambio, dias_preaviso,
+                    acta_comite, url_publicacion, hash_documento, canal_aviso, permite_rescision_sin_costo,
+                    delta_ingreso_estimado, moneda, usuarios_impactados, estado, propuesta_por, propuesta_en,
+                    clave_idempotencia) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'PROPUESTA',?,?::timestamptz,?)
+                """,
                 p.id(),
                 p.tarifarioBaseId(),
                 p.nombre(),
@@ -68,9 +72,12 @@ public class PropuestaDeTarifarioRepositorio {
             String motivo,
             UUID tarifarioId) {
         return dsl.execute(
-                        "UPDATE tarifas.propuesta_tarifario SET estado = ?, resuelta_por = ?, resuelta_en = ?::timestamptz, "
-                                + "motivo_devolucion = ?, tarifario_id = ? "
-                                + "WHERE id = ? AND estado = 'PROPUESTA' AND propuesta_por <> ?",
+                        """
+                        UPDATE tarifas.propuesta_tarifario
+                        SET estado = ?, resuelta_por = ?, resuelta_en = ?::timestamptz,
+                            motivo_devolucion = ?, tarifario_id = ?
+                        WHERE id = ? AND estado = 'PROPUESTA' AND propuesta_por <> ?
+                        """,
                         estado,
                         quien,
                         cuando,

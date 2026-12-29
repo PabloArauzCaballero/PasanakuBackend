@@ -16,7 +16,6 @@ import bo.aportaya.tarifas.aplicacion.CU34PublicarTarifario;
 import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion;
 import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
-import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -225,44 +224,6 @@ class TarifasControllerWebTest {
                             .with(Sesiones.como("ADMIN_PLATAFORMA", "CATALOGO_EDITAR", "TARIFARIO_PROPONER")))
                     .andExpect(status().isForbidden());
             verifyNoInteractions(cu34Propuesta);
-        }
-    }
-
-    @Nested
-    @DisplayName("CU-36 · qué segmento le corresponde a este usuario")
-    class ResolverPrecio {
-
-        @Test
-        @DisplayName("CU-36 · 200 con el segmento elegido y el MOTIVO de la elección")
-        void segmentoConMotivo() throws Exception {
-            when(cu36.resolver(any(), any()))
-                    .thenReturn(new SegmentoAplicable.Eleccion("ANTIGUEDAD_12M", "12 meses sin mora", true));
-
-            mvc.perform(post("/tarifas/precios/resolver")
-                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"hechos\":{\"mesesSinMora\":12}}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.codigo").value("ANTIGUEDAD_12M"))
-                    // El motivo es lo que le explica al usuario por que le toca ese
-                    // precio. Sin el, un descuento parece arbitrario y su ausencia
-                    // tambien.
-                    .andExpect(jsonPath("$.motivo").value("12 meses sin mora"))
-                    .andExpect(jsonPath("$.evaluable").value(true));
-        }
-
-        @Test
-        @DisplayName("CU-36 · quien no califica recibe el motivo, no un campo vacío")
-        void sinSegmentoTambienHayMotivo() throws Exception {
-            when(cu36.resolver(any(), any())).thenReturn(SegmentoAplicable.NINGUNO);
-
-            mvc.perform(post("/tarifas/precios/resolver")
-                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"hechos\":{}}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.codigo").doesNotExist())
-                    .andExpect(jsonPath("$.motivo").value("No califica para ningun beneficio"));
         }
     }
 

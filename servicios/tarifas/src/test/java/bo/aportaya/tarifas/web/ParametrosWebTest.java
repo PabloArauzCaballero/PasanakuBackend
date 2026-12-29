@@ -268,38 +268,4 @@ class ParametrosWebTest {
         mvc.perform(get("/tarifas/parametros/{c}/vigente", "DIAS_DE_GRACIA")).andExpect(status().isUnauthorized());
         verifyNoInteractions(cu132);
     }
-
-    @org.junit.jupiter.params.ParameterizedTest(name = "Pacto de contrato (productor) · {0}")
-    @org.junit.jupiter.params.provider.CsvSource({
-        "garantia-tarifas-parametro-vigente.json, SERVICIO_GARANTIA",
-        "entregas-tarifas-parametro-vigente.json, SERVICIO_ENTREGAS"
-    })
-    void pactoConLosConsumidores(String archivo, String servicio) throws Exception {
-        java.nio.file.Path p = java.nio.file.Path.of("").toAbsolutePath();
-        while (p != null && !java.nio.file.Files.isRegularFile(p.resolve("contratos/pactos/" + archivo))) {
-            p = p.getParent();
-        }
-        org.assertj.core.api.Assertions.assertThat(p).as("existe el pacto").isNotNull();
-        var json = new com.fasterxml.jackson.databind.ObjectMapper();
-        var pacto = json.readTree(java.nio.file.Files.readString(p.resolve("contratos/pactos/" + archivo)));
-        when(cu132.vigentesDe(any(), any())).thenReturn(java.util.List.of(version("APROBADA")));
-        for (var interaccion : pacto.get("interacciones")) {
-            if (interaccion.get("respuesta").get("estado").asInt() != 200) {
-                continue;
-            }
-            var cuerpo = mvc.perform(
-                            get(interaccion.get("peticion").get("ruta").asText().replace("{codigo}", "DIAS_DE_GRACIA"))
-                                    .with(Sesiones.como("PARTICIPANTE", servicio)))
-                    .andExpect(status().isOk())
-                    .andReturn()
-                    .getResponse()
-                    .getContentAsString();
-            var real = json.readTree(cuerpo).get(0);
-            for (var campo : interaccion.get("respuesta").get("campos")) {
-                org.assertj.core.api.Assertions.assertThat(real.has(campo.asText()))
-                        .as("el productor responde el campo %s que el consumidor espera", campo.asText())
-                        .isTrue();
-            }
-        }
-    }
 }

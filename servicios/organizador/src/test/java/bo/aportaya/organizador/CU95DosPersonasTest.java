@@ -125,7 +125,8 @@ class CU95DosPersonasTest extends BaseDeOrganizador {
             "requiere_confirmacion_humana = true",
             "prioridad = 82"
         }) {
-            assertThat(comoServicio("UPDATE organizador.regla_automatizacion SET " + cambio + " WHERE id = ?", regla))
+            var orden = "UPDATE organizador.regla_automatizacion SET %s WHERE id = ?".formatted(cambio);
+            assertThat(comoServicio(orden, regla))
                     .as(cambio)
                     .contains("R-ORG-09");
         }

@@ -50,9 +50,11 @@ class CU34PropuestaTest extends BaseDeTarifas {
 
     private int versionesDesde(UUID propuesta) {
         return contar(
-                "SELECT count(*)::int FROM catalogo.tarifario t JOIN catalogo.tarifario b ON b.codigo = t.codigo "
-                        + "JOIN tarifas.propuesta_tarifario p ON p.tarifario_base_id = b.id "
-                        + "WHERE p.id = ? AND t.version > b.version",
+                """
+                SELECT count(*)::int FROM catalogo.tarifario t JOIN catalogo.tarifario b ON b.codigo = t.codigo
+                JOIN tarifas.propuesta_tarifario p ON p.tarifario_base_id = b.id
+                WHERE p.id = ? AND t.version > b.version
+                """,
                 propuesta);
     }
 
@@ -144,12 +146,15 @@ class CU34PropuestaTest extends BaseDeTarifas {
         var quien = otraPersona();
         UUID id = proponer(quien, null);
 
-        assertThat(rechazaLaBase(
-                        "UPDATE tarifas.propuesta_tarifario SET estado = 'DEVUELTA', resuelta_por = propuesta_por, "
-                                + "resuelta_en = now(), motivo_devolucion = 'x' WHERE id = '" + id + "'"))
-                .contains("ck_propuesta_tarifario_dos_personas");
-        assertThat(rechazaLaBase("UPDATE tarifas.propuesta_tarifario SET nombre = 'otro' WHERE id = '" + id + "'"))
-                .contains("R-TAR-31");
+        var decidePropiaPropuesta = """
+                UPDATE tarifas.propuesta_tarifario SET estado = 'DEVUELTA', resuelta_por = propuesta_por,
+                    resuelta_en = now(), motivo_devolucion = 'x' WHERE id = '%s'
+                """;
+        var cambiaLoPropuesto = """
+                UPDATE tarifas.propuesta_tarifario SET nombre = 'otro' WHERE id = '%s'
+                """;
+        assertThat(rechazaLaBase(decidePropiaPropuesta.formatted(id))).contains("ck_propuesta_tarifario_dos_personas");
+        assertThat(rechazaLaBase(cambiaLoPropuesto.formatted(id))).contains("R-TAR-31");
         assertThat(estado(id)).isEqualTo("PROPUESTA");
     }
 }

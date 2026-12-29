@@ -303,6 +303,18 @@ documentado es una observación segura.
 
 ---
 
+### `PropuestaTarifario` / `propuesta_tarifario`
+
+**Qué es.** Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.
+
+**Para qué sirve (negocio).** Separa quién pide el cambio de precios de quién lo publica: la jefatura de Finanzas propone y
+Contabilidad publica o devuelve con un motivo (R-TAR-31). La versión del tarifario nace recién al publicarse.
+
+**Por qué debe existir.** Sin ella, proponer y publicar serían el mismo acto y una sola persona cambiaría los precios. Lo
+propuesto no se corrige ni se borra: se devuelve y se propone de nuevo.
+
+---
+
 ## Paquete: Devengo y cobro
 
 ### `CotizacionComision` / `cotizacion_comision`

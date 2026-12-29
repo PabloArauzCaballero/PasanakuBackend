@@ -148,7 +148,7 @@ resultado JSON de la simulación. Pagina por `(vigenteDesde, id)` de la más rec
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-TAR-30` · `R-CON-07` · `R-LIC-03`
+`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-TAR-30` · `R-TAR-31` · `R-CON-07` · `R-LIC-03`
 
 ## Evidencia que deja
 
@@ -236,14 +236,36 @@ Entonces AP-CU34-08 y sigue rigiendo la de antes
 Dado un tarifario que no reemplaza a ninguno
 Cuando se lo pone en vigencia
 Entonces entra sin preaviso
+
 # Dos personas para poner en vigencia (R-TAR-30)
 Dado un tarifario publicado por una persona
 Cuando esa misma persona lo pone en vigencia
-Entonces AP-CU34-08 y el tarifario sigue en preaviso
+Entonces AP-CU34-09 y el tarifario sigue en preaviso
 
 Dado un tarifario publicado por una persona
 Cuando otra persona lo pone en vigencia
 Entonces rige y queda escrito quién lo publicó y quién lo puso en vigencia
+
+# Proponer y publicar son dos personas (R-TAR-31)
+Dado una propuesta sin resolver
+Cuando se la mira
+Entonces no hay version nueva: nada rige
+
+Dado una propuesta
+Cuando quien la hizo la quiere publicar o devolver
+Entonces AP-CU34-11
+
+Dado una propuesta
+Cuando otra persona la publica, dos veces
+Entonces nace una sola version en preaviso
+
+Dado una propuesta devuelta con motivo
+Cuando se la quiere publicar
+Entonces AP-CU34-10 y queda el motivo
+
+Dado un reintento con la misma clave
+Cuando se propone otra vez
+Entonces es la misma propuesta
 ```
 
 ## Ver también

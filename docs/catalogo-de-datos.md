@@ -14101,6 +14101,12 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 ### `propuesta_tarifario`
 
+**Qué es.** Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.
+
+**Para qué sirve.** Separa quién pide el cambio de precios de quién lo publica: la jefatura de Finanzas propone y Contabilidad publica o devuelve con un motivo (R-TAR-31). La versión del tarifario nace recién al publicarse.
+
+**Por qué existe.** Sin ella, proponer y publicar serían el mismo acto y una sola persona cambiaría los precios. Lo propuesto no se corrige ni se borra: se devuelve y se propone de nuevo.
+
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `identidad.usuario`. Reglas nombradas: `ck_propuesta_tarifario_dos_personas`, `ck_propuesta_tarifario_resolucion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

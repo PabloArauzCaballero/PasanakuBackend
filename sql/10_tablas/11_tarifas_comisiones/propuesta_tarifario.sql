@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS tarifas.propuesta_tarifario (
   CONSTRAINT ck_propuesta_tarifario_estado CHECK (estado IN ('PROPUESTA', 'PUBLICADA', 'DEVUELTA'))
 );
 
-COMMENT ON TABLE tarifas.propuesta_tarifario IS 'Módulo 11 — Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder';
+COMMENT ON TABLE tarifas.propuesta_tarifario IS 'Módulo 11 — Tarifas, Comisiones, Impuestos y Facturación. Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.';
 COMMENT ON COLUMN tarifas.propuesta_tarifario.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN tarifas.propuesta_tarifario.tarifario_base_id IS 'FK, IDX';
 COMMENT ON COLUMN tarifas.propuesta_tarifario.tipo_cambio IS 'CK: INCREMENTO|REDUCCION|NUEVO_CONCEPTO|ELIMINACION';

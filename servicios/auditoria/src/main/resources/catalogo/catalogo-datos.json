@@ -113036,7 +113036,11 @@
    "nombreModulo": "Tarifas, Comisiones, Impuestos y Facturación",
    "servicio": "tarifas",
    "appendOnly": false,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.",
+    "negocio": "Separa quién pide el cambio de precios de quién lo publica: la jefatura de Finanzas propone y Contabilidad publica o devuelve con un motivo (R-TAR-31). La versión del tarifario nace recién al publicarse.",
+    "porQue": "Sin ella, proponer y publicar serían el mismo acto y una sola persona cambiaría los precios. Lo propuesto no se corrige ni se borra: se devuelve y se propone de nuevo."
+   },
    "reglas": [
     "ck_propuesta_tarifario_dos_personas",
     "ck_propuesta_tarifario_resolucion"
