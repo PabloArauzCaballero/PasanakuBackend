@@ -142,13 +142,14 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.11.0
+  version: 5.12.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    5.11.0 (2026-12-28) · CU-114: `publicidad` recibe de `erp` la anulacion de una cuenta y de un cobro. CU-186: `bloqueId` pasa a
+    5.12.0 (2026-12-29) · CU-114: `publicidad` recibe de `erp` la anulacion de una cuenta y de un cobro, y rechaza corregir
+    una factura con comprobante fiscal (AP-CU114-19). CU-186: `bloqueId` pasa a
     texto y uno que no es un identificador responde 404 «no disponible», no 400.
 
 
