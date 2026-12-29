@@ -29718,6 +29718,14 @@
                   "value": "{{usuarioId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
+              ],
+              "query": [
+                {
+                  "key": "socioComercialId",
+                  "value": "{{socioComercialId}}",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "disabled": false
+                }
               ]
             }
           },
@@ -29809,6 +29817,14 @@
                   "value": "{{usuarioId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
+              ],
+              "query": [
+                {
+                  "key": "socioComercialId",
+                  "value": "{{socioComercialId}}",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "disabled": false
+                }
               ]
             }
           },
@@ -29865,6 +29881,14 @@
                   "key": "usuarioId",
                   "value": "{{usuarioId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "socioComercialId",
+                  "value": "{{socioComercialId}}",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "disabled": false
                 }
               ]
             }

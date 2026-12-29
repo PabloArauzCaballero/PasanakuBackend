@@ -8149,7 +8149,7 @@
             }
           ]
         },
-        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\nEl personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)\n\nEl personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe. `motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. (la titular recibe su version). Los demas operadores ven la medida, su causal, su etapa y sus plazos.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarExpedienteDeMedida` |\n| **Ruta** | `GET /api/v1/identidad/medidas-cuenta/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -9370,6 +9370,14 @@
               "key": "usuarioId",
               "value": "{{usuarioId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ],
+          "query": [
+            {
+              "key": "socioComercialId",
+              "value": "{{socioComercialId}}",
+              "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+              "disabled": true
             }
           ]
         },

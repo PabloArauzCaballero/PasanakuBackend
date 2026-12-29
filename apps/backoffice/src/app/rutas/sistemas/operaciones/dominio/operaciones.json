@@ -4246,7 +4246,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)",
-    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
+    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `generarObligacionesDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -4272,21 +4272,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_generarObligacionesDelPeriodo",
+      "nombre": "EntradaGeneracionDeObligaciones",
       "campos": [
         {
-          "nombre": "periodoId",
+          "nombre": "motivo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro periodoId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Por qué se generan a mano, si nacen solas al abrirse el período. Sin datos personales."
         }
       ]
     },
@@ -4359,8 +4352,7 @@
       ]
     },
     "payloadEjemplo": {
-      "periodoId": "ejemplo-uuid",
-      "null": "1"
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -54518,7 +54510,7 @@
     "modulo": "grupos",
     "cu": "CU-21",
     "proposito": "De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa (solo ACTIVO, EN_MORA o SUSPENDIDO). No se busca por usuario ni se lista.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularParaCobro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -69746,7 +69738,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
-    "explicacionNegocio": "El personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe.",
+    "explicacionNegocio": "El personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe. `motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. (la titular recibe su version). Los demas operadores ven la medida, su causal, su etapa y sus plazos.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarExpedienteDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -73841,6 +73833,13 @@
           "requerido": false,
           "validacion": "Ubicación: None",
           "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "socioComercialId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)"
         }
       ]
     },
@@ -73872,7 +73871,8 @@
     },
     "payloadEjemplo": {
       "usuarioId": "ejemplo-uuid",
-      "null": "1"
+      "null": "1",
+      "socioComercialId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
