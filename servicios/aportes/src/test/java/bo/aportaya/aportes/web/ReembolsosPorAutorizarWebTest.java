@@ -135,7 +135,8 @@ class ReembolsosPorAutorizarWebTest {
     private bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver porDevolver;
 
     @Test
-    @DisplayName("por devolver: Tesoreria y Auditoria ven importe y cursor; participante 403, sin token 401, cursor a medias 400")
+    @DisplayName(
+            "por devolver: Tesoreria y Auditoria ven importe y cursor; participante 403, sin token 401, cursor a medias 400")
     void porDevolver() throws Exception {
         var ruta = "/pagos/reembolsos/por-devolver";
         var id = UUID.fromString("00000000-0000-4000-8000-0000000000bb");

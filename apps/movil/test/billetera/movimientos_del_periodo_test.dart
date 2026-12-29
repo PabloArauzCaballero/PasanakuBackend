@@ -98,31 +98,34 @@ void main() {
     },
   );
 
-  test('límite: el corte dentro del primer día avisa; el último minuto antes no', () {
-    bool corta(DateTime masViejo) => lecturaPudoQuedarCorta(
-      [
-        MovimientoBilletera(
-          id: 'v',
-          sentido: MovimientoBilleteraSentidoEnum.CREDITO,
-          monto: Dinero(monto: '1.00', moneda: DineroMonedaEnum.BOB),
-          saldoDisponiblePosterior: Dinero(
-            monto: '1.00',
-            moneda: DineroMonedaEnum.BOB,
+  test(
+    'límite: el corte dentro del primer día avisa; el último minuto antes no',
+    () {
+      bool corta(DateTime masViejo) => lecturaPudoQuedarCorta(
+        [
+          MovimientoBilletera(
+            id: 'v',
+            sentido: MovimientoBilleteraSentidoEnum.CREDITO,
+            monto: Dinero(monto: '1.00', moneda: DineroMonedaEnum.BOB),
+            saldoDisponiblePosterior: Dinero(
+              monto: '1.00',
+              moneda: DineroMonedaEnum.BOB,
+            ),
+            saldoRetenidoPosterior: Dinero(
+              monto: '0.00',
+              moneda: DineroMonedaEnum.BOB,
+            ),
+            glosa: 'v',
+            registradoEn: masViejo,
           ),
-          saldoRetenidoPosterior: Dinero(
-            monto: '0.00',
-            moneda: DineroMonedaEnum.BOB,
-          ),
-          glosa: 'v',
-          registradoEn: masViejo,
-        ),
-      ],
-      limite: 1,
-      desde: DateTime(2026, 9, 1),
-    );
-    // La medianoche de Bolivia del 1 de septiembre son las 04:00 UTC.
-    expect(corta(DateTime.utc(2026, 9, 1, 15)), isTrue);
-    expect(corta(DateTime.utc(2026, 9, 1, 4, 0, 1)), isTrue);
-    expect(corta(DateTime.utc(2026, 9, 1, 3, 59)), isFalse);
-  });
+        ],
+        limite: 1,
+        desde: DateTime(2026, 9, 1),
+      );
+      // La medianoche de Bolivia del 1 de septiembre son las 04:00 UTC.
+      expect(corta(DateTime.utc(2026, 9, 1, 15)), isTrue);
+      expect(corta(DateTime.utc(2026, 9, 1, 4, 0, 1)), isTrue);
+      expect(corta(DateTime.utc(2026, 9, 1, 3, 59)), isFalse);
+    },
+  );
 }

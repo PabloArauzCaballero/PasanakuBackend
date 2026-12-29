@@ -171,7 +171,8 @@ class CU19ConfirmacionDelLibroTest extends BaseDeAportes {
     }
 
     private List<PorDevolver> porDevolverDe(java.time.OffsetDateTime desde, UUID desdeId) {
-        var tesorero = ContextoSesion.de(fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
+        var tesorero = ContextoSesion.de(
+                fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
         var lista = new ReembolsosPorDevolver(new Datos(dsl), new ReembolsosPorDevolverRepositorio());
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
@@ -180,7 +181,8 @@ class CU19ConfirmacionDelLibroTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("cuadre: la lista por devolver muestra lo aprobado sin confirmar, una sola vez, y lo suelta al confirmarse")
+    @DisplayName(
+            "cuadre: la lista por devolver muestra lo aprobado sin confirmar, una sola vez, y lo suelta al confirmarse")
     void porDevolver() {
         aprobado();
 
