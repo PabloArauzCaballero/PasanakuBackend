@@ -5,6 +5,7 @@ import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FechaDeNacimientoDelOperador;
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.AliasDeCorreoDeOperador;
 import bo.aportaya.identidad.infraestructura.ClaseDeRol;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio.Asignacion;
@@ -56,6 +57,7 @@ public class GestionarUsuariosInternos {
     private final Reloj reloj;
     private final Outbox outbox;
     private final InvitadorDeOperador invitador;
+    private final AliasDeCorreoDeOperador alias;
     private final AsignacionesPedidas pedidas;
 
     public GestionarUsuariosInternos(
@@ -67,7 +69,8 @@ public class GestionarUsuariosInternos {
             ReglasDeGobierno reglas,
             Reloj reloj,
             AvisoDeAcceso aviso,
-            InvitadorDeOperador invitador) {
+            InvitadorDeOperador invitador,
+            AliasDeCorreoDeOperador alias) {
         this.datos = datos;
         this.repositorio = repositorio;
         this.rolesYPermisos = rolesYPermisos;
@@ -79,6 +82,7 @@ public class GestionarUsuariosInternos {
         this.reloj = reloj;
         this.outbox = aviso.outbox();
         this.invitador = invitador;
+        this.alias = alias;
         this.pedidas = new AsignacionesPedidas(datos, accesos, aviso, reloj);
     }
 
@@ -88,6 +92,7 @@ public class GestionarUsuariosInternos {
         String motivo = motivoExigido(entrada.getMotivo());
         reglas.exigirStepUp(ctx, entrada.getEvidenciaMfa(), ActoDeGobierno.CREAR_USUARIO_INTERNO, null);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        alias.exigirCasillaPropia(entrada.getCorreo());
         FechaDeNacimientoDelOperador.exigirReal(entrada.getFechaNacimiento(), reloj.hoy());
         return datos.conContexto(ctx, dsl -> {
             UUID rolId = repositorio.rolDelAlta(dsl, entrada);

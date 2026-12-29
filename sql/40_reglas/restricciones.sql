@@ -3858,7 +3858,7 @@ CREATE TRIGGER tg_rol_permiso_decidido
   BEFORE INSERT OR UPDATE ON rol_permiso
   FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_tarea_decidida();
 
--- R-SEG-33 · con D-1 aplicada, Seguridad no baja de dos personas activas sin nombrar antes a otra
+-- R-SEG-33 · con D-1 aplicada, ni Seguridad ni quienes dan accesos bajan de dos personas activas sin nombrar antes a otra
 CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_de_seguridad(p_sin_asignacion UUID, p_sin_usuario UUID)
 RETURNS INTEGER AS $$
   SELECT count(DISTINCT a.usuario_id)::int
@@ -3870,31 +3870,51 @@ RETURNS INTEGER AS $$
      AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
+-- Los cargos que dan accesos van por codigo, como el de Seguridad: otro servicio que cambie usuario.estado no lee rol_permiso.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_que_dan_accesos(p_sin_asignacion UUID, p_sin_usuario UUID)
+RETURNS INTEGER AS $$
+  SELECT count(DISTINCT a.usuario_id)::int
+    FROM identidad.asignacion_rol a
+    JOIN identidad.rol r ON r.id = a.rol_id
+    JOIN identidad.usuario u ON u.id = a.usuario_id
+   WHERE r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN')
+     AND a.revocada_en IS NULL AND a.vigente_hasta IS NULL AND u.estado = 'ACTIVO'
+     AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 CREATE OR REPLACE FUNCTION identidad.fn_seg_seguridad_con_relevo() RETURNS trigger AS $$
 DECLARE
   v_antes INTEGER;
   v_despues INTEGER;
+  v_dan_antes INTEGER;
+  v_dan_despues INTEGER;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
     RETURN COALESCE(NEW, OLD);
   END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('seguridad-con-relevo', 0));
   v_antes := identidad.fn_seg_personas_de_seguridad(NULL, NULL);
+  v_dan_antes := identidad.fn_seg_personas_que_dan_accesos(NULL, NULL);
   IF TG_TABLE_NAME = 'usuario' THEN
     -- Contener una cuenta comprometida no espera un relevo: ese estado pasa y lo avisa la alarma.
     IF NEW.estado IN ('ACTIVO', 'BLOQUEADO_SEGURIDAD') OR OLD.estado <> 'ACTIVO' THEN
       RETURN NEW;
     END IF;
     v_despues := identidad.fn_seg_personas_de_seguridad(NULL, OLD.id);
+    v_dan_despues := identidad.fn_seg_personas_que_dan_accesos(NULL, OLD.id);
   ELSE
     IF TG_OP = 'UPDATE' AND NEW.revocada_en IS NULL AND NEW.vigente_hasta IS NULL
        AND (NEW.usuario_id, NEW.rol_id) IS NOT DISTINCT FROM (OLD.usuario_id, OLD.rol_id) THEN
       RETURN NEW;
     END IF;
     v_despues := identidad.fn_seg_personas_de_seguridad(OLD.id, NULL);
+    v_dan_despues := identidad.fn_seg_personas_que_dan_accesos(OLD.id, NULL);
   END IF;
   IF v_despues < v_antes AND v_despues < 2 THEN
     RAISE EXCEPTION 'R-SEG-33: Seguridad quedaria con menos de dos personas: antes nombra a otra' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_dan_despues < v_dan_antes AND v_dan_despues < 2 THEN
+    RAISE EXCEPTION 'R-SEG-33: quedarian menos de dos personas que dan accesos: antes nombra a otra' USING ERRCODE = 'check_violation';
   END IF;
   RETURN COALESCE(NEW, OLD);
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
@@ -8835,7 +8855,8 @@ CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
 RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
   SELECT count(*)::int, min(d.aplicada_en)
     FROM identidad.decision_de_acceso d
-    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1),
+                       (ARRAY['SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN'], 2)) AS m(cargos, minimo)
    WHERE d.codigo = 'D-1'
      AND (SELECT count(DISTINCT a.usuario_id)
             FROM identidad.asignacion_rol a

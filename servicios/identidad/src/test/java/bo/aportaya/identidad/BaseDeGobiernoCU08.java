@@ -107,7 +107,14 @@ abstract class BaseDeGobiernoCU08 {
                 reglas,
                 reloj,
                 aviso,
-                (dsl, operador, quien, motivo) -> {});
+                (dsl, operador, quien, motivo) -> {},
+                aliasDePrueba());
+    }
+
+    private static bo.aportaya.identidad.infraestructura.AliasDeCorreoDeOperador aliasDePrueba() {
+        var entorno = new org.springframework.mock.env.MockEnvironment();
+        entorno.setActiveProfiles("test");
+        return new bo.aportaya.identidad.infraestructura.AliasDeCorreoDeOperador(entorno);
     }
 
     protected static void enTransaccionQueSeDeshace(Runnable escenario) {

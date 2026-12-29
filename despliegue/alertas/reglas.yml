@@ -1205,8 +1205,8 @@ reglas:
     aviso: "Un cargo que recibió tareas del administrador general quedó con menos personas de las necesarias. Nombrá a alguien."
     enlace: /sistemas/usuarios-internos
     descripcion: >-
-      Con D-1 aplicada, Seguridad quedo con menos de dos personas activas o Tesoreria sin ninguna. Las tareas no vuelven a los
-      administradores: se resuelve dando el cargo. Cuenta cargos.
+      Con D-1 aplicada, Seguridad o quienes dan accesos quedaron con menos de dos personas activas, o Tesoreria sin ninguna.
+      Las tareas no vuelven a los administradores: se resuelve dando el cargo. Cuenta cargos.
     cuenta_casos: true
     severidad: ALTA
     reservada: false
