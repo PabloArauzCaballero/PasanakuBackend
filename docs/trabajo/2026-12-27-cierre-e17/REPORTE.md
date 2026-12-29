@@ -1,42 +1,67 @@
-> **AVANCE: 4 / 9 — 44,4 %.**
+> **AVANCE: 8 / 9 — 88,9 %.**
 
-- Fecha: 2026-12-28 (UTC). Plan: [PLAN.md](./PLAN.md). Rama: claude/f1-cierre-e17-20261227, sobre cbd97b840f.
-- Peldaño: TESTED en identidad y en la carpeta cuenta_suspendida de la app.
+- Fecha: 2026-12-29. Plan: [PLAN.md](./PLAN.md). Rama: claude/f1-cierre-e17-20261227, con la septima (ed537ea0e) unida.
+- Peldaño: TESTED en identidad, grupos, aportes y publicidad. Nada verificado en un ambiente desplegado.
 
 ## Completado
 | ID | Que | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | `GET /identidad/medidas-cuenta/mia`; la titular lee su medida | `gradlew :servicios:identidad:integrationTest --tests '*CU134MiMedidaTest'` | rc=0 |
-| H1.S1.M2 | Guion de rutas llamadas sin contrato | `python3 scripts/verificar_rutas_llamadas.py` | faltan: 0 |
-| H1.S1.M3 | Doble de la app con los campos del contrato | `flutter test test/cuenta_suspendida` | 16 en verde |
-| H1.S3.M2 | Lo que se busca de una persona no viaja en la direccion (identidad 2.44.0) | `gradlew :servicios:identidad:{webTest,contractTest} testBarrido` | rc=0 |
+| H1.S1.M1 | `GET /identidad/medidas-cuenta/mia` | `:servicios:identidad:integrationTest --tests '*CU134*'` | en verde |
+| H1.S1.M2 | Guion de rutas llamadas sin contrato | `python3 scripts/verificar_rutas_llamadas.py` | rc=0 |
+| H1.S1.M3 | Doble de la app con los campos del contrato | `flutter test test/cuenta_suspendida` | 16 en verde (2026-12-28) |
+| H1.S2.M1 | Textos para la persona, avisos de la medida y desde cuando queda avisada | identidad `test`, `webTest`, `integrationTest` dirigido | E1, E2 |
+| H1.S2.M2 | Plazos en hora de Bolivia y recalculo | igual | E1, E2 |
+| H1.S3.M1 | Tope de correos por red al entrar, recuperar y reenviar | identidad `integrationTest` `*Cupo*` `*DesafioPor*`; publicidad `*CU145*` | E1, E2, E3 |
+| H1.S3.M2 | Lo que se busca de una persona no viaja en la direccion | identidad `webTest`, `contractTest`, `testBarrido` | E1 |
+| H1.S4.M2 | Generar cuotas a mano pide motivo; se cobra solo a quien ya firmo; con la cuenta suspendida se ven las cuotas | aportes y grupos `test`, `webTest`, `integrationTest` dirigido | E1, E3 |
+
+Ademas, traido fuera de las filas del plan: la firma depende del estado de la cuenta (4aed5820d5, a6d959320a, sin PAGO_CUOTA) y el
+personal sin permiso no lee el motivo de una medida (ce3f252b28, permiso PARTICIPANTES_MEDIDA_MOTIVO_LEER).
 
 ## A medias
 ninguna
 
 ## Pendiente
-| ID | Estado |
-|---|---|
-| H1.S2.M1, H1.S2.M2, H1.S3.M1, H1.S4.M1, H1.S4.M2 | TODO |
+| ID | Estado | Que falta |
+|---|---|---|
+| H1.S4.M1 | TODO | Segunda persona y bandeja: 480046f9a1, 57ff53134e, 1b10c18fd2, 954bd59afc, 593a0fb7ae, 75d0bf8729, 8971ec12dd, f4d6366e83, 9aa67b91a3, d840bcd1b1, 243671f1ed, 96a08365a8, a0591745b5, ba99469746, 32777a9098, 7d98c8e87b (ver CLASIFICACION.md). No se empezo; se cruza con #1218. |
 
 ## Evidencia
-Salidas en el comando de cada fila. Sin capturas: sin cambio visual.
+```text
+E1 (cierre, modulos identidad, grupos, aportes, publicidad, comun-pruebas)
+identidad   test 382 · webTest 299 · testBarrido 4   · 0 fallas
+grupos      test 163 · webTest 290 · testBarrido 2   · 0 fallas
+aportes     test 137 · webTest 184 · testBarrido 4   · 0 fallas
+publicidad  test 268 · webTest 262 · testBarrido 2   · 0 fallas
+comun-pruebas test 84 · 0 fallas
+corepack yarn workspace @aportaya/backoffice typecheck -> rc=0
+scripts/verificar_*.py -> todos rc=0
+testClasses y spotlessCheck de los cinco modulos -> en verde (spotlessCheck repetido solo: el guion de base sin Docker
+parcha BaseDePrueba mientras corre y eso habia hecho fallar el de comun-pruebas)
+E2 (integracion dirigida de identidad, base local sintetica)
+549 pruebas, 21 fallas de CupoPorRedRepositorioTest y CU04CuentaSuspendidaFirmaTest (defecto de las pruebas al portarlas);
+corregidas y repetidas solo esas dos clases: 4/4 y 17/17. ArranqueYRecorridoDelContratoTest: 1/1 en la repeticion.
+E3 (integracion dirigida)
+grupos 115 · aportes 268 · publicidad `*CU145*` rc=0 · 0 fallas
+```
 
 ## No cubierto
-- integrationTest completo de identidad corrio con 775 pruebas y 4 fallas; las 4 se corrigieron y se repitieron solo sus dos clases.
-- Backoffice: se retiro una funcion sin usos (buscado con grep); no se compilo ni se corrieron sus pruebas.
-- Nada verificado en un ambiente desplegado.
+- La integracion completa, Kafka, e2e e imagenes quedan para la CI de la union.
+- App y backoffice: no se corrieron sus pruebas en este cierre; no se cambio su codigo (solo generados).
+- `identidad.medida_cuenta_para_avisar` no tiene oyente en esta rama (declarado en eventos-sin-oyente.json): el aviso a la persona
+  no sale todavia.
 
 ## Desvios
-- El primer aviso a la coordinadora dio CU134 en verde sin que sus pruebas de integracion hubieran corrido. Corrieron despues y destaparon que la ruta contestaba siempre sin medida; corregido en 531c147672.
+- El 2026-12-28 se dio CU134 en verde sin que su integracion hubiera corrido; corrio despues y destapo un defecto (531c147672).
+- Se agrego en DesafioConRespaldo la sobrecarga de `emitir` con la red, que el original no tenia: sin ella la red se perdia.
 
 ## Riesgos
-- identidad 2.44.0 rompe `GET /usuarios/por-telefono` (contesta 410) y rechaza `busqueda` en la direccion. No encontre llamadas en apps ni servicios.
+- Contratos incompatibles: identidad `GET /usuarios/por-telefono` contesta 410 y rechaza `busqueda` en la direccion;
+  aportes 4.19.0 exige `motivo` al generar cuotas a mano.
+- Permisos: PARTICIPANTES_MEDIDA_MOTIVO_LEER es nuevo; hay que sembrarlo antes de desplegar identidad.
+- Base: columna `avisada_por` (columnas_agregadas.sql), tablas nuevas y R-SEG-35/36; aplicar el SQL antes de los servicios.
+- Medidas guardadas con el plazo viejo: ver docs/operacion/medidas-con-plazo-anterior.sql.
 
 ## Decisiones
+- Pagar la cuota con saldo y comprar entre personas no piden codigo: se omitio la excepcion PAGO_CUOTA.
 - El codigo de la operacion retirada es AP-CU69-21: AP-CU69-20 ya lo usa grupos.
-
-## Parada (2026-12-28 01:00 UTC)
-Se detuvo el trabajo por orden recibida de la coordinadora. Los commits posteriores a 216d873f2e (plazos y textos/avisos de la medida) quedan
-A MEDIAS y SIN VERIFICAR: no se confirmo ninguna corrida de pruebas sobre ellos.
-Sin traer: ce3f252b28, 4ba828d9b6, 4aed5820d5, 29ccd5d13a, 73b6d4978e, 3389a316a2 y lo que reste de ed35191a4b, a88f6eb4f4, 3c15298034.
