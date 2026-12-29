@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.dominio;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -65,6 +66,11 @@ public interface BilleteraDeCompras {
             UUID publicacionId,
             String claveDeCompra,
             Optional<String> evidenciaMfa) {
+
+        /** El vencimiento en UTC: el recien calculado y el releido de la base (con el huso del proceso) son el mismo pedido. */
+        public Apartado {
+            expiraEn = expiraEn.withOffsetSameInstant(ZoneOffset.UTC);
+        }
 
         /** Sin la evidencia ni la billetera: un log de este record no puede entregarlas (regla 90.2.1). */
         @Override
