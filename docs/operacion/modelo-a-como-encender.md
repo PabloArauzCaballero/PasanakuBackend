@@ -46,9 +46,6 @@ con el código.
 
 ## 4. Antes de encenderlo en cualquier entorno
 
-Condición ya incorporada, que tiene que seguir en verde (`CUCoberturaYAnulacionTest`): la cobertura automática aplica solo sobre expedientes abiertos y comparte el candado del
-expediente con la anulación. Toda pieza nueva que mueva dinero del fondo por un expediente tiene que cumplir lo mismo.
-
 1. Un ciclo completo con un fondo creado por el código, no sembrado: aporte, mora, cobertura, recuperación, cierre y devolución acreditada a cada persona.
 2. El saldo del libro, el del fondo y lo devuelto, iguales al centavo.
 3. Cada paso repetido dos veces, sin duplicar nada; y con el servicio que escucha apagado y vuelto a encender.

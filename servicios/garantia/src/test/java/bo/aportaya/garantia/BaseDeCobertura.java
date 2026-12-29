@@ -7,7 +7,6 @@ import bo.aportaya.garantia.aplicacion.CoberturaAutomatica.Resultado;
 import bo.aportaya.garantia.aplicacion.RecuperacionDeLaDeudaConElFondo;
 import bo.aportaya.garantia.infraestructura.CoberturaRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
-import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -33,8 +32,6 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
                 new Datos(dsl),
                 new FondoRepositorio(),
                 new CoberturaRepositorio(),
-                new ExpedienteRepositorio(),
-                firmeza,
                 new Outbox("garantia"),
                 Reloj.delSistema(),
                 DIAS_PARA_EXIGIR,

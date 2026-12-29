@@ -70,15 +70,10 @@ public class CoberturaRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
-    /**
-     * Una cobertura RECHAZADA por falta de saldo se reintenta: pasa a APLICADA cuando el fondo ya alcanza, a nombre del
-     * expediente por el que se cubre ahora.
-     */
-    public boolean aplicarLaRechazadaPorSaldo(
-            DSLContext dsl, UUID coberturaId, UUID registroId, Dinero cubierto, OffsetDateTime ahora) {
+    /** Una cobertura RECHAZADA por falta de saldo se reintenta: pasa a APLICADA cuando el fondo ya alcanza. */
+    public boolean aplicarLaRechazadaPorSaldo(DSLContext dsl, UUID coberturaId, Dinero cubierto, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("garantia", "cobertura_incumplimiento")))
                         .set(DSL.field("estado", String.class), "APLICADA")
-                        .set(DSL.field("registro_id", UUID.class), registroId)
                         .set(DSL.field("monto_cubierto", BigDecimal.class), cubierto.monto())
                         .set(DSL.field("porcentaje_cobertura", BigDecimal.class), BigDecimal.ONE.scaleByPowerOfTen(2))
                         .set(DSL.field("motivo_rechazo", String.class), (String) null)
