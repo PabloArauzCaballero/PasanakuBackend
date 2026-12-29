@@ -43,6 +43,16 @@
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
 Orden de entrada: #993, `-h2`, `-h6`, `-h5`, `-h9`, `-h7`, `-h8`, `-h10`, `-h11`, `-h13`. `-h12` puede entrar apenas esté `-h5`, y `-h14` cuando esté #978. `-h3` y `-h4` entran dentro de `-h6`.
 
+## 2026-12-27 · D-1 y D-7 decididas y aplicadas
+
+Detalle en `INVENTARIO-Y-MATRIZ.md` §6-bis. La siembra necesita dos personas activas en Seguridad y una en Tesorería; dados los
+cargos, volver a correr `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql`. Orden de despliegue: `aplicar.sql`, siembra, servicios.
+
+- Prueba: `CU08GuardaDeAdministradoresTest`, 5 sin fallos; `aplicar.sql` y siembra dos veces sobre una base con datos, salida 0;
+  `probar_con_el_rol.py`, 68 consultas, 0 fallas.
+- No cubierto: ningún entorno desplegado; el rechazo de R-SEG-33 llega a la pantalla como dato inválido, sin mensaje propio; D-2 y
+  H2.S1.M9 sin aplicar.
+
 ## Lote D (2026-12-27, rama `claude/f1-cierre-roles-20261227`)
 
 Las decisiones D-1 a D-8 se usaron como provisorias. A los dos superadministradores no se les quitó ninguna capacidad.

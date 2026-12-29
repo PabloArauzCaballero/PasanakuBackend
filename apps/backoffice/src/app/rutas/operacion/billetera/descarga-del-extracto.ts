@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -61,6 +61,19 @@ export class DescargaDelExtracto {
   protected readonly listo = signal('')
   protected readonly bajando = signal(false)
 
+  constructor() {
+    // Otra billetera: ni el motivo ni el resultado de la anterior valen para esta.
+    effect(() => {
+      this.cuentaId()
+      untracked(() => {
+        this.motivo.set('')
+        this.listo.set('')
+        this.fallo.set(null)
+        this.errores.set({})
+      })
+    })
+  }
+
   protected bajar(): void {
     if (this.bajando()) return
     const errores: Errores = errorDelPeriodo(this.desde(), this.hasta(), hoyEnLaPaz())
@@ -81,12 +94,14 @@ export class DescargaDelExtracto {
     this.pedir(pedido).pipe(takeUntilDestroyed(this.alDestruir)).subscribe({
       next: (archivo) => {
         this.bajando.set(false)
+        // Si mientras bajaba se pasó a otra billetera, ni se guarda ni se anuncia en la de ahora.
+        if (pedido.cuenta !== this.cuentaId()) return
         if (guardarArchivo(archivo, nombreDelExtracto(pedido))) this.listo.set(this.t.listo)
         else this.fallo.set({ mensaje: this.t.sinGuardar })
       },
       error: (e: ErrorTraducido) => {
         this.bajando.set(false)
-        this.fallo.set(e)
+        if (pedido.cuenta === this.cuentaId()) this.fallo.set(e)
       },
     })
   }

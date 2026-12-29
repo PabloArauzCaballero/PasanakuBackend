@@ -42,7 +42,7 @@ public class SustituirAdministrador {
 
     @Transactional
     public SustitucionDeAdministrador ejecutar(Entrada entrada, ContextoSesion ctx) {
-        if (!"BACKOFFICE".equals(ctx.rol()) && !"ADMIN_PLATAFORMA".equals(ctx.rol())) {
+        if (!"BACKOFFICE".equals(ctx.rol())) {
             throw error(8, "Solo backoffice sustituye al administrador de un grupo.");
         }
         return aplicar(entrada, ctx);

@@ -72,7 +72,7 @@ public class FacturacionRepositorio {
 
     /**
      * Lo ya cobrado, por cuenta y mes de consumo. Una factura de antes de las lineas aporta su total, sin campana. Una factura
-     * con nota de credito aprobada sigue contando como liquidada y aporta cero: su consumo entra en la siguiente (R-PUB-51).
+     * con nota de credito aprobada Y confirmada por erp aporta cero: su consumo entra en la siguiente (R-PUB-51).
      */
     public List<Cobro> facturados(DSLContext dsl, UUID cuentaId) {
         return dsl.resultQuery(
@@ -85,6 +85,8 @@ public class FacturacionRepositorio {
                           FROM publicidad.factura_publicidad f
                           LEFT JOIN publicidad.nota_credito_publicidad n
                                  ON n.factura_publicidad_id = f.id AND n.estado = 'APROBADA'
+                                AND EXISTS (SELECT 1 FROM publicidad.cobro_de_factura_publicidad k
+                                             WHERE k.factura_publicidad_id = f.id AND k.acreditada_en IS NOT NULL)
                           JOIN publicidad.cuenta_publicitaria cta ON cta.id = f.cuenta_publicitaria_id
                           JOIN publicidad.anunciante an ON an.id = cta.anunciante_id
                           LEFT JOIN publicidad.linea_factura_publicidad l ON l.factura_publicidad_id = f.id

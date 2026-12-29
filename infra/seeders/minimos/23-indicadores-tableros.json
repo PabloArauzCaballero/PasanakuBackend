@@ -1080,6 +1080,17 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "CLICS_EN_ENLACES",
+          "version": "v1",
+          "familia": "NEGOCIO",
+          "dueno_familia": "Marketing",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Aperturas por clic de enlaces cortos y páginas en el período, sin robots. Son aperturas, no personas; los escaneos de QR y las vistas no se cuentan",
+          "fuente": "publicidad.apertura_diaria",
+          "minimo_casos": 0,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "PRESUPUESTO_CONSUMIDO",
           "version": "v1",
           "familia": "NEGOCIO",

@@ -12,7 +12,7 @@ from typing import Callable
 
 import lib
 from lib import Cuenta, Informe, clave, dinero, esperar, psql, uno
-from mundo import Elenco, Grupo, armar_elenco, capacidad_de_respaldo, con_billeteras, sembrar_grupo
+from mundo import Elenco, Grupo, armar_elenco, con_billeteras, sembrar_grupo
 
 D = Decimal
 INF = Informe("integracion-real")
@@ -61,7 +61,6 @@ def preparar(participantes: int = 3, abiertos: int = 1, periodos: int = 1, saldo
     e = armar_elenco(participantes)
     con_billeteras(e, saldo)
     g = sembrar_grupo(e, "1500.00", periodos, abiertos)
-    capacidad_de_respaldo(e.admin.id)
     return e, g
 
 

@@ -16,6 +16,7 @@
             "moneda": "moneda",
             "generadaEn": "2026-01-15T10:30:00Z",
             "conCobros": true,
+            "acreditada": false,
             "correccion": {
               "notaId": "3acfcb1b-7aa9-47f3-8066-2ce8b579b30e",
               "facturaPublicidadId": "2bf203d2-045a-46ee-8fa8-553c304c5ac0",
@@ -51,6 +52,7 @@
             "moneda": "moneda",
             "generadaEn": "2026-01-15T10:30:00Z",
             "conCobros": true,
+            "acreditada": false,
             "correccion": {
               "notaId": "3acfcb1b-7aa9-47f3-8066-2ce8b579b30e",
               "facturaPublicidadId": "2bf203d2-045a-46ee-8fa8-553c304c5ac0",

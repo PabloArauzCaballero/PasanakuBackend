@@ -92,7 +92,7 @@ class PlantillasConAprobacionWebTest {
     private bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos gestionarAvisosInternos;
 
     private static RequestPostProcessor admin() {
-        return Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA");
+        return Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA", "AUDITORIA_LEER"); // el cargo trae los dos
     }
 
     private static MockHttpServletRequestBuilder conCuerpo(MockHttpServletRequestBuilder p, String cuerpo) {

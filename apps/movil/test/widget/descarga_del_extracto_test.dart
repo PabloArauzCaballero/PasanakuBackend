@@ -39,6 +39,9 @@ class _Entrega implements EntregaDeArchivo {
     entregados.add((nombre, tipo, bytes));
     return puede;
   }
+
+  @override
+  Future<void> descartar() async {}
 }
 
 /// El servidor, del otro lado del cable: así se prueba también qué se le pide.
@@ -79,6 +82,69 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('salir antes de que termine no pierde el archivo pedido', (
+    tester,
+  ) async {
+    final entrega = _Entrega();
+    final respuesta = Completer<Uint8List>();
+    await montar(tester, entrega, (p, f) => respuesta.future);
+    await tester.tap(find.text(TextosDelExtracto.descargarPdf));
+    await tester.pump();
+
+    // El mismo alcance de proveedores, ya sin la pantalla.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          entregaDeArchivoProvider.overrideWithValue(entrega),
+          descargarExtractoProvider.overrideWithValue(
+            (p, f) => respuesta.future,
+          ),
+        ],
+        child: const SizedBox(),
+      ),
+    );
+    expect(find.byType(DescargaDelExtracto), findsNothing);
+    respuesta.complete(Uint8List.fromList([1]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(entrega.entregados, hasLength(1));
+  });
+
+  testWidgets('si la sesión cambió mientras bajaba, no entrega el archivo', (
+    tester,
+  ) async {
+    final entrega = _Entrega();
+    final respuesta = Completer<Uint8List>();
+    final sesion = Sesion(AlmacenEnMemoria());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sesionProvider.overrideWithValue(sesion),
+          entregaDeArchivoProvider.overrideWithValue(entrega),
+          descargarExtractoProvider.overrideWithValue(
+            (p, f) => respuesta.future,
+          ),
+        ],
+        child: MaterialApp(
+          theme: temaDesde(Tokens.claro, Brightness.light),
+          home: Scaffold(body: DescargaDelExtracto(parametros: _parametros)),
+        ),
+      ),
+    );
+    await sesion.abrir(acceso: 'una');
+    await tester.tap(find.text(TextosDelExtracto.descargarPdf));
+    await tester.pump();
+    // Se cierra y entra otra persona antes de que llegue la respuesta.
+    await sesion.cerrar();
+    await sesion.abrir(acceso: 'otra');
+    respuesta.complete(Uint8List.fromList([1]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(entrega.entregados, isEmpty);
+  });
 
   testWidgets('baja el PDF una sola vez aunque se toque dos y lo entrega', (
     tester,

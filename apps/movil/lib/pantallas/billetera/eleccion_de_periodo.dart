@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
+import '../../dominio/dia_boliviano.dart';
 import 'textos_del_extracto.dart';
 
 /// Los dos períodos que se piden casi siempre, sin pasar por el calendario.
@@ -17,8 +18,7 @@ class EleccionDePeriodo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ahora = DateTime.now();
-    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+    final hoy = diaEnBolivia();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

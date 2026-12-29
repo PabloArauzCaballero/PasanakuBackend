@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.ingreso_solicitado",
+  "description": "Carga de aportaya.grupos.ingreso_solicitado. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU68Postular.java",
+  "type": "object",
+  "properties": {
+    "criterio": {
+      "type": "string"
+    },
+    "decisionAutomatica": {
+      "type": "boolean"
+    },
+    "entradas": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "motivos": {},
+    "puntaje": {},
+    "recomendacion": {},
+    "versionMotor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "criterio",
+    "decisionAutomatica",
+    "entradas",
+    "grupoId",
+    "motivos",
+    "puntaje",
+    "recomendacion",
+    "versionMotor"
+  ],
+  "additionalProperties": false
+}

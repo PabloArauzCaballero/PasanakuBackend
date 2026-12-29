@@ -159,6 +159,14 @@ class CU63FrenarTest extends BaseDeCU63 {
         // Ni el dueño de la tabla: el sello es un disparador.
         assertThat(rechazaLaBase("UPDATE grupos.freno_acuerdo SET motivo = 'otra cosa distinta'"))
                 .contains("append-only");
+        // Una constancia por votación, la escriba quien la escriba.
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO grupos.freno_acuerdo (acuerdo_id, motivo, frenado_por, frenado_en)
+                        VALUES ('%s', 'Una segunda constancia de lo mismo', '%s', now())
+                        """
+                                .formatted(acuerdo, operador)))
+                .contains("uq_freno_acuerdo_acuerdo_id");
         UUID otro = proponer(fixtura.grupoConformado(3), "DISOLUCION", new BigDecimal("0.900"), Optional.empty());
         String sinMotivo =
                 """

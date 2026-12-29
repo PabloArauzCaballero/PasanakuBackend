@@ -160,6 +160,8 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     const rol = d.querySelector<HTMLSelectElement>('ap-lista-de-opciones select')!
     rol.value = 'r2'
     rol.dispatchEvent(new Event('change'))
+    f.detectChanges()
+    http.expectOne(`${GW}/roles/excepciones/conflicto?usuarioId=${U2}&rolId=r2`).flush({ pares: [], admiteExcepcion: false })
     await estabilizar(f)
     expect(d.textContent).toContain('todavía no tiene ningún permiso')
     escribir(d, 'Justificación', 'Rota a auditoría por seis meses')

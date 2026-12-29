@@ -3,6 +3,7 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.infraestructura.DesafioLocal;
 import java.time.Duration;
 import java.util.UUID;
@@ -14,6 +15,7 @@ import org.springframework.web.client.ResourceAccessException;
 class DesafioPorCorreoTest {
 
     private static final String DESTINO = "ana@example.com";
+    private static final OperacionAConfirmar RETIRO = OperacionAConfirmar.de("RETIRO", null, null);
 
     private java.time.Instant hora = java.time.Instant.parse("2026-12-25T12:00:00Z");
     private final CorreoEnMemoria correo = new CorreoEnMemoria();
@@ -40,11 +42,28 @@ class DesafioPorCorreoTest {
     @Test
     @DisplayName("correcto: el codigo para confirmar un acto sale diciendo cual, no como codigo para entrar")
     void elDeConfirmarDiceElActo() {
-        desafio.emitirPorCorreo(usuario, DESTINO, "RETIRO", true);
+        desafio.emitirPorCorreo(usuario, DESTINO, RETIRO, true);
 
         assertThat(correo.enviados).hasSize(1);
         assertThat(correo.ultimo().paraConfirmar()).isEqualTo("RETIRO");
         assertThat(correo.ultimo().deAcceso()).isFalse();
+    }
+
+    @Test
+    @DisplayName("invalido: el codigo del ingreso no confirma una operacion, ni el de una operacion abre la sesion")
+    void cadaCodigoParaLoSuyo() {
+        desafio.emitir(usuario, "CORREO", DESTINO);
+        String deIngreso = correo.ultimo().codigo();
+        assertThat(desafio.validarPara(RETIRO, usuario, "CORREO", deIngreso)).isFalse();
+        assertThat(desafio.validar(usuario, "CORREO", deIngreso))
+                .as("presentarlo en otro lado no lo gasta")
+                .isTrue();
+
+        desafio.emitirPorCorreo(usuario, DESTINO, RETIRO, true);
+        String deRetiro = correo.ultimo().codigo();
+        assertThat(desafio.validar(usuario, "CORREO", deRetiro)).isFalse();
+        assertThat(desafio.entregaPorCorreoConfirmada(usuario)).isFalse();
+        assertThat(desafio.validarPara(RETIRO, usuario, "CORREO", deRetiro)).isTrue();
     }
 
     @Test

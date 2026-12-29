@@ -1808,6 +1808,18 @@ services:
           host: aportaya-redis
           port: 6379
           timeout: 1000
+    - name: pre-function
+      config:
+        access:
+        - 'local v = kong.request.get_headers()["x-request-id"]
+
+          if v == nil then return end
+
+          if type(v) == "string" and ((#v == 36 and v:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#v == 32 and v:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+          then return end
+
+          kong.service.request.clear_header("X-Request-Id")'
+        - kong.service.set_timeouts(3000, 75000, 75000)
   - name: nucleo-financiero--pagos-de-prueba
     paths:
     - ~/api/v1(?<camino>/pagos\-de\-prueba(?:/.*)?)$

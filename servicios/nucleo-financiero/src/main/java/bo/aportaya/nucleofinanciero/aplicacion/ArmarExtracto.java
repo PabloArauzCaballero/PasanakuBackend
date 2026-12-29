@@ -40,7 +40,7 @@ public class ArmarExtracto {
     private static final CodigoError TODAVIA_SIN_CUENTA = CodigoError.de(15, 10);
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private static final int SEGUNDOS_DE_LECTURA = 20;
+    static final int SEGUNDOS_DE_LECTURA = 20;
 
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
@@ -117,7 +117,7 @@ public class ArmarExtracto {
                     llegaAHoy
                             ? Optional.of(new SaldoDeHoy(guardada.disponible(), guardada.retenido()))
                             : Optional.empty(),
-                    libro.hayDiasSinCerrar(dsl, cuentaId, desde, hasta),
+                    libro.hayDiasSinCerrar(dsl, cuentaId, apertura, desde, hasta),
                     desde.isBefore(apertura) ? Optional.of(apertura) : Optional.empty(),
                     contradiccion);
         });

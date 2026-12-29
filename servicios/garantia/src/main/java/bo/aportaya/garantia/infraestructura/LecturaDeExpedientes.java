@@ -68,11 +68,20 @@ public class LecturaDeExpedientes {
                         f.get("fecha_hora", OffsetDateTime.class)));
     }
 
+    /** Un expediente anulado ya no espera respuesta de nadie. */
+    private static Condition sinAnular(String registroId) {
+        return DSL.condition(
+                "NOT EXISTS (SELECT 1 FROM garantia.historial_estado_incumplimiento h WHERE h.registro_id = "
+                        + registroId + " AND h.estado_nuevo = 'ANULADO_POR_ERROR')");
+    }
+
     /** Cuantos descargos esperan resolucion. */
     public long contarDescargosPendientes(DSLContext dsl) {
         return dsl.fetchCount(
                 DSL.table(DSL.name("garantia", "descargo_participante")),
-                DSL.field("estado", String.class).in("PRESENTADO", "EN_ANALISIS"));
+                DSL.field("estado", String.class)
+                        .in("PRESENTADO", "EN_ANALISIS")
+                        .and(sinAnular("descargo_participante.registro_id")));
     }
 
     /** La cola de P-12, del mas antiguo al mas reciente, con desempate estable por id. */
@@ -94,7 +103,7 @@ public class LecturaDeExpedientes {
                 .from(d)
                 .join(r)
                 .on(rId.eq(dRegistro))
-                .where(dEstado.in("PRESENTADO", "EN_ANALISIS"))
+                .where(dEstado.in("PRESENTADO", "EN_ANALISIS").and(sinAnular("d.registro_id")))
                 .orderBy(dPresentado.asc(), dId.asc())
                 .limit(limite)
                 .offset(desplazamiento)
@@ -109,8 +118,9 @@ public class LecturaDeExpedientes {
                         f.get(dPresentado)));
     }
 
-    private static final Condition SIN_RESOLVER =
-            de("a", "estado", String.class).in("PRESENTADA", "ADMITIDA", "EN_REVISION");
+    private static final Condition SIN_RESOLVER = de("a", "estado", String.class)
+            .in("PRESENTADA", "ADMITIDA", "EN_REVISION")
+            .and(sinAnular("r.id"));
     private static final Field<OffsetDateTime> PRESENTADA_EN = de("a", "presentada_en", OffsetDateTime.class);
     private static final Field<UUID> APELACION_ID = de("a", "id", UUID.class);
 

@@ -14,6 +14,7 @@ import '../../dominio/cu13_consultar_saldo.dart';
 import 'lista_de_movimientos.dart' show FilaDeMovimiento;
 import '../../navegacion/escritorio/corte.dart';
 import '../escritorio/tabla_de_movimientos.dart';
+import 'lectura_del_periodo.dart';
 import 'movimientos_del_periodo.dart';
 import 'textos.dart';
 
@@ -46,7 +47,13 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    final lectura = ref.watch(movimientosBilleteraProvider(widget.cuentaId));
+    final lectura = ref.watch(
+      lecturaDelPeriodoProvider((
+        cuentaId: widget.cuentaId,
+        desde: widget.desde,
+        hasta: widget.hasta,
+      )),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -86,13 +93,16 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
               hasta: widget.hasta,
               filtro: _filtro,
             );
+            final corta = r.corta;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (dias.isEmpty)
-                  const EstadoVacio(
+                  EstadoVacio(
                     icono: IconosDeMarca.sinDatos,
-                    mensaje: TextosBilletera.sinMovimientosConEseFiltro,
+                    mensaje: corta
+                        ? TextosBilletera.periodoSinCargar
+                        : TextosBilletera.sinMovimientosConEseFiltro,
                   )
                 // H7: en la web de escritorio, una tabla con la fecha en su columna.
                 else if (esEscritorio(context))
@@ -118,11 +128,7 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
                     for (final MovimientoBilletera m in d.filas)
                       FilaDeMovimiento(movimiento: m),
                   ],
-                if (lecturaPudoQuedarCorta(
-                  r.movimientos,
-                  limite: 100,
-                  desde: widget.desde,
-                ))
+                if (corta && dias.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: Espacio.s3),
                     child: Text(

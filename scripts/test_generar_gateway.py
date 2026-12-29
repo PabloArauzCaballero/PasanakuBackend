@@ -802,6 +802,15 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
         self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
         self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # El pre-function de una route solo puede ser el mismo codigo mas la espera larga, tambien por huella.
+        espera = re.search(r'^local HUELLA_ESPERA_LARGA = "([0-9a-f]{32})"', guardia, re.M).group(1)
+        self.assertEqual(hashlib.md5(gg.ESPERA_LARGA.encode("utf-8")).hexdigest(), espera)
+        propios = [p for s in self.desplegado["services"] for x in [s, *s["routes"]] for p in x.get("plugins", [])]
+        propios += [p for r in self.desplegado["routes"] for p in r.get("plugins", [])]
+        propios = [p for p in propios if p["name"] == "pre-function"]
+        self.assertTrue(propios)
+        for p in propios:
+            self.assertEqual(p, {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID, gg.ESPERA_LARGA]}})
         # H3.S2.M8: el post-function global del error del borde, con ESTE codigo en ESTAS dos fases (por huella).
         huellas = dict(re.findall(r'^  (header_filter|body_filter) = "([0-9a-f]{32})"', guardia, re.M))
         self.assertEqual(globales["post-function"], {"name": "post-function", "config": {
@@ -1147,6 +1156,15 @@ class GenerarGatewayTest(unittest.TestCase):
         for config in (self.local, self.test, self.desplegado):
             ruta = next(r for r in config["routes"] if r["name"] == "gateway--version")
             self.assertEqual(json.loads(ruta["plugins"][0]["config"]["body"])["contrato"], compilada)
+
+    def test_el_borde_espera_al_extracto_mas_de_lo_que_tarda_el_servidor(self):
+        """CU-15: el servidor arma el PDF en hasta 60 s; un corte antes es un error de algo que se iba a entregar."""
+        for config in (self.local, self.test, self.desplegado):
+            codigo = _plugins(_rutas(config)["nucleo-financiero--extractos"][1])["pre-function"]["access"]
+            # Reemplaza a la global en esta route: tiene que seguir validando el X-Request-Id.
+            self.assertEqual(codigo[0], gg.VALIDAR_X_REQUEST_ID)
+            espera = int(re.search(r"set_timeouts\(\d+, \d+, (\d+)\)", codigo[1]).group(1))
+            self.assertGreater(espera, 60000)
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

@@ -67,6 +67,9 @@ CREATE INDEX IF NOT EXISTS ix_factura_proveedor_estado
 CREATE INDEX IF NOT EXISTS ix_pago_a_proveedor_factura_proveedor_id
   ON erp.pago_a_proveedor (factura_proveedor_id);
 
+CREATE INDEX IF NOT EXISTS ix_pago_a_proveedor_cuenta_de_proveedor_id
+  ON erp.pago_a_proveedor (cuenta_de_proveedor_id);
+
 CREATE INDEX IF NOT EXISTS ix_cuenta_por_cobrar_origen_tipo
   ON erp.cuenta_por_cobrar (origen_tipo);
 

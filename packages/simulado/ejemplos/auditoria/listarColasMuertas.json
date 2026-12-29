@@ -8,6 +8,8 @@
       "estado": 200,
       "cuerpo": {
         "disponible": true,
+        "recortada": false,
+        "ultimosPorParticion": 100,
         "mensajes": [
           {
             "topico": "topico",
@@ -26,6 +28,8 @@
       "estado": 200,
       "cuerpo": {
         "disponible": false,
+        "recortada": false,
+        "ultimosPorParticion": 100,
         "mensajes": []
       }
     },
@@ -33,6 +37,8 @@
       "estado": 200,
       "cuerpo": {
         "disponible": true,
+        "recortada": false,
+        "ultimosPorParticion": 100,
         "mensajes": [
           {
             "topico": "topico",

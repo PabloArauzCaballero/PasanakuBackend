@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CuentasDeProveedorRepositorio {
 
-    /** Las ultimas, de la mas nueva a la mas vieja. El numero cifrado no sale de la base. */
+    /** Las ultimas, de la mas nueva a la mas vieja. El numero cifrado no sale del servicio. */
     public List<CuentaBancaria> ultimas(DSLContext dsl, UUID terceroId, UUID sesion) {
         return dsl.fetch(
                         """
@@ -68,6 +68,18 @@ public class CuentasDeProveedorRepositorio {
                 datos.motivo(),
                 propuestaPor,
                 ahora);
+    }
+
+    /** El numero cifrado, solo para cotejarlo dentro del servicio. */
+    public Optional<String> cifrado(DSLContext dsl, UUID terceroId, UUID cuentaId) {
+        return dsl
+                .fetch(
+                        "SELECT numero_cuenta_cifrado FROM erp.cuenta_de_proveedor WHERE id = ? AND tercero_comercial_id = ?",
+                        cuentaId,
+                        terceroId)
+                .stream()
+                .findFirst()
+                .map(f -> f.get(0, String.class));
     }
 
     /** Falso si no es de ese proveedor, no existe o ya se respondio. */

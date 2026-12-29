@@ -97,6 +97,19 @@ class BitacoraDeErroresSinContenidoWebTest {
     }
 
     @Test
+    @DisplayName("rechaza: una regla de negocio deja su codigo; el texto y el detalle son de quien pidio")
+    void reglaDeNegocioSinTexto() throws Exception {
+        mvc.perform(get("/ensayo/regla-de-negocio").with(Sesiones.como("PARTICIPANTE", CON_PERMISO)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.mensaje").value("El aporte no cubre la obligacion."));
+
+        assertThat(todoLoEscrito())
+                .contains("AP-CU21-03")
+                .doesNotContain("no cubre la obligacion")
+                .doesNotContain("35.00");
+    }
+
+    @Test
     @DisplayName("rechaza: ni el mensaje ni la pila de una excepcion de la base viajan como throwable del evento")
     void sinThrowableAdjunto() throws Exception {
         mvc.perform(get("/ensayo/restriccion-desconocida").with(Sesiones.como("PARTICIPANTE", CON_PERMISO)))

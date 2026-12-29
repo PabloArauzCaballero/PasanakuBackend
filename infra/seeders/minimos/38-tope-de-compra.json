@@ -1,0 +1,25 @@
+{
+  "descripcion": "Tope de compra inicial (CU-211, R-CTB-55/56): desde este importe, inclusive, la compra lleva la segunda aprobación de Dirección.",
+  "entorno": "minimo",
+  "estado": "catalogo-interno",
+  "nota": "Procedencia: decisión del dueño del 2026-12-27, «desde Bs 10.000», informada por quien coordina el trabajo. Va sin autor (provisorio): rige solo, y cualquier tope que después proponga y confirme una persona le gana. La segunda corrida no inserta nada.",
+  "bloques": [
+    {
+      "tabla": "tope_de_compra",
+      "conflicto": [
+        "id"
+      ],
+      "filas": [
+        {
+          "id": "7f0d6a52-3c1e-4b8a-9a51-1c6b9e2d4f10",
+          "monto": 10000.0,
+          "moneda": "BOB",
+          "vigente_desde": "2026-12-27",
+          "provisorio": true,
+          "motivo": "Decisión del dueño (2026-12-27): desde Bs 10.000 se exige la segunda aprobación de Dirección",
+          "propuesto_en": "2026-12-27T00:00:00-04:00"
+        }
+      ]
+    }
+  ]
+}

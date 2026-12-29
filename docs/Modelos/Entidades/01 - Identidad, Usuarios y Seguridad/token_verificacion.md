@@ -7,7 +7,7 @@ clase: TokenVerificacion
 modulo: "01 — Identidad, Usuarios y Seguridad"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 31
+columnas: 33
 fk_salientes: 4
 fk_entrantes: 11
 append_only: false
@@ -52,6 +52,8 @@ append_only: false
 | `clicks` | SMALLINT | — | sí | NULL, subtipo ENLACE |
 | `familia_id` | UUID | — | sí | NULL, subtipo REFRESCO |
 | `rotado_de_id` | UUID | FK | sí | FK, NULL, subtipo REFRESCO |
+| `proposito_operacion` | VARCHAR(35) | — | sí | NULL, subtipo OTP |
+| `huella_operacion` | VARCHAR(64) | — | sí | NULL, subtipo OTP |
 
 ## Reglas del catálogo
 

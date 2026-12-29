@@ -111,6 +111,15 @@ CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_rol_id
 CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_propuesta_por
   ON identidad.solicitud_cambio_rol (propuesta_por);
 
+CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_usuario_id
+  ON identidad.excepcion_segregacion (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_excepcion_segregacion_rol_id
+  ON identidad.excepcion_segregacion (rol_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_de_acceso_codigo
+  ON identidad.decision_de_acceso (codigo);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_servicio_usuario_id
   ON identidad.cuenta_servicio (usuario_id);
 

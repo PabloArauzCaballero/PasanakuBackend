@@ -10,7 +10,12 @@
     },
     "moneda": {},
     "retirados": {},
-    "sinNuevaEntrega": {},
+    "sinNuevaEntrega": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "turnos": {}
   },
   "required": [

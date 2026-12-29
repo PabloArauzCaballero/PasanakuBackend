@@ -760,7 +760,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Resolver la habilitación y el identificador de organizador del usuario autenticado\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarHabilitacionPersonal` |\n| **Ruta** | `GET /api/v1/organizadores/usuarios/{usuarioId}/habilitacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Resolver la habilitación y el identificador de organizador del usuario autenticado\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarHabilitacionPersonal` |\n| **Ruta** | `GET /api/v1/organizadores/usuarios/{usuarioId}/habilitacion` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1095,7 +1095,7 @@
           ],
           "variable": []
         },
-        "description": "## RETIRADA (D25) · Bandeja del backoffice con las solicitudes de habilitación, de la más antigua a la más nueva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `listarBandejaDeHabilitaciones` |\n| **Ruta** | `GET /api/v1/organizadores/postulaciones/bandeja` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Bandeja del backoffice con las solicitudes de habilitación, de la más antigua a la más nueva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `listarBandejaDeHabilitaciones` |\n| **Ruta** | `GET /api/v1/organizadores/postulaciones/bandeja` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1236,7 +1236,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Expediente completo de una solicitud (backoffice)\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarExpedienteDeHabilitacion` |\n| **Ruta** | `GET /api/v1/organizadores/postulaciones/{solicitudId}/expediente` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Expediente completo de una solicitud (backoffice)\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarExpedienteDeHabilitacion` |\n| **Ruta** | `GET /api/v1/organizadores/postulaciones/{solicitudId}/expediente` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1310,7 +1310,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Backoffice aprueba o rechaza con motivo; la resolución es idempotente y se conserva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `resolverHabilitacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/resolucion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Backoffice aprueba o rechaza con motivo; la resolución es idempotente y se conserva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `resolverHabilitacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/resolucion` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1384,7 +1384,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Backoffice confirma o revoca una habilitación ya aprobada, con una decisión nueva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `revisarHabilitacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/revision` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Backoffice confirma o revoca una habilitación ya aprobada, con una decisión nueva\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `revisarHabilitacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/revision` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1458,7 +1458,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Aprobar la postulacion y crear al organizador\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarPostulacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/aprobacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Aprobar la postulacion y crear al organizador\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarPostulacion` |\n| **Ruta** | `POST /api/v1/organizadores/postulaciones/{solicitudId}/aprobacion` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1604,7 +1604,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Habilitar tras completar la capacitacion\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `habilitarOrganizador` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/habilitacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Habilitar tras completar la capacitacion\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `habilitarOrganizador` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/habilitacion` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1677,7 +1677,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Emitir el contrato de organizador\n\nCU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `emitirContrato` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/contratos` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Emitir el contrato de organizador\n\nCU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `emitirContrato` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/contratos` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1825,7 +1825,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Rescindir el contrato\n\nCU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `rescindirContrato` |\n| **Ruta** | `POST /api/v1/organizadores/contratos/{contratoId}/rescision` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Rescindir el contrato\n\nCU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `rescindirContrato` |\n| **Ruta** | `POST /api/v1/organizadores/contratos/{contratoId}/rescision` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1898,7 +1898,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Evaluar el desempeno de un periodo\n\nCU-92 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU92-06 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `evaluarDesempeno` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/evaluaciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Evaluar el desempeno de un periodo\n\nCU-92 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU92-06 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `evaluarDesempeno` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/evaluaciones` |\n| **Permiso** | `BACKOFFICE` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

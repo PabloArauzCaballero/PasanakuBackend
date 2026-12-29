@@ -22,6 +22,9 @@ const POR_CODIGO: Readonly<Record<string, { mensaje: string; campo?: CampoDeGobi
   'AP-CU08-13': { mensaje: 'La fecha de nacimiento tiene que ser real: no puede faltar ni ser futura.', campo: 'fechaNacimiento' },
   'AP-CU08-14': { mensaje: 'El personal interno tiene que ser mayor de 18 años: revisá la fecha de nacimiento.', campo: 'fechaNacimiento' },
   'AP-CU08-12': { mensaje: 'No pudimos seguir el listado desde donde estaba. Volvé a la primera página.' },
+  'AP-CU08-21': { mensaje: 'Ese conflicto no admite una excepción temporal. Elegí otro rol o revocá antes el que choca.', campo: 'rol' },
+  'AP-CU08-22': { mensaje: 'Esta excepción ya no está vigente: la resolvió otra persona o venció. Actualizá la lista.' },
+  'AP-CU08-23': { mensaje: 'El plazo tiene que ser futuro y de 24 horas como máximo.', campo: 'vigencia' },
   // CU-135 (GU-16): roles personalizados
   'AP-CU135-01': { mensaje: 'El código va en mayúsculas, sin espacios, de 3 a 30 caracteres, y no puede empezar con SERVICIO_. El nombre es obligatorio.', campo: 'rol' },
   'AP-CU135-02': { mensaje: 'Ya hay un rol con ese código. Elegí otro.', campo: 'rol' },
