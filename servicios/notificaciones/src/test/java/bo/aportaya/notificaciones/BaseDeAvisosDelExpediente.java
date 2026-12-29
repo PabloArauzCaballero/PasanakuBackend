@@ -85,7 +85,7 @@ abstract class BaseDeAvisosDelExpediente extends BaseDeMovimientos {
                 expediente);
     }
 
-    private JsonNode constancia(UUID expediente) throws Exception {
+    JsonNode constancia(UUID expediente) throws Exception {
         assertThat(constancias(expediente)).isEqualTo(1);
         return new ObjectMapper()
                 .readTree(dslFixtura
