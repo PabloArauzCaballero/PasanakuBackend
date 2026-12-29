@@ -29,9 +29,10 @@ public class CierreDeAportesRepositorio {
         return dsl.fetchOne(
                         """
                         SELECT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso e
-                                        WHERE e.reembolso_id = ? AND e.estado_nuevo = 'EJECUTADO' AND e.ejecutado_por = ?)
+                                        WHERE e.reembolso_id = ? AND e.estado_nuevo IN ('APROBADO', 'EJECUTADO')
+                                          AND e.ejecutado_por = ?)
                            AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso d
-                                            WHERE d.reembolso_id = ? AND d.estado_anterior = 'EJECUTADO')
+                                            WHERE d.reembolso_id = ? AND d.estado_nuevo = 'RECHAZADO')
                         """,
                         reembolsoId,
                         usuarioId,
@@ -53,6 +54,25 @@ public class CierreDeAportesRepositorio {
                         pagoId,
                         estado)
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /** El libro confirmo: de {@code APROBADO} a {@code EJECUTADO}. {@code false} si ya no estaba aprobado. */
+    public boolean confirmar(DSLContext dsl, UUID reembolsoId, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        INSERT INTO aportes.historial_estado_reembolso
+                            (id, reembolso_id, estado_anterior, estado_nuevo, ejecutado_por, fecha_hora)
+                        SELECT gen_random_uuid(), r.id, 'APROBADO', 'EJECUTADO', NULL, ?::timestamptz
+                          FROM aportes.reembolso r
+                         WHERE r.id = ?
+                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
+                                          WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                        r.estado) = 'APROBADO'
+                        ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
+                        """,
+                        ahora,
+                        reembolsoId)
+                == 1;
     }
 
     /** Pasa a {@code RECHAZADO} por el sistema y dice por que, si sigue en {@code desde}. {@code false} si ya habia cambiado. */

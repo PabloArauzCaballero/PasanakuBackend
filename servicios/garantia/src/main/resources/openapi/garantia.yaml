@@ -34,6 +34,13 @@
 #   AP-CU25-16  CUOTA_NO_EXIGIBLE     · declarar un atraso: la gracia de la cuota no termino, o no tiene saldo (422)
 #   AP-CU25-17  PAGO_CONFIRMANDOSE    · declarar un atraso: hay un pago de esa cuota esperando el debito (409, temporal)
 #   AP-CU25-19  DEUDA_SIN_CONFIRMAR   · avisar de nuevo: todavia no se confirmo que esa cuota se deba (409, temporal)
+#   AP-CU25-22  EXPEDIENTE_TERMINADO  · anular: el expediente ya termino (409)
+#   AP-CU25-23  DINERO_YA_MOVIDO      · anular: ya hubo cobertura o deuda por ese expediente (422)
+#   AP-CU25-24  ES_SU_EXPEDIENTE      · anular: la persona del expediente no propone ni decide (422)
+#   AP-CU25-25  MISMA_PERSONA         · anular: quien propuso no puede confirmar (422)
+#   AP-CU25-26  SIN_PROPUESTA         · anular: esa propuesta no existe o ya se decidio (409)
+#   AP-CU25-27  PROPUESTA_PENDIENTE   · anular: ya hay una propuesta sin decidir (409)
+#   AP-CU25-28  SIN_SEGUNDO_FACTOR    · anular: confirmar exige el segundo factor atado a ese expediente e importe (422)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -103,7 +110,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.8.0
+  version: 6.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -162,6 +169,17 @@ info:
     que ya se leia. Ningun campo cambia. `aportes` se publica antes que `garantia`: sin la fecha, 503 AP-CU25-12.
     Con un pago de esa cuota confirmandose, 409 AP-CU25-17: es temporal, y si el pago falla se puede declarar.
     Si el expediente anterior de esa cuota se anulo por error nuestro, se abre otro que lo reemplaza (`reemplazaA`).
+
+    6.0.0 (2026-12-27), INCOMPATIBLE (96.4.1): `confirmarAnulacion` exige el segundo factor de quien confirma. El cuerpo
+    pasa a `EntradaConfirmacionDeAnulacion` (`propuestaId` y `evidenciaMfa`): sin evidencia, o con una que no es de ese
+    acto, expediente e importe, responde 422 AP-CU25-28 y no cambia nada. Proponer y rechazar quedan igual. Sin periodo
+    de convivencia: la anulacion (5.9.0) no llego a ningun entorno desplegado y su unico cliente es el backoffice.
+
+    5.9.0 (2026-12-27), aditivo · Cumplimiento anula un expediente de mora con dos personas: `consultarAnulacion`,
+    `proponerAnulacion`, `confirmarAnulacion`, `rechazarAnulacion` y `listarAnulacionesPendientes` son nuevas. Confirmada,
+    el expediente queda `ANULADO_POR_ERROR`, se levanta su restriccion y, si era por un atraso, sale
+    `garantia.atraso_desestimado` con `origen: ANULACION`. Las colas de descargos y apelaciones dejan de listar los
+    anulados, y resolver uno de ellos responde 422 AP-CU25-06.
 
     4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
@@ -364,6 +382,141 @@ paths:
         '400': { description: pagina o limite fuera de su dominio }
         '401': { description: Sin sesion }
         '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+
+  /incumplimientos/anulaciones:
+    get:
+      operationId: listarAnulacionesPendientes  # CU-25
+      summary: Las anulaciones propuestas que esperan a una segunda persona, de la mas antigua a la mas reciente
+      description: >-
+        No trae a la persona del expediente ni quien propuso: `esMia` dice si la propuso quien pregunta. No lista
+        expedientes terminados ni el propio. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 1 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Una pagina de propuestas sin decidir
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAnulacionesPendientes' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+
+  /incumplimientos/{expedienteId}/anulacion:
+    get:
+      operationId: consultarAnulacion   # CU-25
+      summary: La anulacion de un expediente
+      description: >-
+        Si se puede proponer, por que no, y la propuesta sin decidir. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Como queda la anulacion de ese expediente para quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeAnulacion' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
+
+  /incumplimientos/{expedienteId}/anulacion/propuesta:
+    post:
+      operationId: proponerAnulacion   # CU-25
+      summary: Pedir que se anule un expediente
+      description: >-
+        No cambia el estado ni publica nada. Repetir la misma propuesta por la misma persona devuelve la que hay.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPropuestaDeAnulacion' }
+      responses:
+        '200':
+          description: Como queda la anulacion de ese expediente para quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeAnulacion' }
+        '400': { description: Cuerpo invalido }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
+        '409': { $ref: '#/components/responses/ConflictoDeAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/anulacion/confirmacion:
+    post:
+      operationId: confirmarAnulacion   # CU-25
+      summary: Confirmar la anulacion propuesta por otra persona
+      description: >-
+        Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo
+        factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeAnulacion' }
+      responses:
+        '200':
+          description: Como queda la anulacion de ese expediente para quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeAnulacion' }
+        '400': { description: Cuerpo invalido }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
+        '409': { $ref: '#/components/responses/ConflictoDeAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/anulacion/rechazo:
+    post:
+      operationId: rechazarAnulacion   # CU-25
+      summary: Rechazar (o retirar) una anulacion propuesta
+      description: >-
+        La descarta una sola persona; quien la propuso puede retirarla. El expediente no cambia.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeAnulacion' }
+      responses:
+        '200':
+          description: Como queda la anulacion de ese expediente para quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeAnulacion' }
+        '400': { description: Cuerpo invalido }
+        '401': { description: Sin sesion }
+        '403': { description: Sin el permiso INCUMPLIMIENTO_RESOLVER }
+        '404': { description: El expediente no existe (AP-CU25-02) }
+        '409': { $ref: '#/components/responses/ConflictoDeAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}:
     get:
@@ -1108,6 +1261,80 @@ components:
         pagina: { type: integer }
         limite: { type: integer }
         total:  { type: integer, format: int64 }
+    EntradaPropuestaDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300, pattern: '.*\S.*', description: Sin datos personales. }
+    EntradaDecisionDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [propuestaId]
+      properties:
+        propuestaId: { type: string, format: uuid }
+    EntradaConfirmacionDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [propuestaId]
+      properties:
+        propuestaId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto
+            CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda.
+    PropuestaDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [propuestaId, motivo, propuestaEn, esMia]
+      properties:
+        propuestaId: { type: string, format: uuid }
+        motivo:      { type: string }
+        propuestaEn: { type: string, format: date-time }
+        esMia:       { type: boolean }
+    EstadoDeAnulacion:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, anulado, impedimento, propuesta]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        anulado:      { type: boolean }
+        impedimento:
+          type: [string, 'null']
+          enum: [ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, null]
+          description: Por que no se puede anular; null si se puede.
+        propuesta:
+          oneOf:
+            - $ref: '#/components/schemas/PropuestaDeAnulacion'
+            - type: 'null'
+          description: La que espera decision; null si no hay.
+    ResumenDeAnulacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, tipo, severidad, montoInvolucrado, motivo, propuestaEn, esMia]
+      properties:
+        expedienteId:     { type: string, format: uuid }
+        codigoExpediente: { type: string }
+        tipo:             { type: string }
+        severidad:        { type: string }
+        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
+        motivo:           { type: string }
+        propuestaEn:      { type: string, format: date-time }
+        esMia:            { type: boolean }
+    PaginaDeAnulacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ResumenDeAnulacionPendiente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
     PaginaDeExpedientesSinAviso:
       type: object
       additionalProperties: false
@@ -1595,6 +1822,11 @@ components:
       description: >-
         La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
         reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ConflictoDeAnulacion:
+      description: El estado de la anulacion cambio (409)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

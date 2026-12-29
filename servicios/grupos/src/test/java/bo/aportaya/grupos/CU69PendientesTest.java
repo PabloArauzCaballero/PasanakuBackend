@@ -73,7 +73,11 @@ class CU69PendientesTest extends BaseDeCU69 {
         UUID delPrimero = invitar(grupo, primero, "+59176000105", false).invitacionId();
         UUID delSegundo = invitar(grupo, segundo, "+59176000106", false).invitacionId();
 
-        assertThat(pendientes(grupo, primero, 50)).extracting(InvitacionVigente::id).containsExactly(delPrimero);
-        assertThat(pendientes(grupo, segundo, 50)).extracting(InvitacionVigente::id).containsExactly(delSegundo);
+        assertThat(pendientes(grupo, primero, 50))
+                .extracting(InvitacionVigente::id)
+                .containsExactly(delPrimero);
+        assertThat(pendientes(grupo, segundo, 50))
+                .extracting(InvitacionVigente::id)
+                .containsExactly(delSegundo);
     }
 }

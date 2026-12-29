@@ -81,7 +81,42 @@ public final class VistasDeSoporte {
             OffsetDateTime proximoVencimientoEn,
             boolean vencido,
             boolean cuentaSuspendida,
-            Boolean referenciaVerificada) {}
+            Boolean referenciaVerificada,
+            VistaPropuesta propuesta) {
+
+        /** Sin reclamo de entrega no hay propuesta. */
+        public VistaEnAtencion(
+                VistaTicket comun,
+                UUID personaId,
+                String prioridad,
+                VistaOperador operador,
+                long version,
+                OffsetDateTime vencePrimeraRespuestaEn,
+                OffsetDateTime primeraRespuestaEn,
+                OffsetDateTime venceResolucionEn,
+                OffsetDateTime proximoVencimientoEn,
+                boolean vencido,
+                boolean cuentaSuspendida,
+                Boolean referenciaVerificada) {
+            this(
+                    comun,
+                    personaId,
+                    prioridad,
+                    operador,
+                    version,
+                    vencePrimeraRespuestaEn,
+                    primeraRespuestaEn,
+                    venceResolucionEn,
+                    proximoVencimientoEn,
+                    vencido,
+                    cuentaSuspendida,
+                    referenciaVerificada,
+                    null);
+        }
+    }
+
+    /** La resolucion de un reclamo de entrega que espera a otra persona (CU-162). Solo la ve el backoffice. */
+    public record VistaPropuesta(String resolucion, String motivo, boolean esMia, OffsetDateTime propuestaEn) {}
 
     public record VistaAdjunto(UUID id, String tipoDetectado, long bytes) {}
 

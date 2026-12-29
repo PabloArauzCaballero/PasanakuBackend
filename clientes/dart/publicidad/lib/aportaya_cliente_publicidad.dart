@@ -80,6 +80,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_pieza.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_producto_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_publicacion.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_rechazo.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_reclamo_de_entrega.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_representante_legal.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_resena.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_respuesta_resena.dart';
@@ -159,6 +160,7 @@ export 'package:aportaya_cliente_publicidad/src/model/propuesta_de_destino.dart'
 export 'package:aportaya_cliente_publicidad/src/model/publicacion_del_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/publico_de_anuncio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/punto_de_tendencia.dart';
+export 'package:aportaya_cliente_publicidad/src/model/reclamo_de_venta.dart';
 export 'package:aportaya_cliente_publicidad/src/model/representacion.dart';
 export 'package:aportaya_cliente_publicidad/src/model/resena_publica.dart';
 export 'package:aportaya_cliente_publicidad/src/model/resolver_correccion_de_factura_request.dart';

@@ -1,0 +1,50 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarConflictoDeRol",
+  "metodo": "get",
+  "ruta": "/roles/excepciones/conflicto",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "pares": [
+          {
+            "permisoUno": "permisoUno",
+            "permisoOtro": "permisoOtro",
+            "admiteExcepcion": true
+          }
+        ],
+        "admiteExcepcion": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "pares": [],
+        "admiteExcepcion": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "pares": [
+          {
+            "permisoUno": "permisoUno",
+            "permisoOtro": "permisoOtro",
+            "admiteExcepcion": true
+          }
+        ],
+        "admiteExcepcion": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-17",
+        "mensaje": "Fecha de nacimiento invalida",
+        "detalle": {},
+        "trazaId": "traza-consultarConflictoDeRol-rechazo"
+      }
+    }
+  }
+}

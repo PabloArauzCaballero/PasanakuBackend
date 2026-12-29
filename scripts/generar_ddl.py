@@ -100,6 +100,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("orden_cobro", "monto_comision"),
     # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
     ("ticket_atencion", "cuenta_suspendida"),
+    # 2026-12-27 · E13 (H1.S2.M4): si el par admite excepcion temporal. FALSE en los de antes: nunca, hasta que la semilla diga.
+    ("par_incompatible", "admite_excepcion"),
 }
 
 COLUMNAS_AGREGADAS = {
@@ -112,6 +114,19 @@ COLUMNAS_AGREGADAS = {
     ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
     ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · CU-162: el reclamo de entrega de una compra. NULL en las que no tienen.
+    ("compra_a_aliado", "reclamo_id"),
+    ("compra_a_aliado", "reclamo_motivo"),
+    ("compra_a_aliado", "reclamo_abierto_por"),
+    ("compra_a_aliado", "reclamo_abierto_en"),
+    ("compra_a_aliado", "reclamo_responder_hasta"),
+    ("compra_a_aliado", "reclamo_decision"),
+    ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
+    ("reclamo_entrega", "propuesta_resolucion"),
+    ("reclamo_entrega", "propuesta_motivo"),
+    ("reclamo_entrega", "propuesta_por"),
+    ("reclamo_entrega", "propuesta_en"),
     # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
     # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
     ("rol", "clase_catalogo"),
@@ -232,6 +247,8 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-27 · a que cuenta del proveedor salio cada transferencia. NULL en efectivo, cheque y en los pagos de antes: no
     # se guardaba, y no se inventa.
     ("pago_a_proveedor", "cuenta_de_proveedor_id"),
+    # 2026-12-27 · cuando se cargo la factura (R-CTB-55): la pone la base. NULL en las de antes.
+    ("factura_proveedor", "cargada_en"),
     ("anulacion_de_documento", "sin_otra_persona"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
@@ -484,6 +501,8 @@ TIPOS_AMPLIADOS = {
 # Textos que se alargan: (tabla, columna) -> largo nuevo. Alargar un VARCHAR no reescribe la tabla ni pierde nada.
 LARGOS_AMPLIADOS = {
     ("hecho_contable_recibido", "hecho"): 30,
+    # El NIT del negocio admite 30 (socio_comercial.numero_documento) y el control lo copia.
+    ("cribado_de_socio", "documento"): 30,
 }
 COMENTARIO_AGREGADA = {}
 # (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
@@ -543,6 +562,7 @@ VALORES = {
 
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
+    ("decision_de_anulacion", "decision"): ["CONFIRMADA", "RECHAZADA"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,

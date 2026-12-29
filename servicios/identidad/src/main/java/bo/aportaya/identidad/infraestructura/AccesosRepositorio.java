@@ -46,7 +46,7 @@ public class AccesosRepositorio {
     public List<Par> paresIncompatibles(DSLContext dsl) {
         var a = PERMISO.as("pa");
         var b = PERMISO.as("pb");
-        return dsl.select(a.CODIGO, b.CODIGO)
+        return dsl.select(a.CODIGO, b.CODIGO, PAR_INCOMPATIBLE.ADMITE_EXCEPCION)
                 .from(PAR_INCOMPATIBLE)
                 .join(a)
                 .on(a.ID.eq(PAR_INCOMPATIBLE.PERMISO_A_ID))
@@ -54,8 +54,8 @@ public class AccesosRepositorio {
                 .on(b.ID.eq(PAR_INCOMPATIBLE.PERMISO_B_ID))
                 .orderBy(a.CODIGO, b.CODIGO)
                 .fetch(r -> r.value1().compareTo(r.value2()) <= 0
-                        ? new Par(r.value1(), r.value2())
-                        : new Par(r.value2(), r.value1()));
+                        ? new Par(r.value1(), r.value2(), r.value3())
+                        : new Par(r.value2(), r.value1(), r.value3()));
     }
 
     public Set<String> permisosDelRol(DSLContext dsl, UUID rolId) {

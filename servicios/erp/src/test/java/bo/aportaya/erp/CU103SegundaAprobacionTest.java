@@ -164,6 +164,18 @@ class CU103SegundaAprobacionTest extends EscenarioDeCompraGrande {
         assertThat(enLista(otra).compraPartida()).as("la anulada no suma").isNull();
     }
 
+    @Test
+    @DisplayName(
+            "Dadas dos compras del mismo proveedor cargadas la misma semana con fechas de emisión alejadas · Cuando"
+                    + " se aprueba la segunda · Entonces pide la segunda aprobación")
+    void partidaPorElDiaDeCarga() {
+        cargada("3000.00");
+        UUID otra = transaccion
+                .execute(t -> facturaCU.registrar(factura("2000.00", enPeriodo(3)), cargador))
+                .facturaId();
+        assertThat(primera(otra)).isTrue();
+    }
+
     @RepeatedTest(5)
     @DisplayName("concurrencia: dos personas firman a la vez, queda una y un solo hecho para el libro")
     void dosFirmas() {

@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.aplicacion.CU162ReclamoDeEntrega;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
 import bo.aportaya.publicidad.socios.aplicacion.EntregasDelSocio;
@@ -13,10 +14,12 @@ import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaConfirmacionDeEntrega;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeSucursal;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaOrdenDeFotos;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaReclamoDeEntrega;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSucursal;
 import bo.aportaya.publicidad.web.generado.modelo.FotoDeProducto;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeFotos;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeSucursales;
+import bo.aportaya.publicidad.web.generado.modelo.ReclamoDeVenta;
 import bo.aportaya.publicidad.web.generado.modelo.Sucursal;
 import bo.aportaya.publicidad.web.generado.modelo.VentaDelSocio;
 import java.util.List;
@@ -53,6 +56,22 @@ public abstract class RutasDeEntregasYSucursales implements SociosApi {
         this.cu168 = cu168;
         this.fotos = fotos;
         this.imagenes = imagenes;
+    }
+
+    private ObjectProvider<CU162ReclamoDeEntrega> reclamos;
+
+    @Autowired
+    public void conReclamos(ObjectProvider<CU162ReclamoDeEntrega> reclamos) {
+        this.reclamos = reclamos;
+    }
+
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    public ResponseEntity<ReclamoDeVenta> reclamarEntregaDeVenta(
+            UUID socioId, UUID compraId, UUID idempotencyKey, EntradaReclamoDeEntrega cuerpo) {
+        Traza.marcarCasoDeUso("CU-162", compraId.toString());
+        var r = reclamos.getObject().reclamar(socioId, compraId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.ok(new ReclamoDeVenta(r.reclamoId(), r.compraId(), r.responderHasta()));
     }
 
     /** Si la sesion trae el permiso del operador: las rutas del portal lo admiten como alternativo (RolesDelSocio). */

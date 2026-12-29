@@ -28,6 +28,7 @@ dependencies {
 
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
+    implementation(libs.spring.boot.oauth2)     // CU-25: leer la evidencia del segundo factor
     implementation(libs.spring.boot.validation)
     implementation(libs.jooq)
     implementation(libs.kafka)

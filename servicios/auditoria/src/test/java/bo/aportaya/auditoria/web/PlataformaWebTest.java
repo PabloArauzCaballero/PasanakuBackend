@@ -114,6 +114,17 @@ class PlataformaWebTest {
     }
 
     @Test
+    @DisplayName("invalido · con el permiso de auditoria solo, despliegues y respaldos responden 403")
+    void auditoriaNoAbreSistemas() throws Exception {
+        for (String ruta : new String[] {"/plataforma/despliegues", "/plataforma/respaldos"}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
+                            .with(Sesiones.como("CONTABILIDAD", "AUDITORIA_LEER")))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(consultar);
+    }
+
+    @Test
     @DisplayName("correcto · listados con TABLERO_SISTEMAS_VER: forma del contrato, opcionales ausentes")
     void listados() throws Exception {
         var t = OffsetDateTime.parse("2026-12-12T10:00:00Z");

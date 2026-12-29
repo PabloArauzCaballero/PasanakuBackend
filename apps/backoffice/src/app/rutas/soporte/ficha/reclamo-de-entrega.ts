@@ -5,7 +5,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { Tarjeta } from '@aportaya/ui/tarjeta/tarjeta'
-import type { Reclamo } from '../dominio/cu161-tickets'
+import type { Propuesta, Reclamo } from '../dominio/cu161-tickets'
 import { RECLAMOS, textosDeSoporte } from '../textos'
 
 /**
@@ -29,7 +29,16 @@ import { RECLAMOS, textosDeSoporte } from '../textos'
           @if (r.terminadoEn; as fin) { <div><dt>{{ t.termino }}</dt><dd><ap-fecha [iso]="fin" /></dd></div> }
         </dl>
         @if (abierto()) {
-          @if (esMio()) {
+          @if (propuesta(); as p) {
+            <ap-alerta tono="aviso">{{ t.propuesta[p.resolucion] }} {{ t.falta }}</ap-alerta>
+            <p class="dicho">{{ p.motivo }}</p>
+            @if (puedeConfirmar() && !p.esMia) {
+              <div class="acciones">
+                <ap-boton (pulsado)="decidir.emit('CONFIRMAR')">{{ t.confirmar }}</ap-boton>
+                <ap-boton (pulsado)="decidir.emit('RECHAZAR')">{{ t.rechazar }}</ap-boton>
+              </div>
+            } @else { <p class="suave">{{ t.confirma }}</p> }
+          } @else if (esMio()) {
             @if (enPlazo()) { <ap-alerta tono="info">{{ t.enPlazo }}</ap-alerta> }
             <div class="acciones">
               <ap-boton [deshabilitado]="enPlazo()" (pulsado)="decidir.emit('NEGOCIO')">{{ t.negocio }}</ap-boton>
@@ -56,7 +65,9 @@ export class ReclamoDeEntrega {
   readonly reclamo = input.required<Reclamo>()
   readonly esMio = input(false)
   readonly ahora = input.required<number>()
-  readonly decidir = output<'NEGOCIO' | 'CLIENTE'>()
+  readonly propuesta = input<Propuesta | undefined>(undefined)
+  readonly puedeConfirmar = input(false)
+  readonly decidir = output<'NEGOCIO' | 'CLIENTE' | 'CONFIRMAR' | 'RECHAZAR'>()
   protected readonly abierto = computed(() => this.reclamo().estado === 'ESPERANDO_CLIENTE' || this.reclamo().estado === 'EN_REVISION')
   /** No se decide contra alguien a quien no se escuchó: ni contestó ni se le pasó el plazo. */
   protected readonly enPlazo = computed(() => this.reclamo().estado === 'ESPERANDO_CLIENTE' && this.ahora() <= Date.parse(this.reclamo().venceRespuestaEn))

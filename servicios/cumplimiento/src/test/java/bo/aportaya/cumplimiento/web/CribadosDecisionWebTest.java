@@ -74,7 +74,7 @@ class CribadosDecisionWebTest {
         when(decidir.resolver(eq(CRIBADO), eq("DESCARTADA"), any(), any(), any()))
                 .thenReturn(Optional.of(ficha("DESCARTADA", 1, CREADO.plusHours(1))));
 
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("DESCARTADA"))
                 .andExpect(jsonPath("$.resueltoEn").exists())
@@ -85,13 +85,13 @@ class CribadosDecisionWebTest {
     @DisplayName("cuatro ojos: quien intervino recibe 403 AP-CU143-18; si no se sabe, 503 con Retry-After")
     void cuatroOjos() throws Exception {
         when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(new CU143DecidirCoincidencia.Intervino());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-18"));
         Mockito.reset(decidir);
         when(decidir.resolver(any(), any(), any(), any(), any()))
                 .thenThrow(new CU143DecidirCoincidencia.NoSeSupoQuienIntervino());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-08"))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
@@ -105,7 +105,7 @@ class CribadosDecisionWebTest {
         String valido = "{\"datos\":[\"DOMICILIO\"],\"fundamento\":\"Falta comparar el domicilio\"}";
         when(decidir.pedirDatos(eq(CRIBADO), eq(java.util.List.of("DOMICILIO")), any(), any()))
                 .thenReturn(Optional.of(ficha("COINCIDENCIA_POTENCIAL", 1, null)));
-        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"));
         Mockito.clearInvocations(decidir);
@@ -114,7 +114,7 @@ class CribadosDecisionWebTest {
             "{\"datos\":[\"PORQUE_ESTA_EN_LA_LISTA\"],\"fundamento\":\"Falta comparar el domicilio\"}",
             "{\"datos\":[\"DOMICILIO\"]}"
         }) {
-            mvc.perform(pedirDatosCon(invalido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+            mvc.perform(pedirDatosCon(invalido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                     .andExpect(status().isBadRequest());
         }
         mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
@@ -136,7 +136,7 @@ class CribadosDecisionWebTest {
             "liberar una confirmada: 200 al oficial, 403 AP-CU143-18 si es parte del negocio; 400 sin motivo, 403 a los demas y 401 sin sesion")
     void liberar() throws Exception {
         String cuerpo = "{\"fundamento\":\"Resolucion judicial sintetica\",\"evidencia\":\"Expediente 1\"}";
-        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         when(decidir.liberar(eq(CRIBADO), any(), any(), any()))
                 .thenReturn(Optional.of(new FichaDeCribado(
                         CRIBADO, SOCIO, "CONFIRMADA", 1, "DOBLE-DECLARADO-A2-11", true, CREADO, CREADO, CREADO)))

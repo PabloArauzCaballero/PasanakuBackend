@@ -67,14 +67,16 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.56.0
+  version: 3.57.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.56.0 (2026-12-27) · CU-149. `registrarCuentaBancariaDeSocio`: la confirmacion de un usuario del socio va con el proposito
-    CAMBIO_CUENTA y ligada a esa cuenta (ver la operacion). El operador del KYB no cambia. Necesita identidad 2.43.0.
+    3.57.0 (2026-12-27) · CU-149. `registrarCuentaBancariaDeSocio`: la confirmacion de un usuario del socio va con el proposito
+    CAMBIO_CUENTA y ligada a esa cuenta (ver la operacion). El operador del KYB no cambia. Necesita identidad 2.45.0.
 
+    3.56.0 (2026-12-27) · ADITIVO (CU-13). Los movimientos de la billetera aceptan `desde`, `hasta` y `antesDe`, y la respuesta trae
+    `siguiente` cuando quedan movimientos mas viejos.
     3.55.0 (2026-12-27) · ADITIVO (condicion 194). `cerrarClaveDeBilletera` y `cerrarClaveDeRetiroDeSocio`: quien no recibio respuesta
     pregunta con la misma `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Toda operacion con una clave cerrada
     responde 409 AP-CU00-06, y ese rechazo es definitivo: se puede empezar de nuevo con otra clave.
@@ -411,6 +413,21 @@ paths:
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 5 }
+        - name: desde
+          in: query
+          required: false
+          description: 3.56.0 · primer día del período, hora de Bolivia, incluido.
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          required: false
+          description: 3.56.0 · último día del período, hora de Bolivia, incluido.
+          schema: { type: string, format: date }
+        - name: antesDe
+          in: query
+          required: false
+          description: 3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue.
+          schema: { type: string, format: uuid }
       responses:
         '200':
           description: Movimientos recientes y saldos posteriores del libro
@@ -2277,10 +2294,10 @@ paths:
       summary: Sumas y saldos del periodo, en CSV
       description: >-
         Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por
-        moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.
+        moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.
       parameters:
-        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: desde, in: query, required: true, description: Primer dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
       responses:
         '200':
           description: El archivo
@@ -2304,13 +2321,14 @@ paths:
       operationId: exportarMayor # CU-193 (3.51.0)
       summary: El mayor de una cuenta en el periodo, en CSV
       description: >-
-        Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas,
+        Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el
+        CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas,
         AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige
         CONTABILIDAD_ERP_REPORTES.
       parameters:
         - { name: cuentaCodigo, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 20 } }
-        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: desde, in: query, required: true, description: Primer dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
       responses:
         '200':
           description: El archivo
@@ -2592,7 +2610,7 @@ paths:
       operationId: explicarCasoContable
       summary: Explicar que paso
       description: >-
-        El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.
+        El caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -2614,7 +2632,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin el rol CONTABILIDAD ni TESORERIA
+          description: Sin CONTABILIDAD_CASOS_EXPLICAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2623,7 +2641,7 @@ paths:
       operationId: devolverCasoContable
       summary: Devolver la explicacion con un motivo
       description: >-
-        El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.
+        El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -2648,7 +2666,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU230-03 ES_LA_MISMA_PERSONA
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin CONTABILIDAD_CASOS_RESOLVER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2657,7 +2675,7 @@ paths:
       operationId: cerrarCasoContable
       summary: Cerrar un caso explicado
       description: >-
-        Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.
+        Lo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -2677,7 +2695,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU230-03 ES_LA_MISMA_PERSONA · AP-CU230-04 LA_DIFERENCIA_SIGUE
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin CONTABILIDAD_CASOS_RESOLVER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -4919,6 +4937,10 @@ components:
         movimientos:
           type: array
           items: { $ref: '#/components/schemas/MovimientoBilletera' }
+        siguiente:
+          type: string
+          format: uuid
+          description: 3.56.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`.
     MovimientoBilletera:
       type: object
       additionalProperties: false

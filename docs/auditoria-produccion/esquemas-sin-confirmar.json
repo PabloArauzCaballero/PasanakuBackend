@@ -14,10 +14,9 @@
  "a_mano_sin_comparar": [
   "aportes.reembolso_atendido_por_reversa",
   "entregas.desembolso_acreditado",
-  "garantia.incumplimiento_declarado",
   "notificaciones.aviso_guardado",
   "nucleo_financiero.retencion_ejecutada",
   "nucleo_financiero.retencion_liberada"
  ],
- "tope_a_mano_sin_comparar": 6
+ "tope_a_mano_sin_comparar": 5
 }

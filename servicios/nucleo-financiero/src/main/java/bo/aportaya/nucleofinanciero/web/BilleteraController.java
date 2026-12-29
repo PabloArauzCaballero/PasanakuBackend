@@ -117,11 +117,13 @@ public class BilleteraController extends RutasDeRetirosPropios {
     @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
-    public ResponseEntity<ListaMovimientosBilletera> listarMovimientosBilletera(UUID cuentaId, Integer limite) {
+    public ResponseEntity<ListaMovimientosBilletera> listarMovimientosBilletera(
+            UUID cuentaId, Integer limite, java.time.LocalDate desde, java.time.LocalDate hasta, UUID antesDe) {
         Traza.marcarCasoDeUso("CU-13", cuentaId.toString());
         var delegado = sesion.permisos().contains("BILLETERA_VER_TERCEROS"); // D2
-        var salida =
-                consultasDeMovimientos.ejecutar(cuentaId, limite, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
+        var periodo = new ConsultarMovimientosBilletera.Periodo(desde, hasta, antesDe);
+        var salida = consultasDeMovimientos.ejecutar(
+                cuentaId, limite, periodo, sesion.actual(), delegado, OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(MapeoDeBilletera.movimientos(salida));
     }
 

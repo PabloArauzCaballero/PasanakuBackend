@@ -1,0 +1,35 @@
+{
+ "productor": "garantia",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-25: se anulo (con dos personas) un expediente por atraso. notificaciones se lo dice a la persona solo si antes le aviso la apertura; con DESCARGO y APELACION no hace nada, esos ya tienen su aviso. El texto dice que anular no cancela la cuota, sin afirmar si esta pendiente: el evento no lo dice. Productor: ResueltoAFavor.",
+ "topico": "aportaya.garantia.atraso_desestimado",
+ "tipo": "garantia.atraso_desestimado",
+ "agregado": "registro_incumplimiento",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "expedienteId": "uuid",
+  "obligacionId": "uuid de la cuota atrasada; notificaciones no lo usa",
+  "usuarioId": "uuid de la persona del expediente",
+  "origen": "DESCARGO | APELACION | ANULACION"
+ },
+ "consumidorExige": [
+  "expedienteId",
+  "usuarioId",
+  "origen"
+ ],
+ "ejemplo": {
+  "expedienteId": "e6000000-0000-4000-8000-000000000261",
+  "obligacionId": "e6000000-0000-4000-8000-000000000262",
+  "usuarioId": "e6000000-0000-4000-8000-000000000263",
+  "origen": "ANULACION"
+ },
+ "garantias": [
+  "uno por expediente, en la misma transaccion que lo resuelve (outbox)",
+  "puede llegar mas de una vez: notificaciones avisa una sola"
+ ]
+}

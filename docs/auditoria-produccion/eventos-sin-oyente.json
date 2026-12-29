@@ -21,10 +21,6 @@
   "nucleo_financiero.liberacion_firmada": "Rastro de quién firmó la liberación de un retiro de negocio y qué declaró (condiciones 133 y 188). El despacho lee la orden, no este evento; nadie tiene que actuar."
  },
  "falta_oyente": {
-  "conversaciones.reclamo_de_entrega_resuelto": {
-   "duena": "E3 · publicidad",
-   "que_falta": "publicidad tiene que oírlo y pedirle al núcleo pagar al negocio o liberar al cliente (CU-162). Hasta entonces la decisión de soporte no mueve dinero."
-  },
   "grupos.retiro_liquidado": {
    "duena": "E11 · grupos",
    "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."
@@ -183,21 +179,9 @@
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."
   },
-  "publicidad.reclamo_de_entrega_abierto": {
-   "duena": "E3 · publicidad",
-   "que_falta": "Lo emite una rama de E3 que todavía no entró. El oyente espera."
-  },
-  "publicidad.reclamo_de_entrega_cerrado": {
-   "duena": "E3 · publicidad",
-   "que_falta": "publicidad todavía no lo emite. El oyente de conversaciones espera (CU-162). notificaciones espera otro nombre, _terminado: E3 define cuál queda."
-  },
   "publicidad.reclamo_de_entrega_respondido": {
    "duena": "E3 · publicidad",
    "que_falta": "publicidad todavía no lo emite. El oyente de conversaciones espera (CU-162)."
-  },
-  "publicidad.reclamo_de_entrega_terminado": {
-   "duena": "E3 · publicidad",
-   "que_falta": "Lo emite una rama de E3 que todavía no entró. El oyente espera."
   },
   "publicidad.venta_en_local": {
    "duena": "E3 · publicidad",

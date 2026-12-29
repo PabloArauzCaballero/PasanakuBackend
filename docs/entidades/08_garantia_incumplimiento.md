@@ -275,6 +275,26 @@ la fecha más tardía: es la última que se le mostró a la persona.
 
 ---
 
+### `PropuestaDeAnulacion` / `propuesta_de_anulacion` — **append-only**
+
+**Qué es.** El pedido de una persona de Cumplimiento de anular un expediente, con su motivo. No cambia el estado ni se comunica.
+
+**Para qué sirve (negocio).** Anular cierra el caso a favor de la persona imputada y no se deshace: por eso nadie lo hace solo.
+
+**Por qué debe existir.** Sin la propuesta guardada no se puede demostrar quién pidió la anulación, cuándo ni por qué.
+
+---
+
+### `DecisionDeAnulacion` / `decision_de_anulacion` — **append-only**
+
+**Qué es.** La respuesta a una propuesta: confirmada por otra persona, o rechazada. Una por propuesta.
+
+**Para qué sirve (negocio).** Solo una confirmación de alguien distinto de quien propuso anula el expediente.
+
+**Por qué debe existir.** Es la prueba de las dos personas, y la base la exige antes de dejar escribir la anulación.
+
+---
+
 ### `AccesoDePersona` / `acceso_de_persona` — **append-only**
 
 **Qué es.** Lo que `identidad` avisa sobre la cuenta de una persona: desde cuándo entra completa, entra solo a
