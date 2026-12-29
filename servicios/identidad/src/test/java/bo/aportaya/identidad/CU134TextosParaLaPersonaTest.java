@@ -148,7 +148,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "rechaza · R-SEG-34: una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
+            "rechaza · R-SEG-35: una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
     void unaAclaracionReiniciaElPlazo() {
         UUID analista = persona();
         UUID ana = persona();
@@ -178,7 +178,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         assertThat(rechazaLaBase(
                         "UPDATE identidad.texto_de_medida_cuenta SET texto = texto || ' .' WHERE expediente_medida_cuenta_id = ?",
                         id))
-                .contains("R-SEG-34");
+                .contains("R-SEG-35");
     }
 
     @Test

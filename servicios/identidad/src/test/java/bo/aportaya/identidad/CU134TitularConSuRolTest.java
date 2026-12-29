@@ -86,7 +86,7 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
         assertThat(apelada.expediente().estado()).isEqualTo("EN_APELACION");
 
         for (Vista v : List.of(leida, contestada, decidida, apelada)) {
-            // 2.45.0: el motivo es el texto claro escrito para ella, nunca la nota del personal; la linea de tiempo no
+            // 2.47.0: el motivo es el texto claro escrito para ella, nunca la nota del personal; la linea de tiempo no
             // va.
             assertThat(v.expediente().motivo()).isNotBlank().doesNotContain("Hallazgo documentado");
             assertThat(v.expediente().fundamentoDecision()).isNull();

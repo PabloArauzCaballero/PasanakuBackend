@@ -4033,7 +4033,7 @@ ALTER TABLE expediente_medida_cuenta
   ADD CONSTRAINT ck_expediente_medida_firme_confirmada CHECK (
         firme_en IS NULL OR resultado_decision = 'CONFIRMADA');
 
--- R-SEG-34 · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
+-- R-SEG-35 · lo que se le dice a la persona lo revisa otra, y una vez revisado no cambia
 --
 -- El texto se escribe solo si el caso no tiene relación con Cumplimiento. Después de revisado, una aclaración es otra fila.
 ALTER TABLE texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS ck_texto_de_medida_solo_si_se_puede;
@@ -4054,7 +4054,7 @@ BEGIN
         IS DISTINCT FROM
         (OLD.id, OLD.expediente_medida_cuenta_id, OLD.tipo, OLD.relacion_con_cumplimiento, OLD.escrito_por, OLD.escrito_en)
      OR NEW.texto IS DISTINCT FROM OLD.texto THEN
-    RAISE EXCEPTION 'R-SEG-34: un texto para la persona no se edita; se agrega una aclaracion';
+    RAISE EXCEPTION 'R-SEG-35: un texto para la persona no se edita; se agrega una aclaracion';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -4064,7 +4064,7 @@ CREATE TRIGGER tg_texto_de_medida_no_se_edita
   BEFORE UPDATE ON texto_de_medida_cuenta
   FOR EACH ROW EXECUTE FUNCTION fn_seg_texto_de_medida_no_se_edita();
 
--- R-SEG-35 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
+-- R-SEG-36 · el mismo hecho del mismo mensaje se anota una vez, y solo un rechazo dice de dónde salió.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_hecho_del_aviso_de_medida
   ON hecho_del_aviso_de_medida (mensaje_id, hecho);
 ALTER TABLE hecho_del_aviso_de_medida DROP CONSTRAINT IF EXISTS ck_hecho_del_aviso_fuente;

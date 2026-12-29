@@ -73839,7 +73839,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Ubicación: query",
-          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)"
+          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.47.0)"
         }
       ]
     },

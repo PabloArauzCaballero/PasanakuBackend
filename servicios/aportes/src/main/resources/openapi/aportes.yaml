@@ -81,12 +81,12 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.17.0
+  version: 4.19.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    4.17.0 (2026-12-29, ROMPE) · `generarObligacionesDelPeriodo` exige `motivo` (10 a 500 caracteres) y lo deja en la bitacora.
+    4.19.0 (2026-12-29, ROMPE) · `generarObligacionesDelPeriodo` exige `motivo` (10 a 500 caracteres) y lo deja en la bitacora.
     No tiene pantalla: la usan los ensayos y quien opera a mano.
     4.16.0 (2026-12-27, compatible) · `cerrarClaveDePagoDeCuota` (condicion 194): quien no recibio respuesta pregunta con la misma
     `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Pagar con una clave cerrada responde 409 AP-CU00-06, y ese

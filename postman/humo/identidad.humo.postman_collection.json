@@ -29723,7 +29723,7 @@
                 {
                   "key": "socioComercialId",
                   "value": "{{socioComercialId}}",
-                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.47.0)",
                   "disabled": false
                 }
               ]
@@ -29822,7 +29822,7 @@
                 {
                   "key": "socioComercialId",
                   "value": "{{socioComercialId}}",
-                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.47.0)",
                   "disabled": false
                 }
               ]
@@ -29887,7 +29887,7 @@
                 {
                   "key": "socioComercialId",
                   "value": "{{socioComercialId}}",
-                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.45.0)",
+                  "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.47.0)",
                   "disabled": false
                 }
               ]
