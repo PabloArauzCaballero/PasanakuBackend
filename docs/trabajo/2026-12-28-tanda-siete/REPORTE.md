@@ -1,10 +1,9 @@
 # Reporte — séptima tanda a `dev`
 
-> **AVANCE: 7 / 11 — 63,6 %.** La primera CI completa (`52570433877`) dio cuatro fallas. Las cuatro tienen arreglo; el de Kong
-> falta verlo con la imagen real, en la segunda corrida.
+> **AVANCE: 11 / 11 — 100,0 %.** Fusionada a `dev` en `cbc1d724d` (#1213) con la CI completa en verde sobre `ed537ea0e`.
 
 - Fecha: 2026-12-28 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-ensayo-septima-20261227`
-- Peldaño: compila (3) para el conjunto; las pruebas dirigidas del servidor pasan.
+- Peldaño: probado (4), con la CI completa en verde. No se levantó en TEST.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,26 +15,16 @@
 | H1.S1.M3d | Las cuatro rutas nuevas, declaradas en las salidas de dinero | `:plataforma:comun-pruebas:contractTest` | en verde |
 | H1.S1.M3e | Devolver y pagar una compra a la vez: una gana y la otra recibe `AP-CU13-03` | `integrationTest --tests '*CU13ReclamoDeCompraCarreraTest'` | sin el arreglo, `AP-BD-05`; con él, 5 de 5, dos corridas |
 | H1.S1.M3f | `CU50Test.compensa` ya no depende de la fecha de hoy | integración dirigida `CU13*`, `CU50*`, `CU15ComprobarExtracto` | 177 pruebas, 0 fallas |
+| H1.S1.M3 | Las pruebas pasan sobre el último commit | CI `52583351102` | en verde |
+| H1.S1.M3c | La guardia de Kong admite solo la espera larga del extracto | paso 6k de la CI | en verde |
+| H1.S1.M4 | CI completa | `52583351102` y Bóveda `52583352236` | en verde |
+| H1.S1.M5 | Fusionada con visto bueno sobre el SHA | REST con `sha` | `cbc1d724d` |
 
 ## A medias
-### H1.S1.M3 — Pruebas locales
-- Qué anda: `testClasses`, `spotlessCheck`, `testBarrido`, `webTest` y `comun-pruebas` (2.896 pruebas, 0 fallas); los 33 verificadores;
-  `regenerar.sh` completo sin diferencias; análisis, formato y accesibilidad de la app.
-- Qué no anda: 16 pruebas de la app comparan imágenes generadas en Linux y en Mac difieren en píxeles. Ninguna falla es de comportamiento.
-- Qué falta exactamente: que la CI repita todo sobre el último commit. En la primera corrida backoffice y app pasaron en Linux.
-- Dónde quedó: rama del ensayo; compila.
-
-### H1.S1.M3c — Guardia de Kong
-- Qué anda: admite solo la espera larga del extracto; 10 casos en un intérprete de Lua y 43 pruebas del generador.
-- Qué no anda: nada observado; no se ejercitó con la imagen de producción.
-- Qué falta exactamente: el paso 6k de la CI.
-- Dónde quedó: `1f5b51300`.
+ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M4 | TODO | la corrida del PR |
-| H1.S1.M5 | TODO | visto bueno de las revisoras y CI en verde |
+ninguno
 
 ## Choques resueltos en la unión
 - La alarma de cargo bajo su mínimo pasa a `ALR-79` (`ALR-78` es la de huella de documento).
