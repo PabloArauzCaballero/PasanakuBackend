@@ -213,7 +213,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PROVEEDOR_MENSAJERIA_DECIDIR', 'Aprobar o rechazar el cambio de proveedor que propuso otra persona', 'proveedor_mensajeria', 'DECIDIR', FALSE, 'MEDIO', FALSE),
   ('REPUTACION_CALCULAR', 'Registrar eventos de reputacion, recalcular puntajes, tomar instantaneas y evaluar insignias', 'reputacion', 'CALCULAR', FALSE, 'MEDIO', TRUE),
   ('RESENA_MODERAR', 'Moderar una resena', 'resena', 'MODERAR', FALSE, 'MEDIO', FALSE),
-  ('RECLAMO_DE_ENTREGA_CONFIRMAR', 'Confirmar, como segunda persona, el reclamo de una entrega publicitaria', 'reclamo_entrega', 'CONFIRMAR', TRUE, 'ALTO', TRUE)
+  ('RECLAMO_DE_ENTREGA_CONFIRMAR', 'Confirmar, como segunda persona, el reclamo de una entrega publicitaria', 'reclamo_entrega', 'CONFIRMAR', TRUE, 'ALTO', TRUE),
+  ('BITACORA_RESERVADA_LEER', 'Ver en la bitácora los registros reservados de Cumplimiento', 'bitacora_evento', 'LEER', TRUE, 'ALTO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -635,7 +636,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_PARAMETRO_DECIDIR')),
-  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR'))
+  ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_CONSULTAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'SUPERVISOR_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BITACORA_RESERVADA_LEER'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- Aprobar metas paso a tenerlo Direccion y pide dos personas para darlo: en una base ya sembrada la fila seguiria en MEDIO. Re-ejecutable.

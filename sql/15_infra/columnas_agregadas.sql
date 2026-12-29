@@ -60,6 +60,7 @@ ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS puesto_vigente_por UUID;
 COMMENT ON COLUMN catalogo.tarifario.puesto_vigente_por IS 'FK, NULL';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
+ALTER TABLE comun.bitacora_evento ADD COLUMN IF NOT EXISTS reservada BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE comun.registro_acceso_datos ADD COLUMN IF NOT EXISTS socio_afectado_id UUID;
 COMMENT ON COLUMN comun.registro_acceso_datos.socio_afectado_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE conversaciones.boleto_tiempo_real ADD COLUMN IF NOT EXISTS ambito VARCHAR(20);

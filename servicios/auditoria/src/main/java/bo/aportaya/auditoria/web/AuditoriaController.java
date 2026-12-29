@@ -155,7 +155,8 @@ public class AuditoriaController implements AuditoriaApi {
                 antesDe,
                 antesDeId,
                 sesion.actual(),
-                OrigenDeLaPeticion.ip());
+                OrigenDeLaPeticion.ip(),
+                veReservado());
         return ResponseEntity.ok(pagina);
     }
 
@@ -163,9 +164,14 @@ public class AuditoriaController implements AuditoriaApi {
     @Permiso("AUDITORIA_LEER")
     public ResponseEntity<EventoBitacora> consultarEventoBitacora(UUID id) {
         return bitacoraCasoDeUso
-                .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip())
+                .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip(), veReservado())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    /** Ademas de AUDITORIA_LEER. Sin el, lo reservado es como si no existiera: ni una fila, ni un 403. */
+    private boolean veReservado() {
+        return sesion.permisos().contains("BITACORA_RESERVADA_LEER");
     }
 
     // ==========================================

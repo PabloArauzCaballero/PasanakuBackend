@@ -88,6 +88,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     # 2026-12-25 · ADR-098: FALSE en las filas de antes; ninguna se publica a las areas, porque no contaban personas.
     ("indicador_kpi", "es_saldo"),
     ("indicador_kpi", "solo_libro"),
+    # 2026-12-26 · R-AUD-18: que filas de la bitacora piden otro permiso. FALSE en las de antes: la lectura las reconoce aparte.
+    ("bitacora_evento", "reservada"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion

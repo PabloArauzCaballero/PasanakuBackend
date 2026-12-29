@@ -1,0 +1,22 @@
+Unión de 7831a185d (séptima) — 2026-12-29, Mac, PostgreSQL 16 local sintética, sin Docker.
+
+scripts/regenerar.sh --rapido        -> "Todo al dia: no cambio ningun archivo generado." (salida 0)
+scripts/verificar_{seguridad,boveda,carriles,matriz_negativa,rol_real,identidad_local,eventos_sin_oyente,
+dinero_del_erp,porcentajes,tarifas,maqueta,criterios,narrativas,pruebas_web,contratos_limites},
+catalogo_de_servicios --verificar, generar_gateway --verificar, validar_flujos   -> sin fallas
+  (antes de corregir: "336 restricciones, son 337" y una prueba sin criterio en CU-58)
+
+gradlew spotlessCheck (auditoria, garantia, notificaciones y plataforma)          -> sin fallas
+garantia  test          GuardiaDelModeloATest 5/0 · ArquitecturaTest 6/0
+garantia  contractTest  ModeloACompletoContratoTest 4/0 · RestriccionVigenteProductorContratoTest 6/0
+garantia  webTest       AnulacionDeExpedienteWebTest 3/0 · CobranzaControllerWebTest 16/0
+garantia  integrationTest (cada clase sobre una base recién creada y sembrada)
+          CUCoberturaYAnulacionTest 15/0 · CU25AnulacionTest · CU25AnulacionEnColasTest
+          · CU25AnulacionConSegundoFactorTest · CU27ConsultarRestriccionTest · CUCoberturaAutomaticaTest  -> OK
+auditoria webTest       BitacoraController 7/0 · ReportesHistorial 7/0 · ReportesLibro 2/0 · IndicadoresPermisos 22/0
+auditoria integrationTest  CU58BitacoraReservada 5/0 · CU58 8/0 · Rechazos 10/0 · Historial 5/0 · EntregarArchivo 6/0
+          · DescargaAjena 1/0 · BitacoraDeAccesos 5/0 · Paginacion 1/0 · TableroDeSistemasRolReal 3/0 · CU58Semillas OK
+
+NO CORRIDAS (exigen Docker): notificaciones AvisoDeAnulacionRepositorioTest (6), AvisosDelExpedienteRepositorioTest (14),
+AvisosDeMedidaYDocumentosRepositorioTest (7), CU80AvisosDelExpedienteKafkaTest (1). Compilan.
+backoffice  ng test (sistemas/bitacora y nucleo/tareas): 5 archivos, 21 pruebas, 0 fallas · typecheck salida 0

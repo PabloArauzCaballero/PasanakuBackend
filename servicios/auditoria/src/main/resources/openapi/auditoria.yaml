@@ -9,10 +9,16 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.2.0
+  version: 2.0.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.0.0 (2026-12-29) · INCOMPATIBLE (96.4.1): en la bitacora, `secuencia` y `hashRegistro` dejan de ser
+    obligatorios y solo viajan con `BITACORA_RESERVADA_LEER`; las filas reservadas no se entregan sin ese permiso.
+    Motivo: con la secuencia o los hash se podia contar lo reservado. Unico consumidor: el backoffice, que cambia
+    en el mismo PR.
 
 servers:
   - url: /api/v1
@@ -82,6 +88,8 @@ paths:
         Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto
         (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer.
         Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
+        Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en
+        las demas no viajan `secuencia` ni los hash de la cadena.
       parameters:
         - name: entidad
           in: query
@@ -147,7 +155,7 @@ paths:
         '403':
           description: Sin permiso AUDITORIA_LEER
         '404':
-          description: Evento de bitacora no encontrado
+          description: Evento de bitacora no encontrado, o que pide BITACORA_RESERVADA_LEER y quien pregunta no lo tiene
 
   /auditoria/catalogos:
     get:
@@ -2569,10 +2577,10 @@ components:
     EventoBitacora:
       type: object
       additionalProperties: false
-      required: [id, secuencia, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
+      required: [id, entidad, entidadId, accion, origen, correlationId, fechaHora]
       properties:
         id: { type: string, format: uuid }
-        secuencia: { type: integer, format: int64 }
+        secuencia: { type: integer, format: int64, description: Solo con BITACORA_RESERVADA_LEER. }
         entidad: { type: string }
         entidadId: { type: string, format: uuid }
         accion: { type: string }
@@ -2586,8 +2594,8 @@ components:
         valorNuevo: { type: object }
         camposModificados: { type: string }
         motivo: { type: string }
-        hashRegistro: { type: string }
-        hashAnterior: { type: string }
+        hashRegistro: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
+        hashAnterior: { type: string, description: Solo con BITACORA_RESERVADA_LEER. }
         fechaHora: { type: string, format: date-time }
 
     CatalogoOperativoResumen:

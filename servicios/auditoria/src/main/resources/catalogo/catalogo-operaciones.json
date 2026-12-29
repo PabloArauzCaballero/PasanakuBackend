@@ -5207,7 +5207,7 @@
     "modulo": "bitacora",
     "cu": null,
     "proposito": "Consulta el registro inmutable del sistema (bitacora de auditoria)",
-    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.",
+    "explicacionNegocio": "Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`, `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia. Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer. Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER. Hay filas que ademas piden BITACORA_RESERVADA_LEER: sin el, no vienen, no se cuentan y por id responden 404; en las demas no viajan `secuencia` ni los hash de la cadena.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarBitacora`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -5391,9 +5391,9 @@
         {
           "nombre": "secuencia",
           "tipo": "integer (int64)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo secuencia de la operación"
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con BITACORA_RESERVADA_LEER."
         },
         {
           "nombre": "entidad",
@@ -5489,16 +5489,16 @@
         {
           "nombre": "hashRegistro",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo hashRegistro de la operación"
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con BITACORA_RESERVADA_LEER."
         },
         {
           "nombre": "hashAnterior",
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo hashAnterior de la operación"
+          "descripcion": "Solo con BITACORA_RESERVADA_LEER."
         },
         {
           "nombre": "fechaHora",
@@ -5554,7 +5554,7 @@
       {
         "codigo": "HTTP_404",
         "http": 404,
-        "condicion": "Evento de bitacora no encontrado",
+        "condicion": "Evento de bitacora no encontrado, o que pide BITACORA_RESERVADA_LEER y quien pregunta no lo tiene",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -49704,7 +49704,7 @@
     "modulo": "garantia",
     "cu": "CU-68",
     "proposito": "Si alguien esta en la lista de restriccion interna",
-    "explicacionNegocio": "La pregunta CU-68 de `grupos` antes de aceptar a alguien. La lista es de este servicio y nadie mas la puede leer (invariante 11).\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.",
+    "explicacionNegocio": "La pregunta CU-68: `grupos` la hace con el token de quien postula o acepta. Cada persona consulta SOLO lo suyo; por otra, 403 con cualquier rol y exista o no.\nDevuelve tambien cuanto tendria que pagar para salir: una restriccion sin salida es una condena, y quien consulta necesita poder decirle a la persona que hacer, no solo que no puede entrar.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarRestriccion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49816,6 +49816,12 @@
         "http": 200,
         "condicion": "La restriccion vigente, si la hay",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es la restriccion de quien pregunta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {

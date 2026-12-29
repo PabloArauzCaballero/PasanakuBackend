@@ -90,6 +90,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
 | R-AUD-16 | Los estados terminales de identidad y cumplimiento quedan sellados: un consentimiento revocado, un reporte regulatorio enviado y un caso LFT cerrado no se vuelven a escribir ni se borran; los intentos de validación, las aceptaciones de contrato y los envíos regulatorios son append-only | Ley 393 · ASFI (prueba ante el regulador) · regla 91.1.3 (F1.L4.M24) | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
 | R-AUD-17 | Un hecho grave que detecta el sistema tiene a lo sumo un incidente sin resolver | Regla 96.3 · que un aviso repetido no tape a los demás | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] |
+| R-AUD-18 | Toda fila de la bitácora que escribe el servicio de cumplimiento nace reservada, lo diga o no quien la escribe | Deber de reserva: que una fila nueva no quede a la vista por un olvido | [[CU-58 Definir, programar y exportar un reporte]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -184,6 +185,19 @@ BEGIN
       NEW.fecha_hora::text || NEW.hash_anterior, 'sha256'), 'hex');
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
+
+-- R-AUD-18 · lo que escribe cumplimiento nace reservado. Lo decide la base por el rol que escribe, y no cada INSERT. Otro
+-- servicio que anote algo reservado pone la marca él. No entra en el hash: la fórmula de la cadena no cambia. La
+-- condición va en el trigger y no en la función: la función corre como su dueño (03_permisos) y no sabría quién escribe.
+CREATE OR REPLACE FUNCTION fn_aud_reservar_lo_de_cumplimiento() RETURNS trigger AS $$
+BEGIN
+  NEW.reservada := true;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_bitacora_evento_reservada
+  BEFORE INSERT ON bitacora_evento
+  FOR EACH ROW WHEN (current_user = 'svc_cumplimiento') EXECUTE FUNCTION fn_aud_reservar_lo_de_cumplimiento();
 
 CREATE TRIGGER tg_bitacora_evento_hash
   BEFORE INSERT ON bitacora_evento
