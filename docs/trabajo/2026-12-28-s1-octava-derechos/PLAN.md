@@ -16,9 +16,10 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Traer fuentes y regenerar | sin conflictos | `verificar_boveda.py` → TODO OK | HECHO |
-| H1.S1.M2 | Esquema dos veces | ambas sin error | `psql -f sql/aplicar.sql` x2 | TODO |
-| H1.S1.M3 | Pruebas de auditoría | verdes | `gradlew :servicios:auditoria:test` | TODO |
-| H1.S1.M4 | Controles en rojo | fallan al quitar el arreglo | mutación dirigida | TODO |
-| H1.S1.M5 | Backoffice | verdes | specs de derechos y cumplimiento | TODO |
-| H1.S1.M6 | App | verdes | `flutter test` de mis datos y acceso | TODO |
+| H1.S1.M2 | Esquema dos veces | ambas sin error | `psql -f sql/aplicar.sql` x2 | HECHO |
+| H1.S1.M3 | Pruebas de auditoría | verdes | `gradlew :servicios:auditoria:test` | HECHO |
+| H1.S1.M4 | Controles en rojo | fallan al quitar el arreglo | mutación dirigida | HECHO |
+| H1.S1.M5 | Backoffice | verdes | specs de derechos y cumplimiento | HECHO |
+| H1.S1.M6 | App | verdes | `flutter test` de mis datos y acceso | HECHO |
 | H1.S1.M7 | Revisión de otra persona | veredicto | mensaje | TODO |
+| H1.S1.M8 | Traer la versión 3 del diseño del borrado (248) | el documento está y la bóveda cierra | `verificar_boveda.py` → 0 | HECHO |
