@@ -1,11 +1,11 @@
-# Plan — `tar` 8.1.6
+# Plan — `tar` 8.1.6 y `node-gyp` 13.2.0
 
 - Fecha: 2026-12-29 · Repos: PasanakuBackend · Predecesor: `2026-12-28-tanda-siete`
 - Resultado observable: el control de dependencias vulnerables vuelve a verde en `dev` y en todos los PR.
 - Kill-test: OSV-Scanner sigue nombrando `tar`.
 
 ## Alcance
-- IN: la resolución de `tar` en `package.json` y su entrada en `yarn.lock`.
+- IN: `tar` y `node-gyp`, su único consumidor: la resolución en `package.json` y sus dos entradas en `yarn.lock`.
 - OUT: cualquier otra dependencia.
 - Ambigüedades registradas: ninguna.
 
@@ -19,6 +19,7 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Resolver `tar` a 8.1.6 | solo cambia esa entrada | `git diff origin/dev -- package.json yarn.lock` | HECHO |
+| H1.S1.M1 | Resolver `tar` a 8.1.6 | solo cambian `tar` y `node-gyp` | `git diff origin/dev -- package.json yarn.lock` | HECHO |
 | H1.S1.M2 | 8.1.6 no tiene avisos | lista vacía | `POST api.osv.dev/v1/query` | HECHO |
+| H1.S1.M2a | `node-gyp` descarga las cabeceras con `tar` 8 (lo halló la revisora) | aparece `node_api.h` | `node-gyp install --devdir=<carpeta>` con 13.0.1 y con 13.2.0 | HECHO |
 | H1.S1.M3 | La CI pasa | en verde | corrida del PR | TODO |
