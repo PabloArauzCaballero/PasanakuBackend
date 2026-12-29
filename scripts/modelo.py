@@ -153,6 +153,11 @@ COMPARTIDAS_LECTURA = {
     "bitacora_evento": "auditoria",
 }
 
+# R-UIF-26 · Otra excepcion al invariante 11 que no es un GRANT: `cumplimiento.fn_uif_con_parte`
+# (SECURITY DEFINER, docs/Restricciones.md) mira `grupos.participante` y
+# `publicidad.representante_socio_comercial` y contesta solo si o no sobre un par de personas.
+# Solo la ejecuta svc_cumplimiento. Deuda declarada: a futuro, replica por evento (regla 98.1.1).
+
 # L13 (2026-12-12) · Lectura para los reportes de CU-58. `auditoria` corre las
 # `consulta_base` sembradas (infra/seeders/minimos/19-reportes-y-retencion.json) con
 # su propio `svc_auditoria` y la sesion del solicitante; sin estos GRANT la base

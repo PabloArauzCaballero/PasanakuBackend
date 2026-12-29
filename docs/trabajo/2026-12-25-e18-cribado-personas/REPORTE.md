@@ -26,7 +26,7 @@
 | H3.S1.M3 | El pozo que le toca espera, como con cualquier retención, y sale una sola orden por el neto cuando se levanta; la que ya salió no se toca | `:servicios:entregas:integrationTest --tests '*TurnoRetenido*'` | PASS, el mismo |
 | H3.S1.M5 | Un turno que espera se ve igual sin cuenta de cobro, sin proveedor, con una medida o sin salidas; la app avisa por la fecha, sin la causa | `*ReservaDelCribado*`, `mi_turno_llego_test.dart`, capturas miradas | PASS, `evidencia/H3.S1.M5.txt` |
 | H3.S1.M6 | De la identidad aprobada al aviso que leen los otros servicios, con el servicio entero, su rol de base y Kafka reales. Identidad, kyc y listas son dobles | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePuntaAPunta*'`, diez veces seguidas | PASS, `evidencia/H3.S1.M6.txt` |
-| H3.S1.M7 | Una coincidencia ya descartada no frena otra vez si nada cambió; si cambia la lista, la persona, su riesgo o pasan doce meses, se revisa. La base también lo comprueba (R-UIF-23) | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` | PASS, `evidencia/H3.S1.M7.txt` |
+| H3.S1.M7 | Vigencia de una decisión anterior, comprobada también por la base. Los parámetros los define Cumplimiento | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` | PASS, `evidencia/H3.S1.M7.txt` |
 | H3.S1.M8 | Quien cuenta plazos recibe si el de una persona está detenido, sin causa, y lo recibe otra vez cada día | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` | PASS, el mismo |
 | H3.S1.M9 | `inversiones` rechaza la orden en firme y no lo cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` | PASS, el mismo |
 | H3.S2.M1 | Otras áreas no pueden leer la causa: motivo único, bitácora sin detalle y tablas solo del sistema | `:servicios:auditoria:integrationTest`, `*SalidasFrenadas*`, `*TurnoRetenido*` | PASS, `evidencia/H4.S1.M2.txt` |
@@ -117,10 +117,10 @@ ninguna
 - Una aprobación sin fecha de resolución no cuenta como primera aprobación: esa persona se trataría como un alta.
 - Si dos oficiales comparan los conteos del control, la diferencia les dice que hay un caso de alguien cercano a uno de los dos, sin decir quién ni qué. Queda declarado.
 - Mientras `identidad` no emita su aviso, el único que apaga las salidas es este control: es condición para encenderlo, igual que el visto de Legal sobre el aviso antes de cargar.
-- `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
+- `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
-- El umbral de parecido de nombres (0,9) es una propuesta: lo fija Cumplimiento.
+- Los parámetros de comparación los define Cumplimiento.
 
 - Para que alguien vea el caso cuando el observado es el Oficial hace falta otra persona con el permiso: hoy es organización, no
   código. Los permisos propios (H4.S1.M3) se lo dan a dos cargos.

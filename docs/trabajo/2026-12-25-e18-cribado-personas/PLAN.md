@@ -25,7 +25,7 @@
 | D2 | Con la cuenta abierta, el efecto y la urgencia dependen de la fuerza de la coincidencia | Orquestadora, provisoria |
 | D3 | Los turnos que le toquen quedan retenidos y visibles para la operación | Orquestadora, provisoria |
 | D4 | Confirma o descarta una persona de Cumplimiento; libera otra distinta | Orquestadora |
-| D5 | Mismo número con otra extensión o complemento: a revisar, nunca se descarta sola | Orquestadora |
+| D5 | Comparación de documentos. Los parámetros los define Cumplimiento | Orquestadora |
 | D6 | El documento no sale de `kyc`: cumplimiento le manda los números de la lista, en tandas con tope, y `kyc` contesta ids de persona y si coincide el número o también la extensión. Con rastro | Orquestadora, a propuesta de E18 |
 | D7 | Lo pendiente se calcula (quién no tiene cribado con la versión vigente), no se anota: el mismo recorrido sirve para lo recién declarado y para una lista nueva | E18 |
 
@@ -33,11 +33,11 @@
 | D9 | Sin huella nueva la persona queda «documento sin comparar», contada en pantalla; nunca limpia. `kyc` caído deja el control pendiente | Orquestadora |
 | D11 | Hay un freno por control. Las salidas vuelven cuando no queda ninguno, y el aviso sale solo cuando eso cambia | E18 |
 | D12 | Permisos propios `CRIBADO_VER` y `CRIBADO_RESOLVER` (con segundo factor y motivo), con los códigos de E13, en lugar del cargo. La base comprueba además que `liberado_por` sea quien está en sesión | E13 y E18 |
-| D13 | Una decisión de descarte vale para el mismo registro de lista sin cambios y los mismos datos de la persona. Vence a los 12 meses o si sube su nivel de riesgo, y se anota cada vez que se aplica. Una confirmada nunca se libera sola | Orquestadora, provisoria |
+| D13 | Vigencia de una decisión anterior. Los parámetros los define Cumplimiento | Orquestadora |
 | D14 | La cuota del grupo también se frena y su plazo se detiene; de `aportes` y `garantia` se ocupa E4 con un evento neutro (condición 142) | Orquestadora |
 | D15 | Lo que ya está en el proveedor y las compras ya confirmadas se completan: son compromisos anteriores. Un retiro autorizado que no salió espera con su importe apartado | E18 |
 | D17 | En `entregas` la espera usa el estado, el código y el texto de la retención que ya existía: quien opera ve la entrega retenida y no la causa | E18 |
-| D18 | Para saber si coincide lo mismo se guarda un resumen con clave (`R-UIF-23`), no nombres ni documentos. Sin la clave, todo se revisa de nuevo. Quien vuelve a verificar su identidad se revisa siempre | E18 |
+| D18 | Cómo se reconoce una coincidencia ya revisada, sin guardar nombres ni documentos (`R-UIF-27`). Los parámetros los define Cumplimiento | Orquestadora |
 | D19 | El control de alta rige hasta el primer cribado hecho por una identidad aprobada, aunque un recorrido la haya alcanzado antes. Quien ya operaba al encender el control no pasa por él: lo dice la primera aprobación, que informa `kyc` (corregido por R1) | E18 |
 | D22 | Las aprobaciones anteriores a encender el control no frenan a nadie: a esas personas las alcanza el recorrido, que empieza solo contando. Pasar a aplicar no vuelve atrás; lo proponen y aprueban dos personas (R-UIF-25) | E18 |
 | D23 | «Comparte grupo» es estar o haber estado en uno; postularse o estar invitado no cuenta, para que nadie pueda apartar a un oficial creando el vínculo. «Comparte negocio» es representarlo o haberlo representado | E18, a confirmar con Cumplimiento |
@@ -55,11 +55,11 @@
 | # | Pregunta | Supuesto | A quién |
 |---|---|---|---|
 | A1 | Qué listas y de qué fuente | Listas simuladas en TEST; producción falla cerrado | Cumplimiento, por la orquestadora |
-| A2 | Umbral de parecido de nombres | El configurado, 0,9, propuesto | Cumplimiento |
+| A2 | Parámetros de comparación | Los parámetros los define Cumplimiento | Cumplimiento |
 | A3 | Si falta un dato para comparar (sin extensión) | Cuenta como «a revisar» | Cumplimiento |
 
 ## H1 — La misma comparación para personas, negocios y beneficiario final
-**CA:** dado el mismo documento escrito de formas distintas, cuando se compara, entonces coincide; y con otra extensión o complemento queda a revisar.
+**CA:** dado el mismo documento escrito de formas distintas, cuando se compara, entonces el resultado sigue los parámetros que define Cumplimiento.
 **DoD:** `./gradlew :servicios:cumplimiento:test --tests '*cribados*'` → verde
 **Estado:** HECHO
 

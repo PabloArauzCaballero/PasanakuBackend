@@ -31984,7 +31984,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Aprobar lo que propuso otra persona",
-    "explicacionNegocio": "Desde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-28).",
+    "explicacionNegocio": "Desde ahi el control se aplica; los parametros los define Cumplimiento. No vuelve atras (R-UIF-28).",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `aprobarControlDePersonas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

@@ -3017,7 +3017,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 - `tipo_contraparte`: `PERSONA_JURIDICA` o `PERSONA_NATURAL`.
 - `referencia_id`: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.
 - `usuario_id`: el representante, cuando se cribó también a la persona.
-- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió).
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (rige un descarte anterior, en `decision_previa_id`).
 - `fundamento`: por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa.
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
@@ -3041,7 +3041,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `tipo_contraparte` | VARCHAR(20) | `PERSONA_JURIDICA` o `PERSONA_NATURAL`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `referencia_id` | UUID | la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios. | UUID, obligatoria, índice b-tree. | NINGUNA |
 | `usuario_id` | UUID | el representante, cuando se cribó también a la persona. | UUID, opcional, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (coincide con lo mismo que una persona ya descartó, en `decision_previa_id`, y nada cambió). | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
+| `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (rige un descarte anterior, en `decision_previa_id`). | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
 | `coincidencias` | SMALLINT | cuántas coincidencias encontró; cero o más. | SMALLINT, obligatoria. | NINGUNA |
 | `fuerza` | VARCHAR(10) | Atributo que representa fuerza en el modelo de `cribado_contraparte`. | VARCHAR(10), opcional. | NINGUNA |
 | `documento_comparado` | BOOLEAN | Atributo que representa documento comparado en el modelo de `cribado_contraparte`. | BOOLEAN, opcional, sensibilidad personal. | PERSONAL |

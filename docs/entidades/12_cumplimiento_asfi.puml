@@ -2177,8 +2177,8 @@ note bottom of cribcon
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).
-  DESCARTE_VIGENTE: coincide con lo mismo que una persona ya
-  descarto (decision_previa_id) y nada cambio (R-UIF-27).
+  DESCARTE_VIGENTE: rige un descarte anterior
+  (decision_previa_id), R-UIF-27.
   huella_coincidencias: resumen con clave de lo comparado; no
   permite saber con quien coincidio.
 end note

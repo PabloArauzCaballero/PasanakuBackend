@@ -16,9 +16,8 @@ import java.util.function.IntFunction;
  * con las palabras ordenadas (R0-H9, {@link NombreNormalizado#similitudParaCotejo}). El umbral es politica de cumplimiento, no una constante: llega
  * de la configuracion ({@code cumplimiento.cribado.umbral-similitud}) y esta PROPUESTO hasta que cumplimiento lo fije.
  *
- * <p>El documento se compara con {@link DocumentoNormalizado}: el mismo numero con otra extension o complemento tambien
- * coincide. La {@link Fuerza} (condicion 125) dice cuanto: FUERTE si es el mismo documento, o si el nombre se parece y ademas
- * coincide el numero o la fecha de nacimiento; A_REVISAR en lo demas. Ninguna se descarta sola.
+ * <p>El documento se compara con {@link DocumentoNormalizado}. La {@link Fuerza} (condicion 125) dice cuanto; los parametros los
+ * define Cumplimiento.
  *
  * <p>Una coincidencia no es una condena: deja el cribado en {@code COINCIDENCIA_POTENCIAL} y lo resuelve una persona
  * (R-UIF-14). Por eso el resultado solo cuenta cuantas hubo, sin decir cuales: el motivo no sale de cumplimiento

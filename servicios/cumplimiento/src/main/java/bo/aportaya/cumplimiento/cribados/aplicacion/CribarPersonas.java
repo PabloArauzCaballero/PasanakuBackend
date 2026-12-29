@@ -224,7 +224,7 @@ public class CribarPersonas {
         });
     }
 
-    /** R-UIF-27 · solo al cambiar una lista: quien vuelve a verificar su identidad se revisa siempre. */
+    /** R-UIF-27 · los parametros los define Cumplimiento. */
     private CribadosRepositorio.Nuevo conDescarteVigente(DSLContext dsl, CribadosRepositorio.Nuevo cribado) {
         return cribado.huella()
                 .flatMap(h -> cribados.descarteVigente(dsl, cribado.usuarioId(), h, cribado.ahora()))

@@ -165,8 +165,7 @@ cumplimiento:
     # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.
     personas:
       habilitado: ${CRIBADO_PERSONAS_HABILITADO:false}
-    # R-UIF-27: la clave del resumen de cada coincidencia. Sale del almacen de secretos. Vacia, no se guarda el resumen y ningun
-    # descarte anterior se reutiliza: todo se revisa de nuevo. Cambiarla tiene ese mismo efecto, una vez.
+    # R-UIF-27: la clave del resumen de cada coincidencia; sale del almacen de secretos. Los parametros los define Cumplimiento.
     huella:
       clave: ${CRIBADO_HUELLA_CLAVE:}
     # Cada cuanto se criba a quien todavia no se comparo con las listas vigentes, y de a cuantos.

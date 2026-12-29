@@ -1871,7 +1871,7 @@ paths:
       operationId: aprobarControlDePersonas
       summary: Aprobar lo que propuso otra persona
       description: >-
-        Desde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-28).
+        Desde ahi el control se aplica; los parametros los define Cumplimiento. No vuelve atras (R-UIF-28).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

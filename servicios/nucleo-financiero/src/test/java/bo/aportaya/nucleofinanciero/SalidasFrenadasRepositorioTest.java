@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.Resultado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
 import bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia;
 import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
@@ -12,6 +13,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +24,33 @@ import org.junit.jupiter.api.Test;
  * rol del servicio.
  */
 class SalidasFrenadasRepositorioTest extends BaseDeSalidasFrenadas {
+
+    @Test
+    @DisplayName(
+            "apagado: sin ningun aviso, una billetera ACTIVA retira, aparta para gastar, transfiere y paga su cuota")
+    void apagadoTodoSale() {
+        assertThat(pedirRetiro("100.00")).isNotNull();
+        assertThat(apartar("APORTE_PROGRAMADO")).isNotNull();
+        for (String[] m :
+                new String[][] {{"INVERSION_VOLUNTARIA", "ORDEN_INVERSION"}, {"COMPRA_EN_MERCADO", "COMPRA_EN_MERCADO"}
+                }) {
+            var entrada = new EntradaRetencion(
+                    a.billetera(),
+                    bob("10.00"),
+                    m[0],
+                    Optional.empty(),
+                    Optional.of(m[1]),
+                    Optional.of(UUID.randomUUID()),
+                    Optional.empty());
+            assertThat(comoServicio(() -> retencionCU.retener(entrada, contextoDe(a.usuario()))))
+                    .as(m[0])
+                    .isNotNull();
+        }
+        transferir(a.usuario(), a.billetera(), otraBilletera(), "100.00");
+        var cuota = cobrado(a, "100.00", "BOB", "BILLETERA_MOVIL");
+        assertThat(comoServicio(() -> procesar(cuota)).resultado()).isEqualTo(ConsumoDeAportes.Resultado.APLICADO);
+        assertThat(saldo()).isEqualTo("800.00");
+    }
 
     @Test
     @DisplayName("frenada: ni retiro, ni transferencia, ni compra, ni inversion, ni cuota; el saldo queda igual")

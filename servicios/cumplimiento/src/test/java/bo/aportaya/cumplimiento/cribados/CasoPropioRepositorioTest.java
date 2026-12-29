@@ -87,7 +87,7 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
                 .isEmpty();
     }
 
-    private static void enGrupo(UUID grupo, UUID usuario, String estado) {
+    static void enGrupo(UUID grupo, UUID usuario, String estado) {
         dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante (grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
@@ -99,7 +99,7 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
                 estado);
     }
 
-    private static UUID grupo() {
+    static UUID grupo() {
         UUID id = UUID.randomUUID();
         dslFixtura.execute(
                 """
@@ -118,7 +118,7 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
         return id;
     }
 
-    private static void representan(UUID... personas) {
+    static void representan(UUID... personas) {
         UUID socio = UUID.randomUUID();
         dslFixtura.execute(
                 """

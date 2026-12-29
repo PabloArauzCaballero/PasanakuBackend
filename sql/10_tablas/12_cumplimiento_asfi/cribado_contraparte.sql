@@ -44,7 +44,7 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.id IS 'Identificador estable 
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.tipo_contraparte IS 'PERSONA_JURIDICA o PERSONA_NATURAL.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.referencia_id IS 'la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS 'el representante, cuando se cribó también a la persona.';
-COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS 'SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (coincide con lo mismo que una persona ya descartó, en decision_previa_id, y nada cambió).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS 'SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA o DESCARTE_VIGENTE (rige un descarte anterior, en decision_previa_id).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS 'cuántas coincidencias encontró; cero o más.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS 'qué versiones de las listas se consultaron.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS 'el servicio que lo pidió.';

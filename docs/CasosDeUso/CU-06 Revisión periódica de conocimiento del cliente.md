@@ -45,7 +45,7 @@ normas: [UIF EBR]
    encender si `kyc` no informa la primera aprobación de cada persona.
    El nombre y el nacimiento se piden a `identidad` y no se guardan. El documento no sale de `kyc`: recibe los de las listas y
    contesta quién coincide; si no puede comparar responde 503 `AP-CU143-17`, que nunca se lee como «sin coincidencias».
-   Una coincidencia ya descartada no se vuelve a revisar mientras no cambie nada (`R-UIF-27`); cada vez que se aplica queda
+   Una coincidencia ya descartada puede darse por resuelta (`R-UIF-27`; los parámetros los define Cumplimiento); cada vez que se aplica queda
    anotada con la decisión de la que sale.
 4. Se recalculan los [[factor_riesgo_evaluado]] con la [[matriz_riesgo_lft]]
    vigente.

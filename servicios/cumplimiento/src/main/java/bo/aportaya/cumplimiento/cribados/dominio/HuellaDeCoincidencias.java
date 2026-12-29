@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec;
  * EXACTAMENTE lo mismo, sin guardar nombres ni documentos. Va con una clave que no esta en la base: sin ella no se puede probar
  * a quien corresponde.
  *
- * <p>Sin clave configurada no hay huella, y entonces ninguna decision anterior se reutiliza: todo se revisa de nuevo.
+ * <p>La clave sale de la configuracion (R-UIF-27).
  */
 public final class HuellaDeCoincidencias {
 
