@@ -11,6 +11,7 @@ import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -163,5 +164,26 @@ class CU19ConfirmacionDelLibroTest extends BaseDeAportes {
             }
         }
         assertThat(hechas).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("cuadre: la lista por devolver muestra lo aprobado sin confirmar, una sola vez, y lo suelta al confirmarse")
+    void porDevolver() {
+        aprobado();
+        var repositorio = new ReembolsosPorDevolverRepositorio();
+
+        var antes = repositorio.pagina(dsl, null, null, 100).stream()
+                .filter(f -> f.reembolsoId().equals(reembolso))
+                .toList();
+        assertThat(antes).hasSize(1);
+        assertThat(antes.get(0).monto()).isEqualByComparingTo("40.00");
+        assertThat(antes.get(0).pagoId()).isEqualTo(pago);
+        assertThat(repositorio.pagina(dsl, antes.get(0).aprobadoEn(), reembolso, 100))
+                .as("desde el cursor no se repite")
+                .noneMatch(f -> f.reembolsoId().equals(reembolso));
+
+        confirma(UUID.randomUUID());
+
+        assertThat(repositorio.pagina(dsl, null, null, 100)).noneMatch(f -> f.reembolsoId().equals(reembolso));
     }
 }

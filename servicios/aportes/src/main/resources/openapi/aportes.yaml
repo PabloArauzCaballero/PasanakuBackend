@@ -81,11 +81,13 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.16.0
+  version: 4.17.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.17.0 (2026-12-28) · REEMBOLSOS POR DEVOLVER (CU-19), aditivo: `listarReembolsosPorDevolver`, lo aprobado que el libro
+    todavia no confirmo. Consumidor: backoffice.
     4.16.0 (2026-12-27, compatible) · `cerrarClaveDePagoDeCuota` (condicion 194): quien no recibio respuesta pregunta con la misma
     `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Pagar con una clave cerrada responde 409 AP-CU00-06, y ese
     rechazo es definitivo: se paga con una clave nueva.
@@ -315,6 +317,30 @@ paths:
           description: AP-VAL-02 · limite fuera de rango o cursor a medias
         '403':
           description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
+
+  /pagos/reembolsos/por-devolver:
+    get:
+      operationId: listarReembolsosPorDevolver   # CU-19
+      summary: Los reembolsos aprobados cuya plata todavia no llego
+      description: >-
+        El mas viejo primero: los mismos que cuenta ALR-75. No mueve plata ni dice de quien son. Cursor (aprobadoEn,
+        reembolsoId) ascendente. Exige TESORERIA_OPERAR o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no falta que llegue nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReembolsosPorDevolver' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin TESORERIA_OPERAR ni AUDITORIA_LEER
         '401':
           description: Sin sesion
 
@@ -1860,6 +1886,25 @@ components:
         activo: { type: boolean }
         soportaWebhook: { type: boolean }
         prioridad: { type: integer }
+    PaginaDeReembolsosPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ReembolsoPorDevolver' } }
+        proximoDespuesDe:   { type: string, format: date-time }
+        proximoDespuesDeId: { type: string, format: uuid }
+    ReembolsoPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [reembolsoId, pagoId, canal, monto, motivo, aprobadoEn]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pagoId:      { type: string, format: uuid }
+        canal:       { type: string, maxLength: 30, description: Por donde se pago la cuota }
+        monto:       { $ref: '#/components/schemas/Dinero' }
+        motivo:      { type: string, maxLength: 30 }
+        aprobadoEn:  { type: string, format: date-time }
     WebhookRecibido:
       type: object
       additionalProperties: false

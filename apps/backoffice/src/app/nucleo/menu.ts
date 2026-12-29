@@ -77,7 +77,8 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/repartos', texto: 'Pagos al terminar un grupo', icono: 'grupo', requiere: [OPERACION, p('TESORERIA_OPERAR')] }] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', grupo: [ // Lo que espera la segunda firma, y lo ya hecho.
               { ruta: '/operacion/por-autorizar', texto: 'Por autorizar', icono: 'deshacer', requiere: [OPERACION, p('REVERSO_AUTORIZAR')] },
-              { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
+              { ruta: '/operacion/reversos', texto: 'Historial de reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/reembolsos-por-devolver', texto: 'Reembolsos por devolver', icono: 'reloj', requiere: [OPERACION, p('TESORERIA_OPERAR', 'AUDITORIA_LEER')] }] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
           // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (sus permisos de conciliar y cerrar). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).

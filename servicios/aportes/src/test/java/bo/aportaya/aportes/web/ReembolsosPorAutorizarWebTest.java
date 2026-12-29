@@ -130,4 +130,34 @@ class ReembolsosPorAutorizarWebTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU19-09"));
     }
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver porDevolver;
+
+    @Test
+    @DisplayName("por devolver: Tesoreria y Auditoria ven importe y cursor; participante 403, sin token 401, cursor a medias 400")
+    void porDevolver() throws Exception {
+        var ruta = "/pagos/reembolsos/por-devolver";
+        var id = UUID.fromString("00000000-0000-4000-8000-0000000000bb");
+        var tesoreria = Sesiones.como("TESORERIA", "TESORERIA_OPERAR");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        for (String malo : new String[] {"?limite=101", "?despuesDeId=" + id}) {
+            mvc.perform(get(ruta + malo).with(tesoreria)).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(porDevolver);
+
+        var hora = java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z");
+        var fila = new bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio.PorDevolver(
+                id, id, "QR_INTEROPERABLE", new java.math.BigDecimal("200.00"), "BOB", "DUPLICADO", hora);
+        when(porDevolver.listar(isNull(), isNull(), eq(25), any()))
+                .thenReturn(new bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver.Pagina(List.of(fila), true));
+        for (var quien : List.of(tesoreria, Sesiones.como("AUDITOR", "AUDITORIA_LEER"))) {
+            mvc.perform(get(ruta).with(quien))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items[0].monto.monto").value("200.00"))
+                    .andExpect(jsonPath("$.proximoDespuesDeId").value(id.toString()));
+        }
+    }
 }
