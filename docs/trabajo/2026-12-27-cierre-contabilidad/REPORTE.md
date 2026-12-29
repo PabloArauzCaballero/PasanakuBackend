@@ -82,8 +82,13 @@ servicios corriendo juntos con Kafka. Antes de encender los interruptores: revis
 Decisiones pendientes (no se inventaron): el cálculo del IVA y del IT (ver `PREGUNTA-IVA.md`), las cuentas contables de
 CU-245 y a dónde va un reembolso de otros canales.
 
-`tarifas` 7.1.0: ahora rechaza un IVA distinto del calculado. Es un cambio de comportamiento para quien mandaba otro valor;
-confirmar el número con quien los reparte.
+`tarifas` 8.0.0 (incompatible): rechaza un IVA distinto del calculado. Ningún servicio, pantalla ni app llama a
+`emitirFactura`; los ejemplos de Postman ya no mandan `montoIva` (queda solo en el caso de borde, que admite el rechazo).
+
+Cierre para fusionar (29/12): `regenerar.sh` (catálogo y Postman al día), `testClasses`, `spotlessCheck`, `test`, `webTest`,
+`testBarrido` de todo el repositorio, typecheck y lint del backoffice y `verificar_*.py`. Salieron dos fallas, corregidas: la
+web de `aportes` importaba un registro de infraestructura (pasó a `dominio`) y `CU31DevengarComision` llegó a 300 líneas.
+La integración completa, `test:a11y`, Kafka y la captura de la pantalla nueva quedan sin correr, para la CI de la unión.
 
 ## A medias
 Ninguna.
