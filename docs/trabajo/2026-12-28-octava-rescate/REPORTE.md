@@ -42,8 +42,8 @@ Además: séptima `ed537ea0e` unida; versiones aportes 4.20.0, garantia 7.1.0, e
 [evidencia/bloque-1.txt](evidencia/bloque-1.txt) · [evidencia/octava-final.txt](evidencia/octava-final.txt)
 
 ## No cubierto
-CI. Cuatro pruebas de `mi_cuenta_de_cobro_test.dart` FALLAN en la rama (la pantalla y la prueba son iguales en la séptima y
-en dev; no las corrí allá). Siete clases Kafka de notificaciones y los `contractTest` de arranque (piden Docker); de `integrationTest` de entregas y
+CI. Cuatro pruebas de `mi_cuenta_de_cobro_test.dart` fallaban por correrlas sin `--dart-define=PAGOS_DE_PRUEBA=true`, que la CI
+sí pasa; con esa opción, 20 de 20 junto a `turno_en_proceso_test.dart`. Siete clases Kafka de notificaciones y los `contractTest` de arranque (piden Docker); de `integrationTest` de entregas y
 grupos hubo corridas anteriores a la última unión de la séptima. Kafka, e2e, accesibilidad e imágenes de referencia
 (Linux). Sin prueba visual.
 
