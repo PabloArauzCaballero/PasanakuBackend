@@ -1,40 +1,60 @@
 # Reporte — Octava: rescate de código sin unir
 
-> **AVANCE: 1 / 4 — 25 %.** (H1.S1.M2 descartada: la lleva otra sesión.)
+> **AVANCE: 10 / 19 — 52,6 %.** A MEDIAS 2 · BLOQUEADO 4 · DESCARTADO 3 (no suman).
 
-- Fecha: 2026-12-28 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-recorridos-20261227`
-- Peldaño: TESTED en lo traído. Se detuvo por orden de parar recibida de la sesión coordinadora.
+- Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-recorridos-20261227` (PR #1220)
+- Peldaño: TESTED (pruebas dirigidas, sin Docker). Sin verificación en runtime ni CI.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | `edd70ada14` adaptado | suites de `garantia` y `aportes` | PASS ([salida](evidencia/bloque-1.txt)) |
+| H1.S1.M1 | Cuotas, condición 182 (`edd70ada14`) | suites de `garantia` y `aportes` | PASS ([salida](evidencia/bloque-1.txt)) |
+| M3, M6 | Sin respuesta de kyc o identidad no se afirma que falte la verificación | gradle dirigido | PASS ([salida](evidencia/octava-final.txt)) |
+| M7–M9 | Cobro sin cuenta, sus avisos y el titular del aviso | gradle dirigido + Flutter | PASS |
+| M10 | Turno en proceso | gradle dirigido + Flutter | PASS |
+| M14–M16 | Aviso de retiro igual, compra en duda, prueba de alarma reservada | gradle / Flutter | PASS |
+
+Además: séptima `ed537ea0e` unida; versiones aportes 4.20.0, garantia 7.1.0, entregas 7.3.0, grupos 3.22.0.
 
 ## A medias
-### H1.S1.M3 — Cuando un servicio no contesta
-- Qué anda: `65c846dcda` aplicado; `grupos` test/integrationTest/webTest/contractTest/testBarrido en verde (00:58 UTC). Sin el
-  cambio de `PrecondicionesDePostulacion`, `CU69EnlaceDeGrupoTest` falla.
+### M17 — SBOM aunque falle el escaneo
+- Qué anda: el cambio está en `.github/workflows/ci.yml`.
 - Qué no anda: nada observado.
-- Qué falta: `cb34e7f5a3`, `2dc2e23293` (renumerar: AP-CU18-18 y -19 ocupados).
-- Dónde quedó: en la rama; compila.
+- Qué falta: verlo en una corrida de CI con el escaneo fallando.
+- Dónde quedó: en la rama.
+
+### M19 — axe del tablero
+- Qué anda: typecheck y lint del backoffice en verde.
+- Qué no anda: nada observado.
+- Qué falta: correr `accesibilidad.e2e.ts` con navegador.
+- Dónde quedó: en la rama.
 
 ## Pendiente
-| ID | Estado | Qué falta |
+| ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M4 | TODO | 46efe45ab4, 2e294af43e, b9cf401a18, 49d2a8dde1, 58ee09fcfe, fcad761831 |
-| H1.S1.M5 | TODO | 7eaded9d15, bfa6ea46ba, 7265a57998, cb2906999d, 2cda59d2e0, 04f173c01c, 7557d5ce25 |
+| M11, M12 (`58ee09fcfe`, `fcad761831`) | BLOQUEADO | publicidad publica `reclamo` en la compra y `POST /publicidad/compras/{id}/reclamo/respuesta`; sin eso la pantalla sería fachada |
+| M20 retirar CU-21 | BLOQUEADO | decisión del dueño: borra la única emisión de orden QR que CU-21 describe y unas 18 pruebas de comisión |
+| M21 anular factura | BLOQUEADO | decisión del dueño: quién propone y aprueba, plazo y registro ante el SIN |
+| M2, M13, M18 | DESCARTADO | M2 lo lleva otra sesión; M13 y M18 ya estaban en la rama |
 
 ## Evidencia
-[evidencia/bloque-1.txt](evidencia/bloque-1.txt); el bloque 3 solo lo descrito arriba. Sin cambio visual.
+[evidencia/bloque-1.txt](evidencia/bloque-1.txt) · [evidencia/octava-final.txt](evidencia/octava-final.txt)
 
 ## No cubierto
-CI. La suite de los demás servicios.
+CI. `integrationTest` de notificaciones y los `contractTest` de arranque (piden Docker); de `integrationTest` de entregas y
+grupos hubo corridas anteriores a la última unión de la séptima. Kafka, e2e, accesibilidad e imágenes de referencia
+(Linux). Sin prueba visual.
 
 ## Desvíos del plan
-`76de9aed43` no se trajo: lo lleva quien tiene CU-134.
+`76de9aed43` no se trajo (lo lleva quien tiene CU-134). Al cerrar se movió el escenario de `AP-CU68-21` a CU-69, junto a
+su prueba, y se agregaron a las tablas de CU-26 y CU-27 los códigos 26-08 y 27-08, que ya existían.
 
 ## Riesgos residuales
-Ninguno observado en lo traído.
+- **Unión con #1219:** su `consultarRestriccion` (garantia 7.0.0) responde solo por la propia persona; el de esta rama
+  todavía deja consultar a otra con `GRUPO_ADMINISTRAR`. **Vale la de #1219**, y esta rama suma encima `AP-CU27-09` (7.1.0).
+- **Orden de despliegue:** `aportes` antes que `garantia` (`finDeGracia`); publicar contratos antes que la app.
+- **Semillas:** cambian eventos y plantillas (`15-eventos-y-plantillas.json`, avisos `COBRO_*`): hay que aplicarlas al desplegar.
+- **Variables de entorno nuevas:** no se ven nuevas en los `application*.yml` respecto de la séptima.
 
 ## Decisiones y ambigüedades
-No se abrió PR: falta que lo pida el dueño directamente.
+CU-21 y «anular factura»: ver Pendiente. A confirmar con Pablo.

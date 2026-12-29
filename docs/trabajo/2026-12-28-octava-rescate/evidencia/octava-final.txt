@@ -1,0 +1,38 @@
+# Cierre 2026-12-29 — corridas locales (sin Docker, base sintética pasanaku_1220)
+
+## gradlew testClasses spotlessCheck testBarrido test webTest (entregas grupos notificaciones garantia aportes)
+BUILD SUCCESSFUL in 2m 33s
+93 actionable tasks: 32 executed, 2 from cache, 59 up-to-date
+gradle rc=0
+
+## backoffice typecheck y lint · tokens · diseno · dart analyze · dart format · verificar_frontend movil · flutter test dirigido
+botipos rc=0
+bolint rc=0
+tokens rc=0
+diseno rc=0
+analisis rc=0
+formato rc=0
+lint rc=0
+test rc=0
+No issues found!
+00:43 +317: All tests passed!
+
+## scripts/verificar_*.py
+verificar_boveda.py rc=0
+verificar_carriles.py rc=0
+verificar_contratos_limites.py rc=0
+verificar_criterios.py rc=0
+verificar_dinero_del_erp.py rc=0
+verificar_estados_frontend.py rc=0
+verificar_eventos_sin_oyente.py rc=0
+verificar_frontend.py rc=0
+verificar_identidad_local.py rc=0
+verificar_maqueta.py rc=0
+verificar_matriz_negativa.py rc=0
+verificar_narrativas.py rc=0
+verificar_porcentajes.py rc=0
+verificar_pruebas_web.py rc=0
+verificar_rol_real.py rc=0
+verificar_rutas_frontend.py rc=0
+verificar_seguridad.py rc=0
+verificar_tarifas.py rc=0
