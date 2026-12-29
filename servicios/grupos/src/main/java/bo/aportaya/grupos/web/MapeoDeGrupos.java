@@ -1,8 +1,8 @@
 package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.dominio.InvitacionVigente;
-import bo.aportaya.grupos.web.generado.modelo.InvitacionPendiente;
 import bo.aportaya.grupos.web.generado.modelo.Dinero;
+import bo.aportaya.grupos.web.generado.modelo.InvitacionPendiente;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

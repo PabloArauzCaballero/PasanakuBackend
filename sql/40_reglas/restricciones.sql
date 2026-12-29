@@ -10920,7 +10920,9 @@ ALTER TABLE publicidad.compra_a_aliado
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN
-  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+  -- La unica reescritura: la entrega se confirmo con el codigo antes de que la resolucion se ejecutara.
+  IF OLD.estado = 'CERRADO' OR (OLD.estado = 'RESUELTO'
+     AND (NEW.estado <> 'CERRADO' OR NEW.causa_cierre IS DISTINCT FROM 'ENTREGADA_CON_CODIGO')) THEN
     RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
   END IF;
   IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
