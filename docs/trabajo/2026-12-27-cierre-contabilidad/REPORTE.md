@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 28 de 30 hechas, 2 bloqueadas.
+> **AVANCE: 15 / 15 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 29 de 30 hechas (una con su interruptor apagado), 1 bloqueada.
 
 # Reporte — Cierre de contabilidad, extracto y libro de asientos
 
@@ -91,8 +91,11 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| e15 H2.S1.M7 | BLOQUEADO | El dueño: a dónde vuelve la plata de una cuota pagada por QR |
 | e15 H3.S1.M6 | BLOQUEADO | E12 (notificaciones): emitir la constancia del aviso; el dueño: a quiénes se avisa |
+
+Cambio del 2026-12-29: se quitó la fila `e15 H2.S1.M7`, que figuraba BLOQUEADO esperando saber a dónde vuelve la plata de una
+cuota pagada por QR. La decisión 9 del dueño ya lo responde (vuelve al saldo), el código está en esta rama y el interruptor
+sigue apagado hasta la revisión de otra persona.
 
 ## Evidencia
 ```text
