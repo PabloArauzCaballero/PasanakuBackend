@@ -25,9 +25,9 @@
 **CA:** pide quien puede pedir; autoriza otra persona. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | A MEDIAS |
+| H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | HECHO |
 | H1.S1.M2 | El aviso dice quién pidió y quién autorizó | El pacto lo exige | `integrationTest --tests '*CU14PactoConAportes*'` → PASS | HECHO |
-| H1.S1.M3 | Pantalla y la línea borrada de `tareas-que-no-cierran.txt` | La tarea cierra | `vitest` de `tareas-por-rol` y `devoluciones` → PASS | A MEDIAS |
+| H1.S1.M3 | Pantalla y la línea borrada de `tareas-que-no-cierran.txt` | La tarea cierra | `vitest` de `tareas-por-rol` y `devoluciones` → PASS | HECHO |
 
 ## H2 — Cerrar una restitución (CU-245)
 **CA:** Dado un reverso autorizado sin plata, cuando dos personas registran cómo se resolvió, entonces queda constancia, asiento y nada pendiente.
@@ -38,8 +38,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | HECHO |
-| H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
-| H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
+| H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | HECHO |
+| H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | HECHO |
 | H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | A MEDIAS |
 
 ## H3 — Arreglos sueltos
@@ -49,8 +49,8 @@
 **CA:** los de abajo. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Repetir una cuota pagada sin `grupos` | Con `grupos` caído responde lo mismo | `integrationTest --tests '*CU21Repetir*'` → PASS | A MEDIAS |
-| H3.S1.M2 | «Bs 500,00» en Cumplimiento | Formato común | `vitest` de cumplimiento → PASS | A MEDIAS |
+| H3.S1.M1 | Repetir una cuota pagada sin `grupos` | Con `grupos` caído responde lo mismo | `integrationTest --tests '*CU21Repetir*'` → PASS | HECHO |
+| H3.S1.M2 | «Bs 500,00» en Cumplimiento | Formato común | `vitest` de cumplimiento → PASS | HECHO |
 | H3.S1.M3 | Botón e icono del extracto | Piezas de la base visual | `flutter test` de billetera → PASS, captura mirada | A MEDIAS |
 
 ## H4 — Cierre

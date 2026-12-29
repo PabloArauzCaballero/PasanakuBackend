@@ -1,0 +1,13 @@
+Cierre 2026-12-29, sin Docker, con ed537ea0e unido.
+
+integracion (pesado-db.sh)
+  nucleo CU245 CU14 CU192 recorrido retiros-rol-real indicadores   281 pruebas, 0 fallos (CU245: 19/19)
+  aportes CU21 CU14 CU19 arranque aislamiento simulador            417 pruebas, 1 fallo: el recorrido sin su base
+                                                                   (RECORRIDO=1 solo en contractTest)
+  notificaciones avisos del expediente                             21, 1 fallo: Kafka (sin Docker)
+  contractTest aportes, auditoria, nucleo-financiero               rc=0 los tres
+Gradle testClasses spotlessCheck testBarrido test webTest (aportes auditoria nucleo notificaciones)  BUILD SUCCESSFUL 3m4s
+backoffice   lint rc=0; typecheck rc=0; test:front 369 archivos, 2738 pruebas, 0 fallos; test:a11y cortada
+app          dart analyze --fatal-infos: No issues found
+regenerar.sh completo: cambio 4 generados por la version 3.58.0, commiteados
+verificar_*.py y test_*.py (menos test_entradas, corrido antes): 0
