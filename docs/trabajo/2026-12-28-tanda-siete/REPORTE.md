@@ -1,6 +1,7 @@
 # Reporte — séptima tanda a `dev`
 
-> **AVANCE: 7 / 11 — 63,6 %.** La primera CI completa (`52570433877`) dio cuatro fallas; están corregidas y falta la segunda.
+> **AVANCE: 7 / 11 — 63,6 %.** La primera CI completa (`52570433877`) dio cuatro fallas. Las cuatro tienen arreglo; el de Kong
+> falta verlo con la imagen real, en la segunda corrida.
 
 - Fecha: 2026-12-28 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-ensayo-septima-20261227`
 - Peldaño: compila (3) para el conjunto; las pruebas dirigidas del servidor pasan.
@@ -65,8 +66,8 @@ ninguno
 ## Riesgos residuales
 - No hay prueba de que el disparador de R-TKT-05 rechace las otras reescrituras de un reclamo terminado. Va a la octava.
 - `codigoContraDecision` (`CU162CarrerasDelReclamoTest`) no fuerza el orden de la carrera. Va a la octava.
-- Liberar una compra cancelada y el vencimiento todavía toman la retención antes que la cuenta: frente a un pago simultáneo
-  pueden responder `AP-BD-05`. La base no deja que la plata vaya a los dos. Ya era así en `dev`. Va a la octava.
+- Liberar una compra cancelada todavía toma la retención antes que la cuenta: frente a un pago simultáneo
+  puede responder `AP-BD-05`. La base no deja que la plata vaya a los dos. Ya era así en `dev`. Va a la octava.
 - El job «Release iOS» de `dev` cayó con la prueba en PASSED: `patrol_log` lanzó `Bad state: No element`. Puede repetirse.
 
 ## Decisiones y ambigüedades

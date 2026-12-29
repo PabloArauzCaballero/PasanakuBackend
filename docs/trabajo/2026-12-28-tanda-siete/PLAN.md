@@ -17,7 +17,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Unir las puntas | sin marcas de choque | `git grep -E "^(<<<<<<< )"` vacío | HECHO |
 | H1.S1.M2 | Compilar | compila todo | `./gradlew testClasses` | HECHO |
-| H1.S1.M3 | Pruebas locales sobre la unión final | en verde | contratos, barrido, app, backoffice | A MEDIAS: barrido, web, formato, generados y verificadores en verde; app con 16 comparaciones de imagen que solo valen en Linux; faltan contratos y backoffice, que corre la CI |
+| H1.S1.M3 | Pruebas locales sobre la unión final | en verde | contratos, barrido, app, backoffice | A MEDIAS: barrido, web, formato, generados y verificadores en verde; app con 16 comparaciones de imagen que solo valen en Linux; backoffice y app pasaron en la primera CI; falta repetir todo sobre el último commit |
 | H1.S1.M3a | Formato Dart de `idempotencia_por_intento_test.dart` | sin cambios pendientes | `dart format --output=none --set-exit-if-changed lib test` → 0 | HECHO |
 | H1.S1.M3b | Revisión independiente de los arreglos | aprueba el SHA exacto | veredicto de la revisora sobre `354233443c..4ab43bba15` | HECHO |
 | H1.S1.M3c | La guardia de Kong admite la espera larga del extracto y nada más | en producción arranca con `kong.desplegado.yml`; con otro código, no | CI paso 6k (`construir_produccion.sh ci`) en verde | A MEDIAS: la regla pasa 10 casos en un intérprete Lua y el generador sus 43 pruebas; falta la imagen real, que corre la CI |
