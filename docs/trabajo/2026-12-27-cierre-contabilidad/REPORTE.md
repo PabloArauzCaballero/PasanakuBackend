@@ -1,4 +1,4 @@
-> **AVANCE: 9 / 9 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 28 de 30 hechas, 2 bloqueadas.
+> **AVANCE: 15 / 15 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 28 de 30 hechas, 2 bloqueadas.
 
 # Reporte — Cierre de contabilidad, extracto y libro de asientos
 
@@ -54,17 +54,36 @@ Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `cont
 - Antes de desplegar: `despliegue/diagnosticos/comisiones_cobradas_sin_factura.sql`.
 - Pendiente aparte: el paso del devengo a `COBRADO` (ver `EstadoDelDevengo`).
 
-## Octava tanda: estado al detenerse (2026-12-28)
-Decisión del dueño, transmitida por la sesión coordinadora (28/12, 00:28 UTC): una cuota pagada por QR que haya que devolver
-vuelve al saldo de la persona. Los dos interruptores siguen apagados.
-- Hecho: vuelta al saldo por reembolso y por reverso (`0793c46886`, `dcbcd0f8e5`, `ba6b2f68d9` adaptados), con la excepción
-  acotada en R-BIL-51. `integrationTest` dirigido (CU14, reembolsos, CU192, CU193, CU215, devoluciones) en verde.
-- Sin volver a correr después del último cambio: `nucleo-financiero:test` (incluye `TodoMovimientoConAsientoTest`), la
-  suite completa de integración, `contractTest` y `verificar_*.py`.
-- Falta traer: `244dc6bc3a`, `3a5045249e`, `3e228149c6`, `138bab013d`, `c9deba306b`.
-- Falta del extracto: volver a emitir la confirmación al reintentar un reembolso ya pagado, prueba del corte en el primer
-  día, concepto en otro alfabeto en el CSV y aviso de lista cortada con servidor anterior.
-- Para encender los interruptores: revisión de otra persona y las pruebas de arriba.
+## Octava tanda: cierre (2026-12-29)
+Contratos repartidos: `aportes` 4.18.0, `nucleo-financiero` 3.59.0, `tarifas` 7.1.0. Los dos interruptores de la vuelta al
+saldo siguen apagados. Séptima aprobada `ed537ea0e` unida.
+- Vuelta al saldo de la cuota por QR (decisión 9 del dueño), apagada: `0793c46886`, `dcbcd0f8e5`, `ba6b2f68d9` adaptados.
+- Lista y pantalla de reembolsos aprobados sin devolver (`244dc6bc3a`, `3a5045249e`, `c9deba306b` adaptados a mano). La
+  alarma que la cubre es ALR-75, que ya existía.
+- **No se trajeron** `3e228149c6` (parte de que el reverso de un pago por QR no acredita nada; con la decisión 9 sí acredita,
+  y traerlo podía devolver dos veces) ni `138bab013d` (su ALR-49 mide la misma condición que ALR-75).
+- Extracto: un pedido nuevo de un reembolso ya pagado repite el aviso (la reentrega del mismo evento no, por el pacto con
+  `garantia`); concepto en otro alfabeto; aviso de lista cortada con servidor anterior; prueba del corte el primer día.
+
+| Comprobación | Resultado |
+|---|---|
+| `aportes:integrationTest` (CU19, CU14, AppendOnly) · `webTest` dirigido | 148 y 44, 0 fallas |
+| `nucleo-financiero:test` · `comun-documentos:test` | 321 y 78, 0 fallas |
+| `nucleo-financiero:integrationTest` (CU13, CU14, CU15, CU149, reembolsos) | 415, 1 falla corregida; reembolsos repetidos, 14 y 0 |
+| `tarifas:test` · `webTest` · `integrationTest` (`*CU3*`) | 114, 120 y 281; 1 falla (faltaba cargar el IVA en una prueba de la séptima), corregida y repetida |
+| `regenerar.sh`, `tarifas` repetida y `contractTest` | `tarifas` 281 y 0 fallas · `contractTest` 102 y 0 |
+| backoffice: typecheck, lint, 5 archivos de prueba | 0 errores; 192 pasan |
+| `flutter test` (período, lectura, extracto, descarga) · `dart analyze` de lo tocado | 30 pasan; sin avisos |
+| `scripts/verificar_*.py` | los 18 en verde |
+
+Sin probar: suite completa de integración de los tres servicios, `test:a11y` del backoffice, pantalla nueva en el navegador,
+servicios corriendo juntos con Kafka. Antes de encender los interruptores: revisión de otra persona.
+
+Decisiones pendientes (no se inventaron): el cálculo del IVA y del IT (ver `PREGUNTA-IVA.md`), las cuentas contables de
+CU-245 y a dónde va un reembolso de otros canales.
+
+`tarifas` 7.1.0: ahora rechaza un IVA distinto del calculado. Es un cambio de comportamiento para quien mandaba otro valor;
+confirmar el número con quien los reparte.
 
 ## A medias
 Ninguna.
