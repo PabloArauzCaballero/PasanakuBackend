@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Random;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ class PrimeraCorridaRepositorioTest extends EscenarioDeUmbrales {
     @DisplayName("anuncia exactamente los formularios que despues se crean, y al terminar no anuncia ninguno mas")
     void anunciaLosQueCrea() throws IOException {
         int ajenos = anunciados();
-        var azar = new Random(125);
+        var azar = new SplittableRandom(125);
         for (int persona = 0; persona < 25; persona++) {
             usuario = fixtura.usuario();
             cuenta = uif.cuentaBilletera(usuario, "USD");

@@ -82,13 +82,13 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 7.2.0
+  version: 8.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    7.2.0 (2026-12-28) · CARGA MANUAL DE LA COTIZACION DEL DOLAR (condicion 102). ADITIVO: `consultarCotizacionesDelDolar`,
+    8.1.0 (2026-12-28) · CARGA MANUAL DE LA COTIZACION DEL DOLAR (condicion 102). ADITIVO: `consultarCotizacionesDelDolar`,
     `pedirCotizacionManual`, `autorizarCotizacionManual` y `rechazarCotizacionManual`. La pide una persona de Tesoreria con su
     fuente y la autoriza otra. Si se aparta de la ultima oficial, quien autoriza explica por que. Una equivocada se corrige con otra
     entre dos personas (`corrige`): la anterior queda REEMPLAZADA y se vuelve a medir lo medido con ella. Vale para medir operaciones en bolivianos mientras falta la oficial, nunca para cobrar comisiones.
