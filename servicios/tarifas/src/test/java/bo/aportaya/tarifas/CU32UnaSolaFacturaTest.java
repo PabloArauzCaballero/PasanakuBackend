@@ -106,9 +106,8 @@ class CU32UnaSolaFacturaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "Dado un devengo ya facturado · Cuando se inserta otra factura sin anular sin tomar el candado · "
-                    + "Entonces la base la rechaza por unicidad")
+    @DisplayName("Dado un devengo ya facturado · Cuando se inserta otra factura sin anular sin tomar el candado · "
+            + "Entonces la base la rechaza por unicidad")
     void laBaseNoAdmiteDos() {
         Cobrado c = cobrado();
         UUID datosDelUsuario = facturacion.datosDeFacturacion(c.usuario());
@@ -121,9 +120,8 @@ class CU32UnaSolaFacturaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "Dado un devengo devuelto · Cuando se devolvió por completo o solo en parte · "
-                    + "Entonces se lee DEVUELTO y no se factura, o sigue COBRADO")
+    @DisplayName("Dado un devengo devuelto · Cuando se devolvió por completo o solo en parte · "
+            + "Entonces se lee DEVUELTO y no se factura, o sigue COBRADO")
     void devuelto() {
         Cobrado c = cobrado();
         facturacion.datosDeFacturacion(c.usuario());

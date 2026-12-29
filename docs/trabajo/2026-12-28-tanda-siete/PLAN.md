@@ -17,6 +17,8 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Unir las puntas | sin marcas de choque | `git grep -E "^(<<<<<<< )"` vacío | HECHO |
 | H1.S1.M2 | Compilar | compila todo | `./gradlew testClasses` | HECHO |
-| H1.S1.M3 | Pruebas locales sobre la unión final | en verde | contratos, barrido, app, backoffice | EN CURSO |
+| H1.S1.M3 | Pruebas locales sobre la unión final | en verde | contratos, barrido, app, backoffice | A MEDIAS: barrido, web, formato, generados y verificadores en verde; app con 16 comparaciones de imagen que solo valen en Linux; faltan contratos y backoffice, que corre la CI |
+| H1.S1.M3a | Formato Dart de `idempotencia_por_intento_test.dart` | sin cambios pendientes | `dart format --output=none --set-exit-if-changed lib test` → 0 | HECHO |
+| H1.S1.M3b | Revisión independiente de los arreglos | aprueba el SHA exacto | veredicto de la revisora sobre `354233443c..4ab43bba15` | HECHO |
 | H1.S1.M4 | CI completa | en verde | corrida del PR | TODO |
 | H1.S1.M5 | Fusionar | con visto bueno sobre el SHA | REST con `sha` | TODO |

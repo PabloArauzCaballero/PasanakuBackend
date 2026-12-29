@@ -113,8 +113,8 @@ class ListarInvitacionesWebTest {
     void correcto() throws Exception {
         var ahora = OffsetDateTime.parse("2026-12-01T12:00:00Z");
         when(cu69.pendientes(eq(GRUPO), eq(50), any()))
-                .thenReturn(List.of(new InvitacionVigente(
-                        INVITACION, "+59171234567", null, "ENLACE", ahora, ahora.plusDays(7))));
+                .thenReturn(List.of(
+                        new InvitacionVigente(INVITACION, "+59171234567", null, "ENLACE", ahora, ahora.plusDays(7))));
 
         listar(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"), null)
                 .andExpect(status().isOk())
@@ -124,8 +124,8 @@ class ListarInvitacionesWebTest {
                 .andExpect(jsonPath("$.invitaciones[0].canal").value("ENLACE"))
                 .andExpect(jsonPath("$.invitaciones[0].enlace").doesNotExist())
                 .andExpect(jsonPath("$.invitaciones[0].token").doesNotExist())
-                .andExpect(content()
-                        .string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("71234567"))));
+                .andExpect(
+                        content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("71234567"))));
     }
 
     @Test

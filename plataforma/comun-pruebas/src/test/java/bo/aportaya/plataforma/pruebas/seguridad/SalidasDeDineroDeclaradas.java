@@ -136,8 +136,10 @@ final class SalidasDeDineroDeclaradas {
                     solicitarRescateDeInversion sincronizarRescateDeInversion correrDevengoDeDpf simularCajaDeInversion
                     reintentarInstruccionesAlLibro
                     """),
-            // Cerrar una clave: la pide el titular (el retiro de negocio, solo su ADMIN) despues de 60 s; no mueve plata y
-            // solo impide que el pedido viejo se haga. Congelar: solo SERVICIO_PUBLICIDAD; deja la plata donde esta. Sin
+            // Cerrar una clave: la pide el titular (el retiro de negocio, solo su ADMIN) despues de 60 s; no mueve
+            // plata y
+            // solo impide que el pedido viejo se haga. Congelar: solo SERVICIO_PUBLICIDAD; deja la plata donde esta.
+            // Sin
             // segundo factor porque ninguna saca nada.
             Map.entry(
                     "nucleo-financiero",

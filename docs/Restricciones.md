@@ -10440,7 +10440,7 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-TKT-02 | Un ticket no cambia de persona, código, categoría ni fecha de apertura; sus contadores no retroceden y, cerrado, no se reabre | ADR-075 · Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 | R-TKT-03 | Un mensaje del lado PERSONA lo escribe la persona del ticket y uno del lado SOPORTE, el operador asignado; un adjunto se ata una sola vez a un mensaje de su ticket y de su autor | Regla 90.1.3 (objeto) | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-04 | El estado de un ticket es coherente con sus fechas y su asignación, y nadie atiende su propio ticket | Segregación de funciones · ADR-075 | [[CU-161 Atender los tickets de soporte]] |
-| R-TKT-05 | La resolución de un reclamo de entrega la propone una persona y la confirma otra, se escribe una sola vez, no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
+| R-TKT-05 | La resolución de un reclamo de entrega la propone una persona y la confirma otra, se escribe una sola vez (solo cede si la entrega se confirmó con el código antes de ejecutarla), no la firma ninguna de las partes, y su ticket no se resuelve ni se cierra mientras el reclamo sigue abierto | Regla 91.4 (debido proceso) · Segregación de funciones | [[CU-162 Resolver el reclamo de entrega de un negocio]] |
 | R-TKT-06 | La encuesta de un ticket va de 1 a 5, es una sola y solo existe si el ticket ya está cerrado | Evidencia de la atención | [[CU-160 Pedir ayuda y conversar con soporte]] |
 | R-TKT-07 | Dos respuestas guardadas activas no llevan el mismo título, y su versión solo crece | Regla 96.3.2 (precondición en la escritura) | [[CU-161 Atender los tickets de soporte]] |
 
@@ -10573,7 +10573,9 @@ ALTER TABLE publicidad.compra_a_aliado
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN
-  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+  -- La unica reescritura: la entrega se confirmo con el codigo antes de que la resolucion se ejecutara.
+  IF OLD.estado = 'CERRADO' OR (OLD.estado = 'RESUELTO'
+     AND (NEW.estado <> 'CERRADO' OR NEW.causa_cierre IS DISTINCT FROM 'ENTREGADA_CON_CODIGO')) THEN
     RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
   END IF;
   IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id

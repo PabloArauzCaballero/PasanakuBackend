@@ -139,7 +139,8 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
     }
 
     @Test
-    @DisplayName("Dado personas en los cargos que reciben · Cuando se aplica D-1 · Entonces el administrador general no mueve plata ni restablece claves y sus tareas pasan a Tesoreria")
+    @DisplayName(
+            "Dado personas en los cargos que reciben · Cuando se aplica D-1 · Entonces el administrador general no mueve plata ni restablece claves y sus tareas pasan a Tesoreria")
     void elAdministradorNoMuevePlataNiRestablece() {
         var suman = new TreeSet<String>();
         A_TESORERIA.forEach(p -> suman.add("TESORERIA " + p));
@@ -189,7 +190,8 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
     }
 
     @Test
-    @DisplayName("Dado D-1 aplicada · Cuando se va quien recibio la tarea y se siembra otra vez · Entonces el administrador sigue sin ella")
+    @DisplayName(
+            "Dado D-1 aplicada · Cuando se va quien recibio la tarea y se siembra otra vez · Entonces el administrador sigue sin ella")
     void aplicadaNoSeDevuelve() {
         enTransaccionQueSeDeshace(() -> {
             aplicarD1();
@@ -222,7 +224,8 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
     }
 
     @Test
-    @DisplayName("Dado D-1 aplicada · Cuando la penultima persona de Seguridad pierde el cargo o se suspende sin relevo · Entonces se rechaza")
+    @DisplayName(
+            "Dado D-1 aplicada · Cuando la penultima persona de Seguridad pierde el cargo o se suspende sin relevo · Entonces se rechaza")
     void laPenultimaDeSeguridadNoSale() {
         enTransaccionQueSeDeshace(() -> {
             aplicarD1();
@@ -249,7 +252,8 @@ class CU08GuardaDeAdministradoresTest extends BaseDeDosPersonas {
     }
 
     @Test
-    @DisplayName("Dado D-1 aplicada · Cuando hay relevo nombrado o se contiene una cuenta comprometida · Entonces no se bloquea")
+    @DisplayName(
+            "Dado D-1 aplicada · Cuando hay relevo nombrado o se contiene una cuenta comprometida · Entonces no se bloquea")
     void conRelevoSaleYContenerNoSeBloquea() {
         enTransaccionQueSeDeshace(() -> {
             aplicarD1();
