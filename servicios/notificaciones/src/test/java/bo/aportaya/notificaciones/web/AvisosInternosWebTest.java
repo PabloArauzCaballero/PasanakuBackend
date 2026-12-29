@@ -141,7 +141,7 @@ class AvisosInternosWebTest {
         mvc.perform(post("/notificaciones/avisos-internos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo)
-                        .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "AVISO_INTERNO_EMITIR")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(AVISO_ID.toString()))
                 .andExpect(jsonPath("$.titulo").value("Nuevo aviso"));
@@ -163,7 +163,7 @@ class AvisosInternosWebTest {
                         .header("Idempotency-Key", clave.toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titulo\":\"Nuevo aviso\",\"mensaje\":\"Mensaje operativo\",\"tipo\":\"INFO\"}")
-                        .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "AVISO_INTERNO_EMITIR")))
                 .andExpect(status().isCreated());
 
         org.mockito.Mockito.verify(gestionarAvisosInternos)
@@ -186,6 +186,17 @@ class AvisosInternosWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo)
                         .with(Sesiones.como("SOPORTE")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("POST /notificaciones/avisos-internos: el cargo sin AVISO_INTERNO_EMITIR responde 403")
+    void emitirSinElPermisoEsProhibido() throws Exception {
+        mvc.perform(post("/notificaciones/avisos-internos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Idempotency-Key", java.util.UUID.randomUUID().toString())
+                        .content("{\"titulo\":\"Aviso\",\"mensaje\":\"Mensaje\",\"tipo\":\"INFO\"}")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "AUDITORIA_LEER")))
                 .andExpect(status().isForbidden());
     }
 

@@ -25,9 +25,9 @@ No están en la base: recuperación asistida (`e17 -h2`), soporte H7/H8 (`e5 -h3
 | H1.S1.M2 | Lote B: soporte H6 a H8 y SUPPORT_MANAGER | En la base con sus pruebas | suites de conversaciones, app y backoffice | HECHO |
 | H1.S1.M3 | Lote C: reclamos (aviso de devolución rechazada y mis reclamos) | En la base con sus pruebas | suites de cumplimiento, tarifas, aportes, conversaciones | HECHO |
 | H1.S1.M4 | Lote D: roles en identidad (E13) | En la base con sus pruebas | suites de identidad y backoffice | HECHO |
-| H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | TODO |
+| H1.S1.M5 | Lote E (no entró antes del corte): rutas por permiso, hash de respuesta, lectura general, alarma de correo | En la base con sus pruebas | barrido y suites | A MEDIAS: rutas por permiso hechas en 16 más (M10); la alarma de correo existe (ALR-16) y no se ejercitó con el correo caído. Faltan el hash de la respuesta a una autoridad (pide decidir dónde vive el archivo y un número de `cumplimiento`) y `LECTURA_GENERAL` (toca los contratos de todos los servicios) |
 | H1.S1.M6 | Revisiones R4 y R6 | Estado por fila | lista con motivo | HECHO |
-| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | A MEDIAS (falta la corrida completa sobre la punta) |
+| H1.S1.M7 | Cierre: verificadores, capturas, reporte | Verde o rojo declarado | salidas pegadas | A MEDIAS: verificadores y pruebas dirigidas; la corrida completa la hace la CI de la unión; sin capturas nuevas |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -46,9 +46,9 @@ Base: `9547c5a3f7`. Un agente por lote, cada uno en su árbol. La semilla de rol
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M10 | Rutas por permiso fuera de identidad y conversaciones (e13 H1.S3.M3) | La lista del barrido no tiene rutas de esos servicios sin motivo | `testBarrido` y web tests | A MEDIAS: convertidas; quedan líneas con motivo (`f468a7e65`, `c53b0641e`) |
-| H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: excepción con pantalla y D-1 hechos; D-2, H2.S1.M9 y el resto de las filas sin hacer |
-| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: hecho y apagado; falta el recorrido real con núcleo |
+| H1.S1.M10 | Rutas por permiso fuera de identidad y conversaciones (e13 H1.S3.M3) | La lista del barrido no tiene rutas de esos servicios sin motivo | `testBarrido` y web tests | HECHO: 16 rutas de cumplimiento, notificaciones y transparencia piden su permiso; las líneas que quedan llevan motivo en `rutas-por-rol.txt` |
+| H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: D-1, D-2, excepción con pantalla (H1.S2.M4) y H2.S1.M9 hechos. H1.S2.M5 sin capturas miradas; H3.S1.M1 y M3 sin recorrido con correo; H1.S4.M5, H2.S1.M4, H4.S1.M1, M5 y M11 sin empezar |
+| H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: hecho y apagado; `conversaciones` del reclamo en verde sin Docker; publicidad no se volvió a correr y falta el recorrido real con núcleo |
 
 ## Octava tanda (quién puede hacer qué: decisiones 3 a 8 del dueño)
 Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la Mac, sin Docker.
@@ -56,10 +56,23 @@ Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M13 | Unir la séptima y dejar en verde los controles estáticos | Sin conflictos ni divergencias de bóveda | `verificar_*.py` | HECHO |
-| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | A MEDIAS: tope y aprobación de compras probados, y la base sembrada deja ambas tareas solo en `DIRECCION`; `CargoDireccionRepositorioTest` pide Docker en un caso y no corrió |
+| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | A MEDIAS: tope, aprobación de compras y siembra probados; el caso de `CargoDireccionRepositorioTest` que pide contenedor no se corrió (la CI de la unión lo corre) |
 | H1.S1.M15 | Decisión 4: el administrador general da accesos sin dinero, tarifas, datos ocultos ni claves | Con D-1 y D-2 no le queda ninguna de esas tareas | `CU08AdministradorGeneralTest` | HECHO |
 | H1.S1.M16 | Decisión 5: Finanzas propone, Contabilidad publica, Comercial consulta | Quien consulta o propone no publica; la misma persona no hace las dos | `tarifas` (web, CU34, propuestas) y backoffice | HECHO |
 | H1.S1.M17 | Decisión 6: aprueba identidades quien ve el documento | Sin `DOCUMENTO_IDENTIDAD_VER`, 403 | `kyc:webTest` y spec del expediente | HECHO |
 | H1.S1.M18 | Decisión 7: dos en Seguridad y dos que den accesos; sin alias en producción | La base bloquea bajar de dos; el alta rechaza `+` fuera de prueba | `CU08Guarda*`, `CU08AliasDeCorreoTest` | HECHO |
 | H1.S1.M19 | Decisión 8: cuatro tareas pasan a Tesorería | La guarda D-1 las mueve | `CU08GuardaDeAdministradoresTest` | HECHO |
+
+## Recuento de las 44 filas viejas del área (antes 20 / 44)
+**HECHO 22 / 44 — 50,0 %.** Suman e13 H1.S2.M4 (excepción con segunda persona, ya HECHO en su plan) y e13 H2.S1.M9 (decisión 6).
+
+| Estado | Filas | Cuáles |
+|---|---|---|
+| HECHO | 22 | las 20 anteriores, e13 H1.S2.M4 y H2.S1.M9 |
+| DESCARTADO | 2 | e5-autorizar-reversos H1.S2.M3, e5-corrida-chica H1.S1.M9 |
+| BLOQUEADO | 5 | e13-aviso-superusuarios H1.S1.M4, e13-ultima-union H1.S1.M6, r6 H3.S1.M1 a M3 |
+| A MEDIAS | 8 | e13 H1.S1.M2 y M3, H1.S2.M5, H1.S3.M3, H3.S1.M1 y M3, H4.S1.M3; e5-soporte H7.S2.M5 |
+| TODO | 7 | r6 H3.S1.M108, r4 H1.S1.M6, e13 H1.S4.M5, H2.S1.M4, H4.S1.M1, M5 y M11 |
+
+e13 H1.S1.M2 (filas 1 a 5 de la matriz) no se siembra: como pares prohibidos impedirían que una cuenta tenga dos cargos, y eso lo decide el dueño.
 

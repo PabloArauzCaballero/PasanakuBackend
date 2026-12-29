@@ -184,7 +184,8 @@ final class SalidasDeDineroDeclaradas {
                     "tarifas",
                     """
                     cotizarComision aceptarCotizacion emitirFactura solicitarDevolucionDeComision
-                    rechazarDevolucionDeComision publicarTarifario ponerTarifarioVigente cerrarLiquidacion crearSegmento
+                    rechazarDevolucionDeComision ponerTarifarioVigente cerrarLiquidacion crearSegmento
+                    proponerTarifario publicarPropuestaDeTarifario devolverPropuestaDeTarifario
                     proponerVersionDeParametro aprobarVersionDeParametro rechazarVersionDeParametro resolverPrecio
                     """));
 

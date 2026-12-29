@@ -1,9 +1,19 @@
 # Reporte — Cierre de roles, acceso de personas y soporte
 
-> **AVANCE: 6 / 7 — 85,7 %.** (microtareas de la octava, H1.S1.M13 a M19. Las filas del área en PENDIENTES.txt seguían en 20 / 44 y no se volvieron a contar.)
+> **AVANCE: 14 / 19 — 73,7 %.** (microtareas del plan. Filas viejas del área: 22 / 44.)
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-roles-20261227`
 - Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
+
+## Cierre de la octava (2026-12-29)
+Unido `ed537ea0e`. Números: `identidad` 2.46.0, `tarifas` 7.0.0 (incompatible), `kyc` 3.0.0 (incompatible). Estado por microtarea en el PLAN.
+
+- Sumado: 16 rutas pasan del nombre del cargo a un permiso ya sembrado (`INCIDENTE_SEGURIDAD_GESTIONAR`, `AVISO_INTERNO_EMITIR`, `PLANTILLA_MENSAJE_*`, `PROVEEDOR_MENSAJERIA_*`, `REPUTACION_CALCULAR`, `RESENA_MODERAR`). Nadie gana ni pierde acceso (`RutasConvertidasContratoTest`). El backoffice sigue preguntando por el cargo.
+- Arreglado: `SalidasDeDineroDeclaradas` no conocía las rutas de propuestas del tarifario.
+- Sin Docker antes del cierre: `kyc` `integrationTest` 91/91 y `contractTest` con recorrido 14/14; `conversaciones` reclamos 18/18 y `webTest` 150/150.
+- No corrido: integración completa de `identidad`, `tarifas`, `aportes`, `auditoria`; `*ContraTarifasRealTest`; publicidad; Kafka, e2e. Los corre la CI de la unión. `CU152MemoriaMinioRealTest` falló en la Mac (pide MinIO; la rama no lo toca).
+- Corrida de cierre: `spotlessCheck testClasses testBarrido`, `test`/`webTest` y `comun-pruebas` `BUILD SUCCESSFUL`; verificadores 17/17; backoffice `typecheck` 0 y `lint` 0. Por tarea (pasan/total): aportes:testBarrido 4/4, auditoria:test 144/144, auditoria:testBarrido 2/2, auditoria:webTest 184/184, comun-mensajeria:testBarrido 2/2, comun-pruebas:contractTest 118/118, comun-pruebas:test 84/84, comun-pruebas:testBarrido 11/11, comun-web:testBarrido 3/3, conversaciones:testBarrido 2/2, cumplimiento:test 73/73, cumplimiento:testBarrido 2/2, cumplimiento:webTest 167/167, entregas:testBarrido 2/2, erp:testBarrido 2/2, garantia:testBarrido 2/2, grupos:testBarrido 2/2, identidad:test 374/374, identidad:testBarrido 4/4, identidad:webTest 286/286, inversiones:testBarrido 2/2, kyc:test 28/28, kyc:testBarrido 2/2, kyc:webTest 118/118, notificaciones:test 245/245, notificaciones:testBarrido 2/2, notificaciones:webTest 111/111, nucleo-financiero:testBarrido 4/4, organizador:test 21/21, organizador:testBarrido 2/2, publicidad:testBarrido 2/2, tarifas:test 94/94, tarifas:testBarrido 2/2, tarifas:webTest 122/122, transparencia:test 67/67, transparencia:testBarrido 2/2, transparencia:webTest 83/83.
+- Despliegue: `sql/aplicar.sql` → siembra → servicios. Sin la siembra, esas 16 rutas responden 403. Sin variables de entorno nuevas en la octava.
 
 ## Octava tanda (decisiones 3 a 8 del dueño)
 

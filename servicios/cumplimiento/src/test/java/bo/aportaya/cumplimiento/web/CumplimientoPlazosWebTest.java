@@ -143,7 +143,7 @@ class CumplimientoPlazosWebTest {
 
             mvc.perform(
                             post("/cumplimiento/seguridad/incidentes")
-                                    .with(Sesiones.como("RESPONSABLE_SEGURIDAD"))
+                                    .with(Sesiones.como("RESPONSABLE_SEGURIDAD", "INCIDENTE_SEGURIDAD_GESTIONAR"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
@@ -176,7 +176,7 @@ class CumplimientoPlazosWebTest {
 
             mvc.perform(
                             post("/cumplimiento/seguridad/incidentes")
-                                    .with(Sesiones.como("RESPONSABLE_SEGURIDAD"))
+                                    .with(Sesiones.como("RESPONSABLE_SEGURIDAD", "INCIDENTE_SEGURIDAD_GESTIONAR"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
@@ -191,10 +191,19 @@ class CumplimientoPlazosWebTest {
         }
 
         @Test
+        @DisplayName("CU-55 · el cargo sin el permiso de incidentes no reporta: 403")
+        void reportarSinElPermiso() throws Exception {
+            mvc.perform(post("/cumplimiento/seguridad/incidentes/{id}/reportes", INCIDENTE)
+                            .with(Sesiones.como("RESPONSABLE_SEGURIDAD"))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+        }
+
+        @Test
         @DisplayName("CU-55 · reportar al organismo responde 204: la constancia queda del lado del servicio")
         void reportarAlOrganismo() throws Exception {
             mvc.perform(post("/cumplimiento/seguridad/incidentes/{id}/reportes", INCIDENTE)
-                            .with(Sesiones.como("RESPONSABLE_SEGURIDAD"))
+                            .with(Sesiones.como("RESPONSABLE_SEGURIDAD", "INCIDENTE_SEGURIDAD_GESTIONAR"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isNoContent());
 
