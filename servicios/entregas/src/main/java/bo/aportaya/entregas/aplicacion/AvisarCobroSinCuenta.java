@@ -96,8 +96,10 @@ public class AvisarCobroSinCuenta {
         List<UUID> periodos = enTransaccion(corrida, dsl -> {
             seguimientos.cerrarLosTerminados(dsl);
             seguimientos.abrirLosQueEsperan(dsl);
+            seguimientos.empezarDeCeroSiCambioElTitular(dsl, Optional.empty());
             return seguimientos.porMirar(
                     dsl,
+                    reloj.hoy(),
                     reloj.hoy().plusDays(plazos.antes()),
                     reloj.ahora().minus(entreMiradas).atOffset(ZoneOffset.UTC),
                     tanda);
@@ -121,6 +123,7 @@ public class AvisarCobroSinCuenta {
     public boolean avisar(UUID periodoId) {
         UUID correlacion = UUID.randomUUID();
         Optional<Aviso> toca = enTransaccion(correlacion, dsl -> {
+            seguimientos.empezarDeCeroSiCambioElTitular(dsl, Optional.of(periodoId));
             seguimientos.tocar(dsl, periodoId);
             return queToca(dsl, periodoId);
         });
@@ -176,7 +179,7 @@ public class AvisarCobroSinCuenta {
                                                 .map(d -> d.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
                                                 .orElse("")),
                         correlacion));
-        seguimientos.anotar(dsl, a.de().periodoId(), a.momento(), reloj.hoy());
+        seguimientos.anotar(dsl, a.de().periodoId(), a.de().participanteId(), a.momento(), reloj.hoy());
         return true;
     }
 

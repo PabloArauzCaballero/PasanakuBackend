@@ -2,76 +2,18 @@ package bo.aportaya.entregas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.entregas.aplicacion.AvisarCobroSinCuenta;
-import bo.aportaya.entregas.aplicacion.AvisarCobroSinCuenta.PeriodoAbierto;
-import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
-import bo.aportaya.entregas.infraestructura.SeguimientoDelCobroRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Condicion 170: a quien le toca cobrar y no tiene cuenta se le avisa antes, cuando el pozo espera y una vez mas. */
-class CobroSinCuentaRepositorioTest extends BaseDeSagaAutomatica {
-
-    private static final String TIPO = "entregas.cobro_sin_cuenta";
-
-    private AvisarCobroSinCuenta avisar;
-    private Instant hora = Instant.now();
-
-    @BeforeEach
-    void armarElAviso() {
-        avisar = new AvisarCobroSinCuenta(
-                new Datos(dsl),
-                transaccion,
-                new SeguimientoDelCobroRepositorio(),
-                new DesembolsoRepositorio(),
-                titularesDoble,
-                new Outbox("entregas"),
-                () -> hora,
-                5,
-                3);
-    }
-
-    private PeriodoAbierto abierto(Caso c, int diasHastaElVencimiento) {
-        var vence = LocalDate.ofInstant(hora, Reloj.ZONA).plusDays(diasHastaElVencimiento);
-        return new PeriodoAbierto(UUID.randomUUID(), UUID.randomUUID(), c.e().periodoId(), "BOB", vence);
-    }
-
-    private Caso conPozoListo() {
-        var c = conTurno();
-        aportesConfirma(c, "6000.00");
-        automatica.recibir(aviso(c, "COMPLETO"));
-        avisar.abrir(abierto(c, 10));
-        return c;
-    }
-
-    private void pasan(int dias) {
-        hora = hora.plus(Duration.ofDays(dias));
-    }
-
-    /** Momento y causa de lo publicado para ese periodo, en orden. */
-    private List<String> publicados(Caso c) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT (payload ->> 'momento') || ' ' || (payload ->> 'causa') FROM entregas.evento_dominio
-                         WHERE tipo = ? AND agregado_id = ? ORDER BY ocurrido_en, id""",
-                        TIPO,
-                        c.e().periodoId())
-                .getValues(0, String.class);
-    }
+class CobroSinCuentaRepositorioTest extends BaseDeCobroSinCuenta {
 
     private JsonNode carga(Caso c) throws Exception {
         var json = new ObjectMapper();

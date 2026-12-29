@@ -13,7 +13,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Condicion 170 · que se le aviso a quien cobra cada periodo sobre su cuenta, en {@code entregas.estado_saga} (ADR-028), una
- * fila por periodo. Queda {@code COMPLETADA} con el recordatorio o cuando la entrega termina.
+ * fila por periodo. Queda {@code COMPLETADA} con el recordatorio o cuando la entrega termina. Lo avisado vale para esa
+ * persona ({@code participante}): si el turno pasa a otra, empieza de cero.
  */
 @Component
 public class SeguimientoDelCobroRepositorio {
@@ -58,6 +59,28 @@ public class SeguimientoDelCobroRepositorio {
                 TIPO);
     }
 
+    /**
+     * El turno paso a otra persona despues de avisarle a la anterior: a la nueva no se le dijo nada, asi que empieza de cero,
+     * tambien si ya se habia dado por terminado con el recordatorio. Sin {@code periodoId}, todos.
+     */
+    public int empezarDeCeroSiCambioElTitular(DSLContext dsl, Optional<UUID> periodoId) {
+        String clave = periodoId.map(UUID::toString).orElse(null);
+        return dsl.execute(
+                """
+                UPDATE entregas.estado_saga s
+                   SET estado = 'INICIADA', datos = s.datos - 'participante' - 'ANTES' - 'RETENIDO' - 'RECORDATORIO'
+                  FROM entregas.turno_del_grupo t
+                 WHERE s.tipo_saga = ? AND (?::text IS NULL OR s.clave_negocio = ?::text)
+                   AND t.periodo_id::text = s.clave_negocio
+                   AND s.datos ->> 'participante' <> t.titular_participante_id::text
+                   AND NOT EXISTS (SELECT 1 FROM entregas.entrega_fondo e
+                                    WHERE e.periodo_id = t.periodo_id
+                                      AND e.estado IN ('ENTREGADA', 'CONFIRMADA', 'ANULADA', 'REVERSADA'))""",
+                TIPO,
+                clave,
+                clave);
+    }
+
     /** La entrega ya termino: no queda nada que avisar. */
     public int cerrarLosTerminados(DSLContext dsl) {
         return dsl.execute(
@@ -69,8 +92,12 @@ public class SeguimientoDelCobroRepositorio {
                 TIPO);
     }
 
-    /** Los que se pueden avisar hoy, del que hace mas que no se mira al mas reciente. Sin el turno no se sabe a quien. */
-    public List<UUID> porMirar(DSLContext dsl, LocalDate hasta, OffsetDateTime antesDe, int limite) {
+    /**
+     * Los que se pueden avisar hoy, del que hace mas que no se mira al mas reciente: vence pronto, o el pozo ya espera. Un
+     * periodo vencido sin pozo completo no entra: no hay aviso que darle y le quitaria el lugar a otro. Sin el turno no se
+     * sabe a quien.
+     */
+    public List<UUID> porMirar(DSLContext dsl, LocalDate hoy, LocalDate hasta, OffsetDateTime antesDe, int limite) {
         return dsl.fetch(
                         """
                         SELECT s.clave_negocio
@@ -78,13 +105,14 @@ public class SeguimientoDelCobroRepositorio {
                           JOIN entregas.turno_del_grupo t ON t.periodo_id::text = s.clave_negocio
                          WHERE s.tipo_saga = ? AND s.estado = 'INICIADA' AND s.actualizado_en < ?::timestamptz
                            AND t.titular_usuario_id IS NOT NULL
-                           AND ((s.datos ->> 'vence')::date <= ?::date
+                           AND ((s.datos ->> 'vence')::date BETWEEN ?::date AND ?::date
                                 OR EXISTS (SELECT 1 FROM entregas.entrega_fondo e
                                              JOIN entregas.fondeo_entrega f ON f.entrega_id = e.id
                                             WHERE e.periodo_id = t.periodo_id AND f.estado = 'FONDEADO'))
                          ORDER BY s.actualizado_en, s.clave_negocio LIMIT ?""",
                         TIPO,
                         antesDe,
+                        hoy,
                         hasta,
                         limite)
                 .map(f -> UUID.fromString(f.get(0, String.class)));
@@ -145,12 +173,13 @@ public class SeguimientoDelCobroRepositorio {
     }
 
     /** Con el recordatorio se termina: despues lo ve Tesoreria. */
-    public void anotar(DSLContext dsl, UUID periodoId, Momento momento, LocalDate hoy) {
+    public void anotar(DSLContext dsl, UUID periodoId, UUID participanteId, Momento momento, LocalDate hoy) {
         dsl.execute(
                 """
                 UPDATE entregas.estado_saga
-                   SET datos = datos || jsonb_build_object(?::text, ?::text), estado = ?, actualizado_en = now()
+                   SET datos = datos || jsonb_build_object('participante', ?::text, ?::text, ?::text), estado = ?, actualizado_en = now()
                  WHERE tipo_saga = ? AND clave_negocio = ?""",
+                participanteId.toString(),
                 momento.name(),
                 hoy.toString(),
                 momento == Momento.RECORDATORIO ? "COMPLETADA" : "INICIADA",
