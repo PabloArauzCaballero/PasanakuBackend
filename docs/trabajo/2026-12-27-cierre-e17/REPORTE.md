@@ -47,6 +47,8 @@ grupos 115 · aportes 268 · publicidad `*CU145*` rc=0 · 0 fallas
 
 ## No cubierto
 - La integracion completa, Kafka, e2e e imagenes quedan para la CI de la union.
+- CU134TextosParaLaPersonaTest y CU134AvisosDeLaMedidaTest no se volvieron a correr despues de renumerar las reglas a
+  R-SEG-35 y R-SEG-36 (cambio de texto; compilan).
 - App y backoffice: no se corrieron sus pruebas en este cierre; no se cambio su codigo (solo generados).
 - `identidad.medida_cuenta_para_avisar` no tiene oyente en esta rama (declarado en eventos-sin-oyente.json): el aviso a la persona
   no sale todavia.
