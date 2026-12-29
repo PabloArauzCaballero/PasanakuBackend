@@ -3,9 +3,11 @@ package bo.aportaya.cumplimiento.cribados;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado.Conflicto;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPersonas;
 import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
+import bo.aportaya.cumplimiento.cribados.dominio.ParticipacionEnExpediente.Respuesta;
 import bo.aportaya.cumplimiento.cribados.infraestructura.ConsumidorDeVerificacionesKafka;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
@@ -205,7 +207,15 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
         assertThatThrownBy(() -> liberarCon(cribado, segunda))
                 .isInstanceOfSatisfying(
                         Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-19"));
-        resolverCon(cribado, "DESCARTADA", primera);
+        // Publicidad no sabe de personas: igual se resuelve. Y su pedido de datos no sale de Cumplimiento.
+        var decidir = new CU143DecidirCoincidencia(
+                consultar, (socio, quien) -> Respuesta.SIN_SABER, resolver, pedirDatos, liberar);
+        assertThatThrownBy(() -> transaccion.execute(t -> decidir.pedirDatos(
+                        cribado, List.of("DOMICILIO"), "Falta comparar el domicilio", oficial(primera))))
+                .isInstanceOfSatisfying(
+                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-11"));
+        transaccion.execute(t -> decidir.resolver(
+                cribado, "DESCARTADA", "homonimo sin relacion", "Consulta sintetica", oficial(primera)));
         assertThat(avisos(persona)).as("sigue frenada").containsExactly(false, true, false);
         assertThatThrownBy(() -> liberarCon(cribado, primera))
                 .isInstanceOfSatisfying(
