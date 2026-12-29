@@ -78,16 +78,18 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 7.1.0
+  version: 8.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    7.1.0 (2026-12-28) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
-    `emitirFactura`: `montoIva` pasa a opcional; si viene y no coincide, 422 AP-CU32-05. Nueva `calcularImpuestos`
-    (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. El IVA de una nota de
-    credito es la parte proporcional del IVA de la factura que corrige.
+    8.0.0 (2026-12-28) · INCOMPATIBLE: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
+    `emitirFactura`: `montoIva` pasa a opcional y, si viene y no coincide, 422 AP-CU32-05 (antes se aceptaba). Nueva
+    `calcularImpuestos` (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha.
+    El IVA de una nota de credito es la parte proporcional del IVA de la factura que corrige.
+    Consumidores del monorepo al 2026-12-29: ningun servicio, el backoffice, la web ni la app llaman a `emitirFactura`; lo enviaban
+    las colecciones de Postman generadas, que ya no mandan `montoIva`. Un consumidor nuevo no lo manda.
 
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
     `listarDevolucionesPendientes` suma `reclamoId`, opcional.
@@ -1008,6 +1010,7 @@ components:
         montoIva:
           $ref: '#/components/schemas/Dinero'
           description: Opcional. Lo calcula el servidor; si viene y no coincide, 422 AP-CU32-05
+          x-omitir-en-ejemplo: true
         urlPdf:    { type: [string, 'null'] }
     ImpuestosDeUnImporte:
       type: object

@@ -152,6 +152,8 @@ def ejemplo(nodo, esquemas: dict, nombre: str = "", visto: frozenset = frozenset
         return {
             clave: ejemplo(valor, esquemas, clave, visto)
             for clave, valor in propiedades.items()
+            # Lo que calcula el servidor no se inventa en el ejemplo: un valor propio se rechazaria.
+            if not (isinstance(valor, dict) and valor.get("x-omitir-en-ejemplo"))
         } or {}
     if tipo == "array":
         return [ejemplo(nodo.get("items", {}), esquemas, nombre, visto)]

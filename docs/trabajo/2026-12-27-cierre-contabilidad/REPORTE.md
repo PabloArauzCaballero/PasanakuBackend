@@ -42,7 +42,7 @@ La lista original de P3 no está en ninguna rama; la reemplaza la revisión sobr
 ## Octava tanda: IVA calculado por el servidor
 Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `contractTest` y verificadores en verde.
 - El servidor calcula con el método cargado para la fecha y rechaza un IVA distinto; `montoIva` pasa a opcional; nueva
-  `calcularImpuestos` (contrato `tarifas` 7.1.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
+  `calcularImpuestos` (contrato `tarifas` 8.0.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
 - El redondeo de cada impuesto pasa de bancario a mitad hacia arriba.
 - La regla de una versión por día ya había entrado como R-TAR-32: no se duplicó.
 - La semilla de impuestos quedó como estaba en la rama (un `ON CONFLICT` frenado por R-TAR-32), no la de `352abb443b`.
@@ -55,7 +55,7 @@ Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `cont
 - Pendiente aparte: el paso del devengo a `COBRADO` (ver `EstadoDelDevengo`).
 
 ## Octava tanda: cierre (2026-12-29)
-Contratos repartidos: `aportes` 4.18.0, `nucleo-financiero` 3.59.0, `tarifas` 7.1.0. Los dos interruptores de la vuelta al
+Contratos repartidos: `aportes` 4.18.0, `nucleo-financiero` 3.59.0, `tarifas` 8.0.0. Los dos interruptores de la vuelta al
 saldo siguen apagados. Séptima aprobada `ed537ea0e` unida.
 - Vuelta al saldo de la cuota por QR (decisión 9 del dueño), apagada: `0793c46886`, `dcbcd0f8e5`, `ba6b2f68d9` adaptados.
 - Lista y pantalla de reembolsos aprobados sin devolver (`244dc6bc3a`, `3a5045249e`, `c9deba306b` adaptados a mano). La
