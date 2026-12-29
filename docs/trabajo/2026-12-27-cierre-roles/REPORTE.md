@@ -6,7 +6,7 @@
 - Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
 
 ## Cierre de la octava (2026-12-29)
-Unido `ed537ea0e`. Números: `identidad` 2.46.0, `tarifas` 7.0.0 (incompatible), `kyc` 3.0.0 (incompatible). Estado por microtarea en el PLAN.
+Unido `ed537ea0e`. Números: `identidad` 2.46.0 (3.1.0 en la unión), `tarifas` 7.0.0 (incompatible), `kyc` 3.0.0 (incompatible). Estado por microtarea en el PLAN.
 
 - Sumado: 16 rutas pasan del nombre del cargo a un permiso ya sembrado (`INCIDENTE_SEGURIDAD_GESTIONAR`, `AVISO_INTERNO_EMITIR`, `PLANTILLA_MENSAJE_*`, `PROVEEDOR_MENSAJERIA_*`, `REPUTACION_CALCULAR`, `RESENA_MODERAR`). Nadie gana ni pierde acceso (`RutasConvertidasContratoTest`). El backoffice sigue preguntando por el cargo.
 - Arreglado: `SalidasDeDineroDeclaradas` no conocía las rutas de propuestas del tarifario.

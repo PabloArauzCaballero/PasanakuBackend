@@ -41,6 +41,13 @@ public class DesafioPorTipo implements DesafioDeFactor {
     }
 
     @Override
+    public Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino) {
+        return TOTP.equals(tipoDeFactor)
+                ? DesafioDeFactor.super.emitirParaIngresar(usuarioId, tipoDeFactor, destino)
+                : porCanal.emitirParaIngresar(usuarioId, tipoDeFactor, destino);
+    }
+
+    @Override
     public Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero) {
         return porCanal.emitirPorCorreo(usuarioId, destino, operacion, deDinero);
     }

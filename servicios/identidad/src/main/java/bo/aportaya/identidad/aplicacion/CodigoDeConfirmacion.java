@@ -55,13 +55,16 @@ final class CodigoDeConfirmacion {
         throw new ErrorDeNegocio(
                 SIN_CODIGO,
                 "Todavia no se hizo nada. Ahora no podemos mandarte el codigo: volve a pedirlo a partir del "
-                        + alMinuto(emision.desde()).atZone(Reloj.ZONA).format(DIA_Y_HORA)
+                        + diaYHora(emision.desde())
                         + ". Con un autenticador en tu telefono no hace falta esperar.",
                 Map.of("desde", emision.desde().toString()));
     }
 
     /** El texto no lleva segundos: se dice el minuto en que ya se puede, no el anterior. */
-    private static Instant alMinuto(Instant desde) {
-        return desde.plusSeconds(59).truncatedTo(ChronoUnit.MINUTES);
+    static String diaYHora(Instant desde) {
+        return desde.plusSeconds(59)
+                .truncatedTo(ChronoUnit.MINUTES)
+                .atZone(Reloj.ZONA)
+                .format(DIA_Y_HORA);
     }
 }

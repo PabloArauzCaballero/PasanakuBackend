@@ -4,6 +4,7 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -20,7 +21,12 @@ final class TripleFactorSuperAdmin {
     }
 
     Optional<ResultadoDeAutenticacion> verificar(
-            DSLContext dsl, UUID usuario, EntradaAutenticacion entrada, Optional<String> enrolado, boolean confiable) {
+            DSLContext dsl,
+            UUID usuario,
+            EntradaAutenticacion entrada,
+            Optional<String> enrolado,
+            boolean confiable,
+            OffsetDateTime ahora) {
         if (enrolado.filter("TOTP"::equals).isEmpty()) {
             return Optional.of(ResultadoDeAutenticacion.rechazado(
                     CodigoError.de(4, 6), "Tu cuenta requiere un autenticador confirmado antes de ingresar."));
@@ -31,10 +37,9 @@ final class TripleFactorSuperAdmin {
                     CodigoError.de(4, 7), "Tu cuenta requiere un correo verificado para ingresar."));
         }
         if (entrada.codigoCorreo().isEmpty()) {
-            desafio.emitir(usuario, "CORREO", correo.get());
-            if (!desafio.entregaPorCorreoConfirmada(usuario)) {
-                return Optional.of(ResultadoDeAutenticacion.rechazado(
-                        CodigoError.de(4, 4), "No pudimos enviar el codigo. Volve a intentarlo."));
+            var emision = desafio.emitirParaIngresar(usuario, "CORREO", correo.get());
+            if (emision.id() == null) {
+                return Optional.of(CierreDeIntento.codigoQueNoSalio(emision, ahora, CodigoError.de(4, 4)));
             }
             return Optional.of(new ResultadoDeAutenticacion(
                     false,

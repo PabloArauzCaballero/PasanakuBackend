@@ -26,6 +26,13 @@ abstract final class TextosDelAporte {
 
   /// R3-27: vuelve a pedir la cuota cuando la lectura cayó.
   static const reintentar = 'Volver a intentar';
+  static const enDuda = 'No sabemos si tu pago salió';
+  static const enDudaDetalle =
+      'No recibimos respuesta. Comprobalo acá: es el mismo pago, no se cobra dos veces.';
+  static const comprobar = 'Comprobar el pago';
+  static const noSalio = 'Tu pago no salió';
+  static const noSalioDetalle =
+      'No te cobramos nada. Ya podés pagar la cuota de nuevo.';
   static const aportarCuota = 'Pagar mi cuota';
   static String aportarProxima(String importe, String? fecha) =>
       fecha == null ? 'Aportar $importe' : 'Aportar $importe · vence el $fecha';

@@ -59,7 +59,7 @@ type Billetera = Plano<BilleteraDeSocio>
             <ap-barra-de-pasos [pasos]="pasos" [actual]="f.paso()" />
             @switch (f.paso()) {
               @case (1) {
-                <form class="tarjeta" novalidate aria-labelledby="titulo-monto" (submit)="$event.preventDefault(); f.continuar(b.disponible.monto)">
+                <form class="tarjeta" novalidate aria-labelledby="titulo-monto" (submit)="$event.preventDefault(); f.continuar(b)">
                   <h2 id="titulo-monto">{{ f.enDuda() ? 'Confirmá tu retiro anterior' : '¿Cuánto querés retirar?' }}</h2>
                   @if (f.enDuda(); as monto) {
                     <ap-alerta tono="aviso">Todavía no sabemos si tu retiro anterior se hizo. Confirmalo de nuevo con tu código: si ya se hizo, no se retira otra vez.</ap-alerta>
@@ -80,14 +80,14 @@ type Billetera = Plano<BilleteraDeSocio>
                     <p class="importe"><ap-monto [monto]="f.montoContrato()!" [moneda]="b.disponible.moneda" /> @if (otro.pedidoEn) { · pedido el <ap-fecha [iso]="otro.pedidoEn" /> } @if (otro.estado) { · {{ rotulo(otro.estado) }} }</p>
                     <div class="acciones">
                       <ap-boton variante="primario" (pulsado)="esElMismo()">Es el mismo</ap-boton>
-                      <ap-boton variante="fantasma" (pulsado)="f.confirmar(true)">Es otro retiro</ap-boton>
+                      <ap-boton variante="fantasma" (pulsado)="f.confirmar(b, true)">Es otro retiro</ap-boton>
                     </div>
                   </section>
                 } @else {
-                <form class="tarjeta" novalidate aria-labelledby="titulo-codigo" (submit)="$event.preventDefault(); f.confirmar()">
+                <form class="tarjeta" novalidate aria-labelledby="titulo-codigo" (submit)="$event.preventDefault(); f.confirmar(b)">
                   <h2 id="titulo-codigo" tabindex="-1">Confirmá con tu código</h2>
                   <p class="importe">Vas a retirar <ap-monto [monto]="f.montoContrato()!" [moneda]="b.disponible.moneda" /></p>
-                  <ap-campo-otp etiqueta="Código de 6 dígitos de tu aplicación" [(valor)]="f.codigo" [error]="f.errorDe('codigo')" (valorChange)="f.limpiar()" (completado)="f.confirmar()" />
+                  <ap-campo-otp etiqueta="Código de 6 dígitos de tu aplicación" [(valor)]="f.codigo" [error]="f.errorDe('codigo')" (valorChange)="f.limpiar()" (completado)="f.confirmar(b)" />
                   @if (f.errorGeneral(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
                   <div class="acciones">
                     <ap-boton tipo="submit" variante="primario" icono="retiro" [cargando]="f.enviando()">{{ f.enviando() ? 'Retirando…' : 'Confirmar retiro' }}</ap-boton>
@@ -136,6 +136,11 @@ export class VistaDeRetiro {
   /** Con el retiro pedido, el saldo de antes ya no es cierto. El comprobante va aparte: si la lectura falla, no se pierde. */
   private readonly alDiaTrasRetirar = effect(() => {
     if (this.f.paso() === 3) untracked(() => this.billetera.reload())
+  })
+
+  /** Si el código no valió, la cuenta de destino pudo cambiar: se muestra la de ahora antes de pedir otro. */
+  private readonly alDiaSiNoValio = effect(() => {
+    if (this.f.releer()) untracked(() => this.billetera.reload())
   })
 
   protected esElMismo(): void {

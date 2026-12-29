@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.web.traza.TrazaDeLaPeticion;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
@@ -85,7 +86,8 @@ public class SesionDeLaPeticion {
                 usuarioDe(sujeto),
                 rol,
                 new Traza(TrazaDeLaPeticion.actual()),
-                token.getClaimAsString(RECLAMO_DISPOSITIVO));
+                token.getClaimAsString(RECLAMO_DISPOSITIVO),
+                sesionDe(token).orElse(null));
     }
 
     /**
@@ -99,7 +101,7 @@ public class SesionDeLaPeticion {
         if (servicio.equals(ctx.rol()) || !permisos().contains(servicio)) {
             return ctx;
         }
-        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo());
+        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo(), ctx.sesion());
     }
 
     /**
@@ -138,11 +140,15 @@ public class SesionDeLaPeticion {
         if (autenticacion == null || !(autenticacion.getPrincipal() instanceof Jwt token)) {
             throw new SinContextoDeSesion("la petición llegó sin token verificado");
         }
-        String id = token.getClaimAsString("sesion_id");
+        return sesionDe(token)
+                .orElseThrow(() -> new SinContextoDeSesion("el token no trae un identificador de sesión válido"));
+    }
+
+    private static Optional<UUID> sesionDe(Jwt token) {
         try {
-            return UUID.fromString(id);
-        } catch (RuntimeException invalido) {
-            throw new SinContextoDeSesion("el token no trae un identificador de sesión válido");
+            return Optional.of(UUID.fromString(token.getClaimAsString("sesion_id")));
+        } catch (RuntimeException ausenteOInvalida) {
+            return Optional.empty();
         }
     }
 

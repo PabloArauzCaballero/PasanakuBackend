@@ -91,7 +91,7 @@ describe('clave de idempotencia por operación', () => {
   it('cada código con texto propio está decidido: rechazo definitivo o duda, nunca por olvido', () => {
     const sinResolver = Object.keys(CATALOGO).filter((codigo) => desenlace(con(422, codigo)) !== 'rechazada')
     expect(sinResolver.sort()).toEqual([
-      'AP-CU04-01', 'AP-CU04-02', 'AP-CU04-03', 'AP-CU04-04', 'AP-CU04-05', 'AP-CU09-02', 'AP-CU09-03', 'AP-CU09-04', 'AP-CU11-02', 'AP-CU11-07',
+      'AP-CU04-01', 'AP-CU04-02', 'AP-CU04-03', 'AP-CU04-04', 'AP-CU04-05', 'AP-CU04-08', 'AP-CU04-15', 'AP-CU04-17', 'AP-CU09-02', 'AP-CU09-03', 'AP-CU09-04', 'AP-CU11-02', 'AP-CU11-07',
       'AP-CU139-08', 'AP-CU139-09', 'AP-CU143-02', 'AP-CU145-05', 'AP-CU147-09', 'AP-CU148-01', 'AP-CU148-02', 'AP-CU150-01', 'AP-CU150-02', 'AP-CU167-05',
     ])
   })

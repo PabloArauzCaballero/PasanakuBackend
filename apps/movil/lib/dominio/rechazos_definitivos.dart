@@ -78,6 +78,10 @@ const codigosQueNoResuelven = <String>{
   'AP-CU21-08',
   'AP-CU21-09',
   'AP-CU21-12',
+  // No se pudo leer el saldo, o ya hay un pago en proceso (de esta cuota o de otra).
+  'AP-CU21-15',
+  'AP-CU21-18',
+  'AP-CU21-19',
 };
 
 /// Rechazos del segundo factor (identidad). El desafío consumido no se reusa y suelta SU clave,

@@ -2,6 +2,7 @@ package bo.aportaya.identidad.dominio.puertos;
 
 import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -26,6 +27,15 @@ public interface DesafioDeFactor {
     }
 
     /**
+     * El desafio del INGRESO, diciendo si hay un codigo que sirve y, si no salio porque falta esperar, desde cuando pedirlo. Solo
+     * para quien ya demostro su clave: el que no, no se entera de nada (CU-04 §2a).
+     */
+    default Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino) {
+        UUID id = emitir(usuarioId, tipoDeFactor, destino);
+        return entregaPorCorreoConfirmada(usuarioId) ? Emision.salio(id) : Emision.noSalio(Instant.EPOCH);
+    }
+
+    /**
      * El codigo por correo para algo que la persona pidio con su sesion abierta: a ella se le puede decir si no salio y desde
      * cuando volver a pedirlo. El correo nombra el acto (el proposito de {@code operacion}). {@code deDinero}: confirma una operacion, y gasta de la parte
      * de correos que es solo para eso. El codigo sirve solo para esa {@code operacion}: si ya hay uno vivo para ella se usa ese;
@@ -38,6 +48,11 @@ public interface DesafioDeFactor {
 
         public static Emision salio(UUID id) {
             return new Emision(id, null);
+        }
+
+        /** Presente si no hay codigo porque falta esperar; vacio si lo hay, o si el correo fallo y se puede reintentar ya. */
+        public Optional<Instant> espera(Instant ahora) {
+            return Optional.ofNullable(desde).filter(ahora::isBefore);
         }
 
         public static Emision noSalio(Instant desde) {
