@@ -107,8 +107,10 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
         assertThat(tercera.resultado()).isEqualTo(Resultado.YA_APLICADO);
         // Cada reintento de lo ya pagado repite la confirmacion (quien lo manda no se entero), sin mover nada.
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE agregado_id = ?"
-                                + " AND tipo = 'nucleo_financiero.reembolso_aplicado'",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE agregado_id = ? AND tipo = 'nucleo_financiero.reembolso_aplicado'
+                        """,
                         e.reembolsoId()))
                 .isEqualTo(3);
         // El LIBRO de billeteras (la cache no cuenta).
