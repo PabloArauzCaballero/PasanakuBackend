@@ -51,7 +51,7 @@ class _PantallaDeFrenarRecuperacionState
     }
   }
 
-  void _salir() => context.canPop() ? context.pop() : context.go('/');
+  void _salir() => context.canPop() ? context.pop() : context.go('/ingreso');
 
   @override
   Widget build(BuildContext context) {

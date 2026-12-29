@@ -1,0 +1,33 @@
+Comision devengada y devuelta contra el mayor · dev 84c61c883 + arreglo de DevengoRepositorio (ced60d636) · datos sinteticos · 2026-12-27 22:17:15 UTC
+A) interruptor apagado (CONSUMO_DE_ASIENTOS_HABILITADO=false): 2 devengos de 20.00 creados y publicados (offset de tarifas.comision_devengada = 2), 0 asientos
+   al encenderlo: un asiento por devengo (125 y 126: 1.2.01 D=20.00 / 4.1.01 H=20.00)
+B) antes del arreglo: facturar 422 AP-CU32-04 «el devengo esta DEVENGADO» con su cargo COBRADO guardado, y devolver 422 AP-CU33-03
+C) despues (devengos nuevos; datos de facturacion sembrados; el devengo entra por un doble del aviso de aportes):
+BIEN devengo en el mayor, una vez: asiento 129: 1.2.01 D=20.00 H=0.00, 4.1.01 D=0.00 H=20.00
+BIEN devengo en el mayor, una vez: asiento 130: 1.2.01 D=20.00 H=0.00, 4.1.01 D=0.00 H=20.00
+factura del devengo (fila DEVENGADO): 201 VALIDADA
+factura del devengo (fila DEVENGADO): 201 VALIDADA
+BIEN pedir devolucion de 20.00 de 20.00: 201 SOLICITADA
+BIEN quien pide no autoriza: 422 AP-CU33-04
+BIEN otra persona autoriza: 200
+BIEN un asiento mas por la devolucion: 1.2.01 neto=0.00, 4.1.01 neto=0.00
+BIEN repetir la autorizacion no asienta otra vez: 200; asientos 2
+BIEN devolver de mas: 422 AP-CU33-01
+BIEN tras devolver todo, cada cuenta en cero: 1.2.01 neto=0.00, 4.1.01 neto=0.00
+mayor: asiento 129: 1.2.01 D=20.00 H=0.00, 4.1.01 D=0.00 H=20.00 
+BIEN pedir devolucion de 10.00 de 20.00: 201 SOLICITADA
+BIEN quien pide no autoriza: 422 AP-CU33-04
+BIEN otra persona autoriza: 200
+BIEN un asiento mas por la devolucion: 1.2.01 neto=10.00, 4.1.01 neto=-10.00
+BIEN repetir la autorizacion no asienta otra vez: 200; asientos 2
+BIEN pedir devolucion de 10.00 de 20.00: 201 SOLICITADA
+BIEN quien pide no autoriza: 422 AP-CU33-04
+BIEN otra persona autoriza: 200
+BIEN un asiento mas por la devolucion: 1.2.01 neto=0.00, 4.1.01 neto=0.00
+BIEN repetir la autorizacion no asienta otra vez: 200; asientos 3
+BIEN devolver de mas: 422 AP-CU33-01
+BIEN tras devolver todo, cada cuenta en cero: 1.2.01 neto=0.00, 4.1.01 neto=0.00
+mayor: asiento 130: 1.2.01 D=20.00 H=0.00, 4.1.01 D=0.00 H=20.00 
+MAL: 0
+
+Pruebas de tarifas con el arreglo (test, integrationTest, webTest, contractTest): 518, 0 fallos, 0 saltadas. CU31Test nueva en rojo antes (expected COBRADO, was DEVENGADO).

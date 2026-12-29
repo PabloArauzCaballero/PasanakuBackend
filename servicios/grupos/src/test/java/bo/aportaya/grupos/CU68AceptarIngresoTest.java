@@ -186,7 +186,7 @@ class CU68AceptarIngresoTest extends BaseDeCU68 {
 
     private ContextoSesion backoffice(UUID usuario) {
         return ContextoSesion.de(
-                usuario, "ADMIN_PLATAFORMA", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     @Test

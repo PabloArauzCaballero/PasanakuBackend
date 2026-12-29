@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.DescripcionDeMovimiento;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
@@ -112,6 +113,8 @@ public class ConsultarMovimientosBilletera {
             // Se lee uno de mas para saber si hay pagina siguiente sin contar todo.
             var filas = movimientos.recientes(dsl, cuenta.id(), cuenta.moneda(), cantidad + 1, recorte);
             var pagina = filas.subList(0, Math.min(cantidad, filas.size()));
+            var tipos =
+                    movimientos.tiposDe(dsl, pagina.stream().map(m -> m.id()).toList());
             return new Salida(
                     cuenta.id(),
                     pagina.stream()
@@ -122,6 +125,8 @@ public class ConsultarMovimientosBilletera {
                                     m.saldoDisponiblePosterior(),
                                     m.saldoRetenidoPosterior(),
                                     m.glosa(),
+                                    DescripcionDeMovimiento.de(
+                                            tipos.getOrDefault(m.id(), ""), "CREDITO".equals(m.sentido()), m.glosa()),
                                     m.registradoEn()))
                             .toList(),
                     filas.size() > cantidad
@@ -148,5 +153,6 @@ public class ConsultarMovimientosBilletera {
             Dinero saldoDisponiblePosterior,
             Dinero saldoRetenidoPosterior,
             String glosa,
+            String descripcion,
             OffsetDateTime registradoEn) {}
 }

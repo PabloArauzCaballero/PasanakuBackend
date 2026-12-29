@@ -11,6 +11,8 @@
 const CODIGOS_DE_RECHAZO_DEFINITIVO: ReadonlySet<string> = new Set([
   // Lo que se mandó no pasó la validación: no llegó a ejecutarse.
   'AP-VAL-01', 'AP-VAL-02', 'AP-VAL-03', 'AP-VAL-04',
+  // La clave se cerró al preguntar por ella: no se hizo y ya no se va a hacer.
+  'AP-CU00-06',
   // Bloqueos por autoridad.
   'AP-CU17-03', 'AP-CU17-04',
   // Verificación de la cuenta de destino.

@@ -70,7 +70,7 @@ final class MapeoDePaginas {
         var salida = new ArrayList<BloqueVisible>(bloques.size());
         for (int i = 0; i < bloques.size(); i++) {
             var b = bloques.get(i);
-            salida.add(new BloqueVisible(i, BloqueVisible.TipoEnum.fromValue(b.tipo()), b.texto()));
+            salida.add(new BloqueVisible(b.identificador(), i, BloqueVisible.TipoEnum.fromValue(b.tipo()), b.texto()));
         }
         return new PaginaVisible(salida);
     }

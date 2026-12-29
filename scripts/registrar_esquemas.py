@@ -32,6 +32,7 @@ Con la carga `Map.of(...)` LITERAL de cada sitio arma un JSON Schema (draft-07):
   literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false` -> `boolean`.
   Cualquier otra expresion queda SIN restriccion de tipo (`{}`): adivinar el tipo de una variable por su nombre es inventar.
 - `additionalProperties: false`: la carga es un `Map.of` cerrado, no lleva otras claves.
+- `Map.ofEntries(Map.entry("clave", valor), …)` se lee igual: es la forma literal cuando pasan de diez claves.
 
 Si un tipo se emite desde varios sitios (incluidos los de tipo calculado) con claves distintas, o en algun sitio su carga
 no es un `Map.of` literal, NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE` con las citas. Si ese
@@ -79,6 +80,8 @@ def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
         return {"type": "boolean"}
     if e.endswith((".toString()", ".name()")) or e.startswith("String.valueOf("):
         return {"type": "string"}
+    if e.replace(" ", "").endswith(".map(UUID::toString).toList()"):
+        return {"type": "array", "items": {"type": "string"}}
     return {}
 
 
@@ -566,9 +569,17 @@ def _cargas_de_la_reemision(rastreo: _Rastreo, args: list[str], f: _Fuente, pos:
 
 
 def _props(carga: str, constantes: dict[str, str]) -> tuple[dict | None, str]:
-    if not carga.startswith("Map.of("):
+    if carga.startswith("Map.ofEntries("):
+        # La forma literal para mas de diez claves: cada argumento es un `Map.entry(clave, valor)`.
+        pares = []
+        for entrada in (e for e in _argumentos(carga, carga.index("("))[0] if e):
+            if not entrada.startswith("Map.entry("):
+                return None, f"entrada no literal ({entrada[:40]})"
+            pares += _argumentos(entrada, entrada.index("("))[0]
+    elif carga.startswith("Map.of("):
+        pares, _ = _argumentos(carga, carga.index("("))
+    else:
         return None, f"carga no literal ({carga[:40]})"
-    pares, _ = _argumentos(carga, carga.index("("))
     pares = [p for p in pares if p]
     if len(pares) % 2:
         return None, "Map.of impar"

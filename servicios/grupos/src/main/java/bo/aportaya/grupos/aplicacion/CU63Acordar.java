@@ -59,20 +59,22 @@ public class CU63Acordar {
             // No se vota dos veces lo mismo en paralelo: dos votaciones abiertas
             // sobre el mismo objeto pueden aprobar cosas contradictorias.
             if (acuerdos.hayAcuerdoAbierto(dsl, entrada.grupoId(), tipo.name(), entrada.afectado())) {
-                throw new ErrorDeNegocio(CodigoError.de(63, 2), "Ya hay una votacion abierta sobre lo mismo.");
+                throw yaHayUna();
             }
 
+            // Dos propuestas a la vez pasan las dos esa lectura: la que decide es la base.
             UUID acuerdoId = acuerdos.proponer(
-                    dsl,
-                    entrada.grupoId(),
-                    tipo.name(),
-                    entrada.descripcion(),
-                    entrada.propuestoPor(),
-                    entrada.quorumRequerido(),
-                    entrada.afectado(),
-                    entrada.entrante(),
-                    ahora,
-                    entrada.cierraEn());
+                            dsl,
+                            entrada.grupoId(),
+                            tipo.name(),
+                            entrada.descripcion(),
+                            entrada.propuestoPor(),
+                            entrada.quorumRequerido(),
+                            entrada.afectado(),
+                            entrada.entrante(),
+                            ahora,
+                            entrada.cierraEn())
+                    .orElseThrow(CU63Acordar::yaHayUna);
 
             outbox.emitir(
                     dsl,
@@ -223,6 +225,10 @@ public class CU63Acordar {
                 ctx,
                 dsl -> Datos.comoSistema(
                         dsl, () -> acuerdos.delGrupo(dsl, grupoId, tipo, estado, afectado, ctx.usuarioId())));
+    }
+
+    private static ErrorDeNegocio yaHayUna() {
+        return new ErrorDeNegocio(CodigoError.de(63, 2), "Ya hay una votacion abierta sobre lo mismo.");
     }
 
     private ComputoResumen resumen(ComputoDeVotacion computo) {

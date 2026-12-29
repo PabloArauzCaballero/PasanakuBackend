@@ -371,7 +371,7 @@ def esquemas_de_servicio():
 # lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
 # por tener `usuario_id` (esta en la lista de visibles por titular).
 ESQUEMAS_CON_IDEMPOTENCIA = {
-    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+    "transparencia", "notificaciones", "auditoria", "cumplimiento", "tarifas", "erp", "publicidad", "garantia", "entregas",
 }
 INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
                                                  "registrada_en", "expira_en"]}
@@ -601,6 +601,8 @@ APPEND_ONLY = {
     "reverso_sin_recargo",
     # R-GAR-21 · la constancia fija desde cuando corre el plazo de una persona: moverla se lo acorta o se lo borra.
     "constancia_aviso_expediente",
+    # R-GAR-32 · quien pidio anular un expediente, por que, y quien confirmo o rechazo: es la prueba de que fueron dos.
+    "propuesta_de_anulacion", "decision_de_anulacion",
     # R-GAR-22 · cuando no pudo entrar la persona: borrarlo haria correr un plazo que estuvo frenado.
     "acceso_de_persona",
     # R-GAR-20 · lo que el fondo debe descontar y no pudo es un hecho: se resuelve con un movimiento, no editandolo.
@@ -623,6 +625,10 @@ APPEND_ONLY = {
     "estado_cuenta_billetera",
     # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
     "devolucion_de_movimiento",
+    # R-BIL-60 · «no se hizo y ya no se va a hacer»: borrarla o editarla dejaria entrar el pedido que se dijo que no.
+    "clave_cerrada",
+    # R-BIL-61 · lo mismo para el pago de una cuota.
+    "clave_de_pago_cerrada",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",

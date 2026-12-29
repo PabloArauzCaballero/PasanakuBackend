@@ -6,6 +6,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAten
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEncuesta;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaMensaje;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaOperador;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaPropuesta;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaReclamo;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
 import bo.aportaya.conversaciones.generado.tables.records.AdjuntoTicketRecord;
@@ -104,8 +105,19 @@ public class ArmadoDeTickets {
                         t.getProximoVencimientoEn() != null
                                 && t.getProximoVencimientoEn().isBefore(ahora),
                         t.getCuentaSuspendida(),
-                        t.getReferenciaTipo() == null ? null : Boolean.TRUE.equals(t.getReferenciaVerificada())))
+                        t.getReferenciaTipo() == null ? null : Boolean.TRUE.equals(t.getReferenciaVerificada()),
+                        propuesta(suyos.get(t.getId()), operador)))
                 .toList();
+    }
+
+    private static VistaPropuesta propuesta(ReclamoEntregaRecord r, UUID operador) {
+        return r == null || r.getPropuestaPor() == null || !ReclamoDelTicket.abierto(r)
+                ? null
+                : new VistaPropuesta(
+                        r.getPropuestaResolucion(),
+                        r.getPropuestaMotivo(),
+                        r.getPropuestaPor().equals(operador),
+                        r.getPropuestaEn());
     }
 
     public VistaEnAtencion enAtencion(DSLContext dsl, TicketAtencionRecord t, UUID operador, OffsetDateTime ahora) {

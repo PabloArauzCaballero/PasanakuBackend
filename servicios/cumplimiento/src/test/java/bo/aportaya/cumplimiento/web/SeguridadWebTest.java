@@ -95,5 +95,5 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado cu143Consultar;
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
-    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado cu143Resolver;
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia cu143Decidir;
 }

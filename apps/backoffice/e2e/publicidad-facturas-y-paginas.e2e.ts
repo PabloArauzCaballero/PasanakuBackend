@@ -11,14 +11,14 @@ const fin = (sufijo: string) => (u: URL) => u.pathname.endsWith(`/api/v1${sufijo
 
 const factura = (i: number, extra: Record<string, unknown> = {}) => ({
   facturaPublicidadId: `00000000-0000-4000-8000-00000000011${i}`, razonSocial: `Comercio sintético ${i}`, periodo: '2026-11',
-  montoTotal: '1250.00', moneda: 'BOB', generadaEn: '2026-12-01T12:00:00Z', conCobros: false, ...extra,
+  montoTotal: '1250.00', moneda: 'BOB', generadaEn: '2026-12-01T12:00:00Z', conCobros: false, acreditada: false, ...extra,
 })
 const NOTA = { notaId: '00000000-0000-4000-8000-000000000a01', facturaPublicidadId: factura(1).facturaPublicidadId, monto: '1250.00', moneda: 'BOB', estado: 'PENDIENTE' }
 const FACTURAS = [
   factura(1, { correccion: NOTA, motivo: 'Se liquidó dos veces el consumo de noviembre', pedidaPorMi: false }),
   factura(2),
   factura(3, { conCobros: true }),
-  factura(4, { correccion: { ...NOTA, estado: 'APROBADA' }, motivo: 'Importe equivocado', pedidaPorMi: false }),
+  factura(4, { acreditada: true, correccion: { ...NOTA, estado: 'APROBADA' }, motivo: 'Importe equivocado', pedidaPorMi: false }),
 ]
 
 const PAGINA_ID = '00000000-0000-4000-8000-000000000186'

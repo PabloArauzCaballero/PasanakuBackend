@@ -1516,10 +1516,10 @@ paths:
   /conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/resolucion:
     post:
       operationId: resolverReclamoDeEntrega  # CU-162
-      summary: Decide a quien le corresponde el dinero retenido de una compra
+      summary: Propone a quien le corresponde el dinero retenido de una compra
       description: >-
-        Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo
-        va al hilo y lo lee el cliente. No mueve dinero: publica la decision.
+        Solo si el ticket tiene un reclamo de entrega. Queda como propuesta: no publica nada ni cambia el ticket hasta que
+        otra persona la confirme. Repetir la misma propuesta devuelve la que quedo.
       parameters:
         - $ref: '#/components/parameters/TicketId'
       requestBody:
@@ -1529,7 +1529,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaResolucionDeEntrega' }
       responses:
         '200':
-          description: Resuelto
+          description: Propuesta registrada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TicketEnAtencion' }
@@ -1538,7 +1538,7 @@ paths:
         '409':
           description: >-
             AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO ·
-            AP-CU162-03 RESUELVE_UNA_PARTE
+            AP-CU162-03 RESUELVE_UNA_PARTE · AP-CU162-05 PROPUESTA_PENDIENTE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1546,6 +1546,42 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
           description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/confirmacion:
+    post:
+      operationId: confirmarResolucionDeEntrega  # CU-162
+      summary: Otra persona confirma o rechaza la resolucion propuesta
+      description: >-
+        Quien propuso no confirma. Al confirmar, el motivo va al hilo, el ticket queda resuelto y se publica la decision;
+        este servicio no mueve dinero. Rechazar deja el reclamo abierto y sin propuesta.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionDeEntrega' }
+      responses:
+        '200':
+          description: Confirmada o rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe, es de quien pide o no tiene un reclamo de entrega
+        '409':
+          description: >-
+            AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE · AP-CU162-06 SIN_ESA_PROPUESTA ·
+            AP-CU162-07 CONFIRMA_OTRA_PERSONA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso RECLAMO_DE_ENTREGA_CONFIRMAR
         '401':
           description: Sin sesion
 
@@ -2056,6 +2092,7 @@ components:
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
         reclamoDeEntrega: { $ref: '#/components/schemas/ReclamoDeEntrega' }
+        propuestaDeResolucion: { $ref: '#/components/schemas/PropuestaDeResolucion' }
         encuesta: { $ref: '#/components/schemas/EncuestaDeTicket' }
     PaginaDeBandeja:
       type: object
@@ -2106,6 +2143,30 @@ components:
     ResolucionDeEntrega:
       type: string
       enum: [NEGOCIO, CLIENTE]
+    PropuestaDeResolucion:
+      type: object
+      additionalProperties: false
+      required: [resolucion, motivo, esMia, propuestaEn]
+      description: Espera a otra persona. No se ha decidido ni movido nada.
+      properties:
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        motivo: { type: string, maxLength: 1000, description: Lo que leera el cliente si se confirma }
+        esMia: { type: boolean }
+        propuestaEn: { type: string, format: date-time }
+    EntradaConfirmacionDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [decision, resolucion]
+      properties:
+        decision: { type: string, enum: [CONFIRMAR, RECHAZAR] }
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        motivo: { type: string, minLength: 10, maxLength: 1000, description: Obligatorio al rechazar; queda en el historial interno }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            Obligatoria para CONFIRMAR (422 AP-CU162-10): step-up v2 de identidad con audiencia aportaya-conversaciones,
+            acto CONFIRMAR_RECLAMO_DE_ENTREGA, recurso = el reclamo, y su monto y moneda.
     EntradaResolucionDeEntrega:
       type: object
       additionalProperties: false

@@ -91,7 +91,7 @@ abstract class EscenarioDeCompraGrande extends EscenarioDeAnulacion {
                         .orElseThrow();
     }
 
-    /** Sin tope, como nace la base: las demas pruebas cargan compras de cualquier importe. */
+    /** Sin tope: las demas pruebas cargan compras de cualquier importe. */
     @AfterEach
     void sinDejarTope() {
         transaccionDelDueno.executeWithoutResult(t -> {

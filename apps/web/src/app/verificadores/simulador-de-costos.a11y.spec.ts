@@ -33,7 +33,7 @@ describe('SimuladorDeCostos · accesibilidad', () => {
     monto.dispatchEvent(new Event('input'))
     ;(fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'))
     fixture.detectChanges()
-    http.expectOne(() => true).flush(ejemploDe('tarifas', 'cotizarComision', 'ok').cuerpo as object)
+    http.expectOne(() => true).flush(ejemploDe('tarifas', 'consultarCostoDeOperacion', 'ok').cuerpo as object)
     await fixture.whenStable()
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })

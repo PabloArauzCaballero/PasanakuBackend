@@ -101,7 +101,8 @@ public class CU32EmitirFactura {
         boolean servicioCaido = consulta.servicioCaido();
 
         return datos.conContexto(ctx, dsl -> {
-            var devengo = devengos.ver(dsl, entrada.devengoId())
+            // Con candado y ANTES de mirar si ya tiene factura: sin el, dos emisiones a la vez ven "no tiene" las dos.
+            var devengo = devengos.bloquear(dsl, entrada.devengoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(32, 4), "Ese devengo no existe."));
 
             // AP-CU32-04 · R-TAR-09: un devengo, una factura. Dos documentos fiscales

@@ -2254,7 +2254,7 @@
           }
         },
         {
-          "name": "publicidad · @Publico abrirBloqueDePagina (GET /paginas-de-enlaces/publicas/{codigo}/bloques/{posicion})",
+          "name": "publicidad · @Publico abrirBloqueDePagina (GET /paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId})",
           "event": [
             {
               "listen": "test",

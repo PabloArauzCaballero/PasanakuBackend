@@ -1,4 +1,6 @@
-> **AVANCE: 5 / 6 — 83,3 %.**
+> **AVANCE: 6 / 6 — 100 %.**
+>
+> Actualizado el 2026-12-27: Encendido en /tarifas para cargar y retirar saldo. Web: 139 unitarias, 13 de accesibilidad y 29 e2e en verde, capturas miradas. El recorrido usa un doble del gateway; el endpoint público se probó aparte (CU30SimulacionPublicaTest). Falta recorrerlo en un ambiente levantado. Las secciones de abajo describen el estado anterior; el detalle vigente está en [el reporte del cierre](../2026-12-27-cierre-ramas/REPORTE.md).
 
 # Reporte — `/tarifas` deja de mostrar un costo falso (condición 145)
 

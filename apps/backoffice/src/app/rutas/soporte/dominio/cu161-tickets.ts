@@ -6,6 +6,7 @@ import type { EventoDeTicket } from 'clientes/angular/conversaciones/model/event
 import type { MensajeDeTicket } from 'clientes/angular/conversaciones/model/mensajeDeTicket'
 import type { NotaDeTicket } from 'clientes/angular/conversaciones/model/notaDeTicket'
 import type { OperadorDeSoporte } from 'clientes/angular/conversaciones/model/operadorDeSoporte'
+import type { PropuestaDeResolucion } from 'clientes/angular/conversaciones/model/propuestaDeResolucion'
 import type { PrioridadDeTicket } from 'clientes/angular/conversaciones/model/prioridadDeTicket'
 import type { ReclamoDeEntrega } from 'clientes/angular/conversaciones/model/reclamoDeEntrega'
 import type { TicketEnAtencion } from 'clientes/angular/conversaciones/model/ticketEnAtencion'
@@ -19,6 +20,7 @@ export type Evento = EventoDeTicket
 export type Operador = OperadorDeSoporte
 export type Adjunto = AdjuntoDeTicket
 export type Reclamo = ReclamoDeEntrega
+export type Propuesta = PropuestaDeResolucion
 export type Encuesta = EncuestaDeTicket
 export type Resolucion = 'NEGOCIO' | 'CLIENTE'
 export type Estado = `${EstadoDeTicket}`
@@ -51,10 +53,13 @@ const ERRORES: Readonly<Record<string, string>> = {
   'AP-CU162-02': 'Este reclamo ya terminó. Actualizamos la ficha.',
   'AP-CU162-03': 'Sos parte de ese negocio: este reclamo lo tiene que resolver otra persona. Reasignalo.',
   'AP-CU162-04': 'Primero hay que decidir el reclamo de entrega. Actualizamos la ficha.',
+  'AP-CU162-05': 'Ya hay una propuesta esperando confirmación. Actualizamos la ficha.',
+  'AP-CU162-06': 'Esa propuesta ya no está pendiente. Actualizamos la ficha.',
+  'AP-CU162-07': 'La propusiste vos: la tiene que confirmar otra persona.',
 }
 
 /** Tras estos códigos lo que se ve quedó viejo: hay que volver a leer la ficha. */
-export const FICHA_VIEJA: ReadonlySet<string> = new Set(['AP-CU160-03', 'AP-CU161-01', 'AP-CU161-02', 'AP-CU161-03', 'AP-CU162-02', 'AP-CU162-04'])
+export const FICHA_VIEJA: ReadonlySet<string> = new Set(['AP-CU160-03', 'AP-CU161-01', 'AP-CU161-02', 'AP-CU161-03', 'AP-CU162-02', 'AP-CU162-04', 'AP-CU162-05', 'AP-CU162-06'])
 
 export function traducir(e: unknown): ErrorTraducido {
   if (e && typeof e === 'object' && typeof (e as ErrorTraducido).mensaje === 'string') {

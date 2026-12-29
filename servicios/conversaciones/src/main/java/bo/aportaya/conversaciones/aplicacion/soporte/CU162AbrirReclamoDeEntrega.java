@@ -32,6 +32,8 @@ public class CU162AbrirReclamoDeEntrega {
 
     private static final String CATEGORIA = "TIENDA";
 
+    private static final String ENTREGADA = "ENTREGADA_CON_CODIGO";
+
     public record ReclamoNuevo(
             UUID reclamoId,
             UUID compraId,
@@ -106,30 +108,44 @@ public class CU162AbrirReclamoDeEntrega {
         });
     }
 
-    /** La entrega se confirmo con el codigo. Si soporte ya habia resuelto, vale lo primero y no cambia nada. */
+    /**
+     * La entrega se confirmo con el codigo. {@code publicidad} solo avisa esto si el codigo llego ANTES que cualquier
+     * decision, y ahi una resolucion posterior nunca se ejecuta: si soporte ya habia resuelto, se corrige para que el
+     * ticket diga lo mismo que la plata. Lo resuelto queda en el historial y en la propuesta.
+     */
     public boolean cerrar(UUID reclamoId, String causa, Traza traza) {
         var ctx = ContextoSesion.deSistema(PROCESO, traza);
         return tx.ejecutar(ctx, dsl -> {
             var t = delReclamo(dsl, reclamoId);
             var r = reclamos.bloquearDelTicket(dsl, t.getId()).orElseThrow();
-            if (!ReclamoDelTicket.abierto(r)) {
+            boolean resueltoSinEjecutar = "RESUELTO".equals(r.getEstado()) && ENTREGADA.equals(causa);
+            if (!ReclamoDelTicket.abierto(r) && !resueltoSinEjecutar) {
                 return false;
             }
             var ahora = tx.ahora();
             r.setEstado("CERRADO");
             r.setCausaCierre(causa);
             r.setCerradoEn(ahora);
+            r.setResolucion(null);
+            r.setMotivoResolucion(null);
+            r.setResueltoPor(null);
+            r.setResueltoEn(null);
             r.store();
             String antes = t.getEstado();
-            t.setEstado("CERRADO");
-            t.setPausadoDesde(null);
-            t.setCerradoEn(ahora);
+            // Un ticket que la persona reabrio o que ya se cerro solo no cambia de estado: queda el rastro del cierre.
+            boolean cierraElTicket = !resueltoSinEjecutar || "RESUELTO".equals(antes);
+            String despues = cierraElTicket ? "CERRADO" : antes;
+            if (cierraElTicket) {
+                t.setEstado(despues);
+                t.setPausadoDesde(null);
+                t.setCerradoEn(ahora);
+            }
             avance.registrar(
                     dsl,
                     t,
                     "ESTADO",
                     null,
-                    Map.of("de", antes, "a", "CERRADO", "motivo", causa),
+                    Map.of("de", antes, "a", despues, "motivo", causa),
                     true,
                     ahora,
                     TransaccionDelChat.correlacion(ctx));

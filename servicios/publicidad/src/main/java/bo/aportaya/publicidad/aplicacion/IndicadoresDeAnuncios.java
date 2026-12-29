@@ -16,7 +16,8 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * Tableros · MARKETING de {@code publicidad}: vistas, toques, tasa, conversiones y presupuesto usado. Los registros son
+ * Tableros · MARKETING de {@code publicidad}: vistas, toques, tasa, conversiones, clics en enlaces y
+ * presupuesto usado. Los registros son
  * append-only y fechados, asi que cualquier periodo se puede volver a calcular.
  */
 @Component
@@ -41,6 +42,7 @@ public class IndicadoresDeAnuncios implements CalculadorDeIndicadores {
                 Calculado.reconstruible(Indicador.publicar(tasa, Medicion.tasa(toques, vistas), null), "Tasa de clics")
                         .con(repositorio.delaTasa(dsl, rango)));
         calculados.add(conversiones(dsl, periodo));
+        calculados.add(conteo("CLICS_EN_ENLACES", "Clics en enlaces", repositorio.clicsEnEnlaces(dsl, rango)));
         var presupuesto = new Definicion("PRESUPUESTO_CONSUMIDO", Unidad.DINERO, 0, false);
         for (Moneda moneda : Moneda.values()) {
             var gasto = repositorio.consumido(dsl, rango, moneda.name());

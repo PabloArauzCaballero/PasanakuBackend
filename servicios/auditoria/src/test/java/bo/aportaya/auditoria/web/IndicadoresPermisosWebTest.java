@@ -90,6 +90,30 @@ class IndicadoresPermisosWebTest {
         verify(cu98).ejecutar(any(), any(), any(), eq(esperado));
     }
 
+    @ParameterizedTest(name = "{0} con los codigos {1} {2}: {3}")
+    @CsvSource({
+        "BACKOFFICE, TESORERIA, TABLERO_FINANCIERO_VER, LIBRO",
+        "OPERADOR, CONTABILIDAD, TABLERO_CONTABILIDAD_VER, LIBRO",
+        "BACKOFFICE, AUDITOR_READONLY, AUDITORIA_LEER, LIBRO",
+        "BACKOFFICE, RISK_ANALYST, TABLERO_FINANCIERO_VER, AREAS",
+        "BACKOFFICE, EXECUTIVE_READONLY, AUDITORIA_LEER, AREAS",
+        "BACKOFFICE, SUPER_ADMIN, AUDITORIA_LEER, AREAS",
+        "OPERADOR, DIRECCION, AUDITORIA_LEER, AREAS",
+        "BACKOFFICE, TESORERIA_LEER, TABLERO_FINANCIERO_VER, AREAS"
+    })
+    @DisplayName("tableros · token real: el cargo viaja entre los permisos; fuera de la lista no se ve el libro")
+    void publicoConTokenReal(String rol, String cargo, String permiso, Publico esperado) throws Exception {
+        when(cu98.ejecutar(any(), any(), any(), any()))
+                .thenReturn(new CU98PublicarTablero.SalidaTablero(
+                        "2026-09", "GLOBAL", Optional.empty(), false, List.of(), List.of()));
+        mvc.perform(get("/indicadores")
+                        .param("periodo", "2026-09")
+                        .param("dimension", "GLOBAL")
+                        .with(Sesiones.como(rol, cargo, permiso)))
+                .andExpect(status().isOk());
+        verify(cu98).ejecutar(any(), any(), any(), eq(esperado));
+    }
+
     @SuppressWarnings("unchecked")
     private java.util.Set<String> familiasPedidasCon(String rol, String permiso) throws Exception {
         when(cu98.ejecutar(any(), any(), any(), any()))

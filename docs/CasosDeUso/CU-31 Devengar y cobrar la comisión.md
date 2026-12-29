@@ -139,6 +139,10 @@ Entonces la base de datos lo rechaza por unicidad (R-TAR-04)
 Dado un cobro fallido tres veces
 Cuando se agota el reintento
 Entonces existe una cuenta_por_cobrar_comision para ese devengo
+
+Dado un devengo cobrado con anotarCobro
+Cuando lo leen la facturacion y la devolucion
+Entonces lo ven COBRADO aunque la fila sea de solo agregar
 ```
 
 ## Ver también

@@ -1,0 +1,62 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "resolverReclamoDeCompra",
+  "metodo": "post",
+  "ruta": "/billetera/retenciones/{retencionId}/reclamo/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "retencionId": "ffca4f13-89b7-475d-867d-a84e89823670",
+        "reclamoId": "54a5e657-b5b1-4e95-8114-18c20a57e4ec",
+        "aFavorDe": "NEGOCIO",
+        "resueltoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "retencionId": "ffca4f13-89b7-475d-867d-a84e89823670",
+        "reclamoId": "54a5e657-b5b1-4e95-8114-18c20a57e4ec",
+        "aFavorDe": "NEGOCIO",
+        "resueltoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "retencionId": "ffca4f13-89b7-475d-867d-a84e89823670",
+        "reclamoId": "54a5e657-b5b1-4e95-8114-18c20a57e4ec",
+        "aFavorDe": "NEGOCIO",
+        "resueltoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "retencionId": "ffca4f13-89b7-475d-867d-a84e89823670",
+        "reclamoId": "54a5e657-b5b1-4e95-8114-18c20a57e4ec",
+        "aFavorDe": "NEGOCIO",
+        "resueltoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU13-03",
+        "mensaje": "Retencion ya ejecutada",
+        "detalle": {},
+        "trazaId": "traza-resolverReclamoDeCompra-rechazo"
+      }
+    }
+  }
+}

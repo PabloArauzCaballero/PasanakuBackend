@@ -462,11 +462,17 @@ package "Soporte (ADR-075)" {
     - motivoResolucion: String
     - resueltoPor: UUID
     - resueltoEn: Instant
+    - propuestaResolucion: ResolucionDeEntrega
+    - propuestaMotivo: String
+    - propuestaPor: UUID
+    - propuestaEn: Instant
     - causaCierre: String
     - cerradoEn: Instant
     - abiertoEn: Instant
     + responder()
-    + resolver(operador, resolucion, motivo)
+    + proponer(operador, resolucion, motivo)
+    + confirmar(otraPersona)
+    + rechazarPropuesta(otraPersona, motivo)
     + cerrar(causa)
   }
 
@@ -793,6 +799,10 @@ entity "reclamo_entrega" as recentrega {
   motivo_resolucion : VARCHAR(1000) <<NULL>>
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
+  propuesta_resolucion : VARCHAR(10) <<CK, NULL>>
+  propuesta_motivo : VARCHAR(1000) <<NULL>>
+  # propuesta_por : UUID <<FK, NULL>>
+  propuesta_en : TIMESTAMPTZ <<NULL>>
   causa_cierre : VARCHAR(40) <<NULL>>
   cerrado_en : TIMESTAMPTZ <<NULL>>
   abierto_en : TIMESTAMPTZ

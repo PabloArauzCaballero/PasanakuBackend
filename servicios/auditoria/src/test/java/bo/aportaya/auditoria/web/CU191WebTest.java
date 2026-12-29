@@ -76,12 +76,16 @@ class CU191WebTest {
                                 "java.net.SocketTimeoutException",
                                 Instant.parse("2026-12-27T10:00:00Z"),
                                 0,
-                                LectorDeColasMuertas.Situacion.PENDIENTE))));
+                                LectorDeColasMuertas.Situacion.PENDIENTE)),
+                        true,
+                        100));
         when(cu191.reprocesar(any(), any(), any())).thenReturn(new CU191AtenderColasMuertas.Reprocesado(1, 0));
         mvc.perform(get("/plataforma/colas-muertas").with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mensajes[0].motivo").value("Un sistema del que depende no respondió a tiempo."))
-                .andExpect(jsonPath("$.mensajes[0].causa").doesNotExist());
+                .andExpect(jsonPath("$.mensajes[0].causa").doesNotExist())
+                .andExpect(jsonPath("$.recortada").value(true))
+                .andExpect(jsonPath("$.ultimosPorParticion").value(100));
         mvc.perform(reprocesar("se levanto el servicio").with(Sesiones.como("SYSTEMS_ADMIN", "INCIDENTE_GESTIONAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.republicados").value(1));

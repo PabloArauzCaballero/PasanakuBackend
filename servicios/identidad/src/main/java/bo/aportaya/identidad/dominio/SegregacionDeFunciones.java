@@ -14,7 +14,12 @@ import java.util.Set;
 public final class SegregacionDeFunciones {
 
     /** Dos permisos que una misma persona no puede reunir. */
-    public record Par(String uno, String otro) {
+    public record Par(String uno, String otro, boolean admiteExcepcion) {
+
+        /** Sin decirlo, un par no admite excepcion. */
+        public Par(String uno, String otro) {
+            this(uno, otro, false);
+        }
 
         boolean loReune(Set<String> permisos) {
             return permisos.contains(uno) && permisos.contains(otro);
@@ -34,6 +39,20 @@ public final class SegregacionDeFunciones {
                 .filter(par -> par.loReune(permisosResultantes))
                 .findFirst()
                 .map(Par::toString);
+    }
+
+    /** Todos los pares que esa combinacion completa, no solo el primero. */
+    public static List<Par> conflictos(Set<String> permisosResultantes, List<Par> pares) {
+        return pares.stream().filter(par -> par.loReune(permisosResultantes)).toList();
+    }
+
+    /**
+     * Si una excepcion temporal puede cubrir esos conflictos al sumar un rol con esos permisos: todos la admiten y
+     * ninguno lo reune el rol solo (la excepcion es la del segundo rol).
+     */
+    public static boolean admitenExcepcion(List<Par> conflictos, Set<String> permisosDelRol) {
+        return !conflictos.isEmpty()
+                && conflictos.stream().allMatch(par -> par.admiteExcepcion() && !par.loReune(permisosDelRol));
     }
 
     public static boolean viola(Set<String> permisosResultantes, List<Par> pares) {

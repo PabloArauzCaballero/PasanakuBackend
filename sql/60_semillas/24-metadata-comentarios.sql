@@ -144,6 +144,8 @@ COMMENT ON COLUMN identidad.token_verificacion.uso_unico IS '[NEGOCIO] Atributo 
 COMMENT ON COLUMN identidad.token_verificacion.clicks IS '[NEGOCIO] Atributo que representa clicks en el modelo de `token_verificacion`. [SISTEMA] smallint, opcional.';
 COMMENT ON COLUMN identidad.token_verificacion.familia_id IS '[NEGOCIO] Identificador de referencia para el concepto de familia en `token_verificacion`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN identidad.token_verificacion.rotado_de_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `token_verificacion`.';
+COMMENT ON COLUMN identidad.token_verificacion.proposito_operacion IS '[NEGOCIO] Atributo que representa proposito operacion en el modelo de `token_verificacion`. [SISTEMA] varchar(35), opcional.';
+COMMENT ON COLUMN identidad.token_verificacion.huella_operacion IS '[NEGOCIO] Atributo que representa huella operacion en el modelo de `token_verificacion`. [SISTEMA] varchar(64), opcional.';
 COMMENT ON TABLE identidad.intento_validacion_token IS '[NEGOCIO] El registro de cada vez que alguien intentó usar un código, con el resultado.. Es el detector de ataques y, sobre todo, la **evidencia** cuando hay un reclamo del tipo "a mí me sacaron la plata de la cuenta". Con esta tabla se puede decir: hubo 47 intentos fallidos desde una IP de otro país entre las 2 y las 3 de la mañana. Sin ella, solo se sabe que el token quedó bloqueado, y no por qué. [SISTEMA] Esquema `identidad`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `identidad`.';
 COMMENT ON COLUMN identidad.intento_validacion_token.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN identidad.intento_validacion_token.token_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `token_verificacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `token_verificacion`, con índice B-tree, sensibilidad SECRETO.';
@@ -265,6 +267,22 @@ COMMENT ON COLUMN identidad.solicitud_cambio_rol.propuesta_en IS '[NEGOCIO] Marc
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.resuelta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `solicitud_cambio_rol`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN identidad.solicitud_cambio_rol.motivo_resolucion IS '[NEGOCIO] Atributo que representa motivo resolucion en el modelo de `solicitud_cambio_rol`. [SISTEMA] varchar(160), opcional.';
+COMMENT ON TABLE identidad.excepcion_segregacion IS '[NEGOCIO] El pedido de que una persona reúna por un plazo corto un rol que completa un par incompatible que admite excepción.. Cubrir una ausencia o una urgencia sin apagar la segregación de funciones: lo pide una persona, lo aprueba otra y vence solo. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN identidad.excepcion_segregacion.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.rol_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `rol`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `rol`, con índice B-tree.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(160), obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.excepcion_segregacion.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.excepcion_segregacion.pedida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.pedida_en IS '[NEGOCIO] Marca temporal o fecha de pedida en `excepcion_segregacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.excepcion_segregacion.vence_en IS '[NEGOCIO] Marca temporal o fecha de vence en `excepcion_segregacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.excepcion_segregacion.resuelta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `excepcion_segregacion`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN identidad.excepcion_segregacion.motivo_resolucion IS '[NEGOCIO] Atributo que representa motivo resolucion en el modelo de `excepcion_segregacion`. [SISTEMA] varchar(160), opcional.';
+COMMENT ON TABLE identidad.decision_de_acceso IS '[NEGOCIO] La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.. Que una tarea quitada a un cargo no vuelva sola con la siguiente siembra, aunque después falte gente en el cargo que la recibió. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
+COMMENT ON COLUMN identidad.decision_de_acceso.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN identidad.decision_de_acceso.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(10), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN identidad.decision_de_acceso.aplicada_en IS '[NEGOCIO] Marca temporal o fecha de aplicada en `decision_de_acceso`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE identidad.cuenta_servicio IS '[NEGOCIO] El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.. Que las credenciales con las que un servicio le habla a otro dejen de ser un secreto aprovisionado a mano y sin dueño: se dan de alta, se rotan y se revocan desde el backoffice, con su rastro. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
 COMMENT ON COLUMN identidad.cuenta_servicio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN identidad.cuenta_servicio.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
@@ -292,6 +310,7 @@ COMMENT ON COLUMN identidad.par_incompatible.id IS '[NEGOCIO] Identificador esta
 COMMENT ON COLUMN identidad.par_incompatible.permiso_a_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `permiso`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `permiso`.';
 COMMENT ON COLUMN identidad.par_incompatible.permiso_b_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `permiso`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `permiso`, restricción UNIQUE.';
 COMMENT ON COLUMN identidad.par_incompatible.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(160), obligatoria (NOT NULL).';
+COMMENT ON COLUMN identidad.par_incompatible.admite_excepcion IS '[NEGOCIO] Atributo que representa admite excepcion en el modelo de `par_incompatible`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON TABLE identidad.usuario_interno IS '[NEGOCIO] El perfil laboral y operativo del usuario que desempeña funciones internas en la plataforma.. Separa al cliente o participante final del personal operativo de AportaYa. Asocia al empleado con su departamento corporativo (Sistemas, Operaciones, Riesgos, Cumplimiento, Finanzas, Comercial, Soporte, Auditoría), su cargo formal, si debe cambiar la contraseña provisional enviada por correo al ingresar por primera vez, y el bloqueo temporal administrativo con su motivo justificado. [SISTEMA] Esquema `identidad`, servicio dueño `identidad`.';
 COMMENT ON COLUMN identidad.usuario_interno.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN identidad.usuario_interno.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, restricción UNIQUE.';
@@ -933,7 +952,7 @@ COMMENT ON COLUMN grupos.voto_participante.comentario IS '[NEGOCIO] Atributo que
 COMMENT ON COLUMN grupos.voto_participante.emitido_en IS '[NEGOCIO] Marca temporal o fecha de emitido en `voto_participante`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE grupos.freno_acuerdo IS '[NEGOCIO] La constancia de que Soporte o Riesgos frenaron una votación por abuso: cuál, por qué, quién y cuándo.. Una votación con votos no la baja nadie del grupo, ni quien la propuso ni quien administra. Si se usa para presionar a alguien, tiene que haber una persona de la plataforma que la detenga, con motivo. [SISTEMA] Esquema `grupos`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `grupos`.';
 COMMENT ON COLUMN grupos.freno_acuerdo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN grupos.freno_acuerdo.acuerdo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `acuerdo`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `acuerdo`.';
+COMMENT ON COLUMN grupos.freno_acuerdo.acuerdo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `acuerdo`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `acuerdo`, restricción UNIQUE.';
 COMMENT ON COLUMN grupos.freno_acuerdo.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(500), obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.freno_acuerdo.frenado_por IS '[NEGOCIO] Atributo que representa frenado por en el modelo de `freno_acuerdo`. [SISTEMA] uuid, obligatoria (NOT NULL).';
 COMMENT ON COLUMN grupos.freno_acuerdo.frenado_en IS '[NEGOCIO] Marca temporal o fecha de frenado en `freno_acuerdo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
@@ -1100,6 +1119,12 @@ COMMENT ON COLUMN aportes.intento_pago.estado IS '[NEGOCIO] Estado operativo o f
 COMMENT ON COLUMN aportes.intento_pago.codigo_error IS '[NEGOCIO] Código normalizado o mnemotécnico de error. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN aportes.intento_pago.mensaje_proveedor IS '[NEGOCIO] Atributo que representa mensaje proveedor en el modelo de `intento_pago`. [SISTEMA] varchar(255), opcional.';
 COMMENT ON COLUMN aportes.intento_pago.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON TABLE aportes.clave_de_pago_cerrada IS '[NEGOCIO] La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.. Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota. [SISTEMA] Esquema `aportes`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `aportes`.';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.obligacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `obligacion_aporte`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `obligacion_aporte`.';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.cerrada_por IS '[NEGOCIO] Atributo que representa cerrada por en el modelo de `clave_de_pago_cerrada`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.cerrada_en IS '[NEGOCIO] Marca temporal o fecha de cerrada en `clave_de_pago_cerrada`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE aportes.pago IS '[NEGOCIO] Plata que efectivamente se movió. El hecho económico.. Es el registro que respalda que alguien cumplió. Varios campos merecen explicación:
 
 - `montoComisionProveedor` y `montoNetoAcreditado`: **lo que el participante paga no es lo que llega a la bolsa.** La pasarela se queda con su comisión. Si esa diferencia no se modela explícitamente, la bolsa nunca cuadra y nadie entiende por qué faltan Bs 3,50.
@@ -2554,6 +2579,20 @@ COMMENT ON COLUMN garantia.historial_estado_incumplimiento.monto_asociado IS '[N
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.ejecutado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.es_automatico IS '[NEGOCIO] Indicador booleano que señala si automatico en `historial_estado_incumplimiento`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN garantia.historial_estado_incumplimiento.fecha_hora IS '[NEGOCIO] Marca temporal o fecha de hora en `historial_estado_incumplimiento`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON TABLE garantia.propuesta_de_anulacion IS '[NEGOCIO] El pedido de una persona de Cumplimiento de anular un expediente, con su motivo. No cambia el estado ni se comunica.. Anular cierra el caso a favor de la persona imputada y no se deshace: por eso nadie lo hace solo. [SISTEMA] Esquema `garantia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `garantia`.';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.registro_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `registro_incumplimiento`, con índice B-tree.';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.numero IS '[NEGOCIO] Atributo que representa numero en el modelo de `propuesta_de_anulacion`. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.propuesta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.propuesta_de_anulacion.propuesta_en IS '[NEGOCIO] Marca temporal o fecha de propuesta en `propuesta_de_anulacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE garantia.decision_de_anulacion IS '[NEGOCIO] La respuesta a una propuesta: confirmada por otra persona, o rechazada. Una por propuesta.. Solo una confirmación de alguien distinto de quien propuso anula el expediente. [SISTEMA] Esquema `garantia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `garantia`.';
+COMMENT ON COLUMN garantia.decision_de_anulacion.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN garantia.decision_de_anulacion.propuesta_de_anulacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `propuesta_de_anulacion`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `propuesta_de_anulacion`, restricción UNIQUE.';
+COMMENT ON COLUMN garantia.decision_de_anulacion.decision IS '[NEGOCIO] Atributo que representa decision en el modelo de `decision_de_anulacion`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN garantia.decision_de_anulacion.propuesta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.decision_de_anulacion.decidida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN garantia.decision_de_anulacion.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `decision_de_anulacion`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE garantia.constancia_aviso_expediente IS '[NEGOCIO] La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay una por plazo (el de descargo y el de apelación) y por origen: que el aviso se guardó, o que la persona abrió su caso en la app.. El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan. [SISTEMA] Esquema `garantia`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `garantia`.';
 COMMENT ON COLUMN garantia.constancia_aviso_expediente.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN garantia.constancia_aviso_expediente.registro_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_incumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `registro_incumplimiento`, con índice B-tree.';
@@ -3522,6 +3561,8 @@ COMMENT ON COLUMN nucleo_financiero.retencion_saldo.estado IS '[NEGOCIO] Estado 
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `retencion_saldo`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.ejecucion_pendiente IS '[NEGOCIO] Atributo que representa ejecucion pendiente en el modelo de `retencion_saldo`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS '[NEGOCIO] Identificador de referencia para el concepto de socio comercial en `retencion_saldo`. [SISTEMA] uuid, opcional, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.retencion_saldo.reclamo_id IS '[NEGOCIO] Identificador de referencia para el concepto de reclamo en `retencion_saldo`. [SISTEMA] uuid, opcional, restricción UNIQUE.';
+COMMENT ON COLUMN nucleo_financiero.retencion_saldo.reclamo_resuelto_en IS '[NEGOCIO] Marca temporal o fecha de reclamo resuelto en `retencion_saldo`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.creada_en IS '[NEGOCIO] Marca temporal UTC en que la entidad fue creada en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.liberada_en IS '[NEGOCIO] Marca temporal o fecha de liberada en `retencion_saldo`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE nucleo_financiero.reverso_transaccion IS '[NEGOCIO] El expediente de por qué se deshizo una operación.. Separar el *hecho* (la transacción compensatoria) de la *justificación* (quién lo autorizó, por qué, con qué respaldo). Cuatro tipos: anulación, contracargo, error operativo y orden de autoridad. Cada uno tiene consecuencias distintas: un error operativo alimenta el registro de pérdidas por riesgo operativo (M12); un contracargo puede generar cargo al usuario. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
@@ -3652,6 +3693,13 @@ COMMENT ON COLUMN nucleo_financiero.cierre_de_grupo.queda_sin_dueno IS '[NEGOCIO
 COMMENT ON COLUMN nucleo_financiero.cierre_de_grupo.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_de_grupo.recibido_en IS '[NEGOCIO] Marca temporal o fecha de recibido en `cierre_de_grupo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.cierre_de_grupo.revisado_en IS '[NEGOCIO] Marca temporal o fecha de revisado en `cierre_de_grupo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE nucleo_financiero.clave_cerrada IS '[NEGOCIO] La constancia de que un pedido de retirar, transferir o pagar no se hizo y ya no se puede hacer.. Quien no recibió respuesta pregunta y le contestan algo definitivo. Sin esto, «no se hizo» podía dejar de ser cierto un minuto después, cuando el pedido demorado llegaba, y la persona ya había pedido otro. [SISTEMA] Esquema `nucleo_financiero`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `nucleo-financiero`.';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.recurso IS '[NEGOCIO] Atributo que representa recurso en el modelo de `clave_cerrada`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.alcance IS '[NEGOCIO] Atributo que representa alcance en el modelo de `clave_cerrada`. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.cerrada_por IS '[NEGOCIO] Atributo que representa cerrada por en el modelo de `clave_cerrada`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.clave_cerrada.cerrada_en IS '[NEGOCIO] Marca temporal o fecha de cerrada en `clave_cerrada`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE nucleo_financiero.devolucion_de_movimiento IS '[NEGOCIO] La constancia de que la plata de un movimiento volvió, cuánto y por qué camino: un reembolso, un reverso del operador o la devolución al terminar el grupo. Sirve para cualquier movimiento: un aporte, una compra, un cobro por QR o una transferencia.. Lo devuelto por todos los caminos juntos nunca supera lo que se movió. Lo que se devolviera de más saldría de la plata de otra persona. [SISTEMA] Esquema `nucleo_financiero`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `nucleo-financiero`.';
 COMMENT ON COLUMN nucleo_financiero.devolucion_de_movimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN nucleo_financiero.devolucion_de_movimiento.transaccion_original_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `transaccion_billetera`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `transaccion_billetera`.';
@@ -5164,6 +5212,9 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_en IS '[NEGOCIO] cuándo se resolvió. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.clave_idempotencia IS '[NEGOCIO] la clave del pedido; reintentar devuelve el mismo cribado. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.creado_en IS '[NEGOCIO] cuándo se cribó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_por IS '[NEGOCIO] el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_en IS '[NEGOCIO] cuándo; vacío mientras el negocio sigue frenado. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.motivo_liberacion IS '[NEGOCIO] por qué. Solo lo ve cumplimiento. [SISTEMA] varchar(1000), opcional.';
 
 -- ===========================================================================
 -- MÓDULO 13 — CONTABILIDAD FINANCIERA Y ERP
@@ -5259,7 +5310,8 @@ COMMENT ON COLUMN erp.factura_proveedor.asiento_contable_id IS '[NEGOCIO] Refere
 COMMENT ON COLUMN erp.factura_proveedor.correccion_de IS '[NEGOCIO] Atributo que representa correccion de en el modelo de `factura_proveedor`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN erp.factura_proveedor.cuenta_gasto_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cuenta_contable`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cuenta_contable`.';
 COMMENT ON COLUMN erp.factura_proveedor.iva_declarado IS '[NEGOCIO] Atributo que representa iva declarado en el modelo de `factura_proveedor`. [SISTEMA] decimal(14,2), opcional.';
-COMMENT ON TABLE erp.pago_a_proveedor IS '[NEGOCIO] El egreso que la cancela, total o parcial, con el número de su comprobante.. `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03). `usuario` es alguien con billetera en la plataforma; `proveedor_pago` es la pasarela que procesa cobros. `tercero_comercial` es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con `usuario` obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido. [SISTEMA] Esquema `erp`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `erp`.';
+COMMENT ON COLUMN erp.factura_proveedor.cargada_en IS '[NEGOCIO] Marca temporal o fecha de cargada en `factura_proveedor`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE erp.pago_a_proveedor IS '[NEGOCIO] El egreso que la cancela, total o parcial, con el número de su comprobante y, si fue transferencia, la cuenta del proveedor vigente ese día.. `tercero_comercial` **no es** `usuario` ni `proveedor_pago` (módulo 03). `usuario` es alguien con billetera en la plataforma; `proveedor_pago` es la pasarela que procesa cobros. `tercero_comercial` es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con `usuario` obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido. [SISTEMA] Esquema `erp`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `erp`.';
 COMMENT ON COLUMN erp.pago_a_proveedor.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN erp.pago_a_proveedor.factura_proveedor_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `factura_proveedor`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `factura_proveedor`, con índice B-tree.';
 COMMENT ON COLUMN erp.pago_a_proveedor.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
@@ -5271,6 +5323,7 @@ COMMENT ON COLUMN erp.pago_a_proveedor.autorizado_por IS '[NEGOCIO] Referencia p
 COMMENT ON COLUMN erp.pago_a_proveedor.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN erp.pago_a_proveedor.asiento_contable_id IS '[NEGOCIO] Referencia al asiento de partida doble que respalda el movimiento financiero. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `asiento_contable`.';
 COMMENT ON COLUMN erp.pago_a_proveedor.reemplaza_a IS '[NEGOCIO] Atributo que representa reemplaza a en el modelo de `pago_a_proveedor`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN erp.pago_a_proveedor.cuenta_de_proveedor_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cuenta_de_proveedor`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cuenta_de_proveedor`, con índice B-tree.';
 COMMENT ON TABLE erp.cuenta_por_cobrar IS '[NEGOCIO] Un cobro pendiente a un tercero, de origen polimórfico.. hasta este módulo, todo lo que la plataforma cobra pasa por la billetera de un `participante` (módulo 03/10). Pero la facturación de publicidad (módulo 14) es a un `anunciante` — que puede ser un `socio_comercial` externo sin billetera en la plataforma. `cuenta_por_cobrar` es el puente: `origen_tipo = ''FACTURA_PUBLICIDAD''` apunta a `factura_publicidad.id` (M14), y desde ahí todo el seguimiento de cobro es igual de riguroso que el de cualquier otra plata que entra: pendiente, cobrada parcial, cobrada, o declarada incobrable con motivo. [SISTEMA] Esquema `erp`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `erp`.';
 COMMENT ON COLUMN erp.cuenta_por_cobrar.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN erp.cuenta_por_cobrar.origen_tipo IS '[NEGOCIO] Atributo que representa origen tipo en el modelo de `cuenta_por_cobrar`. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
@@ -5584,6 +5637,13 @@ COMMENT ON COLUMN publicidad.compra_a_aliado.intentos_de_cierre IS '[NEGOCIO] At
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS '[NEGOCIO] Marca temporal o fecha de proximo intento en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.pago_revertido_en IS '[NEGOCIO] cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.ultimo_error IS '[NEGOCIO] con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, `SIN_RESPUESTA` o `INESPERADO`). Nunca un mensaje. [SISTEMA] varchar(20), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_id IS '[NEGOCIO] Identificador de referencia para el concepto de reclamo en `compra_a_aliado`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_motivo IS '[NEGOCIO] Atributo que representa reclamo motivo en el modelo de `compra_a_aliado`. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_abierto_por IS '[NEGOCIO] Atributo que representa reclamo abierto por en el modelo de `compra_a_aliado`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_abierto_en IS '[NEGOCIO] Marca temporal o fecha de reclamo abierto en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_responder_hasta IS '[NEGOCIO] Atributo que representa reclamo responder hasta en el modelo de `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_decision IS '[NEGOCIO] Atributo que representa reclamo decision en el modelo de `compra_a_aliado`. [SISTEMA] varchar(10), opcional.';
+COMMENT ON COLUMN publicidad.compra_a_aliado.reclamo_terminado_en IS '[NEGOCIO] Marca temporal o fecha de reclamo terminado en `compra_a_aliado`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.sucursal_socio IS '[NEGOCIO] un local de un negocio verificado, con dirección, ubicación, horario y estado.
 
 **Para qué sirve**: que quien compra elija dónde retirar y que la tienda ordene por cercanía.. sin un lugar de retiro registrado, la entrega se arregla por fuera de la plataforma y no queda evidencia de dónde ocurrió. Una sucursal no se borra: se pasa a `INACTIVA`, porque sus compras la siguen nombrando (R-PUB-17).
@@ -5753,6 +5813,56 @@ COMMENT ON COLUMN publicidad.representante_legal_anterior.id IS '[NEGOCIO] Ident
 COMMENT ON COLUMN publicidad.representante_legal_anterior.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.representante_legal_anterior.representante_id IS '[NEGOCIO] la persona reemplazada. No se llama `usuario_id` a propósito: esa columna haría que cada uno vea solo lo suyo. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_legal_anterior.reemplazado_en IS '[NEGOCIO] cuándo dejó de representarlo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.coincidencia_por_aclarar IS '[NEGOCIO] el aviso de que Cumplimiento confirmó una coincidencia de un negocio y acá no hay un control que la respalde.
+
+**Para qué sirve**: frenar al negocio de inmediato, sin cobrar ni retirar, mientras se aclara (R-PUB-35).. si `publicidad` se corta justo después de pedir el control, el aviso llega y no hay dónde aplicarlo. Fabricar un control dejaba altas pendientes para siempre; no hacer nada dejaba operar al negocio.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `estado`: `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento.
+- `confirmada_por`: quien la confirmó; no la libera ni aprueba a este negocio.
+- `recibida_en`: cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta.
+- `aclarada_por`: quien la liberó; vacío si se aclaró sola.
+- `aclarada_en`: cuándo dejó de frenar por sí misma. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.cribado_id IS '[NEGOCIO] el cribado de cumplimiento, por valor; una fila por cada uno. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.estado IS '[NEGOCIO] `ABIERTA` frena. `TRASLADADA`: apareció el control confirmado y frena él. `DESCARTADA`: apareció y su resultado vigente es negativo. `LIBERADA`: la levantó otra persona de Cumplimiento. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.confirmada_por IS '[NEGOCIO] quien la confirmó; no la libera ni aprueba a este negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.recibida_en IS '[NEGOCIO] cuándo llegó el aviso. Un resultado negativo pedido antes no la levanta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.aclarada_por IS '[NEGOCIO] quien la liberó; vacío si se aclaró sola. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.coincidencia_por_aclarar.aclarada_en IS '[NEGOCIO] cuándo dejó de frenar por sí misma. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE publicidad.cribado_de_socio IS '[NEGOCIO] cada control en listas que se le hizo al negocio, a su representante o a un beneficiario final.
+
+**Para qué sirve**: que una coincidencia no desaparezca. Sin resolver, o confirmada y sin liberar, frena al negocio aunque después cambien el dueño, el representante o los datos (R-PUB-35).. el expediente guarda un solo resultado, el del control vigente. Cambiar a la persona lo reemplazaba, y con eso alcanzaba para aprobar a un negocio con una coincidencia confirmada.
+
+- `socio_comercial_id`: el negocio.
+- `cribado_id`: el cribado de cumplimiento, por valor; una fila por cada uno.
+- `sobre`: `NEGOCIO` (con su representante) o `BENEFICIARIO`.
+- `nombre`: a quién se controló. Dato personal: no va a bitácoras.
+- `documento`: su documento o NIT; hacia afuera sale enmascarado.
+- `representante_id`: quién era el representante legal cuando se hizo; vacío en el de un beneficiario.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez.
+- `listas_simuladas`: si salió de listas inventadas para pruebas.
+- `resuelto_por`: el oficial de cumplimiento que la resolvió; no aprueba a este negocio.
+- `resuelto_en`: cuándo.
+- `liberado_por`: el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento.
+- `liberado_en`: cuándo; vacío mientras frena.
+- `creado_en`: cuándo se hizo el control. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.socio_comercial_id IS '[NEGOCIO] el negocio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.cribado_id IS '[NEGOCIO] el cribado de cumplimiento, por valor; una fila por cada uno. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.sobre IS '[NEGOCIO] `NEGOCIO` (con su representante) o `BENEFICIARIO`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.nombre IS '[NEGOCIO] a quién se controló. Dato personal: no va a bitácoras. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.documento IS '[NEGOCIO] su documento o NIT; hacia afuera sale enmascarado. [SISTEMA] varchar(30), obligatoria (NOT NULL), sensibilidad PERSONAL.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.representante_id IS '[NEGOCIO] quién era el representante legal cuando se hizo; vacío en el de un beneficiario. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`; se resuelve una vez. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.cribado_de_socio.listas_simuladas IS '[NEGOCIO] si salió de listas inventadas para pruebas. [SISTEMA] boolean, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resuelto_por IS '[NEGOCIO] el oficial de cumplimiento que la resolvió; no aprueba a este negocio. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.resuelto_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.liberado_por IS '[NEGOCIO] el oficial que levantó el freno de una confirmada; el motivo queda en cumplimiento. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.liberado_en IS '[NEGOCIO] cuándo; vacío mientras frena. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cribado_de_socio.creado_en IS '[NEGOCIO] cuándo se hizo el control. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.actuacion_expediente_kyb IS '[NEGOCIO] quién hizo qué en un expediente. Solo se agrega: no se edita ni se borra.
 
 **Para qué sirve**: que nadie que cargó algo del expediente lo apruebe (R-PUB-30), y reconstruirlo.. `abierto_por` solo dice quién lo abrió; si otra persona cargaba los documentos y después aprobaba, los cuatro ojos eran dos.
@@ -6308,10 +6418,12 @@ COMMENT ON TABLE publicidad.cobro_de_factura_publicidad IS '[NEGOCIO] lo que pub
 **Para qué sirve**: no dejar corregir una factura que ya tiene un cobro.. publicidad no lee la base de erp; guarda el dato mínimo que le llega por evento (regla 98.1).
 
 - `factura_publicidad_id`: la factura; vacío si el cobro llegó antes que el aviso de su cuenta.
-- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `cobrado_en`: cuándo se supo del primer cobro; vacío si todavía no hubo.
+- `acreditada_en`: cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar). [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.factura_publicidad_id IS '[NEGOCIO] la factura; vacío si el cobro llegó antes que el aviso de su cuenta. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `factura_publicidad`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.cobrado_en IS '[NEGOCIO] cuándo se supo del primer cobro; vacío si todavía no hubo. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.cobro_de_factura_publicidad.acreditada_en IS '[NEGOCIO] cuándo confirmó `erp` que la nota de crédito entró; vacío si no la confirmó (su consumo no se vuelve a facturar). [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 15 — INVERSIONES VOLUNTARIAS
@@ -6794,6 +6906,10 @@ COMMENT ON COLUMN conversaciones.reclamo_entrega.resolucion IS '[NEGOCIO] Atribu
 COMMENT ON COLUMN conversaciones.reclamo_entrega.motivo_resolucion IS '[NEGOCIO] Atributo que representa motivo resolucion en el modelo de `reclamo_entrega`. [SISTEMA] varchar(1000), opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.resuelto_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.resuelto_en IS '[NEGOCIO] Marca temporal o fecha de resuelto en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_resolucion IS '[NEGOCIO] Atributo que representa propuesta resolucion en el modelo de `reclamo_entrega`. [SISTEMA] varchar(10), opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_motivo IS '[NEGOCIO] Atributo que representa propuesta motivo en el modelo de `reclamo_entrega`. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN conversaciones.reclamo_entrega.propuesta_en IS '[NEGOCIO] Marca temporal o fecha de propuesta en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.causa_cierre IS '[NEGOCIO] Atributo que representa causa cierre en el modelo de `reclamo_entrega`. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.cerrado_en IS '[NEGOCIO] Marca temporal o fecha de cerrado en `reclamo_entrega`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN conversaciones.reclamo_entrega.abierto_en IS '[NEGOCIO] Marca temporal o fecha de abierto en `reclamo_entrega`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';

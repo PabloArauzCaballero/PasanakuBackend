@@ -41,6 +41,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class PaginasDeEnlacesWebTest {
 
     private static final UUID ID = UUID.randomUUID();
+    private static final UUID BOTON = UUID.fromString("e0000000-0000-4000-8000-0000000000b0");
     private static final UUID VERSION = UUID.randomUUID();
     private static final String GESTIONAR = "ENLACES_GESTIONAR";
     private static final String APROBAR = "ENLACES_APROBAR";
@@ -89,16 +90,17 @@ class PaginasDeEnlacesWebTest {
     @Test
     @DisplayName("publica: un boton redirige y cuenta un clic; sin pagina, 404 y no cuenta")
     void boton() throws Exception {
-        when(consultas.destinoDeBloque(eq("abc"), eq(1), any()))
+        when(consultas.destinoDeBloque(eq("abc"), eq(BOTON), any()))
                 .thenReturn(Optional.of(new ConsultarPaginas.BloqueAbierto(ID, "https://aportaya.example/z")));
-        mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/1").header("User-Agent", "Mozilla/5.0"))
+        mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/{b}", BOTON).header("User-Agent", "Mozilla/5.0"))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://aportaya.example/z"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"));
         verify(contador).contar(eq(new Apertura(Apertura.PAGINA, ID, Apertura.CLIC, false)), any());
 
         org.mockito.Mockito.clearInvocations(contador);
-        mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/9")).andExpect(status().isNotFound());
+        mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/{b}", UUID.randomUUID()))
+                .andExpect(status().isNotFound());
         mvc.perform(get("/paginas-de-enlaces/publicas/nada")).andExpect(status().isNotFound());
         verifyNoInteractions(contador);
     }
@@ -146,7 +148,7 @@ class PaginasDeEnlacesWebTest {
     @DisplayName("publica: un codigo que no existe o no tiene publicado es 404, sin distinguir cual")
     void publicaInexistente() throws Exception {
         mvc.perform(get("/paginas-de-enlaces/publicas/{codigo}", "nada")).andExpect(status().isNotFound());
-        mvc.perform(get("/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}", "nada", 0))
+        mvc.perform(get("/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}", "nada", BOTON))
                 .andExpect(status().isNotFound());
     }
 

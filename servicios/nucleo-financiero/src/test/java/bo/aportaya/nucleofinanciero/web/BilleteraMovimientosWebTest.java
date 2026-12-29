@@ -194,13 +194,15 @@ class BilleteraMovimientosWebTest extends BaseDeOperacionesWeb {
                                 bob("500.00"),
                                 bob("0.00"),
                                 "Recarga",
+                                "Depósito a tu cuenta",
                                 OffsetDateTime.of(2026, 10, 17, 12, 0, 0, 0, ZoneOffset.UTC))),
                         java.util.Optional.empty()));
 
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.movimientos[0].monto.monto").value("500.00"));
-        // 3.54.0: el periodo y el cursor llegan al caso de uso tal cual.
+                .andExpect(jsonPath("$.movimientos[0].monto.monto").value("500.00"))
+                .andExpect(jsonPath("$.movimientos[0].descripcion").value("Depósito a tu cuenta"));
+        // 3.56.0: el periodo y el cursor llegan al caso de uso tal cual.
         UUID cursor = UUID.randomUUID();
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
                         .param("desde", "2026-10-01")

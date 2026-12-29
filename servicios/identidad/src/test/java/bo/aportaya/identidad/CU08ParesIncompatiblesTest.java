@@ -17,7 +17,7 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
 
     @Test
     @DisplayName(
-            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los diecisiete pares de P-3, D-2, avisos comerciales y ADR-095, y cada uno produce rechazo")
+            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los veinte pares de P-3, D-2, avisos comerciales, ADR-095 y la segunda firma de compras, y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
         List<Par> pares = accesos.paresIncompatibles(dsl);
 
@@ -26,6 +26,9 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
                 .containsExactlyInAnyOrder(
                         "BLOQUEO_AUTORIDAD_LEVANTAR con BLOQUEO_AUTORIDAD_REGISTRAR",
                         "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR con CONTABILIDAD_ERP_PAGAR",
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE con CONTABILIDAD_ERP_COMPRAS",
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE con CONTABILIDAD_ERP_CUENTAS_POR_PAGAR",
+                        "CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE con CONTABILIDAD_ERP_PAGAR",
                         "CONTABILIDAD_ERP_CERRAR con ENTREGA_EJECUTAR",
                         "CONTABILIDAD_ERP_CERRAR con CONTABILIDAD_ERP_PAGAR",
                         "ENTREGA_EJECUTAR con REVERSO_AUTORIZAR",

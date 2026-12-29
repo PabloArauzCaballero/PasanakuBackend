@@ -29,7 +29,7 @@
 | H1.S1.M11 | Riesgos y mora (H3.S1.M2) | Coincide con consulta directa | `aportes`, `garantia` | HECHO |
 | H1.S1.M12 | Cumplimiento y Soporte (H3.S1.M3) | Sin reportes reservados | `cumplimiento` | A MEDIAS |
 | H1.S1.M13 | Operaciones (H3.S1.M4) | Coincide | `kyc`, `notificaciones` | HECHO |
-| H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | A MEDIAS |
+| H1.S1.M14 | Marketing (H3.S1.M5) | Coincide | `publicidad` | HECHO |
 | H1.S1.M15 | Comercial (H3.S1.M6) | Coincide | `grupos` | HECHO |
 | H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | HECHO |
 | H1.S1.M17 | El aviso de umbral comprueba el permiso al mandar (revisión) | Quien perdió el área o el cargo no lo recibe y puede apagarlo | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `CUAvisosDeUmbralTest` | HECHO |

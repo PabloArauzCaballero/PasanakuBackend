@@ -67,6 +67,10 @@ class CU186Test extends BaseDeEnlaces {
         return paginas.publicados(p.codigo(), traza()).orElse(List.of());
     }
 
+    private UUID idDe(PaginaDeEnlaces pagina, int lugar) {
+        return visible(pagina).get(lugar).identificador();
+    }
+
     @Test
     void cu186_con_destinos_permitidos_publica_sola_y_el_borrador_no_se_ve() {
         PaginaDeEnlaces p = conBorrador(titulo("Hola"), enlace(PERMITIDO));
@@ -75,13 +79,24 @@ class CU186Test extends BaseDeEnlaces {
         PaginaDeEnlaces publicada = cu186.publicar(p.id(), p.version(), operador);
         assertThat(publicada.publicada().orElseThrow().via()).isEqualTo(VersionDePagina.LISTA_PERMITIDA);
         assertThat(visible(p)).extracting(Bloque::texto).containsExactly("Hola", "Entrá acá");
-        assertThat(paginas.destinoDeBloque(p.codigo(), 1, traza()).map(ConsultarPaginas.BloqueAbierto::destino))
+        assertThat(paginas.destinoDeBloque(p.codigo(), idDe(p, 1), traza())
+                        .map(ConsultarPaginas.BloqueAbierto::destino))
                 .contains(PERMITIDO);
-        assertThat(paginas.destinoDeBloque(p.codigo(), 0, traza())).isEmpty();
-        assertThat(paginas.destinoDeBloque(p.codigo(), 7, traza())).isEmpty();
+        assertThat(paginas.destinoDeBloque(p.codigo(), idDe(p, 0), traza()))
+                .as("un titulo")
+                .isEmpty();
+        assertThat(paginas.destinoDeBloque(p.codigo(), UUID.randomUUID(), traza()))
+                .isEmpty();
+        UUID viejo = idDe(p, 1);
 
         cu186.guardar(p.id(), p.nombre(), List.of(titulo("Otro")), publicada.version(), operador);
         assertThat(visible(p)).extracting(Bloque::texto).containsExactly("Hola", "Entrá acá");
+
+        // Otro destino en el mismo lugar: el identificador de antes no lo abre.
+        PaginaDeEnlaces otra = cu186.guardar(
+                p.id(), p.nombre(), List.of(enlace(PERMITIDO + "?n=2")), publicada.version() + 1, operador);
+        cu186.publicar(p.id(), otra.version(), operador);
+        assertThat(paginas.destinoDeBloque(p.codigo(), viejo, traza())).isEmpty();
     }
 
     @Test
@@ -100,7 +115,8 @@ class CU186Test extends BaseDeEnlaces {
 
         PaginaDeEnlaces aprobada = cu186.decidir(pedida.id(), version, true, null, aprobador);
         assertThat(aprobada.pendiente()).isEmpty();
-        assertThat(paginas.destinoDeBloque(aprobada.codigo(), 0, traza()).map(ConsultarPaginas.BloqueAbierto::destino))
+        assertThat(paginas.destinoDeBloque(aprobada.codigo(), idDe(aprobada, 0), traza())
+                        .map(ConsultarPaginas.BloqueAbierto::destino))
                 .contains(AJENO);
         rechaza("AP-CU186-04", () -> cu186.decidir(pedida.id(), version, false, "tarde", aprobador));
     }

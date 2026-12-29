@@ -31,10 +31,13 @@ class MemoriaDeLaSesion<K> extends Notifier<Map<K, String>> {
   void recordar(K clave, String valor) => state = {...state, clave: valor};
 
   void olvidar(K clave) => state = {...state}..remove(clave);
+
+  void olvidarValor(String valor) =>
+      state = {...state}..removeWhere((_, v) => v == valor);
 }
 
-/// El identificador de cada invitación hecha, para poder anularla: el servidor lo entrega solo al
-/// crearla y no tiene una ruta que las liste.
+/// El identificador de cada invitación hecha en esta sesión, para ofrecer anularla junto a su número
+/// (la lista del servidor lo trae enmascarado y no permite reconocerla por el número completo).
 final invitacionesHechasProvider =
     NotifierProvider<MemoriaDeLaSesion<Invitado>, Map<Invitado, String>>(
       MemoriaDeLaSesion.new,

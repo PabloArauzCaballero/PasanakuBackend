@@ -939,6 +939,31 @@ CREATE TRIGGER tg_reverso_dentro_del_capital
   AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
 
+-- R-BIL-40 · la plata de una compra en reclamo no se mueve hasta que se resuelve
+--
+-- Abierto = `reclamo_id` con `reclamo_resuelto_en` nulo, y la retencion sigue VIGENTE. Cerrarla exige resolver en el mismo
+-- UPDATE: un vencimiento, una cancelacion o un script que no sepan del reclamo chocan aca en vez de llevarse la plata.
+ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_reclamo;
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_reclamo CHECK (
+      (reclamo_id IS NULL AND reclamo_resuelto_en IS NULL)
+      OR (reclamo_id IS NOT NULL AND motivo = 'COMPRA_A_ALIADO'
+          AND (estado = 'VIGENTE') = (reclamo_resuelto_en IS NULL))
+  );
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-BIL-40: el reclamo de la retencion % no se cambia ni se quita', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_retencion_reclamo_inmutable ON retencion_saldo;
+CREATE TRIGGER tg_retencion_reclamo_inmutable
+  BEFORE UPDATE OF reclamo_id, reclamo_resuelto_en ON retencion_saldo
+  FOR EACH ROW WHEN (
+      (OLD.reclamo_id IS NOT NULL AND NEW.reclamo_id IS DISTINCT FROM OLD.reclamo_id)
+      OR (OLD.reclamo_resuelto_en IS NOT NULL AND NEW.reclamo_resuelto_en IS DISTINCT FROM OLD.reclamo_resuelto_en))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable();
+
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_referencia_motivo;
 ALTER TABLE retencion_saldo
@@ -2318,6 +2343,18 @@ ALTER TABLE factura_electronica
 ALTER TABLE nota_credito_debito DROP CONSTRAINT IF EXISTS uq_nota_cuf;
 ALTER TABLE nota_credito_debito ADD CONSTRAINT uq_nota_cuf UNIQUE (cuf);
 
+-- R-TAR-09 · un devengo, una factura viva. Aditivo y repetible: no borra nada; si ya hubiera dos, se detiene y lo dice.
+DO $unica$
+BEGIN
+  IF EXISTS (SELECT 1 FROM tarifas.factura_electronica
+              WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA'
+              GROUP BY devengo_id HAVING count(*) > 1) THEN
+    RAISE EXCEPTION 'R-TAR-09: hay devengos con mas de una factura sin anular; la aplicacion no tiene como anularlas (la nota de credito no anula): no siga y escale a quien responde por la facturacion para anularlas ante el SIN (no se borro nada)';
+  END IF;
+END $unica$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_devengo_viva ON tarifas.factura_electronica (devengo_id)
+  WHERE devengo_id IS NOT NULL AND estado_fiscal <> 'ANULADA';
+
 -- R-TAR-10 · factura validada inmutable
 CREATE OR REPLACE FUNCTION fn_tar_factura_inmutable() RETURNS trigger AS $$
 BEGIN
@@ -2938,6 +2975,7 @@ ALTER TABLE oficial_cumplimiento
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_liberado;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
@@ -2946,7 +2984,11 @@ ALTER TABLE cumplimiento.cribado_contraparte
         tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
   -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
-        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
+  ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
+        (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
+     OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
+         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por));
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -2954,6 +2996,12 @@ ALTER TABLE cumplimiento.cribado_contraparte
 -- corrige con un cribado nuevo, que deja rastro.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
 BEGIN
+  -- E7: liberar no cambia el resultado. La coincidencia sigue confirmada; se levanta el freno, una vez y con motivo.
+  IF OLD.resultado = 'CONFIRMADA' AND OLD.liberado_en IS NULL AND NEW.liberado_en IS NOT NULL
+     AND (to_jsonb(NEW) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion')
+       = (to_jsonb(OLD) - 'liberado_por' - 'liberado_en' - 'motivo_liberacion') THEN
+    RETURN NEW;
+  END IF;
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
   END IF;
@@ -3674,6 +3722,117 @@ ALTER TABLE solicitud_cambio_rol
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_asignacion_pendiente
   ON solicitud_cambio_rol (rol_id, (propuesta ->> 'usuarioId'))
   WHERE (tipo = 'ASIGNAR' AND estado = 'PENDIENTE');
+-- ADR-095 (H1.S2.M4) · la excepcion temporal de segregacion: la aprueba alguien que no la pidio ni la recibe y dura como
+-- mucho 24 horas (valor provisorio, D-4). Solo nace pendiente, se resuelve una vez y lo pedido no cambia.
+ALTER TABLE excepcion_segregacion DROP CONSTRAINT IF EXISTS ck_excepcion_segregacion_personas;
+ALTER TABLE excepcion_segregacion DROP CONSTRAINT IF EXISTS ck_excepcion_segregacion_plazo;
+ALTER TABLE excepcion_segregacion DROP CONSTRAINT IF EXISTS ck_excepcion_segregacion_resolucion;
+ALTER TABLE excepcion_segregacion
+  ADD CONSTRAINT ck_excepcion_segregacion_personas CHECK (
+        usuario_id <> pedida_por AND (resuelta_por IS NULL OR (resuelta_por <> pedida_por AND resuelta_por <> usuario_id))),
+  ADD CONSTRAINT ck_excepcion_segregacion_plazo CHECK (vence_en > pedida_en AND vence_en <= pedida_en + interval '24 hours'),
+  ADD CONSTRAINT ck_excepcion_segregacion_resolucion CHECK (
+        (estado = 'PENDIENTE' AND resuelta_por IS NULL AND resuelta_en IS NULL)
+     OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_resolucion IS NOT NULL)
+     OR (estado = 'VENCIDA' AND resuelta_por IS NULL AND resuelta_en IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_excepcion_segregacion_pendiente
+  ON excepcion_segregacion (usuario_id, rol_id) WHERE (estado = 'PENDIENTE');
+CREATE OR REPLACE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-SEG-21: una excepcion nace pendiente' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE'
+     OR (NEW.usuario_id, NEW.rol_id, NEW.motivo, NEW.pedida_por, NEW.pedida_en, NEW.vence_en)
+        IS DISTINCT FROM (OLD.usuario_id, OLD.rol_id, OLD.motivo, OLD.pedida_por, OLD.pedida_en, OLD.vence_en) THEN
+    RAISE EXCEPTION 'R-SEG-21: una excepcion se resuelve una sola vez y lo pedido no cambia' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregacion;
+DROP TRIGGER IF EXISTS tg_excepcion_segregacion_resolucion ON excepcion_segregacion;
+CREATE TRIGGER tg_excepcion_segregacion_resolucion
+  BEFORE INSERT OR UPDATE ON excepcion_segregacion
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_excepcion_solo_se_resuelve();
+
+-- R-SEG-32 · una tarea quitada a los administradores por decision del duenio no vuelve sola
+-- La siembra repone sus concesiones en cada corrida: se ignoran. Cualquier otro que lo intente recibe el rechazo.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_tarea_decidida() RETURNS trigger AS $$
+DECLARE
+  v_rol TEXT;
+  v_permiso TEXT;
+BEGIN
+  SELECT codigo INTO v_rol FROM identidad.rol WHERE id = NEW.rol_id;
+  SELECT codigo INTO v_permiso FROM identidad.permiso WHERE id = NEW.permiso_id;
+  IF v_rol IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA')
+     AND v_permiso IN ('SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'FONDO_ADMINISTRAR', 'INVERSION_OPERAR',
+                       'INVERSIONES_PROCESAR', 'OBLIGACIONES_GENERAR', 'PROVEEDOR_PAGO_REGISTRAR', 'PAGO_SIMULAR')
+     AND EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    IF current_setting('aportaya.semilla', true) = 'si' THEN
+      RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'R-SEG-32: el administrador general no vuelve a recibir esa tarea' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_rol_permiso_decidido ON rol_permiso;
+DROP TRIGGER IF EXISTS tg_rol_permiso_decidido ON rol_permiso;
+CREATE TRIGGER tg_rol_permiso_decidido
+  BEFORE INSERT OR UPDATE ON rol_permiso
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_tarea_decidida();
+
+-- R-SEG-33 · con D-1 aplicada, Seguridad no baja de dos personas activas sin nombrar antes a otra
+CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_de_seguridad(p_sin_asignacion UUID, p_sin_usuario UUID)
+RETURNS INTEGER AS $$
+  SELECT count(DISTINCT a.usuario_id)::int
+    FROM identidad.asignacion_rol a
+    JOIN identidad.rol r ON r.id = a.rol_id
+    JOIN identidad.usuario u ON u.id = a.usuario_id
+   WHERE r.codigo = 'RESPONSABLE_SEGURIDAD' AND a.revocada_en IS NULL AND a.vigente_hasta IS NULL
+     AND u.estado = 'ACTIVO'
+     AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION identidad.fn_seg_seguridad_con_relevo() RETURNS trigger AS $$
+DECLARE
+  v_antes INTEGER;
+  v_despues INTEGER;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
+    RETURN COALESCE(NEW, OLD);
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('seguridad-con-relevo', 0));
+  v_antes := identidad.fn_seg_personas_de_seguridad(NULL, NULL);
+  IF TG_TABLE_NAME = 'usuario' THEN
+    -- Contener una cuenta comprometida no espera un relevo: ese estado pasa y lo avisa la alarma.
+    IF NEW.estado IN ('ACTIVO', 'BLOQUEADO_SEGURIDAD') OR OLD.estado <> 'ACTIVO' THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(NULL, OLD.id);
+  ELSE
+    IF TG_OP = 'UPDATE' AND NEW.revocada_en IS NULL AND NEW.vigente_hasta IS NULL
+       AND (NEW.usuario_id, NEW.rol_id) IS NOT DISTINCT FROM (OLD.usuario_id, OLD.rol_id) THEN
+      RETURN NEW;
+    END IF;
+    v_despues := identidad.fn_seg_personas_de_seguridad(OLD.id, NULL);
+  END IF;
+  IF v_despues < v_antes AND v_despues < 2 THEN
+    RAISE EXCEPTION 'R-SEG-33: Seguridad quedaria con menos de dos personas: antes nombra a otra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_seguridad_con_relevo ON asignacion_rol;
+DROP TRIGGER IF EXISTS tg_asignacion_rol_seguridad_con_relevo ON asignacion_rol;
+CREATE TRIGGER tg_asignacion_rol_seguridad_con_relevo
+  BEFORE UPDATE OR DELETE ON asignacion_rol
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+DROP TRIGGER IF EXISTS tg_usuario_seguridad_con_relevo ON usuario;
+DROP TRIGGER IF EXISTS tg_usuario_seguridad_con_relevo ON usuario;
+CREATE TRIGGER tg_usuario_seguridad_con_relevo
+  BEFORE UPDATE OF estado ON usuario
+  FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_seguridad_con_relevo();
+
 -- GU-18 · una cuenta de servicio revocada dice quién, cuándo y por qué
 ALTER TABLE cuenta_servicio DROP CONSTRAINT IF EXISTS ck_cuenta_servicio_revocacion;
 ALTER TABLE cuenta_servicio
@@ -4049,6 +4208,7 @@ CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS t
 DECLARE
   v_uno TEXT;
   v_otro TEXT;
+  v_nunca BOOLEAN;
 BEGIN
   IF NEW.revocada_en IS NOT NULL OR (NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= now()) THEN
     RETURN NEW;
@@ -4083,7 +4243,11 @@ BEGIN
     UNION
     SELECT permiso_id FROM del_rol
   )
-  SELECT pa.codigo, pb.codigo INTO v_uno, v_otro
+  -- Nunca admiten excepcion el par marcado asi ni el que un solo rol reune entero: la excepcion es la del segundo rol.
+  SELECT pa.codigo, pb.codigo,
+         NOT pi.admite_excepcion
+           OR (pi.permiso_a_id IN (SELECT permiso_id FROM del_rol) AND pi.permiso_b_id IN (SELECT permiso_id FROM del_rol))
+    INTO v_uno, v_otro, v_nunca
     FROM identidad.par_incompatible pi
     JOIN identidad.permiso pa ON pa.id = pi.permiso_a_id
     JOIN identidad.permiso pb ON pb.id = pi.permiso_b_id
@@ -4091,9 +4255,12 @@ BEGIN
           AND pi.permiso_b_id IN (SELECT permiso_id FROM de_la_persona))
       OR (pi.permiso_b_id IN (SELECT permiso_id FROM del_rol)
           AND pi.permiso_a_id IN (SELECT permiso_id FROM de_la_persona))
-   ORDER BY pa.codigo, pb.codigo
+   ORDER BY 3 DESC, pa.codigo, pb.codigo
    LIMIT 1;
-  IF FOUND THEN
+  IF FOUND AND (v_nunca OR NOT EXISTS (
+       SELECT 1 FROM identidad.excepcion_segregacion e
+        WHERE e.usuario_id = NEW.usuario_id AND e.rol_id = NEW.rol_id AND e.estado = 'APROBADA'
+          AND e.vence_en > now() AND NEW.vigente_hasta IS NOT NULL AND NEW.vigente_hasta <= e.vence_en)) THEN
     RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
       NEW.usuario_id, v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
@@ -4409,9 +4576,17 @@ CREATE TRIGGER tg_voto_inmutable
   FOR EACH ROW EXECUTE FUNCTION fn_grp_voto_inmutable();
 
 -- R-GRP-09 · un acuerdo abierto por tipo y objeto
-CREATE UNIQUE INDEX IF NOT EXISTS uq_acuerdo_abierto
-  ON acuerdo (grupo_id, tipo, COALESCE(referencia_afectada_id, grupo_id))
-  WHERE estado = 'EN_VOTACION';
+-- Si la base ya trae dos abiertos sobre lo mismo, el esquema se aplica igual y avisa: cual de los dos sigue lo decide una
+-- persona. El indice queda puesto la proxima vez que se aplique sin repetidos.
+DROP INDEX IF EXISTS uq_acuerdo_abierto;
+DO $$
+BEGIN
+  CREATE UNIQUE INDEX uq_acuerdo_abierto
+    ON acuerdo (grupo_id, tipo, COALESCE(referencia_afectada_id, grupo_id))
+    WHERE estado = 'ABIERTO';
+EXCEPTION WHEN unique_violation THEN
+  RAISE WARNING 'R-GRP-09: hay votaciones abiertas repetidas y uq_acuerdo_abierto no se creo. Ver docs/operacion/votaciones-repetidas.sql';
+END $$;
 
 -- R-GRP-12 · retiro deudor exige plan
 ALTER TABLE solicitud_retiro DROP CONSTRAINT IF EXISTS ck_retiro_deudor_con_plan;
@@ -5179,6 +5354,113 @@ DROP POLICY IF EXISTS pol_reparto_del_cierre_pago ON reparto_del_cierre;
 CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
   FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
+-- R-BIL-60 · una clave cerrada no se usa: «no se hizo y ya no se va a hacer» es definitivo
+--
+-- Quien no recibio respuesta pregunta por su clave. Si la operacion no esta, se cierra, y el pedido demorado que llegue despues no
+-- entra. Al reves tambien: no se cierra la clave de algo que ya existe.
+--
+-- La carrera la decide la base: los dos disparadores toman el mismo candado antes de mirar, asi el segundo espera al primero y ve lo
+-- que dejo. Sin eso, dos transacciones a la vez no se ven y quedaria cerrada y hecha. No depende de que el servicio tome el suyo.
+--
+-- Las funciones corren con los permisos de quien escribe, a proposito: la marca la ve cualquiera, y se cierra como sistema, que ve
+-- las operaciones. Con los del dueno de la tabla, uno que no fuera superusuario no veria nada y dejaria pasar.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_cerrada ON clave_cerrada (recurso, alcance, clave_idempotencia);
+ALTER TABLE clave_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_cerrada FORCE ROW LEVEL SECURITY;
+-- Se ve siempre: una marca que la sesion no viera seria una clave que se puede usar. No dice nada de nadie: dos identificadores.
+DROP POLICY IF EXISTS pol_clave_cerrada_lectura ON clave_cerrada;
+CREATE POLICY pol_clave_cerrada_lectura ON clave_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+DROP POLICY IF EXISTS pol_clave_cerrada_alta ON clave_cerrada;
+CREATE POLICY pol_clave_cerrada_alta ON clave_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_abierta() RETURNS trigger AS $$
+DECLARE v_alcance TEXT;
+BEGIN
+  IF TG_TABLE_NAME = 'orden_retiro' THEN
+    v_alcance := NEW.cuenta_billetera_id::text;
+  ELSE
+    v_alcance := COALESCE(NEW.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)::text || '|' || NEW.origen_tipo;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-60', TG_TABLE_NAME, v_alcance, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.clave_cerrada c
+              WHERE c.recurso = TG_TABLE_NAME AND c.alcance = v_alcance AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-60: esa clave se cerro, la operacion ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_orden_retiro_clave_abierta ON orden_retiro;
+CREATE TRIGGER tg_orden_retiro_clave_abierta
+  BEFORE INSERT ON orden_retiro
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+DROP TRIGGER IF EXISTS tg_transaccion_clave_abierta ON transaccion_billetera;
+CREATE TRIGGER tg_transaccion_clave_abierta
+  BEFORE INSERT ON transaccion_billetera
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_abierta();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar() RETURNS trigger AS $$
+DECLARE v_hecha BOOLEAN;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-60', NEW.recurso, NEW.alcance, NEW.clave_idempotencia), 0));
+  IF NEW.recurso = 'orden_retiro' THEN
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.orden_retiro o
+                        WHERE o.cuenta_billetera_id = NEW.alcance::uuid AND o.clave_idempotencia = NEW.clave_idempotencia);
+  ELSE
+    v_hecha := EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                        WHERE COALESCE(t.iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid)
+                                = split_part(NEW.alcance, '|', 1)::uuid
+                          AND t.origen_tipo = split_part(NEW.alcance, '|', 2) AND t.clave_idempotencia = NEW.clave_idempotencia);
+  END IF;
+  IF v_hecha THEN
+    RAISE EXCEPTION 'R-BIL-60: esa operacion ya se hizo, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_clave_cerrada_sin_usar ON clave_cerrada;
+CREATE TRIGGER tg_clave_cerrada_sin_usar
+  BEFORE INSERT ON clave_cerrada
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
+
+-- R-BIL-61 · lo mismo que R-BIL-60, para el pago de una cuota, con el mismo candado en los dos disparadores.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_de_pago_cerrada ON clave_de_pago_cerrada (obligacion_id, clave_idempotencia);
+ALTER TABLE clave_de_pago_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_de_pago_cerrada FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada;
+CREATE POLICY pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+DROP POLICY IF EXISTS pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada;
+CREATE POLICY pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_abierta() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-61', NEW.obligacion_id, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM aportes.clave_de_pago_cerrada c
+              WHERE c.obligacion_id = NEW.obligacion_id AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-61: esa clave se cerro, el pago ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_pago_clave_abierta ON pago;
+CREATE TRIGGER tg_pago_clave_abierta
+  BEFORE INSERT ON pago
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_abierta();
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_sin_usar() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(concat_ws('|', 'R-BIL-61', NEW.obligacion_id, NEW.clave_idempotencia), 0));
+  IF EXISTS (SELECT 1 FROM aportes.pago p
+              WHERE p.obligacion_id = NEW.obligacion_id AND p.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-61: ese pago ya existe, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_clave_de_pago_cerrada_sin_usar ON clave_de_pago_cerrada;
+CREATE TRIGGER tg_clave_de_pago_cerrada_sin_usar
+  BEFORE INSERT ON clave_de_pago_cerrada
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_sin_usar();
+
 -- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --
 -- `devolucion_de_movimiento` es el unico lugar donde se anota que un movimiento volvio: por un reembolso (CU-19), por un reverso
@@ -5645,6 +5927,110 @@ DROP TRIGGER IF EXISTS tg_restriccion_exige_firmeza ON lista_restriccion_interna
 CREATE TRIGGER tg_restriccion_exige_firmeza
   AFTER INSERT ON lista_restriccion_interna
   FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
+
+-- R-GAR-32 · anular a mano un expediente pide dos personas. Las dos tablas son append-only (scripts/modelo.py): el pedido y
+-- la decisión quedan como prueba. Todas las reglas toman el candado del expediente, el mismo de ExpedienteRepositorio.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_de_anulacion_numero
+  ON propuesta_de_anulacion (registro_id, numero);
+ALTER TABLE propuesta_de_anulacion DROP CONSTRAINT IF EXISTS ck_propuesta_de_anulacion_motivo;
+ALTER TABLE propuesta_de_anulacion DROP CONSTRAINT IF EXISTS ck_propuesta_de_anulacion_motivo;
+ALTER TABLE propuesta_de_anulacion
+  ADD CONSTRAINT ck_propuesta_de_anulacion_motivo CHECK (btrim(motivo) <> '');
+ALTER TABLE decision_de_anulacion DROP CONSTRAINT IF EXISTS ck_decision_de_anulacion_dos_personas;
+ALTER TABLE decision_de_anulacion DROP CONSTRAINT IF EXISTS ck_decision_de_anulacion_dos_personas;
+ALTER TABLE decision_de_anulacion
+  ADD CONSTRAINT ck_decision_de_anulacion_dos_personas CHECK (decision <> 'CONFIRMADA' OR decidida_por <> propuesta_por);
+ALTER TABLE propuesta_de_anulacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE propuesta_de_anulacion FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_lectura ON propuesta_de_anulacion;
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_lectura ON propuesta_de_anulacion;
+CREATE POLICY pol_propuesta_de_anulacion_lectura ON propuesta_de_anulacion
+  FOR SELECT TO rol_aplicacion USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_alta ON propuesta_de_anulacion;
+DROP POLICY IF EXISTS pol_propuesta_de_anulacion_alta ON propuesta_de_anulacion;
+CREATE POLICY pol_propuesta_de_anulacion_alta ON propuesta_de_anulacion
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+ALTER TABLE decision_de_anulacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE decision_de_anulacion FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_decision_de_anulacion_lectura ON decision_de_anulacion;
+DROP POLICY IF EXISTS pol_decision_de_anulacion_lectura ON decision_de_anulacion;
+CREATE POLICY pol_decision_de_anulacion_lectura ON decision_de_anulacion
+  FOR SELECT TO rol_aplicacion USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_decision_de_anulacion_alta ON decision_de_anulacion;
+DROP POLICY IF EXISTS pol_decision_de_anulacion_alta ON decision_de_anulacion;
+CREATE POLICY pol_decision_de_anulacion_alta ON decision_de_anulacion
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION fn_gar_propuesta_de_anulacion_posible() RETURNS trigger AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_id, 0::bigint));
+  IF EXISTS (SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = NEW.registro_id AND r.usuario_id = NEW.propuesta_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: la persona del expediente % no puede pedir que se anule', NEW.registro_id;
+  END IF;
+  IF EXISTS (SELECT 1 FROM garantia.propuesta_de_anulacion p
+              WHERE p.registro_id = NEW.registro_id
+                AND NOT EXISTS (SELECT 1 FROM garantia.decision_de_anulacion d WHERE d.propuesta_de_anulacion_id = p.id)) THEN
+    RAISE EXCEPTION 'R-GAR-32: el expediente % ya tiene una propuesta sin decidir', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_de_anulacion_posible ON propuesta_de_anulacion;
+DROP TRIGGER IF EXISTS tg_propuesta_de_anulacion_posible ON propuesta_de_anulacion;
+CREATE TRIGGER tg_propuesta_de_anulacion_posible
+  BEFORE INSERT ON propuesta_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_propuesta_de_anulacion_posible();
+
+CREATE OR REPLACE FUNCTION fn_gar_decision_de_anulacion_posible() RETURNS trigger AS $$
+DECLARE
+  expediente UUID;
+  quien UUID;
+BEGIN
+  SELECT p.registro_id, p.propuesta_por INTO expediente, quien
+    FROM garantia.propuesta_de_anulacion p WHERE p.id = NEW.propuesta_de_anulacion_id;
+  IF quien IS DISTINCT FROM NEW.propuesta_por THEN
+    RAISE EXCEPTION 'R-GAR-32: la decisión no dice quién propuso (%)', NEW.propuesta_de_anulacion_id;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || expediente, 0::bigint));
+  IF EXISTS (SELECT 1 FROM garantia.registro_incumplimiento r
+              WHERE r.id = expediente AND r.usuario_id = NEW.decidida_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: la persona del expediente % no decide sobre su anulación', expediente;
+  END IF;
+  IF NEW.decision = 'CONFIRMADA' AND (
+       EXISTS (SELECT 1 FROM garantia.cobertura_incumplimiento c WHERE c.registro_id = expediente AND c.estado <> 'RECHAZADA')
+       OR EXISTS (SELECT 1 FROM garantia.deuda_participante d WHERE d.registro_id = expediente)) THEN
+    RAISE EXCEPTION 'R-GAR-32: ya se movió dinero por el expediente %', expediente;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_decision_de_anulacion_posible ON decision_de_anulacion;
+DROP TRIGGER IF EXISTS tg_decision_de_anulacion_posible ON decision_de_anulacion;
+CREATE TRIGGER tg_decision_de_anulacion_posible
+  BEFORE INSERT ON decision_de_anulacion
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_decision_de_anulacion_posible();
+
+-- Un «anulado por error» hecho por una persona (no por el sistema) exige su confirmación.
+CREATE OR REPLACE FUNCTION fn_gar_anulacion_a_mano_confirmada() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM garantia.propuesta_de_anulacion p
+                   JOIN garantia.decision_de_anulacion d ON d.propuesta_de_anulacion_id = p.id
+                  WHERE p.registro_id = NEW.registro_id AND d.decision = 'CONFIRMADA'
+                    AND d.decidida_por = NEW.ejecutado_por) THEN
+    RAISE EXCEPTION 'R-GAR-32: anular el expediente % pide dos personas', NEW.registro_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_anulacion_a_mano_confirmada ON historial_estado_incumplimiento;
+DROP TRIGGER IF EXISTS tg_anulacion_a_mano_confirmada ON historial_estado_incumplimiento;
+CREATE TRIGGER tg_anulacion_a_mano_confirmada
+  BEFORE INSERT ON historial_estado_incumplimiento
+  FOR EACH ROW WHEN (NEW.estado_nuevo = 'ANULADO_POR_ERROR' AND NOT NEW.es_automatico)
+  EXECUTE FUNCTION fn_gar_anulacion_a_mano_confirmada();
 
 -- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
 -- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
@@ -8091,10 +8477,32 @@ CREATE TRIGGER tg_pago_proveedor_sin_espera
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_sin_espera();
 
+-- A qué cuenta salió la transferencia lo pone la base, no quien escribe el pago. El pago que vuelve a cargar otro
+-- (R-CTB-57) es la misma plata: hereda la de aquel, aunque el proveedor haya cambiado de cuenta después.
+CREATE OR REPLACE FUNCTION fn_ctb_pago_cuenta_usada() RETURNS trigger AS $$
+DECLARE v_tercero UUID;
+BEGIN
+  SELECT tercero_comercial_id INTO v_tercero FROM factura_proveedor WHERE id = NEW.factura_proveedor_id;
+  PERFORM erp.fn_ctb_candado_de_cuentas(v_tercero);
+  NEW.cuenta_de_proveedor_id := CASE
+    WHEN NEW.forma_pago <> 'TRANSFERENCIA' THEN NULL
+    WHEN NEW.reemplaza_a IS NOT NULL THEN
+      (SELECT a.cuenta_de_proveedor_id FROM erp.pago_a_proveedor a WHERE a.id = NEW.reemplaza_a)
+    ELSE erp.fn_ctb_cuenta_vigente(v_tercero) END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_pago_proveedor_cuenta_usada ON pago_a_proveedor;
+CREATE TRIGGER tg_pago_proveedor_cuenta_usada
+  BEFORE INSERT ON pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_cuenta_usada();
+
 -- R-CTB-55 · desde el tope, otra persona más
 CREATE OR REPLACE FUNCTION fn_ctb_exige_segunda() RETURNS trigger AS $$
 BEGIN
+  -- Partir la compra no la evita: tambien la pide la que, junto con las del mismo proveedor en siete dias, llega al tope.
   SELECT coalesce(f.monto >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date), FALSE)
+         OR erp.fn_ctb_compra_partida(f.id) IS NOT NULL
     INTO NEW.exige_segunda FROM factura_proveedor f WHERE f.id = NEW.factura_proveedor_id;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -8161,16 +8569,36 @@ CREATE TRIGGER tg_pago_proveedor_con_firmas
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pago_con_firmas();
 
+-- El dia de carga lo pone la base, no quien escribe. Las facturas de antes no lo tienen y cuentan solo por emision.
+CREATE OR REPLACE FUNCTION fn_ctb_factura_cargada() RETURNS trigger AS $$
+BEGIN
+  NEW.cargada_en := now();
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_factura_proveedor_cargada ON factura_proveedor;
+CREATE TRIGGER tg_factura_proveedor_cargada
+  BEFORE INSERT ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_factura_cargada();
+
 -- Partir una compra: lo que ese proveedor factura en siete días corridos que incluyen a esta, si junto llega al tope y sola
--- no. Avisa a quien aprueba; no frena.
+-- no. Avisa a quien aprueba y, al aprobarse, exige la segunda firma (R-CTB-55).
 CREATE OR REPLACE FUNCTION erp.fn_ctb_compra_partida(p_factura UUID) RETURNS NUMERIC AS $$
   SELECT max(x.suma) FROM erp.factura_proveedor f
    CROSS JOIN LATERAL generate_series(0, 6) d
+   CROSS JOIN LATERAL generate_series(0, 6) c
    CROSS JOIN LATERAL (
      SELECT sum(o.monto) AS suma FROM erp.factura_proveedor o
       WHERE o.tercero_comercial_id = f.tercero_comercial_id AND o.moneda = f.moneda
-        AND o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
-        AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)) x
+        -- Por la fecha de emision, que la escribe quien carga, o por el dia en que se cargo, que la pone la base.
+        AND (o.id = f.id
+             OR o.fecha_emision BETWEEN f.fecha_emision - d AND f.fecha_emision - d + 6
+             OR (o.cargada_en AT TIME ZONE 'America/La_Paz')::date
+                BETWEEN (f.cargada_en AT TIME ZONE 'America/La_Paz')::date - c
+                    AND (f.cargada_en AT TIME ZONE 'America/La_Paz')::date - c + 6)
+        AND o.estado <> 'ANULADA' AND NOT erp.fn_ctb_anulado('FACTURA', o.id)
+        -- Las que solas llegan al tope ya llevan su segunda firma: no arrastran a las chicas de esa semana.
+        AND o.monto < erp.fn_ctb_tope_vigente(o.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)) x
    WHERE f.id = p_factura
      AND f.monto < erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
      AND x.suma >= erp.fn_ctb_tope_vigente(f.moneda, (now() AT TIME ZONE 'America/La_Paz')::date)
@@ -8272,6 +8700,23 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
    WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- Cargos bajo su minimo despues de aplicada D-1 (alarma ALR-79).
+CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
+RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
+  SELECT count(*)::int, min(d.aplicada_en)
+    FROM identidad.decision_de_acceso d
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+   WHERE d.codigo = 'D-1'
+     AND (SELECT count(DISTINCT a.usuario_id)
+            FROM identidad.asignacion_rol a
+            JOIN identidad.rol r ON r.id = a.rol_id
+            JOIN identidad.usuario u ON u.id = a.usuario_id
+           WHERE r.codigo = ANY (m.cargos) AND a.revocada_en IS NULL
+             AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now()) AND u.estado = 'ACTIVO') < m.minimo
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_cargos_bajo_minimo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cargos_bajo_minimo() TO rol_alarmas;
 
 -- ALR-06 · personal con cargo de administracion o seguridad que nunca confirmo su correo, por cargo. Solo cuenta: no dice quien.
 CREATE OR REPLACE FUNCTION fn_ops_administradores_sin_correo()
@@ -9243,6 +9688,204 @@ CREATE TRIGGER tg_representante_reemplazado
                      AND NEW.representante_legal_id IS DISTINCT FROM OLD.representante_legal_id)
   EXECUTE FUNCTION publicidad.fn_pub_representante_reemplazado();
 
+-- R-PUB-35 · quien es parte del negocio, para la base: su representante legal, el de hoy o cualquiera anterior, y quien tiene un
+-- vinculo activo. Quien es o fue dueno lo dice el servidor (`VinculosConElNegocio`), que compara el documento con kyc.
+CREATE OR REPLACE FUNCTION publicidad.es_parte_del_negocio(p_socio UUID, p_usuario UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = p_socio AND s.representante_legal_id = p_usuario)
+      OR EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                  WHERE c.socio_comercial_id = p_socio AND c.representante_id = p_usuario)
+      OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                  WHERE r.socio_comercial_id = p_socio AND r.usuario_id = p_usuario AND r.estado = 'ACTIVO')
+      OR EXISTS (SELECT 1 FROM publicidad.representante_legal_anterior a
+                  WHERE a.socio_comercial_id = p_socio AND a.representante_id = p_usuario)
+$$ LANGUAGE sql STABLE;
+
+-- R-PUB-35 · un negocio con una coincidencia confirmada que cumplimiento no libero.
+CREATE OR REPLACE FUNCTION publicidad.negocio_frenado(p_socio UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                  WHERE c.socio_comercial_id = p_socio AND c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL)
+      -- o confirmada sin que aca haya un control que la respalde (condicion 168)
+      OR EXISTS (SELECT 1 FROM publicidad.coincidencia_por_aclarar m
+                  WHERE m.socio_comercial_id = p_socio AND m.estado = 'ABIERTA')
+$$ LANGUAGE sql STABLE PARALLEL SAFE;
+
+ALTER TABLE publicidad.cribado_de_socio DROP CONSTRAINT IF EXISTS ck_cribado_de_socio_liberado;
+ALTER TABLE publicidad.cribado_de_socio
+  ADD CONSTRAINT ck_cribado_de_socio_liberado CHECK (
+      (liberado_en IS NULL AND liberado_por IS NULL)
+   OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND resultado = 'CONFIRMADA'
+       -- la libera otra persona; vacio solo si el aviso que la confirmo no decia quien fue
+       AND liberado_por IS DISTINCT FROM resuelto_por));
+
+-- R-PUB-35 · la marca nace abierta y se aclara una vez. A mano la levanta otra persona, sin relacion con el negocio.
+ALTER TABLE publicidad.coincidencia_por_aclarar DROP CONSTRAINT IF EXISTS ck_coincidencia_por_aclarar_cierre;
+ALTER TABLE publicidad.coincidencia_por_aclarar
+  ADD CONSTRAINT ck_coincidencia_por_aclarar_cierre CHECK (
+      (estado = 'ABIERTA') = (aclarada_en IS NULL)
+  AND (estado = 'LIBERADA') = (aclarada_por IS NOT NULL)
+  AND (aclarada_por IS NULL OR aclarada_por IS DISTINCT FROM confirmada_por));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'ABIERTA' THEN
+      RAISE EXCEPTION 'R-PUB-35: una coincidencia por aclarar nace abierta' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF OLD.estado <> 'ABIERTA'
+     OR (to_jsonb(NEW) - 'estado' - 'aclarada_por' - 'aclarada_en')
+        <> (to_jsonb(OLD) - 'estado' - 'aclarada_por' - 'aclarada_en') THEN
+    RAISE EXCEPTION 'R-PUB-35: la coincidencia por aclarar % se aclara una vez y no se reescribe', OLD.cribado_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.aclarada_por IS NOT NULL AND publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.aclarada_por) THEN
+    RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no libera su coincidencia %', OLD.cribado_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_coincidencia_por_aclarar ON publicidad.coincidencia_por_aclarar;
+CREATE TRIGGER tg_coincidencia_por_aclarar
+  BEFORE INSERT OR UPDATE ON publicidad.coincidencia_por_aclarar
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar();
+
+-- ALR-50 · controles de un negocio confirmados sin respaldo y todavia abiertos: cuantos y desde cuando, nunca de quien.
+CREATE OR REPLACE FUNCTION fn_ops_coincidencias_por_aclarar()
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(m.recibida_en)
+    FROM publicidad.coincidencia_por_aclarar m
+   WHERE m.estado = 'ABIERTA'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_coincidencias_por_aclarar() FROM PUBLIC;
+-- El rol de las alarmas llega con E6; sin el, la funcion queda para el dueño del esquema.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_coincidencias_por_aclarar() TO rol_alarmas;
+  END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
+  ON publicidad.cribado_de_socio (creado_en, cribado_id)
+  WHERE resultado = 'COINCIDENCIA_POTENCIAL' OR (resultado = 'CONFIRMADA' AND liberado_en IS NULL);
+
+-- Un control se resuelve una vez y se libera una vez; lo demas de la fila no cambia. Borrar, ningun servicio puede.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_cribado_de_socio_transicion() RETURNS trigger AS $$
+BEGIN
+  IF (to_jsonb(NEW) - 'resultado' - 'resuelto_por' - 'resuelto_en' - 'liberado_por' - 'liberado_en')
+     <> (to_jsonb(OLD) - 'resultado' - 'resuelto_por' - 'resuelto_en' - 'liberado_por' - 'liberado_en') THEN
+    RAISE EXCEPTION 'R-PUB-35: el control en listas % no se reescribe', OLD.cribado_id USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.resultado = 'COINCIDENCIA_POTENCIAL' AND NEW.resultado IN ('CONFIRMADA', 'DESCARTADA')
+     AND NEW.resuelto_en IS NOT NULL AND NEW.liberado_en IS NULL THEN
+    IF publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.resuelto_por) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no resuelve su coincidencia %', OLD.cribado_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSIF OLD.resultado = 'CONFIRMADA' AND OLD.liberado_en IS NULL AND NEW.liberado_en IS NOT NULL
+     AND (NEW.resultado, NEW.resuelto_por, NEW.resuelto_en) IS NOT DISTINCT FROM (OLD.resultado, OLD.resuelto_por, OLD.resuelto_en) THEN
+    IF publicidad.es_parte_del_negocio(OLD.socio_comercial_id, NEW.liberado_por) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no libera su coincidencia %', OLD.cribado_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'R-PUB-35: el control en listas % ya esta %; no cambia mas', OLD.cribado_id, OLD.resultado
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cribado_de_socio_transicion ON publicidad.cribado_de_socio;
+CREATE TRIGGER tg_cribado_de_socio_transicion
+  BEFORE UPDATE ON publicidad.cribado_de_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_cribado_de_socio_transicion();
+
+-- Todo control que se apoya en el expediente o en un beneficiario queda en la lista, lo escriba quien lo escriba.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_anotar_cribado_del_expediente() RETURNS trigger AS $$
+BEGIN
+  IF NEW.cribado_id IS NOT NULL AND NEW.resultado_cribado IS NOT NULL THEN
+    INSERT INTO publicidad.cribado_de_socio
+        (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, listas_simuladas, creado_en)
+    SELECT s.id, NEW.cribado_id, 'NEGOCIO', s.razon_social, s.numero_documento, s.representante_legal_id,
+           NEW.resultado_cribado, NEW.listas_simuladas, now()
+      FROM publicidad.socio_comercial s WHERE s.id = NEW.socio_comercial_id
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_anotar_cribado ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_anotar_cribado
+  AFTER INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_anotar_cribado_del_expediente();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_anotar_cribado_del_beneficiario() RETURNS trigger AS $$
+BEGIN
+  IF NEW.cribado_id IS NOT NULL AND NEW.resultado_cribado IS NOT NULL THEN
+    INSERT INTO publicidad.cribado_de_socio
+        (socio_comercial_id, cribado_id, sobre, nombre, documento, resultado, listas_simuladas, creado_en)
+    VALUES (NEW.socio_comercial_id, NEW.cribado_id, 'BENEFICIARIO', NEW.nombre, NEW.documento, NEW.resultado_cribado,
+            NEW.listas_simuladas, now())
+    ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_beneficiario_final_socio_anotar_cribado ON publicidad.beneficiario_final_socio;
+CREATE TRIGGER tg_beneficiario_final_socio_anotar_cribado
+  AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_anotar_cribado_del_beneficiario();
+
+-- Migracion: los controles de antes, tambien los que un cambio de dueno o de representante ya habia borrado del expediente.
+INSERT INTO publicidad.cribado_de_socio
+    (socio_comercial_id, cribado_id, sobre, nombre, documento, representante_id, resultado, listas_simuladas, resuelto_por,
+     resuelto_en, creado_en, liberado_por, liberado_en)
+SELECT s.id, c.id, CASE WHEN b.id IS NULL THEN 'NEGOCIO' ELSE 'BENEFICIARIO' END, coalesce(b.nombre, s.razon_social),
+       coalesce(b.documento, s.numero_documento), CASE WHEN b.id IS NULL THEN c.usuario_id END, c.resultado,
+       c.listas_simuladas, c.resuelto_por, c.resuelto_en, c.creado_en, c.liberado_por, c.liberado_en
+  FROM cumplimiento.cribado_contraparte c
+  JOIN publicidad.socio_comercial s ON s.id = c.referencia_id
+  LEFT JOIN LATERAL (SELECT x.id, x.nombre, x.documento FROM publicidad.beneficiario_final_socio x
+                      WHERE x.cribado_id = c.id ORDER BY x.declarado_en LIMIT 1) b ON TRUE
+ON CONFLICT DO NOTHING;
+
+-- La decision: ni frenado, ni con algo sin resolver, ni por alguien del negocio, ni por quien resolvio la coincidencia.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_sin_freno() RETURNS trigger AS $$
+BEGIN
+  IF NEW.resuelto_por IS NOT NULL AND NEW.resuelto_por IS DISTINCT FROM OLD.resuelto_por
+     AND publicidad.es_parte_del_negocio(NEW.socio_comercial_id, NEW.resuelto_por) THEN
+    RAISE EXCEPTION 'R-PUB-35: quien es parte del negocio no decide su expediente %', NEW.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
+    IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                WHERE c.socio_comercial_id = NEW.socio_comercial_id
+                  AND (c.resultado = 'COINCIDENCIA_POTENCIAL'
+                       OR (c.resultado = 'CONFIRMADA' AND c.liberado_en IS NULL)))
+       OR publicidad.negocio_frenado(NEW.socio_comercial_id) THEN
+      RAISE EXCEPTION 'R-PUB-35: el expediente % tiene una coincidencia sin resolver o sin liberar', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF EXISTS (SELECT 1 FROM publicidad.cribado_de_socio c
+                WHERE c.socio_comercial_id = NEW.socio_comercial_id
+                  AND NEW.resuelto_por IN (c.resuelto_por, c.liberado_por))
+       OR EXISTS (SELECT 1 FROM publicidad.coincidencia_por_aclarar m
+                   WHERE m.socio_comercial_id = NEW.socio_comercial_id
+                     AND NEW.resuelto_por IN (m.confirmada_por, m.aclarada_por)) THEN
+      RAISE EXCEPTION 'R-PUB-35: quien resolvio una coincidencia del expediente % no lo aprueba', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_sin_freno ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_sin_freno
+  BEFORE UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_sin_freno();
+
 -- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
 ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS fk_sucursal_usuario_socio_sucursal;
 ALTER TABLE publicidad.sucursal_usuario_socio
@@ -9270,6 +9913,7 @@ CREATE TRIGGER tg_sucursal_usuario_socio_mismo_socio
 CREATE OR REPLACE FUNCTION publicidad.socio_verificado(p_socio UUID) RETURNS BOOLEAN AS $$
   SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
                   WHERE e.socio_comercial_id = p_socio AND e.estado = 'APROBADO')
+     AND NOT publicidad.negocio_frenado(p_socio) -- R-PUB-35: frenado por cumplimiento, no vende
 $$ LANGUAGE sql STABLE PARALLEL SAFE;
 
 -- R-PUB-08 · cancelar primero deja su pedido escrito: con el pedido hecho, la entrega no se confirma (E3, CU-139).
@@ -9362,8 +10006,9 @@ CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigge
 BEGIN
   IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
      AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
-          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
-                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+          OR (NEW.reclamo_decision IS DISTINCT FROM 'NEGOCIO'
+              AND NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                               WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL))) THEN
     RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
   END IF;
   RETURN NEW;
@@ -10110,10 +10755,34 @@ ALTER TABLE conversaciones.reclamo_entrega
   ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
       cliente_id <> abierto_por
   AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+-- Dos personas: la propuesta esta entera o no esta, y solo se resuelve lo que propuso OTRA. NOT VALID: lo resuelto
+-- antes de la regla no se reescribe.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_dos_personas;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_dos_personas CHECK (
+      ((propuesta_resolucion IS NULL) = (propuesta_motivo IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_por IS NULL))
+  AND ((propuesta_resolucion IS NULL) = (propuesta_en IS NULL))
+  AND (propuesta_por IS NULL OR (propuesta_por <> cliente_id AND propuesta_por <> abierto_por))
+  AND (estado <> 'RESUELTO' OR (propuesta_por IS NOT NULL AND resuelto_por <> propuesta_por
+       AND resolucion = propuesta_resolucion AND motivo_resolucion = propuesta_motivo))) NOT VALID;
+
+-- R-TKT-05 (lado de la compra): la decision es una de dos y no hay reclamo a medias sin su motivo.
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_reclamo;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_reclamo CHECK (
+      (reclamo_decision IS NULL OR reclamo_decision IN ('NEGOCIO', 'CLIENTE'))
+  AND ((reclamo_id IS NULL) = (reclamo_motivo IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_por IS NULL))
+  AND ((reclamo_id IS NULL) = (reclamo_abierto_en IS NULL))
+  AND (reclamo_id IS NOT NULL OR (reclamo_responder_hasta IS NULL AND reclamo_decision IS NULL
+       AND reclamo_terminado_en IS NULL)));
 
 CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
 BEGIN
-  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+  -- La unica reescritura: la entrega se confirmo con el codigo antes de que la resolucion se ejecutara.
+  IF OLD.estado = 'CERRADO' OR (OLD.estado = 'RESUELTO'
+     AND (NEW.estado <> 'CERRADO' OR NEW.causa_cierre IS DISTINCT FROM 'ENTREGADA_CON_CODIGO')) THEN
     RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
   END IF;
   IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
