@@ -15,10 +15,7 @@ import java.util.Set;
  * @param llaveDeHuella con la que se sella la huella que se guarda; vacia = sin llave ({@link HuellaDeLaPeticion}).
  */
 public record AjustesDeIdempotencia(
-        Set<String> camposQueAutorizan,
-        Set<String> operacionesRetomables,
-        Duration enProceso,
-        String llaveDeHuella) {
+        Set<String> camposQueAutorizan, Set<String> operacionesRetomables, Duration enProceso, String llaveDeHuella) {
 
     public AjustesDeIdempotencia(Set<String> autorizan, Set<String> retomables, Duration enProceso) {
         this(autorizan, retomables, enProceso, "");

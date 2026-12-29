@@ -27,7 +27,8 @@ class HuellaDeLaPeticionTest {
     }
 
     @Test
-    @DisplayName("con llave la huella depende de la llave, se repite para el mismo pedido y cambia con la ruta o el cuerpo")
+    @DisplayName(
+            "con llave la huella depende de la llave, se repite para el mismo pedido y cambia con la ruta o el cuerpo")
     void conLlave() {
         var una = new HuellaDeLaPeticion("llave-sintetica-una");
         String huella = una.de(pedido("/cosas"), CUERPO);

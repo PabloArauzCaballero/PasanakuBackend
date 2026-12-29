@@ -44,7 +44,8 @@ public class MedidorDeColasMuertas {
             var porTopico = leida.mensajes().stream()
                     .collect(Collectors.groupingBy(m -> m.topico(), HashMap::new, Collectors.counting()));
             if (leida.recortada()) {
-                // No se miro todo: lo que no aparece puede seguir pendiente, y bajar la medida daria ALR-83 por resuelta.
+                // No se miro todo: lo que no aparece puede seguir pendiente, y bajar la medida daria ALR-83 por
+                // resuelta.
                 anterior.forEach((topico, cantidad) -> porTopico.merge(topico, cantidad, Math::max));
             }
             anterior = porTopico;

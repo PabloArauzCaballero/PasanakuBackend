@@ -252,8 +252,8 @@ public class CU04Autenticar {
             }
         } else if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
-                var emision = factor.map(t -> desafio.emitirParaIngresar(
-                        usuario, t, correoDeAcceso.orElse(null), entrada.ip()));
+                var emision = factor.map(
+                        t -> desafio.emitirParaIngresar(usuario, t, correoDeAcceso.orElse(null), entrada.ip()));
                 var respuesta = CierreDeIntento.trasPedirElCodigo(emision, dispositivo.confiable(), ahora);
                 return cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", respuesta);
             }

@@ -198,8 +198,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                     entidad,
                     actor);
             var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
-            var pagina = transaccion.execute(
-                    t -> consulta.listar(entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", true));
+            var pagina = transaccion.execute(t ->
+                    consulta.listar(entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", true));
             var enLista = pagina.getItems().stream()
                     .filter(e -> evento.equals(e.getId()))
                     .findFirst()
@@ -227,8 +227,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                                     entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", false))
                             .getItems())
                     .isEmpty();
-            assertThat(transaccion.execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", false)))
-                    .isEmpty();
+            var sinPermiso = transaccion.execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", false));
+            assertThat(sinPermiso).isEmpty();
         }
     }
 }
