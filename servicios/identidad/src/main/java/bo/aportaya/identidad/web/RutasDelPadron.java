@@ -1,9 +1,11 @@
 package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
+import bo.aportaya.identidad.aplicacion.CU134ExplicarMedida;
 import bo.aportaya.identidad.aplicacion.CU134ExportarPadron;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134LiberarEntrega;
+import bo.aportaya.identidad.aplicacion.CU134ResolverApelacion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaExportacionParticipantes;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
@@ -15,7 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /** E13 H2.S1.M3 · la descarga del padron de participantes: enmascarada y con rastro por persona. */
-abstract class RutasDelPadron extends RutasDeParticipantes {
+abstract class RutasDelPadron extends RutasDeLaMedida {
 
     private final CU134ConsultarParticipante consulta;
     private final CU134ExportarPadron padron;
@@ -25,10 +27,12 @@ abstract class RutasDelPadron extends RutasDeParticipantes {
             CU134ConsultarParticipante consulta,
             CU134GestionarMedida medidas,
             CU134LiberarEntrega liberacion,
+            CU134ExplicarMedida textos,
+            CU134ResolverApelacion apelaciones,
             CU134ExportarPadron padron,
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion) {
-        super(consulta, medidas, liberacion, sesion, peticion);
+        super(consulta, medidas, liberacion, textos, apelaciones, sesion, peticion);
         this.consulta = consulta;
         this.padron = padron;
         this.sesion = sesion;

@@ -261,6 +261,7 @@ REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
 REVOKE UPDATE, DELETE ON grupos.freno_acuerdo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.hecho_contable_recibido FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON identidad.hecho_del_aviso_de_medida FROM svc_identidad;
 REVOKE UPDATE, DELETE ON publicidad.historial_enlace FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;

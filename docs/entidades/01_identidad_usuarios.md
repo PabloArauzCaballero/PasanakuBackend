@@ -957,6 +957,33 @@ proceso que demostrar (regla 91.4).
 - `fundamento_liberacion_entrega`: por qué se liberó la entrega retenida; al menos 20 caracteres.
 - `clave_idempotencia`: el mismo pedido reenviado devuelve el mismo expediente.
 
+### `TextoDeMedidaCuenta` / `texto_de_medida_cuenta`
+
+**Qué es.** Lo que se le dice a la persona sobre la medida de su cuenta: los hechos de los que se tiene que defender y, si se confirma, las razones para poder apelar.
+
+**Para qué sirve (negocio).** Que la persona pueda defenderse sin ver el expediente interno. Un analista lo escribe sabiendo que lo va a leer ella, y otra persona lo revisa antes de avisarle.
+
+**Por qué debe existir.** El motivo, las evidencias y el fundamento son notas de trabajo: pueden nombrar a terceros. Mostrarlos expone a otros; no mostrar nada deja a la persona sin defensa.
+
+**A nivel de sistema.** Una fila por texto. Un texto revisado no se edita: una aclaración es otra fila, con su revisión y su aviso, y el plazo de descargo vuelve a empezar. Si el caso tiene relación con Cumplimiento o no se sabe, `texto` queda vacío y la persona lee un texto neutro, el mismo que en un caso sin clasificar.
+
+*Fuente: CU-134; `servicios/identidad/.../TextosParaLaPersona.java`.*
+
+### `HechoDelAvisoDeMedida` / `hecho_del_aviso_de_medida`
+
+**Qué es.** Lo que pasó con cada aviso de una medida: se mostró en la bandeja, el correo se aceptó o el correo se rechazó.
+
+**Para qué sirve (negocio).** El plazo para defenderse corre desde que la persona fue avisada. Esta tabla prueba cómo y cuándo pasó, y si después un correo volvió.
+
+**Por qué debe existir.** Sin el hecho guardado, un plazo vencido no se puede sostener ante un reclamo.
+
+**A nivel de sistema.** La escribe `notificaciones` por la API, una fila por mensaje y hecho; no se edita ni se borra. Cuál de los avisos valió queda en `expediente_medida_cuenta.avisada_por`.
+
+- `mensaje_id`: identificador del envío en `notificaciones`.
+- `fuente`: de dónde salió un rechazo: el proveedor no lo aceptó, o volvió después.
+
+*Fuente: CU-134; `servicios/identidad/.../CU134AvisarMedida.java`.*
+
 ### `EvidenciaMedidaCuenta` / `evidencia_medida_cuenta`
 
 **Qué es.** Cada evidencia del expediente y cada descargo del afectado, una fila por aporte.

@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.VencimientoDeObligacion;
+import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio.Fila;
 import bo.aportaya.aportes.infraestructura.FeriadosRepositorio;
@@ -9,9 +10,11 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,18 +39,46 @@ public class RegistroDelCalendario {
     private final CalendarioDeObligacionesRepositorio calendario;
     private final ObligacionRepositorio obligaciones;
     private final Outbox outbox;
+    private final AuditoriaRepositorio auditoria;
+    private final Reloj reloj;
 
     public RegistroDelCalendario(
             Datos datos,
             FeriadosRepositorio feriados,
             CalendarioDeObligacionesRepositorio calendario,
             ObligacionRepositorio obligaciones,
-            Outbox outbox) {
+            Outbox outbox,
+            AuditoriaRepositorio auditoria,
+            Reloj reloj) {
         this.datos = datos;
         this.feriados = feriados;
         this.calendario = calendario;
         this.obligaciones = obligaciones;
         this.outbox = outbox;
+        this.auditoria = auditoria;
+        this.reloj = reloj;
+    }
+
+    /** Lo mismo, pedido por una persona: quien, por que y cuantas se crearon van a la bitacora, aunque no se cree ninguna. */
+    @Transactional
+    public GenerarObligacionesDelPeriodo.Salida registrarPedido(
+            CalendarioDelPeriodo.Periodo p, String motivo, ContextoSesion ctx) {
+        var salida = registrar(p, ctx);
+        datos.conContexto(
+                ctx,
+                dsl -> auditoria.registrar(
+                        dsl,
+                        "periodo",
+                        p.periodoId(),
+                        "CREACION",
+                        ctx.usuarioId(),
+                        ctx.rol(),
+                        UUID.fromString(ctx.traza().id()),
+                        null,
+                        "{\"operacion\":\"GENERAR_OBLIGACIONES\",\"creadas\":%d}".formatted(salida.creadas()),
+                        motivo,
+                        reloj.ahora().atOffset(ZoneOffset.UTC)));
+        return salida;
     }
 
     @Transactional

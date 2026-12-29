@@ -25,7 +25,7 @@
       "contrato": {
         "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
         "titulo": "aportes",
-        "version": "4.20.0",
+        "version": "5.0.0",
         "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 39
       },
@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "3.1.0",
+        "version": "4.0.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 101
+        "rutas": 106
       },
       "fuentes": {
         "contrato": "openapi info",

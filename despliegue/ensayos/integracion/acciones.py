@@ -20,7 +20,7 @@ INF = Informe("integracion-real")
 
 def obligaciones(g: Grupo, k: int, e: Elenco) -> dict[str, str]:
     """Genera el calendario del periodo k por HTTP (aportes pregunta a grupos) y devuelve {codigo de persona: obligacionId}."""
-    r = e.admin.post(f"/aportes/periodos/{g.periodos[k - 1]}/obligaciones")
+    r = e.admin.post(f"/aportes/periodos/{g.periodos[k - 1]}/obligaciones", {"motivo": "Recorrido de integracion"})
     assert r.estado in (200, 201), f"generar obligaciones: {r}"
     filas = psql("""SELECT i.codigo_publico, o.id FROM aportes.obligacion_aporte o
                       JOIN grupos.participante p ON p.id = o.participante_id JOIN identidad.usuario i ON i.id = p.usuario_id

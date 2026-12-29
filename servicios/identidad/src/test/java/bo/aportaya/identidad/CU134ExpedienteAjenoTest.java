@@ -3,6 +3,8 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Hechos;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Relacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -34,7 +36,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, titular, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true)
                 .expediente()
                 .id();
-        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        avisar(expediente, analista);
         int antes = evidencias(expediente);
 
         assertThatThrownBy(() ->
@@ -73,6 +75,7 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
         UUID expediente = proponer(analista, titular, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", false)
                 .expediente()
                 .id();
+        explicar(expediente, analista, new Hechos(Relacion.NINGUNA, HECHOS));
         transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
 
         assertThatThrownBy(() -> transaccion.execute(e -> medidas.consultar(expediente, como(ajena), "10.0.0.8")))

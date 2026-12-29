@@ -704,6 +704,7 @@ ALTER TABLE identidad.evidencia_medida_cuenta ALTER COLUMN referencia_id DROP NO
 ALTER TABLE identidad.excepcion_segregacion ALTER COLUMN motivo_resolucion DROP NOT NULL;
 ALTER TABLE identidad.excepcion_segregacion ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE identidad.excepcion_segregacion ALTER COLUMN resuelta_por DROP NOT NULL;
+ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN avisada_por DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN decidida_en DROP NOT NULL;
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN decidida_por DROP NOT NULL;
@@ -719,6 +720,7 @@ ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN resultado_decision D
 ALTER TABLE identidad.expediente_medida_cuenta ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE identidad.factor_mfa ALTER COLUMN confirmado_en DROP NOT NULL;
 ALTER TABLE identidad.factor_mfa ALTER COLUMN ultimo_uso_en DROP NOT NULL;
+ALTER TABLE identidad.hecho_del_aviso_de_medida ALTER COLUMN fuente DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN ejecutado_por DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN estado_anterior DROP NOT NULL;
 ALTER TABLE identidad.historial_estado_medida_cuenta ALTER COLUMN motivo DROP NOT NULL;
@@ -791,6 +793,11 @@ ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN enfriamiento_ha
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN motivo_decision DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN solicitada_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN token_id DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN observacion DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revisado_en DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN revision DROP NOT NULL;
+ALTER TABLE identidad.texto_de_medida_cuenta ALTER COLUMN texto DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN clicks DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN consumido_en DROP NOT NULL;
 ALTER TABLE identidad.token_verificacion ALTER COLUMN dispositivo_id DROP NOT NULL;

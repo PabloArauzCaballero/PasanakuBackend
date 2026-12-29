@@ -62,7 +62,7 @@ public class EnvioDelCodigoDeIngreso {
         this.ejecutor = ejecutor;
     }
 
-    void enviar(UUID usuario, String tipoDeFactor, String destino, String traza) {
+    void enviar(UUID usuario, String tipoDeFactor, String destino, String ip, String traza) {
         DespuesDelCommit.ejecutar(
                 "codigo del ingreso",
                 () -> ejecutor.execute(() -> turnos.con(
@@ -73,7 +73,7 @@ public class EnvioDelCodigoDeIngreso {
                                 dsl -> {
                                     // Este correo sale despues del pedido, que ya solto el candado: se vuelve a tomar.
                                     CandadoDePersona.tomar(dsl, usuario);
-                                    return desafio.emitir(usuario, tipoDeFactor, destino);
+                                    return desafio.emitir(usuario, tipoDeFactor, destino, ip);
                                 })))));
     }
 }

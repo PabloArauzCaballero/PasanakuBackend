@@ -39,7 +39,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
             pedidos.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             clave.set(intercambio.getRequestHeaders().getFirst("Idempotency-Key"));
-            ruta.set(intercambio.getRequestURI().getPath());
+            ruta.set(intercambio.getRequestURI().toString());
             cuerpoRecibido.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             try {
                 cerrado.await(demoraMs, TimeUnit.MILLISECONDS);

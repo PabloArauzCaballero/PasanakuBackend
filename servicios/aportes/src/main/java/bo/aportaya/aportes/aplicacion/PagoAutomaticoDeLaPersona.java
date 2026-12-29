@@ -85,6 +85,9 @@ public class PagoAutomaticoDeLaPersona {
                     CodigoError.de(21, 16),
                     "El pago automatico todavia no esta disponible. Tu cuota no se cobra sola: pagala antes de su fecha.");
         }
+        if (activo) {
+            exigirQueHayaFirmado(participanteId, ctx);
+        }
         escritura.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
             var previa = repositorio.tomarOCrear(dsl, participanteId);
             if (repositorio.fijar(dsl, participanteId, activo, ctx.usuarioId())) {
@@ -101,6 +104,23 @@ public class PagoAutomaticoDeLaPersona {
             return null;
         }));
         return Optional.of(activo);
+    }
+
+    /**
+     * Encender es autorizar un debito: solo quien ya firmo. {@code grupos} contesta a quien se le puede cobrar sola una
+     * cuota de esa participacion, y a quien no firmo no. Fuera de cualquier transaccion; si no contesta, no se enciende.
+     */
+    private void exigirQueHayaFirmado(UUID participanteId, ContextoSesion ctx) {
+        var titular = pertenencia
+                .unPeriodoDe(participanteId, ctx)
+                .flatMap(periodo -> ajenos.titular(participanteId, periodo))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(21, 7), "No pudimos verificar ese dato: intentalo de nuevo."));
+        if (!ctx.usuarioId().equals(titular.usuarioId())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(21, 16),
+                    "Para encender el pago automatico primero tenes que firmar el reglamento del grupo.");
+        }
     }
 
     /** Quien, cuando y que, en la misma transaccion: si hay que explicar un cobro, esta es la prueba de que lo pidio. */

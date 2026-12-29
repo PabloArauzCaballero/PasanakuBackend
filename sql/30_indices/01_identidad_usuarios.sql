@@ -174,6 +174,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_medida_cuenta_clave_idempotencia
 CREATE INDEX IF NOT EXISTS ix_evidencia_medida_cuenta_expediente_medida_cuenta_id
   ON identidad.evidencia_medida_cuenta (expediente_medida_cuenta_id);
 
+CREATE INDEX IF NOT EXISTS ix_texto_de_medida_cuenta_expediente_medida_cuenta_id
+  ON identidad.texto_de_medida_cuenta (expediente_medida_cuenta_id);
+
+CREATE INDEX IF NOT EXISTS ix_hecho_del_aviso_de_medida_expediente_medida_cuenta_id
+  ON identidad.hecho_del_aviso_de_medida (expediente_medida_cuenta_id);
+
 CREATE INDEX IF NOT EXISTS ix_historial_estado_medida_cuenta_expediente_medida_cuenta_id
   ON identidad.historial_estado_medida_cuenta (expediente_medida_cuenta_id);
 

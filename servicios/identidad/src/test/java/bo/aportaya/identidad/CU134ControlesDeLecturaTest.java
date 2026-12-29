@@ -161,7 +161,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
 
     @Test
     @DisplayName(
-            "Dado un operador · Cuando otro lo lista, abre su ficha o lo busca por el correo · Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra")
+            "Dado un operador · Cuando otro lo lista o abre su ficha · Entonces el correo y el telefono nunca salen completos")
     void elPersonalSaleEnmascarado() {
         String marca = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         UUID persona = persona();
@@ -178,19 +178,18 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         var listar = new ListarUsuariosInternos(new Datos(dsl), repositorio, Reloj.delSistema());
         UUID lector = persona();
 
-        List<UsuarioInternoResumen> porNombre = comoServicio(() ->
-                listar.listar(null, null, "Nombre" + marca.substring(0, 6), 10, null, null, como(lector), "10.0.0.8"));
-        List<UsuarioInternoResumen> porCorreo =
-                comoServicio(() -> listar.listar(null, null, marca + "@", 10, null, null, como(lector), "10.0.0.8"));
+        String rol = "ROL_" + marca.toUpperCase(java.util.Locale.ROOT);
+        fixtura.asignarRol(persona, fixtura.rolGlobal(rol));
+        List<UsuarioInternoResumen> porRol =
+                comoServicio(() -> listar.listar(null, rol, 10, null, null, como(lector), "10.0.0.8"));
         var ficha = comoServicio(() ->
                 new Datos(dsl).conContexto(como(lector), c -> repositorio.consultar(c, persona, OffsetDateTime.now())));
 
-        assertThat(porCorreo).isEmpty();
-        assertThat(porNombre).hasSize(1);
-        assertThat(porNombre.get(0).toString() + ficha.orElseThrow())
+        assertThat(porRol).hasSize(1);
+        assertThat(porRol.get(0).toString() + ficha.orElseThrow())
                 .doesNotContain(marca + "@")
                 .doesNotContain(telefonoDe(persona));
-        assertThat(porNombre.get(0).getCorreo()).contains("•");
+        assertThat(porRol.get(0).getCorreo()).contains("•");
         assertThat(ficha.orElseThrow().getTelefono()).contains("•");
     }
 

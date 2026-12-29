@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 /** Quien, cuando y que: encender y apagar el pago automatico queda en la bitacora. Con el rol real de la base. */
 class CU21PagoAutomaticoBitacoraTest extends BaseDeObligacionesDelParticipante {
 
-    private static final DatosAjenosDelPagoAutomatico CONECTADO = new DatosAjenosDelPagoAutomatico() {
+    private final DatosAjenosDelPagoAutomatico conectado = new DatosAjenosDelPagoAutomatico() {
         @Override
         public boolean conectado() {
             return true;
@@ -31,7 +31,7 @@ class CU21PagoAutomaticoBitacoraTest extends BaseDeObligacionesDelParticipante {
 
         @Override
         public Optional<Titular> titular(UUID participanteId, UUID periodoId) {
-            throw new AssertionError("encender no le pregunta nada a grupos");
+            return Optional.of(new Titular(grupos.duenoDe.get(participanteId), true, Optional.empty()));
         }
     };
 
@@ -40,7 +40,7 @@ class CU21PagoAutomaticoBitacoraTest extends BaseDeObligacionesDelParticipante {
                 datosDelServicio,
                 new PagoAutomaticoRepositorio(),
                 pertenenciaDelServicio,
-                CONECTADO,
+                conectado,
                 new Outbox("aportes"),
                 auditoria,
                 Reloj.delSistema(),

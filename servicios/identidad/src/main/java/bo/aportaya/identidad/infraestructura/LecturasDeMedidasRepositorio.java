@@ -12,12 +12,9 @@ import bo.aportaya.identidad.dominio.RegistroDeMedida.Apelacion;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Hito;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio.PoliticaVigente;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -83,6 +80,17 @@ public abstract class LecturasDeMedidasRepositorio {
                         .and(EVIDENCIA_MEDIDA_CUENTA.TIPO.eq("DESCARGO")));
     }
 
+    /** Si la persona contesto despues de {@code desde}: lo que dijo antes de una aclaracion no la responde. */
+    public boolean tieneDescargoDesde(DSLContext dsl, UUID expedienteId, OffsetDateTime desde) {
+        return dsl.fetchExists(
+                EVIDENCIA_MEDIDA_CUENTA,
+                EVIDENCIA_MEDIDA_CUENTA
+                        .EXPEDIENTE_MEDIDA_CUENTA_ID
+                        .eq(expedienteId)
+                        .and(EVIDENCIA_MEDIDA_CUENTA.TIPO.eq("DESCARGO"))
+                        .and(EVIDENCIA_MEDIDA_CUENTA.REGISTRADA_EN.ge(desde)));
+    }
+
     public Optional<Expediente> consultar(DSLContext dsl, UUID id) {
         return dsl.selectFrom(EXPEDIENTE_MEDIDA_CUENTA)
                 .where(EXPEDIENTE_MEDIDA_CUENTA.ID.eq(id))
@@ -120,6 +128,25 @@ public abstract class LecturasDeMedidasRepositorio {
                 .orderBy(EXPEDIENTE_MEDIDA_CUENTA.PROPUESTA_EN.desc())
                 .limit(100)
                 .fetch(LecturasDeMedidasRepositorio::expediente);
+    }
+
+    /**
+     * El expediente abierto de la persona que ya le corresponde conocer: el que tiene la cuenta frenada o, si ninguno, el
+     * ultimo que se le aviso. Una propuesta sin avisar no aparece: la persona se entera por su aviso, no antes.
+     */
+    public Optional<Expediente> enCursoDelTitular(DSLContext dsl, UUID usuarioId) {
+        var aplicada = EXPEDIENTE_MEDIDA_CUENTA.CAUTELAR.isTrue().or(EXPEDIENTE_MEDIDA_CUENTA.FIRME_EN.isNotNull());
+        return dsl.selectFrom(EXPEDIENTE_MEDIDA_CUENTA)
+                .where(EXPEDIENTE_MEDIDA_CUENTA.USUARIO_ID.eq(usuarioId))
+                .and(EXPEDIENTE_MEDIDA_CUENTA.CERRADA_EN.isNull())
+                .and(aplicada.or(EXPEDIENTE_MEDIDA_CUENTA.NOTIFICADA_EN.isNotNull()))
+                .orderBy(
+                        DSL.when(aplicada, 0).otherwise(1),
+                        EXPEDIENTE_MEDIDA_CUENTA.PROPUESTA_EN.desc(),
+                        EXPEDIENTE_MEDIDA_CUENTA.ID)
+                .limit(1)
+                .fetchOptional()
+                .map(LecturasDeMedidasRepositorio::expediente);
     }
 
     /** Toma solo filas con una transición disponible, sin esperar el lote de otra réplica. */
@@ -224,17 +251,6 @@ public abstract class LecturasDeMedidasRepositorio {
                 .from(USUARIO)
                 .where(USUARIO.ID.eq(usuarioId))
                 .fetchOptional(USUARIO.ESTADO);
-    }
-
-    /** Dias no habiles nacionales y de plataforma entre dos fechas ({@code catalogo.dia_no_habil}). */
-    public Set<LocalDate> noHabiles(DSLContext dsl, LocalDate desde, LocalDate hasta) {
-        var fecha = DSL.field(DSL.name("fecha"), LocalDate.class);
-        return new HashSet<>(dsl.select(fecha)
-                .from(DSL.table(DSL.name("catalogo", "dia_no_habil")))
-                .where(fecha.between(desde, hasta))
-                .and(DSL.field(DSL.name("alcance"), String.class).in("NACIONAL", "PLATAFORMA"))
-                .and(DSL.field(DSL.name("grupo_id"), UUID.class).isNull())
-                .fetch(fecha));
     }
 
     private static Expediente expediente(Record r) {

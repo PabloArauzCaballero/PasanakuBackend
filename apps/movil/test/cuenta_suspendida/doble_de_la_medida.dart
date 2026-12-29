@@ -8,8 +8,8 @@ import 'package:go_router/go_router.dart';
 import '../alianzas/doble_de_la_tienda.dart' show rechazo, responderSegun;
 import '../comun.dart';
 
-/// DOBLE declarado (regla 65) de `GET /identidad/medidas-cuenta/mia`, acordado con E17 y todavía sin
-/// publicar, y de las rutas que E1 abre a una cuenta suspendida. Datos SINTÉTICOS.
+/// DOBLE (regla 65) de `GET /identidad/medidas-cuenta/mia`, con los campos de `MiMedidaDeCuenta` del
+/// contrato de `identidad`, y de las rutas que E1 abre a una cuenta suspendida. Datos SINTÉTICOS.
 const idDeLaMedida = 'e4000000-0000-4000-8000-000000000134';
 const participanteDePrueba = 'e4000000-0000-4000-8000-0000000000b1';
 const cuotaDePrueba = 'e4000000-0000-4000-8000-0000000000c1';
@@ -47,8 +47,6 @@ Map<String, dynamic> medida({
   'hayMedida': true,
   'expedienteId': idDeLaMedida,
   'causal': causal,
-  'medida': 'SUSPENSION_TEMPORAL',
-  'cautelar': true,
   'estado': estado,
   ...mas,
 };

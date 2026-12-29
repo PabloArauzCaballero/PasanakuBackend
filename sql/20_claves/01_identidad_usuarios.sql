@@ -169,6 +169,11 @@ ALTER TABLE identidad.factor_mfa
   ADD CONSTRAINT fk_factor_mfa_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE identidad.hecho_del_aviso_de_medida DROP CONSTRAINT IF EXISTS fk_hecho_del_aviso_de_medida_expediente_medida_cuenta_id;
+ALTER TABLE identidad.hecho_del_aviso_de_medida
+  ADD CONSTRAINT fk_hecho_del_aviso_de_medida_expediente_medida_cuenta_id
+  FOREIGN KEY (expediente_medida_cuenta_id) REFERENCES identidad.expediente_medida_cuenta (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE identidad.historial_credencial DROP CONSTRAINT IF EXISTS fk_historial_credencial_usuario_id;
 ALTER TABLE identidad.historial_credencial
   ADD CONSTRAINT fk_historial_credencial_usuario_id
@@ -338,6 +343,21 @@ ALTER TABLE identidad.solicitud_recuperacion_acceso DROP CONSTRAINT IF EXISTS fk
 ALTER TABLE identidad.solicitud_recuperacion_acceso
   ADD CONSTRAINT fk_solicitud_recuperacion_acceso_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS fk_texto_de_medida_cuenta_escrito_por;
+ALTER TABLE identidad.texto_de_medida_cuenta
+  ADD CONSTRAINT fk_texto_de_medida_cuenta_escrito_por
+  FOREIGN KEY (escrito_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS fk_texto_de_medida_cuenta_expediente_medida_cuenta_id;
+ALTER TABLE identidad.texto_de_medida_cuenta
+  ADD CONSTRAINT fk_texto_de_medida_cuenta_expediente_medida_cuenta_id
+  FOREIGN KEY (expediente_medida_cuenta_id) REFERENCES identidad.expediente_medida_cuenta (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE identidad.texto_de_medida_cuenta DROP CONSTRAINT IF EXISTS fk_texto_de_medida_cuenta_revisado_por;
+ALTER TABLE identidad.texto_de_medida_cuenta
+  ADD CONSTRAINT fk_texto_de_medida_cuenta_revisado_por
+  FOREIGN KEY (revisado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE identidad.token_verificacion DROP CONSTRAINT IF EXISTS fk_token_verificacion_dispositivo_id;
 ALTER TABLE identidad.token_verificacion

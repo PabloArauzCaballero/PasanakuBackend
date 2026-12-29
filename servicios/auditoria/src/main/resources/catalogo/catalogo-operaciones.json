@@ -4252,7 +4252,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)",
-    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
+    "explicacionNegocio": "Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas contractuales las afirma `grupos` (el cuerpo solo dice por qué se pide). La obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento. Cada pedido deja en la bitácora quién, por qué y cuántas creó.\n`fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se avisa al grupo. Sin calendario de feriados para el anio no se calcula.",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `generarObligacionesDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -4278,21 +4278,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_generarObligacionesDelPeriodo",
+      "nombre": "EntradaGeneracionDeObligaciones",
       "campos": [
         {
-          "nombre": "periodoId",
+          "nombre": "motivo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro periodoId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Por qué se generan a mano, si nacen solas al abrirse el período. Sin datos personales."
         }
       ]
     },
@@ -4365,8 +4358,7 @@
       ]
     },
     "payloadEjemplo": {
-      "periodoId": "ejemplo-uuid",
-      "null": "1"
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -56814,7 +56806,7 @@
     "modulo": "grupos",
     "cu": "CU-21",
     "proposito": "De quien es hoy una participacion y si el periodo admite el pago (CU-21, pago automatico) · SOLO SERVICIO",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona ya no participa. No se busca por usuario ni se lista.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `aportes` antes de cobrar sola una cuota: de madrugada no hay sesion de nadie y la participacion puede haber cambiado de manos. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la regla de consultarAdmisibilidadDePago (falso solo para un periodo CANCELADO) y ademas es falso si el grupo esta CANCELADO: esa cuota no se cobra sola. Es 404 sin cuerpo si no existe, si el periodo es de otro grupo o si la persona no firmo o ya no participa (solo ACTIVO, EN_MORA o SUSPENDIDO). No se busca por usuario ni se lista.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularParaCobro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -63833,7 +63825,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Si ese telefono ya tiene cuenta (el telefono viaja en el cuerpo)",
-    "explicacionNegocio": "Lo mismo que `GET /usuarios/por-telefono`, sin el telefono en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). Es el que tienen que usar los consumidores; el GET queda deprecado hasta que `grupos` migre (`HechosPorHttp`) y se retira despues.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\nF1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.",
+    "explicacionNegocio": "El telefono no va en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). El GET esta retirado y contesta 410.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\nF1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarUsuarioPorTelefono`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -63920,9 +63912,9 @@
     "ruta": "/usuarios/por-telefono",
     "operationId": "buscarPorTelefono",
     "modulo": "identidad",
-    "cu": "CU-69",
-    "proposito": "Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)",
-    "explicacionNegocio": "DEPRECADO: el telefono viaja en la query. Reemplazo: `POST /usuarios/busquedas/por-telefono`.\nLa pregunta `grupos` antes de invitar (CU-69): invitar a quien ya es participante es ruido, y para saberlo hay que poder ir del telefono al usuario.\nDevuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—. Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso, una forma de enumerar clientes. Desde 2.1.0 solo `SERVICIO_GRUPOS` y con el mismo tope por actor.",
+    "cu": null,
+    "proposito": "RETIRADA - usar la busqueda por cuerpo",
+    "explicacionNegocio": "Retirada: el telefono viajaba en la URL (regla 90.2.2). Contesta siempre 410 sin mirar nada. Reemplazo: `POST /usuarios/busquedas/por-telefono`.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `buscarPorTelefono`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -63939,50 +63931,16 @@
         "auditoria": false
       }
     ],
-    "dtoEntrada": {
-      "nombre": "Parametros_buscarPorTelefono",
-      "campos": [
-        {
-          "nombre": "telefono",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro telefono"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "UsuarioEncontrado",
-      "campos": [
-        {
-          "nombre": "existe",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo existe de la operación"
-        },
-        {
-          "nombre": "usuarioId",
-          "tipo": "['string', 'null'] (uuid)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo usuarioId de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "telefono": "1"
-    },
-    "payloadRespuesta": {
-      "existe": true,
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-    },
+    "dtoEntrada": null,
+    "dtoSalida": null,
+    "payloadEjemplo": null,
+    "payloadRespuesta": null,
     "decisiones": [
       {
-        "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Si existe, con su identificador",
-        "siguiente": "Respuesta de la operación"
+        "codigo": "HTTP_410",
+        "http": 410,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -64510,13 +64468,6 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro rol"
-        },
-        {
-          "nombre": "busqueda",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
         }
       ]
     },
@@ -64526,8 +64477,7 @@
     },
     "payloadEjemplo": {
       "estado": "1",
-      "rol": "1",
-      "busqueda": "1"
+      "rol": "1"
     },
     "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
@@ -64568,7 +64518,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Lista de usuarios internos con sus roles y estado",
-    "explicacionNegocio": "Permite filtrar por estado, codigo de rol vigente y busqueda libre. Paginada por cursor (GU-17): orden creadoEn descendente y, a igual fecha, id descendente; como mucho `limite` filas (50 si no se pide). La pagina siguiente se pide con `antesDe` = creadoEn y `antesDeId` = id de la ultima fila recibida; una pagina con menos filas que `limite` es la ultima. El cursor va en los dos parametros o en ninguno: a medias, 422 AP-CU08-12. El cursor no lleva datos de la persona (fecha e id).",
+    "explicacionNegocio": "Permite filtrar por estado y codigo de rol vigente. `busqueda` en la URL se rechaza con 400. Paginada por cursor (GU-17): orden creadoEn descendente y, a igual fecha, id descendente; como mucho `limite` filas (50 si no se pide). La pagina siguiente se pide con `antesDe` = creadoEn y `antesDeId` = id de la ultima fila recibida; una pagina con menos filas que `limite` es la ultima. El cursor va en los dos parametros o en ninguno: a medias, 422 AP-CU08-12. El cursor no lleva datos de la persona (fecha e id).",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarUsuariosInternos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -64603,13 +64553,6 @@
           "descripcion": "Parámetro rol"
         },
         {
-          "nombre": "busqueda",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parte del nombre, del apellido o del codigo publico. No busca por correo."
-        },
-        {
           "nombre": "limite",
           "tipo": "integer",
           "requerido": false,
@@ -64639,7 +64582,6 @@
     "payloadEjemplo": {
       "estado": "1",
       "rol": "1",
-      "busqueda": "1",
       "limite": "1",
       "antesDe": "1",
       "antesDeId": "ejemplo-uuid"
@@ -70648,9 +70590,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -70807,9 +70761,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -71058,9 +71024,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -71251,9 +71229,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -71335,7 +71325,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 500",
-          "descripcion": "Campo motivo de la operación"
+          "descripcion": "Nota interna. La persona no la lee"
+        },
+        {
+          "nombre": "hechosParaLaPersona",
+          "tipo": "HechosParaLaPersona",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo va a leer la persona: que paso y cuando. Sin nombres de otras personas, sin quien aviso y sin nada de Cumplimiento."
         },
         {
           "nombre": "evidencias",
@@ -71488,6 +71485,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -71496,6 +71500,10 @@
       "medida": "BLOQUEO_CAUTELAR",
       "cautelar": true,
       "motivo": "Ejemplo de texto",
+      "hechosParaLaPersona": {
+        "relacionConCumplimiento": {},
+        "texto": {}
+      },
       "evidencias": [
         {}
       ],
@@ -71521,6 +71529,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -71586,9 +71597,416 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarMiMedidaDeCuenta",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/medidas-cuenta/mia",
+    "operationId": "consultarMiMedidaDeCuenta",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Lo que la persona necesita para defenderse de la medida sobre SU cuenta",
+    "explicacionNegocio": "El titular sale del token. La alcanza una sesion restringida (cuenta suspendida). Trae la causal, el estado y los plazos, un motivo en palabras claras y lo que se escribio para ella; NUNCA el motivo interno, las evidencias ni quien decidio. Si la cuenta no tiene medida, si esta frenada por algo que no es de CU-134 o por una causal que no se puede contar, la respuesta es la misma: `hayMedida: false` y nada mas. `estado` puede sumar valores: el que no se conozca se trata como desconocido. El descargo y la apelacion van por `/identidad/medidas-cuenta/{expedienteId}/descargo` y `.../apelacion`.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarMiMedidaDeCuenta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "MiMedidaDeCuenta",
+      "campos": [
+        {
+          "nombre": "hayMedida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "En false no viene ningun otro campo"
+        },
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "causal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "`SIN_DETALLE` si la persona lee el texto general"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "El motivo en palabras claras"
+        },
+        {
+          "nombre": "textos",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textos de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 25",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "descargoHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo descargoHasta de la operación"
+        },
+        {
+          "nombre": "apelarHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo apelarHasta de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "descargoPresentado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si ya contesto: tras el descargo el estado sigue EN_DESCARGO"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "hayMedida": true,
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "causal": "Ejemplo de texto",
+      "motivo": "Ejemplo de texto",
+      "textos": [
+        {}
+      ],
+      "estado": "Ejemplo de texto",
+      "descargoHasta": "2026-10-20T14:30:00Z",
+      "apelarHasta": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "descargoPresentado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La medida, o que no hay ninguna que mostrar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-listarMedidasSinAviso",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/medidas-cuenta/sin-aviso",
+    "operationId": "listarMedidasSinAviso",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Medidas abiertas cuya persona todavia no quedo avisada (CU-134)",
+    "explicacionNegocio": "Del caso que mas espera al que menos. Mientras un caso esta aca, su plazo de descargo no corre. No dice de quien es ni la causal: para eso se abre el expediente, con su rastro.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarMedidasSinAviso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `bloqueo_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_servicio` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_medida_cuenta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMedidasSinAviso",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MedidasSinAviso",
+      "campos": [
+        {
+          "nombre": "medidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo medidas de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Se manda en `despuesDe` para la pagina que sigue; ausente si no hay mas"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "medidas": [
+        {}
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de casos (vacia si no hay ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -71616,7 +72034,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
-    "explicacionNegocio": "Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)",
+    "explicacionNegocio": "El personal con permiso ve todo y queda el rastro de su lectura. La titular ve la version escrita para ella: `motivo` es un texto claro del catalogo o el general, `lineaDeTiempo` viene vacia y no trae `fundamentoDecision`. Una medida propuesta que todavia no se le aviso responde 404, igual que una que no existe. `motivo`, `fundamentoDecision` y el `motivo` de cada hito llegan solo a quien tiene PARTICIPANTES_MEDIDA_MOTIVO_LEER. (la titular recibe su version). Los demas operadores ven la medida, su causal, su etapa y sus plazos.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarExpedienteDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -71796,6 +72214,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -71822,6 +72247,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -71887,9 +72315,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -71917,7 +72357,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)",
-    "explicacionNegocio": "La invoca el servicio de notificaciones con el acuse de entrega. El plazo de descargo se calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve.",
+    "explicacionNegocio": "La registra el personal cuando entrego el aviso a mano. El plazo de descargo se calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve. Sin un texto revisado para la persona no se puede avisar (AP-CU134-13).",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `registrarNotificacionDeMedida`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -72112,6 +72552,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -72139,6 +72586,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -72204,9 +72654,376 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-registrarHechoDeAvisoDeMedida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/medidas-cuenta/{expedienteId}/hechos-de-aviso",
+    "operationId": "registrarHechoDeAvisoDeMedida",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Lo que paso con un aviso de la medida (CU-134)",
+    "explicacionNegocio": "La invoca solo el servicio de notificaciones, una vez por mensaje y hecho; repetirla no cambia nada. Identidad decide cuando queda avisada la persona y calcula el plazo de descargo, en dias habiles: vale lo primero entre el aviso mostrado en su bandeja y, si la configuracion lo permite, el dia habil siguiente al correo aceptado. Si ese correo despues se rechaza, el plazo se detiene. La respuesta no trae las notas internas. `entregadaEn` es cuando ocurrio el hecho; `hecho` y `mensajeId` son obligatorios (sin ellos, AP-CU134-13).",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `registrarHechoDeAvisoDeMedida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `registrarHechoDeAvisoDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaHechoDeAviso",
+      "campos": [
+        {
+          "nombre": "entregadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo entregadaEn de la operación"
+        },
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "hecho",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: VISTO_EN_BANDEJA, CORREO_ACEPTADO, CORREO_RECHAZADO",
+          "descripcion": "Campo hecho de la operación"
+        },
+        {
+          "nombre": "fuente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: AL_ENVIAR, REBOTE",
+          "descripcion": "Solo con CORREO_RECHAZADO: no lo acepto el proveedor, o volvio despues"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeMedida",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "causal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo causal de la operación"
+        },
+        {
+          "nombre": "medida",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo medida de la operación"
+        },
+        {
+          "nombre": "cautelar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cautelar de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, CAUTELAR, NOTIFICACION_PENDIENTE, EN_DESCARGO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo estadoCuenta de la operación"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        },
+        {
+          "nombre": "notificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo notificadaEn de la operación"
+        },
+        {
+          "nombre": "fechaLimiteDescargo",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteDescargo de la operación"
+        },
+        {
+          "nombre": "resultadoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: CONFIRMADA, DESESTIMADA",
+          "descripcion": "Campo resultadoDecision de la operación"
+        },
+        {
+          "nombre": "fundamentoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo fundamentoDecision de la operación"
+        },
+        {
+          "nombre": "fechaLimiteApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteApelacion de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "prescribeEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo prescribeEn de la operación"
+        },
+        {
+          "nombre": "apelacionEstado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: PRESENTADA, ACEPTADA, RECHAZADA, ACEPTADA_POR_VENCIMIENTO",
+          "descripcion": "Campo apelacionEstado de la operación"
+        },
+        {
+          "nombre": "fechaLimiteResolucionApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Plazo de la segunda instancia, fijado cuando se recibe la apelación (CU-134)"
+        },
+        {
+          "nombre": "lineaDeTiempo",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "entregadaEn": "2026-10-20T14:30:00Z",
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "hecho": "VISTO_EN_BANDEJA",
+      "fuente": "AL_ENVIAR"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "causal": "Ejemplo de texto",
+      "medida": "Ejemplo de texto",
+      "cautelar": true,
+      "motivo": "Ejemplo de texto",
+      "estado": "PROPUESTA",
+      "estadoCuenta": "Ejemplo de texto",
+      "propuestaEn": "2026-10-20T14:30:00Z",
+      "notificadaEn": "2026-10-20T14:30:00Z",
+      "fechaLimiteDescargo": "2026-10-20T14:30:00Z",
+      "resultadoDecision": "CONFIRMADA",
+      "fundamentoDecision": "Ejemplo de texto",
+      "fechaLimiteApelacion": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "prescribeEn": "2026-10-20T14:30:00Z",
+      "apelacionEstado": "PRESENTADA",
+      "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
+      "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Expediente con el plazo guardado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -72429,6 +73246,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -72458,6 +73282,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -72523,9 +73350,699 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-escribirHechosDeMedida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/medidas-cuenta/{expedienteId}/hechos",
+    "operationId": "escribirHechosDeMedida",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Escribe los hechos que va a leer la persona, o una aclaracion (CU-134)",
+    "explicacionNegocio": "Sirve para un expediente que no los tiene y para aclarar los ya avisados. Espera la revision de otra persona; al aprobarse, se avisa de nuevo y el plazo de descargo vuelve a empezar. Repetir el mismo pedido no crea otro texto.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `escribirHechosDeMedida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `escribirHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `escribirHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `escribirHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "HechosParaLaPersona",
+      "campos": [
+        {
+          "nombre": "relacionConCumplimiento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NINGUNA, TIENE, NO_SE_SABE",
+          "descripcion": "Con TIENE o NO_SE_SABE la persona lee el texto general y `texto` no va"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Campo texto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeMedida",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "causal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo causal de la operación"
+        },
+        {
+          "nombre": "medida",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo medida de la operación"
+        },
+        {
+          "nombre": "cautelar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cautelar de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, CAUTELAR, NOTIFICACION_PENDIENTE, EN_DESCARGO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo estadoCuenta de la operación"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        },
+        {
+          "nombre": "notificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo notificadaEn de la operación"
+        },
+        {
+          "nombre": "fechaLimiteDescargo",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteDescargo de la operación"
+        },
+        {
+          "nombre": "resultadoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: CONFIRMADA, DESESTIMADA",
+          "descripcion": "Campo resultadoDecision de la operación"
+        },
+        {
+          "nombre": "fundamentoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo fundamentoDecision de la operación"
+        },
+        {
+          "nombre": "fechaLimiteApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteApelacion de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "prescribeEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo prescribeEn de la operación"
+        },
+        {
+          "nombre": "apelacionEstado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: PRESENTADA, ACEPTADA, RECHAZADA, ACEPTADA_POR_VENCIMIENTO",
+          "descripcion": "Campo apelacionEstado de la operación"
+        },
+        {
+          "nombre": "fechaLimiteResolucionApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Plazo de la segunda instancia, fijado cuando se recibe la apelación (CU-134)"
+        },
+        {
+          "nombre": "lineaDeTiempo",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "relacionConCumplimiento": "NINGUNA",
+      "texto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "causal": "Ejemplo de texto",
+      "medida": "Ejemplo de texto",
+      "cautelar": true,
+      "motivo": "Ejemplo de texto",
+      "estado": "PROPUESTA",
+      "estadoCuenta": "Ejemplo de texto",
+      "propuestaEn": "2026-10-20T14:30:00Z",
+      "notificadaEn": "2026-10-20T14:30:00Z",
+      "fechaLimiteDescargo": "2026-10-20T14:30:00Z",
+      "resultadoDecision": "CONFIRMADA",
+      "fundamentoDecision": "Ejemplo de texto",
+      "fechaLimiteApelacion": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "prescribeEn": "2026-10-20T14:30:00Z",
+      "apelacionEstado": "PRESENTADA",
+      "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
+      "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente, con el texto esperando revision",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-02",
+        "http": null,
+        "condicion": "ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-revisarHechosDeMedida",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/medidas-cuenta/{expedienteId}/hechos/revision",
+    "operationId": "revisarHechosDeMedida",
+    "modulo": "Participantes",
+    "cu": "CU-134",
+    "proposito": "Otra persona aprueba o devuelve el texto antes de que se avise (CU-134)",
+    "explicacionNegocio": "Otra persona aprueba o devuelve el texto antes de que se avise (CU-134)",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `revisarHechosDeMedida`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "bloqueo_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `bloqueo_cuenta` al invocar `revisarHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "cuenta_servicio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `revisarHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "politica_medida_cuenta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `revisarHechosDeMedida`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRevisionDeHechos",
+      "campos": [
+        {
+          "nombre": "aprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo aprobado de la operación"
+        },
+        {
+          "nombre": "observacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Que hay que corregir. Obligatoria si se devuelve"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteDeMedida",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "causal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo causal de la operación"
+        },
+        {
+          "nombre": "medida",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo medida de la operación"
+        },
+        {
+          "nombre": "cautelar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cautelar de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, CAUTELAR, NOTIFICACION_PENDIENTE, EN_DESCARGO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 25",
+          "descripcion": "Campo estadoCuenta de la operación"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        },
+        {
+          "nombre": "notificadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo notificadaEn de la operación"
+        },
+        {
+          "nombre": "fechaLimiteDescargo",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteDescargo de la operación"
+        },
+        {
+          "nombre": "resultadoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: CONFIRMADA, DESESTIMADA",
+          "descripcion": "Campo resultadoDecision de la operación"
+        },
+        {
+          "nombre": "fundamentoDecision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo fundamentoDecision de la operación"
+        },
+        {
+          "nombre": "fechaLimiteApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaLimiteApelacion de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "prescribeEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo prescribeEn de la operación"
+        },
+        {
+          "nombre": "apelacionEstado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: PRESENTADA, ACEPTADA, RECHAZADA, ACEPTADA_POR_VENCIMIENTO",
+          "descripcion": "Campo apelacionEstado de la operación"
+        },
+        {
+          "nombre": "fechaLimiteResolucionApelacion",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Plazo de la segunda instancia, fijado cuando se recibe la apelación (CU-134)"
+        },
+        {
+          "nombre": "lineaDeTiempo",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "aprobado": true,
+      "observacion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "causal": "Ejemplo de texto",
+      "medida": "Ejemplo de texto",
+      "cautelar": true,
+      "motivo": "Ejemplo de texto",
+      "estado": "PROPUESTA",
+      "estadoCuenta": "Ejemplo de texto",
+      "propuestaEn": "2026-10-20T14:30:00Z",
+      "notificadaEn": "2026-10-20T14:30:00Z",
+      "fechaLimiteDescargo": "2026-10-20T14:30:00Z",
+      "resultadoDecision": "CONFIRMADA",
+      "fundamentoDecision": "Ejemplo de texto",
+      "fechaLimiteApelacion": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "prescribeEn": "2026-10-20T14:30:00Z",
+      "apelacionEstado": "PRESENTADA",
+      "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
+      "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente, con el texto revisado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-01",
+        "http": null,
+        "condicion": "JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-03",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-05",
+        "http": null,
+        "condicion": "CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-07",
+        "http": null,
+        "condicion": "PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-09",
+        "http": null,
+        "condicion": "APELACION_DUPLICADA · AP-CU134-10 EXPEDIENTE_PRESCRITO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-11",
+        "http": null,
+        "condicion": "RECLAMO_EN_CURSO · AP-CU134-12 ENTREGA_NO_RETENIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-04",
+        "http": null,
+        "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -72609,7 +74126,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 4000",
-          "descripcion": "Campo fundamento de la operación"
+          "descripcion": "Nota interna. La persona no la lee"
+        },
+        {
+          "nombre": "razonesParaLaPersona",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 2000",
+          "descripcion": "Por que se confirma, escrito para ella. Obligatorio al confirmar un caso que se le explica; no va si lee el texto general"
         },
         {
           "nombre": "evidenciaMfa",
@@ -72755,12 +74279,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
     "payloadEjemplo": {
       "resultado": "CONFIRMADA",
       "fundamento": "Ejemplo de texto",
+      "razonesParaLaPersona": "Ejemplo de texto",
       "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -72783,6 +74315,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -72848,9 +74383,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73073,6 +74620,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -73102,6 +74656,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -73167,9 +74724,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73399,6 +74968,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -73427,6 +75003,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -73492,9 +75071,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73717,6 +75308,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo lineaDeTiempo de la operación"
+        },
+        {
+          "nombre": "textosParaLaPersona",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo textosParaLaPersona de la operación"
         }
       ]
     },
@@ -73744,6 +75342,9 @@
       "apelacionEstado": "PRESENTADA",
       "fechaLimiteResolucionApelacion": "2026-10-20T14:30:00Z",
       "lineaDeTiempo": [
+        {}
+      ],
+      "textosParaLaPersona": [
         {}
       ]
     },
@@ -73809,9 +75410,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73974,9 +75587,21 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU134-13",
+        "http": null,
+        "condicion": "SIN_TEXTO_PARA_LA_PERSONA · AP-CU134-14 TEXTO_NO_CORRESPONDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU134-04",
         "http": null,
         "condicion": "CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU134-08",
+        "http": null,
+        "condicion": "MISMA_PERSONA · AP-CU134-10 · AP-CU134-14 TEXTO_NO_CORRESPONDE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -74030,9 +75655,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "texto_de_medida_cuenta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -74196,9 +75821,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "texto_de_medida_cuenta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -74362,9 +75987,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "texto_de_medida_cuenta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -74473,9 +76098,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "texto_de_medida_cuenta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -74504,6 +76129,13 @@
           "requerido": false,
           "validacion": "Ubicación: None",
           "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "socioComercialId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (4.0.0)"
         }
       ]
     },
@@ -74535,7 +76167,8 @@
     },
     "payloadEjemplo": {
       "usuarioId": "ejemplo-uuid",
-      "null": "1"
+      "null": "1",
+      "socioComercialId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -74612,9 +76245,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "texto_de_medida_cuenta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `texto_de_medida_cuenta` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },

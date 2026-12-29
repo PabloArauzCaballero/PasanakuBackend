@@ -67,6 +67,8 @@ const POR_CODIGO: Readonly<Record<string, { mensaje: string; campo?: CampoDeGobi
   'AP-CU134-09': { mensaje: 'Esa apelación ya no está pendiente. Actualizá la ficha.' },
   'AP-CU134-10': { mensaje: 'Ese expediente ya está cerrado o prescribió. Actualizá la ficha.' },
   'AP-CU134-12': { mensaje: 'Esta medida no llegó a firme: no retiene ninguna entrega.' },
+  'AP-CU134-13': { mensaje: 'Falta lo que la persona tiene que leer: los hechos revisados, o las razones al confirmar. Un aviso anterior al último texto no cuenta.' },
+  'AP-CU134-14': { mensaje: 'Ese paso ya no corresponde: el texto o la medida cambiaron, o el caso se lee con el texto general. Actualizá la ficha.' },
   // CU-83 (E6): cambios de proveedor de mensajería
   'AP-CU83-09': { mensaje: 'Ese proveedor o ese cambio ya no existe. Actualizá la pantalla.' },
   'AP-CU83-10': { mensaje: 'Ese cambio no se puede pedir desde acá para este proveedor.' },

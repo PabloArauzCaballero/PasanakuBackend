@@ -18,6 +18,7 @@ import { textosAcciones } from '../textos-acciones-participantes';
 import { textosParticipantes } from '../textos-participantes';
 import { AccionesDeMedida } from './acciones-de-medida';
 import { ProponerMedida } from './proponer-medida';
+import { TextosDeLaMedida } from './textos-de-la-medida';
 
 const T = textosParticipantes;
 
@@ -28,7 +29,7 @@ const T = textosParticipantes;
 @Component({
   selector: 'ap-medidas-del-participante',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeMedida, Boton, ChipEstado, Icono, ProponerMedida],
+  imports: [AccionesDeMedida, Boton, ChipEstado, Icono, ProponerMedida, TextosDeLaMedida],
   template: `
     <section aria-labelledby="medidas" class="bloque">
       <h2 id="medidas"><ap-icono nombre="escudo" tamano="s4" />{{ t.ficha.medidas }}</h2>
@@ -58,6 +59,7 @@ const T = textosParticipantes;
             }
           </ol>
           <p class="plazos">{{ plazos(m) }}</p>
+          <ap-textos-de-la-medida [medida]="m" (cambio)="cambio.emit()" />
           <ap-acciones-de-medida [medida]="m" (cambio)="cambio.emit()" />
         </article>
       } @empty {

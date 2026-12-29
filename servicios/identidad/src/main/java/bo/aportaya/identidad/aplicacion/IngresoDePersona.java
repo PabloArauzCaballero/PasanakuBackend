@@ -93,8 +93,8 @@ record IngresoDePersona(
             Optional<String> correo) {
         if (entrada.factorPresentado().isEmpty()) {
             factor.ifPresent(tipo -> envio.ifPresentOrElse(
-                    e -> e.enviar(usuario, tipo, correo.orElse(null), entrada.trazaId()),
-                    () -> desafio.emitir(usuario, tipo, correo.orElse(null))));
+                    e -> e.enviar(usuario, tipo, correo.orElse(null), entrada.ip(), entrada.trazaId()),
+                    () -> desafio.emitir(usuario, tipo, correo.orElse(null), entrada.ip())));
             return Optional.of(cierre.cerrar(dsl, intentoId, "FACTOR_REQUERIDO", FrenoDeIngreso.pideCodigo()));
         }
         String valor = entrada.factorPresentado().get();

@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Evidencia;
 import bo.aportaya.identidad.aplicacion.CU134GestionarMedida.Propuesta;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Hechos;
+import bo.aportaya.identidad.dominio.LoQueLeeLaPersona.Relacion;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -88,18 +90,22 @@ class CU134CausalReservadaTest extends EscenarioDeCU134 {
                                 true,
                                 nota,
                                 List.of(new Evidencia(nota, null)),
+                                Optional.empty(),
                                 Optional.empty()),
                         UUID.randomUUID().toString(),
                         como(analista)))
                 .expediente()
                 .id();
+        // Lo que la titular lee es esto y nada de la nota: lo escribe una persona y lo revisa otra.
+        explicar(id, analista, new Hechos(Relacion.NINGUNA, HECHOS));
         List<String> leido = new ArrayList<>();
         leido.add(sinIdsNiFechas(servicio.execute(e -> reales.consultar(id, titular(ana), "10.0.0.1"))));
         leido.add(error(id, ana));
         transaccion.execute(e -> medidas.notificar(id, OffsetDateTime.now(), como(analista)));
         leido.add(sinIdsNiFechas(
                 servicio.execute(e -> reales.descargo(id, "Presento mis comprobantes.", List.of(), titular(ana)))));
-        transaccion.execute(e -> medidas.decidir(id, "CONFIRMADA", nota, EVIDENCIA, como(responsable)));
+        transaccion.execute(
+                e -> medidas.decidir(id, "CONFIRMADA", nota, Optional.of(RAZONES), EVIDENCIA, como(responsable)));
         leido.add(sinIdsNiFechas(servicio.execute(e -> reales.consultar(id, titular(ana), "10.0.0.1"))));
         leido.add(sinIdsNiFechas(servicio.execute(e -> reales.apelar(id, "Esos retiros los hice yo.", titular(ana)))));
         leido.add(error(id, ana));

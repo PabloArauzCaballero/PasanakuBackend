@@ -26,12 +26,22 @@ public interface DesafioDeFactor {
         return emitir(usuarioId, tipoDeFactor);
     }
 
+    /** Lo mismo, sabiendo desde donde se pide: {@code ip} cuenta para el tope de correos de una red, y puede faltar. */
+    default UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return emitir(usuarioId, tipoDeFactor, destino);
+    }
+
     /**
      * El desafio del INGRESO, diciendo si hay un codigo que sirve y, si no salio porque falta esperar, desde cuando pedirlo. Solo
      * para quien ya demostro su clave: el que no, no se entera de nada (CU-04 §2a).
      */
     default Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino) {
-        UUID id = emitir(usuarioId, tipoDeFactor, destino);
+        return emitirParaIngresar(usuarioId, tipoDeFactor, destino, null);
+    }
+
+    /** Lo mismo, sabiendo desde donde se pide: {@code ip} cuenta para el tope de correos de una red, y puede faltar. */
+    default Emision emitirParaIngresar(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        UUID id = emitir(usuarioId, tipoDeFactor, destino, ip);
         return entregaPorCorreoConfirmada(usuarioId) ? Emision.salio(id) : Emision.noSalio(Instant.EPOCH);
     }
 
