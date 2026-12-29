@@ -63,13 +63,10 @@ class AfectadosPorIncidenteWebTest {
 
     @MockitoBean
     private CU55AvisarALosAfectados avisar;
-
     @MockitoBean
     private CU55CerrarElAviso cierre;
-
     @MockitoBean
     private CU55EstimarAfectados estimar;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02;
     @MockitoBean
@@ -80,25 +77,18 @@ class AfectadosPorIncidenteWebTest {
     private bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato cu05;
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes contratosVigentes;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo cu54;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente cu55;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft bandejasLft;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU44InvestigarYReportar cu44;
-
     @MockitoBean
     private bo.aportaya.cumplimiento.aplicacion.CU44DecidirComoRevisor decisionLft;
-
     @MockitoBean
     private TableroDeCumplimientoWeb tableroDeCumplimiento;
-
     @MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
 

@@ -71,7 +71,6 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"INCIDENTE_AFECTADOS_GESTIONAR"})
     public ResponseEntity<PaginaDeIncidentes> listarIncidentesDeSeguridad(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         return tablero.incidentes(estados, limite, antesDe, antesDeId);
