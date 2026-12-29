@@ -183,13 +183,15 @@ class CU50Test extends BaseDeBilletera {
     @Test
     @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
     void compensa() {
-        // Sin cierres diarios no hay contra que comparar, y no se escribe nada.
+        // Sin cierres diarios no hay contra que comparar, y no se escribe nada. Un dia fijo y viejo: «hoy menos 30» cae
+        // algun dia en una fecha que otra prueba de esta base si cerro.
+        LocalDate sinCierres = LocalDate.of(2020, 1, 15);
         fixtura.tipoDeCambioDeHoy();
         UUID cc = custodia.cuentaDeCustodia();
         ContextoSesion ctx = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(t -> conciliacionCU.ejecutar(
-                        EntradaConciliacion.deHoy(cc, hoy().minusDays(30), "1000.00", "1000.00"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        conciliacionCU.ejecutar(EntradaConciliacion.deHoy(cc, sinCierres, "1000.00", "1000.00"), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no hay nada que conciliar");
         assertThat(contar(
