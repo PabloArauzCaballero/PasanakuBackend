@@ -19,7 +19,7 @@ siguen apagados.
 ## Cierre sobre la séptima (2026-12-29)
 
 ## H1 — La rama queda junta con la séptima y comprobada
-**CA:** Dado el PR #1214, cuando entra a la octava tanda, entonces contiene la séptima entera (`d678046aa`) y cada arreglo tiene su prueba.
+**CA:** Dado el PR #1214, cuando entra a la octava tanda, entonces contiene la séptima aprobada (`ed537ea0e`) y cada arreglo tiene su prueba.
 **DoD:** las microtareas de abajo. **Estado:** A MEDIAS
 
 ### H1.S1 — Unión y comprobación
@@ -32,6 +32,7 @@ siguen apagados.
 | H1.S1.M3 | `verificar_*.py` y `regenerar.sh` | 0 en rojo, sin diferencias | los scripts | HECHO |
 | H1.S1.M4 | Prueba de `desdeCuando` | en verde | `ng test` de `packages/ui` | HECHO |
 | H1.S1.M5 | Ver en rojo cada arreglo del servidor | 6 de 6 en rojo y restaurados | gradlew + `git status` | HECHO |
-| H1.S1.M6 | `contractTest` e integración completos | todo en verde | gradlew con Docker | A MEDIAS |
-| H1.S1.M7 | `flutter test` completo y captura de la cuota en duda | en verde | `flutter test` | TODO |
+| H1.S1.M6 | `contractTest` e integración completos | todo en verde | `pesado-db.sh` o CI | A MEDIAS |
+| H1.S1.M7 | `flutter test` completo y captura de la cuota en duda | en verde | `flutter test` | A MEDIAS |
 | H1.S1.M8 | e2e de `portal-socios` | en verde | `playwright test` | TODO |
+| H1.S1.M9 | Repetir sobre la unión con `ed537ea0e` las mutaciones de web y app, y `test:a11y` del backoffice | cada arreglo quitado deja una prueba en rojo | `ng test`, `flutter test` | HECHO |
