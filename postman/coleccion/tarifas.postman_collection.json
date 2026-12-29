@@ -363,7 +363,7 @@
         "description": "## Emitir el documento fiscal de una comision cobrada\n\nLa caida del servicio de impuestos NO detiene la operacion: se emite bajo contingencia con su plazo guardado. La consulta al tercero ocurre fuera de la transaccion (invariante 6).\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `emitirFactura` |\n| **Ruta** | `POST /api/v1/facturas` |\n| **Permiso** | `FACTURA_EMITIR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"montoIva\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
+          "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

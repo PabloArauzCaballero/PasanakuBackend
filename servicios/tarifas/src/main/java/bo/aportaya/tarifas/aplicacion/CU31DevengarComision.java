@@ -293,7 +293,6 @@ public class CU31DevengarComision {
     }
 
     public record SalidaDevengo(UUID devengoId, UUID cargoId, String estado, Dinero montoTotal, boolean esNuevo) {}
-
     public record EntradaCobro(UUID devengoId, String formaCobro, boolean exitoso, String error) {}
 
     public record SalidaCobro(UUID cargoId, String estadoDelCargo, String estadoDelDevengo, UUID cuentaPorCobrarId) {}

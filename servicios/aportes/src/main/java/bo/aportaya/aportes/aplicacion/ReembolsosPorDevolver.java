@@ -1,7 +1,7 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.dominio.PorDevolver;
 import bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio;
-import bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio.PorDevolver;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.time.OffsetDateTime;

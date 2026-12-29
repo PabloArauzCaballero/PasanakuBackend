@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.dominio.PorDevolver;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -36,13 +37,4 @@ public class ReembolsosPorDevolverRepositorio {
                         f.get("motivo", String.class),
                         f.get("fecha_hora", OffsetDateTime.class)));
     }
-
-    public record PorDevolver(
-            UUID reembolsoId,
-            UUID pagoId,
-            String canal,
-            BigDecimal monto,
-            String moneda,
-            String motivo,
-            OffsetDateTime aprobadoEn) {}
 }

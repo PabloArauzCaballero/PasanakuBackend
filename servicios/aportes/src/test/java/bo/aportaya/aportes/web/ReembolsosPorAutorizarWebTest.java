@@ -150,7 +150,7 @@ class ReembolsosPorAutorizarWebTest {
         verifyNoInteractions(porDevolver);
 
         var hora = java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z");
-        var fila = new bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio.PorDevolver(
+        var fila = new bo.aportaya.aportes.dominio.PorDevolver(
                 id, id, "QR_INTEROPERABLE", new java.math.BigDecimal("200.00"), "BOB", "DUPLICADO", hora);
         when(porDevolver.listar(isNull(), isNull(), eq(25), any()))
                 .thenReturn(new bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver.Pagina(List.of(fila), true));

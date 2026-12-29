@@ -1029,7 +1029,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"montoIva\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
+              "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1177,7 +1177,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"montoIva\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
+              "raw": "{\n  \"devengoId\": \"{{devengoId}}\",\n  \"urlPdf\": \"urlPdf-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1238,7 +1238,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"montoIva\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"urlPdf\": \"urlPdf-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"urlPdf\": \"urlPdf-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
