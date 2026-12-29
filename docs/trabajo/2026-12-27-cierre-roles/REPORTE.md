@@ -1,9 +1,44 @@
 # Reporte — Cierre de roles, acceso de personas y soporte
 
-> **AVANCE: 20 / 44 — 45,5 %.** (filas del área en PENDIENTES.txt; además 2 descartadas, 7 bloqueadas, 4 a medias y 11 sin empezar)
+> **AVANCE: 6 / 7 — 85,7 %.** (microtareas de la octava, H1.S1.M13 a M19. Las filas del área en PENDIENTES.txt seguían en 20 / 44 y no se volvieron a contar.)
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-roles-20261227`
 - Peldaño de evidencia: TESTED (suites y backoffice). Sin Kafka, correo, Kong, teléfono ni servidor reales salvo lo que cada fila dice.
+
+## Octava tanda (decisiones 3 a 8 del dueño)
+
+Al empezar, la rama no tenía ninguna corrida de CI (ni en la punta ni en sus 60 commits), así que las fallas se buscaron corriendo en la Mac, sin Docker.
+
+**Fallas encontradas y arregladas:** un cuerpo de prueba web de `tarifas` sin el borde de propuestas (la sábana de seguridad no levantaba); pruebas que ponían en vigencia sin segunda persona contra R-TAR-30; consultas armadas pegando cadenas; dos casos de uso sin sus criterios; una tabla sin narrativa; cifras de los planes; archivos de más de 300 líneas; una ruta sin prueba negativa y un repositorio sin prueba con el rol real.
+
+### Completado
+| ID | Qué se logró | Prueba | Resultado |
+|---|---|---|---|
+| M13 | Unión con la séptima y controles estáticos | `verificar_*.py`; `sembrar.sql` dos veces sobre base nueva | 17/17; salida 0 y 0 (con los avisos de que D-1 y D-2 esperan gente en los cargos) |
+| M15 | Administrador general con D-1 y D-2 sin dinero, tarifas, datos ocultos ni claves | `CU08AdministradorGeneralTest` | 1/1 |
+| M16 | Proponer, publicar y consultar el tarifario con personas y permisos distintos | `tarifas`: `test`, `integrationTest` de `*CU34*` y `*Propuestas*`, web; backoffice | 94/94; 104/104; sábana y 403 en verde |
+| M17 | Decide una identidad solo quien ve el documento (contrato de `kyc` 3.0.0) | `kyc:webTest` `*Verificaciones*` y `*QuienVeElDocumento*`; specs del expediente | 27/27 |
+| M18 | La base no deja bajar de dos en Seguridad ni de dos que den accesos; sin alias en producción (`AP-CU08-24`) | `identidad:integrationTest` `*CU08*`; `CU08AliasDeCorreoTest` | 135 con 1 falla por Docker (es de M14) |
+| M19 | Cuatro tareas pasan a Tesorería | `CU08GuardaDeAdministradoresTest` (dentro de la corrida anterior) | en verde |
+
+Al final: `identidad` `test` 374/374 y `webTest` 286/286; `auditoria` `test` 144/144 y `webTest` 184/184.
+
+Backoffice: typecheck salida 0 y 675/675 en `nucleo`, `configuracion` y `cumplimiento/verificaciones`.
+
+### A medias
+#### M14 — Dirección aprueba metas y compras desde Bs 10.000
+- Qué anda: `CU103TopeSembradoTest` 2/2, `CompraGrandeWebTest` 4/4; en la base sembrada, las dos tareas las tiene solo `DIRECCION`.
+- Qué no anda: nada observado.
+- Qué falta: correr con Docker el caso de `CargoDireccionRepositorioTest` que lo pide; correr las pruebas de metas de `auditoria` que usan base real.
+- Dónde quedó: sin cambios de código en la octava para esta decisión.
+
+### Sin correr (necesitan Docker o no se corrieron)
+- `AutorizacionNegativaTest` de `kyc`, `*ContraTarifasRealTest` de `aportes` y `nucleo-financiero`, contrato y arranque de `tarifas`.
+- `integrationTest` entera de `identidad`, `tarifas` (la corrida completa previa solo falló por lo arreglado arriba y por Docker), `aportes`, `auditoria`; `ng lint`; E2E; Kafka, correo, Kong y servidor.
+
+### Decisiones pendientes del dueño
+- ¿Una misma cuenta puede tener dos cargos en producción? Hoy no se bloquea: «una persona por cargo» se aplicó solo como prohibición de alias.
+- Siguen abiertas las de la sección 6 de CONTINUAR.
 
 ## Completado
 | Carpeta | Filas | Prueba (detalle en el PLAN.md de cada carpeta) |

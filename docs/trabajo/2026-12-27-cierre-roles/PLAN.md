@@ -55,11 +55,11 @@ Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M13 | Unir la séptima y dejar en verde los controles estáticos | Sin conflictos ni divergencias de bóveda | `verificar_*.py` | EN CURSO |
-| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | EN CURSO |
-| H1.S1.M15 | Decisión 4: el administrador general da accesos sin dinero, tarifas, datos ocultos ni claves | Con D-1 y D-2 no le queda ninguna de esas tareas | `CU08AdministradorGeneralTest` | EN CURSO |
-| H1.S1.M16 | Decisión 5: Finanzas propone, Contabilidad publica, Comercial consulta | Quien consulta o propone no publica; la misma persona no hace las dos | `tarifas` (web, CU34, propuestas) y backoffice | EN CURSO |
-| H1.S1.M17 | Decisión 6: aprueba identidades quien ve el documento | Sin `DOCUMENTO_IDENTIDAD_VER`, 403 | `kyc:webTest` y spec del expediente | EN CURSO |
-| H1.S1.M18 | Decisión 7: dos en Seguridad y dos que den accesos; sin alias en producción | La base bloquea bajar de dos; el alta rechaza `+` fuera de prueba | `CU08Guarda*`, `CU08AliasDeCorreoTest` | EN CURSO |
-| H1.S1.M19 | Decisión 8: cuatro tareas pasan a Tesorería | La guarda D-1 las mueve | `CU08GuardaDeAdministradoresTest` | EN CURSO |
+| H1.S1.M13 | Unir la séptima y dejar en verde los controles estáticos | Sin conflictos ni divergencias de bóveda | `verificar_*.py` | HECHO |
+| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | A MEDIAS: tope y aprobación de compras probados, y la base sembrada deja ambas tareas solo en `DIRECCION`; `CargoDireccionRepositorioTest` pide Docker en un caso y no corrió |
+| H1.S1.M15 | Decisión 4: el administrador general da accesos sin dinero, tarifas, datos ocultos ni claves | Con D-1 y D-2 no le queda ninguna de esas tareas | `CU08AdministradorGeneralTest` | HECHO |
+| H1.S1.M16 | Decisión 5: Finanzas propone, Contabilidad publica, Comercial consulta | Quien consulta o propone no publica; la misma persona no hace las dos | `tarifas` (web, CU34, propuestas) y backoffice | HECHO |
+| H1.S1.M17 | Decisión 6: aprueba identidades quien ve el documento | Sin `DOCUMENTO_IDENTIDAD_VER`, 403 | `kyc:webTest` y spec del expediente | HECHO |
+| H1.S1.M18 | Decisión 7: dos en Seguridad y dos que den accesos; sin alias en producción | La base bloquea bajar de dos; el alta rechaza `+` fuera de prueba | `CU08Guarda*`, `CU08AliasDeCorreoTest` | HECHO |
+| H1.S1.M19 | Decisión 8: cuatro tareas pasan a Tesorería | La guarda D-1 las mueve | `CU08GuardaDeAdministradoresTest` | HECHO |
 
