@@ -16,6 +16,10 @@ public final class SalidaDeDinero {
         return cuenta.operativa() && cuenta.salidasHabilitadas();
     }
 
+    public static boolean puedePagarCuota(Cuenta cuenta) {
+        return cuenta.operativa() && cuenta.cuotaHabilitada();
+    }
+
     /** Un retiro tambien vacia una cuenta que se esta cerrando, y el bloqueo de autoridad tiene su propio rechazo. */
     public static boolean puedeRetirar(Cuenta cuenta) {
         return cuenta.salidasHabilitadas()

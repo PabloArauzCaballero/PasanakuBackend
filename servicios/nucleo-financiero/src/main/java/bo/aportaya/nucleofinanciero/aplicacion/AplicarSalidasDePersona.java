@@ -76,7 +76,7 @@ public class AplicarSalidasDePersona {
             if (!cambio.aplicado()) {
                 return Resultado.ANTERIOR;
             }
-            // Solo si cambio el total: con dos origenes, que uno la libere no reanuda nada mientras el otro la detenga.
+            // Solo si cambio si puede pagar su cuota: no toda medida que frena salidas detiene el plazo.
             cambio.plazoDecididoEn()
                     .ifPresent(cuando -> plazos.avisar(dsl, e.usuarioId(), cambio.puede(), cuando, e.correlationId()));
             return Resultado.APLICADO;

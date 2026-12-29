@@ -3,7 +3,7 @@
   "consumidor": "nucleo-financiero, entregas",
   "version": 1,
   "estado": "ACORDADO. El productor (identidad, E17) todavia no lo emite. Consumidores listos: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka, en nucleo-financiero y en entregas; prueba SalidasDePersonaPactoContratoTest de los dos.",
-  "descripcion": "Si identidad permite que una persona saque dinero. Es el total de identidad: si dos medidas suyas la detienen, vuelve a true cuando no queda ninguna. Dice de quien es y si o no; nunca el motivo. Quien lo consume lo suma a lo que decide cumplimiento: puede si ninguno lo impide.",
+  "descripcion": "Si identidad permite que una persona saque dinero. Es el total de identidad: si dos medidas suyas la detienen, vuelve a true cuando no queda ninguna. Dice de quien es y si o no; nunca el motivo. Quien lo consume lo suma a lo que decide cumplimiento: puede si ninguno lo impide. En nucleo-financiero no frena apartar ni debitar la cuota de la persona con saldo (tampoco su pago automatico) ni detiene su plazo de pago. En entregas, el pozo que le toca espera.",
   "topico": "aportaya.identidad.salidas_actualizadas",
   "tipo": "identidad.salidas_actualizadas",
   "agregado": "salidas_de_persona",

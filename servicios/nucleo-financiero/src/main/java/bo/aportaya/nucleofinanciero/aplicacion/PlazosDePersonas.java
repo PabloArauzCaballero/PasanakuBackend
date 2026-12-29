@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Condicion 142 · a quien no puede pagar porque su billetera no se lo permite no le corre el plazo. Avisa a quienes cuentan
+ * Condicion 142 · a quien no puede pagar su cuota porque su billetera no se lo permite no le corre el plazo. Avisa a quienes cuentan
  * plazos si el de una persona esta detenido, y nada mas: ni la causa, ni desde donde
  * (contratos/pactos/nucleo-financiero-plazo-de-persona.json).
  *

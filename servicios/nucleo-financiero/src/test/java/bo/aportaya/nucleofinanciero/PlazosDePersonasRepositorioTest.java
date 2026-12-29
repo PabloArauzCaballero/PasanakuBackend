@@ -80,28 +80,24 @@ class PlazosDePersonasRepositorioTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("con dos origenes avisa solo si cambia el total, y la hora crece aunque un reloj este atrasado")
-    void dosOrigenes() {
-        aplicar(OrigenDeSalidas.CUMPLIMIENTO, false, HOY.minusHours(2));
+    @DisplayName("una medida de identidad no detiene ni reanuda el plazo, ni al aplicarla ni en la repeticion diaria")
+    void soloLaCuota() {
         aplicar(OrigenDeSalidas.IDENTIDAD, false, HOY.minusHours(5));
-        aplicar(OrigenDeSalidas.CUMPLIMIENTO, true, HOY.minusHours(1));
-        assertThat(avisos()).as("sigue detenido por el otro").hasSize(1);
-        // Identidad la suelta con una hora anterior a la del ultimo aviso: igual tiene que ganar en quien cuenta
-        // plazos.
-        aplicar(OrigenDeSalidas.IDENTIDAD, true, HOY.minusHours(4));
-        assertThat(avisos()).hasSize(2);
-        var reanudado = avisos().stream()
-                .filter(a -> !a.get("detenido").asBoolean())
-                .findFirst()
-                .orElseThrow();
-        assertThat(decidido(reanudado)).isAfter(HOY.minusHours(2));
         repeticion.correr();
-        assertThat(avisos()).hasSize(3);
-        assertThat(avisos().stream().filter(a -> decidido(a)
-                        .toInstant()
-                        .equals(decidido(reanudado).toInstant())))
-                .as("lo repite con la misma hora")
-                .hasSize(2);
+        assertThat(avisos()).isEmpty();
+        aplicar(OrigenDeSalidas.CUMPLIMIENTO, false, HOY.minusHours(2));
+        aplicar(OrigenDeSalidas.IDENTIDAD, true, HOY.minusHours(4));
+        assertThat(avisos())
+                .singleElement()
+                .satisfies(a -> assertThat(a.get("detenido").asBoolean()).isTrue());
+        // Reanuda el plazo aunque identidad vuelva a frenar las demas salidas.
+        aplicar(OrigenDeSalidas.IDENTIDAD, false, HOY.minusHours(3));
+        aplicar(OrigenDeSalidas.CUMPLIMIENTO, true, HOY.minusHours(1));
+        repeticion.correr();
+        assertThat(avisos().stream().filter(a -> !a.get("detenido").asBoolean()).map(a -> decidido(a)
+                        .toInstant()))
+                .hasSize(2)
+                .containsOnly(HOY.minusHours(1).toInstant());
     }
 
     @Test
