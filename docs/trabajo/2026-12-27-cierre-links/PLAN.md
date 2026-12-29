@@ -68,4 +68,7 @@ punto tiene una prueba nombrada y un resultado literal. **DoD:** `testClasses`, 
 | H4.S1.M7 | P6 · contrato del aviso nuevo (pacto y esquema) | el consumidor cumple el pacto | `CU114AvisosDeErpKafkaTest`, `contractTest` | A MEDIAS: esquema y pacto escritos; el consumidor contra Kafka no corrió |
 | H4.S2.M1 | Incidentes: evaluar el parche | aplica limpio o queda escrito qué falta | `git apply --check` | HECHO: no aplica (ver reporte) |
 
+| H4.S2.M2 | Aplicar incidentes resolviendo los conflictos | sus pruebas dirigidas pasan | `cumplimiento` test/webTest/integrationTest, `ng test` de cumplimiento | A MEDIAS: `cumplimiento` y backoffice en verde; las pruebas de repositorio y Kafka de `notificaciones` piden Docker |
+| H4.S1.M8 | Reintento de compra igual fuera de UTC (CU-139) | el segundo pedido es igual al primero | `CU139ConfirmacionDeCompraTest` | HECHO |
+
 El commit original no enumera «seis»: nombra cinco (P1–P5). P6 es la lectura de esta sesión, a confirmar con quien lo pidió.

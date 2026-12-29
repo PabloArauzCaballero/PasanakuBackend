@@ -1,7 +1,7 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 28 / 31 — 90,3 %.** En rojo: `SalidasDeDineroContratoTest` y un caso de `CU139ConfirmacionDeCompraTest`
-> (ninguno es de la octava). Ver «Octava retomada (2026-12-29)».
+> **AVANCE: 29 / 33 — 87,9 %.** En rojo: `SalidasDeDineroContratoTest` (cuatro rutas de la séptima, que se arregla aparte).
+> Ver «Incidentes aplicado (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -313,3 +313,30 @@ mensajería dice «Could not find a valid Docker environment» o viene de ese co
 Todo lo de Kafka y Testcontainers; `ensayo_alarmas.sh` (pide Docker); pruebas de backoffice, `apps/web` y app tras la unión;
 navegador; despliegue. No se agregaron pruebas sobre otros servicios de la séptima. Los tres interruptores
 (`PUBLICIDAD_APROBAR_CORRECCIONES`, `ERP_FACTURAS_PUBLICIDAD_HABILITADO`, `PUBLICIDAD_RECLAMOS_HABILITADOS`) no se tocaron.
+
+## Incidentes aplicado (2026-12-29)
+
+Reemplaza a «Incidentes: el parche no se aplicó» y a lo dicho de `CU139ConfirmacionDeCompraTest`.
+
+- **CU-139:** la causa era el huso. El primer pedido llevaba el vencimiento en UTC y el reintento el releído de la base, con el
+  huso del proceso (la Mac, −04:00; la CI, UTC). El instante enviado era el mismo. `Apartado` lo guarda ahora en UTC.
+- **Parche `8ebd8b2a55`** aplicado con `--3way` (`e76fe484d`, ajustes en `5dfaa6679`): `cumplimiento` **4.2.0** y la regla nueva
+  pasa a **R-SEG-34**. **La #1222 también toca `cumplimiento`: quien se una segunda tiene que subir a otra versión.**
+- Conflicto de permisos: listar incidentes sigue pidiendo `AUDITORIA_LEER`, como en la séptima. Los dos cargos que gestionan
+  afectados ya lo tienen; el permiso alternativo que traía el parche no agregaba a nadie y rompía `RutasConvertidasContratoTest`.
+- Los movimientos de billetera quedan como en la séptima: el parche solo cambiaba formato.
+
+```text
+cumplimiento  test 81/0 · webTest 174/0 · integrationTest '*Aviso*' '*CU55*' '*IncidenteSeguridad*' 43/0
+publicidad    integrationTest '*CU139ConfirmacionDeCompraTest' 11/0
+notificaciones test 245/0 · testBarrido 2/0
+backoffice    typecheck 0 · ng test de rutas/cumplimiento: 69 archivos en verde
+comun-pruebas contractTest 102 con 1 falla (SalidasDeDineroContratoTest)
+scripts/verificar_boveda.py y verificar_seguridad.py en 0 tras actualizar las cifras (485 tablas, 337 restricciones, 388 entidades)
+```
+
+Sin ejecutar: `AvisoALosAfectadosRepositorioTest` de `notificaciones` y los consumidores Kafka (piden Docker), el e2e
+`aviso-a-afectados.e2e.ts` y las pruebas de accesibilidad.
+
+Después, `AfectadosPorIncidenteWebTest` pasó sus dobles ajenos a `DoblesAjenosAlAviso` para quedar bajo 300 líneas:
+`cumplimiento:spotlessCheck`, `testBarrido` y esa prueba web (8/0) en verde.

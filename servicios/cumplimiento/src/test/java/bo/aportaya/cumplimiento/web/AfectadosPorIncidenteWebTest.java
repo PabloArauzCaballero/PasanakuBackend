@@ -42,7 +42,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 /** CU-55 · el contrato HTTP del aviso a los afectados y quien puede usarlo. */
 @PruebaWeb(CumplimientoController.class)
 @Import(AfectadosPorIncidenteWeb.class)
-class AfectadosPorIncidenteWebTest {
+class AfectadosPorIncidenteWebTest extends DoblesAjenosAlAviso {
 
     private static final UUID INCIDENTE = UUID.fromString("c5500000-0000-4000-8000-000000000001");
     private static final UUID LISTA = UUID.fromString("c5500000-0000-4000-8000-000000000002");
@@ -63,34 +63,12 @@ class AfectadosPorIncidenteWebTest {
 
     @MockitoBean
     private CU55AvisarALosAfectados avisar;
+
     @MockitoBean
     private CU55CerrarElAviso cierre;
+
     @MockitoBean
     private CU55EstimarAfectados estimar;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep cu03;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato cu05;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes contratosVigentes;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo cu54;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente cu55;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft bandejasLft;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU44InvestigarYReportar cu44;
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.CU44DecidirComoRevisor decisionLft;
-    @MockitoBean
-    private TableroDeCumplimientoWeb tableroDeCumplimiento;
-    @MockitoBean
-    private AccionesDeCumplimientoWeb accionesDeCumplimiento;
 
     @Test
     @DisplayName("nadie mas que Seguridad y el oficial de Cumplimiento: 401 sin sesion y 403 con otro rol")
