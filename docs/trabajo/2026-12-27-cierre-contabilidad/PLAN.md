@@ -20,12 +20,13 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Traer lo que no entró: control diario del libro (`-h17`), con ALR-73 y ALR-74 | Un faltante provocado aparece y suena | `integrationTest --tests '*CU230*'`, `webTest`, prueba de alarmas | HECHO: `CU230*Test`, `probar_con_el_rol.py` |
-| H1.S1.M2 | Traer «aprobado no es devuelto» (`-h19`), con ALR-75 | Aprobado sin devolver no figura ejecutado | `integrationTest --tests '*CU19*'`, pantalla | BLOQUEADO: `DECISION_REQUIRED`, el dueño decide si se trae `-h19` (ALR-75 sin usar) |
+| H1.S1.M2 | Reembolso con saldo: ejecutado solo cuando el libro confirma, con ALR-75 | Aprobado sin devolver no figura ejecutado | `:servicios:aportes:integrationTest`, app | HECHO (`753c1eb4f`): sin `-h19` |
 | H1.S1.M3 | Traer el preaviso que corre desde que consta (`-h16`) | Sin constancia, el precio no rige | `:servicios:tarifas:integrationTest` | HECHO: suites de `tarifas`; detrás de `TARIFAS_PREAVISO_DESDE_CONSTANCIA=false` |
-| H1.S1.M4 | Notas de crédito de publicidad sin asentar (H3.S1.M9) | Frenan el cierre de su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | BLOQUEADO: E14 (publicidad) tiene que publicar el evento de nota de crédito con fecha |
+| H1.S1.M4 | Notas de crédito de publicidad sin asentar (H3.S1.M9) | Frenan el cierre de su mes y no otro | `:servicios:erp:integrationTest --tests '*CierreConNotas*'` | HECHO (`5fd8f321a`): R-CTB-61, con E14 unido desde la sexta |
 | H1.S1.M5 | Reportes contables descargables (H5) | Debe = haber y saldo = mayor | `integrationTest`, `test:front` | HECHO: `CU193ReportesTest`, specs y capturas |
-| H1.S1.M6 | P3 de las revisiones del extracto (H4.S1.M9) | Cada uno con su prueba, o dicho que no está escrito | pruebas de app, web y servidor | BLOQUEADO: la lista de P3 la pasa la sesión que coordina (R2) |
+| H1.S1.M6 | Observaciones de la revisión del extracto (H4.S1.M9) | Cada una con su prueba, o anotada con su motivo | pruebas de app, web y servidor | HECHO: ver `REPORTE.md`, Revisión del extracto |
 | H1.S1.M7 | Regresión de los módulos tocados, verificadores y front | 0 fallas | `integrationTest`, `check`, `yarn test:front`, `verificar_*.py` | HECHO: ver `REPORTE.md`, Evidencia |
+| H1.S1.M9 | Un reporte de un mes cerrado no cambia: usa el período contable y muestra aparte la fecha del hecho | El mismo mes da lo mismo antes y después de un asiento tardío | `integrationTest --tests '*CU193MesCerradoTest'` | HECHO: `8c149e3ae` |
 | H1.S1.M8 | Estados en los PLAN.md de origen, REPORTE y aviso | Cada fila con su veredicto y prueba | lectura | HECHO: estados en los PLAN de origen y `REPORTE.md` |
 
 ## Riesgos y bloqueos previstos

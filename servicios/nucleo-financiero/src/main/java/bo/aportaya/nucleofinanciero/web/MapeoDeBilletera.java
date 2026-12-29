@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
+import bo.aportaya.nucleofinanciero.dominio.TextoDelMovimiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Importe;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ListaMovimientosBilletera;
@@ -79,11 +80,13 @@ final class MapeoDeBilletera {
                     fila.setMonto(dinero(movimiento.monto()));
                     fila.setSaldoDisponiblePosterior(dinero(movimiento.saldoDisponiblePosterior()));
                     fila.setSaldoRetenidoPosterior(dinero(movimiento.saldoRetenidoPosterior()));
-                    fila.setGlosa(movimiento.glosa());
+                    fila.setGlosa(TextoDelMovimiento.legible(movimiento.glosa()));
+                    fila.setDescripcion(movimiento.descripcion());
                     fila.setRegistradoEn(movimiento.registradoEn());
                     return fila;
                 })
                 .toList());
+        salida.siguiente().ifPresent(respuesta::setSiguiente);
         return respuesta;
     }
 

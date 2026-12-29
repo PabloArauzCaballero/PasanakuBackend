@@ -41,7 +41,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
     static void armarStepUp() {
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenAnswer(i -> UUID.randomUUID());
-        when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), any(), any(), eq(CODIGO))).thenReturn(true);
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(

@@ -1,6 +1,6 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 15 / 18 — 83,3 %.** Dos a medias (una espera al dueño y otra a E9) y una descartada.
+> **AVANCE: 16 / 18 — 88,9 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
@@ -23,6 +23,7 @@
 | M16 | Sistemas y Dirección en el backoffice | `e2e/tableros-por-area.e2e.ts`, `AreasVisiblesTest` | PASS |
 | M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió no lo recibe | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
 | M18 | La descarga respeta las áreas y CU-58 recorta y oculta | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | PASS |
+| M14 | `CLICS_EN_ENLACES`: clics de enlaces y páginas por día, sin robots (E9 ya entró) | `CUIndicadoresDePublicidadTest` · publicidad test, webTest, integrationTest y cobertura | PASS |
 
 ## A medias
 ### M12 — Cumplimiento y Soporte
@@ -30,12 +31,6 @@
 - Qué no anda: falta `REQUERIMIENTOS_VENCIDOS`.
 - Qué falta exactamente: lo destraba el dueño: decidir si el cálculo automático puede contar requerimientos.
 - Dónde quedó: subido y compila.
-
-### M14 — Marketing
-- Qué anda: anuncios mostrados, toques, tasa, conversiones, presupuesto consumido y avisos comerciales abiertos.
-- Qué no anda: falta `CLICS_EN_ENLACES`; hoy nada escribe conversiones, así que ese indicador sale sin valor.
-- Qué falta exactamente: lo destraba E9 (enlaces cortos).
-- Dónde quedó: subido y en verde.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -80,7 +75,14 @@ Kafka real y servicios levantados. Envío real del correo. Backoffice contra el 
 - La pantalla de reportes ahora ofrece archivo y su prueba cambió con ese requisito.
 - Dos expectativas cambiaron en `PublicacionDeIndicadoresRepositorioTest`.
 
+## Cambios visibles al desplegar
+
+- Tesorería, Contabilidad y Auditoría (los cargos de `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`) empiezan a ver los importes del día que antes no veían. Es lo buscado (coordinación, 27/12).
+- El tablero de Marketing suma «Clics en enlaces»: hace falta sembrar `23-indicadores-tableros.sql`.
+
 ## Riesgos residuales
+
+- Corregido después de la sexta: las cifras reservadas al libro (`TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`) se comparaban solo con el rol del token; ahora también con los cargos que viajan en él (`IndicadoresPermisosWebTest.publicoConTokenReal`). Reemplaza lo que este reporte diga antes sobre ese punto.
 
 - Quien se queda sin ningún permiso de tablero deja de recibir el aviso de umbral, pero no puede verlo ni apagarlo por la API: las rutas de avisos piden un permiso de tablero. Abrirlas a todo operador dejaba tareas sin pantalla (`tareas-por-rol.spec.ts`); falta una pantalla para eso.
 - **Ya estaba en `dev` y no se cambió:** `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO` se compara con el rol del token, que para el personal es `BACKOFFICE` u `OPERADOR`. Hoy ningún cargo ve las cifras reservadas al libro, `INGRESOS_PUBLICIDAD` incluido. Corregirlo muestra más importes: lo decide quien revisa o el dueño.

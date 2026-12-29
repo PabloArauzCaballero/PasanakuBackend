@@ -2,12 +2,12 @@ import type { TutorialDefinicion } from '@aportaya/tutoriales/tipos'
 
 export const HERRAMIENTAS = 'Herramientas públicas'
 
-/** Dónde se ve lo que cuesta cada operación. El cotizador público vuelve con la condición 146. */
+/** Dónde se ve lo que cuesta cada operación: en el simulador de `/tarifas` y en la app antes de confirmar. */
 export const cotizarUnaComision: TutorialDefinicion = {
   id: 'sitio-cotizar',
-  version: '1.1.0',
+  version: '1.2.0',
   titulo: 'Saber cuánto te van a cobrar',
-  descripcion: 'Dónde ves el costo de cada operación, con impuestos incluidos, antes de hacerla.',
+  descripcion: 'Cuánto cuesta cargar o retirar saldo, con impuestos incluidos, antes de hacerlo.',
   categoria: HERRAMIENTAS,
   ruta: '/tarifas',
   minutos: 3,

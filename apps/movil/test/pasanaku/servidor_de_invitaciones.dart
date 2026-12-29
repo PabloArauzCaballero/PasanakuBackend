@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -19,10 +20,19 @@ class ServidorDeInvitaciones extends Interceptor {
   ServidorDeInvitaciones({
     this.alInvitar = const [null],
     this.alAnular = const [null],
+    this.vivas = const [],
+    this.alListar = const [null],
   });
 
   final List<(int, String)?> alInvitar;
   final List<(int, String)?> alAnular;
+
+  /// Lo que devuelve la lista de invitaciones sin usar; las anuladas dejan de figurar.
+  final List<Map<String, Object?>> vivas;
+
+  /// En orden; el último se repite.
+  final List<(int, String)?> alListar;
+  var listados = 0;
   final telefonos = <String>[];
   final claves = <String>[];
   final anuladas = <String>[];
@@ -44,6 +54,16 @@ class ServidorDeInvitaciones extends Interceptor {
       return _contestar(options, handler, r, 204, null);
     }
     if (!options.path.endsWith('/invitaciones')) return handler.next(options);
+    if (options.method == 'GET') {
+      final r = alListar[min(listados++, alListar.length - 1)];
+      return _contestar(options, handler, r, 200, {
+        'invitaciones': [
+          for (final viva in vivas)
+            if (!anuladas.any((a) => a.contains('${viva['invitacionId']}')))
+              viva,
+        ],
+      });
+    }
     final r = alInvitar[telefonos.length];
     final cuerpo = jsonDecode(options.data as String) as Map;
     telefonos.add(cuerpo['telefonoInvitado'] as String);

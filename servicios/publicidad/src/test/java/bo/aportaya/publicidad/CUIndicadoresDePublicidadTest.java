@@ -13,6 +13,8 @@ import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores.Calculado;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.IndicadoresDeAnuncios;
 import bo.aportaya.publicidad.aplicacion.IndicadoresDeComercios;
+import bo.aportaya.publicidad.enlaces.dominio.Apertura;
+import bo.aportaya.publicidad.enlaces.infraestructura.AperturaRepositorio;
 import bo.aportaya.publicidad.infraestructura.IndicadoresDePublicidadRepositorio;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -145,6 +147,26 @@ class CUIndicadoresDePublicidadTest extends EscenarioDeCampana {
                 .isEqualByComparingTo(BigDecimal.valueOf(contar(
                         "SELECT count(*)::int FROM publicidad.conversion_anuncio WHERE (ocurrida_en AT TIME ZONE 'America/La_Paz')::date = ?",
                         dia)));
+    }
+
+    @Test
+    @DisplayName("clics en enlaces: suma los clics del día, sin robots, escaneos ni vistas, ni otros días")
+    void clicsEnEnlaces() {
+        LocalDate dia = LocalDate.of(1991, 3, 5);
+        var aperturas = new AperturaRepositorio();
+        UUID enlace = UUID.randomUUID();
+        transaccion.executeWithoutResult(t -> {
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.ENLACE, enlace, Apertura.CLIC, false), dia);
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.ENLACE, enlace, Apertura.CLIC, false), dia);
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.ENLACE, enlace, Apertura.CLIC, true), dia);
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.ENLACE, enlace, Apertura.ESCANEO, false), dia);
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.PAGINA, enlace, Apertura.VISTA, false), dia);
+            aperturas.sumar(dslFixtura, new Apertura(Apertura.ENLACE, enlace, Apertura.CLIC, false), dia.plusDays(1));
+        });
+
+        var c = calcular(new IndicadoresDeAnuncios(repositorio), dia);
+
+        assertThat(de(c, "CLICS_EN_ENLACES").indicador().valor()).isEqualByComparingTo("2");
     }
 
     @Test

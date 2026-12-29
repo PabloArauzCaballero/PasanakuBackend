@@ -145,6 +145,25 @@ El tope de la bandeja de colas muertas sale de `aportaya.kafka.colas-muertas.ult
 `erp` ya consume la corrección en `claude/f1-cierre-erp-20261227` (`66fc06065`): encender
 `PUBLICIDAD_APROBAR_CORRECCIONES` solo cuando ese commit esté desplegado.
 
+## Séptima tanda
+
+- **Nota de una factura ya cobrada con el aviso atrasado:** publicidad solo vuelve a facturar cuando `erp` confirma que la
+  nota entró (`erp.nota_de_publicidad_emitida`, contrato nuevo). Si `erp` la rechaza, no se factura de nuevo y la pantalla
+  dice «Aprobada, espera a Contabilidad». Base: columna `publicidad.cobro_de_factura_publicidad.acreditada_en` (nula).
+  Orden: base → `erp` → `publicidad` → backoffice; recién después encender `PUBLICIDAD_APROBAR_CORRECCIONES`.
+- **Botón de página por identificador (SHA `3956ed662`):** `/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}`; el
+  identificador sale del contenido, sin cambio de base. Rompe la ruta anterior: `publicidad` y la web se despliegan juntas.
+  `publicidad` completo, web 152 y su navegador, backoffice 2771.
+- **Bandeja que avisa cuando recorta:** `recortada` y `ultimosPorParticion` en `GET /plataforma/colas-muertas` (contrato de
+  `auditoria` 1.2.0); `auditoria` y backoffice se despliegan juntos. Mensajería y `auditoria` en verde, backoffice 2772.
+- **Mejora no aplicada:** `SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=1` en TEST. Queda en `0` porque
+  `verificar_limites_compose.py` lo exige; proponerla pide antes el presupuesto de conexiones calculado.
+- **E9 H4.S1.M1:** marcada HECHO; no funciona en un iPhone hasta firmar con `RunnerConEnlaces`.
+- **Probado:** `publicidad` y `erp` (test, webTest, integrationTest), `contractTest`, `testBarrido` de esos módulos,
+  `spotlessCheck`, facturas en navegador 3 de 3, `verificar_*.py`. Backoffice 2770 de 2771: falla `tareas-por-rol` por
+  `PUT /indicadores/avisos/{codigo}`, que no es de links. `conversaciones`, `grupos`, `kyc` y `nucleo-financiero` no se
+  recompilaron (clases de jOOQ viejas en este contenedor tras la unión).
+
 ## Unión con `dev`
 
 Unida `dev` en `01862b914`, sin conflictos; trajo documentos y una prueba de `nucleo-financiero`. Después de unir:

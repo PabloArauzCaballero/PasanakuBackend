@@ -9,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 
@@ -31,6 +32,9 @@ final class LecturaDeResoluciones {
     static final String MEDIDA_FIRME = "aportaya.identidad.medida_cuenta_firme";
     static final String ENTREGA_LIBERADA = "aportaya.identidad.medida_cuenta_entrega_liberada";
 
+    /** Despues de cualquiera de estos el expediente ya no esta recien abierto, aunque el evento no diga que se decidio. */
+    private static final Set<String> CIERRAN_LA_MEDIDA = Set.of(MEDIDA_DECIDIDA, MEDIDA_REVOCADA, MEDIDA_FIRME);
+
     private static final Map<String, String> SANCIONES = Map.of(
             "ADVERTENCIA", "una advertencia",
             "REDUCCION_LIMITE", "una reducción de tus límites",
@@ -41,13 +45,16 @@ final class LecturaDeResoluciones {
 
     static Movimiento leer(ConsumerRecord<String, String> registro) {
         JsonNode c = LecturaDeMovimientos.cuerpo(registro);
+        UUID evento = UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id"));
         return new Movimiento(
-                UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "event_id")),
-                UUID.fromString(registro.key()),
+                evento,
+                // Cada pedido de documentos es otro hecho: la misma diligencia se puede observar mas de una vez.
+                DILIGENCIA_OBSERVADA.equals(registro.topic()) ? evento : UUID.fromString(registro.key()),
                 LecturaDeMovimientos.ocurridoEn(registro),
                 c.hasNonNull("usuarioId")
                         ? avisos(registro, c)
-                        : List.of()); // anterior al pacto: no dice de quien es y no se adivina
+                        : List.of(), // anterior al pacto: no dice de quien es y no se adivina
+                CIERRAN_LA_MEDIDA.contains(registro.topic()));
     }
 
     private static List<Aviso> avisos(ConsumerRecord<String, String> registro, JsonNode c) {

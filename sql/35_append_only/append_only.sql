@@ -78,6 +78,16 @@ CREATE TRIGGER tg_cierre_periodo_contable_append_only
   BEFORE UPDATE OR DELETE ON erp.cierre_periodo_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_clave_cerrada_append_only ON nucleo_financiero.clave_cerrada;
+CREATE TRIGGER tg_clave_cerrada_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.clave_cerrada
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_clave_de_pago_cerrada_append_only ON aportes.clave_de_pago_cerrada;
+CREATE TRIGGER tg_clave_de_pago_cerrada_append_only
+  BEFORE UPDATE OR DELETE ON aportes.clave_de_pago_cerrada
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_clic_anuncio_append_only ON publicidad.clic_anuncio;
 CREATE TRIGGER tg_clic_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.clic_anuncio
@@ -151,6 +161,11 @@ CREATE TRIGGER tg_cuenta_de_proveedor_append_only
 DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_append_only ON erp.cuenta_por_cobrar;
 CREATE TRIGGER tg_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_decision_de_anulacion_append_only ON garantia.decision_de_anulacion;
+CREATE TRIGGER tg_decision_de_anulacion_append_only
+  BEFORE UPDATE OR DELETE ON garantia.decision_de_anulacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_decision_ingreso_append_only ON grupos.decision_ingreso;
@@ -426,6 +441,11 @@ CREATE TRIGGER tg_pedido_refondeo_append_only
 DROP TRIGGER IF EXISTS tg_politica_marketing_append_only ON notificaciones.politica_marketing;
 CREATE TRIGGER tg_politica_marketing_append_only
   BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_propuesta_de_anulacion_append_only ON garantia.propuesta_de_anulacion;
+CREATE TRIGGER tg_propuesta_de_anulacion_append_only
+  BEFORE UPDATE OR DELETE ON garantia.propuesta_de_anulacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_reconfirmacion_de_autor_append_only ON erp.reconfirmacion_de_autor;

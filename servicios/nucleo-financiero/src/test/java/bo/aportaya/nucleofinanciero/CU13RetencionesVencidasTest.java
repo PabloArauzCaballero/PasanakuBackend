@@ -68,6 +68,23 @@ class CU13RetencionesVencidasTest extends BaseDeRetencionesVencidas {
     }
 
     @Test
+    @DisplayName("rechaza · una compra en reclamo no vuelve sola aunque venza: queda para que la mire una persona")
+    void enReclamo() {
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.retencion_saldo SET reclamo_id = ? WHERE id = ?",
+                UUID.randomUUID(),
+                retencion);
+
+        assertThat(vencidas.correr(sistema())).isEqualTo(new Corrida(0, 0));
+
+        assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+        assertThat(saldos()).isEqualTo("380.00 / 120.00");
+        var atrasadas = vencidas.atrasadas(sistema());
+        assertThat(atrasadas.sinLiberar()).isZero();
+        assertThat(atrasadas.porMirar()).isOne();
+    }
+
+    @Test
     @DisplayName("concurrencia · dos copias del trabajo a la vez: cada una vuelve una sola vez, con un solo aviso")
     void dosCopias() {
         List<UUID> todas = new ArrayList<>(List.of(retencion));

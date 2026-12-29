@@ -1,0 +1,80 @@
+{
+  "servicio": "tarifas",
+  "operacion": "consultarCotizacionesDelDolar",
+  "metodo": "get",
+  "ruta": "/tarifas/cotizaciones-del-dolar",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "oficial": {
+          "fecha": "2026-01-15",
+          "bolivianosPorDolar": "bolivianosPorDolar",
+          "sirveHasta": "2026-01-15"
+        },
+        "cargadas": [
+          {
+            "id": "4bcaaa7b-e9ec-4347-8226-893c35b6cdc2",
+            "fecha": "2026-01-15",
+            "bolivianosPorDolar": "bolivianosPorDolar",
+            "fuenteNombre": "fuenteNombre",
+            "fuenteUrl": "fuenteUrl",
+            "estado": "PEDIDA",
+            "pedidaPor": "1a871cde-11d0-4dca-8b57-11142c572aa8",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPediVos": true,
+            "resueltaPor": "ffe9d7ae-6aef-466c-8506-21c26ad9ce1a",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "oficial": {
+          "fecha": "2026-01-15",
+          "bolivianosPorDolar": "bolivianosPorDolar",
+          "sirveHasta": "2026-01-15"
+        },
+        "cargadas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "oficial": {
+          "fecha": "2026-01-15",
+          "bolivianosPorDolar": "bolivianosPorDolar",
+          "sirveHasta": "2026-01-15"
+        },
+        "cargadas": [
+          {
+            "id": "4bcaaa7b-e9ec-4347-8226-893c35b6cdc2",
+            "fecha": "2026-01-15",
+            "bolivianosPorDolar": "bolivianosPorDolar",
+            "fuenteNombre": "fuenteNombre",
+            "fuenteUrl": "fuenteUrl",
+            "estado": "PEDIDA",
+            "pedidaPor": "1a871cde-11d0-4dca-8b57-11142c572aa8",
+            "pedidaEn": "2026-01-15T10:30:00Z",
+            "laPediVos": true,
+            "resueltaPor": "ffe9d7ae-6aef-466c-8506-21c26ad9ce1a",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU30-01",
+        "mensaje": "Sin concepto aplicable",
+        "detalle": {},
+        "trazaId": "traza-consultarCotizacionesDelDolar-rechazo"
+      }
+    }
+  }
+}

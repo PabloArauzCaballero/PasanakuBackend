@@ -34,7 +34,8 @@ public class AcuerdoRepositorio {
         return dsl.fetchExists(dsl.selectFrom(ACUERDO).where(condicion));
     }
 
-    public UUID proponer(
+    /** Vacio si otra propuesta sobre lo mismo entro a la vez ({@code uq_acuerdo_abierto}, R-GRP-09): espera a la otra y no lanza. */
+    public Optional<UUID> proponer(
             DSLContext dsl,
             UUID grupoId,
             String tipo,
@@ -45,7 +46,7 @@ public class AcuerdoRepositorio {
             Optional<UUID> entrante,
             OffsetDateTime abiertoEn,
             OffsetDateTime cierraEn) {
-        return dsl.insertInto(ACUERDO)
+        return Optional.ofNullable(dsl.insertInto(ACUERDO)
                 .set(ACUERDO.GRUPO_ID, grupoId)
                 .set(ACUERDO.TIPO, tipo)
                 .set(ACUERDO.DESCRIPCION, descripcion)
@@ -59,8 +60,9 @@ public class AcuerdoRepositorio {
                 .set(ACUERDO.ENTRANTE_PARTICIPANTE_ID, entrante.orElse(null))
                 .set(ACUERDO.ABIERTO_EN, abiertoEn)
                 .set(ACUERDO.CIERRA_EN, cierraEn)
+                .onConflictDoNothing()
                 .returning(ACUERDO.ID)
-                .fetchOne(ACUERDO.ID);
+                .fetchOne(ACUERDO.ID));
     }
 
     /**

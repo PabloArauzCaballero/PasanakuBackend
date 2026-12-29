@@ -1,0 +1,94 @@
+{
+  "servicio": "tarifas",
+  "operacion": "rechazarCotizacionManual",
+  "metodo": "post",
+  "ruta": "/tarifas/cotizaciones-del-dolar/{cotizacionId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "55334787-6eda-45d1-8be9-1256c40d9d58",
+        "fecha": "2026-01-15",
+        "bolivianosPorDolar": "bolivianosPorDolar",
+        "fuenteNombre": "fuenteNombre",
+        "fuenteUrl": "fuenteUrl",
+        "estado": "PEDIDA",
+        "pedidaPor": "8c267a1a-8cd4-4f28-80f2-c53218fb3942",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaPor": "7e04a3fa-d881-435a-8685-b0a05685b754",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "55334787-6eda-45d1-8be9-1256c40d9d58",
+        "fecha": "2026-01-15",
+        "bolivianosPorDolar": "bolivianosPorDolar",
+        "fuenteNombre": "fuenteNombre",
+        "fuenteUrl": "fuenteUrl",
+        "estado": "PEDIDA",
+        "pedidaPor": "8c267a1a-8cd4-4f28-80f2-c53218fb3942",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": false,
+        "resueltaPor": "7e04a3fa-d881-435a-8685-b0a05685b754",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "55334787-6eda-45d1-8be9-1256c40d9d58",
+        "fecha": "2026-01-15",
+        "bolivianosPorDolar": "bolivianosPorDolar",
+        "fuenteNombre": "fuenteNombre",
+        "fuenteUrl": "fuenteUrl",
+        "estado": "PEDIDA",
+        "pedidaPor": "8c267a1a-8cd4-4f28-80f2-c53218fb3942",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaPor": "7e04a3fa-d881-435a-8685-b0a05685b754",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "55334787-6eda-45d1-8be9-1256c40d9d58",
+        "fecha": "2026-01-15",
+        "bolivianosPorDolar": "bolivianosPorDolar",
+        "fuenteNombre": "fuenteNombre",
+        "fuenteUrl": "fuenteUrl",
+        "estado": "PEDIDA",
+        "pedidaPor": "8c267a1a-8cd4-4f28-80f2-c53218fb3942",
+        "pedidaEn": "2026-01-15T10:30:00Z",
+        "laPediVos": true,
+        "resueltaPor": "7e04a3fa-d881-435a-8685-b0a05685b754",
+        "resueltaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU30-10",
+        "mensaje": "Misma persona",
+        "detalle": {},
+        "trazaId": "traza-rechazarCotizacionManual-rechazo"
+      }
+    }
+  }
+}

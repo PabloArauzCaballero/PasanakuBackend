@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
@@ -8,7 +9,9 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
 
@@ -36,8 +39,8 @@ final class CodigoDeConfirmacion {
         this.desafio = desafio;
     }
 
-    /** El correo dice para que es ({@code proposito}). {@code deDinero}: la operacion viene completa (cuenta, destino, monto, moneda y clave). */
-    UUID mandar(String proposito, boolean deDinero, ContextoSesion ctx) {
+    /** El correo dice para que es y el codigo sirve solo para esa {@code operacion}. {@code deDinero}: la operacion viene completa (cuenta, destino, monto, moneda y clave). */
+    UUID mandar(OperacionAConfirmar operacion, boolean deDinero, ContextoSesion ctx) {
         String destino = datos.conContexto(ctx, dsl -> {
             // Dos pedidos a la vez de la misma persona no mandan dos correos.
             accesos.serializarPorUsuario(dsl, ctx.usuarioId());
@@ -45,15 +48,20 @@ final class CodigoDeConfirmacion {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         });
-        var emision = desafio.emitirPorCorreo(ctx.usuarioId(), destino, proposito, deDinero);
+        var emision = desafio.emitirPorCorreo(ctx.usuarioId(), destino, operacion, deDinero);
         if (emision.id() != null) {
             return emision.id();
         }
         throw new ErrorDeNegocio(
                 SIN_CODIGO,
                 "Todavia no se hizo nada. Ahora no podemos mandarte el codigo: volve a pedirlo a partir del "
-                        + emision.desde().atZone(Reloj.ZONA).format(DIA_Y_HORA)
+                        + alMinuto(emision.desde()).atZone(Reloj.ZONA).format(DIA_Y_HORA)
                         + ". Con un autenticador en tu telefono no hace falta esperar.",
                 Map.of("desde", emision.desde().toString()));
+    }
+
+    /** El texto no lleva segundos: se dice el minuto en que ya se puede, no el anterior. */
+    private static Instant alMinuto(Instant desde) {
+        return desde.plusSeconds(59).truncatedTo(ChronoUnit.MINUTES);
     }
 }

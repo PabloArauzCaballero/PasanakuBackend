@@ -95,6 +95,12 @@ const _noLlegan = <String, String>{
   'AP-CU162-01': _reclamoDeEntrega,
   'AP-CU162-02': _reclamoDeEntrega,
   'AP-CU162-03': _reclamoDeEntrega,
+  'AP-CU162-05': _reclamoDeEntrega,
+  'AP-CU162-06': _reclamoDeEntrega,
+  'AP-CU162-07': _reclamoDeEntrega,
+  'AP-CU162-10': _reclamoDeEntrega,
+  'AP-CU162-08': _delNegocio,
+  'AP-CU162-09': _delNegocio,
   'AP-CU156-02': 'la app solo ofrece las duraciones admitidas',
   'AP-CU158-03': 'lo hace un operador',
   'AP-CU141-04': _delNegocio,
@@ -125,6 +131,9 @@ const _casosAjenos = <String, String>{
   'AP-CU168-': 'sucursales: $_delNegocio',
   'AP-CU175-': 'paquetes del negocio: operadores',
   'AP-CU183-': 'alta de anuncios: operadores, en el backoffice',
+  'AP-CU185-': 'enlaces cortos: operadores, en el backoffice',
+  'AP-CU186-': 'páginas de enlaces: operadores, en el backoffice',
+  'AP-CU187-': 'aperturas de enlaces: operadores, en el backoffice',
 };
 
 void main() {

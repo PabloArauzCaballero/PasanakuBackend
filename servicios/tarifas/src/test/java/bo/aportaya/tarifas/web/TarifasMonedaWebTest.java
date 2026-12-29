@@ -227,7 +227,7 @@ class TarifasMonedaWebTest {
     @ExtendWith(OutputCaptureExtension.class)
     void mesConDosMonedas(CapturedOutput salida) throws Exception {
         // R7-22: el rechazo le dice al operador QUE monedas encontro (detalle del contrato, sin datos de personas) y
-        // queda en la bitacora con su traza, por el manejador global; no hay evento ni tabla nueva para esto.
+        // su codigo queda en la bitacora con la traza y sin el texto, por el manejador global; no hay evento ni tabla.
         when(cu35.cerrar(any(), any()))
                 .thenThrow(new ErrorDeNegocio(
                         CodigoError.de(35, 6),
@@ -243,7 +243,7 @@ class TarifasMonedaWebTest {
                 .andExpect(jsonPath("$.trazaId").isNotEmpty());
 
         assertThat(salida.getAll())
-                .containsPattern(
-                        "traza=[0-9a-f-]{36} cu=CU-35 [^\\]]*\\] - regla de negocio AP-CU35-06: .*\\(BOB, USD\\)");
+                .containsPattern("traza=[0-9a-f-]{36} cu=CU-35 [^\\]]*\\] - regla de negocio AP-CU35-06")
+                .doesNotContain("importes en mas de una moneda");
     }
 }

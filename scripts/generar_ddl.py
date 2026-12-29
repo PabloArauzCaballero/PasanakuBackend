@@ -100,13 +100,33 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("orden_cobro", "monto_comision"),
     # 2026-12-25 · CU-160: la persona paso por su caso con la cuenta suspendida. FALSE en los de antes: no se podia.
     ("ticket_atencion", "cuenta_suspendida"),
+    # 2026-12-27 · E13 (H1.S2.M4): si el par admite excepcion temporal. FALSE en los de antes: nunca, hasta que la semilla diga.
+    ("par_incompatible", "admite_excepcion"),
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-27 · CU-114: erp confirmo que la nota de credito entro. NULL en las de antes: ninguna se aprobo (nace apagado).
+    ("cobro_de_factura_publicidad", "acreditada_en"),
+    # 2026-12-27 · R-BIL-40: el reclamo de entrega de una compra. NULL en las de antes: ninguna tenia uno.
+    ("retencion_saldo", "reclamo_id"),
+    ("retencion_saldo", "reclamo_resuelto_en"),
     # 2026-12-27 · CU-11/CU-149: leer la cuenta de cobro de un negocio deja rastro con el negocio como afectado.
     ("registro_acceso_datos", "socio_afectado_id"),
     # 2026-12-27 · CU-193: a quien corresponde cada linea del mayor. NULL en las de antes: el mayor no se reescribe.
     ("movimiento_contable", "auxiliar_id"),
+    # 2026-12-27 · CU-162: el reclamo de entrega de una compra. NULL en las que no tienen.
+    ("compra_a_aliado", "reclamo_id"),
+    ("compra_a_aliado", "reclamo_motivo"),
+    ("compra_a_aliado", "reclamo_abierto_por"),
+    ("compra_a_aliado", "reclamo_abierto_en"),
+    ("compra_a_aliado", "reclamo_responder_hasta"),
+    ("compra_a_aliado", "reclamo_decision"),
+    ("compra_a_aliado", "reclamo_terminado_en"),
+    # 2026-12-27 · CU-162: quien propone la resolucion de un reclamo de entrega no la confirma. NULL sin propuesta.
+    ("reclamo_entrega", "propuesta_resolucion"),
+    ("reclamo_entrega", "propuesta_motivo"),
+    ("reclamo_entrega", "propuesta_por"),
+    ("reclamo_entrega", "propuesta_en"),
     # 2026-12-27 · E13 (H1.S1.M3, H4.S1.M3): si el rol es raiz de la matriz o un duplicado. NULL en las especialidades,
     # en los roles creados por la empresa y en las filas de antes hasta que corre la semilla.
     ("rol", "clase_catalogo"),
@@ -474,6 +494,10 @@ COLUMNAS_AGREGADAS = {
     # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
     ("periodo", "cuotas_confirmadas"),
     ("periodo", "cuotas_confirmadas_en"),
+    # 2026-12-27 · CU-04: para que operacion salio un codigo de segundo factor. NULL en los de antes: no confirman ninguna y se
+    # pide otro. Siguen NULL en los demas tokens.
+    ("token_verificacion", "proposito_operacion"),
+    ("token_verificacion", "huella_operacion"),
 }
 # Importes que ganan decimales: (tabla, columna) -> tipo nuevo. Se cambia solo si la base todavia tiene el de antes, y ampliar
 # no pierde nada. Una vista cuesta 4 decimales; guardada con 2, tres vistas de 0,0040 sumaban cero.
@@ -545,6 +569,7 @@ VALORES = {
 
     # R-GAR-20 · por donde volvio la plata: es la referencia_tipo del movimiento_fondo que lo resuelve.
     ("devolucion_sin_saldo", "camino"): ["REEMBOLSO", "REVERSO_TRANSACCION"],
+    ("decision_de_anulacion", "decision"): ["CONFIRMADA", "RECHAZADA"],
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,
@@ -634,6 +659,7 @@ VALORES = {
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
     ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("clave_cerrada", "recurso"): ["orden_retiro", "transaccion_billetera"],
     ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
     ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO", "ANULADO"],

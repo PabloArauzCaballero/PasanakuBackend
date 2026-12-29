@@ -40,6 +40,7 @@ final class EntregaDeCompra {
     private final CU167EntregarConCodigo codigos;
     private final AutorizacionDeEntrega autorizacion;
     private final OperacionesDeCompra operaciones;
+    private final ReclamoAlEntregar reclamo;
 
     EntregaDeCompra(
             CU139ComprarAAliado cu,
@@ -47,7 +48,9 @@ final class EntregaDeCompra {
             BilleteraDeCompras billetera,
             CU167EntregarConCodigo codigos,
             AutorizacionDeEntrega autorizacion,
-            AvisosDeCompra avisos) {
+            AvisosDeCompra avisos,
+            ReclamoAlEntregar reclamo) {
+        this.reclamo = reclamo;
         this.avisos = avisos;
         this.cu = cu;
         this.codigos = codigos;
@@ -96,6 +99,7 @@ final class EntregaDeCompra {
                     throw new IllegalStateException("la compra cambio estando bloqueada");
                 }
                 avisos.decir(dsl, c, Hecho.ENTREGADA, ctx);
+                reclamo.alEntregar(dsl, c, cu.ahora(), ctx);
             }
             operaciones.registrar(dsl, c, ENTREGA, clave, cu.ahora());
             return compras.ver(dsl, c.id()).orElseThrow();

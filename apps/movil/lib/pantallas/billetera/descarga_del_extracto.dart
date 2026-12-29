@@ -10,6 +10,7 @@ import '../../dominio/cu15_descargar_extracto.dart';
 import '../../dominio/cu15_emitir_extracto.dart';
 import '../../dominio/errores.dart';
 import '../../proveedores/entrega_de_archivo.dart';
+import '../../proveedores/sesion.dart';
 import 'textos_del_extracto.dart';
 
 /// Bajar el extracto en PDF o en planilla. Mientras baja uno, los dos botones esperan; si
@@ -32,19 +33,22 @@ class _DescargaDelExtractoState extends ConsumerState<DescargaDelExtracto> {
       _bajando = formato;
       _error = null;
     });
+    // Se toma todo antes de esperar: si la persona sale o cambia de período, el archivo que
+    // pidió igual le llega. Lo que no puede pasar es que le llegue a la sesión siguiente.
+    final parametros = widget.parametros;
+    final descargar = ref.read(descargarExtractoProvider);
+    final entrega = ref.read(entregaDeArchivoProvider);
+    final contenedor = ProviderScope.containerOf(context, listen: false);
+    final sesion = contenedor.read(generacionDeSesionProvider);
     String? error;
     try {
-      final bytes = await ref.read(descargarExtractoProvider)(
-        widget.parametros,
-        formato,
+      final bytes = await descargar(parametros, formato);
+      if (contenedor.read(generacionDeSesionProvider) != sesion) return;
+      final entregado = await entrega.entregar(
+        nombre: nombreDelExtracto(parametros, formato),
+        tipo: formato.tipo,
+        bytes: bytes,
       );
-      final entregado = await ref
-          .read(entregaDeArchivoProvider)
-          .entregar(
-            nombre: nombreDelExtracto(widget.parametros, formato),
-            tipo: formato.tipo,
-            bytes: bytes,
-          );
       if (!entregado) error = TextosDelExtracto.noSePudoEntregar;
     } on Object catch (e) {
       error = _mensaje(e);

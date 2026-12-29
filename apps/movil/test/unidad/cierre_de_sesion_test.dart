@@ -80,4 +80,17 @@ void main() {
     dio.close(force: true);
     sesion.dispose();
   });
+
+  test('al salir se borra lo que quedó para compartir', () async {
+    var descartado = 0;
+    final sesion = Sesion(AlmacenEnMemoria());
+    await CierreDeSesion(
+      sesion,
+      Dio(),
+      null,
+      () async => descartado++,
+    ).ejecutar();
+
+    expect(descartado, 1);
+  });
 }

@@ -19,19 +19,21 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Ensayo con lo que haya subido | Los choques están resueltos y compila | `./gradlew testClasses`, `yarn turbo run typecheck` → 0 | HECHO (con las puntas f50a901690, a27ae66ba5, b94998bc5a y ffe3086b45; typecheck sin Flutter) |
-| H1.S1.M2 | Contabilidad, punta aprobada | Adentro, contrato 3.51.0 | `git merge-base --is-ancestor` → 0 | TODO |
-| H1.S1.M3 | Roles, punta aprobada | Adentro | el mismo → 0 | TODO |
-| H1.S1.M4 | Tableros, punta aprobada | Adentro | el mismo → 0 | TODO |
-| H1.S1.M5 | Links, punta aprobada, con #985 | Adentro | el mismo → 0 | TODO |
+| H1.S1.M2 | Contabilidad `8c149e3ae1` | Adentro | `git merge-base --is-ancestor` → 0 | HECHO |
+| H1.S1.M3 | Roles `00103946d1` | Adentro | el mismo → 0 | HECHO |
+| H1.S1.M4 | Tableros `7b3fad8565` | Adentro | el mismo → 0 | HECHO |
+| H1.S1.M5 | Links `a4d047e7a1` | Adentro | el mismo → 0 | HECHO |
+| H1.S1.M6 | Dinero `33525f779c` (sumado después) | Adentro | el mismo → 0 | HECHO |
+| H1.S1.M7 | ERP `70cf7ca9e9` (sumado después) | Adentro | el mismo → 0 | HECHO |
 
 ### H1.S2 — Comprobar y entregar
 **CA:** la unión la revisa otra persona y la CI da verde. **DoD:** los comandos de abajo. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Generados y controles | Sin divergencia | `regenerar.sh`, `verificar_*.py` → 0 | TODO |
-| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | TODO |
-| H1.S2.M3 | CI completa | Todo en verde | `workflow_dispatch` de `ci.yml` | TODO |
+| H1.S2.M1 | Generados y controles | Sin divergencia | `regenerar.sh`, `verificar_*.py` → 0 | HECHO |
+| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | A MEDIAS |
+| H1.S2.M3 | CI completa | Todo en verde | `workflow_dispatch` de `ci.yml` | A MEDIAS |
 | H1.S2.M4 | PR a `dev` y fusión | Con visto sobre el SHA y CI en verde | REST con `sha` exacto | TODO |
 
 ## Riesgos y bloqueos previstos

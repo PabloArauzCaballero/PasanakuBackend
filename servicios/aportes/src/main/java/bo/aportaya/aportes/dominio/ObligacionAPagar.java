@@ -2,6 +2,7 @@ package bo.aportaya.aportes.dominio;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -17,4 +18,5 @@ public record ObligacionAPagar(
         Dinero pendiente,
         String estado,
         LocalDate vence,
-        boolean pagoEnProceso) {}
+        boolean pagoEnProceso,
+        Optional<Dinero> devolucionEnCamino) {}

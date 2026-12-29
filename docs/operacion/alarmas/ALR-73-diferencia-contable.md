@@ -5,7 +5,7 @@ Escala a: `TESORERIA`. Los dos reciben el aviso en la campana del backoffice.
 
 ## Síntomas
 
-- El control encontró una diferencia a las 04:20 y seguía a las 04:50. Hay un caso abierto por cada una.
+- El control encontró una diferencia a las 04:20 y seguía, por el mismo importe, a las 04:50. Hay un caso abierto por cada una.
 - El aviso dice cuántos casos hay, nunca de quién ni cuánto.
 
 ## Diagnóstico

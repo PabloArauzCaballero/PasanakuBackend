@@ -76,15 +76,20 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
         return ContextoSesion.de(id, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
-    private CU04StepUp.Desafio abrir(ContextoSesion ctx) {
-        var ligadura = LigaduraDeRetiro.de(
-                "TRANSFERENCIA",
-                UUID.randomUUID().toString(),
-                UUID.randomUUID().toString(),
-                "10.00",
-                "BOB",
-                UUID.randomUUID().toString());
-        return stepUp.abrir("TRANSFERENCIA", Optional.empty(), ligadura, ctx);
+    /** Una operacion distinta cada vez. */
+    private static LigaduraDeRetiro operacion() {
+        return LigaduraDeRetiro.de(
+                        "TRANSFERENCIA",
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "10.00",
+                        "BOB",
+                        UUID.randomUUID().toString())
+                .orElseThrow();
+    }
+
+    private CU04StepUp.Desafio abrir(ContextoSesion ctx, LigaduraDeRetiro operacion) {
+        return stepUp.abrir("TRANSFERENCIA", Optional.empty(), Optional.of(operacion), ctx);
     }
 
     private static ErrorDeNegocio rechazoDe(Runnable acto) {
@@ -107,18 +112,19 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
             "correcto · el codigo confirma; pedir otro antes del minuto abre con el mismo, y errarlo no manda otro")
     void elRecorrido() {
         var ana = persona();
-        abrir(ana);
-        var otra = abrir(ana);
+        var operacion = operacion();
+        abrir(ana, operacion);
+        var otra = abrir(ana, operacion);
         assertThat(codigos).hasSize(1);
         assertThat(stepUp.verificar(otra.id(), codigos.get(0), ana)).isNotNull();
 
-        var tercera = abrir(ana);
+        var tercera = abrir(ana, operacion);
         assertThat(codigos).as("bien usado, no hace esperar").hasSize(2);
         assertThat(rechazoDe(() -> stepUp.verificar(tercera.id(), "000000", ana))
                         .codigo()
                         .valor())
                 .isEqualTo("AP-CU04-04");
-        var rechazo = rechazoDe(() -> abrir(ana));
+        var rechazo = rechazoDe(() -> abrir(ana, operacion));
         assertThat(rechazo.codigo().valor()).isEqualTo("AP-CU04-17");
         assertThat(Instant.parse((String) rechazo.detalle().get("desde")))
                 .isBetween(Instant.now(), Instant.now().plusSeconds(60));
@@ -130,16 +136,17 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
             "limite · al llegar al tope se dice que no se hizo nada y desde cuando; el codigo vigente sigue sirviendo")
     void elTope() {
         var ana = persona();
+        var operacion = operacion();
         for (int i = 0; i < 3; i++) {
-            abrir(ana);
+            abrir(ana, operacion);
             pasaUnMinuto(ana);
         }
         assertThat(codigos).hasSize(3);
-        var conElVigente = abrir(ana);
+        var conElVigente = abrir(ana, operacion);
         assertThat(codigos).as("en el tope no sale otro").hasSize(3);
         assertThat(stepUp.verificar(conElVigente.id(), codigos.get(2), ana)).isNotNull();
 
-        var rechazo = rechazoDe(() -> abrir(ana));
+        var rechazo = rechazoDe(() -> abrir(ana, operacion));
         assertThat(rechazo.codigo().valor()).isEqualTo("AP-CU04-17");
         assertThat(rechazo.getMessage()).contains("Todavia no se hizo nada").contains("autenticador");
         assertThat(Instant.parse((String) rechazo.detalle().get("desde")))
@@ -151,16 +158,17 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
             "compensa · si el proveedor no lo acepta se dice que no salio, no gasta y se puede repetir en el momento")
     void elProveedorCaido() {
         var ana = persona();
+        var operacion = operacion();
         doThrow(new IllegalStateException("caido"))
                 .when(correo)
                 .enviarCodigoParaConfirmar(any(), any(), any(), eq("TRANSFERENCIA"));
         for (int i = 0; i < 5; i++) {
-            assertThat(rechazoDe(() -> abrir(ana)).codigo().valor()).isEqualTo("AP-CU04-17");
+            assertThat(rechazoDe(() -> abrir(ana, operacion)).codigo().valor()).isEqualTo("AP-CU04-17");
         }
         doAnswer(i -> codigos.add(i.getArgument(1)))
                 .when(correo)
                 .enviarCodigoParaConfirmar(any(), any(), any(), eq("TRANSFERENCIA"));
-        assertThat(abrir(ana)).isNotNull();
+        assertThat(abrir(ana, operacion)).isNotNull();
         assertThat(codigos).hasSize(1);
     }
 
@@ -171,11 +179,12 @@ class CodigoDeConfirmacionRepositorioTest extends BaseDeCorreoDelAlta {
         List<Callable<Boolean>> pedidos = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
             var alguien = persona();
-            pedidos.add(() -> abrir(alguien) != null);
+            pedidos.add(() -> abrir(alguien, operacion()) != null);
         }
         var repetida = persona();
-        pedidos.add(() -> abrir(repetida) != null);
-        pedidos.add(() -> abrir(repetida) != null);
+        var operacion = operacion();
+        pedidos.add(() -> abrir(repetida, operacion) != null);
+        pedidos.add(() -> abrir(repetida, operacion) != null);
         long antes = System.nanoTime();
         try (var hilos = Executors.newFixedThreadPool(12)) {
             for (var hecho : hilos.invokeAll(pedidos)) {

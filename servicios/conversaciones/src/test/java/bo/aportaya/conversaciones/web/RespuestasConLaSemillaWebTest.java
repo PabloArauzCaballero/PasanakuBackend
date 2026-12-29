@@ -90,10 +90,14 @@ class RespuestasConLaSemillaWebTest {
     }
 
     @Test
-    @DisplayName("la jefatura de soporte atiende y cambia las respuestas; no trae ningun permiso de dinero")
+    @DisplayName(
+            "la jefatura de soporte atiende, cambia las respuestas y confirma reclamos de entrega; no trae otro permiso de dinero")
     void laJefaturaEntra() throws Exception {
         assertThat(permisosDe("SUPPORT_MANAGER"))
-                .containsExactlyInAnyOrder("TICKET_ATENDER", "RESPUESTA_SOPORTE_EDITAR");
+                // Confirmar un reclamo es la segunda persona de una decision sobre dinero (decision del dueno,
+                // 2026-12-27).
+                .containsExactlyInAnyOrder("TICKET_ATENDER", "RESPUESTA_SOPORTE_EDITAR", "RECLAMO_DE_ENTREGA_CONFIRMAR")
+                .doesNotContain("REVERSO_AUTORIZAR");
         when(guardadas.guardar(any(), any(), any()))
                 .thenReturn(new VistaRespuesta(
                         ID,
