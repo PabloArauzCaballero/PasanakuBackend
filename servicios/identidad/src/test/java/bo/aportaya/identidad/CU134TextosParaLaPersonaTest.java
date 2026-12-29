@@ -147,7 +147,8 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("rechaza · R-SEG-34: una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
+    @DisplayName(
+            "rechaza · R-SEG-34: una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
     void unaAclaracionReiniciaElPlazo() {
         UUID analista = persona();
         UUID ana = persona();

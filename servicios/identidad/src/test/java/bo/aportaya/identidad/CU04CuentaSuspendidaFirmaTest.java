@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.PuedeAutenticarse;
 import bo.aportaya.plataforma.web.seguridad.SesionRestringida;
-import com.nimbusds.jwt.SignedJWT;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -93,8 +92,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("estados")
-    @DisplayName(
-            "rechaza · segun el estado de la cuenta: habilitada firma todo, cualquier otro estado nada")
+    @DisplayName("rechaza · segun el estado de la cuenta: habilitada firma todo, cualquier otro estado nada")
     void porEstado(String estado) {
         for (String proposito : List.of("RETIRO", "CAMBIO_CUENTA", "ADMIN")) {
             Persona ana = conFactor();
