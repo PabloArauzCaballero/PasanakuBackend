@@ -21,7 +21,7 @@ export async function montar(b: object | null = billetera.ok, rol: Rol = 'ADMIN'
   await estabilizar()
   if (b) pedido(ctrl, 'GET', BILLETERA).flush(b)
   await estabilizar()
-  return { ctrl, el: f.nativeElement as HTMLElement }
+  return { ctrl, el: f.nativeElement as HTMLElement, vista: f.componentInstance }
 }
 export const boton = (el: Element, texto: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(texto)) as HTMLButtonElement | undefined
 export async function escribirMonto(el: HTMLElement, valor: string) {

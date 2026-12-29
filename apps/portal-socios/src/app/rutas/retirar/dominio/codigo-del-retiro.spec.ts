@@ -72,6 +72,18 @@ describe('El código confirma este retiro (cuenta, destino, monto y clave)', () 
     nuevo.flush(desafio)
   })
 
+  it('si la cuenta de destino cambia mientras se confirma, ese código no sale: se avisa y se pide otro', async () => {
+    const m = await montar()
+    await hastaElCodigo(m.el, m.ctrl)
+    const otra = { ...billetera.ok.cuentaBancaria, instrumentoId: '66660000-0000-4000-8000-000000000009' }
+    m.vista.billetera.set({ ...billetera.ok, cuentaBancaria: otra })
+    await estabilizar()
+    await escribirCodigo(m.el, '123456')
+    m.ctrl.expectNone((r) => r.url.endsWith(VERIFICACION))
+    m.ctrl.expectNone((r) => r.url.endsWith(RETIROS))
+    expect(m.el.textContent).toContain('La cuenta del negocio cambió mientras confirmabas')
+  })
+
   it('un desafío vencido (AP-CU04-08) no traba el retiro: el próximo código va con uno nuevo', async () => {
     const m = await montar()
     await hastaElCodigo(m.el, m.ctrl)
