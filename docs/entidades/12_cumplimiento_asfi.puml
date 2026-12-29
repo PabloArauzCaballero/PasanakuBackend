@@ -1018,6 +1018,13 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - cribadaEn: DateTime
   }
 
+  class ControlDePersonas <<AR>> {
+    - id: UUID
+    - encendido: boolean
+    - exigido: boolean
+    - modo: String <<SOLO_CUENTA | APLICA>>
+  }
+
   class FrenoDeSalidas <<AR>> {
     - id: UUID
     - usuarioId: UUID <<por valor: la persona (M1)>>
@@ -1046,7 +1053,7 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - tipoContraparte: String <<BENEFICIARIO_FINAL | PERSONA_JURIDICA | PERSONA_NATURAL>>
     - referenciaId: UUID <<por valor: el socio comercial (M14)>>
     - usuarioId: UUID <<el representante, si es persona natural>>
-    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA | DESCARTE_VIGENTE>>
     - coincidencias: Integer
     - fuerza: String <<A_REVISAR | FUERTE>>
     - documentoComparado: Boolean <<si es una persona: si se pudo comparar su documento>>
@@ -1430,6 +1437,7 @@ entity "reporte_regulatorio" as repreg {
   # revisado_por : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   periodo : VARCHAR(10)
+  formulario : VARCHAR(10) <<NULL>>
   fecha_corte : DATE
   estado : VARCHAR(15) <<CK, IDX>>
   cantidad_registros : INTEGER
@@ -1441,6 +1449,20 @@ entity "reporte_regulatorio" as repreg {
   fecha_limite : DATE <<IDX>>
   generado_en : TIMESTAMPTZ <<NULL>>
 }
+
+entity "registro_en_reporte" as regenrep {
+  * id : UUID <<PK>>
+  --
+  # reporte_regulatorio_id : UUID <<FK, IDX>>
+  # registro_operacion_id : UUID <<FK, IDX>>
+  incluido_en : TIMESTAMPTZ
+}
+
+note bottom of regenrep
+  Que registros entraron en cada reporte, escrito al generarlo.
+  Append-only. Lo que nace despues para un mes ya reportado no
+  esta en ninguno, y el control lo muestra (R-UIF-24).
+end note
 
 entity "envio_regulatorio" as envreg {
   * id : UUID <<PK>>
@@ -1948,6 +1970,8 @@ casolft ||--o{ alertalft : "agrupa"
 opreleva }o--o| repreg : "se reporta en"
 catreg ||--o{ repreg : "define"
 repreg ||--o{ envreg : "se envia en"
+repreg ||--o{ regenrep : "incluye"
+opreleva ||--o{ regenrep : "entra en"
 envreg ||--o{ obsreg : "recibe"
 contadh ||--o{ aceptcont : "se acepta en"
 ptoreclamo ||--o{ reclamo : "recibe"
@@ -2131,11 +2155,14 @@ entity "cribado_contraparte" as cribcon {
   coincidencias : SMALLINT <<CK: >= 0>>
   fuerza : VARCHAR(10) <<CK, NULL>>
   documento_comparado : BOOLEAN <<NULL>>
+  huella_coincidencias : VARCHAR(64) <<NULL>>
+  # decision_previa_id : UUID <<FK, NULL>>
   versiones_listas : VARCHAR(200)
   listas_simuladas : BOOLEAN <<NULL>>
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
+  fundamento : VARCHAR(1000) <<NULL>>
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creado_en : TIMESTAMPTZ
   # liberado_por : UUID <<FK, NULL>>
@@ -2150,6 +2177,10 @@ note bottom of cribcon
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).
+  DESCARTE_VIGENTE: coincide con lo mismo que una persona ya
+  descarto (decision_previa_id) y nada cambio (R-UIF-27).
+  huella_coincidencias: resumen con clave de lo comparado; no
+  permite saber con quien coincidio.
 end note
 
 entity "persona_por_cribar" as persporcrib {
@@ -2159,6 +2190,7 @@ entity "persona_por_cribar" as persporcrib {
   verificacion_id : UUID <<UQ>>
   pedido_en : TIMESTAMPTZ
   cribada_en : TIMESTAMPTZ <<NULL, IDX>>
+  ya_operaba : BOOLEAN
 }
 
 note bottom of persporcrib
@@ -2184,6 +2216,27 @@ note bottom of frenosal
   sistema al cribarla sin coincidencias; el de una coincidencia,
   una persona distinta de quien la descarto (R-UIF-22).
   Reservado: la persona no lo ve ni se le dice.
+end note
+
+entity "control_de_personas" as controlper {
+  * id : UUID <<PK>>
+  --
+  encendido : BOOLEAN
+  exigido : BOOLEAN
+  modo : VARCHAR(12) <<CK>>
+  encendido_desde : TIMESTAMPTZ <<NULL>>
+  # propuesto_por : UUID <<FK, NULL>>
+  propuesto_en : TIMESTAMPTZ <<NULL>>
+  # aprobado_por : UUID <<FK, NULL>>
+  aprobado_en : TIMESTAMPTZ <<NULL>>
+  actualizado_en : TIMESTAMPTZ
+}
+
+note bottom of controlper
+  Si se criba a las personas y con que efecto. Una sola fila.
+  SOLO_CUENTA: a quien ya operaba no se lo frena; se ve cuantos
+  coinciden. APLICA exige dos personas y no vuelve atras
+  (R-UIF-28). exigido: ambiente donde no puede estar apagado.
 end note
 
 entity "recorrido_de_lista" as recorlista {

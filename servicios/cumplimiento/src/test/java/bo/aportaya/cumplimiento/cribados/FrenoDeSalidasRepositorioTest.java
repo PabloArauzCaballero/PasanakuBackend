@@ -49,10 +49,13 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
                 new PersonasPorCribarRepositorio(),
                 freno,
                 frenos,
+                bitacora,
+                control,
                 new FuenteDeListasDoble(true, "F-" + UUID.randomUUID(), registros, ""),
                 fuentes,
                 fuentes,
                 Reloj.delSistema(),
+                "clave-sintetica-de-treinta-y-dos-o-mas",
                 0.9,
                 200,
                 50);
@@ -70,9 +73,11 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
                         transaccion,
                         new PersonasPorCribarRepositorio(),
                         freno,
+                        control,
                         Reloj.delSistema())
                 .procesar(
                         UUID.randomUUID(),
+                        java.time.Instant.now(),
                         "{\"decision\":\"APROBADA\",\"usuarioId\":\"%s\",\"verificacionId\":\"%s\"}"
                                 .formatted(usuario, UUID.randomUUID()));
     }
@@ -153,6 +158,22 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
     }
 
     @Test
+    @DisplayName("si el recorrido de la lista la alcanza antes que el aviso de su alta, el control de alta rige igual")
+    void recorridoAntesQueElAlta() {
+        UUID limpia = persona("Otra Persona Distinta", "7654321 LP");
+        UUID soloElNombre = persona("Persona Sintetica Listada", "5555555 SC");
+        cribado(LISTA).todas();
+        assertThat(avisos(soloElNombre))
+                .as("a revisar, con la cuenta sin abrir")
+                .isEmpty();
+        aprobar(limpia);
+        aprobar(soloElNombre);
+        cribado(LISTA).pedidas();
+        assertThat(avisos(limpia)).containsExactly(false, true);
+        assertThat(avisos(soloElNombre)).containsExactly(false);
+    }
+
+    @Test
     @DisplayName("cuenta abierta y lista nueva: una coincidencia fuerte frena; una a revisar, no")
     void cuentaAbierta() {
         UUID fuerte = conCuentaAbierta("Persona Sintetica Listada", "1234567 LP");
@@ -183,12 +204,12 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
 
         assertThatThrownBy(() -> liberarCon(cribado, segunda))
                 .isInstanceOfSatisfying(
-                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-13"));
+                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-19"));
         resolverCon(cribado, "DESCARTADA", primera);
         assertThat(avisos(persona)).as("sigue frenada").containsExactly(false, true, false);
         assertThatThrownBy(() -> liberarCon(cribado, primera))
                 .isInstanceOfSatisfying(
-                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-14"));
+                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-20"));
         liberarCon(cribado, segunda);
         liberarCon(cribado, segunda);
         assertThat(avisos(persona)).containsExactly(false, true, false, true);
@@ -205,6 +226,12 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
         assertThat(avisos(persona)).containsExactly(false, true, false);
         assertThat(casos(persona)).isEqualTo(1);
         assertThatThrownBy(() -> liberarCon(cribado, usuario())).isInstanceOf(Conflicto.class);
+        // La liberacion de un NEGOCIO (R-UIF-14) no sirve para una persona: seria saltarse las dos firmas.
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> liberar.ejecutar(cribado, "Resolucion sintetica", "Expediente 1", oficial(usuario()))))
+                .isInstanceOfSatisfying(
+                        Conflicto.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU143-16"));
+        assertThat(avisos(persona)).containsExactly(false, true, false);
     }
 
     @Test

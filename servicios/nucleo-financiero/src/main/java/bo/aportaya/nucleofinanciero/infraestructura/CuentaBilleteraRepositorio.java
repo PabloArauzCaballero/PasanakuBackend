@@ -260,13 +260,12 @@ public class CuentaBilleteraRepositorio {
     public record SaldosDelLibro(Dinero disponible, Dinero retenido) {}
 
     private static Cuenta mapear(DSLContext dsl, Record fila) {
-        Moneda moneda = Moneda.valueOf(fila.get("moneda", String.class));
         UUID id = fila.get("id", UUID.class);
-        SaldosDelLibro libro = delLibro(dsl, id, moneda);
+        SaldosDelLibro libro = delLibro(dsl, id, Moneda.valueOf(fila.get("moneda", String.class)));
         return new Cuenta(
                 id,
                 fila.get("usuario_id", UUID.class),
-                moneda,
+                libro.disponible().moneda(),
                 fila.get("estado", String.class),
                 fila.get("nivel_debida_diligencia", String.class),
                 libro.disponible(),
@@ -287,7 +286,6 @@ public class CuentaBilleteraRepositorio {
             boolean permiteNegativo,
             int version,
             boolean salidasHabilitadas) {
-
         /** De quien es la plata, para los eventos: la billetera de un socio comercial no tiene usuario. */
         public String titularTipo() {
             return usuarioId == null ? "NEGOCIO" : "PERSONA";

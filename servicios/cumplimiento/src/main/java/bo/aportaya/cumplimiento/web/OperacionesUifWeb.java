@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.FormularioDeOperacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.OperacionSinFormulario;
 import bo.aportaya.cumplimiento.web.generado.modelo.OperacionSinMedir;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
+import bo.aportaya.cumplimiento.web.generado.modelo.RegistroFueraDeReporte;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -78,6 +79,15 @@ class OperacionesUifWeb {
                         .moneda(OperacionSinMedir.MonedaEnum.fromValue(o.moneda()))
                         .fechaOperacion(o.fecha())
                         .recibidaEn(o.recibidaEn()))
+                .toList());
+        salida.setTotalFueraDeReporte(c.totalFueraDeReporte());
+        salida.setFueraDeReporte(c.fueraDeReporte().stream()
+                .map(o -> new RegistroFueraDeReporte()
+                        .registroId(o.registroId())
+                        .formulario(o.formulario())
+                        .periodo(o.periodo())
+                        .registradaEn(o.registradaEn())
+                        .reporteGeneradoEn(o.reporteGeneradoEn()))
                 .toList());
         return ResponseEntity.ok(salida);
     }

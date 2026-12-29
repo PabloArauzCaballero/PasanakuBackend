@@ -78,6 +78,7 @@ public class ReporteRegulatorioRepositorio {
             UUID catalogoId,
             UUID generadoPor,
             String periodo,
+            String formulario,
             LocalDate fechaCorte,
             LocalDate fechaLimite,
             int cantidad,
@@ -93,6 +94,7 @@ public class ReporteRegulatorioRepositorio {
                 .set(DSL.field("catalogo_reporte_id", UUID.class), catalogoId)
                 .set(DSL.field("generado_por", UUID.class), generadoPor)
                 .set(DSL.field("periodo", String.class), periodo)
+                .set(DSL.field("formulario", String.class), formulario)
                 .set(DSL.field("fecha_corte", LocalDate.class), fechaCorte)
                 .set(DSL.field("estado", String.class), "GENERADO")
                 .set(DSL.field("cantidad_registros", Integer.class), cantidad)
@@ -108,6 +110,18 @@ public class ReporteRegulatorioRepositorio {
                 .set(DSL.field("generado_en", OffsetDateTime.class), ahora)
                 .execute();
         return id;
+    }
+
+    /** R-UIF-24 · lo que entro en el reporte, en la misma transaccion que lo genera. Lo que nazca despues no esta aca. */
+    public void incluir(DSLContext dsl, UUID reporteId, List<UUID> registros, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO cumplimiento.registro_en_reporte (reporte_regulatorio_id, registro_operacion_id, incluido_en)
+                SELECT ?, x.id, ?::timestamptz FROM unnest(?::uuid[]) AS x(id)
+                """,
+                reporteId,
+                ahora,
+                registros.toArray(UUID[]::new));
     }
 
     /** Aprobar es un acto separado de generar: lo exige R-SEG-04 y lo verifica el CU. */

@@ -14,15 +14,16 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/** La mitad CONSUMIDORA del pacto de {@code cumplimiento.salidas_actualizadas}: solo quien, si puede y cuando. */
+/** La mitad CONSUMIDORA de los pactos de {@code salidas_actualizadas} de cumplimiento y de identidad: solo quien, si puede y cuando. */
 class SalidasDePersonaPactoContratoTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private static JsonNode pacto() throws IOException {
-        String archivo = "contratos/pactos/cumplimiento-nucleo-financiero-salidas-actualizadas.json";
+    private static JsonNode pacto(String productor) throws IOException {
+        String archivo = "contratos/pactos/" + productor + "-nucleo-financiero-salidas-actualizadas.json";
         Path p = Path.of("").toAbsolutePath();
         while (p != null && !Files.isRegularFile(p.resolve(archivo))) {
             p = p.getParent();
@@ -40,22 +41,25 @@ class SalidasDePersonaPactoContratoTest {
         return r;
     }
 
-    @Test
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"cumplimiento", "identidad"})
     @DisplayName("correcto: el ejemplo del pacto se lee tal cual")
-    void ejemplo() throws IOException {
-        var pacto = pacto();
+    void ejemplo(String productor) throws IOException {
+        var pacto = pacto(productor);
         var ejemplo = pacto.get("ejemplo");
         var cambio = ConsumidorDeSalidasDePersonaKafka.leer(registro(pacto, ejemplo));
+        assertThat(cambio.origen().name()).isEqualToIgnoringCase(productor);
         assertThat(cambio.usuarioId()).hasToString(ejemplo.get("usuarioId").asText());
         assertThat(cambio.habilitadas()).isEqualTo(ejemplo.get("habilitadas").booleanValue());
         assertThat(cambio.decididaEn())
                 .isEqualTo(OffsetDateTime.parse(ejemplo.get("decididaEn").asText()));
     }
 
-    @Test
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"cumplimiento", "identidad"})
     @DisplayName("invalido: sin un campo exigido, con una fecha ilegible o con «false» como texto se rechaza")
-    void invalido() throws IOException {
-        var pacto = pacto();
+    void invalido(String productor) throws IOException {
+        var pacto = pacto(productor);
         for (var campo : pacto.get("consumidorExige")) {
             ObjectNode sin = pacto.get("ejemplo").deepCopy();
             sin.remove(campo.asText());

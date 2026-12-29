@@ -46,6 +46,9 @@ class CribadosRepresentanteWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
     private CU143CribarContraparte cribar;
 
     @MockitoBean
@@ -53,6 +56,9 @@ class CribadosRepresentanteWebTest {
 
     @MockitoBean
     private CU143DecidirCoincidencia decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas control;
 
     @MockitoBean
     private LiberarSalidas liberar;

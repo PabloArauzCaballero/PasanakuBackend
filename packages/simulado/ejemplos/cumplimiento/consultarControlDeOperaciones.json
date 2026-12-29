@@ -28,6 +28,16 @@
             "fechaOperacion": "2026-01-15",
             "recibidaEn": "2026-01-15T10:30:00Z"
           }
+        ],
+        "totalFueraDeReporte": 0,
+        "fueraDeReporte": [
+          {
+            "registroId": "84b3c1f9-dea2-43b3-8a11-b24a635635ac",
+            "formulario": "formulario",
+            "periodo": "4444-44",
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "reporteGeneradoEn": "2026-01-15T10:30:00Z"
+          }
         ]
       }
     },
@@ -41,7 +51,9 @@
         "totalSinFormulario": 0,
         "totalSinMedir": 0,
         "sinFormulario": [],
-        "sinMedir": []
+        "sinMedir": [],
+        "totalFueraDeReporte": 0,
+        "fueraDeReporte": []
       }
     },
     "adverso": {
@@ -67,6 +79,16 @@
             "moneda": "BOB",
             "fechaOperacion": "2026-01-15",
             "recibidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "totalFueraDeReporte": 0,
+        "fueraDeReporte": [
+          {
+            "registroId": "84b3c1f9-dea2-43b3-8a11-b24a635635ac",
+            "formulario": "formulario",
+            "periodo": "4444-44",
+            "registradaEn": "2026-01-15T10:30:00Z",
+            "reporteGeneradoEn": "2026-01-15T10:30:00Z"
           }
         ]
       }

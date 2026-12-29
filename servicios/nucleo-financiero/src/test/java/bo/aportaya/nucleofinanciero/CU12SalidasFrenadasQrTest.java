@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona;
 import bo.aportaya.nucleofinanciero.aplicacion.AplicarSalidasDePersona.SalidasActualizadas;
+import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +18,8 @@ class CU12SalidasFrenadasQrTest extends BaseDeNegocioPorQr {
     AplicarSalidasDePersona salidas;
 
     private void salidas(boolean habilitadas, OffsetDateTime cuando) {
-        salidas.aplicar(new SalidasActualizadas(UUID.randomUUID(), UUID.randomUUID(), persona, habilitadas, cuando));
+        salidas.aplicar(new SalidasActualizadas(
+                UUID.randomUUID(), UUID.randomUUID(), OrigenDeSalidas.CUMPLIMIENTO, persona, habilitadas, cuando));
     }
 
     @Test

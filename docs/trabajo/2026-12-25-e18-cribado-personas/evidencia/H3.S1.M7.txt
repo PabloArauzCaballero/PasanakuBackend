@@ -1,0 +1,17 @@
+$ ./gradlew spotlessApply :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:testBarrido
+cumplimiento: test 75 (fallas 0, salteadas 0) · integrationTest 505 (fallas 0, salteadas 0) · webTest 143 (fallas 0, salteadas 0) · contractTest 6 (fallas 0, salteadas 0)
+PASS DecisionAnteriorRepositorioTest · cambia el registro de la lista, o aparece otro: se revisa de nuevo
+PASS DecisionAnteriorRepositorioTest · descartada pero sin que la segunda persona devuelva las salidas: no rige
+PASS DecisionAnteriorRepositorioTest · cambian sus datos, o vuelve a verificar su identidad: se revisa de nuevo
+PASS DecisionAnteriorRepositorioTest · sin la clave, o con otra, nada se da por resuelto: falla del lado de revisar
+PASS DecisionAnteriorRepositorioTest · una confirmada nunca se da por resuelta con un descarte anterior
+PASS DecisionAnteriorRepositorioTest · lista nueva sin cambios para ella: rige el descarte, no se frena y queda anotado cada vez
+PASS DecisionAnteriorRepositorioTest · sube su nivel de riesgo: se revisa de nuevo; si se mantiene o baja, no
+PASS HuellaDeCoincidenciasTest · cambia con otro registro, otra extension, otra comparacion, otra fecha u otra clave
+PASS HuellaDeCoincidenciasTest · sin coincidencias o sin clave no hay huella; una clave corta no arranca
+PASS HuellaDeCoincidenciasTest · lo mismo en otro orden da la misma huella, y no contiene lo que se comparo
+PASS CU06FrenoRechazosTest · rechaza dar por resuelta una coincidencia distinta, vencida, sin decision anterior o con otro resultado (R-UIF-23)
+PASS CU06FrenoRechazosTest · rechaza que lo levante quien la descarto, o nadie, y que cambie despues de levantado (R-UIF-22)
+PASS CU06FrenoRechazosTest · rechaza levantar el freno con la coincidencia sin resolver o confirmada (R-UIF-22)
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (sobre la base ya creada)
+salida 0

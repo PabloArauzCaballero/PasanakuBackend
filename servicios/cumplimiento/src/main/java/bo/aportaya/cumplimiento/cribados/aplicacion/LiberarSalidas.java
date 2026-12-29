@@ -21,8 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class LiberarSalidas {
 
-    static final CodigoError SIN_DESCARTAR = CodigoError.de(143, 13);
-    static final CodigoError MISMA_PERSONA = CodigoError.de(143, 14);
+    static final CodigoError SIN_DESCARTAR = CodigoError.de(143, 19);
+    static final CodigoError MISMA_PERSONA = CodigoError.de(143, 20);
 
     private final Datos datos;
     private final CribadosRepositorio cribados;

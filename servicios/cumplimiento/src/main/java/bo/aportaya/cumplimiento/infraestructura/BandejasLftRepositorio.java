@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.Seudonimo;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -143,17 +144,7 @@ public class BandejasLftRepositorio {
                 f.get("plazo_limite", OffsetDateTime.class),
                 origen,
                 enlazadas == null ? 0 : enlazadas,
-                enmascarar(f.get("titular", String.class))));
-    }
-
-    /**
-     * Cuatro asteriscos y los cuatro ultimos caracteres del seudonimo (el patron de {@code CuentaEnmascarada} de
-     * entregas). Distingue titulares entre casos sin identificar a ninguno: el nombre y el documento ni siquiera
-     * viven en este servicio.
-     */
-    static String enmascarar(String seudonimo) {
-        String limpio = seudonimo.replace("-", "").toLowerCase(java.util.Locale.ROOT);
-        return "****" + limpio.substring(limpio.length() - 4);
+                Seudonimo.enmascarar(f.get("titular", String.class))));
     }
 
     /** El titular del caso, solo para el rastro de lectura (D9): no sale del servicio. */

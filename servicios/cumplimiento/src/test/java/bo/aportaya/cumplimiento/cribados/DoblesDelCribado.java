@@ -51,6 +51,16 @@ final class DoblesDelCribado implements PersonasDeIdentidad, DocumentosEnKyc {
     }
 
     @Override
+    public boolean puedeComparar() {
+        return true;
+    }
+
+    @Override
+    public boolean informaLaPrimeraAprobacion() {
+        return true;
+    }
+
+    @Override
     public List<Coincidencia> coincidencias(List<DocumentoNormalizado> deLasListas) {
         exigir(!kycCaido, "kyc");
         List<Coincidencia> salida = new ArrayList<>();

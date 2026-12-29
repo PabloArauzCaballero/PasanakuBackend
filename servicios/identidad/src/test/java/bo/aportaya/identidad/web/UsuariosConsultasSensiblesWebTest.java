@@ -77,6 +77,9 @@ class UsuariosConsultasSensiblesWebTest {
     @Autowired
     private MockMvc mvc;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
+
     // La subida de la foto del expediente es dependencia de UsuariosController desde
     // que existe el portal de riesgo: sin doblarla, el contexto de esta prueba no levanta.
     @MockitoBean

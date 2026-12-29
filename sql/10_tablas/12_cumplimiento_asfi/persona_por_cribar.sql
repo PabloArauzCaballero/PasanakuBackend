@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.persona_por_cribar (
   verificacion_id                    UUID NOT NULL,
   pedido_en                          TIMESTAMPTZ NOT NULL,
   cribada_en                         TIMESTAMPTZ,
+  ya_operaba                         BOOLEAN DEFAULT FALSE NOT NULL,
   CONSTRAINT pk_persona_por_cribar PRIMARY KEY (id)
 );
 

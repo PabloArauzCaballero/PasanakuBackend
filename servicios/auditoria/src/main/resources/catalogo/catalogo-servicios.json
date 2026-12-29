@@ -141,7 +141,7 @@
         "titulo": "cumplimiento",
         "version": "4.2.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 42
+        "rutas": 47
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -328,9 +328,9 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.44.0",
+        "version": "2.46.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 101
+        "rutas": 102
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -405,9 +405,9 @@
       "contrato": {
         "ruta": "servicios/kyc/src/main/resources/openapi/kyc.yaml",
         "titulo": "kyc",
-        "version": "2.1.0",
+        "version": "2.2.0",
         "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
-        "rutas": 16
+        "rutas": 18
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,7 +479,7 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.56.0",
+        "version": "3.58.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 99
       },

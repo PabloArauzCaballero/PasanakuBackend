@@ -29,6 +29,6 @@
   },
   "garantias": [
     "el evento sale en la misma transaccion que el cambio (outbox) y solo cuando cambia si puede o no",
-    "la clave es la persona: sus eventos llegan en orden; repetido, se aplica una vez por event_id, y uno anterior al ultimo aplicado se descarta"
+    "dos avisos de una misma persona pueden llegar repetidos o al reves: se aplica una vez por event_id y se descarta lo que no sea posterior a lo ultimo aplicado. decididaEn siempre crece para una misma persona"
   ]
 }

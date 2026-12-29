@@ -17,6 +17,11 @@ public interface FuenteDeListas {
         return vigentes();
     }
 
+    /** {@code false}: en este ambiente no hay listas. */
+    default boolean configurada() {
+        return true;
+    }
+
     /** Las listas no se pudieron leer: el cribado no se registra y el llamador reintenta. */
     final class ListasNoDisponibles extends RuntimeException {
         private static final long serialVersionUID = 1L;

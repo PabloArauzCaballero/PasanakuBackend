@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 2.1.0   # 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 2.2.0   # 2.2.0 = condicion 125 (aditivo, interno): `compararDocumentosDeListas` y `consultarDocumentosSinComparar` para cumplimiento. 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -417,6 +417,57 @@ paths:
           description: No es la identidad de servicio de identidad
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /kyc/documentos/coincidencias:
+    post:
+      operationId: compararDocumentosDeListas
+      summary: "[INTERNA · SOLO cumplimiento] Quienes tienen alguno de estos documentos"
+      description: >-
+        Condicion 125: cumplimiento manda los documentos de las listas y kyc contesta que personas los tienen y si coincide
+        solo el numero o tambien la extension y el complemento. El documento de una persona nunca sale de kyc. Un documento
+        rechazado no cuenta. A lo sumo 200 por pedido. Cada persona devuelta deja su rastro de lectura. Exige la identidad
+        de servicio SERVICIO_CUMPLIMIENTO; cualquier otra sesion recibe 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentosDeListas' }
+      responses:
+        '200':
+          description: Las coincidencias; vacio si no hay ninguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoincidenciasDeDocumentos' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de cumplimiento
+        '503':
+          description: AP-CU143-17, este ambiente no tiene la clave para comparar. No es «sin coincidencias»
+
+  /kyc/documentos/sin-comparar:
+    post:
+      operationId: consultarDocumentosSinComparar
+      summary: "[INTERNA · SOLO cumplimiento] De estas personas, las que no tienen un documento que se pueda comparar"
+      description: >-
+        Condicion 125: un documento guardado antes de las huellas, o con otra clave, no se puede comparar. Esas personas se
+        cuentan aparte y nunca quedan por limpias. Cada una de las que vuelven deja su rastro de lectura. A lo sumo 200 por
+        pedido. Exige SERVICIO_CUMPLIMIENTO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConjuntoDePersonas' }
+      responses:
+        '200':
+          description: Las que no se pueden comparar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConjuntoDePersonas' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de cumplimiento
+        '503':
+          description: AP-CU143-17, este ambiente no tiene la clave para comparar
+
   /kyc/altas/{usuarioId}/documento:
     post:
       operationId: registrarDocumentoDelAlta
@@ -818,6 +869,49 @@ components:
       required: [resultado]
       properties:
         resultado: { type: string, enum: [IGUAL, MISMO_NUMERO, DISTINTO, SIN_COMPARAR] }
+    DocumentosDeListas:
+      type: object
+      additionalProperties: false
+      required: [documentos]
+      properties:
+        documentos:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { $ref: '#/components/schemas/DocumentoDeLista' }
+    DocumentoDeLista:
+      type: object
+      additionalProperties: false
+      required: [numero]
+      properties:
+        numero:      { type: string, minLength: 1, maxLength: 40 }
+        extension:   { type: string, maxLength: 10 }
+        complemento: { type: string, maxLength: 10 }
+    CoincidenciasDeDocumentos:
+      type: object
+      additionalProperties: false
+      required: [coincidencias]
+      properties:
+        coincidencias:
+          type: array
+          items: { $ref: '#/components/schemas/CoincidenciaDeDocumento' }
+    CoincidenciaDeDocumento:
+      type: object
+      additionalProperties: false
+      required: [posicion, usuarioId, comparacion]
+      properties:
+        posicion:    { type: integer, description: 'la del documento en el pedido, desde 0' }
+        usuarioId:   { type: string, format: uuid }
+        comparacion: { type: string, enum: [IGUAL, MISMO_NUMERO] }
+    ConjuntoDePersonas:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds]
+      properties:
+        usuarioIds:
+          type: array
+          maxItems: 200
+          items: { type: string, format: uuid }
     VerificacionAbierta:
       type: object
       additionalProperties: false

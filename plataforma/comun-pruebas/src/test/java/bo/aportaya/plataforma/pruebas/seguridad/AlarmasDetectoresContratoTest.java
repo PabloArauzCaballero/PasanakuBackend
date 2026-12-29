@@ -87,6 +87,25 @@ class AlarmasDetectoresContratoTest {
     }
 
     @Test
+    @DisplayName("reserva: las alarmas del cribado de personas solo cuentan y no salen de Cumplimiento")
+    void lasDelCribadoNoIdentifican() {
+        for (String id : List.of("ALR-40", "ALR-42")) {
+            var regla = ReglasDeAlarma.todas().stream()
+                    .filter(r -> id.equals(r.get("id")))
+                    .findFirst()
+                    .orElseThrow();
+            String evidencia = String.valueOf(regla.get("evidencia"));
+            assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "r.formulario");
+            assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
+                    .as("cada fila es un motivo y un conteo")
+                    .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+            assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                    .as(id + " no sale de Cumplimiento")
+                    .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
+        }
+    }
+
+    @Test
     @DisplayName("reserva: la alarma del recorrido a medias solo cuenta y no sale de Cumplimiento ni de la plataforma")
     void elRecorridoAMediasNoIdentifica() {
         var regla = ReglasDeAlarma.todas().stream()

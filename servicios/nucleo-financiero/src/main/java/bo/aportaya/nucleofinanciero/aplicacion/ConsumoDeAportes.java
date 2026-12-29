@@ -52,8 +52,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       existe conversion: sin cuenta en esa moneda, el evento se rechaza.
  *   <li><b>Sin dinero inventado</b>: el saldo del participante se lee del libro. Si una de las cuentas no existe o no esta
  *       operativa ({@code AP-CU12-02}/{@code 03}), NO se escribe nada y el evento NO se marca como consumido: el reproceso
- *       lo aplica cuando la causa se resuelva (se abre la cuenta del grupo). Si el saldo no alcanza ({@code AP-CU12-01}), la
- *       billetera de quien paga no esta operativa ({@code AP-CU12-03}) o de ella no puede salir dinero
+ *       lo aplica cuando la causa se resuelva (se abre la cuenta del grupo). Si el saldo no alcanza, la billetera de quien paga
+ *       no esta operativa o de ahi no sale dinero,
  *       el rechazo es DEFINITIVO: no se escribe en el libro ni en el mayor, el evento SE marca como consumido y se publica
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
@@ -94,10 +94,8 @@ public class ConsumoDeAportes {
         DUPLICADO,
         YA_APLICADO,
         CANAL_SIN_BILLETERA,
-        /** Rechazo DEFINITIVO por saldo: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
-        RECHAZADO_POR_SALDO,
-        /** Idem, porque la billetera de quien paga esta cerrada, bloqueada o congelada. */
-        RECHAZADO_POR_CUENTA
+        /** Rechazo DEFINITIVO: no se movio nada y se publico {@code aporte_no_aplicado} para compensar. */
+        NO_APLICADO
     }
 
     public record Salida(Resultado resultado, Optional<UUID> transaccionId, Optional<UUID> asientoId) {
@@ -164,7 +162,7 @@ public class ConsumoDeAportes {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
             if (AvisosDeAportes.repetirElRechazo(outbox, consumidos, dsl, aporte)) {
-                return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
+                return Salida.sinEfecto(Resultado.NO_APLICADO);
             }
             return aplicar(dsl, aporte, clave, ctx);
         });
@@ -214,8 +212,7 @@ public class ConsumoDeAportes {
                         AvisosDeAportes.detalle(aporte));
             }
             // DEFINITIVO tambien: `aportes` espera un si o un no, y sin respuesta el pago quedaria en proceso sin fin.
-            AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte, AvisosDeAportes.CUENTA_NO_OPERATIVA, 3);
-            return Salida.sinEfecto(Resultado.RECHAZADO_POR_CUENTA);
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
         if (!destino.operativa()) {
             throw new ErrorDeNegocio(
@@ -224,16 +221,13 @@ public class ConsumoDeAportes {
                     AvisosDeAportes.detalle(aporte));
         }
         if (!origen.salidasHabilitadas()) {
-            // El motivo es el mismo que el de cualquier billetera que no opera: no se dice cual es la causa.
-            AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte, AvisosDeAportes.CUENTA_NO_OPERATIVA, 3);
-            return Salida.sinEfecto(Resultado.RECHAZADO_POR_CUENTA);
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
         if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
             // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia: se publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
-            AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte, AvisosDeAportes.SALDO_INSUFICIENTE, 1);
-            return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
+            return AvisosDeAportes.rechazar(outbox, consumidos, dsl, aporte);
         }
 
         // 3. El asiento PRIMERO (apunta a la transaccion que va a existir) y la transaccion con el asiento ya enlazado.

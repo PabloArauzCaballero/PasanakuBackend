@@ -53,6 +53,9 @@ class RutasParaKycWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean

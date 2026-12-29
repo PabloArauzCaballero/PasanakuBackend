@@ -1,8 +1,10 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.FueraDeReporte;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinFormulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
+import bo.aportaya.cumplimiento.dominio.Seudonimo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -50,8 +52,7 @@ public class FormulariosDeOperacionesRepositorio {
                 .map(r -> new Formulario(
                         r.get("id", UUID.class),
                         r.get("usuario_id", UUID.class),
-                        BandejasLftRepositorio.enmascarar(
-                                r.get("usuario_id", UUID.class).toString()),
+                        Seudonimo.enmascarar(r.get("usuario_id", UUID.class).toString()),
                         r.get("transaccion_id", UUID.class),
                         r.get("formulario", String.class),
                         r.get("inciso", String.class),
@@ -94,6 +95,24 @@ public class FormulariosDeOperacionesRepositorio {
                         r.get("transaccion_id", UUID.class),
                         r.get("formulario", String.class),
                         r.get("fecha_operacion", LocalDate.class),
+                        r.get("total", Integer.class)));
+    }
+
+    /** R-UIF-24 · los de un mes ya reportado que no estan en ningun reporte, del mas viejo al mas nuevo. */
+    public List<FueraDeReporte> fueraDeReporte(DSLContext dsl, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT registro_id, formulario, periodo, registrada_en, reporte_generado_en, count(*) OVER () AS total
+                          FROM cumplimiento.fn_uif_registros_fuera_de_reporte()
+                         ORDER BY registrada_en, registro_id LIMIT ?
+                        """,
+                        limite)
+                .map(r -> new FueraDeReporte(
+                        r.get("registro_id", UUID.class),
+                        r.get("formulario", String.class),
+                        r.get("periodo", String.class),
+                        r.get("registrada_en", OffsetDateTime.class),
+                        r.get("reporte_generado_en", OffsetDateTime.class),
                         r.get("total", Integer.class)));
     }
 

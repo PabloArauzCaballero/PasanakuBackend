@@ -14,7 +14,8 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -25,8 +26,6 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @DirtiesContext
 class CU11SalidasDePersonaKafkaTest extends BaseConRolReal {
-
-    private static final String TOPICO = "aportaya.cumplimiento.salidas_actualizadas";
 
     /** El registro lee {@code broker} recien al armar el contexto, que es despues de esto. */
     @DynamicPropertySource
@@ -39,9 +38,10 @@ class CU11SalidasDePersonaKafkaTest extends BaseConRolReal {
         broker = "localhost:9092";
     }
 
-    private static ProducerRecord<String, String> aviso(UUID evento, UUID usuario, boolean habilitadas, String cuando) {
+    private static ProducerRecord<String, String> aviso(
+            String origen, UUID evento, UUID usuario, boolean habilitadas, String cuando) {
         var r = new ProducerRecord<>(
-                TOPICO,
+                "aportaya." + origen + ".salidas_actualizadas",
                 UUID.randomUUID().toString(),
                 "{\"usuarioId\":\"%s\",\"habilitadas\":%s,\"decididaEn\":\"%s\"}"
                         .formatted(usuario, habilitadas, cuando));
@@ -66,10 +66,11 @@ class CU11SalidasDePersonaKafkaTest extends BaseConRolReal {
         }
     }
 
-    @Test
+    @ParameterizedTest(name = "reintento: decide {0}")
+    @ValueSource(strings = {"cumplimiento", "identidad"})
     @DisplayName(
             "reintento: por Kafka real, repetido: el retiro por HTTP se rechaza; al levantarse, el mismo pedido sale")
-    void puntaAPunta() throws Exception {
+    void puntaAPunta(String origen) throws Exception {
         UUID destino = cuentaDeCobroLista();
         UUID frena = UUID.randomUUID();
         UUID levanta = UUID.randomUUID();
@@ -82,8 +83,12 @@ class CU11SalidasDePersonaKafkaTest extends BaseConRolReal {
                 StringSerializer.class,
                 ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
                 StringSerializer.class))) {
-            productor.send(aviso(frena, persona, false, "2026-12-24T12:00:00Z")).get(30, TimeUnit.SECONDS);
-            productor.send(aviso(frena, persona, false, "2026-12-24T12:00:00Z")).get(30, TimeUnit.SECONDS);
+            productor
+                    .send(aviso(origen, frena, persona, false, "2026-12-24T12:00:00Z"))
+                    .get(30, TimeUnit.SECONDS);
+            productor
+                    .send(aviso(origen, frena, persona, false, "2026-12-24T12:00:00Z"))
+                    .get(30, TimeUnit.SECONDS);
             esperar(frena);
             var frenado = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
             assertThat(frenado.estado()).as(frenado.crudo()).isEqualTo(422);
@@ -92,7 +97,7 @@ class CU11SalidasDePersonaKafkaTest extends BaseConRolReal {
                     .doesNotContain("lista", "cumplimiento", "coincid", "uif");
 
             productor
-                    .send(aviso(levanta, persona, true, "2026-12-24T13:00:00Z"))
+                    .send(aviso(origen, levanta, persona, true, "2026-12-24T13:00:00Z"))
                     .get(30, TimeUnit.SECONDS);
             esperar(levanta);
             var sale = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));

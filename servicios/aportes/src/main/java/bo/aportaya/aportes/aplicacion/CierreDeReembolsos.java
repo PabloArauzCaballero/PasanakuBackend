@@ -170,7 +170,7 @@ final class CierreDeReembolsos {
             case ATENDIDO_POR_LA_REVERSA -> "Atendido por el reverso de la cuota";
             case "APORTE_YA_DEVUELTO" -> "Esa plata ya se devolvio por otra via";
             case "REEMBOLSO_REVERSADO" -> "Se reverso el reembolso";
-            case "SALDO_INSUFICIENTE" -> "El pago no llego a debitarse";
+            case "SALDO_INSUFICIENTE", "DEBITO_NO_APLICADO" -> "El pago no llego a debitarse";
             default -> "Se cerro sin devolver nada";
         };
     }

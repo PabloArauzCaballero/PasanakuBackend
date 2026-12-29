@@ -1,0 +1,11 @@
+$ corepack yarn test:front   -> 267 archivos, 1856 pruebas, 0 fallas  (15 nuevas: cribados.spec.ts)
+$ corepack yarn test:a11y    -> 108 pruebas, 0 fallas
+$ corepack yarn lint / typecheck -> TODO OK
+$ playwright test visual-cribados --workers=1 -> 54 passed (9 estados, 3 anchos, 2 temas, sin errores de consola ni desborde)
+  Miradas: bandeja, apagado, detalle, decidir, sin fuentes, por liberar. Van como adjunto del PR.
+BandejaDeCribadosRepositorioTest (base real, rol svc_cumplimiento)
+  PASS una coincidencia pasa de por resolver a por liberar y a cerrada; la pagina no repite ni saltea
+  PASS el detalle dice con que coincide y como, sin el documento ni la fecha de la persona, y deja rastro
+  PASS con una fuente caida dice que no pudo comparar, no que no coincide
+  PASS lo propio no esta en la bandeja ni en el detalle; un cursor a medias se rechaza
+CribadosDePersonasWebTest: 401, 403 (tambien con solo el cargo), 404, 400 y 200 PASS

@@ -247,9 +247,17 @@ ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN evaluacion_riesgo_url DRO
 ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN nit DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN responsable_id DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE cumplimiento.control_de_personas ALTER COLUMN aprobado_en DROP NOT NULL;
+ALTER TABLE cumplimiento.control_de_personas ALTER COLUMN aprobado_por DROP NOT NULL;
+ALTER TABLE cumplimiento.control_de_personas ALTER COLUMN encendido_desde DROP NOT NULL;
+ALTER TABLE cumplimiento.control_de_personas ALTER COLUMN propuesto_en DROP NOT NULL;
+ALTER TABLE cumplimiento.control_de_personas ALTER COLUMN propuesto_por DROP NOT NULL;
 ALTER TABLE cumplimiento.control_interno ALTER COLUMN responsable_id DROP NOT NULL;
+ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN decision_previa_id DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN documento_comparado DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN fuerza DROP NOT NULL;
+ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN fundamento DROP NOT NULL;
+ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN huella_coincidencias DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN liberado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN liberado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN listas_simuladas DROP NOT NULL;
@@ -380,6 +388,7 @@ ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN aprobado_por 
 ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN enviado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_operacion_sospechosa ALTER COLUMN numero_radicado DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN aprobado_por DROP NOT NULL;
+ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN formulario DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_en DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN generado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN hash_archivo DROP NOT NULL;
@@ -1040,6 +1049,7 @@ ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN transaccion_origen_id
 ALTER TABLE nucleo_financiero.reverso_transaccion ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.reverso_transaccion ALTER COLUMN transaccion_reverso_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.saldo_diario_billetera ALTER COLUMN hash_anterior DROP NOT NULL;
+ALTER TABLE nucleo_financiero.salidas_de_persona ALTER COLUMN plazo_decidido_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN orden_retiro_id DROP NOT NULL;

@@ -64,7 +64,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU143-13",
+        "codigo": "AP-CU143-19",
         "mensaje": "Coincidencia sin descartar",
         "detalle": {},
         "trazaId": "traza-liberarSalidasDePersona-rechazo"

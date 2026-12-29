@@ -3,7 +3,7 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
-import { formatearDia } from '@aportaya/ui/fecha/fecha'
+import { formatearDia, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import type { ControlDeOperaciones } from 'clientes/angular/cumplimiento'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { textosOperaciones } from '../textos-operaciones-uif'
@@ -41,6 +41,15 @@ const T = textosOperaciones.control
             </ul>
             @if (c.control.sinFormulario.length < c.control.totalSinFormulario) { <p>{{ t.primeras(c.control.sinFormulario.length, c.control.totalSinFormulario) }}</p> }
           }
+          @if (c.control.totalFueraDeReporte > 0) {
+            <ap-alerta tono="error" [titulo]="t.fueraDeReporte(c.control.totalFueraDeReporte)">{{ t.explicacionFueraDeReporte }}</ap-alerta>
+            <ul [attr.aria-label]="t.fueraDeReporte(c.control.totalFueraDeReporte)">
+              @for (o of c.control.fueraDeReporte; track o.registroId) {
+                <li><strong>{{ o.formulario }} · {{ o.periodo }}</strong> <span>{{ t.antiguedad(fecha(o.registradaEn), dias(o.registradaEn)) }}</span> <code>{{ o.registroId }}</code></li>
+              }
+            </ul>
+            @if (c.control.fueraDeReporte.length < c.control.totalFueraDeReporte) { <p>{{ t.primeras(c.control.fueraDeReporte.length, c.control.totalFueraDeReporte) }}</p> }
+          }
           @if (c.control.totalSinMedir > 0) {
             <ap-alerta tono="aviso" [titulo]="t.sinMedir(c.control.totalSinMedir)">{{ t.explicacionSinMedir }}</ap-alerta>
             <ul [attr.aria-label]="t.sinMedir(c.control.totalSinMedir)">
@@ -69,8 +78,10 @@ export class ControlDeOperacionesUif {
   readonly actualizar = output()
   protected readonly t = T
   protected readonly dia = formatearDia
+  protected readonly fecha = (iso: string) => formatearFecha(iso, false)
+  protected readonly dias = (iso: string) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000))
   protected readonly alDia = computed(() => {
     const c = this.carga()
-    return c.tipo === 'listo' && c.control.totalSinFormulario === 0 && c.control.totalSinMedir === 0
+    return c.tipo === 'listo' && c.control.totalSinFormulario === 0 && c.control.totalSinMedir === 0 && c.control.totalFueraDeReporte === 0
   })
 }

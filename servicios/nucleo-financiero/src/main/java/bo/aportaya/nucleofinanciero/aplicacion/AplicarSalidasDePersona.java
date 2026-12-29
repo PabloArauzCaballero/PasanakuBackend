@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import bo.aportaya.nucleofinanciero.infraestructura.SalidasDePersonaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -34,8 +35,14 @@ public class AplicarSalidasDePersona {
         DUPLICADO
     }
 
+    /** {@code decididaEn} se compara con lo ultimo de ese origen: cada servicio cuenta con su reloj. */
     public record SalidasActualizadas(
-            UUID eventoId, UUID correlationId, UUID usuarioId, boolean habilitadas, OffsetDateTime decididaEn) {}
+            UUID eventoId,
+            UUID correlationId,
+            OrigenDeSalidas origen,
+            UUID usuarioId,
+            boolean habilitadas,
+            OffsetDateTime decididaEn) {}
 
     private final Datos datos;
     private final SalidasDePersonaRepositorio salidas;
@@ -59,16 +66,19 @@ public class AplicarSalidasDePersona {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
             }
-            boolean aplicado = salidas.aplicar(
+            var cambio = salidas.aplicar(
                     dsl,
                     e.usuarioId(),
+                    e.origen(),
                     e.habilitadas(),
                     e.decididaEn(),
                     reloj.ahora().atOffset(ZoneOffset.UTC));
-            if (!aplicado) {
+            if (!cambio.aplicado()) {
                 return Resultado.ANTERIOR;
             }
-            plazos.avisar(dsl, e.usuarioId(), e.habilitadas(), e.decididaEn(), e.correlationId());
+            // Solo si cambio el total: con dos origenes, que uno la libere no reanuda nada mientras el otro la detenga.
+            cambio.plazoDecididoEn()
+                    .ifPresent(cuando -> plazos.avisar(dsl, e.usuarioId(), cambio.puede(), cuando, e.correlationId()));
             return Resultado.APLICADO;
         });
     }

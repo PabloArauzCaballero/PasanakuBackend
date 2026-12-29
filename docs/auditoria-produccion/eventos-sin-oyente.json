@@ -176,6 +176,10 @@
   }
  },
  "oyentes_sin_emisor": {
+  "identidad.salidas_actualizadas": {
+   "duena": "E17 · identidad",
+   "que_falta": "identidad todavia no lo emite (contratos/pactos/identidad-nucleo-financiero-salidas-actualizadas.json). Los oyentes de nucleo-financiero y entregas ya lo suman a lo que decide cumplimiento."
+  },
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
    "que_falta": "grupos sustituiría al administrador; ADR-072 redujo organizador y ya no lo emite."

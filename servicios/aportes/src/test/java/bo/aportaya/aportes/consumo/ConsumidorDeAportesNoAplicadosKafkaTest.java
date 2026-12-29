@@ -61,7 +61,7 @@ class ConsumidorDeAportesNoAplicadosKafkaTest {
                 .isEqualTo(pacto.path("ejemplo").path("pagoId").asText());
         assertThat(aviso.obligacionId().toString())
                 .isEqualTo(pacto.path("ejemplo").path("obligacionId").asText());
-        assertThat(aviso.motivo()).isEqualTo("SALDO_INSUFICIENTE");
+        assertThat(aviso.motivo()).isEqualTo("DEBITO_NO_APLICADO");
         // Lo que el consumidor exige esta declarado en el pacto, y el ejemplo lo trae todo.
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(pacto.path("ejemplo").has(campo.asText()))

@@ -7,9 +7,9 @@ clase: CribadoContraparte
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 15
-fk_salientes: 2
-fk_entrantes: 0
+columnas: 18
+fk_salientes: 3
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -29,11 +29,14 @@ append_only: false
 | `coincidencias` | SMALLINT | — | no | CK: >= 0 |
 | `fuerza` | VARCHAR(10) | — | sí | CK, NULL |
 | `documento_comparado` | BOOLEAN | — | sí | NULL |
+| `huella_coincidencias` | VARCHAR(64) | — | sí | NULL |
+| `decision_previa_id` | UUID | FK | sí | FK, NULL |
 | `versiones_listas` | VARCHAR(200) | — | no | — |
 | `listas_simuladas` | BOOLEAN | — | sí | NULL |
 | `solicitado_por` | VARCHAR(40) | — | no | — |
 | `resuelto_por` | UUID | FK | sí | FK, NULL |
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
+| `fundamento` | VARCHAR(1000) | — | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 
@@ -53,6 +56,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `decision_previa_id` | [[cribado_contraparte]] | 12 | sí | — |
 | `resuelto_por` | [[usuario]] | ↗ 01 | sí | [[cribado_contraparte.resuelto_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | sí | [[cribado_contraparte.usuario_id → usuario]] |
 
@@ -67,6 +71,10 @@ append_only: false
 > No guarda nombres ni documentos: solo el resultado y
 > que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
 > la resuelve un oficial de cumplimiento (R-UIF-14).
+> DESCARTE_VIGENTE: coincide con lo mismo que una persona ya
+> descarto (decision_previa_id) y nada cambio (R-UIF-27).
+> huella_coincidencias: resumen con clave de lo comparado; no
+> permite saber con quien coincidio.
 
 ## Ver también
 

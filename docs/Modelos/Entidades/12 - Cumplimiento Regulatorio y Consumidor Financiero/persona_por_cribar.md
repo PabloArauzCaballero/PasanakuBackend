@@ -7,7 +7,7 @@ clase: PersonaPorCribar
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 5
+columnas: 6
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -26,6 +26,7 @@ append_only: false
 | `verificacion_id` | UUID | UQ | no | UQ |
 | `pedido_en` | TIMESTAMPTZ | — | no | — |
 | `cribada_en` | TIMESTAMPTZ | IDX | sí | NULL, IDX |
+| `ya_operaba` | BOOLEAN | — | no | — |
 
 ## Notas del modelo
 

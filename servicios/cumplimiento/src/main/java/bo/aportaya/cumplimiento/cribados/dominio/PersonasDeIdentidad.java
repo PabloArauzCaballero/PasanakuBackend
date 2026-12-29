@@ -19,6 +19,11 @@ public interface PersonasDeIdentidad {
         }
     }
 
+    /** {@code false}: en este ambiente no hay con que preguntarle a identidad. */
+    default boolean configurada() {
+        return true;
+    }
+
     /** Ordenadas por identificador, a partir del siguiente a {@code ultimo}; menos de {@code limite} es la ultima pagina. */
     List<Persona> despuesDe(Optional<UUID> ultimo, int limite);
 

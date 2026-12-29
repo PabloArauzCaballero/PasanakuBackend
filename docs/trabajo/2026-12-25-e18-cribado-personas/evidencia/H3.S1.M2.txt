@@ -53,3 +53,9 @@ PASS TurnoRetenidoRepositorioTest · la orden que ya esta en el proveedor no se 
 PASS SalidasDePersonaPactoContratoTest · correcto: el ejemplo del pacto se lee tal cual
 PASS SalidasDePersonaPactoContratoTest · invalido: sin un campo exigido, con una fecha ilegible o con «false» como texto se rechaza
 spotlessCheck y testBarrido de entregas y el global: BUILD SUCCESSFUL
+
+--- El freno y el despacho de un retiro a la vez ---
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*' :servicios:nucleo-financiero:testBarrido
+BUILD SUCCESSFUL in 34s
+PASS SalidasFrenadasConcurrenciaRepositorioTest · concurrencia: el freno llega mientras un retiro autorizado se despacha; gana uno, y nunca queda a medias
+PASS SalidasFrenadasConcurrenciaRepositorioTest · concurrencia: una salida que espero el candado mientras se aplicaba el freno ya lo ve

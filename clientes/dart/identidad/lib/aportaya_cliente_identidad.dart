@@ -31,6 +31,7 @@ export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_c
 export 'package:aportaya_cliente_identidad/src/model/conflicto_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
+export 'package:aportaya_cliente_identidad/src/model/consulta_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/consumo_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/contacto_en_grupo.dart';
 export 'package:aportaya_cliente_identidad/src/model/correo_a_comprobar.dart';
@@ -117,7 +118,9 @@ export 'package:aportaya_cliente_identidad/src/model/permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_enrolamiento.dart';
 export 'package:aportaya_cliente_identidad/src/model/permisos_de_avisos_vigentes.dart';
 export 'package:aportaya_cliente_identidad/src/model/persona_de_solicitud_de_rol.dart';
+export 'package:aportaya_cliente_identidad/src/model/persona_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/persona_para_socio.dart';
+export 'package:aportaya_cliente_identidad/src/model/personas_para_cribado.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/recuperacion_asistida.dart';
 export 'package:aportaya_cliente_identidad/src/model/recuperacion_en_espera.dart';

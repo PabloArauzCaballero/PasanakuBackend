@@ -41,7 +41,7 @@ class SalidasFrenadasConcurrenciaRepositorioTest extends BaseDeSalidasFrenadas {
         assertThat(mientras(() -> despachar(frenada), () -> aplicar(a.usuario(), false, AYER.plusHours(2))))
                 .isEqualTo("hecho");
         assertThat(estadoDe(frenada)).isEqualTo("EN_PROCESO");
-        assertThat(rechazo(() -> pedirRetiro("100.00")).codigo().valor()).isEqualTo("AP-CU11-22");
+        assertThat(rechazo(() -> pedirRetiro("50.00")).codigo().valor()).isEqualTo("AP-CU11-22");
         transaccion.execute(t -> retiroCU.confirmarPago(frenada, contextoDe(a.usuario())));
         assertThat(estadoDe(frenada)).isEqualTo("PAGADA");
         assertThat(saldo()).isEqualTo("900.00");

@@ -13,6 +13,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.PlazosDePersonas;
+import bo.aportaya.nucleofinanciero.dominio.OrigenDeSalidas;
 import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
@@ -72,8 +73,8 @@ abstract class BaseDeSalidasFrenadas extends BaseDeAportes {
 
     static Resultado aplicar(UUID evento, UUID persona, boolean habilitadas, OffsetDateTime cuando) {
         var caso = casoDeUso();
-        return transaccion.execute(
-                t -> caso.aplicar(new SalidasActualizadas(evento, UUID.randomUUID(), persona, habilitadas, cuando)));
+        return transaccion.execute(t -> caso.aplicar(new SalidasActualizadas(
+                evento, UUID.randomUUID(), OrigenDeSalidas.CUMPLIMIENTO, persona, habilitadas, cuando)));
     }
 
     static Resultado aplicar(UUID persona, boolean habilitadas, OffsetDateTime cuando) {

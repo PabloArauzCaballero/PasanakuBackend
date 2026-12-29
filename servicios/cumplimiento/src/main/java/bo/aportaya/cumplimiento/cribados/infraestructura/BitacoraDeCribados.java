@@ -115,6 +115,45 @@ public class BitacoraDeCribados {
                 ahora);
     }
 
+    /** R-UIF-27 · cada vez que un descarte anterior se aplica a un cribado nuevo, y cual fue. Lo hace el sistema. */
+    public void descarteAplicado(DSLContext dsl, UUID cribadoId, UUID decisionPrevia, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_rol, origen, correlation_id, valor_nuevo, motivo, fecha_hora)
+                VALUES (?, ?, ?, 'CREACION', 'SISTEMA', 'TAREA_PROGRAMADA', ?,
+                        jsonb_build_object('resultado', 'DESCARTE_VIGENTE', 'decision_previa_id', ?::text),
+                        'R-UIF-27: rige el descarte anterior', ?::timestamptz)
+                """,
+                UUID.randomUUID(),
+                ENTIDAD,
+                cribadoId,
+                UUID.randomUUID(),
+                decisionPrevia.toString(),
+                ahora);
+    }
+
+    /** R-UIF-28 · quien propuso y quien aprobo que el control empiece a frenar. No nombra a ninguna persona cribada. */
+    public void control(DSLContext dsl, String paso, String fundamento, ContextoSesion ctx, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id,
+                     valor_nuevo, motivo, fecha_hora)
+                SELECT ?, 'control_de_personas', c.id, 'CAMBIO_CONFIGURACION', ?, ?, ?, ?,
+                       jsonb_build_object('paso', ?::text, 'fundamento', ?::text), 'R-UIF-28: dos personas', ?::timestamptz
+                  FROM cumplimiento.control_de_personas c
+                """,
+                UUID.randomUUID(),
+                actor(ctx),
+                ctx.rol(),
+                origen(ctx),
+                correlacion(ctx),
+                paso,
+                fundamento,
+                ahora);
+    }
+
     /** La segunda persona que libero las salidas, con su fundamento, en la misma transaccion. */
     public void liberacion(
             DSLContext dsl, UUID cribadoId, String fundamento, ContextoSesion ctx, OffsetDateTime ahora) {

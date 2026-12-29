@@ -1,0 +1,103 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "verCribadoDePersona",
+  "metodo": "get",
+  "ruta": "/cribados/personas/{cribadoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribado": {
+          "cribadoId": "5e39b902-6ce5-4dfc-82dc-d4fecb1f26fe",
+          "tipo": "PERSONA_NATURAL",
+          "persona": "persona",
+          "situacion": "POR_RESOLVER",
+          "resultado": "COINCIDENCIA_POTENCIAL",
+          "fuerza": "FUERTE",
+          "documentoComparado": true,
+          "frenada": true,
+          "creadoEn": "2026-01-15T10:30:00Z"
+        },
+        "usuarioId": "f1798800-90b8-43a4-81c1-5ba482325ba4",
+        "nombre": "nombre",
+        "versionesListas": "versionesListas",
+        "coincidencias": [
+          {
+            "nombreEnLista": "nombreEnLista",
+            "documento": "IGUAL",
+            "fecha": "IGUAL",
+            "fuerza": "FUERTE"
+          }
+        ],
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "fundamento": "fundamento",
+        "puedeResolver": true,
+        "puedeLiberar": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribado": {
+          "cribadoId": "5e39b902-6ce5-4dfc-82dc-d4fecb1f26fe",
+          "tipo": "PERSONA_NATURAL",
+          "persona": "persona",
+          "situacion": "POR_RESOLVER",
+          "resultado": "COINCIDENCIA_POTENCIAL",
+          "fuerza": "FUERTE",
+          "documentoComparado": false,
+          "frenada": false,
+          "creadoEn": "2026-01-15T10:30:00Z"
+        },
+        "usuarioId": "f1798800-90b8-43a4-81c1-5ba482325ba4",
+        "nombre": "nombre",
+        "versionesListas": "versionesListas",
+        "coincidencias": [],
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "fundamento": "fundamento",
+        "puedeResolver": false,
+        "puedeLiberar": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribado": {
+          "cribadoId": "5e39b902-6ce5-4dfc-82dc-d4fecb1f26fe",
+          "tipo": "PERSONA_NATURAL",
+          "persona": "persona",
+          "situacion": "POR_RESOLVER",
+          "resultado": "COINCIDENCIA_POTENCIAL",
+          "fuerza": "FUERTE",
+          "documentoComparado": true,
+          "frenada": true,
+          "creadoEn": "2026-01-15T10:30:00Z"
+        },
+        "usuarioId": "f1798800-90b8-43a4-81c1-5ba482325ba4",
+        "nombre": "nombre",
+        "versionesListas": "versionesListas",
+        "coincidencias": [
+          {
+            "nombreEnLista": "nombreEnLista",
+            "documento": "IGUAL",
+            "fecha": "IGUAL",
+            "fuerza": "FUERTE"
+          }
+        ],
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "fundamento": "fundamento",
+        "puedeResolver": true,
+        "puedeLiberar": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU40-01",
+        "mensaje": "Sin limite configurado",
+        "detalle": {},
+        "trazaId": "traza-verCribadoDePersona-rechazo"
+      }
+    }
+  }
+}

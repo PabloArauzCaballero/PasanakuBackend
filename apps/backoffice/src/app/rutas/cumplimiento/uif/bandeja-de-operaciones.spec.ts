@@ -26,13 +26,15 @@ const FORMULARIO = {
   registradaEn: '2026-12-01T16:00:05Z',
   declaracion: 'PENDIENTE',
 }
-const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
+const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [], totalFueraDeReporte: 0, fueraDeReporte: [] }
 const INCOMPLETO = {
   ...AL_DIA,
   totalSinFormulario: 1,
   totalSinMedir: 60,
   sinFormulario: [{ transaccionId: '41000000-0000-4000-8000-0000000000b1', formulario: 'ROG-03', fechaOperacion: '2026-12-02' }],
   sinMedir: [{ transaccionId: '41000000-0000-4000-8000-0000000000b2', motivo: 'PENDIENTE_TIPO_CAMBIO', moneda: 'BOB', fechaOperacion: '2026-12-03', recibidaEn: '2026-12-03T12:00:00Z' }],
+  totalFueraDeReporte: 2,
+  fueraDeReporte: [{ registroId: '41000000-0000-4000-8000-0000000000b3', formulario: 'PCC-01', periodo: '2026-11', registradaEn: new Date(Date.now() - 3 * 86_400_000).toISOString(), reporteGeneradoEn: '2026-12-02T12:00:00Z' }],
 }
 const abrir = () => montar(BandejaDeOperaciones, ['OPERACIONES_RELEVANTES_VER'], 'OFICIAL_CUMPLIMIENTO')
 
@@ -70,7 +72,7 @@ describe('BandejaDeOperaciones · CU-41 y CU-42', () => {
     http.expectOne(CONTROL).flush(INCOMPLETO)
     await asentar(fixture)
     const texto = textoDe(fixture)
-    for (const esperado of ['Falta 1 formulario', 'ROG-03', '60 operaciones sin medir', 'Falta la cotización del día', 'Se muestran las primeras 1 de 60.', 'No hay formularios con estos filtros.']) expect(texto).toContain(esperado)
+    for (const esperado of ['Falta 1 formulario', 'ROG-03', '60 operaciones sin medir', 'Falta la cotización del día', 'Se muestran las primeras 1 de 60.', '2 formularios quedaron fuera del reporte de su mes', 'PCC-01 · 2026-11', 'hace 3 días', 'Se muestran las primeras 1 de 2.', 'No hay formularios con estos filtros.']) expect(texto).toContain(esperado)
     expect(texto).not.toContain('Al día.')
   })
 

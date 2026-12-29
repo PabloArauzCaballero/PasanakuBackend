@@ -49,6 +49,8 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
     # Quien intervino en el expediente de un negocio, para los cuatro ojos de una coincidencia (E7, CU-143).
     publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    # Condicion 125: a quien se le pregunta que personas tienen un documento de las listas.
+    kyc: ${URL_KYC:http://kyc:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
@@ -158,6 +160,15 @@ cumplimiento:
     # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
     # cuentan siempre.
     umbral-similitud: 0.9
+    # Condicion 125: cribar personas en el alta y con cada lista nueva. Nace apagado. Encenderlo exige listas, la cuenta de
+    # servicio de cumplimiento y las rutas de identidad y kyc: con
+    # ellas ausentes nadie se cribaria y toda alta quedaria sin poder sacar dinero. Es obligatorio encenderlo antes de PRODUCCION.
+    personas:
+      habilitado: ${CRIBADO_PERSONAS_HABILITADO:false}
+    # R-UIF-27: la clave del resumen de cada coincidencia. Sale del almacen de secretos. Vacia, no se guarda el resumen y ningun
+    # descarte anterior se reutiliza: todo se revisa de nuevo. Cambiarla tiene ese mismo efecto, una vez.
+    huella:
+      clave: ${CRIBADO_HUELLA_CLAVE}
     # Cada cuanto se criba a quien todavia no se comparo con las listas vigentes, y de a cuantos.
     recorrido:
       cada: PT2M
