@@ -1,6 +1,7 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 22 / 23 — 95,7 %.**
+> **AVANCE: 28 / 31 — 90,3 %.** En rojo: `SalidasDeDineroContratoTest` y un caso de `CU139ConfirmacionDeCompraTest`
+> (ninguno es de la octava). Ver «Octava retomada (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -247,3 +248,68 @@ anular el cobro para destrabar: anularlo dice que la plata nunca entró.
   séptima sola falla igual.
 - **Falta:** probar lo anterior y aplicar incidentes (parche en `docs/trabajo/2026-12-28-incidentes-octava/`, sobre
   `e0a422605a`; choca con la séptima actual en 16 archivos) renumerando `R-SEG-32` y la versión 4.1.0 de `cumplimiento`.
+
+## Octava retomada (2026-12-29)
+
+Unida la séptima final `7831a185d` sin choques (`37118af7c`). Peldaño: `TESTED` para lo que corrió; lo que pide Kafka sigue
+`WRITTEN`. Sin Docker, navegador ni CI. Base sintética local `pasanaku_1224`.
+
+### Los puntos de publicidad
+
+El commit `6e55b814a4` nombra cinco; el sexto es la lectura de esta sesión (contrato del aviso nuevo).
+
+| Punto | Prueba | Resultado |
+|---|---|---|
+| P1 · anular el último cobro reabre la corrección | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest` | PASS; el caso Kafka de `CU114AvisosDeErpKafkaTest` no corrió |
+| P2 · comprobante fiscal, AP-CU114-19 | `CU114CondicionesDeCorreccionTest` | PASS tras corregir la prueba. Solo cubre el pedir, no el aprobar |
+| P3 · ALR-83 contada en el broker | `MedidorDeColasMuertasTest`, `ensayo_metricas.py`, contratos de alarmas | PASS; `LectorDeColasMuertasKafkaTest` no corrió |
+| P4 · ALR-84 correcciones sin confirmar | `CU114CondicionesDeCorreccionTest`, `ensayo_metricas.py` | PASS tras corregir severidad, nombre del procedimiento y prueba |
+| P5 · nota sobre cuenta ya anulada | `CU104CorreccionDePublicidadTest` (caso agregado) | PASS |
+| P6 · esquema y pacto de `erp.cuenta_de_publicidad_sin_cobros` | `CU114AvisosDeErpKafkaTest` | **No corrió** (Docker apagado) |
+
+Lo que estaba roto en lo escrito sin verificar: la prueba de `publicidad` no compilaba y pasaba de 300 líneas; ALR-84 tenía
+una severidad inexistente; dos pruebas nuevas fallaban; los criterios de CU-114 estaban en un bloque que dejaba sin leer el
+resto. `publicidad` pasa a **5.12.0**.
+
+### Salidas
+
+```text
+./gradlew --continue testClasses spotlessCheck testBarrido contractTest {publicidad,erp,auditoria}:{test,webTest,integrationTest}
+  testBarrido: 0 fallas en todos los módulos · spotlessCheck: sin fallas
+  publicidad  test 268/0 · webTest 262/0 · testBarrido 2/0 · integrationTest 692 con 38 fallas
+  erp         test 36/0 · webTest 77/0 · integrationTest 388 con 15 fallas
+  auditoria   test 145/0 · webTest 184/0 · integrationTest 236 con 26 fallas
+  comun-pruebas contractTest 102 con 1 falla (antes 3: las dos de ALR-84, corregidas)
+repetición sobre base recreada
+  publicidad integrationTest '*CU114*' '*CU18[67]*'   57 con 3 fallas: las tres de Kafka
+  erp integrationTest '*CU104*'                       47/0
+  con el search_path de la base: erp '*CU103TopeSembradoTest' 2/0 · auditoria semillas y catálogos 18/0
+ensayo_metricas.py (promtool 3.16 local, no el 3.1.0 de la imagen)   47 OK
+scripts/regenerar.sh   regeneró catálogos y operaciones.json (guardados)
+scripts/verificar_*.py  18 en 0 (frontend tras generar tokens.css)
+```
+
+El resto de las fallas de `integrationTest`, `contractTest` de los servicios (`ArranqueYRecorridoDelContratoTest`) y
+mensajería dice «Could not find a valid Docker environment» o viene de ese contexto ya fallido.
+
+### En rojo y no es de la octava
+
+- `SalidasDeDineroContratoTest`: sin declarar `garantia/proponerAnulacion`, `confirmarAnulacion`, `rechazarAnulacion` y
+  `publicidad/reclamarEntregaDeVenta`. La octava no cambia esos archivos: viene de la séptima (no se corrió sola).
+- `CU139ConfirmacionDeCompraTest`, «reintento con núcleo caído»: compara dos `Apartado` con el mismo texto y distinta
+  identidad. La octava no toca esos archivos; no se diagnosticó.
+
+### Incidentes: el parche no se aplicó
+
+`git apply --check` falla en 31 archivos; con `--3way` quedan 16 en conflicto (entre ellos `cumplimiento.yaml`,
+`ColasDeCumplimientoWeb.java`, `ConsultarMovimientosBilletera.java`, catálogos y `Restricciones.md`). Falta:
+1. Resolver esos 16 y regenerar catálogos, Postman y operaciones.
+2. Renumerar su `R-SEG-32`: la rama ya usa hasta `R-SEG-33`.
+3. Subir su contrato de `cumplimiento` a 4.2.0 (4.1.0 ya está usado).
+4. Correr sus pruebas (servidor, backoffice y e2e); ninguna se ejecutó.
+
+### No cubierto
+
+Todo lo de Kafka y Testcontainers; `ensayo_alarmas.sh` (pide Docker); pruebas de backoffice, `apps/web` y app tras la unión;
+navegador; despliegue. No se agregaron pruebas sobre otros servicios de la séptima. Los tres interruptores
+(`PUBLICIDAD_APROBAR_CORRECCIONES`, `ERP_FACTURAS_PUBLICIDAD_HABILITADO`, `PUBLICIDAD_RECLAMOS_HABILITADOS`) no se tocaron.

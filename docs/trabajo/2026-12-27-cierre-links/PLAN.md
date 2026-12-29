@@ -55,17 +55,17 @@
 ## H4 — Octava: cerrar los seis puntos de publicidad (retomado 2026-12-29)
 **CA:** dado el commit `6e55b814a4` (escrito sin verificar), cuando se corren sus pruebas sobre la séptima final, entonces cada
 punto tiene una prueba nombrada y un resultado literal. **DoD:** `testClasses`, `spotlessCheck`, `testBarrido`, `contractTest`,
-`test`/`webTest`/`integrationTest` de `publicidad`, `erp`, `auditoria` y mensajería, y `scripts/verificar_*.py`. **Estado:** EN CURSO
+`test`/`webTest`/`integrationTest` de `publicidad`, `erp`, `auditoria` y mensajería, y `scripts/verificar_*.py`. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Unir la séptima final `7831a185d` | sin choques | `git merge` | HECHO: `37118af7c` |
-| H4.S1.M2 | P1 · anular el último cobro reabre la corrección | la factura vuelve a admitirla | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest`, `CU114AvisosDeErpKafkaTest` | EN CURSO |
-| H4.S1.M3 | P2 · comprobante fiscal (AP-CU114-19) | se rechaza | `CU114CondicionesDeCorreccionTest` | EN CURSO |
-| H4.S1.M4 | P3 · ALR-83 contada en el broker | suena hasta que se atiende | `MedidorDeColasMuertasTest`, `ensayo_metricas.py`, `contractTest` | EN CURSO |
-| H4.S1.M5 | P4 · ALR-84 correcciones sin confirmar | la métrica sale de la base | `CU114CondicionesDeCorreccionTest`, `ensayo_metricas.py` | EN CURSO |
-| H4.S1.M6 | P5 · nota sobre cuenta ya anulada | atendida sin efecto | `CU104CorreccionDePublicidadTest` | EN CURSO |
-| H4.S1.M7 | P6 · contrato del aviso nuevo (pacto y esquema) | el consumidor cumple el pacto | `CU114AvisosDeErpKafkaTest`, `contractTest` | EN CURSO |
+| H4.S1.M2 | P1 · anular el último cobro reabre la corrección | la factura vuelve a admitirla | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest`, `CU114AvisosDeErpKafkaTest` | A MEDIAS: pasan las de base; el caso Kafka no corrió (Docker apagado) |
+| H4.S1.M3 | P2 · comprobante fiscal (AP-CU114-19) | se rechaza | `CU114CondicionesDeCorreccionTest` | HECHO |
+| H4.S1.M4 | P3 · ALR-83 contada en el broker | suena hasta que se atiende | `MedidorDeColasMuertasTest`, `ensayo_metricas.py`, `contractTest` | HECHO |
+| H4.S1.M5 | P4 · ALR-84 correcciones sin confirmar | la métrica sale de la base | `CU114CondicionesDeCorreccionTest`, `ensayo_metricas.py` | HECHO |
+| H4.S1.M6 | P5 · nota sobre cuenta ya anulada | atendida sin efecto | `CU104CorreccionDePublicidadTest` | HECHO |
+| H4.S1.M7 | P6 · contrato del aviso nuevo (pacto y esquema) | el consumidor cumple el pacto | `CU114AvisosDeErpKafkaTest`, `contractTest` | A MEDIAS: esquema y pacto escritos; el consumidor contra Kafka no corrió |
 | H4.S2.M1 | Incidentes: evaluar el parche | aplica limpio o queda escrito qué falta | `git apply --check` | HECHO: no aplica (ver reporte) |
 
 El commit original no enumera «seis»: nombra cinco (P1–P5). P6 es la lectura de esta sesión, a confirmar con quien lo pidió.
