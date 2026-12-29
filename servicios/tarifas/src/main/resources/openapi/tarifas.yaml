@@ -78,13 +78,13 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 6.7.0
+  version: 7.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    6.7.0 (2026-12-28) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
+    7.1.0 (2026-12-28) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
     `emitirFactura`: `montoIva` pasa a opcional; si viene y no coincide, 422 AP-CU32-05. Nueva `calcularImpuestos`
     (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. El IVA de una nota de
     credito es la parte proporcional del IVA de la factura que corrige.

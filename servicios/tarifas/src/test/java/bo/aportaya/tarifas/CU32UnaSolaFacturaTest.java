@@ -17,6 +17,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,12 @@ import org.junit.jupiter.api.Test;
 class CU32UnaSolaFacturaTest extends BaseDeTarifas {
 
     private static final int HILOS = 8;
+
+    /** Condicion 155: el IVA lo calcula el servidor con el metodo cargado; sin el, no se factura (AP-CU32-06). */
+    @BeforeEach
+    void cargarIva() {
+        facturacion.impuesto("IVA", "0.13");
+    }
 
     @AfterEach
     void limpiar() {

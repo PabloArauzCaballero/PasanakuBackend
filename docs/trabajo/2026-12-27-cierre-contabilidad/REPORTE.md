@@ -42,7 +42,7 @@ La lista original de P3 no está en ninguna rama; la reemplaza la revisión sobr
 ## Octava tanda: IVA calculado por el servidor
 Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `contractTest` y verificadores en verde.
 - El servidor calcula con el método cargado para la fecha y rechaza un IVA distinto; `montoIva` pasa a opcional; nueva
-  `calcularImpuestos` (contrato `tarifas` 6.7.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
+  `calcularImpuestos` (contrato `tarifas` 7.1.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
 - El redondeo de cada impuesto pasa de bancario a mitad hacia arriba.
 - La regla de una versión por día ya había entrado como R-TAR-32: no se duplicó.
 - La semilla de impuestos quedó como estaba en la rama (un `ON CONFLICT` frenado por R-TAR-32), no la de `352abb443b`.
