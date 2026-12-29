@@ -1,11 +1,15 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Corregida;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.DiaSinCotizacion;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.FueraDeReporte;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.MedidoDeNuevo;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinFormulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
 import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio.Filtro;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -19,6 +23,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * ({@code OPERACIONES_RELEVANTES_VER}) lo exige la pagina y la politica de fila lo respalda.
  *
  * <p>Leer un formulario es leer datos financieros de una persona: cada pagina deja una fila de rastro por persona vista, en
- * la misma transaccion (regla 90.2.7). El control no nombra personas ni importes, asi que no deja rastro por persona.
+ * la misma transaccion (regla 90.2.7). El control no nombra personas; de lo vuelto a medir trae importes, y por eso esa parte
+ * tambien lo deja.
  */
 @Service
 public class ConsultarFormulariosDeOperaciones {
@@ -40,18 +47,24 @@ public class ConsultarFormulariosDeOperaciones {
 
     private final Datos datos;
     private final FormulariosDeOperacionesRepositorio operaciones;
+    private final MedicionCorregidaRepositorio correcciones;
     private final Reloj reloj;
     private final int diasRevisados;
+    private final int vigenciaEnDias;
 
     public ConsultarFormulariosDeOperaciones(
             Datos datos,
             FormulariosDeOperacionesRepositorio operaciones,
+            MedicionCorregidaRepositorio correcciones,
             Reloj reloj,
-            @Value("${cumplimiento.umbrales-uif.dias-de-control}") int diasRevisados) {
+            @Value("${cumplimiento.umbrales-uif.dias-de-control}") int diasRevisados,
+            @Value("${cumplimiento.umbrales-uif.cotizacion.vigencia-dias}") int vigenciaEnDias) {
         this.datos = datos;
         this.operaciones = operaciones;
+        this.correcciones = correcciones;
         this.reloj = reloj;
         this.diasRevisados = diasRevisados;
+        this.vigenciaEnDias = vigenciaEnDias;
     }
 
     @Transactional
@@ -74,26 +87,40 @@ public class ConsultarFormulariosDeOperaciones {
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA);
         List<Formulario> items = datos.conContexto(ctx, dsl -> {
             var leidos = operaciones.formularios(dsl, filtro);
-            leidos.stream()
-                    .map(Formulario::titularId)
-                    .distinct()
-                    .forEach(titular -> RastroDeLectura.registrar(
-                            dsl,
-                            ctx.usuarioId(),
-                            titular,
-                            "HISTORIAL_PAGOS",
-                            "CU-41: control de cumplimiento (deber de reserva: sin contenido)",
-                            ipOrigen,
-                            ahora));
+            dejarRastro(dsl, leidos.stream().map(Formulario::titularId), ctx, ipOrigen, ahora);
             return leidos;
         });
         Optional<Formulario> ultimo = items.size() == p.limite() ? Optional.of(items.getLast()) : Optional.empty();
         return new Pagina(items, ultimo.map(Formulario::registradaEn), ultimo.map(Formulario::id));
     }
 
+    private static void dejarRastro(
+            DSLContext dsl, Stream<UUID> titulares, ContextoSesion ctx, String ipOrigen, OffsetDateTime ahora) {
+        titulares
+                .distinct()
+                .forEach(titular -> RastroDeLectura.registrar(
+                        dsl,
+                        ctx.usuarioId(),
+                        titular,
+                        "HISTORIAL_PAGOS",
+                        "CU-41: control de cumplimiento (deber de reserva: sin contenido)",
+                        ipOrigen,
+                        ahora));
+    }
+
+    /**
+     * Lo que Tesoreria necesita para saber si hace falta cargar una cotizacion: cuantas esperan y de que dias. Se cuenta con rol
+     * de sistema porque quien pregunta no ve las operaciones; solo salen numeros por dia.
+     */
     @Transactional(readOnly = true)
-    public Control control(ContextoSesion ctx) {
-        LocalDate hasta = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA).toLocalDate();
+    public List<DiaSinCotizacion> sinCotizacion(ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> operaciones.sinCotizacion(dsl)));
+    }
+
+    @Transactional
+    public Control control(ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA);
+        LocalDate hasta = ahora.toLocalDate();
         LocalDate desde = hasta.minusDays(diasRevisados);
         return datos.conContexto(ctx, dsl -> {
             var sinFormulario = operaciones.sinFormulario(dsl, desde, hasta, DETALLE_DEL_CONTROL);
@@ -102,6 +129,16 @@ public class ConsultarFormulariosDeOperaciones {
             LocalDate corte = vigencia.orElse(LocalDate.EPOCH);
             var sinMedir = operaciones.sinMedir(dsl, corte, DETALLE_DEL_CONTROL);
             var fueraDeReporte = operaciones.fueraDeReporte(dsl, DETALLE_DEL_CONTROL);
+            var corregidas = correcciones.corregidas(dsl, DETALLE_DEL_CONTROL);
+            var medidos = correcciones.medidosDeNuevo(dsl, DETALLE_DEL_CONTROL);
+            dejarRastro(
+                    dsl,
+                    Stream.concat(
+                            corregidas.stream().map(Corregida::titularId),
+                            medidos.stream().map(MedidoDeNuevo::titularId)),
+                    ctx,
+                    ipOrigen,
+                    ahora);
             return new Control(
                     desde,
                     hasta,
@@ -112,7 +149,12 @@ public class ConsultarFormulariosDeOperaciones {
                     sinFormulario,
                     sinMedir,
                     fueraDeReporte.isEmpty() ? 0 : fueraDeReporte.getFirst().total(),
-                    fueraDeReporte);
+                    fueraDeReporte,
+                    correcciones.porVolverAMedir(dsl, vigenciaEnDias),
+                    corregidas.isEmpty() ? 0 : corregidas.getFirst().total(),
+                    corregidas,
+                    medidos.isEmpty() ? 0 : medidos.getFirst().total(),
+                    medidos);
         });
     }
 
@@ -138,5 +180,10 @@ public class ConsultarFormulariosDeOperaciones {
             List<SinFormulario> sinFormulario,
             List<SinMedir> sinMedir,
             int totalFueraDeReporte,
-            List<FueraDeReporte> fueraDeReporte) {}
+            List<FueraDeReporte> fueraDeReporte,
+            int porVolverAMedir,
+            int totalCorregidas,
+            List<Corregida> corregidas,
+            int totalMedidosDeNuevo,
+            List<MedidoDeNuevo> medidosDeNuevo) {}
 }

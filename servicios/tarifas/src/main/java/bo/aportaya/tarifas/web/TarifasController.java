@@ -13,8 +13,13 @@ import bo.aportaya.tarifas.aplicacion.ConsultarTarifarios;
 import bo.aportaya.tarifas.web.generado.TarifasApi;
 import bo.aportaya.tarifas.web.generado.modelo.CostoDeProveedor;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucionDePropuesta;
+import bo.aportaya.tarifas.web.generado.modelo.CotizacionManual;
+import bo.aportaya.tarifas.web.generado.modelo.CotizacionesDelDolar;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaAutorizacionCotizacionManual;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaSegmento;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaVersionParametro;
@@ -30,7 +35,6 @@ import bo.aportaya.tarifas.web.generado.modelo.SalidaSegmento;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaSegmentoAplicado;
 import bo.aportaya.tarifas.web.generado.modelo.TarifarioVigente;
 import bo.aportaya.tarifas.web.generado.modelo.VersionDeParametro;
-import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -59,6 +63,7 @@ public class TarifasController implements TarifasApi {
     private final SesionDeLaPeticion sesion;
     private final ParametrosWeb parametros;
     private final PropuestasWeb propuestas;
+    private final CotizacionesDelDolarWeb cotizaciones;
 
     public TarifasController(
             ConsultarTarifarioVigente vigentes,
@@ -69,7 +74,8 @@ public class TarifasController implements TarifasApi {
             ConsultarCostosDeProveedor costos,
             SesionDeLaPeticion sesion,
             ParametrosWeb parametros,
-            PropuestasWeb propuestas) {
+            PropuestasWeb propuestas,
+            CotizacionesDelDolarWeb cotizaciones) {
         this.vigentes = vigentes;
         this.historial = historial;
         this.cu34 = cu34;
@@ -79,6 +85,7 @@ public class TarifasController implements TarifasApi {
         this.sesion = sesion;
         this.parametros = parametros;
         this.propuestas = propuestas;
+        this.cotizaciones = cotizaciones;
     }
 
     /**
@@ -199,30 +206,10 @@ public class TarifasController implements TarifasApi {
     public ResponseEntity<SalidaLiquidacion> cerrarLiquidacion(String periodo, EntradaLiquidacion cuerpo) {
         Traza.marcarCasoDeUso("CU-35", periodo);
 
-        var salida = cu35.cerrar(
-                new CU35CerrarLiquidacion.EntradaLiquidacion(
-                        periodo,
-                        cuerpo.getDiasSinCerrar(),
-                        cuerpo.getExcepcionesAbiertas(),
-                        new BigDecimal(cuerpo.getSaldoDeLaCuentaDeIngresos()),
-                        // Opcional (contrato 1.1.0); desde 1.2.0 (P-27) elige la liquidacion de esa moneda. Fuera de
-                        // las
-                        // monedas del mes, 400 AP-VAL-01; ausente en un mes con varias, 422 AP-CU35-06.
-                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
-                sesion.actual());
-
-        var respuesta = new SalidaLiquidacion();
-        respuesta.setLiquidacionId(salida.liquidacionId());
-        respuesta.setPeriodo(salida.periodo());
-        respuesta.setTotalCobrado(MapeoDeTarifas.importe(salida.totalCobrado()));
-        respuesta.setIngresoNeto(MapeoDeTarifas.importe(salida.ingresoNeto()));
-        // Requerida y nullable: la de esta liquidacion; null solo en un mes sin movimientos o anterior a 1.1.0.
-        respuesta.setMoneda(salida.moneda() == null ? null : SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
-        respuesta.setCuadraContraMayor(salida.cuadraContraMayor());
-        respuesta.setYaExistia(salida.yaExistia());
+        var salida = cu35.cerrar(MapeoDeLiquidacion.aCerrar(periodo, cuerpo), sesion.actual());
 
         var estado = salida.yaExistia() ? HttpStatus.OK : HttpStatus.CREATED;
-        return ResponseEntity.status(estado).body(respuesta);
+        return ResponseEntity.status(estado).body(MapeoDeLiquidacion.cerrada(salida));
     }
 
     /** Sistemas › Proveedores: el costo real de cada proveedor en un periodo, por moneda. */
@@ -280,5 +267,32 @@ public class TarifasController implements TarifasApi {
     public ResponseEntity<VersionDeParametro> rechazarVersionDeParametro(
             UUID versionId, UUID idempotencyKey, EntradaRechazoVersionParametro cuerpo) {
         return ResponseEntity.ok(parametros.rechazar(versionId, cuerpo));
+    }
+
+    // Condicion 102: pedir y resolver con el mismo permiso; la segunda firma tiene que ser de otra persona.
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionesDelDolar> consultarCotizacionesDelDolar() {
+        return ResponseEntity.ok(cotizaciones.panorama());
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> pedirCotizacionManual(UUID idempotencyKey, EntradaCotizacionManual cuerpo) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cotizaciones.pedir(idempotencyKey, cuerpo));
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> autorizarCotizacionManual(
+            UUID cotizacionId, UUID idempotencyKey, EntradaAutorizacionCotizacionManual cuerpo) {
+        return ResponseEntity.ok(cotizaciones.autorizar(cotizacionId, cuerpo.getMotivo()));
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> rechazarCotizacionManual(
+            UUID cotizacionId, UUID idempotencyKey, EntradaRechazoCotizacionManual cuerpo) {
+        return ResponseEntity.ok(cotizaciones.rechazar(cotizacionId, cuerpo.getMotivo()));
     }
 }

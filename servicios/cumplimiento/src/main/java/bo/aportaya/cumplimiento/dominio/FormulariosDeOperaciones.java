@@ -28,6 +28,35 @@ public interface FormulariosDeOperaciones {
             OffsetDateTime registradaEn,
             String declaracion) {}
 
+    /** Las dos medidas de una operacion cuya cotizacion se corrigio (R-UIF-23). El titular sale solo para el rastro. */
+    record Corregida(
+            UUID transaccionId,
+            UUID titularId,
+            LocalDate fecha,
+            BigDecimal antesUsd,
+            BigDecimal ahoraUsd,
+            BigDecimal cambioAntes,
+            BigDecimal cambioAhora,
+            OffsetDateTime medidaAntesEn,
+            OffsetDateTime corregidaEn,
+            int total) {}
+
+    /** Un formulario ya generado y lo que da con la medida corregida. */
+    record MedidoDeNuevo(
+            UUID registroId,
+            UUID titularId,
+            String formulario,
+            String periodo,
+            BigDecimal antesUsd,
+            BigDecimal ahoraUsd,
+            BigDecimal umbralUsd,
+            boolean alcanza,
+            OffsetDateTime medidoEn,
+            int total) {}
+
+    /** Cuantas operaciones de ese dia esperan una cotizacion. */
+    record DiaSinCotizacion(LocalDate fecha, int cuantas) {}
+
     record SinFormulario(UUID transaccionId, String formulario, LocalDate fecha, int total) {}
 
     record SinMedir(

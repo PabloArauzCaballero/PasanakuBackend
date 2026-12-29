@@ -661,6 +661,8 @@ APPEND_ONLY = {
     "registro_operacion_relevante", "evento_riesgo_operativo",
     # 2026-12-25 · R-UIF-24: que registros entraron en cada reporte; se escribe al generarlo y no cambia.
     "registro_en_reporte",
+    # 2026-12-25 (R-UIF-23): la medida vieja y la nueva de una cotizacion corregida.
+    "medicion_corregida_uif", "formulario_medido_de_nuevo_uif",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
@@ -930,6 +932,7 @@ OVERRIDES = {
     "control_id": "control_interno",
     "umbral_reporte_id": "umbral_reporte_uif",
     "operacion_inicio_ventana_id": "registro_operacion_relevante",
+    "registro_operacion_id": "registro_operacion_relevante", "corrige_id": "cotizacion_manual",
     "declaracion_origen_fondos_id": "declaracion_origen_fondos",
     "propietario_id": "usuario", "custodio_id": "usuario",
     "responsable_id": "usuario", "analista_id": "usuario",

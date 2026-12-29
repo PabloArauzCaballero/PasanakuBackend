@@ -41,7 +41,7 @@ class CU41RechazosTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal(monto),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -162,7 +162,6 @@ class CU41RechazosTest extends BaseDeCumplimiento {
         // el año que viene daria otro monto.
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         UUID cuentaBob = uif.cuentaBilletera(usuario, "BOB");
-        uif.tipoDeCambio("BOB", "0.143678");
         UUID tx = uif.transaccionConUmbralApagado(umbralId, cuentaBob, "6960.00", "BOB", "RECARGA", ahora);
 
         assertThatThrownBy(() -> transaccion.execute(t -> pccCU.registrar(

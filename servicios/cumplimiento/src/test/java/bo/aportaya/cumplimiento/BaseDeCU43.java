@@ -73,7 +73,7 @@ abstract class BaseDeCU43 extends BaseDeCumplimiento {
                             "CARGA_BILLETERA",
                             new BigDecimal("1500.00"),
                             "USD",
-                            BigDecimal.ONE,
+                            null,
                             BigDecimal.ZERO,
                             null,
                             fechaDelPeriodo.minusDays(2),

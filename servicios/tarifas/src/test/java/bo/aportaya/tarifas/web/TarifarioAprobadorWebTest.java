@@ -72,6 +72,9 @@ class TarifarioAprobadorWebTest {
     @MockitoBean
     private ParametrosWeb parametrosWeb;
 
+    @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
     private static String cuerpo(String aprobador) {
         String campo = aprobador == null ? "" : "\"aprobadoPor\":\"" + aprobador + "\",";
         return BASE.formatted(campo, "ab".repeat(32));

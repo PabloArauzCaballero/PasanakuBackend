@@ -379,6 +379,11 @@ ALTER TABLE cumplimiento.factor_riesgo_evaluado
   ADD CONSTRAINT fk_factor_riesgo_evaluado_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.formulario_medido_de_nuevo_uif DROP CONSTRAINT IF EXISTS fk_formulario_medido_de_nuevo_uif_registro_operacion_id;
+ALTER TABLE cumplimiento.formulario_medido_de_nuevo_uif
+  ADD CONSTRAINT fk_formulario_medido_de_nuevo_uif_registro_operacion_id
+  FOREIGN KEY (registro_operacion_id) REFERENCES cumplimiento.registro_operacion_relevante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.freno_de_salidas DROP CONSTRAINT IF EXISTS fk_freno_de_salidas_liberado_por;
 ALTER TABLE cumplimiento.freno_de_salidas
   ADD CONSTRAINT fk_freno_de_salidas_liberado_por

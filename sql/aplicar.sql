@@ -324,6 +324,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/tarifa_congelada_grupo.sql
 \ir 10_tablas/11_tarifas_comisiones/parametro_financiero.sql
 \ir 10_tablas/11_tarifas_comisiones/version_parametro.sql
+\ir 10_tablas/11_tarifas_comisiones/cotizacion_manual.sql
 \ir 10_tablas/11_tarifas_comisiones/parametro_congelado_grupo.sql
 \ir 10_tablas/11_tarifas_comisiones/simulacion_tarifa.sql
 \ir 10_tablas/11_tarifas_comisiones/cambio_tarifario.sql
@@ -362,6 +363,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/umbral_reporte_uif.sql
 \ir 10_tablas/12_cumplimiento_asfi/registro_operacion_relevante.sql
 \ir 10_tablas/12_cumplimiento_asfi/operacion_evaluada_uif.sql
+\ir 10_tablas/12_cumplimiento_asfi/medicion_corregida_uif.sql
+\ir 10_tablas/12_cumplimiento_asfi/formulario_medido_de_nuevo_uif.sql
 \ir 10_tablas/12_cumplimiento_asfi/catalogo_reporte_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/reporte_regulatorio.sql
 \ir 10_tablas/12_cumplimiento_asfi/registro_en_reporte.sql

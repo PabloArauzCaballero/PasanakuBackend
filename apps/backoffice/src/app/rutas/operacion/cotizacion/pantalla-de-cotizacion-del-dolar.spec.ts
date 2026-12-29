@@ -1,0 +1,139 @@
+import type { HttpTestingController } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { desvioLegible, legible, normalizar, validarPedido, type CotizacionesDelDolar } from '../dominio/cu30-cotizacion-del-dolar'
+import { SIN_MEDIR, URL, boton, datos, escribir, estable, manual, montar, preparar, raiz, texto, tocar } from './apoyo-de-pruebas'
+import { PantallaDeCotizacionDelDolar } from './pantalla-de-cotizacion-del-dolar'
+import { textosCotizacion as T } from './textos-cotizacion'
+
+/** Condición 102 · ver la cotización, pedir una y resolverla. */
+describe('PantallaDeCotizacionDelDolar [UI con API simulada]', () => {
+  let http: HttpTestingController
+
+  beforeEach(() => {
+    http = preparar()
+  })
+
+  it('correcto: muestra la oficial y hasta cuándo sirve; con una vigente no avisa nada', async () => {
+    const f = await montar(datos([]))
+    expect(texto(f)).toContain('12,10')
+    expect(texto(f)).not.toContain(T.consecuencia)
+    expect(texto(f)).toContain(T.vacio)
+  })
+
+  it('límite: vencida o sin ninguna, dice que las operaciones quedan sin medir', async () => {
+    expect(texto(await montar(datos([], '2020-01-01')))).toContain(T.vencida)
+    const f = await montar({ cargadas: [] } as unknown as CotizacionesDelDolar)
+    expect(texto(f)).toContain(T.sinOficial)
+    expect(texto(f)).toContain(T.consecuencia)
+    expect(texto(f)).not.toContain(T.vencida)
+  })
+
+  it('correcto: pide con la coma de acá, una sola vez y con clave de idempotencia', async () => {
+    const f = await montar(datos([]))
+    await tocar(f, T.pedir)
+    await escribir(f, T.campos.fecha, '2026-12-24')
+    await escribir(f, T.campos.valor, '6,97')
+    await escribir(f, T.campos.fuente, 'Boletín impreso')
+    await escribir(f, T.campos.enlace, 'https://ejemplo.invalid/b')
+    boton(f, T.enviar)[0]!.click()
+    boton(f, T.enviar)[0]?.click()
+    const pedido = http.expectOne({ method: 'POST', url: URL })
+    expect(pedido.request.body).toEqual({ fecha: '2026-12-24', bolivianosPorDolar: '6.97', fuenteNombre: 'Boletín impreso', fuenteUrl: 'https://ejemplo.invalid/b' })
+    expect(pedido.request.headers.has('Idempotency-Key')).toBe(true)
+    pedido.flush(manual())
+    http.expectOne(URL).flush(datos([manual({ laPediVos: true })]))
+    await estable(f)
+    expect(texto(f)).toContain(T.pedida)
+    expect(texto(f)).toContain(T.laPediste)
+    expect(boton(f, T.autorizar)).toHaveLength(0)
+  })
+
+  it('inválido: marca cada campo y no llama; el rechazo del servidor queda en la fecha y lo escrito no se pierde', async () => {
+    const f = await montar(datos([]))
+    await tocar(f, T.pedir)
+    await tocar(f, T.enviar)
+    for (const e of [T.errores.bolivianosPorDolar, T.errores.fuenteNombre, T.errores.fuenteUrl]) expect(texto(f)).toContain(e)
+    http.expectNone({ method: 'POST', url: URL })
+    await escribir(f, T.campos.valor, '6,97')
+    await escribir(f, T.campos.fuente, 'Boletín impreso')
+    await escribir(f, T.campos.enlace, 'https://ejemplo.invalid/b')
+    await tocar(f, T.enviar)
+    http.expectOne({ method: 'POST', url: URL }).flush({ codigo: 'AP-CU30-08', mensaje: 'x', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await estable(f)
+    expect(texto(f)).toContain('Ese día ya tiene la cotización oficial')
+    expect([...raiz(f).querySelectorAll('input')].map((i) => i.value)).toContain('6,97')
+  })
+
+  it('correcto: otra persona autoriza después de confirmar', async () => {
+    const f = await montar(datos([manual()]))
+    await tocar(f, T.autorizar)
+    expect(texto(f)).toContain('Abrí la fuente y compará')
+    await tocar(f, T.autorizar, boton(f, T.autorizar).length - 1)
+    const firma = http.expectOne({ method: 'POST', url: `${URL}/c-1/autorizacion` })
+    expect(firma.request.body).toEqual({})
+    firma.flush(manual({ estado: 'AUTORIZADA' }))
+    http.expectOne(URL).flush(datos([manual({ estado: 'AUTORIZADA', resueltaEn: '2026-12-24T13:00:00Z' })]))
+    await estable(f)
+    expect(texto(f)).toContain(T.autorizada)
+    expect([...raiz(f).querySelectorAll('.lista button')].map((b) => b.textContent?.trim())).toEqual([T.corregir])
+  })
+
+  it('inválido: el rechazo exige motivo; si otra persona resolvió antes, lo dice y actualiza', async () => {
+    const f = await montar(datos([manual()]))
+    await tocar(f, T.rechazar)
+    await tocar(f, T.rechazar, boton(f, T.rechazar).length - 1)
+    expect(texto(f)).toContain(T.motivoCorto)
+    await escribir(f, T.motivo, 'No coincide con el boletín')
+    await tocar(f, T.rechazar, boton(f, T.rechazar).length - 1)
+    const pedido = http.expectOne({ method: 'POST', url: `${URL}/c-1/rechazo` })
+    expect(pedido.request.body).toEqual({ motivo: 'No coincide con el boletín' })
+    pedido.flush({ codigo: 'AP-CU30-11', mensaje: 'x', trazaId: 't' }, { status: 422, statusText: 'x' })
+    http.expectOne(URL).flush(datos([manual({ estado: 'AUTORIZADA' })]))
+    await estable(f)
+    expect(texto(f)).toContain('Otra persona ya resolvió ese pedido')
+  })
+
+  it('sin medir: dice cuántas y de qué días, y que no hay ninguna cuando no hay', async () => {
+    const f = await montar(datos([]), { total: 3, dias: [{ fecha: '2026-12-23', cuantas: 2 }, { fecha: '2026-12-24', cuantas: 1 }] })
+    expect(texto(f)).toContain('3 operaciones esperan una cotización')
+    expect(raiz(f).querySelectorAll('.dias li')).toHaveLength(2)
+    expect(texto(await montar(datos([])))).toContain(T.sinMedir.ninguna)
+  })
+
+  it('sin medir: si no se puede contar, el resto funciona y se puede volver a contar', async () => {
+    const f = TestBed.createComponent(PantallaDeCotizacionDelDolar)
+    f.detectChanges()
+    http.expectOne(URL).flush(datos([]))
+    http.expectOne(SIN_MEDIR).flush({}, { status: 503, statusText: 'x' })
+    await estable(f)
+    expect(texto(f)).toContain(T.sinMedir.error)
+    expect(boton(f, T.pedir)).toHaveLength(1)
+    await tocar(f, T.sinMedir.reintentar)
+    http.expectOne(SIN_MEDIR).flush({ total: 1, dias: [{ fecha: '2026-12-24', cuantas: 1 }] })
+    await estable(f)
+    expect(texto(f)).toContain('1 operación espera una cotización')
+  })
+
+  it('error al cargar: ofrece volver a intentar', async () => {
+    const f = TestBed.createComponent(PantallaDeCotizacionDelDolar)
+    f.detectChanges()
+    http.expectOne(URL).flush({ codigo: 'AP-INT-01', mensaje: 'x', trazaId: 't' }, { status: 500, statusText: 'x' })
+    await estable(f)
+    await tocar(f, 'Volver a intentar')
+    http.expectOne(URL).flush(datos([]))
+    await estable(f)
+    expect(texto(f)).toContain('12,10')
+  })
+
+  it('dominio: normaliza, valida y muestra el valor sin ceros de relleno', () => {
+    expect(legible('6.970000')).toBe('6,97')
+    expect(legible('7')).toBe('7,00')
+    expect(desvioLegible('-90.00')).toBe('90 % por debajo')
+    expect(desvioLegible('10.50')).toBe('10,50 % por encima')
+    expect(legible('6.912345')).toBe('6,912345')
+    const p = normalizar({ fecha: '2026-12-24', bolivianosPorDolar: ' 6,97 ', fuenteNombre: ' abc ', fuenteUrl: 'http://x' })
+    expect(validarPedido(p, T.errores)).toEqual({ fuenteUrl: T.errores.fuenteUrl })
+    expect(validarPedido({ ...p, bolivianosPorDolar: '0.00', fuenteUrl: 'https://x' }, T.errores)).toEqual({ bolivianosPorDolar: T.errores.bolivianosPorDolar })
+  })
+})

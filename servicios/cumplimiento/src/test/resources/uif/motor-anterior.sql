@@ -1,5 +1,13 @@
 -- El motor de umbrales que vivia en la base hasta la etapa 2 (R-UIF-02, R-UIF-03), congelado solo para la prueba de
 -- equivalencia CU41EquivalenciaTest. No es parte del esquema.
+-- La prueba compara solo operaciones en dólares: la conversión de otra moneda ya no vive en la base (R-UIF-04).
+CREATE OR REPLACE FUNCTION fn_fx_a_usd(p_monto NUMERIC, p_moneda CHAR(3), p_fecha DATE,
+                                       OUT monto_usd NUMERIC, OUT tipo_cambio NUMERIC) AS $$
+BEGIN
+  IF p_moneda <> 'USD' THEN RAISE EXCEPTION 'solo dólares'; END IF;
+  monto_usd := p_monto; tipo_cambio := 1;
+END $$ LANGUAGE plpgsql IMMUTABLE;
+
 -- Titular de la operación: dueño de la cuenta debitada
 CREATE OR REPLACE FUNCTION fn_uif_titular(p_transaccion UUID) RETURNS UUID AS $$
 DECLARE v_usuario UUID;

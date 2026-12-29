@@ -112,24 +112,6 @@ class FixturaDeUif {
         }
     }
 
-    /**
-     * La cotizacion del dia.
-     *
-     * <p>Sin ella {@code fn_fx_a_usd} corta cualquier operacion en moneda distinta de
-     * dolares, y con razon: un umbral que no se puede convertir no se puede reportar
-     * (R-UIF-04).
-     */
-    void tipoDeCambio(String origen, String cotizacion) {
-        dsl.execute(
-                """
-                INSERT INTO catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), ?, 'USD', current_date, ?::numeric, 'MANUAL', now())
-                ON CONFLICT DO NOTHING
-                """,
-                origen,
-                cotizacion);
-    }
-
     UUID catalogoDeReporte(String codigo, String organismo, int plazoDias) {
         UUID id = UUID.randomUUID();
         dsl.execute(

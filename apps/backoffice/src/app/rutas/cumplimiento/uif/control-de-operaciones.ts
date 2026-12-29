@@ -6,6 +6,7 @@ import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { formatearDia, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import type { ControlDeOperaciones } from 'clientes/angular/cumplimiento'
 import type { ErrorTraducido } from '../../../nucleo/errores'
+import { MedicionesCorregidas } from './mediciones-corregidas'
 import { textosOperaciones } from '../textos-operaciones-uif'
 
 export type CargaDelControl = { tipo: 'cargando' } | { tipo: 'listo'; control: ControlDeOperaciones } | { tipo: 'error'; error: ErrorTraducido }
@@ -16,7 +17,7 @@ const T = textosOperaciones.control
 @Component({
   selector: 'ap-control-de-operaciones',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, EstadoDeError, Esqueleto],
+  imports: [Alerta, Boton, EstadoDeError, Esqueleto, MedicionesCorregidas],
   template: `
     <section aria-labelledby="titulo-control">
       <div class="cabecera">
@@ -59,6 +60,7 @@ const T = textosOperaciones.control
             </ul>
             @if (c.control.sinMedir.length < c.control.totalSinMedir) { <p>{{ t.primeras(c.control.sinMedir.length, c.control.totalSinMedir) }}</p> }
           }
+          @if (c.control.porVolverAMedir > 0 || c.control.totalCorregidas > 0) { <ap-mediciones-corregidas [control]="c.control" /> }
         }
       }
     </section>
@@ -82,6 +84,6 @@ export class ControlDeOperacionesUif {
   protected readonly dias = (iso: string) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 86_400_000))
   protected readonly alDia = computed(() => {
     const c = this.carga()
-    return c.tipo === 'listo' && c.control.totalSinFormulario === 0 && c.control.totalSinMedir === 0 && c.control.totalFueraDeReporte === 0
+    return c.tipo === 'listo' && c.control.totalSinFormulario === 0 && c.control.totalSinMedir === 0 && c.control.totalFueraDeReporte === 0 && c.control.porVolverAMedir === 0
   })
 }

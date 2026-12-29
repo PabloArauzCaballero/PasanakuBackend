@@ -1842,18 +1842,19 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Reglas nombradas: `ck_tipo_cambio_url_del_bcb`.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Reglas nombradas: `uq_tipo_cambio_vigente`, `ck_tipo_cambio_url_del_bcb`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `moneda_origen` | CHAR(3) | Atributo que representa moneda origen en el modelo de `tipo_cambio`. | CHAR(3), obligatoria, restricción única. | NINGUNA |
+| `moneda_origen` | CHAR(3) | Atributo que representa moneda origen en el modelo de `tipo_cambio`. | CHAR(3), obligatoria. | NINGUNA |
 | `moneda_destino` | CHAR(3) | Atributo que representa moneda destino en el modelo de `tipo_cambio`. | CHAR(3), obligatoria. | NINGUNA |
 | `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `tipo_cambio` | DECIMAL(12,6) | Atributo que representa tipo cambio en el modelo de `tipo_cambio`. | DECIMAL(12,6), obligatoria. | NINGUNA |
 | `fuente` | VARCHAR(15) | Atributo que representa fuente en el modelo de `tipo_cambio`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `fuente_url` | VARCHAR(500) | Localizador uniforme de recursos (URL/URI) correspondiente a fuente. | VARCHAR(500), opcional. | NINGUNA |
 | `cargado_en` | TIMESTAMPTZ | Marca temporal o fecha de cargado en `tipo_cambio`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `reemplazado_en` | TIMESTAMPTZ | Marca temporal o fecha de reemplazado en `tipo_cambio`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `umbral_operativo`
 
@@ -3534,6 +3535,27 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `puntaje` | DECIMAL(6,2) | Atributo que representa puntaje en el modelo de `factor_riesgo_evaluado`. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `evaluado_en` | TIMESTAMPTZ | Marca temporal o fecha de evaluado en `factor_riesgo_evaluado`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `formulario_medido_de_nuevo_uif`
+
+**Qué es.** Lo que se había medido con una cotización que después se corrigió, al lado de lo que da con la corregida; y, para cada formulario ya generado que esa medida toca, si con la medida nueva sigue alcanzando el umbral.
+
+**Para qué sirve.** Corregir una cotización no reescribe lo ya informado. Cumplimiento ve las dos medidas y decide.
+
+**Por qué existe.** [[registro_operacion_relevante]] es append-only. Sin estas dos no quedaría rastro de la primera medida, ni se sabría qué formulario dejó de corresponder.
+
+**Casos de uso que la nombran.** CU-41 Detectar umbral y registrar formulario PCC-01
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `registro_operacion_relevante`. Reglas nombradas: `ix_formnuevo_ultima`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `registro_operacion_id` | UUID | el formulario y lo que su ventana suma ahora. | UUID, obligatoria, referencia a `registro_operacion_relevante`, índice b-tree. | NINGUNA |
+| `ventana_desde` | DATE | el formulario y lo que su ventana suma ahora. | DATE, opcional. | NINGUNA |
+| `usd_medido` | DECIMAL(16,2) | el formulario y lo que su ventana suma ahora. | DECIMAL(16,2), obligatoria. | NINGUNA |
+| `alcanza` | BOOLEAN | si es falso, ese formulario deja de cerrar la ventana de acumulación y la cuenta sigue. Vale la última fila. | BOOLEAN, obligatoria. | NINGUNA |
+| `medido_en` | TIMESTAMPTZ | Marca temporal o fecha de medido en `formulario_medido_de_nuevo_uif`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+
 ### `freno_de_salidas`
 
 **Qué es.** El registro de que una persona no puede sacar dinero por ahora, de qué control lo puso y de quién lo levantó.
@@ -3718,6 +3740,32 @@ La lista dice además qué **tipos** de datos se alcanzaron (nunca el valor) y d
 | `vigente_hasta` | DATE | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | DATE, opcional. | NINGUNA |
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 
+### `medicion_corregida_uif`
+
+**Qué es.** Lo que se había medido con una cotización que después se corrigió, al lado de lo que da con la corregida; y, para cada formulario ya generado que esa medida toca, si con la medida nueva sigue alcanzando el umbral.
+
+**Para qué sirve.** Corregir una cotización no reescribe lo ya informado. Cumplimiento ve las dos medidas y decide.
+
+**Por qué existe.** [[registro_operacion_relevante]] es append-only. Sin estas dos no quedaría rastro de la primera medida, ni se sabría qué formulario dejó de corresponder.
+
+**Casos de uso que la nombran.** CU-41 Detectar umbral y registrar formulario PCC-01
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_medcorr_otra_cotizacion`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `transaccion_id` | UUID | una sola corrección por operación y cotización; repetir no duplica. | UUID, obligatoria, restricción única. | NINGUNA |
+| `cotizacion_anterior_id` | UUID | una sola corrección por operación y cotización; repetir no duplica. | UUID, obligatoria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `cambio_anterior` | DECIMAL(12,6) | la medida vieja. `cambio_nuevo`, `usd_nuevo`, `corregida_en`: la nueva. | DECIMAL(12,6), obligatoria. | NINGUNA |
+| `usd_anterior` | DECIMAL(16,2) | la medida vieja. `cambio_nuevo`, `usd_nuevo`, `corregida_en`: la nueva. | DECIMAL(16,2), obligatoria. | NINGUNA |
+| `medida_anterior_en` | TIMESTAMPTZ | la medida vieja. `cambio_nuevo`, `usd_nuevo`, `corregida_en`: la nueva. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `cotizacion_nueva_id` | UUID | Identificador de referencia para el concepto de cotizacion nueva en `medicion_corregida_uif`. | UUID, obligatoria. | NINGUNA |
+| `cambio_nuevo` | DECIMAL(12,6) | Atributo que representa cambio nuevo en el modelo de `medicion_corregida_uif`. | DECIMAL(12,6), obligatoria. | NINGUNA |
+| `usd_nuevo` | DECIMAL(16,2) | Atributo que representa usd nuevo en el modelo de `medicion_corregida_uif`. | DECIMAL(16,2), obligatoria. | NINGUNA |
+| `corregida_en` | TIMESTAMPTZ | Marca temporal o fecha de corregida en `medicion_corregida_uif`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+
 ### `observacion_regulatoria`
 
 **Qué es.** La agenda de reportes obligatorios y el rastro de cada envío.
@@ -3781,7 +3829,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 
 **Casos de uso que la nombran.** CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_opevaluif_estado_coherente`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_opevaluif_estado_coherente`, `ck_opevaluif_con_cotizacion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3794,6 +3842,9 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `monto` | DECIMAL(16,2) | los de la transacción. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | los de la transacción. | CHAR(3), obligatoria. | NINGUNA |
 | `tipo_cambio_aplicado` | DECIMAL(12,6) | con qué cotización se midió; vacíos mientras falte. | DECIMAL(12,6), opcional. | NINGUNA |
+| `cotizacion_id` | UUID | la fila del catálogo con que se midió; si se la corrige, por acá se encuentra lo que hay que volver a medir. | UUID, opcional, índice b-tree. | NINGUNA |
+| `cotizacion_fecha` | DATE | Marca temporal o fecha de cotizacion en `operacion_evaluada_uif`. | DATE, opcional. | NINGUNA |
+| `cotizacion_fuente` | VARCHAR(15) | Atributo que representa cotizacion fuente en el modelo de `operacion_evaluada_uif`. | VARCHAR(15), opcional. | NINGUNA |
 | `monto_equivalente_usd` | DECIMAL(16,2) | con qué cotización se midió; vacíos mientras falte. | DECIMAL(16,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `fecha_operacion` | DATE | el día calendario de La Paz, que es el que cuenta para la ventana y el período. | DATE, obligatoria, índice b-tree. | NINGUNA |
 | `ocurrida_en` | TIMESTAMPTZ | el instante en que ocurrió. | TIMESTAMPTZ, obligatoria. | NINGUNA |
@@ -4098,7 +4149,7 @@ Tres columnas que parecen detalle y son el núcleo del cumplimiento:
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-41 Detectar umbral y registrar formulario PCC-01 · CU-42 Detectar umbral y registrar ROG · CU-43 Remitir los reportes mensuales a la UIF
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `catalogo.umbral_reporte_uif`, `declaracion_origen_fondos`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`, `registro_operacion_relevante`, `reporte_regulatorio`. La referencian `registro_en_reporte`, `registro_operacion_relevante`. Reglas nombradas: `ck_operelev_ventana`, `ck_operelev_tipo_cambio`, `ck_operelev_declaracion`, `ck_operelev_periodo`, `uq_operelev_tx_umbral`, `ix_operelev_periodo`, `ix_operelev_usuario_fecha`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `catalogo.umbral_reporte_uif`, `declaracion_origen_fondos`, `identidad.usuario`, `nucleo_financiero.transaccion_billetera`, `registro_operacion_relevante`, `reporte_regulatorio`. La referencian `formulario_medido_de_nuevo_uif`, `registro_en_reporte`, `registro_operacion_relevante`. Reglas nombradas: `ck_operelev_ventana`, `ck_operelev_tipo_cambio`, `ck_operelev_declaracion`, `ck_operelev_periodo`, `uq_operelev_tx_umbral`, `ix_operelev_periodo`, `ix_operelev_usuario_fecha`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4118,6 +4169,7 @@ Tres columnas que parecen detalle y son el núcleo del cumplimiento:
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `monto_acumulado_ventana` | DECIMAL(16,2) | Importe monetario correspondiente a acumulado ventana en `registro_operacion_relevante`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `tipo_cambio_aplicado` | DECIMAL(12,6) | Atributo que representa tipo cambio aplicado en el modelo de `registro_operacion_relevante`. | DECIMAL(12,6), obligatoria. | NINGUNA |
+| `cotizacion_id` | UUID | Identificador de referencia para el concepto de cotizacion en `registro_operacion_relevante`. | UUID, opcional. | NINGUNA |
 | `monto_equivalente_usd` | DECIMAL(16,2) | Importe monetario correspondiente a equivalente usd en `registro_operacion_relevante`. | DECIMAL(16,2), obligatoria, índice b-tree, sensibilidad financiero. | FINANCIERO |
 | `umbral_aplicado_usd` | DECIMAL(16,2) | Atributo que representa umbral aplicado usd en el modelo de `registro_operacion_relevante`. | DECIMAL(16,2), obligatoria. | NINGUNA |
 | `origen_declarado` | VARCHAR(300) | Atributo que representa origen declarado en el modelo de `registro_operacion_relevante`. | VARCHAR(300), opcional. | NINGUNA |
@@ -14002,6 +14054,37 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
 | `cotizada_por` | UUID | Atributo que representa cotizada por en el modelo de `cotizacion_comision`. | UUID, opcional. | NINGUNA |
 | `huella_pedido` | CHAR(64) | Atributo que representa huella pedido en el modelo de `cotizacion_comision`. | CHAR(64), opcional. | NINGUNA |
+
+### `cotizacion_manual`
+
+**Qué es.** El pedido de cargar a mano cuántos bolivianos vale un dólar un día en que falta la cotización oficial.
+
+**Para qué sirve.** Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.
+
+**Por qué existe.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
+
+**Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
+
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cotizacion_manual`. La referencian `cotizacion_manual`. Reglas nombradas: `ck_cotizacion_manual_dos_personas`, `ck_cotizacion_manual_fuente`, `ck_cotizacion_manual_resuelta`, `uq_cotizacion_manual_autorizada`, `uq_cotizacion_manual_pedida`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria, índice b-tree. | NINGUNA |
+| `bolivianos_por_dolar` | DECIMAL(12,6) | Atributo que representa bolivianos por dolar en el modelo de `cotizacion_manual`. | DECIMAL(12,6), obligatoria. | NINGUNA |
+| `fuente_nombre` | VARCHAR(120) | Atributo que representa fuente nombre en el modelo de `cotizacion_manual`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `fuente_url` | VARCHAR(500) | Localizador uniforme de recursos (URL/URI) correspondiente a fuente. | VARCHAR(500), obligatoria. | NINGUNA |
+| `pedida_por` | UUID | Atributo que representa pedida por en el modelo de `cotizacion_manual`. | UUID, obligatoria. | NINGUNA |
+| `pedida_en` | TIMESTAMPTZ | Marca temporal o fecha de pedida en `cotizacion_manual`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `cotizacion_manual`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `cotizacion_manual`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `cotizacion_manual`. | VARCHAR(500), opcional. | NINGUNA |
+| `motivo_autorizacion` | VARCHAR(500) | Atributo que representa motivo autorizacion en el modelo de `cotizacion_manual`. | VARCHAR(500), opcional. | NINGUNA |
+| `corrige_id` | UUID | Referencia por clave foránea a la entidad `cotizacion_manual`. | UUID, opcional, referencia a `cotizacion_manual`. | NINGUNA |
+| `motivo_correccion` | VARCHAR(500) | Atributo que representa motivo correccion en el modelo de `cotizacion_manual`. | VARCHAR(500), opcional. | NINGUNA |
+| `reemplazada_en` | TIMESTAMPTZ | Marca temporal o fecha de reemplazada en `cotizacion_manual`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
 
 ### `cuenta_por_cobrar_comision`
 

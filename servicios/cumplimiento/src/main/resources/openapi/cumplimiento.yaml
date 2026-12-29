@@ -129,7 +129,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 5.2.0   # 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 5.2.0   # 5.2.0 = cribado de personas (CU-06, CU-143), aditivo. 5.1.0 = condicion 102, aditivo: contarOperacionesSinCotizacion y las mediciones corregidas (R-UIF-23). 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -139,6 +139,10 @@ info:
     `liberarSalidasDePersona` (ruta `liberacion-de-salidas`), `consultarControlDePersonas`, `proponerControlDePersonas` y
     `aprobarControlDePersonas`. `elevarDiligencia` deja de responder AP-CU02-03: el pedido que no se puede completar todavia queda
     en PENDIENTE_2DA, y `confirmarSegundaRevisionDiligencia` suma AP-CU02-07.
+
+    5.1.0 (2026-12-25) · ADITIVO (condicion 102). Lectura `contarOperacionesSinCotizacion`: cuantas operaciones en bolivianos esperan
+    una cotizacion del dolar y de que dias, para Tesoreria. `consultarControlDeOperaciones` suma lo que se volvio a medir porque se
+    corrigio una cotizacion o llego la del dia, con las dos medidas (R-UIF-23). Ningun consumidor existente cambia.
 
     5.0.0 (2026-12-29) · INCOMPATIBLE en el comportamiento: `notificarTitulares` antes marcaba el incidente como notificado y
     ahora responde 422 AP-CU55-08 si no esta cargada, confirmada y avisada la lista completa de afectados; si no se puede
@@ -1441,6 +1445,24 @@ paths:
               schema: { $ref: '#/components/schemas/ControlDeOperaciones' }
         '403':
           description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/operaciones/sin-cotizacion:
+    get:
+      operationId: contarOperacionesSinCotizacion   # CU-41 y CU-42, condicion 102
+      summary: Cuantas operaciones esperan una cotizacion del dolar para medirse, por dia
+      description: >-
+        Solo numeros: ni operaciones, ni personas, ni importes. Se vacia sola cuando hay una cotizacion que sirva para esos dias.
+        Exige TESORERIA_OPERAR u OPERACIONES_RELEVANTES_VER.
+      responses:
+        '200':
+          description: El total y su detalle por dia, del mas viejo al mas nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperacionesSinCotizacion' }
+        '403':
+          description: Sin TESORERIA_OPERAR ni OPERACIONES_RELEVANTES_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2856,10 +2878,27 @@ components:
           type: string
           enum: [PENDIENTE, DECLARADA, NO_CORRESPONDE]
           description: Declaracion de origen y destino (art. 52). Los ROG no la exigen.
+    OperacionesSinCotizacion:
+      type: object
+      additionalProperties: false
+      required: [total, dias]
+      properties:
+        total: { type: integer, minimum: 0 }
+        dias:
+          type: array
+          items: { $ref: '#/components/schemas/DiaSinCotizar' }
+    DiaSinCotizar:
+      type: object
+      additionalProperties: false
+      required: [fecha, cuantas]
+      properties:
+        fecha:   { type: string, format: date }
+        cuantas: { type: integer, minimum: 1 }
     ControlDeOperaciones:
       type: object
       additionalProperties: false
-      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir, totalFueraDeReporte, fueraDeReporte]
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir, totalFueraDeReporte, fueraDeReporte,
+                 porVolverAMedir, totalCorregidas, corregidas, totalFormulariosMedidosDeNuevo, formulariosMedidosDeNuevo]
       properties:
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
@@ -2887,6 +2926,22 @@ components:
           type: array
           maxItems: 50
           items: { $ref: '#/components/schemas/RegistroFueraDeReporte' }
+        porVolverAMedir:
+          type: integer
+          minimum: 0
+          description: Medidas con una cotizacion que ya no es la de su dia y todavia no se volvieron a medir. Se resuelven solas.
+        totalCorregidas: { type: integer, minimum: 0 }
+        corregidas:
+          type: array
+          maxItems: 50
+          description: Las que se volvieron a medir porque se corrigio la cotizacion o llego la de su dia, con las dos medidas. De la mas nueva a la mas vieja.
+          items: { $ref: '#/components/schemas/MedicionCorregida' }
+        totalFormulariosMedidosDeNuevo: { type: integer, minimum: 0 }
+        formulariosMedidosDeNuevo:
+          type: array
+          maxItems: 50
+          description: Los formularios ya generados que toca una correccion. No se modifican; primero los que ya no alcanzan el umbral.
+          items: { $ref: '#/components/schemas/FormularioMedidoDeNuevo' }
     RegistroFueraDeReporte:
       type: object
       additionalProperties: false
@@ -2898,6 +2953,32 @@ components:
         periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
         registradaEn: { type: string, format: date-time }
         reporteGeneradoEn: { type: string, format: date-time }
+    MedicionCorregida:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, fechaOperacion, antesUsd, ahoraUsd, cambioAntes, cambioAhora, medidaAntesEn, corregidaEn]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        fechaOperacion: { type: string, format: date }
+        antesUsd: { $ref: '#/components/schemas/Dinero' }
+        ahoraUsd: { $ref: '#/components/schemas/Dinero' }
+        cambioAntes: { type: string, description: Bolivianos por dolar con que se midio la primera vez. }
+        cambioAhora: { type: string, description: Bolivianos por dolar de la cotizacion corregida. }
+        medidaAntesEn: { type: string, format: date-time }
+        corregidaEn: { type: string, format: date-time }
+    FormularioMedidoDeNuevo:
+      type: object
+      additionalProperties: false
+      required: [registroId, formulario, periodo, antesUsd, ahoraUsd, umbralUsd, alcanza, medidoEn]
+      properties:
+        registroId: { type: string, format: uuid }
+        formulario: { type: string }
+        periodo: { type: string }
+        antesUsd: { $ref: '#/components/schemas/Dinero' }
+        ahoraUsd: { $ref: '#/components/schemas/Dinero' }
+        umbralUsd: { $ref: '#/components/schemas/Dinero' }
+        alcanza: { type: boolean, description: Si con la medida corregida sigue alcanzando el umbral. }
+        medidoEn: { type: string, format: date-time }
     OperacionSinFormulario:
       type: object
       additionalProperties: false

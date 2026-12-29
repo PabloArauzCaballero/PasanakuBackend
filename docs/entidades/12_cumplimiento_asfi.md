@@ -587,6 +587,7 @@ acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna.
 - `tipo_transaccion` y `concepto_operacion`: el tipo del libro y su concepto en el instructivo.
 - `monto` y `moneda`: los de la transacción.
 - `tipo_cambio_aplicado` y `monto_equivalente_usd`: con qué cotización se midió; vacíos mientras falte.
+- `cotizacion_id`: la fila del catálogo con que se midió; si se la corrige, por acá se encuentra lo que hay que volver a medir.
 - `fecha_operacion`: el día calendario de La Paz, que es el que cuenta para la ventana y el período.
 - `ocurrida_en`: el instante en que ocurrió.
 - `estado`: `EVALUADA`, `PENDIENTE_TIPO_CAMBIO`, `PENDIENTE_UMBRAL` o `SIN_TITULAR`.
@@ -663,6 +664,27 @@ guarda y no se deshace.
 - `versiones_listas`: qué versiones se aplicaron; hay un recorrido por cada una.
 - `ultimo_usuario_id` y `personas`: hasta dónde llegó y a cuántas miró.
 - `empezado_en` y `terminado_en`: sin fin, está a medias.
+
+---
+
+### `MedicionCorregidaUif` / `medicion_corregida_uif` y `FormularioMedidoDeNuevoUif` / `formulario_medido_de_nuevo_uif`
+
+**Qué son.** Lo que se había medido con una cotización que después se corrigió, al lado de lo que da con la corregida; y, para
+cada formulario ya generado que esa medida toca, si con la medida nueva sigue alcanzando el umbral.
+
+**Para qué sirven (negocio).** Corregir una cotización no reescribe lo ya informado. Cumplimiento ve las dos medidas y decide.
+
+**Por qué deben existir.** [[registro_operacion_relevante]] es append-only. Sin estas dos no quedaría rastro de la primera medida,
+ni se sabría qué formulario dejó de corresponder.
+
+**A nivel de sistema.**
+
+- `transaccion_id` + `cotizacion_anterior_id`: una sola corrección por operación y cotización; repetir no duplica.
+- `cambio_anterior`, `usd_anterior`, `medida_anterior_en`: la medida vieja. `cambio_nuevo`, `usd_nuevo`, `corregida_en`: la nueva.
+- `registro_operacion_id`, `usd_medido`, `ventana_desde`: el formulario y lo que su ventana suma ahora.
+- `alcanza`: si es falso, ese formulario deja de cerrar la ventana de acumulación y la cuenta sigue. Vale la última fila.
+
+Las dos son append-only (R-UIF-23) y reservadas: la persona titular no puede leerlas.
 
 ---
 

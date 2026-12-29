@@ -113,7 +113,7 @@ export const ErroresCU30 = {
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-TAR-23` · `R-TAR-29` · `R-TAR-32` · `R-CON-07`
+`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-TAR-23` · `R-TAR-28` · `R-TAR-29` · `R-TAR-32` · `R-CON-07`
 
 ## Evidencia que deja
 
@@ -148,6 +148,23 @@ Entonces se convierte con ese tipo de cambio y el desglose lo registra con su fe
 Dada una cotización oficial vencida
 Cuando se cotiza un importe en dólares
 Entonces se rechaza con AP-CU30-05 y no se inventa un valor
+
+# Condición 102 · carga manual de la cotización
+Dado un día sin cotización oficial
+Cuando una persona de Tesorería pide una con su fuente y otra la autoriza
+Entonces queda cargada para ese día con las dos firmas
+
+Dada una cotización manual ya cargada
+Cuando llega la oficial del mismo día
+Entonces entra igual y para cobrar comisiones se usa solo la oficial
+
+Dada una cotización manual que se aparta mucho de la última oficial
+Cuando otra persona la autoriza sin explicar por qué
+Entonces se rechaza y no rige; con el motivo, queda guardado
+
+Dada una cotización manual equivocada ya autorizada
+Cuando una persona pide corregirla y otra la autoriza
+Entonces rige la nueva y la anterior queda guardada como reemplazada
 ```
 
 ### Tipo de cambio oficial (D29)
@@ -161,6 +178,17 @@ decimal simple, **no se inventa nada**: la tarea alerta (`ALERTA D29` en el log 
 (`aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias`, valor propuesto, a confirmar). Sin cotización vigente la
 conversión responde `AP-CU30-05`. Solo se carga el par que el BCB publica, USD → BOB: el inverso no es oficial y no
 se deriva.
+
+**Carga manual (condición 102, R-TAR-28).** Si un día falta la oficial, una persona de Tesorería pide cargar el valor
+([[cotizacion_manual]]) con su fuente a la vista y otra lo autoriza o lo rechaza con motivo. Autorizado, queda en el catálogo con fuente `MANUAL` y sirve para
+medir operaciones en bolivianos ([[CU-41 Detectar umbral y registrar formulario PCC-01]]). No sirve para cobrar comisiones. Si la
+oficial llega después, conviven, rige la oficial y se vuelve a medir con ella. Rechazos: `AP-CU30-08` (ese día ya tiene la oficial), `AP-CU30-09` (fecha futura o
+muy vieja), `AP-CU30-10` (la misma persona), `AP-CU30-11` (no existe o ya se resolvió), `AP-CU30-12` (ese día ya tiene un pedido) y `AP-CU30-13` (falta el motivo).
+
+Si el valor se aparta de la última oficial más de lo configurado (`aportaya.tarifas.tipo-cambio.manual.desvio-maximo-porciento`, 10 %,
+**provisorio** hasta que lo fije Cumplimiento), o si no hay ninguna oficial, quien autoriza tiene que escribir por qué es correcto. Una
+manual equivocada **se corrige con otra**, también entre dos personas y con motivo: la anterior queda `REEMPLAZADA`, no se borra, y lo que
+se midió con ella se vuelve a medir ([[CU-41 Detectar umbral y registrar formulario PCC-01]]). Se puede corregir aunque hayan pasado los días o haya llegado la oficial.
 
 **De quién es la cotización (R-TAR-23, 2026-12-25).** Es de la cuenta que la pide. Con la misma referencia y la misma
 clave, otra cuenta obtiene la suya: no recibe la ajena ni la traba. La misma cuenta que repite la clave con otro importe,

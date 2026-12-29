@@ -6,6 +6,8 @@
 --
 -- Usa los umbrales ACTIVOS de la base y su fecha de vigencia: si se cambian, se vuelve a correr. Las operaciones sin umbral vigente
 -- o sin cotizacion a dolares no se cuentan aca: quedan pendientes de medir y salen en la segunda parte.
+-- La cotizacion se elige y se aplica como en el motor. La vigencia (los dias marcados «vigencia») es provisoria: si el despliegue
+-- cambia TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS, hay que cambiarla aca tambien.
 BEGIN TRANSACTION READ ONLY;
 
 WITH RECURSIVE libro AS MATERIALIZED (
@@ -22,12 +24,19 @@ WITH RECURSIVE libro AS MATERIALIZED (
     FROM nucleo_financiero.transaccion_billetera t WHERE t.estado = 'APLICADA'
 ), medibles AS MATERIALIZED (
   SELECT l.id, l.secuencia, l.ocurrida_en, l.fecha, l.concepto, l.persona,
-         CASE WHEN l.moneda = 'USD' THEN l.monto_total ELSE round(l.monto_total * k.tipo_cambio, 2) END AS usd
+         -- La misma cuenta del motor: dividir por los bolivianos por dolar y redondear a dos decimales, el empate al par.
+         CASE WHEN l.moneda = 'USD' THEN l.monto_total
+              ELSE round((div(l.monto_total * 100, k.tipo_cambio)
+                     + CASE WHEN 2 * mod(l.monto_total * 100, k.tipo_cambio) > k.tipo_cambio
+                              OR (2 * mod(l.monto_total * 100, k.tipo_cambio) = k.tipo_cambio
+                                  AND mod(div(l.monto_total * 100, k.tipo_cambio), 2) = 1) THEN 1 ELSE 0 END) / 100, 2)
+          END AS usd
     FROM libro l
     LEFT JOIN LATERAL (SELECT f.tipo_cambio FROM catalogo.tipo_cambio f
-                        WHERE f.moneda_origen = l.moneda AND f.moneda_destino = 'USD' AND f.fecha <= l.fecha
-                        ORDER BY f.fecha DESC LIMIT 1) k ON l.moneda <> 'USD'
-   WHERE l.persona IS NOT NULL AND (l.moneda = 'USD' OR k.tipo_cambio IS NOT NULL)
+                        WHERE f.moneda_origen = 'USD' AND f.moneda_destino = 'BOB' AND f.fuente IN ('BCB', 'MANUAL')
+                          AND f.fecha BETWEEN l.fecha - 5 /* vigencia */ AND l.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL
+                        ORDER BY f.fecha DESC, (f.fuente = 'BCB') DESC LIMIT 1) k ON l.moneda = 'BOB'
+   WHERE l.persona IS NOT NULL AND (l.moneda = 'USD' OR (l.moneda = 'BOB' AND k.tipo_cambio IS NOT NULL))
 ), reglas AS MATERIALIZED (
   SELECT m.id, m.secuencia, m.ocurrida_en, m.fecha, m.persona, m.usd,
          u.id AS umbral, u.formulario, u.inciso, u.es_acumulado, u.umbral_usd, u.ventana_dias_calendario AS dias
@@ -86,8 +95,10 @@ SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM catalogo.umbral_reporte_uif u
  WHERE NOT EXISTS (SELECT 1 FROM catalogo.umbral_reporte_uif u
                     WHERE u.activo AND u.vigente_desde <= d.fecha
                       AND (u.vigente_hasta IS NULL OR u.vigente_hasta >= d.fecha))
-    OR (d.moneda <> 'USD' AND NOT EXISTS (SELECT 1 FROM catalogo.tipo_cambio f
-                                           WHERE f.moneda_origen = d.moneda AND f.moneda_destino = 'USD' AND f.fecha <= d.fecha))
+    OR (d.moneda <> 'USD' AND (d.moneda <> 'BOB' OR NOT EXISTS (
+          SELECT 1 FROM catalogo.tipo_cambio f
+           WHERE f.moneda_origen = 'USD' AND f.moneda_destino = 'BOB' AND f.fuente IN ('BCB', 'MANUAL')
+             AND f.fecha BETWEEN d.fecha - 5 /* vigencia */ AND d.fecha AND to_jsonb(f) ->> 'reemplazado_en' IS NULL)))
  GROUP BY 1, 2 ORDER BY 1, 2;
 
 ROLLBACK;

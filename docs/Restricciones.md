@@ -50,7 +50,7 @@ fn_<dominio>_<accion>  función
 | `R-BIL` | Billetera, saldo y custodia | 18 |
 | `R-LIM` | Límites operativos | 3 |
 | `R-TAR` | Tarifas, comisiones y facturación | 13 |
-| `R-UIF` | Prevención de LGI/FT y reportes | 16 |
+| `R-UIF` | Prevención de LGI/FT y reportes | 17 |
 | `R-CON` | Consumidor financiero | 8 |
 | `R-SEG` | Seguridad y datos personales | 8 |
 | `R-LIC` | Licencia y gobierno | 4 |
@@ -1857,6 +1857,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-29 | Un porcentaje de una tarifa y la alícuota de un impuesto son una fracción entre 0 y 1: 0.0030 es 0,30 %. La base no acepta 30 ni un negativo | Unidad única por columna · condición 147, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-32 | Un impuesto tiene una sola fila por código para cada día: se cambia cerrando la anterior | Una sola vigencia por código | Siembra de catálogos; [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-28 | Una cotización cargada a mano la pide una persona y la autoriza otra, con su fuente; hay una sola autorizada por día, resuelta no cambia, y se corrige con otra que la reemplaza | Cuatro ojos (regla 90.1.2) · condición 102 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-30 | Un tarifario lo pone en vigencia otra persona que quien lo publicó; queda escrito quién fue, y quién lo publicó no se cambia después | Segregación de funciones · control interno | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-31 | Un tarifario se propone y lo publica o devuelve con motivo otra persona; lo propuesto no rige ni se corrige, y lo resuelto no cambia | Segregación de funciones · decisión D-2 del dueño, 2026-12-28 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 
@@ -2577,6 +2578,63 @@ ALTER TABLE factura_electronica
       estado_fiscal <> 'EMITIDA_OFFLINE' OR evento_significativo_id IS NOT NULL
   );
 
+-- R-TAR-28 · la cotización cargada a mano: dos personas, fuente a la vista, una autorizada por día, y resuelta no se toca.
+-- Una equivocada se corrige con otra entre dos personas: la anterior queda REEMPLAZADA, con las dos a la vista.
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> pedida_por);
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_fuente CHECK (
+      char_length(btrim(fuente_nombre)) >= 3 AND fuente_url ~ '^https://[^[:space:]]+$'
+  );
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_resuelta CHECK (
+      (estado = 'PEDIDA') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL)
+      AND (estado = 'RECHAZADA') = (motivo_rechazo IS NOT NULL)
+      AND (estado = 'REEMPLAZADA') = (reemplazada_en IS NOT NULL)
+      AND (motivo_autorizacion IS NULL OR estado IN ('AUTORIZADA', 'REEMPLAZADA'))
+      AND (corrige_id IS NULL) = (motivo_correccion IS NULL) AND corrige_id IS DISTINCT FROM id
+      AND char_length(btrim(COALESCE(motivo_rechazo, '0123456789'))) BETWEEN 10 AND 500
+      AND char_length(btrim(COALESCE(motivo_autorizacion, '0123456789'))) BETWEEN 10 AND 500
+      AND char_length(btrim(COALESCE(motivo_correccion, '0123456789'))) BETWEEN 10 AND 500
+  );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_autorizada ON cotizacion_manual (fecha) WHERE estado = 'AUTORIZADA';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_pedida ON cotizacion_manual (fecha) WHERE estado = 'PEDIDA';
+
+CREATE OR REPLACE FUNCTION fn_tar_cotizacion_manual_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-TAR-28: una cotización manual no se borra';
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PEDIDA' THEN
+      RAISE EXCEPTION 'R-TAR-28: una cotización manual nace pedida; la autoriza otra persona después';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NOT ((OLD.estado = 'PEDIDA' AND NEW.estado IN ('AUTORIZADA', 'RECHAZADA'))
+          OR (OLD.estado = 'AUTORIZADA' AND NEW.estado = 'REEMPLAZADA'
+              AND (NEW.resuelta_por, NEW.resuelta_en, NEW.motivo_autorizacion)
+                  IS NOT DISTINCT FROM (OLD.resuelta_por, OLD.resuelta_en, OLD.motivo_autorizacion)))
+     OR (NEW.id, NEW.fecha, NEW.bolivianos_por_dolar, NEW.fuente_nombre, NEW.fuente_url, NEW.pedida_por, NEW.pedida_en,
+         NEW.clave_idempotencia, NEW.corrige_id, NEW.motivo_correccion)
+        IS DISTINCT FROM
+        (OLD.id, OLD.fecha, OLD.bolivianos_por_dolar, OLD.fuente_nombre, OLD.fuente_url, OLD.pedida_por, OLD.pedida_en,
+         OLD.clave_idempotencia, OLD.corrige_id, OLD.motivo_correccion) THEN
+    RAISE EXCEPTION 'R-TAR-28: la cotización manual % no cambia salvo al resolverla; se pide otra', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cotizacion_manual_inmutable
+  BEFORE INSERT OR UPDATE OR DELETE ON cotizacion_manual
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_cotizacion_manual_inmutable();
+
+-- La oficial y una manual del mismo día conviven, y una manual corregida deja de regir sin borrarse: una sola vigente por par,
+-- fecha y fuente. Se retira la unicidad anterior, que no distinguía la fuente.
+DROP INDEX IF EXISTS catalogo.uq_tipo_cambio_moneda_destino_fecha_moneda_origen;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_vigente
+  ON catalogo.tipo_cambio (moneda_destino, fecha, moneda_origen, fuente) WHERE reemplazado_en IS NULL;
+
 -- R-TAR-14 · cuatro ojos en la versión de un parámetro financiero
 ALTER TABLE version_parametro
   ADD CONSTRAINT ck_version_parametro_cuatro_ojos CHECK (
@@ -2749,6 +2807,8 @@ ALTER TABLE tipo_cambio
 | R-UIF-28 | El control de personas deja de solo contar cuando lo proponen y aprueban dos personas distintas; después no vuelve atrás. Solo el arranque del servicio lo enciende o lo apaga | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-26 | Nadie ve, resuelve ni libera una coincidencia, un caso o una alerta propia ni de alguien con quien comparte grupo o negocio | Segregación de funciones · Conflicto de interés | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-22 | Una operación medida en otra moneda dice qué cotización usó, de qué día y de dónde salió | Control interno; UIF art. 52 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-23 | Si se corrige una cotización, o la del día llega después de medir, se vuelve a medir lo que se midió con otra: quedan las dos medidas, lo ya informado no se pisa y repetir no duplica | Control interno; regla 91.1.3 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -2783,24 +2843,9 @@ ALTER TABLE registro_operacion_relevante
   ),
   ADD CONSTRAINT ck_operelev_periodo CHECK (periodo_remision ~ '^\d{4}-\d{2}$');
 
--- R-UIF-04 · conversión reproducible a dólares
-CREATE OR REPLACE FUNCTION fn_fx_a_usd(p_monto NUMERIC, p_moneda CHAR(3), p_fecha DATE,
-                                       OUT monto_usd NUMERIC, OUT tipo_cambio NUMERIC)
-AS $$
-BEGIN
-  IF p_moneda = 'USD' THEN
-    monto_usd := p_monto; tipo_cambio := 1; RETURN;
-  END IF;
-  SELECT tc.tipo_cambio INTO tipo_cambio
-    FROM tipo_cambio tc
-   WHERE tc.moneda_origen = p_moneda AND tc.moneda_destino = 'USD'
-     AND tc.fecha <= p_fecha
-   ORDER BY tc.fecha DESC LIMIT 1;
-  IF tipo_cambio IS NULL THEN
-    RAISE EXCEPTION 'R-UIF-04: no hay tipo de cambio % -> USD al %', p_moneda, p_fecha;
-  END IF;
-  monto_usd := round(p_monto * tipo_cambio, 2);
-END $$ LANGUAGE plpgsql STABLE;
+-- R-UIF-04 · la conversión a dólares se hace en un solo lugar, en el servicio `cumplimiento` (`CotizacionDelDolar`): divide por
+-- la oficial del catálogo y guarda en cada medición con cuál lo hizo. Se retira la que vivía en la base.
+DROP FUNCTION IF EXISTS fn_fx_a_usd(NUMERIC, CHAR, DATE);
 
 -- Mapeo del tipo de transacción al concepto de operación del instructivo
 CREATE OR REPLACE FUNCTION fn_uif_concepto(p_tipo TEXT) RETURNS TEXT AS $$
@@ -2953,6 +2998,41 @@ RETURNS TABLE (registro_id UUID, formulario VARCHAR, periodo TEXT, registrada_en
    GROUP BY r.id, r.formulario, r.periodo_remision, r.registrada_en
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
+-- R-UIF-22 · una medición en otra moneda dice qué cotización usó: de qué día (nunca posterior a la operación) y de dónde salió.
+-- La forma del dato la exige el CHECK; la obligación de traerla, el disparador, y solo al insertar o al pasar a EVALUADA: lo
+-- medido antes de esta regla queda como está y sigue admitiendo sus escrituras (el cotejo de la puesta al día).
+ALTER TABLE operacion_evaluada_uif
+  ADD CONSTRAINT ck_opevaluif_con_cotizacion CHECK (
+      CASE WHEN cotizacion_id IS NULL
+           THEN cotizacion_fecha IS NULL AND cotizacion_fuente IS NULL
+           ELSE estado = 'EVALUADA' AND moneda <> 'USD' AND cotizacion_fecha IS NOT NULL AND cotizacion_fecha <= fecha_operacion
+                AND cotizacion_fuente IS NOT NULL AND cotizacion_fuente IN ('BCB', 'MANUAL')
+      END);
+
+CREATE OR REPLACE FUNCTION fn_uif_exige_cotizacion() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'EVALUADA' AND NEW.moneda <> 'USD' AND NEW.cotizacion_id IS NULL THEN
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
+    ELSIF OLD.estado <> 'EVALUADA' OR OLD.moneda = 'USD' OR OLD.cotizacion_id IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_opevaluif_exige_cotizacion
+  BEFORE INSERT OR UPDATE ON operacion_evaluada_uif
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_exige_cotizacion();
+
+-- R-UIF-23 · si para el día de una operación hoy rige otra cotización (se corrigió, o llegó después), se vuelve a medir: se guardan las dos medidas, una vez por operación y
+-- cotización, y el formulario ya generado no se toca. En `registro_operacion_relevante`, `cotizacion_id` dice además cómo leer
+-- `tipo_cambio_aplicado`: con ella son bolivianos por dólar; sin ella y en bolivianos, el registro es anterior a esta regla y son
+-- dólares por boliviano; en dólares vale 1.
+ALTER TABLE medicion_corregida_uif
+  ADD CONSTRAINT ck_medcorr_otra_cotizacion CHECK (cotizacion_nueva_id <> cotizacion_anterior_id);
+CREATE INDEX IF NOT EXISTS ix_formnuevo_ultima ON formulario_medido_de_nuevo_uif (registro_operacion_id, medido_en DESC);
+
 -- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
 -- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que
 -- empieza en la operación posterior a la última registrada; suman juntos los conceptos del mismo inciso; en los ROG no
@@ -2983,12 +3063,19 @@ RETURNS TABLE (transaccion_id UUID, usuario_id UUID, formulario VARCHAR, umbral_
            EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
                      JOIN catalogo.umbral_reporte_uif k ON k.id = r.umbral_reporte_id
                     WHERE r.transaccion_id = m.transaccion_id AND k.es_acumulado
-                      AND k.formulario = g.formulario AND k.inciso = g.inciso) AS registrada
+                      AND k.formulario = g.formulario AND k.inciso = g.inciso) AS registrada,
+           -- El que con la medida corregida ya no alcanza (R-UIF-23) no cierra ventana: vale su última medición.
+           EXISTS (SELECT 1 FROM cumplimiento.registro_operacion_relevante r
+                     JOIN catalogo.umbral_reporte_uif k ON k.id = r.umbral_reporte_id
+                    WHERE r.transaccion_id = m.transaccion_id AND k.es_acumulado
+                      AND k.formulario = g.formulario AND k.inciso = g.inciso
+                      AND COALESCE((SELECT v.alcanza FROM cumplimiento.formulario_medido_de_nuevo_uif v
+                                     WHERE v.registro_operacion_id = r.id ORDER BY v.medido_en DESC LIMIT 1), true)) AS cierra
       FROM medibles m JOIN incisos g ON g.concepto_operacion = m.concepto_operacion
      WHERE NOT (g.formulario LIKE 'ROG-%' AND m.alcanza_sola)
   ), tramos AS (
     -- Cada registro cierra un tramo: la acumulación empieza de nuevo en la operación siguiente.
-    SELECT q.*, count(*) FILTER (WHERE q.registrada) OVER (
+    SELECT q.*, count(*) FILTER (WHERE q.cierra) OVER (
              PARTITION BY q.usuario_id, q.formulario, q.inciso ORDER BY q.ocurrida_en, q.secuencia
              ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS tramo
       FROM marcadas q

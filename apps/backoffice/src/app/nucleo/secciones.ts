@@ -36,6 +36,9 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'RECARGA_ACREDITAR',
     'CUSTODIA_CONCILIAR',
     'CIERRE_DIARIO_EJECUTAR',
+    'TESORERIA',
+    'TESORERIA_OPERAR',
+    'CONTABILIDAD',
   ],
   // CU-161 (ADR-075): los tickets de soporte. Un permiso propio: atenderlos no da reclamos ni billeteras, ni al revés.
   // CU-63: detener una votación también la abre Riesgos, que no atiende tickets. Cada pantalla vuelve a exigir el suyo.

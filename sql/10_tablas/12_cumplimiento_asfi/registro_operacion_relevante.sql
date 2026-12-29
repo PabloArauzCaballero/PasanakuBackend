@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.registro_operacion_relevante (
   moneda                             CHAR(3) NOT NULL,
   monto_acumulado_ventana            NUMERIC(16,2) DEFAULT 0 NOT NULL,
   tipo_cambio_aplicado               NUMERIC(12,6) NOT NULL,
+  cotizacion_id                      UUID,
   monto_equivalente_usd              NUMERIC(16,2) DEFAULT 0 NOT NULL,
   umbral_aplicado_usd                NUMERIC(16,2) NOT NULL,
   origen_declarado                   VARCHAR(300),

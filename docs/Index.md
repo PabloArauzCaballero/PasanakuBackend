@@ -67,8 +67,8 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 | 08 | Garantía, Incumplimiento, Cobranza y Sanciones | El grupo no se detiene, pero la deuda no se perdona sola | 32 | 89 | [[08_garantia_incumplimiento\|negocio]] |
 | 09 | Auditoría, Reportes y Cumplimiento | Poder demostrar todo lo anterior ante un reclamo o un regulador | 21 | 20 | [[09_auditoria_reportes\|negocio]] |
 | 10 | Billetera, Custodia y Dinero Electrónico | El saldo no se guarda: se deriva, y todos los días cuadra contra el banco | 31 | 72 | [[10_billetera_custodia\|negocio]] |
-| 11 | Tarifas, Comisiones, Impuestos y Facturación | La política de cobro es dato, no código: se cambia con un seeder | 29 | 64 | [[11_tarifas_comisiones\|negocio]] |
-| 12 | Cumplimiento Regulatorio y Consumidor Financiero | Que una inspección se responda con consultas, no armando carpetas | 53 | 113 | [[12_cumplimiento_asfi\|negocio]] |
+| 11 | Tarifas, Comisiones, Impuestos y Facturación | La política de cobro es dato, no código: se cambia con un seeder | 30 | 64 | [[11_tarifas_comisiones\|negocio]] |
+| 12 | Cumplimiento Regulatorio y Consumidor Financiero | Que una inspección se responda con consultas, no armando carpetas | 55 | 113 | [[12_cumplimiento_asfi\|negocio]] |
 | 13 | Contabilidad Financiera y ERP | Que cerrar un mes no dependa de un Excel armado a mano | 18 | 39 | [[13_contabilidad_erp\|negocio]] |
 | 14 | Publicidad y Campañas | Que un partner se anuncie dentro de la app sin inventar un segundo cobro | 39 | 81 | [[14_publicidad_campanas\|negocio]] |
 

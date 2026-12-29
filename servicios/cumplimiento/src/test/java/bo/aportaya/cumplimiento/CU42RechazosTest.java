@@ -33,7 +33,7 @@ class CU42RechazosTest extends BaseDeCumplimiento {
                 usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
-    private EntradaUmbral retiro(String monto, BigDecimal tipoDeCambio, String moneda) {
+    private EntradaUmbral retiro(String monto, String moneda) {
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         UUID tx = uif.transaccionConUmbralApagado(umbralId, cuenta, monto, "USD", "RETIRO", ahora);
         return new EntradaUmbral(
@@ -42,7 +42,7 @@ class CU42RechazosTest extends BaseDeCumplimiento {
                 "EFECTIVO",
                 new BigDecimal(monto),
                 moneda,
-                tipoDeCambio,
+                null,
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC),
@@ -57,7 +57,7 @@ class CU42RechazosTest extends BaseDeCumplimiento {
     @Test
     @DisplayName("rechaza por R-AUD-01")
     void rechazaRAUD01() {
-        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", BigDecimal.ONE, "USD"), ctx));
+        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", "USD"), ctx));
         UUID registroId = salida.registros().get(0).registroId();
 
         assertThat(rechazaLaBase(
@@ -110,7 +110,7 @@ class CU42RechazosTest extends BaseDeCumplimiento {
     void rechazaRUIF03() {
         // Un ROG individual NO lleva ventana: marcarlo como acumulado sin ella lo
         // rechaza la base.
-        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", BigDecimal.ONE, "USD"), ctx));
+        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", "USD"), ctx));
 
         assertThat(contar(
                         """
@@ -126,14 +126,14 @@ class CU42RechazosTest extends BaseDeCumplimiento {
     void rechazaRUIF04() {
         // Sin cotizacion no se convierte, y sin conversion el umbral en dolares no se
         // puede medir.
-        assertThatThrownBy(() -> transaccion.execute(t -> rogCU.registrar(retiro("500.00", null, "BOB"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> rogCU.registrar(retiro("500.00", "BOB"), ctx)))
                 .hasMessageContaining("tipo de cambio");
     }
 
     @Test
     @DisplayName("rechaza por R-UIF-05")
     void rechazaRUIF05() {
-        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", BigDecimal.ONE, "USD"), ctx));
+        var salida = transaccion.execute(t -> rogCU.registrar(retiro("500.00", "USD"), ctx));
 
         // Cada registro con su periodo: el envio mensual se arma por ahi.
         assertThat(contar(

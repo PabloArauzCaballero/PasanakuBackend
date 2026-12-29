@@ -232,6 +232,28 @@ package "Motor de tarifas (parametrizable)" {
     + exigeMoneda(): Boolean
   }
 
+  class CotizacionManual {
+    - id: UUID
+    - fecha: Date
+    - bolivianosPorDolar: Decimal
+    - fuenteNombre: String <<de donde salio el valor>>
+    - fuenteUrl: String
+    - pedidaPor: UUID <<del token>>
+    - pedidaEn: DateTime
+    - resueltaPor: UUID <<del token; distinta de pedidaPor>>
+    - resueltaEn: DateTime
+    - motivoRechazo: String <<obligatorio si RECHAZADA>>
+    - motivoAutorizacion: String <<obligatorio si se aparta de la oficial>>
+    - corrigeId: UUID <<la que reemplaza>>
+    - motivoCorreccion: String
+    - reemplazadaEn: DateTime
+    - estado: String <<PEDIDA | AUTORIZADA | RECHAZADA | REEMPLAZADA>>
+    - claveIdempotencia: UUID
+    --
+    + autorizar(actor, motivo): void
+    + rechazar(actor, motivo): void
+  }
+
   class VersionParametro {
     - id: UUID
     - parametroId: UUID
@@ -802,6 +824,26 @@ entity "version_parametro" as versionparam {
   rechazado_por : UUID <<NULL>>
   rechazado_en : TIMESTAMPTZ <<NULL>>
   motivo_rechazo : VARCHAR(500) <<NULL>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
+entity "cotizacion_manual" as cotman {
+  * id : UUID <<PK>>
+  --
+  fecha : DATE <<IDX>>
+  bolivianos_por_dolar : DECIMAL(12,6) <<CK: > 0>>
+  fuente_nombre : VARCHAR(120)
+  fuente_url : VARCHAR(500)
+  pedida_por : UUID
+  pedida_en : TIMESTAMPTZ
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
+  motivo_autorizacion : VARCHAR(500) <<NULL>>
+  # corrige_id : UUID <<FK, NULL>>
+  motivo_correccion : VARCHAR(500) <<NULL>>
+  reemplazada_en : TIMESTAMPTZ <<NULL>>
   estado : VARCHAR(12) <<CK, IDX>>
   clave_idempotencia : UUID <<UQ>>
 }
