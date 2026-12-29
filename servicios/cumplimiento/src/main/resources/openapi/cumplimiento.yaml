@@ -129,10 +129,15 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.2.0   # 4.2.0 = aviso a los afectados por un incidente (CU-55), aditivo. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 5.0.0   # 5.0.0 = aviso a los afectados por un incidente (CU-55), INCOMPATIBLE: `notificarTitulares` responde 422 AP-CU55-08 sin la lista completa. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-29) · INCOMPATIBLE en el comportamiento: `notificarTitulares` antes marcaba el incidente como notificado y
+    ahora responde 422 AP-CU55-08 si no esta cargada, confirmada y avisada la lista completa de afectados; si no se puede
+    completar, se cierra con `pedirCierreDelAviso` (dos personas). Nuevas: las operaciones de afectados, estimacion y cierre.
 
 
     4.0.0 (2026-12-27) · INCOMPATIBLE en un cuerpo: `resolverCribado` exige `evidencia` y tiene cuatro ojos (403 AP-CU143-18, 503
@@ -523,7 +528,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU55-03 CIERRE_SIN_NOTIFICAR (no afecto datos personales) - AP-CU55-08 SIN_ENTREGAS
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+          description: Sin INCIDENTE_TITULARES_NOTIFICAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

@@ -28,18 +28,49 @@ class MedidorDeColasMuertasTest {
         when(proveedor.getIfAvailable()).thenReturn(lector);
         var medidor = new MedidorDeColasMuertas(proveedor, metricas);
 
-        when(lector.listar()).thenReturn(List.of(muerto(0), muerto(1)));
+        leido(false, muerto(0), muerto(1));
         medidor.medir();
         assertThat(pendientes()).isEqualTo(2);
 
         when(lector.listar()).thenThrow(new IllegalStateException("broker caido"));
+        when(lector.bandeja()).thenThrow(new IllegalStateException("broker caido"));
         medidor.medir();
         assertThat(pendientes()).isEqualTo(2);
 
-        org.mockito.Mockito.doReturn(List.of()).when(lector).listar();
+        leido(false);
         medidor.medir();
         assertThat(metricas.find("aportaya.kafka.cola_muerta.pendientes").gauges())
                 .isEmpty();
+    }
+
+    @Test
+    @DisplayName("una lectura recortada no baja la medida: lo que no se miro puede seguir pendiente")
+    @SuppressWarnings("unchecked")
+    void recortada() {
+        ObjectProvider<LectorDeColasMuertas> proveedor = mock(ObjectProvider.class);
+        when(proveedor.getIfAvailable()).thenReturn(lector);
+        var medidor = new MedidorDeColasMuertas(proveedor, metricas);
+        leido(false, muerto(0), muerto(1));
+        medidor.medir();
+
+        leido(true);
+        medidor.medir();
+        assertThat(pendientes()).isEqualTo(2);
+
+        leido(true, muerto(0), muerto(1), muerto(2));
+        medidor.medir();
+        assertThat(pendientes()).isEqualTo(3);
+
+        leido(false, muerto(2));
+        medidor.medir();
+        assertThat(pendientes()).isEqualTo(1);
+    }
+
+    private void leido(boolean recortada, MensajeMuerto... mensajes) {
+        org.mockito.Mockito.doReturn(List.of(mensajes)).when(lector).listar();
+        org.mockito.Mockito.doReturn(new LectorDeColasMuertas.Lectura(List.of(mensajes), recortada, 100))
+                .when(lector)
+                .bandeja();
     }
 
     private double pendientes() {

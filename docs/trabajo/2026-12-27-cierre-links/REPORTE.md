@@ -355,3 +355,32 @@ backoffice: lint 0 · pruebas de accesibilidad de cumplimiento y sistemas 55/55
 
 **Lo cubre solo la CI:** integración completa (la pasada con base local se canceló al cerrar), Kafka, e2e
 `aviso-a-afectados.e2e.ts` e imágenes. **Listo para revisión independiente**, con esas salvedades y las tres filas A MEDIAS.
+
+## Arreglos de la revisión (2026-12-29)
+
+- **`cumplimiento` pasa a 5.0.0** (reemplaza el 4.2.0 de arriba): `notificarTitulares` antes marcaba el incidente y ahora responde
+  422 AP-CU55-08 sin la lista completa. El 403 declara `INCIDENTE_TITULARES_NOTIFICAR`. Las otras ramas que toquen
+  `cumplimiento` tienen que numerar por encima de 5.0.0.
+- **ALR-83:** una lectura recortada ya no baja la medida (`MedidorDeColasMuertas`). El recorte es global y dura mientras una
+  partición guarde más registros que el tope, atendidos o no: la alarma puede seguir encendida después de atender, hasta que
+  la retención los borre. Tras un reinicio no hay medida anterior que conservar.
+- El parche de incidentes se borró; su reporte está marcado como superado.
+
+### Orden de despliegue
+
+El esquema va antes que los servicios, pero **con el esquema nuevo y `cumplimiento` viejo** (o si se revierte solo el código)
+`notificarTitulares` responde 500 por el disparador `tg_notificado_con_entregas`. Desplegar `cumplimiento` junto con el
+esquema; al revertir, quitar o desactivar ese disparador. No lo ejecuté.
+
+### Pendiente
+
+- `publicidad/.../NotaDeCreditoRepositorio.java` (`anotarSinCobros`, línea 173): si `sin_cobros` se procesa antes que
+  `cobro_registrado`, la factura queda sin poder corregirse. No duplica cobros. Sin arreglar.
+
+
+```text
+MedidorDeColasMuertasTest con el código anterior: FAILED «una lectura recortada no baja la medida»
+auditoria     testClasses · spotlessCheck · testBarrido · test 146/0 · webTest 184/0
+cumplimiento  testClasses · spotlessCheck · testBarrido · test 81/0 · webTest 174/0
+scripts/regenerar.sh: actualizó los catálogos de auditoría y del backoffice · verificar_*.py: 18 en 0
+```

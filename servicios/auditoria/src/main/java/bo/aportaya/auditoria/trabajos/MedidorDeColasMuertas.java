@@ -4,6 +4,8 @@ import bo.aportaya.plataforma.mensajeria.LectorDeColasMuertas;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.MultiGauge;
 import io.micrometer.core.instrument.Tags;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * ALR-83 · cuantos mensajes siguen sin atender en cada cola muerta, contados en el propio broker: un despliegue no lo pone en
- * cero y sube en cuanto cae uno. Si la lectura falla se conserva la anterior.
+ * cero y sube en cuanto cae uno. Si la lectura falla se conserva la anterior; si viene recortada, ningun topico baja.
  */
 @Component
 public class MedidorDeColasMuertas {
@@ -24,6 +26,7 @@ public class MedidorDeColasMuertas {
 
     private final ObjectProvider<LectorDeColasMuertas> lector;
     private final MultiGauge pendientes;
+    private Map<String, Long> anterior = Map.of();
 
     public MedidorDeColasMuertas(ObjectProvider<LectorDeColasMuertas> lector, MeterRegistry metricas) {
         this.lector = lector;
@@ -37,8 +40,14 @@ public class MedidorDeColasMuertas {
             return;
         }
         try {
-            var porTopico =
-                    bandeja.listar().stream().collect(Collectors.groupingBy(m -> m.topico(), Collectors.counting()));
+            var leida = bandeja.bandeja();
+            var porTopico = leida.mensajes().stream()
+                    .collect(Collectors.groupingBy(m -> m.topico(), HashMap::new, Collectors.counting()));
+            if (leida.recortada()) {
+                // No se miro todo: lo que no aparece puede seguir pendiente, y bajar la medida daria ALR-83 por resuelta.
+                anterior.forEach((topico, cantidad) -> porTopico.merge(topico, cantidad, Math::max));
+            }
+            anterior = porTopico;
             pendientes.register(
                     porTopico.entrySet().stream()
                             .map(e -> MultiGauge.Row.of(Tags.of("topico", e.getKey()), e.getValue()))

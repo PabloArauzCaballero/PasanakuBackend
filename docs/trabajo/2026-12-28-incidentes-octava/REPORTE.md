@@ -2,6 +2,10 @@
 
 > **AVANCE: 4 / 4 — 100 %.**
 
+> **SUPERADO (2026-12-29).** Sus cifras son de otra base (la séptima antes de unirse) y no valen para la octava. Lo vigente está en
+> [`../2026-12-27-cierre-links/REPORTE.md`](../2026-12-27-cierre-links/REPORTE.md). El parche `incidentes-8ebd8b2a55.patch` ya
+> está aplicado y se borró del árbol (queda en la historia); la regla quedó como R-SEG-34.
+
 - Fecha: 2026-12-28 · Plan: [PLAN.md](./PLAN.md) · Peldaño: VERIFIED_FUNCTIONAL (sin CI; sin recorrido con todos los servicios juntos)
 
 ## Completado

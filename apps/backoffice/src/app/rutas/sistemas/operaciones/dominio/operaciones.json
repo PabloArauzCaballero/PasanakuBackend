@@ -24814,7 +24814,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin INCIDENTE_TITULARES_NOTIFICAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
