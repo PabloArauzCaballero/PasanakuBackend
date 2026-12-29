@@ -507,6 +507,8 @@ def _bloqueo_solo_test(ruta: dict) -> dict:
 # cambiarlo en la peticion: la route lleva su pre-function, que reemplaza a la global y por eso repite lo que aquella hace.
 RUTAS_LARGAS = {"nucleo_financiero": ["/extractos"]}
 TIMEOUT_LARGO_MS = 75000
+# En produccion inyectar.lua admite este codigo por huella (HUELLA_ESPERA_LARGA): si cambia, cambia alla tambien.
+ESPERA_LARGA = f"kong.service.set_timeouts(3000, {TIMEOUT_LARGO_MS}, {TIMEOUT_LARGO_MS})"
 
 
 def configuracion(entorno: str) -> dict:
@@ -544,7 +546,7 @@ def configuracion(entorno: str) -> dict:
             if prefijo in RUTAS_LARGAS.get(servicio, []):
                 plugins.append({"name": "pre-function", "config": {"access": [
                     VALIDAR_X_REQUEST_ID,
-                    f"kong.service.set_timeouts(3000, {TIMEOUT_LARGO_MS}, {TIMEOUT_LARGO_MS})",
+                    ESPERA_LARGA,
                 ]}})
             routes.append({
                 "name": f"{host}--{_slug(prefijo)}",

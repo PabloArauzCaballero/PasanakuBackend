@@ -148,6 +148,12 @@ c = cargar(); glob(c, "request-transformer")["config"]["replace"]["uri"] = '/qr/
 c = cargar(); glob(c, "request-transformer")["route"] = "aportes--qr"; v["w-request-transformer-global-acotado"] = c
 c = cargar(); glob(c, "pre-function")["config"]["access"][0] += '\nkong.service.request.set_path("/qr/si" .. "mulador")'; v["w-pre-function-global-otro-codigo"] = c
 c = cargar(); glob(c, "pre-function")["config"]["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-pre-function-global-otra-fase"] = c
+# El pre-function de la route del extracto (espera larga): cualquier cosa que no sea ESE codigo, en ESE orden, no arranca.
+def espera(c): return next(p for s in c["services"] for r in s["routes"] if r["name"] == "nucleo-financiero--extractos" for p in r["plugins"] if p["name"] == "pre-function")["config"]
+c = cargar(); espera(c)["access"][1] += '\nkong.service.request.set_path("/qr/si" .. "mulador")'; v["w-espera-larga-con-set-path"] = c
+c = cargar(); espera(c)["access"].append('kong.service.request.set_path("/x")'); v["w-espera-larga-con-un-tercer-codigo"] = c
+c = cargar(); espera(c)["access"].pop(0); v["w-espera-larga-sin-validar-el-request-id"] = c
+c = cargar(); espera(c)["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-espera-larga-otra-fase"] = c
 c = cargar(); c["consumers"][0]["plugins"] = [{"name": "post-function", "config": {"access": ["ngx.var.upstream_uri = '/x'"]}}]; v["w-plugin-en-un-consumer"] = c
 c = cargar(); c["plugins"].append({"name": "grpc-gateway", "config": {"proto": "/x.proto"}}); v["w-plugin-desconocido-grpc-gateway"] = c
 # H3.S2.M8: el post-function global del error del borde se admite SOLO con el codigo del generador y en sus dos fases.
