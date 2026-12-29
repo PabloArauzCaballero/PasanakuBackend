@@ -30,6 +30,7 @@
 #   AP-CU18-19  CUENTA_CON_OTROS_DATOS  · ese numero ya esta registrado con otro banco, tipo o moneda: no se cambio nada; una RECHAZADA se corrige (6.4.0)
 #   AP-CU18-20  CUENTA_CAMBIADA       · la cuenta cambio desde que el operador la miro: 409, no se decidio nada (7.0.0)
 #   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
+#   AP-CU18-21  TITULAR_SIN_COMPROBAR · kyc no pudo contestar si el titular coincide: 503 con Retry-After, sin tocar la cuenta
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -104,11 +105,13 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 7.1.0
+  version: 7.2.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    7.2.0 (2026-12-29, compatible) · `registrarCuentaDestino` puede responder 503 AP-CU18-21 (TITULAR_SIN_COMPROBAR) cuando
+    `kyc` no contesta: antes se leia como «no coincide».
     7.1.0 (2026-12-27, compatible): el aviso firmado del proveedor puede ser de una DEVOLUCION. La orden queda
     `DEVUELTA_POR_BANCO`, la entrega vuelve a `AUTORIZADA` sin fecha ni monto pagado, y una cuenta que el banco no puede recibir no
     se usa otra vez para esa entrega (AP-CU28-29). No cambia ningun campo ni ruta.
@@ -373,6 +376,18 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU18-01 · AP-CU18-03 · AP-CU18-06 · AP-CU18-17 SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO
           # AP-CU18-19 CUENTA_CON_OTROS_DATOS
+
+        '503':
+          description: >-
+            AP-CU18-21 no se pudo comprobar si la cuenta es de quien la registra (kyc no contesto). No es un «no coincide»: la
+            cuenta no se registro ni cambio, y se puede reintentar despues de `Retry-After`.
+          headers:
+            Retry-After:
+              description: Segundos hasta poder reintentar
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cuentas-bancarias/confirmacion:
     post:

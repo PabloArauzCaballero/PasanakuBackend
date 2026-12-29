@@ -223,6 +223,9 @@ export const ErroresCU18 = {
   referencia no es ninguna de ellas, queda `RECHAZADA` y la mira soporte: no se podría decidir de ninguna de las dos formas.
 - **Aviso al titular (paso 7).** Cada vez que una cuenta rechazada se vuelve a pedir, su titular recibe el aviso
   `CUENTA_DE_COBRO_EN_REVISION`, sin datos de la cuenta y con la salida «¿No fuiste vos?».
+- **Si no se puede comprobar el titular.** Cuando `kyc` no contesta, la cuenta no se registra y la respuesta es 503
+  AP-CU18-21 (`TITULAR_SIN_COMPROBAR`), para reintentar: nunca `TITULAR_NO_COINCIDE`. Queda la métrica
+  `entregas_titularidad_sin_comprobar_total` con su causa.
 - **La cola del operador (condición 78, 2026-12-25; `entregas` 7.1.0).** `GET /cuentas-bancarias/por-verificar` lista las
   cuentas PENDIENTE y EN_REVISION, primero la que más espera (`en_espera_desde`: el registro o el pedido de revisión; las
   anteriores a guardar esa fecha no la tienen y salen primero). Trae el titular y el número enmascarado, nunca el documento
