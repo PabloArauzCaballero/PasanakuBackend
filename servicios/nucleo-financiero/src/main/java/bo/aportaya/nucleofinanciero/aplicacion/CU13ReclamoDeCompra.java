@@ -4,6 +4,7 @@ import static bo.aportaya.nucleofinanciero.aplicacion.ReglasDeEjecucion.SERVICIO
 import static bo.aportaya.nucleofinanciero.aplicacion.ReglasDeEjecucion.comoOperacion;
 import static bo.aportaya.nucleofinanciero.aplicacion.ReglasDeEjecucion.exigirServicio;
 
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReclamoDeRetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReclamoDeRetencionRepositorio.Reclamo;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
@@ -16,6 +17,7 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -37,14 +39,21 @@ public class CU13ReclamoDeCompra {
     private final Datos datos;
     private final ReclamoDeRetencionRepositorio reclamos;
     private final CU13PagarAlAliado pago;
+    private final CuentaBilleteraRepositorio cuentas;
     private final Outbox outbox;
     private final Reloj reloj;
 
     public CU13ReclamoDeCompra(
-            Datos datos, ReclamoDeRetencionRepositorio reclamos, CU13PagarAlAliado pago, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            ReclamoDeRetencionRepositorio reclamos,
+            CU13PagarAlAliado pago,
+            CuentaBilleteraRepositorio cuentas,
+            Outbox outbox,
+            Reloj reloj) {
         this.datos = datos;
         this.reclamos = reclamos;
         this.pago = pago;
+        this.cuentas = cuentas;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -104,6 +113,9 @@ public class CU13ReclamoDeCompra {
     private void devolver(DSLContext dsl, Retencion retencion, UUID reclamoId, ContextoSesion ctx) {
         OffsetDateTime ahora = ahora();
         var liberadaPor = ReglasDeEjecucion.iniciador(ctx);
+        // La cuenta antes que la retencion, como al pagar: cerrar la retencion recalcula el saldo de la cuenta. Al
+        // reves, dos decisiones a la vez se esperan una a la otra y la base corta a cualquiera (AP-BD-05).
+        ReglasDeEjecucion.bloquearEnOrden(dsl, cuentas, List.of(retencion.cuentaId()));
         if (!reclamos.liberarAlCliente(dsl, retencion.id(), reclamoId, liberadaPor, ahora)) {
             Reclamo actual = reclamos.ver(dsl, retencion.id());
             if (actual.resueltoEn().isPresent()) {
