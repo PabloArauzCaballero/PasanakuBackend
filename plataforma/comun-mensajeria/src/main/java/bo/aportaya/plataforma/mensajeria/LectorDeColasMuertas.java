@@ -45,15 +45,25 @@ public class LectorDeColasMuertas {
     private final int topeDeReprocesos;
 
     private final int ultimosPorParticion;
+    private final Duration plazoDeLectura;
 
     /** {@code ultimosPorParticion}: la bandeja es para atender, no para archivar. */
     public LectorDeColasMuertas(ConsumerFactory<?, ?> consumidores, int topeDeReprocesos, int ultimosPorParticion) {
+        this(consumidores, topeDeReprocesos, ultimosPorParticion, PLAZO);
+    }
+
+    LectorDeColasMuertas(
+            ConsumerFactory<?, ?> consumidores, int topeDeReprocesos, int ultimosPorParticion, Duration plazo) {
+        this.plazoDeLectura = plazo;
         this.ultimosPorParticion = ultimosPorParticion;
         this.consumidores = consumidores;
         this.topeDeReprocesos = topeDeReprocesos;
     }
 
-    /** {@code recortada}: alguna particion tiene mas de {@code ultimosPorParticion} y los anteriores no se miraron. */
+    /**
+     * {@code recortada}: no se miro todo. Alguna particion tiene mas de {@code ultimosPorParticion} registros (atendidos o
+     * no), o la lectura se corto por tiempo: una lista vacia recortada no quiere decir que no haya pendientes.
+     */
     public record Lectura(List<MensajeMuerto> mensajes, boolean recortada, int ultimosPorParticion) {}
 
     /** Lo pendiente y lo estacionado de todos los topicos de la casa, lo mas reciente primero. */
@@ -84,6 +94,13 @@ public class LectorDeColasMuertas {
         return leer(topico, new AtomicBoolean());
     }
 
+    /** La bandeja de un solo topico, con su marca de recorte. */
+    Lectura lectura(String topico) {
+        var recortada = new AtomicBoolean();
+        var mensajes = leer(topico, recortada);
+        return new Lectura(mensajes, recortada.get(), ultimosPorParticion);
+    }
+
     private List<MensajeMuerto> leer(String topico, AtomicBoolean recortada) {
         String muerta = topico + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA;
         String grupo = "reproceso-" + topico;
@@ -107,7 +124,7 @@ public class LectorDeColasMuertas {
                 recortada.set(true);
             }
             particiones.forEach(p -> lector.seek(p, Math.max(inicio.get(p), fin.get(p) - ultimosPorParticion)));
-            long hasta = System.nanoTime() + PLAZO.toNanos();
+            long hasta = System.nanoTime() + plazoDeLectura.toNanos();
             while (particiones.stream().anyMatch(p -> lector.position(p) < fin.get(p)) && System.nanoTime() < hasta) {
                 for (ConsumerRecord<?, ?> r : lector.poll(ESPERA)) {
                     var p = new TopicPartition(r.topic(), r.partition());
@@ -127,6 +144,9 @@ public class LectorDeColasMuertas {
                             veces,
                             veces >= topeDeReprocesos ? Situacion.ESTACIONADO : Situacion.PENDIENTE));
                 }
+            }
+            if (particiones.stream().anyMatch(p -> lector.position(p) < fin.get(p))) {
+                recortada.set(true);
             }
         }
         return salida;

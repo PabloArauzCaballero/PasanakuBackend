@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29, 67 y 69) con series inventadas, usando las consultas REALES de reglas.yml.
+"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29, 67, 69 y 83) con series inventadas, usando las consultas REALES de reglas.yml.
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
@@ -26,6 +26,8 @@ LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_contr
 ERP = "aportaya_erp_libro_control_"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
 SIN_MARCAR = "aportaya_chat_accesos_sin_marcar_total"
+MUERTOS = 'aportaya_kafka_cola_muerta_pendientes{topico="t"}'
+SIN_CONFIRMAR = 'aportaya_publicidad_correcciones_sin_confirmar'
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
 
@@ -67,6 +69,14 @@ CASOS = [
     ("ALR-69", "se esta reintentando: suena, y calla cuando se arregla", "1m", {SIN_MARCAR: "0x10 1+12x10 121x40"},
      {8: CALLA, 13: SUENA, 25: SUENA, 55: CALLA}),
     ("ALR-69", "conversaciones todavia no informa la medida", "1m", {}, {30: CALLA}),
+    ("ALR-83", "auditoria no informa ninguna cola", "5m", {}, {600: CALLA}),
+    ("ALR-83", "cae un mensaje: suena hasta que se atiende", "5m", {MUERTOS: f"0x20 1x{DIA * 2} 0x{DIA}"},
+     {90: CALLA, 110: SUENA, 1700: SUENA, 2900: SUENA, 4000: CALLA}),
+    ("ALR-83", "tras un reinicio con la cola todavia llena vuelve a sonar", "5m", {MUERTOS: f"1x20 _x20 1x{DIA}"},
+     {50: SUENA, 1400: SUENA}),
+    ("ALR-84", "nada sin confirmar", "5m", {SIN_CONFIRMAR: f"0x{DIA}"}, {600: CALLA}),
+    ("ALR-84", "una correccion sin confirmar: suena, y calla cuando erp confirma", "5m", {SIN_CONFIRMAR: "0x20 1x60 0x60"},
+     {90: CALLA, 130: SUENA, 300: SUENA, 600: CALLA}),
     ("ALR-29", "nunca fallo", "1m", {}, {30: CALLA}),
     ("ALR-29", "la credencial no sirve: suena al primer caso", "1m", {TITULAR + '{causa="http_401"}': "_x20 1x60"}, {18: CALLA, 22: SUENA, 50: CALLA}),
     ("ALR-29", "un corte de un minuto no despierta a nadie", "1m", {TITULAR + '{causa="red"}': "_x20 3x60"}, {22: CALLA, 40: CALLA}),

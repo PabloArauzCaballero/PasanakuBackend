@@ -86,6 +86,17 @@ public class CobranzasRepositorio {
      * bloquear la fila y {@code svc_erp} no lo tiene sobre una tabla append-only: respondia 42501 (ADR-093). La
      * lectura va DESPUES del candado, asi que ve lo que dejo el cobro anterior.
      */
+    public Optional<UUID> cuentaDelCobro(DSLContext dsl, UUID cobroId) {
+        return dsl.fetchOptional("SELECT cuenta_por_cobrar_id FROM erp.cobro_cuenta_por_cobrar WHERE id = ?", cobroId)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** Con la anulacion ya CONFIRMADA; una pedida y sin responder no cuenta. */
+    public boolean anulada(DSLContext dsl, UUID cuentaId) {
+        return dsl.fetchOne("SELECT erp.fn_ctb_anulado('CUENTA_POR_COBRAR', ?)", cuentaId)
+                .get(0, Boolean.class);
+    }
+
     public Optional<Cuenta> bloqueada(DSLContext dsl, UUID id) {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "cuenta_por_cobrar|" + id);
         var cuenta = dsl.select(

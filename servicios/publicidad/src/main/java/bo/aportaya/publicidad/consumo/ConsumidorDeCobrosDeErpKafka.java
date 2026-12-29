@@ -19,7 +19,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Lo que publicidad necesita saber de {@code erp} para no corregir una factura ya cobrada: que cuenta por cobrar le
- * corresponde y si recibio algun cobro. Las dos escrituras son idempotentes y admiten llegar en cualquier orden.
+ * corresponde, si recibio algun cobro y si dejo de cobrar (nota de credito o anulacion). Las escrituras son idempotentes y
+ * admiten llegar en cualquier orden.
  */
 @Component
 public class ConsumidorDeCobrosDeErpKafka {
@@ -27,6 +28,8 @@ public class ConsumidorDeCobrosDeErpKafka {
     static final String CUENTA_ABIERTA = "aportaya.erp.cuenta_de_publicidad_abierta";
     static final String COBRO = "aportaya.erp.cobro_registrado";
     static final String NOTA = "aportaya.erp.nota_de_publicidad_emitida";
+    static final String ANULADA = "aportaya.erp.cuenta_de_publicidad_anulada";
+    static final String SIN_COBROS = "aportaya.erp.cuenta_de_publicidad_sin_cobros";
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Datos datos;
@@ -43,7 +46,7 @@ public class ConsumidorDeCobrosDeErpKafka {
     }
 
     @KafkaListener(
-            topics = {CUENTA_ABIERTA, COBRO, NOTA},
+            topics = {CUENTA_ABIERTA, COBRO, NOTA, ANULADA, SIN_COBROS},
             groupId = "${spring.application.name}-cobros")
     public void alRecibir(ConsumerRecord<String, String> registro) {
         Header h = registro.headers().lastHeader("correlation_id");
@@ -69,7 +72,9 @@ public class ConsumidorDeCobrosDeErpKafka {
                         dsl,
                         cuentaPorCobrar,
                         UUID.fromString(e.path("facturaPublicidadId").asText()));
-            } else if (NOTA.equals(topico)) {
+            } else if (SIN_COBROS.equals(topico)) {
+                notas.anotarSinCobros(dsl, cuentaPorCobrar);
+            } else if (NOTA.equals(topico) || ANULADA.equals(topico)) {
                 notas.anotarNotaEmitida(
                         dsl,
                         cuentaPorCobrar,

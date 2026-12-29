@@ -48,4 +48,9 @@ public final class MovimientosDeEnsayo {
         r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
         return r;
     }
+
+    /** El hecho de que un incidente alcanzo a una persona; la clave del mensaje es el incidente. */
+    public static Novedad leerAfectado(UUID evento, UUID incidente, Instant ocurrio, String cuerpo) {
+        return LecturaDeAfectados.leer(registro("seguridad.titular_afectado", evento, incidente, ocurrio, cuerpo));
+    }
 }

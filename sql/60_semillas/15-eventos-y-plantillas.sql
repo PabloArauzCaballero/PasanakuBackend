@@ -35,6 +35,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('MEDIDA_DE_CUENTA_CONFIRMADA', 'Se confirmó una medida sobre la cuenta', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('MEDIDA_DE_CUENTA_SIN_EFECTO', 'La medida sobre la cuenta quedó sin efecto', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('MEDIDA_DE_CUENTA_FIRME', 'La medida sobre la cuenta quedó firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
+  ('INCIDENTE_CON_TUS_DATOS', 'Un incidente de seguridad alcanzó datos de la persona', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('ENTREGA_LIBERADA', 'Se liberó una entrega retenida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('APELACION_RECHAZADA_EN_PAUSA', 'La apelación de un expediente fue rechazada mientras la cuenta está suspendida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('RESTRICCION_POR_DEUDA', 'Se restringió a la persona por una deuda firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
@@ -444,6 +445,9 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('MEDIDA_DE_CUENTA_FIRME_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'IN_APP', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('MEDIDA_DE_CUENTA_FIRME_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'PUSH', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('MEDIDA_DE_CUENTA_FIRME_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'MEDIDA_DE_CUENTA_FIRME'), 'CORREO', 'La medida sobre tu cuenta quedó firme', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('INCIDENTE_CON_TUS_DATOS_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'INCIDENTE_CON_TUS_DATOS'), 'IN_APP', 'Un incidente de seguridad alcanzó datos tuyos', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('INCIDENTE_CON_TUS_DATOS_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'INCIDENTE_CON_TUS_DATOS'), 'PUSH', 'Un incidente de seguridad alcanzó datos tuyos', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('INCIDENTE_CON_TUS_DATOS_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'INCIDENTE_CON_TUS_DATOS'), 'CORREO', 'Un incidente de seguridad alcanzó datos tuyos', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_LIBERADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'IN_APP', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_LIBERADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'PUSH', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('ENTREGA_LIBERADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ENTREGA_LIBERADA'), 'CORREO', 'Liberamos tu entrega', 'UTILITY', 'APROBADA', NULL, TRUE),
@@ -1048,6 +1052,15 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'MEDIDA_DE_CUENTA_FIRME_CORREO'), 1, 'es-BO', 'La medida sobre tu cuenta quedó firme', '{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'INCIDENTE_CON_TUS_DATOS_IN_APP'), 1, 'es-BO', 'Un incidente de seguridad alcanzó datos tuyos', 'Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}. {{que_hacer}} Consultá en la app, en Ayuda. Referencia {{codigo}}.', '{"codigo": "string", "datos": "string", "desde": "string", "que_hacer": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'INCIDENTE_CON_TUS_DATOS_PUSH'), 1, 'es-BO', 'Un incidente de seguridad alcanzó datos tuyos', 'Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}. {{que_hacer}} Consultá en la app, en Ayuda. Referencia {{codigo}}.', '{"codigo": "string", "datos": "string", "desde": "string", "que_hacer": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'INCIDENTE_CON_TUS_DATOS_CORREO'), 1, 'es-BO', 'Un incidente de seguridad alcanzó datos tuyos', '{{fecha}} · Un incidente de seguridad alcanzó estos datos tuyos: {{datos}}; {{desde}}.
+
+Qué podés hacer: {{que_hacer}} AportaYa nunca te pide códigos ni claves.
+
+Dónde consultar: en la app, en Ayuda, con la referencia {{codigo}}.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string", "codigo": "string", "datos": "string", "desde": "string", "que_hacer": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_IN_APP'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_PUSH'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ENTREGA_LIBERADA_CORREO'), 1, 'es-BO', 'Liberamos tu entrega', '{{fecha}} · Liberamos la entrega de tu turno que estaba retenida. Te avisamos cuando se acredite.

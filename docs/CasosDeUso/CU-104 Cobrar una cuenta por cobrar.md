@@ -176,6 +176,14 @@ Entonces ve COBRADA_PARCIAL con el saldo derivado de sus cobros, y la incobrable
 Dada una cuenta cobrada entera y otra pendiente
 Cuando Tesoreria filtra por estado o corta la pagina en la cobrada
 Entonces la cobrada figura COBRADA con saldo cero, la pendiente sigue PENDIENTE y el cursor no repite la fila en la que se corto
+
+Dada la cuenta de una factura de publicidad
+Cuando se confirma su anulación
+Entonces publicidad recibe el aviso; pedida y sin confirmar, no
+
+Dada una cuenta ya anulada
+Cuando llega la nota de su corrección
+Entonces queda atendida sin emitirla y el aviso se repite
 ```
 
 ## Ver también

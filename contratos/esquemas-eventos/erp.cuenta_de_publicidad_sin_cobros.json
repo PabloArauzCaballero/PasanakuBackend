@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.cuenta_de_publicidad_sin_cobros",
+  "description": "Carga de aportaya.erp.cuenta_de_publicidad_sin_cobros. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/AvisosDeCuentaDePublicidad.java",
+  "type": "object",
+  "properties": {
+    "cuentaPorCobrarId": {
+      "type": "string"
+    },
+    "facturaPublicidadId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuentaPorCobrarId",
+    "facturaPublicidadId"
+  ],
+  "additionalProperties": false
+}

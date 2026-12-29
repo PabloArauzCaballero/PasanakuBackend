@@ -318,6 +318,42 @@ reglas:
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
+  # CU-114: mensajes de Kafka que nadie pudo procesar. Cuenta lo que SIGUE sin atender (lo mide auditoria contra el broker).
+  - id: ALR-83
+    nombre: mensajes_entre_servicios_sin_procesar
+    aviso: "Hay un mensaje entre sistemas que no se pudo procesar. Algo quedó a medias: revisalo en mensajes sin procesar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Hay mas de :cola_muerta_maximo mensajes sin atender en una cola muerta de Kafka.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-83-mensajes-entre-servicios-sin-procesar.md
+    fuente: prometheus
+    detector: |
+      count(max by (topico) (aportaya_kafka_cola_muerta_pendientes) > :cola_muerta_maximo)
+
+  # CU-114: una correccion aprobada que erp no confirma deja ese consumo sin volver a facturar.
+  - id: ALR-84
+    nombre: correcciones_de_publicidad_sin_confirmar
+    aviso: "Hay correcciones de facturas de publicidad que Contabilidad no confirmó. Ese consumo no se está volviendo a facturar."
+    enlace: /sistemas/mensajes-sin-procesar
+    descripcion: >-
+      Alguna correccion aprobada lleva mas de las horas configuradas (24) sin que erp la confirme.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COLA_MUERTA
+    runbook: docs/operacion/alarmas/ALR-84-correcciones-de-publicidad-sin-confirmar.md
+    fuente: prometheus
+    detector: |
+      count(max(aportaya_publicidad_correcciones_sin_confirmar) > 0)
+
   - id: ALR-09
     nombre: compras_trabadas
     aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio. Alguien tiene que revisar la causa."

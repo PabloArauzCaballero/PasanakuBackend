@@ -1,6 +1,6 @@
 # Reporte — Cierre de links, errores/latencia y anuncios
 
-> **AVANCE: 22 / 23 — 95,7 %.**
+> **AVANCE: 29 / 33 — 87,9 %.** Ver «Cierre para la unión (2026-12-29)».
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-links-20261227`
 - De las filas de PENDIENTES.txt del área: **20 hechas de 21** (una de ellas, iPhone, contra un doble); 1 a medias y 2 ya descartadas en su plan.
@@ -175,3 +175,212 @@ Nada quedó a medio hacer en el código: los fallidos del outbox (A medias) no t
 ## Nota de la unión de la sexta tanda
 
 E10 H5 (una conexión ociosa por servicio) **no quedó aplicado**: el control `scripts/auditoria/verificar_limites_compose.py` exige `minimumIdle` 0 en TEST y la unión lo devolvió a ese valor. La mejora queda para una tanda posterior, con la decisión sobre ese límite.
+
+## Octava tanda (condición para encender `PUBLICIDAD_APROBAR_CORRECCIONES`)
+
+- Anulación confirmada de una cuenta de publicidad: `erp` emite `erp.cuenta_de_publicidad_anulada` y `publicidad` queda
+  habilitada a volver a facturar ese consumo si se corrige la factura. Una nota repetida vuelve a avisar.
+- Control diario: hallazgo `correccion_sin_confirmar` pasadas 24 h (configurable, provisorio). Alarma `ALR-83` por mensajes
+  en colas muertas de Kafka; su expresión pasó `promtool test rules` con cuatro casos. No se corrió `ensayo_alarmas.sh`.
+- Pactos `erp-publicidad-nota-emitida` y `-cuenta-anulada`, con prueba del consumidor sobre Kafka real.
+- Verde: `erp` y `publicidad` (test, webTest, integrationTest, testBarrido), `contractTest`, `spotlessCheck`, `verificar_*`.
+- Despliegue: `erp` y `publicidad` juntos; el tópico nuevo y su cola muerta antes que ellos.
+- Para Contabilidad, sin resolver: factura cobrada en parte o de más, y anulaciones confirmadas antes de este aviso.
+
+## Ensayos de la octava
+
+- `ensayo_metricas.py`: 45 de 45, con tres casos de `ALR-83`. `ensayo_alarmas.sh`: 8 fallas, las mismas sin este cambio
+  (base `e518490994`); no evalúa reglas de Prometheus. `ALR-83` no aparece en otra rama; la unión de la séptima llega a `ALR-77`.
+- Recorrido con `erp` y `publicidad` como procesos, PostgreSQL y Kafka descartables, interruptor encendido solo ahí, tokens de
+  prueba y datos sintéticos sembrados por SQL. Sin gateway, sin `identidad` ni almacén de archivos.
+  - Nota: corrección pedida y aprobada por dos personas, saldo de la cuenta vieja 0, la siguiente factura 100 y una liquidación
+    más no vuelve a facturar (2 facturas, 200).
+  - Anulación: con la anulación pendiente no se refactura; confirmada, se factura 70 una vez (2 facturas, 140). La nota rechazada quedó en la cola muerta de `factura_publicidad_corregida`.
+
+## Para Contabilidad: dos casos sin regla
+
+La corrección de una factura es siempre por el total. Si ya hay un cobro, `publicidad` no deja pedirla. Si el cobro llega
+mientras se aprueba, la nota no entra y la cuenta queda sin poder cobrarse hasta que alguien decida.
+
+### Cobrada en parte (la factura está mal y el anunciante ya pagó una parte)
+
+| Opción | Qué pasa | Costo |
+| --- | --- | --- |
+| 1. Saldo a favor | Se anula toda la factura; lo pagado queda a nombre del anunciante y se descuenta de la siguiente. | Hay que construir el saldo a favor. |
+| 2. Nota por lo que falta | Lo pagado queda como pagado y se anula solo el resto. | Hay que construir notas parciales y cambiar cómo se vuelve a facturar. |
+| 3. Devolver | Se devuelve lo pagado y se anula toda la factura. | Sale plata; hay que construir el registro de la devolución. |
+
+**Recomendación:** la 1. No mueve plata y sirve también para el caso siguiente.
+
+### Cobrada de más (el anunciante pagó algo que no correspondía)
+
+| Opción | Qué pasa | Costo |
+| --- | --- | --- |
+| 1. Saldo a favor | Se descuenta de las próximas facturas. | Igual que arriba. |
+| 2. Devolver | Se le devuelve la diferencia. | Sale plata y necesita cuenta verificada y dos personas. |
+| 3. Manual | Contabilidad lo arregla fuera del sistema. | El sistema no lo muestra y queda sin rastro propio. |
+
+**Recomendación:** la 1; la 2 cuando el anunciante la pida o no vaya a tener más facturas.
+
+Antes de decidir: confirmar con quien lleve impuestos qué documento fiscal exige cada opción. Mientras no haya decisión, no
+anular el cobro para destrabar: anularlo dice que la plata nunca entró.
+
+## Octava: avisos de la revisión
+
+- La bandeja marca recorte también si la lectura se corta a los 10 segundos; sin nada que mostrar ya no dice que no hay
+  pendientes. El texto aclara que los registros contados incluyen los atendidos. Prueba del borde exacto y del corte.
+- `/bloques/{bloqueId}` con algo que no es un identificador (la ruta vieja) muestra «no disponible» (404), no un 400.
+- Verde: mensajería, `auditoria`, `publicidad`, `contractTest`, `spotlessCheck`, backoffice 2773 y su navegador, la página
+  en `apps/web`, `verificar_*`. Sin CI.
+- Segunda pasada: `ensayo_alarmas.sh` pasa (`fallas: 0`). Las 8 fallas eran del guion: `ALR-74` suena por diseño si el control
+  del libro nunca corrió, y el ensayo no registraba esa corrida. Contrato de `publicidad` en 5.11.0.
+- Condición nueva para encender las correcciones: el comprobante fiscal (`facturacion-de-publicidad.md` §1.3). Con cobro parcial
+  la nota va a la cola muerta y la avisa ALR-83; la salida sigue siendo decisión de Contabilidad.
+
+## Detenido el 2026-12-28 por pedido del dueño (a medias)
+
+- **Qué está en la rama:** unión de la séptima (`354233443c`) y los seis puntos de publicidad en `6e55b814a4`.
+- **Probado de ese commit:** solo `ensayo_metricas.py` (casos ALR-83 y ALR-84 en verde). Java, `contractTest`, `spotlessCheck`,
+  verificadores y `ensayo_alarmas.sh` **no se corrieron**; un `contractTest` anterior a los últimos cambios falló sin diagnosticar
+  y hubo errores de compilación de jOOQ en `conversaciones` sin diagnosticar.
+- **`regenerar.sh`** termina con `FALLO` en `registrar_esquemas.py extraer` por los tres `publicidad.reclamo_de_entrega_*`; la
+  séptima sola falla igual.
+- **Falta:** probar lo anterior y aplicar incidentes (parche en `docs/trabajo/2026-12-28-incidentes-octava/`, sobre
+  `e0a422605a`; choca con la séptima actual en 16 archivos) renumerando `R-SEG-32` y la versión 4.1.0 de `cumplimiento`.
+
+## Octava retomada (2026-12-29)
+
+Unida la séptima final `7831a185d` sin choques (`37118af7c`). Peldaño: `TESTED` para lo que corrió; lo que pide Kafka sigue
+`WRITTEN`. Sin Docker, navegador ni CI. Base sintética local `pasanaku_1224`.
+
+### Los puntos de publicidad
+
+El commit `6e55b814a4` nombra cinco; el sexto es la lectura de esta sesión (contrato del aviso nuevo).
+
+| Punto | Prueba | Resultado |
+|---|---|---|
+| P1 · anular el último cobro reabre la corrección | `CU104CorreccionDePublicidadTest`, `CU114CondicionesDeCorreccionTest` | PASS; el caso Kafka de `CU114AvisosDeErpKafkaTest` no corrió |
+| P2 · comprobante fiscal, AP-CU114-19 | `CU114CondicionesDeCorreccionTest` | PASS tras corregir la prueba. Solo cubre el pedir, no el aprobar |
+| P3 · ALR-83 contada en el broker | `MedidorDeColasMuertasTest`, `ensayo_metricas.py`, contratos de alarmas | PASS; `LectorDeColasMuertasKafkaTest` no corrió |
+| P4 · ALR-84 correcciones sin confirmar | `CU114CondicionesDeCorreccionTest`, `ensayo_metricas.py` | PASS tras corregir severidad, nombre del procedimiento y prueba |
+| P5 · nota sobre cuenta ya anulada | `CU104CorreccionDePublicidadTest` (caso agregado) | PASS |
+| P6 · esquema y pacto de `erp.cuenta_de_publicidad_sin_cobros` | `CU114AvisosDeErpKafkaTest` | **No corrió** (Docker apagado) |
+
+Lo que estaba roto en lo escrito sin verificar: la prueba de `publicidad` no compilaba y pasaba de 300 líneas; ALR-84 tenía
+una severidad inexistente; dos pruebas nuevas fallaban; los criterios de CU-114 estaban en un bloque que dejaba sin leer el
+resto. `publicidad` pasa a **5.12.0**.
+
+### Salidas
+
+```text
+./gradlew --continue testClasses spotlessCheck testBarrido contractTest {publicidad,erp,auditoria}:{test,webTest,integrationTest}
+  testBarrido: 0 fallas en todos los módulos · spotlessCheck: sin fallas
+  publicidad  test 268/0 · webTest 262/0 · testBarrido 2/0 · integrationTest 692 con 38 fallas
+  erp         test 36/0 · webTest 77/0 · integrationTest 388 con 15 fallas
+  auditoria   test 145/0 · webTest 184/0 · integrationTest 236 con 26 fallas
+  comun-pruebas contractTest 102 con 1 falla (antes 3: las dos de ALR-84, corregidas)
+repetición sobre base recreada
+  publicidad integrationTest '*CU114*' '*CU18[67]*'   57 con 3 fallas: las tres de Kafka
+  erp integrationTest '*CU104*'                       47/0
+  con el search_path de la base: erp '*CU103TopeSembradoTest' 2/0 · auditoria semillas y catálogos 18/0
+ensayo_metricas.py (promtool 3.16 local, no el 3.1.0 de la imagen)   47 OK
+scripts/regenerar.sh   regeneró catálogos y operaciones.json (guardados)
+scripts/verificar_*.py  18 en 0 (frontend tras generar tokens.css)
+```
+
+El resto de las fallas de `integrationTest`, `contractTest` de los servicios (`ArranqueYRecorridoDelContratoTest`) y
+mensajería dice «Could not find a valid Docker environment» o viene de ese contexto ya fallido.
+
+### En rojo y no es de la octava
+
+- `SalidasDeDineroContratoTest`: sin declarar `garantia/proponerAnulacion`, `confirmarAnulacion`, `rechazarAnulacion` y
+  `publicidad/reclamarEntregaDeVenta`. La octava no cambia esos archivos: viene de la séptima (no se corrió sola).
+- `CU139ConfirmacionDeCompraTest`, «reintento con núcleo caído»: compara dos `Apartado` con el mismo texto y distinta
+  identidad. La octava no toca esos archivos; no se diagnosticó.
+
+### Incidentes: el parche no se aplicó
+
+`git apply --check` falla en 31 archivos; con `--3way` quedan 16 en conflicto (entre ellos `cumplimiento.yaml`,
+`ColasDeCumplimientoWeb.java`, `ConsultarMovimientosBilletera.java`, catálogos y `Restricciones.md`). Falta:
+1. Resolver esos 16 y regenerar catálogos, Postman y operaciones.
+2. Renumerar su `R-SEG-32`: la rama ya usa hasta `R-SEG-33`.
+3. Subir su contrato de `cumplimiento` a 4.2.0 (4.1.0 ya está usado).
+4. Correr sus pruebas (servidor, backoffice y e2e); ninguna se ejecutó.
+
+### No cubierto
+
+Todo lo de Kafka y Testcontainers; `ensayo_alarmas.sh` (pide Docker); pruebas de backoffice, `apps/web` y app tras la unión;
+navegador; despliegue. No se agregaron pruebas sobre otros servicios de la séptima. Los tres interruptores
+(`PUBLICIDAD_APROBAR_CORRECCIONES`, `ERP_FACTURAS_PUBLICIDAD_HABILITADO`, `PUBLICIDAD_RECLAMOS_HABILITADOS`) no se tocaron.
+
+## Incidentes aplicado (2026-12-29)
+
+Reemplaza a «Incidentes: el parche no se aplicó» y a lo dicho de `CU139ConfirmacionDeCompraTest`.
+
+- **CU-139:** la causa era el huso. El primer pedido llevaba el vencimiento en UTC y el reintento el releído de la base, con el
+  huso del proceso (la Mac, −04:00; la CI, UTC). El instante enviado era el mismo. `Apartado` lo guarda ahora en UTC.
+- **Parche `8ebd8b2a55`** aplicado con `--3way` (`e76fe484d`, ajustes en `5dfaa6679`): `cumplimiento` **4.2.0** y la regla nueva
+  pasa a **R-SEG-34**. **La #1222 también toca `cumplimiento`: quien se una segunda tiene que subir a otra versión.**
+- Conflicto de permisos: listar incidentes sigue pidiendo `AUDITORIA_LEER`, como en la séptima. Los dos cargos que gestionan
+  afectados ya lo tienen; el permiso alternativo que traía el parche no agregaba a nadie y rompía `RutasConvertidasContratoTest`.
+- Los movimientos de billetera quedan como en la séptima: el parche solo cambiaba formato.
+
+```text
+cumplimiento  test 81/0 · webTest 174/0 · integrationTest '*Aviso*' '*CU55*' '*IncidenteSeguridad*' 43/0
+publicidad    integrationTest '*CU139ConfirmacionDeCompraTest' 11/0
+notificaciones test 245/0 · testBarrido 2/0
+backoffice    typecheck 0 · ng test de rutas/cumplimiento: 69 archivos en verde
+comun-pruebas contractTest 102 con 1 falla (SalidasDeDineroContratoTest)
+scripts/verificar_boveda.py y verificar_seguridad.py en 0 tras actualizar las cifras (485 tablas, 337 restricciones, 388 entidades)
+```
+
+Sin ejecutar: `AvisoALosAfectadosRepositorioTest` de `notificaciones` y los consumidores Kafka (piden Docker), el e2e
+`aviso-a-afectados.e2e.ts` y las pruebas de accesibilidad.
+
+Después, `AfectadosPorIncidenteWebTest` pasó sus dobles ajenos a `DoblesAjenosAlAviso` para quedar bajo 300 líneas:
+`cumplimiento:spotlessCheck`, `testBarrido` y esa prueba web (8/0) en verde.
+
+## Cierre para la unión (2026-12-29)
+
+Con `ed537ea0e` unido (merge limpio):
+
+```text
+gradle (BUILD SUCCESSFUL): spotlessCheck · testClasses · testBarrido 0 fallas
+  test      auditoria 145/0 · cumplimiento 81/0 · erp 36/0 · notificaciones 245/0 · publicidad 268/0
+  webTest   auditoria 184/0 · cumplimiento 174/0 · erp 77/0 · notificaciones 109/0 · publicidad 262/0
+  contractTest de comun-pruebas 102/0 (incluye SalidasDeDineroContratoTest; no falta ninguna ruta nueva)
+scripts/verificar_*.py: 18 en 0
+backoffice: lint 0 · pruebas de accesibilidad de cumplimiento y sistemas 55/55
+```
+
+**Lo cubre solo la CI:** integración completa (la pasada con base local se canceló al cerrar), Kafka, e2e
+`aviso-a-afectados.e2e.ts` e imágenes. **Listo para revisión independiente**, con esas salvedades y las tres filas A MEDIAS.
+
+## Arreglos de la revisión (2026-12-29)
+
+- **`cumplimiento` pasa a 5.0.0** (reemplaza el 4.2.0 de arriba): `notificarTitulares` antes marcaba el incidente y ahora responde
+  422 AP-CU55-08 sin la lista completa. El 403 declara `INCIDENTE_TITULARES_NOTIFICAR`. Las otras ramas que toquen
+  `cumplimiento` tienen que numerar por encima de 5.0.0.
+- **ALR-83:** una lectura recortada ya no baja la medida (`MedidorDeColasMuertas`). El recorte es global y dura mientras una
+  partición guarde más registros que el tope, atendidos o no: la alarma puede seguir encendida después de atender, hasta que
+  la retención los borre. Tras un reinicio no hay medida anterior que conservar.
+- El parche de incidentes se borró; su reporte está marcado como superado.
+
+### Orden de despliegue
+
+El esquema va antes que los servicios, pero **con el esquema nuevo y `cumplimiento` viejo** (o si se revierte solo el código)
+`notificarTitulares` responde 500 por el disparador `tg_notificado_con_entregas`. Desplegar `cumplimiento` junto con el
+esquema; al revertir, quitar o desactivar ese disparador. No lo ejecuté.
+
+### Pendiente
+
+- `publicidad/.../NotaDeCreditoRepositorio.java` (`anotarSinCobros`, línea 173): si `sin_cobros` se procesa antes que
+  `cobro_registrado`, la factura queda sin poder corregirse. No duplica cobros. Sin arreglar.
+
+
+```text
+MedidorDeColasMuertasTest con el código anterior: FAILED «una lectura recortada no baja la medida»
+auditoria     testClasses · spotlessCheck · testBarrido · test 146/0 · webTest 184/0
+cumplimiento  testClasses · spotlessCheck · testBarrido · test 81/0 · webTest 174/0
+scripts/regenerar.sh: actualizó los catálogos de auditoría y del backoffice · verificar_*.py: 18 en 0
+```

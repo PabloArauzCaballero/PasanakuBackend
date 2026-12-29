@@ -1,0 +1,40 @@
+1. Seguridad abre el incidente
+    [201]
+2. sin lista, marcarlo notificado: AP-CU55-08 [422] 
+    {'situacion': 'SIN_LISTA', 'declarados': 3, 'afectados': 0, 'avisados': 0, 'avisadosPorOtroMedio': 0, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: no
+3. quien no corresponde: auditoria [403] · participante [403] · sin sesion [401]
+4. lista con alguien que no existe: AP-CU55-05 [422] 
+   lista de tres personas: [201]
+5. la confirma quien la cargo: AP-CU55-07 [422]  · la confirma otra persona:  [204]
+6. notificaciones apagado: 3 eventos publicados, avisos guardados: 0
+    {'situacion': 'AVISANDO', 'declarados': 3, 'afectados': 3, 'avisados': 0, 'avisadosPorOtroMedio': 0, 'enCamino': 3, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: no
+7. se enciende notificaciones
+    avisos guardados: 3 · personas distintas: 3
+    {'situacion': 'AVISANDO', 'declarados': 3, 'afectados': 3, 'avisados': 2, 'avisadosPorOtroMedio': 0, 'enCamino': 1, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: no
+    la tercera tiene la cuenta bloqueada: su aviso no cuenta como entregado
+8. pasado el tiempo de espera
+    {'situacion': 'CON_FALLIDOS', 'declarados': 3, 'afectados': 3, 'avisados': 2, 'avisadosPorOtroMedio': 0, 'enCamino': 0, 'sinEntregar': 1, 'sePuedeCerrar': True} notificado: no
+    a quien no le llego: ea000000-0000-4000-8000-000000000703  · rastro de lectura: 1
+9. una sola persona no lo cierra: AP-CU55-08 [422] 
+   Seguridad pide el cierre con motivo:  [204]
+   lo confirma quien lo pidio: AP-CU55-07 [422]  · otra persona:  [204]
+    {'situacion': 'CON_FALLIDOS', 'declarados': 3, 'afectados': 3, 'avisados': 2, 'avisadosPorOtroMedio': 0, 'enCamino': 0, 'sinEntregar': 1, 'sePuedeCerrar': False} notificado: si
+   en la bitacora: CIERRE_PEDIDO, CIERRE_CONFIRMADO
+9b. aparece otra persona afectada: se carga y se confirma, y el incidente deja de estar notificado
+    notificado: no
+    por otro medio a quien ya le llego: AP-CU55-09 [422]  · a la de la cuenta bloqueada:  [204]
+    les llego a los cuatro, se declararon tres: no se cierra solo
+    {'situacion': 'NUMEROS_DISTINTOS', 'declarados': 3, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': True} notificado: no
+9c. Seguridad sube la cantidad a cinco y despues pide bajarla a cuatro
+    subir:  [204] · bajar:  [204]
+    confirma quien lo pidio: AP-CU55-07 [422]  · otra persona:  [204]
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': True} notificado: no
+    coinciden, pero uno fue avisado por telefono: lo pide el oficial y lo confirma quien llamo:  [204]
+    AP-CU55-07 [422]  · otra persona de Seguridad:  [204]
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: si
+10. los mismos cuatro eventos otra vez
+    avisos guardados: 4
+    {'situacion': 'AVISADO', 'declarados': 4, 'afectados': 4, 'avisados': 3, 'avisadosPorOtroMedio': 1, 'enCamino': 0, 'sinEntregar': 0, 'sePuedeCerrar': False} notificado: si
+11. lo que lee la persona:
+    Un incidente de seguridad alcanzó estos datos tuyos: contacto y contraseña; desde el 20/12/2026. Cambiá tu contraseña y desconfiá de quien te pida códigos. Consultá en la app, en Ayuda. Referencia INC-20261225-17E53B.
+12. colas de fallos: 0 mensajes

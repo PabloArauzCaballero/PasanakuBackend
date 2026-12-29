@@ -105,6 +105,8 @@ export const textosSistemas = {
     cargando: 'Cargando los mensajes sin procesar',
     vacio: 'No hay mensajes sin procesar.',
     explicacionVacio: 'Aparecen cuando un servicio no logra procesar uno después de varios intentos. Los que el servicio no logra enviar se ven en «Outbox por servicio».',
+    vacioRecortado: 'No hay pendientes en lo que se revisó.',
+    explicacionVacioRecortado: 'No se revisó toda la cola, así que puede haber pendientes sin mostrar. Volvé a consultar.',
     sinFuente: 'No pudimos consultar la cola de mensajes. No es lo mismo que «sin pendientes»: probá de nuevo en un momento.',
   },
   webhooks: {

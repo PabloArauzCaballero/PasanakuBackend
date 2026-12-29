@@ -1616,7 +1616,7 @@ components:
           type: array
           maxItems: 2000
           items: { $ref: '#/components/schemas/MensajeSinProcesar' }
-        recortada: { type: boolean, description: Hay mensajes mas viejos que no se revisaron }
+        recortada: { type: boolean, description: No se miro toda la cola, por cantidad por particion o por tiempo }
         ultimosPorParticion: { type: integer, format: int32, minimum: 0, description: Cuantos se leen por particion }
     MensajeSinProcesar:
       type: object

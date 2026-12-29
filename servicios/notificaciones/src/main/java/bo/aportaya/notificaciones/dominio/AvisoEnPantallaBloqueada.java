@@ -89,6 +89,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay un caso sin resolver",
                     "Miralo en la bandeja del equipo.",
                     BANDEJA),
+            hecho("INCIDENTE_CON_TUS_DATOS", "Un aviso de seguridad para vos", "Leelo en la app.", BANDEJA),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",

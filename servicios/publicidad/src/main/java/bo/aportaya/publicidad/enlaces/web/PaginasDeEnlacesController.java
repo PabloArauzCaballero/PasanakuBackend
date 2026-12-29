@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -145,8 +146,11 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     /** Igual que un enlace corto: 302 sin cache y sin contar de donde venia. */
     @Override
     @Publico("CU-186: quien toca un boton de la pagina no tiene sesion; solo redirige a un destino publicado")
-    public ResponseEntity<Void> abrirBloqueDePagina(String codigo, UUID bloqueId) {
-        var abierto = consultas.destinoDeBloque(codigo, bloqueId, traza()).orElseThrow(EnlaceNoDisponible::new);
+    public ResponseEntity<Void> abrirBloqueDePagina(String codigo, String bloqueId) {
+        // Como texto: un enlace viejo o roto tiene que ver la pagina «no disponible», no un error de formato.
+        var abierto = identificador(bloqueId)
+                .flatMap(id -> consultas.destinoDeBloque(codigo, id, traza()))
+                .orElseThrow(EnlaceNoDisponible::new);
         contar(abierto.paginaId(), Apertura.CLIC);
         String destino = abierto.destino();
         return ResponseEntity.status(HttpStatus.FOUND)
@@ -164,6 +168,14 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     public ResponseEntity<Aperturas> verEstadisticasDePagina(UUID paginaId, LocalDate desde, LocalDate hasta) {
         return ResponseEntity.ok(
                 MapeoDeAperturas.contrato(aperturas.dePagina(paginaId, desde, hasta, sesion.actual())));
+    }
+
+    private static Optional<UUID> identificador(String texto) {
+        try {
+            return Optional.of(UUID.fromString(texto));
+        } catch (IllegalArgumentException ilegible) {
+            return Optional.empty();
+        }
     }
 
     private void contar(UUID paginaId, String tipo) {

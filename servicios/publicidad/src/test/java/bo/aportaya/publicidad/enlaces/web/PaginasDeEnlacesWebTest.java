@@ -99,6 +99,10 @@ class PaginasDeEnlacesWebTest {
         verify(contador).contar(eq(new Apertura(Apertura.PAGINA, ID, Apertura.CLIC, false)), any());
 
         org.mockito.Mockito.clearInvocations(contador);
+        // La ruta vieja, por posicion, ve la misma pagina «no disponible».
+        mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/{b}", "1"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith("text/html"));
         mvc.perform(get("/paginas-de-enlaces/publicas/abc/bloques/{b}", UUID.randomUUID()))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/paginas-de-enlaces/publicas/nada")).andExpect(status().isNotFound());
