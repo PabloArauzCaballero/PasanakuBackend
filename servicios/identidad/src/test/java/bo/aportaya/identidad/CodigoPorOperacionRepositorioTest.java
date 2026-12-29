@@ -139,6 +139,19 @@ class CodigoPorOperacionRepositorioTest extends BaseDeReplicasDeIdentidad {
         assertThat(entrarCon(deIngreso)).isTrue();
     }
 
+    @Test
+    @DisplayName("limite: entrar y confirmar no se hacen esperar ni se reemplazan, ni en el mismo minuto")
+    void cadaLadoConSuMinuto() {
+        var retiro = abrir(retiro("50.00", "k-1"));
+        String deRetiro = ultimoCodigo();
+        transaccion.execute(t -> identidad.factor().emitir(ana, "CORREO", DESTINO));
+        String deIngreso = ultimoCodigo();
+
+        assertThat(enviados()).isEqualTo(2);
+        assertThat(confirmar(retiro, deRetiro)).isEqualTo("confirmada");
+        assertThat(entrarCon(deIngreso)).isTrue();
+    }
+
     private Boolean entrarCon(String codigo) {
         return transaccion.execute(t -> identidad.factor().validar(ana, "CORREO", codigo));
     }
