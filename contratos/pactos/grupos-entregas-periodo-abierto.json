@@ -1,0 +1,54 @@
+{
+ "productor": "grupos",
+ "consumidor": "entregas",
+ "version": 1,
+ "descripcion": "Condicion 170: el mismo evento de grupos-aportes-periodo-abierto.json. entregas usa el vencimiento y la moneda para saber cuando avisarle a quien cobra ese periodo que le falta la cuenta de cobro. Ignora lo demas. Productor: CU69IniciarGrupo y AperturaDePeriodos.",
+ "topico": "aportaya.grupos.periodo_abierto",
+ "tipo": "grupos.periodo_abierto",
+ "agregado": "periodo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "periodoId": "uuid de grupos.periodo (clave del mensaje: agregado_id)",
+  "fechaLimitePago": "AAAA-MM-DD, vencimiento contractual de la cuota",
+  "cupos[].montoEsperado.moneda": "ISO-4217; todos los cupos de un periodo en la misma moneda"
+ },
+ "consumidorExige": [
+  "periodoId",
+  "fechaLimitePago",
+  "cupos[].montoEsperado.moneda"
+ ],
+ "ejemplo": {
+  "periodoId": "e0000000-0000-4000-8000-000000000002",
+  "grupoId": "e0000000-0000-4000-8000-000000000001",
+  "numero": 2,
+  "estado": "ABIERTO",
+  "fechaLimitePago": "2026-12-31",
+  "fechaFinGracia": "2027-01-03",
+  "fechaEntregaPrevista": "2027-01-04",
+  "abiertoEn": "2026-12-01T04:05:00Z",
+  "cupos": [
+   {
+    "cupoId": "e0000000-0000-4000-8000-000000000011",
+    "participanteId": "e0000000-0000-4000-8000-000000000021",
+    "montoEsperado": {
+     "monto": "500.00",
+     "moneda": "BOB"
+    }
+   },
+   {
+    "cupoId": "e0000000-0000-4000-8000-000000000012",
+    "participanteId": "e0000000-0000-4000-8000-000000000022",
+    "montoEsperado": {
+     "monto": "500.00",
+     "moneda": "BOB"
+    }
+   }
+  ]
+ },
+ "garantias": [
+  "un seguimiento por periodo, aunque el evento se repita o el periodo vuelva a publicarse con otro id"
+ ]
+}

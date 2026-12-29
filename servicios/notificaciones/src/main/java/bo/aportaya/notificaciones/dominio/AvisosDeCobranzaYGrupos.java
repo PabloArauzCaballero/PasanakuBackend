@@ -1,6 +1,7 @@
 package bo.aportaya.notificaciones.dominio;
 
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.AYUDA;
+import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.CUENTA_DE_COBRO;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.BANDEJA;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.CONVERSACIONES;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.EXPEDIENTES;
@@ -87,6 +88,28 @@ final class AvisosDeCobranzaYGrupos {
             hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo arranca y tu turno.", GRUPOS),
             hecho("SORTEO_REALIZADO", "Ya salió el orden de turnos", "Mirá qué turno te tocó.", GRUPOS),
             hecho("TURNO_ASIGNADO", "Ya está el orden de tu pasanaku", "Mirá qué turno te tocó.", GRUPOS),
+            // La cuenta de cobro de quien tiene un turno: sin decir que hay plata esperando.
+            hecho(
+                    "COBRO_FALTA_CUENTA_ANTES",
+                    "Prepará tu cuenta de cobro",
+                    "Mirá qué falta en la app.",
+                    CUENTA_DE_COBRO),
+            hecho("COBRO_FALTA_CUENTA", "Completá tu cuenta de cobro", "Mirá qué falta en la app.", CUENTA_DE_COBRO),
+            hecho(
+                    "COBRO_FALTA_CUENTA_RECORDATORIO",
+                    "Acordate de tu cuenta de cobro",
+                    "Mirá qué falta en la app.",
+                    CUENTA_DE_COBRO),
+            hecho(
+                    "COBRO_CUENTA_SIN_VERIFICAR",
+                    "Tu cuenta de cobro espera verificación",
+                    "Mirá cómo va en la app.",
+                    CUENTA_DE_COBRO),
+            hecho(
+                    "COBRO_CUENTA_EN_ESPERA",
+                    "Novedades de tu cuenta de cobro",
+                    "No tenés que hacer nada. Mirá el detalle en la app.",
+                    CUENTA_DE_COBRO),
             hecho("ENTREGA_EN_ESPERA", "Novedades de tu turno", "Mirá cómo va en la app.", GRUPOS),
             hecho("ENTREGA_DESTRABADA", "Tu turno avanzó", "Mirá cómo va en la app.", GRUPOS),
             hecho("PAGO_SIN_APLICAR", "Recibimos tu pago", "Lo estamos revisando: no pagues de nuevo.", MI_ESTADO),

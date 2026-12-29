@@ -6,6 +6,7 @@
 
 ## Alcance
 - IN: `entregas` (escuchar el período abierto, mirar la cuenta, publicar `entregas.cobro_sin_cuenta`); `notificaciones` (cinco avisos, retirar los que quedaron en cola); destino «Mi cuenta de cobro» en la app
+- IN (agregado por la orquestadora): la marca de la regla 65 en el plan del simulador de costos
 - OUT: `grupos`, `identidad`; el alta de la cuenta; la condición 169 (E4)
 - Ambigüedades registradas: ver el reporte
 
@@ -16,27 +17,27 @@
 - La copia local del turno conserva a quien se retiró: se le pregunta a `grupos` antes de avisar.
 
 ## H1 — Se entera a tiempo
-**CA:** dado un turno sin cuenta apta, cuando faltan pocos días, cuando el pozo queda esperando y tres días después, entonces la persona recibe un aviso cada vez, y ninguno más. **DoD:** la tabla. **Estado:** EN CURSO
+**CA:** dado un turno sin cuenta apta, cuando faltan pocos días, cuando el pozo queda esperando y tres días después, entonces la persona recibe un aviso cada vez, y ninguno más. **DoD:** la tabla. **Estado:** HECHO
 ### H1.S1 — `entregas` publica
-**CA:** una vez por período y momento. **DoD:** la tabla. **Estado:** EN CURSO
+**CA:** una vez por período y momento. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Seguimiento por período | el evento repetido no lo duplica; un pozo que ya esperaba también entra | `CobroSinCuentaRepositorioTest` → verde | EN CURSO |
-| H1.S1.M2 | Antes, retenido y recordatorio | con cuenta apta no sale, aunque se haya cargado recién; con el pago pedido tampoco | el mismo → verde | TODO |
-| H1.S1.M3 | Cuenta en espera de seguridad o sin verificar | dice desde cuándo, o que falta verificarla; no pide cargar otra | el mismo → verde | TODO |
+| H1.S1.M1 | Seguimiento por período | el evento repetido no lo duplica; un pozo que ya esperaba también entra | `CobroSinCuentaRepositorioTest` → verde | HECHO |
+| H1.S1.M2 | Antes, retenido y recordatorio | con cuenta apta no sale, aunque se haya cargado recién; con el pago pedido tampoco | el mismo → verde | HECHO |
+| H1.S1.M3 | Cuenta en espera de seguridad o sin verificar | dice desde cuándo, o que falta verificarla; no pide cargar otra | el mismo → verde | HECHO |
 ### H1.S2 — `notificaciones` avisa
-**CA:** obligatorio, sin importe, abre «Mi cuenta de cobro». **DoD:** la tabla. **Estado:** TODO
+**CA:** obligatorio, sin importe, abre «Mi cuenta de cobro». **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Cinco avisos | repetido, uno solo | `AvisosDeCobroSinCuentaRepositorioTest` → verde | TODO |
-| H1.S2.M2 | Lo que quedó en cola se retira | si el pago se pidió o la cuenta se cargó, no suena | el mismo → verde | TODO |
-| H1.S2.M3 | La app acepta el destino | la ruta abre; otra parecida, no | prueba de `ruta_del_aviso` → verde | TODO |
+| H1.S2.M1 | Cinco avisos | repetido, uno solo | `AvisosDeCobroSinCuentaRepositorioTest` → verde | HECHO |
+| H1.S2.M2 | Lo que quedó en cola se retira | si el pago se pidió o la cuenta se cargó, no suena | el mismo → verde | HECHO |
+| H1.S2.M3 | La app acepta el destino | la ruta abre; otra parecida, no | prueba de `ruta_del_aviso` → verde | HECHO |
 ### H1.S3 — Cierre
-**CA:** nada roto alrededor. **DoD:** la tabla. **Estado:** TODO
+**CA:** nada roto alrededor. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Recorrido con los dos servicios y Kafka | con `notificaciones` apagado no se pierde ni se repite | `evidencia/recorrido.txt` | TODO |
-| H1.S3.M2 | Regresión | 0 fallos | suites, barrido y controles | TODO |
+| H1.S3.M1 | Recorrido con los dos servicios y Kafka | con `notificaciones` apagado no se pierde ni se repite | `evidencia/recorrido.txt` | HECHO |
+| H1.S3.M2 | Regresión | 0 fallos | suites, barrido y controles | HECHO |
 
 ## Simulación de lo que falta (regla 65)
 SIMULACION-65: aceptado|limite|invalido. Doble de `grupos` para el titular (`DoblesDelPozo.Titulares`) y del evento `grupos.periodo_abierto`, con el ejemplo de su pacto real.
