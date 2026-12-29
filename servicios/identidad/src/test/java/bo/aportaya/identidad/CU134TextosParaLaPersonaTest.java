@@ -177,7 +177,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         assertThat(rechazaLaBase(
                         "UPDATE identidad.texto_de_medida_cuenta SET texto = texto || ' .' WHERE expediente_medida_cuenta_id = ?",
                         id))
-                .contains("R-SEG-32");
+                .contains("R-SEG-34");
     }
 
     @Test
