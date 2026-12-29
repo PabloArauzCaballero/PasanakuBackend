@@ -45,6 +45,7 @@ export 'package:aportaya_cliente_aportes/src/model/obligacion_para_declaracion.d
 export 'package:aportaya_cliente_aportes/src/model/obligacion_pendiente.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_obligaciones.dart';
 export 'package:aportaya_cliente_aportes/src/model/pagina_de_reembolsos_pendientes.dart';
+export 'package:aportaya_cliente_aportes/src/model/pagina_de_reembolsos_por_devolver.dart';
 export 'package:aportaya_cliente_aportes/src/model/pago_automatico_del_participante.dart';
 export 'package:aportaya_cliente_aportes/src/model/pago_simulado.dart';
 export 'package:aportaya_cliente_aportes/src/model/pago_sin_aplicar.dart';
@@ -60,6 +61,7 @@ export 'package:aportaya_cliente_aportes/src/model/recaudo_del_periodo.dart';
 export 'package:aportaya_cliente_aportes/src/model/recaudo_diario.dart';
 export 'package:aportaya_cliente_aportes/src/model/recaudo_diario_por_moneda.dart';
 export 'package:aportaya_cliente_aportes/src/model/reembolso_pendiente.dart';
+export 'package:aportaya_cliente_aportes/src/model/reembolso_por_devolver.dart';
 export 'package:aportaya_cliente_aportes/src/model/resolucion_de_pago.dart';
 export 'package:aportaya_cliente_aportes/src/model/resultado_de_aviso_simulado.dart';
 export 'package:aportaya_cliente_aportes/src/model/salida_aviso_simulado.dart';
