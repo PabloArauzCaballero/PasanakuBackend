@@ -9,16 +9,17 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.4.0
+  version: 3.0.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    1.4.0 (2026-12-28) · CU-07. ADITIVO: la persona pide y sigue sus derechos sobre sus datos (`pedirMiDerecho`, `listarMisDerechos`)
-    y Cumplimiento los atiende con un permiso propio (`listarDerechos`, `consultarDerecho`, `responderDerecho` y las tres de un
-    borrado, que confirma otra persona). `ejercerDerechos` pide ese mismo permiso, `ultimaActividad` pasa a ser opcional y el pedido
-    queda abierto hasta que alguien lo atiende.
+    3.0.0 (2026-12-29) · CU-07. INCOMPATIBLE: `ejercerDerechos` pasa de `DATOS_SENSIBLES_LEER` a `DERECHOS_DATOS_ATENDER` y cambia
+    de conducta: ya no resuelve nada al abrir, el pedido queda RECIBIDA hasta que alguien lo atiende (`ultimaActividad` pasa a ser
+    opcional). Ademas, la persona pide y sigue sus derechos (`pedirMiDerecho`, `listarMisDerechos`) y Cumplimiento los atiende
+    (`listarDerechos`, `consultarDerecho`, `responderDerecho` y las tres de un borrado, que confirma otra persona). Aprobar un
+    borrado nace apagado (`BORRADO_DE_DATOS_HABILITADO`): 422 AP-CU07-08.
 
 servers:
   - url: /api/v1
@@ -242,7 +243,7 @@ paths:
               schema: { $ref: '#/components/schemas/DerechoAtendido' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA
+          # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-05 SOLICITUD_NO_RESOLUBLE · AP-CU07-06 MISMA_PERSONA · AP-CU07-08 BORRADO_APAGADO · AP-CU07-09 YA_TIENE_BORRADO
         '403':
           description: Sin DERECHOS_DATOS_ATENDER
           content:
@@ -2565,7 +2566,7 @@ components:
     DetalleDeDerecho:
       type: object
       additionalProperties: false
-      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, esperaConfirmacion, borradoAprobado, retenidoPorLey, respuestasPosibles]
+      required: [solicitudId, titularId, tipo, descripcion, estado, recibidaEn, vence, esPropia, propuestoPorVos, esperaConfirmacion, borradoAprobado, retenidoPorLey, respuestasPosibles, borradoHabilitado]
       properties:
         solicitudId:     { type: string, format: uuid }
         titularId:       { type: string, format: uuid }
@@ -2580,6 +2581,7 @@ components:
         propuestoPorVos: { type: boolean, description: Quien mira propuso el borrado y no lo puede confirmar. }
         esperaConfirmacion: { type: boolean, description: Hay un borrado propuesto que falta confirmar. A quien lo pidio no se le dice. }
         borradoAprobado: { type: boolean }
+        borradoHabilitado: { type: boolean, description: "Si el ambiente permite confirmar un borrado." }
         notaInterna:     { type: [string, 'null'], description: 'Lo que dejo escrito quien contesto. Nunca se le muestra a quien pidio.' }
         respuestasPosibles:
           type: array

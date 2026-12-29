@@ -5683,6 +5683,13 @@
           "descripcion": "Campo borradoAprobado de la operación"
         },
         {
+          "nombre": "borradoHabilitado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si el ambiente permite confirmar un borrado."
+        },
+        {
           "nombre": "notaInterna",
           "tipo": [
             "string",
@@ -5742,6 +5749,7 @@
       "propuestoPorVos": true,
       "esperaConfirmacion": true,
       "borradoAprobado": true,
+      "borradoHabilitado": true,
       "notaInterna": "valor",
       "respuestasPosibles": [
         {}

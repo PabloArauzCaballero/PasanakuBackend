@@ -37,7 +37,7 @@ abstract final class TextosDeDerechos {
   static const respondemosHasta = 'Te respondemos hasta el';
   static const nuestraRespuesta = 'Nuestra respuesta';
   static const borradoAprobado =
-      'Aprobamos tu pedido de borrar tus datos. Todavía no terminamos: te avisamos acá cuando esté hecho.';
+      'Aprobamos tu pedido de borrar tus datos. Todavía no están borrados.';
 
   // El formulario.
   static const tituloPedir = 'Hacer un pedido';

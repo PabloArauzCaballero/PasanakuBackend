@@ -122,6 +122,7 @@ class DerechosDeDatosWeb {
                 .esPropia(d.esPropia())
                 .propuestoPorVos(d.propuestoPorVos())
                 .borradoAprobado(s.borradoConfirmado())
+                .borradoHabilitado(d.borradoHabilitado())
                 // Quien trabaja aca y pidio lo suyo ve lo mismo que en la app: ni la propuesta, ni su motivo, ni la
                 // nota.
                 .esperaConfirmacion(!d.esPropia() && esperaConfirmacion(s))

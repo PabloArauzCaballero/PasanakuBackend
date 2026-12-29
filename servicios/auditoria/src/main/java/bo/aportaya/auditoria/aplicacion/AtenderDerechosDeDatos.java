@@ -5,6 +5,7 @@ import bo.aportaya.auditoria.dominio.RetencionLegal;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.auditoria.dominio.TipoDeSolicitud;
 import bo.aportaya.auditoria.infraestructura.AnonimizacionRepositorio;
+import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.PoliticaRetencionRepositorio;
 import bo.aportaya.auditoria.infraestructura.SolicitudDatosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.exception.DataAccessException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
  * CU-07 · la cola de Cumplimiento: ver, contestar y, para un borrado, proponerlo y que lo confirme otra persona (R-SEG-23).
  *
  * <p>Confirmar un borrado deja el plan listo y la solicitud **en proceso**. Se da por cumplida recien con la constancia de que se
- * ejecuto, y eso lo exige la base. Lo que la ley obliga a conservar no entra al plan (R-SEG-06).
+ * ejecuto, y eso lo exige la base. La segunda firma nace apagada
+ * ({@code BORRADO_DE_DATOS_HABILITADO}) hasta que la ejecucion del borrado exista. Lo que la ley obliga a conservar no entra al plan (R-SEG-06).
  */
 @Service
 public class AtenderDerechosDeDatos {
@@ -40,25 +43,33 @@ public class AtenderDerechosDeDatos {
     static final CodigoError NO_RESOLUBLE = CodigoError.de(7, 5);
     static final CodigoError MISMA_PERSONA = CodigoError.de(7, 6);
     static final CodigoError RESPUESTA_NO_CORRESPONDE = CodigoError.de(7, 7);
+    static final CodigoError BORRADO_APAGADO = CodigoError.de(7, 8);
+    static final CodigoError YA_TIENE_BORRADO = CodigoError.de(7, 9);
 
     private final Datos datos;
     private final SolicitudDatosRepositorio solicitudes;
     private final PoliticaRetencionRepositorio politicas;
     private final AnonimizacionRepositorio anonimizaciones;
+    private final BitacoraRepositorio bitacora;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final boolean borradoHabilitado;
 
     public AtenderDerechosDeDatos(
             Datos datos,
             SolicitudDatosRepositorio solicitudes,
             PoliticaRetencionRepositorio politicas,
             AnonimizacionRepositorio anonimizaciones,
+            BitacoraRepositorio bitacora,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${auditoria.derechos.borrado-habilitado}") boolean borradoHabilitado) {
         this.datos = datos;
         this.solicitudes = solicitudes;
         this.politicas = politicas;
         this.anonimizaciones = anonimizaciones;
+        this.bitacora = bitacora;
+        this.borradoHabilitado = borradoHabilitado;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -106,7 +117,8 @@ public class AtenderDerechosDeDatos {
                                     .map(d -> repartir(dsl, d))
                                     .map(RetencionLegal.Desenlace::retenidasPorLey)
                                     .orElse(List.of())
-                            : List.of());
+                            : List.of(),
+                    borradoHabilitado);
         });
     }
 
@@ -155,6 +167,11 @@ public class AtenderDerechosDeDatos {
     /** La segunda firma: deja el plan listo. La solicitud sigue en proceso hasta que conste que se ejecuto. */
     @Transactional
     public SolicitudDeDatos confirmarBorrado(UUID id, ContextoSesion ctx) {
+        if (!borradoHabilitado) {
+            throw new ErrorDeNegocio(
+                    BORRADO_APAGADO,
+                    "Todavia no se puede aprobar un borrado. El pedido queda abierto: se puede contestar o rechazar.");
+        }
         return datos.conContexto(ctx, dsl -> {
             var s = conPropuestaAjena(dsl, id, ctx);
             var desenlace = repartir(dsl, s.ultimaActividad().orElseThrow());
@@ -175,8 +192,9 @@ public class AtenderDerechosDeDatos {
     @Transactional
     public SolicitudDeDatos descartarBorrado(UUID id, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            conPropuestaAjena(dsl, id, ctx);
+            var propuesta = conPropuestaAjena(dsl, id, ctx).borrado().orElseThrow();
             exigir(solicitudes.descartarBorrado(dsl, id));
+            RastroDeDerechos.descarte(bitacora, dsl, id, propuesta.propuestoPor(), ctx, ahora());
             return solicitudes.ver(dsl, id).orElseThrow();
         });
     }
@@ -227,6 +245,10 @@ public class AtenderDerechosDeDatos {
                     desenlace.borrables(),
                     desenlace.retenidasPorLey());
         } catch (DataAccessException e) {
+            if (String.valueOf(e.getMessage()).contains("uq_proceso_anonimizacion_usuario_id")) {
+                throw new ErrorDeNegocio(
+                        YA_TIENE_BORRADO, "Esa persona ya tiene un borrado registrado: no se puede aprobar otro.");
+            }
             if (String.valueOf(e.getMessage()).contains("R-SEG-06")) {
                 throw new ErrorDeNegocio(
                         RETENCION_VIGENTE, "La ley obliga a conservar esos datos: todavia no se pueden borrar.");
@@ -264,5 +286,9 @@ public class AtenderDerechosDeDatos {
      * @param retenidasPorLey lo que quedaria guardado con la fecha propuesta, con su base legal
      */
     public record Detalle(
-            SolicitudDeDatos solicitud, boolean esPropia, boolean propuestoPorVos, List<String> retenidasPorLey) {}
+            SolicitudDeDatos solicitud,
+            boolean esPropia,
+            boolean propuestoPorVos,
+            List<String> retenidasPorLey,
+            boolean borradoHabilitado) {}
 }

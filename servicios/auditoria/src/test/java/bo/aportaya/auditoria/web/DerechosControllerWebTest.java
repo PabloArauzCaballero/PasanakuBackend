@@ -180,12 +180,13 @@ class DerechosControllerWebTest {
                 .andExpect(content().string(not(containsString(TITULAR.toString()))))
                 .andExpect(content().string(not(containsString("Quiero que borren"))));
         when(atender.abrir(eq(ID), any(), any()))
-                .thenReturn(
-                        new Detalle(solicitud("EN_PROCESO", propuesto(false)), false, true, List.of("pago (Norma)")));
+                .thenReturn(new Detalle(
+                        solicitud("EN_PROCESO", propuesto(false)), false, true, List.of("pago (Norma)"), false));
         mvc.perform(get(DERECHOS + "/" + ID).with(atiende(Sesiones.USUARIO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.descripcion").value("Quiero que borren mis datos"))
                 .andExpect(jsonPath("$.propuestoPorVos").value(true))
+                .andExpect(jsonPath("$.borradoHabilitado").value(false))
                 .andExpect(jsonPath("$.retenidoPorLey[0]").value("pago (Norma)"))
                 .andExpect(jsonPath("$.esperaConfirmacion").value(true))
                 .andExpect(jsonPath("$.notaInterna").value("Nota interna sintetica"))
@@ -198,7 +199,7 @@ class DerechosControllerWebTest {
             "reserva · quien trabaja aca y pidio lo suyo no ve la propuesta, ni su motivo, ni la nota; en la app tampoco")
     void loPropio() throws Exception {
         when(atender.abrir(eq(ID), any(), any()))
-                .thenReturn(new Detalle(solicitud("EN_PROCESO", propuesto(false)), true, false, List.of()));
+                .thenReturn(new Detalle(solicitud("EN_PROCESO", propuesto(false)), true, false, List.of(), true));
         when(atender.cola(eq(true), any(), anyInt(), any()))
                 .thenReturn(new Pagina(List.of(solicitud("EN_PROCESO", propuesto(false))), Optional.empty()));
         when(pedir.mios(any()))

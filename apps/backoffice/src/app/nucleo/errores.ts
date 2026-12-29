@@ -90,6 +90,8 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU07-05': 'Este pedido ya cambió o no existe. Mirá cómo quedó.',
   'AP-CU07-06': 'Tiene que hacerlo otra persona: no podés atender tu propio pedido ni confirmar un borrado que propusiste.',
   'AP-CU07-07': 'Ese resultado no corresponde a este pedido. Un borrado se cumple con dos firmas y la constancia de que se hizo.',
+  'AP-CU07-08': 'Todavía no se puede aprobar un borrado. El pedido queda abierto: se puede contestar o rechazar.',
+  'AP-CU07-09': 'Esa persona ya tiene un borrado registrado: no se puede aprobar otro.',
   'AP-CU52-03': 'Un reclamo favorable no se cierra sin registrar la reparación.',
   // Carril B · bandejas y acciones de los contratos de carril A (textos propuestos por cada lote; el código sale del YAML).
   'AP-CU11-14': 'No pudimos seguir la bandeja desde donde estaba. Volvé a la primera página.',

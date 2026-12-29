@@ -71,6 +71,7 @@ export const textosDerechos = {
     revisar: 'Otra persona propuso borrar los datos. Revisá lo que comprobó antes de confirmar.',
     seGuarda: 'Lo que se va a guardar igual',
     nadaQueGuardar: 'Con esa fecha no queda nada que guardar por ley.',
+    apagado: 'Todavía no se puede aprobar un borrado: falta que cada servicio borre sus datos. Podés proponerlo, descartar la propuesta o rechazar el pedido.',
     confirmar: 'Confirmar el borrado',
     descartar: 'Descartar la propuesta',
     pregunta: '¿Confirmar el borrado?',

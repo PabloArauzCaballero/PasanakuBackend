@@ -40,12 +40,13 @@ const hoyEnLaPaz = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/L
         <ul class="guardados" aria-labelledby="t-guardados">@for (r of d.retenidoPorLey; track r) { <li>{{ legible(r) }}</li> }</ul>
       } @else { <p class="detalle">{{ t.nadaQueGuardar }}</p> }
     }
+    @if (!d.borradoHabilitado && !d.borradoAprobado) { <ap-alerta tono="aviso">{{ t.apagado }}</ap-alerta> }
     @if (porConfirmar()) {
       <div class="acciones">
-        <ap-boton variante="peligro" [cargando]="enviando()" [deshabilitado]="enviando()" (pulsado)="preguntando.set(true)">{{ t.confirmar }}</ap-boton>
+        @if (d.borradoHabilitado) { <ap-boton variante="peligro" [cargando]="enviando()" [deshabilitado]="enviando()" (pulsado)="preguntando.set(true)">{{ t.confirmar }}</ap-boton> }
         <ap-boton [deshabilitado]="enviando()" (pulsado)="descartar.emit()">{{ t.descartar }}</ap-boton>
       </div>
-      <ap-dialogo-de-confirmacion [titulo]="t.pregunta" [descripcion]="t.consecuencia" [textoDeConfirmar]="t.confirmar" [destructivo]="true" [cargando]="enviando()" [(abierto)]="preguntando" (confirmar)="preguntando.set(false); confirmar.emit()" />
+      @if (d.borradoHabilitado) { <ap-dialogo-de-confirmacion [titulo]="t.pregunta" [descripcion]="t.consecuencia" [textoDeConfirmar]="t.confirmar" [destructivo]="true" [cargando]="enviando()" [(abierto)]="preguntando" (confirmar)="preguntando.set(false); confirmar.emit()" /> }
     }
   `,
 })

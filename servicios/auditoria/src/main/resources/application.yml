@@ -101,3 +101,5 @@ auditoria:
     # El plazo legal para responder un derecho ARCO. Lo fija la norma, no el c
     # odigo: cuando la norma cambie, cambia aca.
     dias-habiles-de-respuesta: 15
+    # Aprobar un borrado nace APAGADO: ningun servicio lo ejecuta todavia (condicion 248).
+    borrado-habilitado: ${BORRADO_DE_DATOS_HABILITADO:false}

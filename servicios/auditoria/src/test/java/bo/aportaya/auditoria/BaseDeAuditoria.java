@@ -77,6 +77,7 @@ abstract class BaseDeAuditoria {
                 new Datos(dsl),
                 new SolicitudDatosRepositorio(),
                 new PoliticaRetencionRepositorio(),
+                new bo.aportaya.auditoria.infraestructura.BitacoraRepositorio(),
                 new Outbox("auditoria"),
                 Reloj.delSistema(),
                 // Sin feriados declarados el plazo cae en dias corridos habiles, que es
@@ -88,8 +89,10 @@ abstract class BaseDeAuditoria {
                 new SolicitudDatosRepositorio(),
                 new PoliticaRetencionRepositorio(),
                 new AnonimizacionRepositorio(),
+                new bo.aportaya.auditoria.infraestructura.BitacoraRepositorio(),
                 new Outbox("auditoria"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                true);
         reportesCU = new CU58EjecutarReporte(
                 new Datos(dsl),
                 new ReporteRepositorio(),

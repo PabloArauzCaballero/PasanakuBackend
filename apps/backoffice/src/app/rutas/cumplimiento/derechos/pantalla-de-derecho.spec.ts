@@ -10,7 +10,7 @@ const URL = `${GW}/auditoria/derechos/s-1`
 const RESPUESTA = 'Corregimos lo que pediste.'
 const POSIBLES = [{ respuesta: 'CUMPLIDO', resultado: 'ATENDIDA', texto: RESPUESTA }, { respuesta: 'SIN_RESPALDO', resultado: 'RECHAZADA', texto: 'No pudimos comprobar lo que pediste corregir.' }]
 const PENDIENTES = [{ respuesta: 'CUENTA_CON_PENDIENTES', resultado: 'RECHAZADA', texto: 'Tu cuenta no puede tener saldo.' }]
-const pedido = (cambios: object = {}) => ({ solicitudId: 's-1', titularId: '07000000-0000-4000-8000-00000000beef', tipo: 'RECTIFICACION', descripcion: 'Mi apellido está mal escrito', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, retenidoPorLey: [], esperaConfirmacion: false, respuestasPosibles: POSIBLES, ...cambios }) as unknown as DetalleDeDerecho
+const pedido = (cambios: object = {}) => ({ solicitudId: 's-1', titularId: '07000000-0000-4000-8000-00000000beef', tipo: 'RECTIFICACION', descripcion: 'Mi apellido está mal escrito', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, borradoHabilitado: true, retenidoPorLey: [], esperaConfirmacion: false, respuestasPosibles: POSIBLES, ...cambios }) as unknown as DetalleDeDerecho
 const PROPUESTO = { tipo: 'CANCELACION', estado: 'EN_PROCESO', esperaConfirmacion: true, respuestasPosibles: PENDIENTES, motivoDelBorrado: 'Sin saldo ni deudas', ultimaActividad: '2026-01-15', retenidoPorLey: ['pago (Código de Comercio art. 52)'] }
 
 const el = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement
@@ -60,6 +60,13 @@ describe('PantallaDeDerecho · CU-07', () => {
     await tocar(fixture, boton(fixture, T.responder.enviar))
     expect(textoDe(fixture)).toContain(T.errores.respuesta)
     http.expectNone(`${URL}/respuesta`)
+  })
+
+  it('borrar apagado: lo explica, no ofrece confirmar y deja descartar', async () => {
+    const { fixture } = await abrir(pedido({ ...PROPUESTO, borradoHabilitado: false }))
+    expect(textoDe(fixture)).toContain(T.borrado.apagado)
+    expect(boton(fixture, T.borrado.confirmar)).toBeUndefined()
+    expect(boton(fixture, T.borrado.descartar)).toBeDefined()
   })
 
   it('borrar: propone con lo que comprobó; para rechazar no ofrece decir que se cumplió', async () => {

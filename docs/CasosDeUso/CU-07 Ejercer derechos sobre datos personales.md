@@ -52,6 +52,8 @@ normas: [Protección de datos, ISO/IEC 27701, ASFI ETF]
 | 4b | Alguien más la resolvió antes | `AP-CU07-05`: la solicitud ya cambió |
 | 5a | Quien confirma es quien propuso | `AP-CU07-06`; la base tampoco lo admite |
 | 5b | Se intenta contestar un borrado como cumplido | `AP-CU07-07`: se cumple con dos firmas y su constancia |
+| 5c | Aprobar un borrado está apagado (`BORRADO_DE_DATOS_HABILITADO`, por omisión) | `AP-CU07-08`: no se aprueba nada |
+| 5d | La persona ya tiene un borrado registrado | `AP-CU07-09`: no se registra otro |
 | 6a | El expediente todavía está bajo retención y el catálogo no lo dice | `AP-CU07-03`: no se borra ni queda nada a medias |
 
 ## Postcondiciones
@@ -79,6 +81,8 @@ export const ErroresCU07 = {
   SOLICITUD_NO_RESOLUBLE: 'AP-CU07-05',
   MISMA_PERSONA: 'AP-CU07-06',
   RESPUESTA_NO_CORRESPONDE: 'AP-CU07-07',
+  BORRADO_APAGADO: 'AP-CU07-08',
+  YA_TIENE_BORRADO: 'AP-CU07-09',
 } as const
 ```
 
@@ -86,6 +90,8 @@ export const ErroresCU07 = {
 | --- | --- |
 | `IDENTIDAD_NO_VERIFICADA` | Reservado; hoy no se devuelve |
 | `RELACION_VIGENTE` | Reservado; hoy no se devuelve |
+| `BORRADO_APAGADO` | Aprobar un borrado está apagado en el ambiente |
+| `YA_TIENE_BORRADO` | La persona ya tiene un borrado registrado |
 | `RETENCION_LEGAL_VIGENTE` | La conservación obligatoria impide borrar (R-SEG-06) |
 | `YA_HAY_UNA_ABIERTA` | Ya hay un pedido abierto de ese derecho, o la clave es de otro pedido |
 | `SOLICITUD_NO_RESOLUBLE` | No existe o ya cambió: hay que volver a mirarla |

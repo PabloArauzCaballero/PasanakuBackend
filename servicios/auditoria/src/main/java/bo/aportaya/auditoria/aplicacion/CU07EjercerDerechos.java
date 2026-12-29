@@ -3,6 +3,7 @@ package bo.aportaya.auditoria.aplicacion;
 import bo.aportaya.auditoria.dominio.LoQueSeConserva;
 import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.auditoria.dominio.TipoDeSolicitud;
+import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
 import bo.aportaya.auditoria.infraestructura.PoliticaRetencionRepositorio;
 import bo.aportaya.auditoria.infraestructura.SolicitudDatosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -44,6 +45,7 @@ public class CU07EjercerDerechos {
     private final Datos datos;
     private final SolicitudDatosRepositorio solicitudes;
     private final PoliticaRetencionRepositorio politicas;
+    private final BitacoraRepositorio bitacora;
     private final Outbox outbox;
     private final Reloj reloj;
     private final CalendarioHabil calendario;
@@ -53,6 +55,7 @@ public class CU07EjercerDerechos {
             Datos datos,
             SolicitudDatosRepositorio solicitudes,
             PoliticaRetencionRepositorio politicas,
+            BitacoraRepositorio bitacora,
             Outbox outbox,
             Reloj reloj,
             CalendarioHabil calendario,
@@ -60,6 +63,7 @@ public class CU07EjercerDerechos {
         this.datos = datos;
         this.solicitudes = solicitudes;
         this.politicas = politicas;
+        this.bitacora = bitacora;
         this.outbox = outbox;
         this.reloj = reloj;
         this.calendario = calendario;
@@ -105,6 +109,9 @@ public class CU07EjercerDerechos {
                                 .orElseThrow(() -> new ErrorDeNegocio(
                                         YA_HAY_UNA_ABIERTA,
                                         "Ya hay un pedido abierto de ese derecho: se atiende ese."));
+                    }
+                    if (!ctx.usuarioId().equals(nueva.titularId())) {
+                        RastroDeDerechos.cargaAjena(bitacora, dsl, nueva, ctx, ahora);
                     }
                     outbox.emitir(
                             dsl,
