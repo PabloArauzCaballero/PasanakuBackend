@@ -49,3 +49,17 @@ Base: `9547c5a3f7`. Un agente por lote, cada uno en su árbol. La semilla de rol
 | H1.S1.M10 | Rutas por permiso fuera de identidad y conversaciones (e13 H1.S3.M3) | La lista del barrido no tiene rutas de esos servicios sin motivo | `testBarrido` y web tests | A MEDIAS: convertidas; quedan líneas con motivo (`f468a7e65`, `c53b0641e`) |
 | H1.S1.M11 | Identidad: e13 H1.S2.M4, M5, H1.S4.M5, H2.S1.M4, H3.S1.M1, M3, H4.S1.M1, M5, M11 | Cada fila con prueba o motivo; esquema aplicable dos veces | suites de identidad y backoffice | A MEDIAS: excepción con pantalla y D-1 hechos; D-2, H2.S1.M9 y el resto de las filas sin hacer |
 | H1.S1.M12 | Reclamo de entrega con publicidad (e5-soporte H7.S2.M5) | Hecho si es acotado, o motivo escrito | suites de publicidad y conversaciones | A MEDIAS: hecho y apagado; falta el recorrido real con núcleo |
+
+## Octava tanda (quién puede hacer qué: decisiones 3 a 8 del dueño)
+Base: unión de la séptima (`7831a185d`). Los estados salen de lo corrido en la Mac, sin Docker.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M13 | Unir la séptima y dejar en verde los controles estáticos | Sin conflictos ni divergencias de bóveda | `verificar_*.py` | EN CURSO |
+| H1.S1.M14 | Decisión 3: Dirección aprueba metas y compras desde Bs 10.000 inclusive | El tope sembrado es inclusivo y solo Dirección aprueba | `CU103TopeSembradoTest`, `CompraGrandeWebTest`, `CargoDireccionRepositorioTest` | EN CURSO |
+| H1.S1.M15 | Decisión 4: el administrador general da accesos sin dinero, tarifas, datos ocultos ni claves | Con D-1 y D-2 no le queda ninguna de esas tareas | `CU08AdministradorGeneralTest` | EN CURSO |
+| H1.S1.M16 | Decisión 5: Finanzas propone, Contabilidad publica, Comercial consulta | Quien consulta o propone no publica; la misma persona no hace las dos | `tarifas` (web, CU34, propuestas) y backoffice | EN CURSO |
+| H1.S1.M17 | Decisión 6: aprueba identidades quien ve el documento | Sin `DOCUMENTO_IDENTIDAD_VER`, 403 | `kyc:webTest` y spec del expediente | EN CURSO |
+| H1.S1.M18 | Decisión 7: dos en Seguridad y dos que den accesos; sin alias en producción | La base bloquea bajar de dos; el alta rechaza `+` fuera de prueba | `CU08Guarda*`, `CU08AliasDeCorreoTest` | EN CURSO |
+| H1.S1.M19 | Decisión 8: cuatro tareas pasan a Tesorería | La guarda D-1 las mueve | `CU08GuardaDeAdministradoresTest` | EN CURSO |
+

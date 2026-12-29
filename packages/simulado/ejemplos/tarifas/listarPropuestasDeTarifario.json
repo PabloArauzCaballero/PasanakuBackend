@@ -1,0 +1,89 @@
+{
+  "servicio": "tarifas",
+  "operacion": "listarPropuestasDeTarifario",
+  "metodo": "get",
+  "ruta": "/tarifas/tarifarios/propuestas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "282508c7-5348-4f2f-8b6d-27e87b6d37f6",
+            "tarifarioBaseId": "653991f5-3742-4f9d-827b-9e689c7ba192",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "tipoCambio": "INCREMENTO",
+            "diasPreaviso": 1,
+            "actaComite": "actaComite",
+            "urlPublicacion": "urlPublicacion",
+            "hashDocumento": "hashDocumento",
+            "canalAviso": "canalAviso",
+            "permiteRescisionSinCosto": true,
+            "deltaIngresoEstimado": "4.44",
+            "moneda": "BOB",
+            "usuariosImpactados": 1,
+            "estado": "PROPUESTA",
+            "propuestaPor": "e7aeb59a-da30-4ca8-8d9e-a932c1ded242",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "ca2b093a-52dd-4d64-88f6-945e1d08a69e",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoDevolucion": "motivoDevolucion",
+            "tarifarioId": "d12f97d0-95d5-4d7e-84fa-7aae6705854e"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "27a1f8bd-c5f2-4733-8253-5f8eed949ff0"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "27a1f8bd-c5f2-4733-8253-5f8eed949ff0"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "282508c7-5348-4f2f-8b6d-27e87b6d37f6",
+            "tarifarioBaseId": "653991f5-3742-4f9d-827b-9e689c7ba192",
+            "codigo": "codigo",
+            "nombre": "nombre",
+            "tipoCambio": "INCREMENTO",
+            "diasPreaviso": 1,
+            "actaComite": "actaComite",
+            "urlPublicacion": "urlPublicacion",
+            "hashDocumento": "hashDocumento",
+            "canalAviso": "canalAviso",
+            "permiteRescisionSinCosto": true,
+            "deltaIngresoEstimado": "4.44",
+            "moneda": "BOB",
+            "usuariosImpactados": 1,
+            "estado": "PROPUESTA",
+            "propuestaPor": "e7aeb59a-da30-4ca8-8d9e-a932c1ded242",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "ca2b093a-52dd-4d64-88f6-945e1d08a69e",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoDevolucion": "motivoDevolucion",
+            "tarifarioId": "d12f97d0-95d5-4d7e-84fa-7aae6705854e"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "27a1f8bd-c5f2-4733-8253-5f8eed949ff0"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU34-05",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarPropuestasDeTarifario-rechazo"
+      }
+    }
+  }
+}
