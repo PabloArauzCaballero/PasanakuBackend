@@ -8,8 +8,6 @@ conversaciones ArmadoDeTickets a-mano SOPORTE
 cumplimiento ConfiguracionDeCumplimiento a-mano COMERCIAL
 cumplimiento ConfiguracionDeCumplimiento a-mano TESORERIA
 # Espera un permiso nuevo en la siembra (docs/trabajo/2026-12-27-cierre-roles/filas-de-semilla-lote-a.md).
-cumplimiento CumplimientoController.registrarIncidente RESPONSABLE_SEGURIDAD
-cumplimiento CumplimientoController.reportarIncidente RESPONSABLE_SEGURIDAD
 # Lo convierte el lote de identidad.
 identidad AvisarASuperusuarios a-mano ADMIN_PLATAFORMA
 identidad AvisarASuperusuarios a-mano SUPER_ADMIN
@@ -23,28 +21,13 @@ identidad ConsultarNivelKyc a-mano ADMIN_PLATAFORMA
 identidad PerfilDeAcceso a-mano SOPORTE
 identidad UsuarioRepositorio a-mano SUPER_ADMIN
 # Acompana a emitirAvisoInterno: cambia junto con ella.
-notificaciones AlertasDelEvaluador a-mano ADMIN_PLATAFORMA
 # Espera un permiso nuevo en la siembra (filas-de-semilla-lote-a.md).
-notificaciones AvisosInternosController.emitirAvisoInterno ADMIN_PLATAFORMA
 # No es un cargo: COMERCIAL es el nombre de una particion de la cola de envios.
 notificaciones DespachoDeLaCola a-mano COMERCIAL
 # No es un cargo: COMERCIAL es el nombre de una particion de la cola de envios.
 notificaciones ParticionDeEnvio a-mano COMERCIAL
 # Espera permisos nuevos en la siembra (filas-de-semilla-lote-a.md).
-notificaciones PlantillasYProveedoresController.aprobarCambioDeProveedor ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.aprobarVersionDePlantilla ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.darDeAltaProveedorDeMensajeria ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.proponerCambioDeProveedor ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.proponerPlantilla ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.proponerVersionDePlantilla ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.rechazarCambioDeProveedor ADMIN_PLATAFORMA
-notificaciones PlantillasYProveedoresController.rechazarVersionDePlantilla ADMIN_PLATAFORMA
 # No abre ninguna ruta: son los destinatarios del aviso de alarma.
 notificaciones VigilarAlarmas a-mano ADMIN_PLATAFORMA
 notificaciones VigilarAlarmas a-mano SYSTEMS_ADMIN
 # Espera un permiso nuevo en la siembra (filas-de-semilla-lote-a.md).
-transparencia ReputacionController.evaluarInsignias SOPORTE
-transparencia ReputacionController.moderarResena MODERADOR_CONTENIDO
-transparencia ReputacionController.recalcularPuntaje SOPORTE
-transparencia ReputacionController.registrarEventoReputacion SOPORTE
-transparencia ReputacionController.tomarSnapshotReputacion SOPORTE

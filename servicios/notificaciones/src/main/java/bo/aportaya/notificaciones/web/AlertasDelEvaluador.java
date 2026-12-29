@@ -13,7 +13,7 @@ final class AlertasDelEvaluador {
     private AlertasDelEvaluador() {}
 
     static void exigir(EntradaAvisoInterno entrada, Set<String> roles) {
-        if (roles.contains("ADMIN_PLATAFORMA")) {
+        if (roles.contains("AVISO_INTERNO_EMITIR")) {
             return;
         }
         boolean esAlertaDeRol = entrada.getTipo() == EntradaAvisoInterno.TipoEnum.ALERTA

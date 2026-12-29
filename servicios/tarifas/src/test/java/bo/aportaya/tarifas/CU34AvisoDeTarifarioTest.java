@@ -36,6 +36,9 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     private UUID nuevo;
     private bo.aportaya.plataforma.dominio.ContextoSesion ctx;
 
+    /** R-TAR-30: la pone en vigencia alguien distinto de quien la publico. */
+    private bo.aportaya.plataforma.dominio.ContextoSesion activa;
+
     @BeforeEach
     void publicar() {
         avisos = new AvisoDeTarifario(new Datos(dsl), new CambioTarifarioRepositorio(), Reloj.delSistema());
@@ -54,6 +57,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
                 fixtura.tarifarioVigente("TAR-" + UUID.randomUUID().toString().substring(0, 8));
         fixtura.activar(base);
         ctx = contextoDe(fixtura.usuario());
+        activa = otraPersona();
         var entrada = new EntradaPublicacion(
                 base,
                 "Version nueva",
@@ -125,7 +129,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
         retroceder(DIAS + 60);
         assertThat(sinAvisar()).as("la alarma lo ve").isPositive();
 
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, activa)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("todavía no se cumple");
         assertThat(rechazaLaBase("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = '%s'".formatted(nuevo)))
@@ -152,10 +156,10 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
                 .isEqualTo(1200);
 
         retroceder(DIAS - 1);
-        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, activa)))
                 .hasMessageContaining("todavía no se cumple");
         retroceder(2);
-        transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, ctx));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(nuevo, activa));
         assertThat(contar("SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'", nuevo))
                 .isEqualTo(1);
     }
@@ -197,7 +201,7 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
 
         UUID reduccion = publicado("REDUCCION", 0, 340);
         assertThat(avisar(reduccion, ahora(), 5)).isEqualTo(Resultado.SIN_PREAVISO);
-        transaccion.execute(t -> tarifarioCU.ponerVigente(reduccion, ctx));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(reduccion, activa));
     }
 
     @Test

@@ -1,14 +1,14 @@
 {
   "servicio": "tarifas",
-  "operacion": "publicarTarifario",
+  "operacion": "publicarPropuestaDeTarifario",
   "metodo": "post",
-  "ruta": "/tarifas/tarifarios",
+  "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/publicacion",
   "escenarios": {
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "tarifarioNuevoId": "9a697626-5254-4e78-837c-2a7a2ecbda49",
-        "cambioId": "b854986b-c117-4585-8943-ddee796bddf0",
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
         "version": 1,
         "estado": "BORRADOR",
         "entraEnVigencia": "2026-01-15T10:30:00Z",
@@ -18,8 +18,8 @@
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "tarifarioNuevoId": "9a697626-5254-4e78-837c-2a7a2ecbda49",
-        "cambioId": "b854986b-c117-4585-8943-ddee796bddf0",
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
         "version": 0,
         "estado": "BORRADOR",
         "entraEnVigencia": "2026-01-15T10:30:00Z",
@@ -29,8 +29,8 @@
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "tarifarioNuevoId": "9a697626-5254-4e78-837c-2a7a2ecbda49",
-        "cambioId": "b854986b-c117-4585-8943-ddee796bddf0",
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
         "version": 1,
         "estado": "BORRADOR",
         "entraEnVigencia": "2026-01-15T10:30:00Z",
@@ -40,8 +40,8 @@
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "tarifarioNuevoId": "9a697626-5254-4e78-837c-2a7a2ecbda49",
-        "cambioId": "b854986b-c117-4585-8943-ddee796bddf0",
+        "tarifarioNuevoId": "54a1e7ec-e2df-42b0-867e-b55c37813a9c",
+        "cambioId": "d3b159b1-8ce3-44bd-8f52-8d0c60952e6e",
         "version": 1,
         "estado": "BORRADOR",
         "entraEnVigencia": "2026-01-15T10:30:00Z",
@@ -63,7 +63,7 @@
         "codigo": "AP-CU34-01",
         "mensaje": "Preaviso no cumplido",
         "detalle": {},
-        "trazaId": "traza-publicarTarifario-rechazo"
+        "trazaId": "traza-publicarPropuestaDeTarifario-rechazo"
       }
     }
   }

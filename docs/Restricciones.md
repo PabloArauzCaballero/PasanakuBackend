@@ -1843,6 +1843,8 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-29 | Un porcentaje de una tarifa y la alícuota de un impuesto son una fracción entre 0 y 1: 0.0030 es 0,30 %. La base no acepta 30 ni un negativo | Unidad única por columna · condición 147, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-32 | Un impuesto tiene una sola fila por código para cada día: se cambia cerrando la anterior | Una sola vigencia por código | Siembra de catálogos; [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-30 | Un tarifario lo pone en vigencia otra persona que quien lo publicó; queda escrito quién fue, y quién lo publicó no se cambia después | Segregación de funciones · control interno | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-31 | Un tarifario se propone y lo publica o devuelve con motivo otra persona; lo propuesto no rige ni se corrige, y lo resuelto no cambia | Segregación de funciones · decisión D-2 del dueño, 2026-12-28 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -2360,6 +2362,76 @@ DO $$ BEGIN
     GRANT EXECUTE ON FUNCTION fn_ops_tarifarios_sin_aviso() TO rol_alarmas;
   END IF;
 END $$;
+
+-- R-TAR-30 · dos personas: quien publica un tarifario no lo pone en vigencia. La semilla inserta el primero ya VIGENTE
+-- (no hay a quien cobrarle antes); un servicio no puede insertar uno vigente. Quien lo publico queda fijo al salir de
+-- BORRADOR: cambiarlo despues haria que la comparacion no dijera nada. Solo la clave foranea lo vacia, si la cuenta se
+-- borra (ON DELETE SET NULL, que corre como el dueno de la tabla).
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-30: %', TG_ARGV[0]; END IF;
+  IF OLD.estado <> 'BORRADOR' AND NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-30: quien publicó el tarifario no se cambia después de publicarlo';
+  END IF;
+  IF NEW.estado = 'VIGENTE' AND OLD.estado <> 'VIGENTE' THEN
+    IF NEW.aprobado_por IS NULL OR NEW.puesto_vigente_por IS NULL OR NEW.puesto_vigente_por = NEW.aprobado_por THEN
+      RAISE EXCEPTION 'R-TAR-30: el tarifario lo pone en vigencia otra persona que quien lo publicó';
+    END IF;
+  ELSIF NEW.puesto_vigente_por IS DISTINCT FROM OLD.puesto_vigente_por AND NEW.puesto_vigente_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-30: quién puso en vigencia el tarifario se escribe al ponerlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_tarifario_segunda_persona
+  BEFORE UPDATE OF estado, aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona();
+
+-- Lo que solo se le prohibe a un servicio va en el WHEN: la funcion corre como su dueno y adentro no se ve quien escribe.
+CREATE TRIGGER tg_tarifario_no_nace_vigente
+  BEFORE INSERT ON tarifario
+  FOR EACH ROW WHEN (NEW.estado = 'VIGENTE' AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona('un tarifario no nace vigente, lo pone en vigencia otra persona');
+
+CREATE TRIGGER tg_tarifario_personas_no_se_borran
+  BEFORE UPDATE OF aprobado_por, puesto_vigente_por ON tarifario
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.aprobado_por IS NOT NULL AND NEW.aprobado_por IS NULL)
+     OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
+  EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
+
+-- R-TAR-31 · un tarifario se propone y lo publica o devuelve OTRA persona. Nada propuesto rige: la version del tarifario nace
+-- al publicarse. Lo propuesto no se corrige (se devuelve y se propone de nuevo) y lo resuelto no cambia.
+ALTER TABLE propuesta_tarifario
+  ADD CONSTRAINT ck_propuesta_tarifario_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> propuesta_por);
+ALTER TABLE propuesta_tarifario
+  ADD CONSTRAINT ck_propuesta_tarifario_resolucion CHECK (
+        (estado = 'PROPUESTA' AND resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_devolucion IS NULL AND tarifario_id IS NULL)
+     OR (estado = 'PUBLICADA' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_devolucion IS NULL
+         AND tarifario_id IS NOT NULL)
+     OR (estado = 'DEVUELTA' AND resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND tarifario_id IS NULL
+         AND length(btrim(motivo_devolucion)) > 0));
+
+CREATE OR REPLACE FUNCTION fn_tar_propuesta_fija() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PROPUESTA' THEN RAISE EXCEPTION 'R-TAR-31: una propuesta nace sin resolver'; END IF;
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    IF current_user LIKE 'svc\_%' THEN RAISE EXCEPTION 'R-TAR-31: una propuesta no se borra'; END IF;
+    RETURN OLD;
+  END IF;
+  IF OLD.estado <> 'PROPUESTA' THEN RAISE EXCEPTION 'R-TAR-31: la propuesta % ya esta resuelta y no cambia', OLD.id; END IF;
+  IF (to_jsonb(NEW) - ARRAY['estado', 'resuelta_por', 'resuelta_en', 'motivo_devolucion', 'tarifario_id'])
+     IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['estado', 'resuelta_por', 'resuelta_en', 'motivo_devolucion', 'tarifario_id']) THEN
+    RAISE EXCEPTION 'R-TAR-31: lo propuesto no se cambia: se devuelve y se propone de nuevo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_propuesta_tarifario_fija
+  BEFORE INSERT OR UPDATE OR DELETE ON propuesta_tarifario
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_propuesta_fija();
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica
@@ -3167,8 +3239,8 @@ CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-21 | Nadie reúne dos permisos incompatibles: ni sumándole un rol, ni sumándole un permiso a un rol que ya tiene, ni con dos asignaciones a la vez | Segregación de funciones · NIST SP 800-53 AC-5 · ADR-095 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
-| R-SEG-32 | Una tarea quitada a los administradores por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
-| R-SEG-33 | Aplicada D-1, quien restablece accesos no baja de dos personas activas sin nombrar antes a otra; contener una cuenta comprometida no se bloquea | Nadie queda sin salida · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-32 | Una tarea quitada a un cargo por decisión del dueño no vuelve con la siembra ni a mano | Segregación de funciones · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-33 | Aplicada D-1, ni quien restablece accesos (Seguridad) ni quien los da bajan de dos personas activas sin nombrar antes a otra; contener una cuenta comprometida no se bloquea | Nadie queda sin salida · decisión 2026-12-27 | [[CU-08 Asignar y revocar roles de operador]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -3767,6 +3839,16 @@ BEGIN
     END IF;
     RAISE EXCEPTION 'R-SEG-32: el administrador general no vuelve a recibir esa tarea' USING ERRCODE = 'check_violation';
   END IF;
+  -- D-2: el tarifario lo propone Finanzas y lo decide Contabilidad; Comercial solo consulta.
+  IF ((v_rol IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA')
+       AND v_permiso IN ('TARIFARIO_PUBLICAR', 'TARIFARIO_PROPONER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR'))
+      OR (v_rol = 'COMERCIAL' AND v_permiso IN ('TARIFARIO_ADMINISTRAR', 'TARIFARIO_PARAMETRO_DECIDIR')))
+     AND EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-2') THEN
+    IF current_setting('aportaya.semilla', true) = 'si' THEN
+      RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'R-SEG-32: ese cargo no vuelve a recibir esa tarea del tarifario' USING ERRCODE = 'check_violation';
+  END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 DROP TRIGGER IF EXISTS tg_rol_permiso_decidido ON rol_permiso;
@@ -3774,7 +3856,7 @@ CREATE TRIGGER tg_rol_permiso_decidido
   BEFORE INSERT OR UPDATE ON rol_permiso
   FOR EACH ROW EXECUTE FUNCTION identidad.fn_seg_tarea_decidida();
 
--- R-SEG-33 · con D-1 aplicada, Seguridad no baja de dos personas activas sin nombrar antes a otra
+-- R-SEG-33 · con D-1 aplicada, ni Seguridad ni quienes dan accesos bajan de dos personas activas sin nombrar antes a otra
 CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_de_seguridad(p_sin_asignacion UUID, p_sin_usuario UUID)
 RETURNS INTEGER AS $$
   SELECT count(DISTINCT a.usuario_id)::int
@@ -3786,31 +3868,51 @@ RETURNS INTEGER AS $$
      AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
+-- Los cargos que dan accesos van por codigo, como el de Seguridad: otro servicio que cambie usuario.estado no lee rol_permiso.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_personas_que_dan_accesos(p_sin_asignacion UUID, p_sin_usuario UUID)
+RETURNS INTEGER AS $$
+  SELECT count(DISTINCT a.usuario_id)::int
+    FROM identidad.asignacion_rol a
+    JOIN identidad.rol r ON r.id = a.rol_id
+    JOIN identidad.usuario u ON u.id = a.usuario_id
+   WHERE r.codigo IN ('SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN')
+     AND a.revocada_en IS NULL AND a.vigente_hasta IS NULL AND u.estado = 'ACTIVO'
+     AND a.id IS DISTINCT FROM p_sin_asignacion AND u.id IS DISTINCT FROM p_sin_usuario
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 CREATE OR REPLACE FUNCTION identidad.fn_seg_seguridad_con_relevo() RETURNS trigger AS $$
 DECLARE
   v_antes INTEGER;
   v_despues INTEGER;
+  v_dan_antes INTEGER;
+  v_dan_despues INTEGER;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM identidad.decision_de_acceso WHERE codigo = 'D-1') THEN
     RETURN COALESCE(NEW, OLD);
   END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('seguridad-con-relevo', 0));
   v_antes := identidad.fn_seg_personas_de_seguridad(NULL, NULL);
+  v_dan_antes := identidad.fn_seg_personas_que_dan_accesos(NULL, NULL);
   IF TG_TABLE_NAME = 'usuario' THEN
     -- Contener una cuenta comprometida no espera un relevo: ese estado pasa y lo avisa la alarma.
     IF NEW.estado IN ('ACTIVO', 'BLOQUEADO_SEGURIDAD') OR OLD.estado <> 'ACTIVO' THEN
       RETURN NEW;
     END IF;
     v_despues := identidad.fn_seg_personas_de_seguridad(NULL, OLD.id);
+    v_dan_despues := identidad.fn_seg_personas_que_dan_accesos(NULL, OLD.id);
   ELSE
     IF TG_OP = 'UPDATE' AND NEW.revocada_en IS NULL AND NEW.vigente_hasta IS NULL
        AND (NEW.usuario_id, NEW.rol_id) IS NOT DISTINCT FROM (OLD.usuario_id, OLD.rol_id) THEN
       RETURN NEW;
     END IF;
     v_despues := identidad.fn_seg_personas_de_seguridad(OLD.id, NULL);
+    v_dan_despues := identidad.fn_seg_personas_que_dan_accesos(OLD.id, NULL);
   END IF;
   IF v_despues < v_antes AND v_despues < 2 THEN
     RAISE EXCEPTION 'R-SEG-33: Seguridad quedaria con menos de dos personas: antes nombra a otra' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_dan_despues < v_dan_antes AND v_dan_despues < 2 THEN
+    RAISE EXCEPTION 'R-SEG-33: quedarian menos de dos personas que dan accesos: antes nombra a otra' USING ERRCODE = 'check_violation';
   END IF;
   RETURN COALESCE(NEW, OLD);
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
@@ -6394,6 +6496,7 @@ END $$;
 | R-ORG-06 | Solo escalar a cobranza (el paso hacia la sanción) exige confirmación humana; entrega, cobro, mora y liquidación corren solas con las barreras de la operación (F2.M8) | Control interno | [[CU-95 Definir una regla de automatización]] |
 | R-ORG-07 | Una tarea automatizada por clave de idempotencia | Integridad | [[CU-96 Programar y ejecutar una tarea automatizada]] |
 | R-ORG-08 | **RETIRADA (D25, H5.S1.M3):** Cada resolución de una habilitación se conserva íntegra, con motivo y revisión, y la revisión es un registro nuevo | Debido proceso · Evidencia oponible | [[CU-90 Postular a organizador y habilitarse]] |
+| R-ORG-09 | Una regla automática la enciende otra persona que quien la definió; queda escrito quién fue, y quién la definió no se cambia después | Segregación de funciones · control interno | [[CU-95 Definir una regla de automatización]] |
 
 ```sql
 -- R-ORG-01, R-ORG-02, R-ORG-03 y R-ORG-08 · RETIRADAS (D25, H5.S1.M3, Pablo 2026-12-09/2026-12-10): la postulacion,
@@ -6448,6 +6551,67 @@ ALTER TABLE regla_automatizacion
 CREATE UNIQUE INDEX uq_regla_automatizacion_prioridad
   ON regla_automatizacion (disparador, prioridad)
   WHERE (activa);
+
+-- R-ORG-09 · dos personas: quien define una regla automatica no la enciende. Las de la semilla nacen encendidas y sin
+-- autor; un servicio no puede insertar una encendida. Una regla apagada sin autor (de antes de esta columna) no se
+-- enciende: se vuelve a definir.
+CREATE OR REPLACE FUNCTION fn_org_segunda_persona_de_regla() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-ORG-09: %', TG_ARGV[0]; END IF;
+  IF NEW.definida_por IS DISTINCT FROM OLD.definida_por AND NEW.definida_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quien definió la regla no se cambia';
+  END IF;
+  IF NEW.activa AND NOT OLD.activa THEN
+    IF NEW.definida_por IS NULL OR NEW.activada_por IS NULL OR NEW.activada_por = NEW.definida_por THEN
+      RAISE EXCEPTION 'R-ORG-09: la regla la enciende otra persona que quien la definió';
+    END IF;
+  ELSIF NEW.activada_por IS DISTINCT FROM OLD.activada_por AND NEW.activada_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-ORG-09: quién encendió la regla se escribe al encenderla, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_regla_automatizacion_segunda_persona
+  BEFORE UPDATE OF activa, definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW EXECUTE FUNCTION fn_org_segunda_persona_de_regla();
+
+CREATE TRIGGER tg_regla_automatizacion_no_nace_encendida
+  BEFORE INSERT ON regla_automatizacion
+  FOR EACH ROW WHEN (NEW.activa AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('una regla no nace encendida, la enciende otra persona');
+
+CREATE TRIGGER tg_regla_automatizacion_personas_no_se_borran
+  BEFORE UPDATE OF definida_por, activada_por ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.definida_por IS NOT NULL AND NEW.definida_por IS NULL)
+     OR (OLD.activada_por IS NOT NULL AND NEW.activada_por IS NULL)))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('quién definió y quién encendió la regla no se borran');
+
+-- Lo que la regla hace queda fijo desde que se define: si pudiera cambiar despues, quien la enciende aprobaria otra cosa.
+-- Para cambiarla se define otra.
+CREATE TRIGGER tg_regla_automatizacion_contenido_fijo
+  BEFORE UPDATE OF codigo, disparador, expresion_disparo, condicion, accion, requiere_confirmacion_humana, prioridad
+  ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND
+        (NEW.codigo, NEW.disparador, NEW.expresion_disparo, NEW.condicion, NEW.accion,
+         NEW.requiere_confirmacion_humana, NEW.prioridad)
+        IS DISTINCT FROM
+        (OLD.codigo, OLD.disparador, OLD.expresion_disparo, OLD.condicion, OLD.accion,
+         OLD.requiere_confirmacion_humana, OLD.prioridad))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('lo que hace una regla no se cambia después de definirla; se define otra');
+
+-- Lo que la regla hace queda fijo desde que se define: si pudiera cambiar despues, quien la enciende aprobaria otra cosa.
+-- Para cambiarla se define otra.
+CREATE TRIGGER tg_regla_automatizacion_contenido_fijo
+  BEFORE UPDATE OF codigo, disparador, expresion_disparo, condicion, accion, requiere_confirmacion_humana, prioridad
+  ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND
+        (NEW.codigo, NEW.disparador, NEW.expresion_disparo, NEW.condicion, NEW.accion,
+         NEW.requiere_confirmacion_humana, NEW.prioridad)
+        IS DISTINCT FROM
+        (OLD.codigo, OLD.disparador, OLD.expresion_disparo, OLD.condicion, OLD.accion,
+         OLD.requiere_confirmacion_humana, OLD.prioridad))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('lo que hace una regla no se cambia después de definirla; se define otra');
 
 -- R-ORG-07 · una tarea por hecho disparador
 -- La clave se ampara en la regla y el grupo, no es global (R-BIL-06).
@@ -8542,7 +8706,8 @@ CREATE OR REPLACE FUNCTION fn_ops_cargos_bajo_minimo()
 RETURNS TABLE (cuantos INTEGER, desde TIMESTAMPTZ) AS $$
   SELECT count(*)::int, min(d.aplicada_en)
     FROM identidad.decision_de_acceso d
-    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1)) AS m(cargos, minimo)
+    CROSS JOIN (VALUES (ARRAY['RESPONSABLE_SEGURIDAD'], 2), (ARRAY['TESORERIA'], 1),
+                       (ARRAY['SUPER_ADMIN', 'ADMIN_PLATAFORMA', 'INTERNAL_IDENTITY_ADMIN'], 2)) AS m(cargos, minimo)
    WHERE d.codigo = 'D-1'
      AND (SELECT count(DISTINCT a.usuario_id)
             FROM identidad.asignacion_rol a

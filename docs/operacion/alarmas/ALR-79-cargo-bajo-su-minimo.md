@@ -13,7 +13,8 @@ La siembra avisa «D-1 sigue aplicada y algún cargo quedó bajo su mínimo», o
 SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo();
 ```
 
-Mínimos: dos personas activas en Seguridad (`RESPONSABLE_SEGURIDAD`) y una en Tesorería (`TESORERIA`).
+Mínimos: dos personas activas en Seguridad (`RESPONSABLE_SEGURIDAD`), dos que den accesos (`SUPER_ADMIN`,
+`ADMIN_PLATAFORMA` o `INTERNAL_IDENTITY_ADMIN`) y una en Tesorería (`TESORERIA`).
 
 ## Acciones seguras
 

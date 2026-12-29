@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -98,10 +99,14 @@ public class VerificacionesController implements IdentidadApi {
                 .body(new org.springframework.core.io.InputStreamResource(contenido.datos()));
     }
 
+    // Decision del dueno: decide una identidad solo quien puede ver el documento. Se piden los dos permisos.
     @Override
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<ExpedienteEnRevision> resolverVerificacion(
             UUID verificacionId, UUID idempotencyKey, DecisionDeVerificacion cuerpo) {
+        if (!sesion.permisos().contains(VER_DOCUMENTO)) {
+            throw new AccessDeniedException("falta " + VER_DOCUMENTO);
+        }
         revision.resolver(verificacionId, cuerpo.getDecision().getValue(), cuerpo.getMotivo(), sesion.actual());
         return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, ip(), sesion.actual())));
     }

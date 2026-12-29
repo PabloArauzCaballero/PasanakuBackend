@@ -109,6 +109,7 @@ describe('PantallaDeTarifario · poner en vigencia (CU-34, contra HTTP simulado)
     await fixture.whenStable()
     const http = TestBed.inject(HttpTestingController)
     http.expectOne((r) => r.url === URL).flush({ items: [FILA, { ...FILA, tarifarioId: 't-0', version: 2, estado: 'VIGENTE' }] })
+    http.expectOne((r) => r.url === `${URL}/propuestas`).flush({ items: [] })
     await pintar(fixture)
     return { fixture, http, raiz: fixture.nativeElement as HTMLElement }
   }
@@ -158,6 +159,19 @@ describe('PantallaDeTarifario · poner en vigencia (CU-34, contra HTTP simulado)
     await pintar(fixture)
     expect(raiz.textContent).toContain('le falta la tarifa de una operación que hoy se cobra')
     expect(raiz.textContent).toContain('Sigue rigiendo la anterior')
+    expect(raiz.textContent).not.toContain('crudo del backend')
+    http.expectOne((r) => r.url === URL).flush({ items: [FILA] })
+  })
+
+  it('inválido: si la pone en vigencia quien la publicó (AP-CU34-09) dice que tiene que hacerlo otra persona', async () => {
+    const { fixture, http, raiz } = await montarConPermiso(['TARIFARIO_PUBLICAR'])
+    pantalla(fixture).pedirConfirmacion(FILA)
+    pantalla(fixture).activar(FILA)
+    http
+      .expectOne(`${URL}/t-1/vigencia`)
+      .flush({ codigo: 'AP-CU34-09', mensaje: 'crudo del backend', trazaId: 't' }, { status: 422, statusText: 'x' })
+    await pintar(fixture)
+    expect(raiz.textContent).toContain('Lo tiene que poner en vigencia otra persona')
     expect(raiz.textContent).not.toContain('crudo del backend')
     http.expectOne((r) => r.url === URL).flush({ items: [FILA] })
   })

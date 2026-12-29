@@ -4,7 +4,7 @@
         <p>{{ tc.flujo }}</p>
         <ol>@for (paso of tc.pasos; track paso) { <li>{{ paso }}</li> }</ol>
       </section>
-      @if (!puedeAdministrar()) { <ap-alerta tono="info">{{ tc.soloConsulta }}</ap-alerta> }
+      @if (!puedeAdministrar() && !puedeDecidir()) { <ap-alerta tono="info">{{ tc.soloConsulta }}</ap-alerta> }
       @if (aviso()) { <ap-alerta tono="ok" role="status">{{ aviso() }}</ap-alerta> }
       @if (error(); as e) {
         <ap-estado-de-error [titulo]="t.parametros.errorCarga" [mensaje]="e.mensaje" [trazaId]="e.trazaId" [textoReintentar]="t.comun.reintentar" (reintentar)="recargar()" />
@@ -15,8 +15,8 @@
       }
       @else if (parametros().length) {
         <p class="resumen" role="status">{{ t.parametros.resumen(parametros().length, pendientes()) }}</p>
-        @if (puedeAdministrar()) {
-          <ap-bandeja-de-pendientes [paraMi]="bandeja().paraMi" [mias]="bandeja().mias" [nombreDe]="operadores.nombreDe" [enviando]="revision.enviando()" (aprobar)="revision.pedirAprobacion($event)" (rechazar)="revision.pedirRechazo($event)" />
+        @if (puedeAdministrar() || puedeDecidir()) {
+          <ap-bandeja-de-pendientes [paraMi]="puedeDecidir() ? bandeja().paraMi : []" [mias]="bandeja().mias" [nombreDe]="operadores.nombreDe" [enviando]="revision.enviando()" (aprobar)="revision.pedirAprobacion($event)" (rechazar)="revision.pedirRechazo($event)" />
         }
       }
       @for (p of parametros(); track p.codigo) {
@@ -54,7 +54,7 @@
                   @if (revision.esMia(v)) { <p class="cuatro-ojos mia">{{ tc.mia }}</p> }
                   @else {
                     <p class="cuatro-ojos">{{ t.parametros.cuatroOjosCorto }}</p>
-                    @if (puedeAdministrar()) {
+                    @if (puedeDecidir()) {
                       <div class="acciones">
                         <ap-boton variante="primario" tamano="sm" icono="aprobar" [deshabilitado]="revision.enviando()" (pulsado)="revision.pedirAprobacion(v)">{{ tc.aprobar }}</ap-boton>
                         <ap-boton variante="secundario" tamano="sm" [deshabilitado]="revision.enviando()" (pulsado)="revision.pedirRechazo(v)">{{ tc.rechazar }}</ap-boton>

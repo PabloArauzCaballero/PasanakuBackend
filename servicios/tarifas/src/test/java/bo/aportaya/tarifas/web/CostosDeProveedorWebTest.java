@@ -53,6 +53,9 @@ class CostosDeProveedorWebTest {
     private CU35CerrarLiquidacion cu35;
 
     @MockitoBean
+    private PropuestasWeb propuestasWeb;
+
+    @MockitoBean
     private CU36ResolverPrecio cu36;
 
     @Test

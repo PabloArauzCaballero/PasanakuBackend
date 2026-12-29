@@ -44,7 +44,7 @@ class CU96RechazosTest extends BaseDeOrganizador {
                         confirmacion,
                         prioridad),
                 ctx));
-        transaccion.execute(t -> reglaCU.activar(definida.reglaId(), ctx));
+        transaccion.execute(t -> reglaCU.activar(definida.reglaId(), otraPersona()));
         return new Caso(definida.reglaId(), fixtura.grupo(), ctx);
     }
 

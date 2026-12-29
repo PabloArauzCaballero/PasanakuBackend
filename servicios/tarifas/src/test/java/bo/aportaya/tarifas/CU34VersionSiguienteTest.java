@@ -108,7 +108,7 @@ class CU34VersionSiguienteTest extends BaseDeTarifas {
         Base b = base();
         SalidaPublicacion v2 = transaccion.execute(t -> tarifarioCU.publicar(
                 publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx()));
-        transaccion.execute(t -> tarifarioCU.ponerVigente(v2.tarifarioNuevoId(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.ponerVigente(v2.tarifarioNuevoId(), otraPersona()));
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.publicar(
                         publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx())))

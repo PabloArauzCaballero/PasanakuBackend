@@ -233,7 +233,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     }
 
     @Override
-    @Permiso("RESPONSABLE_SEGURIDAD")
+    @Permiso("INCIDENTE_SEGURIDAD_GESTIONAR")
     public ResponseEntity<SalidaIncidente> registrarIncidente(UUID idempotencyKey, EntradaIncidente cuerpo) {
         Traza.marcarCasoDeUso("CU-55", cuerpo.getTipo().getValue());
 
@@ -266,7 +266,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
      * que una inspeccion pide ver, y lo que una sola operacion con parametros perderia.
      */
     @Override
-    @Permiso("RESPONSABLE_SEGURIDAD")
+    @Permiso("INCIDENTE_SEGURIDAD_GESTIONAR")
     public ResponseEntity<Void> reportarIncidente(UUID incidenteId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
         cu55.reportarAlOrganismo(incidenteId, sesion.actual());

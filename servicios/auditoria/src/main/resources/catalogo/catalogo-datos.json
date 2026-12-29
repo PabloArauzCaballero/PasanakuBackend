@@ -48,8 +48,8 @@
    "descripcion": "Catálogos compartidos: todos los servicios los consultan y solo su dueño declarado los escribe (ADR-029).",
    "tablas": 8,
    "tablasDeNegocio": 8,
-   "columnas": 82,
-   "relaciones": 5,
+   "columnas": 83,
+   "relaciones": 6,
    "appendOnly": 0,
    "conDatosPersonales": 1
   },
@@ -189,8 +189,8 @@
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
    "tablas": 12,
    "tablasDeNegocio": 8,
-   "columnas": 114,
-   "relaciones": 11,
+   "columnas": 117,
+   "relaciones": 13,
    "appendOnly": 0,
    "conDatosPersonales": 0,
    "servicio": "organizador"
@@ -209,10 +209,10 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 34,
-   "tablasDeNegocio": 27,
-   "columnas": 382,
-   "relaciones": 62,
+   "tablas": 35,
+   "tablasDeNegocio": 28,
+   "columnas": 403,
+   "relaciones": 66,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -12900,6 +12900,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "puesto_vigente_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "clave_idempotencia",
      "tipo": "VARCHAR(100)",
      "nulable": true,
@@ -12928,6 +12940,16 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_tarifario_aprobado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "puesto_vigente_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarifario_puesto_vigente_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -13005,6 +13027,26 @@
       "obligatoria": true
      },
      {
+      "columna": "tarifario_base_id",
+      "tabla": "propuesta_tarifario",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_tarifario_base_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "tarifario_id",
+      "tabla": "propuesta_tarifario",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_tarifario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "tarifario_id",
       "tabla": "cotizacion_comision",
       "esquema": "tarifas",
@@ -13026,7 +13068,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_sustituido_cerrado, ck_tarifario_publicado.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de identidad.usuario, tarifario. La referencian tarifario, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.concepto_tarifa, tarifas.cotizacion_comision, tarifas.devengo_comision, tarifas.propuesta_tarifario, tarifas.simulacion_tarifa, tarifas.tarifa_congelada_grupo. Reglas nombradas: ck_tarifario_moneda_base, ex_tarifario_vigente, uq_tarifario_clave, ck_tarifario_sustituido_cerrado, ck_tarifario_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -71007,6 +71049,26 @@
       "obligatoria": false
      },
      {
+      "columna": "definida_por",
+      "tabla": "regla_automatizacion",
+      "esquema": "organizador",
+      "columnaDestino": "id",
+      "restriccion": "fk_regla_automatizacion_definida_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "activada_por",
+      "tabla": "regla_automatizacion",
+      "esquema": "organizador",
+      "columnaDestino": "id",
+      "restriccion": "fk_regla_automatizacion_activada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "registrado_por",
       "tabla": "movimiento_fondo",
       "esquema": "garantia",
@@ -71637,6 +71699,16 @@
       "obligatoria": false
      },
      {
+      "columna": "puesto_vigente_por",
+      "tabla": "tarifario",
+      "esquema": "catalogo",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarifario_puesto_vigente_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "usuario_id",
       "tabla": "asignacion_tarifario",
       "esquema": "tarifas",
@@ -71675,6 +71747,26 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "propuesta_por",
+      "tabla": "propuesta_tarifario",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_propuesta_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelta_por",
+      "tabla": "propuesta_tarifario",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_resuelta_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "usuario_obligado_id",
@@ -73318,7 +73410,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.reclamo_entrega, conversaciones.respuesta_guardada, conversaciones.ticket_atencion, conversaciones.version_respuesta_guardada, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, envio_de_correo, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.archivo_de_factura, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.cuenta_de_proveedor, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.resolucion_de_cuenta_de_proveedor, erp.resolucion_de_tope, erp.segunda_aprobacion_factura, erp.tercero_comercial, erp.tope_de_compra, evidencia_medida_cuenta, evidencia_step_up_consumida, excepcion_segregacion, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.decision_de_anulacion, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.propuesta_de_anulacion, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.caso_contable, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.paso_caso_contable, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.coincidencia_por_aclarar, publicidad.compra_a_aliado, publicidad.cribado_de_socio, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_legal_anterior, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, recuperacion_asistida, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.reclamo_entrega, conversaciones.respuesta_guardada, conversaciones.ticket_atencion, conversaciones.version_respuesta_guardada, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, envio_de_correo, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.archivo_de_factura, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.cuenta_de_proveedor, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.resolucion_de_cuenta_de_proveedor, erp.resolucion_de_tope, erp.segunda_aprobacion_factura, erp.tercero_comercial, erp.tope_de_compra, evidencia_medida_cuenta, evidencia_step_up_consumida, excepcion_segregacion, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.decision_de_anulacion, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.propuesta_de_anulacion, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.caso_contable, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.paso_caso_contable, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.regla_automatizacion, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.coincidencia_por_aclarar, publicidad.compra_a_aliado, publicidad.cribado_de_socio, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_legal_anterior, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, recuperacion_asistida, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.propuesta_tarifario, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -96844,10 +96936,65 @@
      "origenNegocio": "convencion",
      "sistema": "BOOLEAN, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "definida_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "activada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "activada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de activada en regla_automatizacion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
-    "salientes": [],
+    "salientes": [
+     {
+      "columna": "definida_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_regla_automatizacion_definida_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "activada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_regla_automatizacion_activada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
     "entrantes": [
      {
       "columna": "regla_id",
@@ -96861,7 +97008,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian tarea_automatizada. Reglas nombradas: ck_regla_confirmacion_humana, ck_regla_prioridad, uq_regla_automatizacion_prioridad.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian tarea_automatizada. Reglas nombradas: ck_regla_confirmacion_humana, ck_regla_prioridad, uq_regla_automatizacion_prioridad.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -112880,6 +113027,298 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "propuesta_tarifario",
+   "esquema": "tarifas",
+   "tipo": "NEGOCIO",
+   "modulo": "11",
+   "nombreModulo": "Tarifas, Comisiones, Impuestos y Facturación",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Una versión nueva del tarifario escrita por una persona y todavía sin decidir. No rige ni cobra nada.",
+    "negocio": "Separa quién pide el cambio de precios de quién lo publica: la jefatura de Finanzas propone y Contabilidad publica o devuelve con un motivo (R-TAR-31). La versión del tarifario nace recién al publicarse.",
+    "porQue": "Sin ella, proponer y publicar serían el mismo acto y una sola persona cambiaría los precios. Lo propuesto no se corrige ni se borra: se devuelve y se propone de nuevo."
+   },
+   "reglas": [
+    "ck_propuesta_tarifario_dos_personas",
+    "ck_propuesta_tarifario_resolucion"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tarifario_base_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "tarifario",
+     "negocio": "Referencia por clave foránea a la entidad tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a tarifario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "catalogo"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nombre descriptivo de la entidad para visualización y referencia en el sistema.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_cambio",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa tipo cambio en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "dias_preaviso",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa dias preaviso en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "acta_comite",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa acta comite en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "url_publicacion",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a publicacion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_documento",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de documento.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), obligatoria, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "canal_aviso",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa canal aviso en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "permite_rescision_sin_costo",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa permite rescision sin costo en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "delta_ingreso_estimado",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa delta ingreso estimado en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuarios_impactados",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa usuarios impactados en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesta_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de propuesta en propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_devolucion",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo devolucion en el modelo de propuesta_tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tarifario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "tarifario",
+     "negocio": "Referencia por clave foránea a la entidad tarifario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a tarifario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "catalogo"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "tarifario_base_id",
+      "tabla": "tarifario",
+      "esquema": "catalogo",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_tarifario_base_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "propuesta_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_propuesta_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelta_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_resuelta_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "tarifario_id",
+      "tabla": "tarifario",
+      "esquema": "catalogo",
+      "columnaDestino": "id",
+      "restriccion": "fk_propuesta_tarifario_tarifario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, identidad.usuario. Reglas nombradas: ck_propuesta_tarifario_dos_personas, ck_propuesta_tarifario_resolucion.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
   },
   {
    "tabla": "regla_tarifa",

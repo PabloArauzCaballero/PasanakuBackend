@@ -21,6 +21,9 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
     private UUID uno;
     private ContextoSesion ctx;
 
+    /** R-TAR-30: la pone en vigencia alguien distinto de quien la publico. */
+    private ContextoSesion activa;
+
     @BeforeEach
     void rigeLaUno() {
         codigo = "TAR-" + corto();
@@ -29,6 +32,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
         concepto(uno, "COM-SERV", "0.0030");
         fixtura.activar(uno);
         ctx = contextoDe(fixtura.usuario());
+        activa = otraPersona();
     }
 
     @AfterEach
@@ -252,7 +256,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
 
     private String alEntrar(UUID version) {
         var error = catchThrowableOfType(
-                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, ctx)));
+                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, activa)));
         return error == null ? "entra" : error.codigo().valor();
     }
 
@@ -266,10 +270,11 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
         return """
                 UPDATE catalogo.tarifario
                    SET estado = 'VIGENTE', publicado_en = now(), url_publicacion = 'https://aportaya.test/v',
-                       hash_documento = repeat('a', 64)
+                       hash_documento = repeat('a', 64), aprobado_por = COALESCE(aprobado_por, '%s'),
+                       puesto_vigente_por = '%s'
                  WHERE id = '%s'
                 """
-                .formatted(version);
+                .formatted(fixtura.usuario(), fixtura.usuario(), version);
     }
 
     private String cerrarYAbrir(UUID version) {

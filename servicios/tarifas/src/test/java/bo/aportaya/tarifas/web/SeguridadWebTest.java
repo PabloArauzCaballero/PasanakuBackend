@@ -35,6 +35,10 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     private ParametrosWeb parametrosWeb;
 
+    // Tarifario propuesto y publicado por otra persona (R-TAR-31): el borde de las propuestas.
+    @MockitoBean
+    private PropuestasWeb propuestasWeb;
+
     @MockitoBean
     private CU30CotizarComision cu30CotizarComision;
 

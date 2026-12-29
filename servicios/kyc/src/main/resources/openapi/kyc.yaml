@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 2.1.0   # 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
+  version: 3.0.0   # 3.0.0 = incompatible: `resolverVerificacion` exige ademas DOCUMENTO_IDENTIDAD_VER (decide solo quien puede ver el documento) · 2.1.0 = condiciones 125 y 190 (aditivo, interno): `compararDocumento` para publicidad y las tres huellas opcionales de DocumentoDelAlta · 2.0.0 = E13 (incompatible): las dos lecturas de fotos piden `motivo` y el permiso DOCUMENTO_IDENTIDAD_VER; sin el, la cola llega con el titular ofuscado y sin su edad · 1.2.0 = CU-02 (aditivo): `fechaNacimiento` y `edad` en ExpedienteEnRevision · 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -144,6 +144,7 @@ paths:
         La decision es de una persona y queda con su nombre: `revisada_por` guarda
         quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite —
         a quien le rechazan la cuenta tiene derecho a saber por que.
+        Exige VERIFICACION_RESOLVER y ademas DOCUMENTO_IDENTIDAD_VER: decide solo quien puede ver el documento.
       parameters:
         - name: verificacionId
           in: path

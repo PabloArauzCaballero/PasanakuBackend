@@ -323,6 +323,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/parametro_congelado_grupo.sql
 \ir 10_tablas/11_tarifas_comisiones/simulacion_tarifa.sql
 \ir 10_tablas/11_tarifas_comisiones/cambio_tarifario.sql
+\ir 10_tablas/11_tarifas_comisiones/propuesta_tarifario.sql
 \ir 10_tablas/11_tarifas_comisiones/cotizacion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/devengo_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/cargo_comision.sql

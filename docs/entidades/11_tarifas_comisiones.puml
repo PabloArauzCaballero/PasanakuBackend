@@ -680,6 +680,7 @@ entity "tarifario" as tarif {
   # tarifario_anterior_id : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   acta_aprobacion : VARCHAR(80) <<NULL>>
+  # puesto_vigente_por : UUID <<FK, NULL>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
@@ -840,6 +841,31 @@ entity "cambio_tarifario" as cambiotar {
   permite_rescision_sin_costo : BOOLEAN
   publicado_en : TIMESTAMPTZ <<NULL>>
   precios_avisados : JSONB <<NULL>>
+}
+
+entity "propuesta_tarifario" as propuestatar {
+  * id : UUID <<PK>>
+  --
+  # tarifario_base_id : UUID <<FK, IDX>>
+  nombre : VARCHAR(120)
+  tipo_cambio : VARCHAR(20) <<CK: INCREMENTO|REDUCCION|NUEVO_CONCEPTO|ELIMINACION>>
+  dias_preaviso : SMALLINT
+  acta_comite : VARCHAR(60)
+  url_publicacion : VARCHAR(500)
+  hash_documento : CHAR(64)
+  canal_aviso : VARCHAR(30)
+  permite_rescision_sin_costo : BOOLEAN
+  delta_ingreso_estimado : DECIMAL(16,2)
+  moneda : CHAR(3)
+  usuarios_impactados : INTEGER
+  estado : VARCHAR(12) <<CK: PROPUESTA|PUBLICADA|DEVUELTA, IDX>>
+  # propuesta_por : UUID <<FK>>
+  propuesta_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<FK, NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_devolucion : VARCHAR(500) <<NULL>>
+  # tarifario_id : UUID <<FK, NULL>>
+  clave_idempotencia : UUID <<UQ, NULL>>
 }
 
 entity "cotizacion_comision" as cotiz {

@@ -75696,7 +75696,7 @@
     "modulo": "kyc",
     "cu": null,
     "proposito": "Aprobar o rechazar la verificacion, a mano",
-    "explicacionNegocio": "La decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.",
+    "explicacionNegocio": "La decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que. Exige VERIFICACION_RESOLVER y ademas DOCUMENTO_IDENTIDAD_VER: decide solo quien puede ver el documento.",
     "explicacionSistema": "Servicio `kyc`; contrato `servicios/kyc/src/main/resources/openapi/kyc.yaml`, operación `resolverVerificacion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -100376,7 +100376,7 @@
     "modulo": "organizador",
     "cu": null,
     "proposito": "Encender la regla",
-    "explicacionNegocio": "Se revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas.",
+    "explicacionNegocio": "Se revuelve a comprobar la coherencia y la prioridad: dos reglas activas con el mismo disparador y prioridad hacen que el orden de ejecucion dependa de como la base devuelva las filas. La enciende otra persona que quien la definio (R-ORG-09): si es la misma, 422 AP-CU95-07 y la regla sigue apagada.",
     "explicacionSistema": "Servicio `organizador`; contrato `servicios/organizador/src/main/resources/openapi/organizador.yaml`, operación `activarRegla`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -130178,7 +130178,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Tarifarios y sus versiones, del mas reciente al mas antiguo",
-    "explicacionNegocio": "Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0): simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.",
+    "explicacionNegocio": "Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0): simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige TARIFARIO_PUBLICAR, TARIFARIO_PROPONER, TARIFARIO_CONSULTAR o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `listarTarifarios`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -130311,16 +130311,149 @@
     }
   },
   {
-    "id": "tarifas-publicarTarifario",
+    "id": "tarifas-listarPropuestasDeTarifario",
     "servicio": "tarifas",
-    "metodo": "POST",
-    "ruta": "/tarifas/tarifarios",
-    "operationId": "publicarTarifario",
+    "metodo": "GET",
+    "ruta": "/tarifas/tarifarios/propuestas",
+    "operationId": "listarPropuestasDeTarifario",
     "modulo": "tarifas",
     "cu": null,
-    "proposito": "Publicar la version siguiente de un tarifario",
-    "explicacionNegocio": "Un incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se cobraba en una fecha pasada es lo unico que responde un reclamo viejo.",
-    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `publicarTarifario`.",
+    "proposito": "Propuestas de tarifario, de la mas reciente a la mas antigua",
+    "explicacionNegocio": "Cursor (propuestaEn, id) descendente. Sin filtro trae todos los estados. Exige TARIFARIO_PROPONER, TARIFARIO_PUBLICAR, TARIFARIO_CONSULTAR o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `listarPropuestasDeTarifario`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "tarifario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tarifario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPropuestasDeTarifario",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDePropuestas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los permisos de consulta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-proponerTarifario",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/tarifarios/propuestas",
+    "operationId": "proponerTarifario",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Proponer la version siguiente de un tarifario; no rige hasta que otra persona la publica",
+    "explicacionNegocio": "Proponer la version siguiente de un tarifario; no rige hasta que otra persona la publica",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `proponerTarifario`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
     "sensible": false,
@@ -130331,7 +130464,7 @@
         "esquema": "tarifas",
         "tabla": "tarifario",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tarifario` al invocar `publicarTarifario`.",
+        "impacto": "Afecta el estado de negocio de `tarifario` al invocar `proponerTarifario`.",
         "principal": true,
         "auditoria": false
       },
@@ -130434,6 +130567,285 @@
       ]
     },
     "dtoSalida": {
+      "nombre": "PropuestaDeTarifario",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "tarifarioBaseId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tarifarioBaseId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "tipoCambio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INCREMENTO, REDUCCION, NUEVO_CONCEPTO, ELIMINACION",
+          "descripcion": "Campo tipoCambio de la operación"
+        },
+        {
+          "nombre": "diasPreaviso",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasPreaviso de la operación"
+        },
+        {
+          "nombre": "actaComite",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actaComite de la operación"
+        },
+        {
+          "nombre": "urlPublicacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublicacion de la operación"
+        },
+        {
+          "nombre": "hashDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo hashDocumento de la operación"
+        },
+        {
+          "nombre": "canalAviso",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo canalAviso de la operación"
+        },
+        {
+          "nombre": "permiteRescisionSinCosto",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permiteRescisionSinCosto de la operación"
+        },
+        {
+          "nombre": "deltaIngresoEstimado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "En `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "usuariosImpactados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuariosImpactados de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, PUBLICADA, DEVUELTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaPor de la operación"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoDevolucion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDevolucion de la operación"
+        },
+        {
+          "nombre": "tarifarioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo tarifarioId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tarifarioBaseId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "tipoCambio": "INCREMENTO",
+      "diasPreaviso": 0,
+      "actaComite": "Ejemplo de texto",
+      "urlPublicacion": "Ejemplo de texto",
+      "hashDocumento": "Ejemplo de texto",
+      "canalAviso": "Ejemplo de texto",
+      "permiteRescisionSinCosto": true,
+      "deltaIngresoEstimado": "150.00",
+      "moneda": "BOB",
+      "usuariosImpactados": 0
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tarifarioBaseId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "tipoCambio": "INCREMENTO",
+      "diasPreaviso": 1,
+      "actaComite": "Ejemplo de texto",
+      "urlPublicacion": "Ejemplo de texto",
+      "hashDocumento": "Ejemplo de texto",
+      "canalAviso": "Ejemplo de texto",
+      "permiteRescisionSinCosto": true,
+      "deltaIngresoEstimado": "150.00",
+      "moneda": "BOB",
+      "usuariosImpactados": 1,
+      "estado": "PROPUESTA",
+      "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "propuestaEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoDevolucion": "valor",
+      "tarifarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Propuesta registrada (o la misma, si es un reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el contrato, o `moneda` no es la `monedaBase` del tarifario base",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TARIFARIO_PROPONER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-publicarPropuestaDeTarifario",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/publicacion",
+    "operationId": "publicarPropuestaDeTarifario",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Publicar lo propuesto por otra persona",
+    "explicacionNegocio": "Recien aca nace la version del tarifario, con su preaviso. Quien aprueba es quien firma con su sesion y no puede ser quien propuso. Repetirlo la misma persona devuelve lo ya publicado.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `publicarPropuestaDeTarifario`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "tarifario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tarifario` al invocar `publicarPropuestaDeTarifario`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_publicarPropuestaDeTarifario",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro propuestaId"
+        }
+      ]
+    },
+    "dtoSalida": {
       "nombre": "SalidaPublicacion",
       "campos": [
         {
@@ -130481,18 +130893,7 @@
       ]
     },
     "payloadEjemplo": {
-      "tarifarioBaseId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "nombre": "Ejemplo de texto",
-      "tipoCambio": "INCREMENTO",
-      "diasPreaviso": 0,
-      "actaComite": "Ejemplo de texto",
-      "urlPublicacion": "Ejemplo de texto",
-      "hashDocumento": "Ejemplo de texto",
-      "canalAviso": "Ejemplo de texto",
-      "permiteRescisionSinCosto": true,
-      "deltaIngresoEstimado": "150.00",
-      "moneda": "BOB",
-      "usuariosImpactados": 0
+      "propuestaId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "tarifarioNuevoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -130510,9 +130911,291 @@
         "siguiente": "Respuesta de la operación"
       },
       {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TARIFARIO_PUBLICAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-devolverPropuestaDeTarifario",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/devolucion",
+    "operationId": "devolverPropuestaDeTarifario",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Devolver lo propuesto por otra persona, con motivo",
+    "explicacionNegocio": "Devolver lo propuesto por otra persona, con motivo",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `devolverPropuestaDeTarifario`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "tarifario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tarifario` al invocar `devolverPropuestaDeTarifario`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "devolucion_comision",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_comision` al invocar `devolverPropuestaDeTarifario`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDevolucionDePropuesta",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: \\S; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PropuestaDeTarifario",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "tarifarioBaseId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tarifarioBaseId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "tipoCambio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INCREMENTO, REDUCCION, NUEVO_CONCEPTO, ELIMINACION",
+          "descripcion": "Campo tipoCambio de la operación"
+        },
+        {
+          "nombre": "diasPreaviso",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo diasPreaviso de la operación"
+        },
+        {
+          "nombre": "actaComite",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actaComite de la operación"
+        },
+        {
+          "nombre": "urlPublicacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo urlPublicacion de la operación"
+        },
+        {
+          "nombre": "hashDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo hashDocumento de la operación"
+        },
+        {
+          "nombre": "canalAviso",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo canalAviso de la operación"
+        },
+        {
+          "nombre": "permiteRescisionSinCosto",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo permiteRescisionSinCosto de la operación"
+        },
+        {
+          "nombre": "deltaIngresoEstimado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "En `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "usuariosImpactados",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuariosImpactados de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, PUBLICADA, DEVUELTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaPor de la operación"
+        },
+        {
+          "nombre": "propuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoDevolucion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDevolucion de la operación"
+        },
+        {
+          "nombre": "tarifarioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo tarifarioId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tarifarioBaseId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "tipoCambio": "INCREMENTO",
+      "diasPreaviso": 1,
+      "actaComite": "Ejemplo de texto",
+      "urlPublicacion": "Ejemplo de texto",
+      "hashDocumento": "Ejemplo de texto",
+      "canalAviso": "Ejemplo de texto",
+      "permiteRescisionSinCosto": true,
+      "deltaIngresoEstimado": "150.00",
+      "moneda": "BOB",
+      "usuariosImpactados": 1,
+      "estado": "PROPUESTA",
+      "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "propuestaEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoDevolucion": "valor",
+      "tarifarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Propuesta devuelta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
         "codigo": "HTTP_400",
         "http": 400,
-        "condicion": "El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la `monedaBase` del tarifario base: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no `Error`: su `codigo` no es de un CU). No se publica nada.",
+        "condicion": "Sin motivo, o mas largo que 500",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TARIFARIO_PUBLICAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -130540,7 +131223,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Poner en vigencia un tarifario cuyo preaviso ya se cumplio",
-    "explicacionNegocio": "Poner en vigencia un tarifario cuyo preaviso ya se cumplio",
+    "explicacionNegocio": "Lo hace otra persona que quien lo publico (R-TAR-30): si es la misma, 422 AP-CU34-09 y nada cambia.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `ponerTarifarioVigente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -131027,7 +131710,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Catalogo de parametros financieros con su version vigente (por nivel si aplica)",
-    "explicacionNegocio": "Codigo, unidad y si es por nivel, con la version APROBADA vigente de cada uno y las propuestas pendientes. Un parametro sin version vigente viaja con `vigentes` vacio: es lo que el backoffice tiene que cargar. Exige TARIFARIO_ADMINISTRAR.",
+    "explicacionNegocio": "Codigo, unidad y si es por nivel, con la version APROBADA vigente de cada uno y las propuestas pendientes. Un parametro sin version vigente viaja con `vigentes` vacio: es lo que el backoffice tiene que cargar. Exige TARIFARIO_ADMINISTRAR, TARIFARIO_PARAMETRO_DECIDIR o TARIFARIO_CONSULTAR.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `listarParametrosFinancieros`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -131102,7 +131785,7 @@
     "modulo": "tarifas",
     "cu": "CU-132",
     "proposito": "Historial inmutable de versiones de un parametro financiero",
-    "explicacionNegocio": "Devuelve todas las versiones (PROPUESTA, APROBADA y RECHAZADA) del codigo, de la vigencia mas reciente a la mas antigua. No expone identidades de operadores. Exige TARIFARIO_ADMINISTRAR, como el catalogo y las operaciones de CU-132.",
+    "explicacionNegocio": "Devuelve todas las versiones (PROPUESTA, APROBADA y RECHAZADA) del codigo, de la vigencia mas reciente a la mas antigua. No expone identidades de operadores. Exige TARIFARIO_ADMINISTRAR, TARIFARIO_PARAMETRO_DECIDIR o TARIFARIO_CONSULTAR, como el catalogo y las operaciones de CU-132.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `listarVersionesDeParametro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -131696,7 +132379,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TARIFARIO_ADMINISTRAR",
+        "condicion": "Sin TARIFARIO_PARAMETRO_DECIDIR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -131890,7 +132573,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin TARIFARIO_ADMINISTRAR",
+        "condicion": "Sin TARIFARIO_PARAMETRO_DECIDIR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
