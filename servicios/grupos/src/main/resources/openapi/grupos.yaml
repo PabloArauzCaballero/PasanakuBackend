@@ -34,6 +34,7 @@ info:
     moneda del grupo, mayor que cero y hasta 100.00 (R-GRP-24). Omitido rige el de la politica general. Suma AP-CU20-11.
     3.20.1 (2026-12-29, compatible): consultarTitularParaCobro contesta `404` para quien no firmo: solo se cobra sola la
     cuota de una participacion ACTIVO, EN_MORA o SUSPENDIDO.
+    Y quien tiene su solicitud pendiente en un grupo no resuelve la de otra persona desde backoffice (AP-CU68-17).
 
     3.15.1 (2026-12-27, compatible): consultarTitularParaCobro responde `periodoAbierto: false` tambien con el grupo CANCELADO.
     3.15.0 (2026-12-27, compatible): se AGREGA consultarTitularParaCobro, solo servicio (SERVICIO_APORTES): de quien es hoy una
@@ -1288,7 +1289,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-08 SOLICITUD_NO_ENCONTRADA
           # AP-CU68-09 SOLICITUD_YA_RESUELTA · AP-CU68-10 MOTIVO_REQUERIDO
-          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa u organiza
+          # AP-CU68-17 QUIEN_RESUELVE_PARTICIPA: backoffice no decide sobre un grupo en el que participa, organiza o pidio entrar
           # Al ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
           # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (el puntaje pudo bajar desde que se pidio)
 

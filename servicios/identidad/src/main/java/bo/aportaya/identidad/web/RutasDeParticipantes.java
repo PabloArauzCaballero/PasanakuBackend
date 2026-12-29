@@ -97,8 +97,10 @@ abstract class RutasDeParticipantes extends RutasDeMiMedida {
                         .telefonoEnmascarado(f.telefonoEnmascarado())
                         .correoEnmascarado(f.correoEnmascarado())
                         .medidas(f.medidas().stream()
-                                .map(m ->
-                                        TraductorDeMedida.resumen(m, f.resumen().estado()))
+                                .map(m -> LoQueVeElPersonal.segun(
+                                        TraductorDeMedida.resumen(m, f.resumen().estado()),
+                                        ctx.usuarioId(),
+                                        sesion.permisos()))
                                 .toList())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

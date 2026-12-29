@@ -90,7 +90,8 @@ abstract class RutasDeLaMedida extends RutasDeParticipantes {
     public ResponseEntity<ExpedienteDeMedida> consultarExpedienteDeMedida(UUID expedienteId) {
         ContextoSesion ctx = sesion.actual();
         return medidas.consultar(expedienteId, ctx, OrigenDeLaPeticion.ip())
-                .map(v -> ResponseEntity.ok(TraductorDeMedida.expediente(v)))
+                .map(v -> ResponseEntity.ok(
+                        LoQueVeElPersonal.segun(TraductorDeMedida.expediente(v), ctx.usuarioId(), sesion.permisos())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
