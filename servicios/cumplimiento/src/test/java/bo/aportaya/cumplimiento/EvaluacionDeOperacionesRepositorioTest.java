@@ -153,7 +153,8 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
-    @DisplayName("correcto: con la fila tal como la guarda la carga diaria (USD a BOB) una operacion en bolivianos se mide")
+    @DisplayName(
+            "correcto: con la fila tal como la guarda la carga diaria (USD a BOB) una operacion en bolivianos se mide")
     void conLaFilaDeLaCargaDiaria() {
         dslFixtura.execute(
                 """
