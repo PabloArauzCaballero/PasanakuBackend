@@ -5,6 +5,15 @@
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
 
+## Unión de la séptima (2026-12-29)
+- Unida `7831a185d`. Contratos: auditoría 1.3.0, garantia 6.1.0; 337 restricciones. Las semillas quedan con los permisos de las dos ramas.
+- Los dos cambios que estaban a medias tienen ahora sus pruebas dirigidas en verde: restricción propia (queda `A MEDIAS` solo por las suites completas, ver su plan) y bitácora reservada.
+- Cobertura automática y `MODELO_A_HABILITADO`: siguen apagados. `CUCoberturaYAnulacionTest` 15/0 sobre la unión.
+- Para encender el modelo A sigue faltando todo lo de [`modelo-a-como-encender.md`](../../operacion/modelo-a-como-encender.md) (decisiones, §2 código que falta y §3 código a corregir). Este plan no tiene más filas que M19, y no se tocó.
+- El tablero de pedidos de autoridades vencidos no se hizo: decisión pendiente.
+- Sin correr: 28 pruebas de `notificaciones` que exigen Docker. Evidencia: `evidencia/union-septima-20261229.txt`.
+- Lo que este reporte dice más abajo sobre «nadie puede aprobar metas» ya no vale: la siembra unida le da `TABLERO_META_APROBAR` a `DIRECCION` (leído en la semilla).
+
 ## Completado
 | ID | Qué se logró | Verificación | Resultado |
 |---|---|---|---|

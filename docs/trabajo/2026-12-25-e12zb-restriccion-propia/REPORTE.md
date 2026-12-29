@@ -1,6 +1,6 @@
 # Reporte — Cada persona consulta su propia restricción (condición 253)
 
-> **AVANCE: 3 / 3 — 100 %.**
+> **AVANCE: 5 / 6 — 83,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h30` · Destino: PRODUCCIÓN
 - Peldaño de evidencia alcanzado: `TESTED`.
@@ -13,7 +13,11 @@
 | H1.S1.M3 | garantia 5.5.0, con el 403 documentado | `scripts/regenerar.sh`, `verificar_*` | 0 |
 
 ## A medias
-ninguna
+### H2.S1.M3 — Verificación sobre la rama de tableros (2026-12-29, unida la séptima)
+- Qué anda: `CobranzaControllerWebTest` 16/0, `CU27ConsultarRestriccionTest`, `RestriccionVigenteProductorContratoTest` 6/0, `spotlessCheck`, verificadores. garantia 6.1.0.
+- Qué no anda: nada visto.
+- Qué falta exactamente: las suites completas de `garantia` y la cobertura (CI).
+- Dónde quedó: `claude/f1-cierre-tableros-20261227`, compila.
 
 ## Pendiente
 ninguna

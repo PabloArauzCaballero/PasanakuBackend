@@ -19,10 +19,15 @@
 ## A medias
 ninguna
 
+## Añadido al unir la séptima (2026-12-29)
+- Las pruebas que habían quedado sin correr pasan: `CU58BitacoraReservadaTest` 5/0, `BitacoraControllerWebTest` 7/0, `ReportesHistorialWebTest` 7/0.
+- `BITACORA_RESERVADA_LEER` ya está sembrado en esta rama (tres cargos de Cumplimiento, con segundo factor; provisorio hasta que Cumplimiento confirme).
+- El contrato de auditoría pasa a 1.3.0 (la séptima ya usaba 1.2.0).
+
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Sembrar `BITACORA_RESERVADA_LEER` | fuera de alcance | lo agrega la rama de la semilla de roles; hasta entonces nadie ve esas filas |
+| Confirmar los cargos con `BITACORA_RESERVADA_LEER` | decisión | Cumplimiento |
 
 ## Evidencia
 ```text
