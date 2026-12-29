@@ -82,9 +82,14 @@ public class CU143DecidirCoincidencia {
 
     private Optional<FichaDeCribado> siEsAjeno(
             UUID cribadoId, ContextoSesion ctx, Supplier<Optional<FichaDeCribado>> decidir) {
-        Optional<FichaDeCribado> ficha = consultar.ejecutar(cribadoId, ctx);
+        Optional<FichaDeCribado> ficha = consultar.ejecutar(cribadoId, false, ctx);
         if (ficha.isEmpty()) {
             return ficha;
+        }
+        // A una persona no la carga ningun expediente de negocio: «ni propio ni con parte» lo impone la base
+        // (R-UIF-26).
+        if (!"PERSONA_JURIDICA".equals(ficha.get().tipo())) {
+            return decidir.get();
         }
         return switch (participacion.de(ficha.get().referenciaId(), ctx.usuarioId())) {
             case INTERVINO -> throw new Intervino();

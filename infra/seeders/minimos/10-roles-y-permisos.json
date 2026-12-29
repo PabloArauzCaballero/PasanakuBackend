@@ -684,6 +684,24 @@
           "exige_motivo": true
         },
         {
+          "codigo": "CRIBADO_VER",
+          "descripcion": "Consultar el cribado de una persona o de una contraparte contra listas (CU-06, CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_RESOLVER",
+          "descripcion": "Resolver una coincidencia contra listas de una persona o de una contraparte, y devolver las salidas (CU-06, CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "OPERACIONES_RELEVANTES_VER",
           "descripcion": "Ver los formularios de operaciones y las que faltan medir",
           "recurso": "registro_operacion_relevante",
@@ -1602,24 +1620,6 @@
           "exige_motivo": false
         },
         {
-          "codigo": "CRIBADO_VER",
-          "descripcion": "Consultar el cribado de una contraparte contra listas (CU-143)",
-          "recurso": "cribado_contraparte",
-          "accion": "LEER",
-          "requiere_mfa": false,
-          "nivel_riesgo": "ALTO",
-          "exige_motivo": false
-        },
-        {
-          "codigo": "CRIBADO_RESOLVER",
-          "descripcion": "Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)",
-          "recurso": "cribado_contraparte",
-          "accion": "RESOLVER",
-          "requiere_mfa": true,
-          "nivel_riesgo": "CRITICO",
-          "exige_motivo": true
-        },
-        {
           "codigo": "DILIGENCIA_ELEVAR",
           "descripcion": "Elevar la debida diligencia de una persona",
           "recurso": "debida_diligencia",
@@ -1927,6 +1927,46 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "CUMPLIMIENTO_REPORTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
           }
         },
         {
@@ -5462,26 +5502,6 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "OFICIAL_CUMPLIMIENTO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_VER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "OFICIAL_CUMPLIMIENTO"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_RESOLVER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
             "codigo": "ANALISTA_CUMPLIMIENTO"
           },
           "permiso_id": {
@@ -5547,26 +5567,6 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "COMPLIANCE_MANAGER"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_VER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "COMPLIANCE_MANAGER"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "CRIBADO_RESOLVER"
           }
         },
         {

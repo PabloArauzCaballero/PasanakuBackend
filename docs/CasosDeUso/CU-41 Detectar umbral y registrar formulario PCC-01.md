@@ -131,7 +131,7 @@ Escucha `nucleo_financiero.transaccion_aplicada`. Trabajo: puesta al día cada p
 
 ## Restricciones aplicables
 
-`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-AUD-01`
+`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-UIF-24` · `R-AUD-01`
 
 ## Evidencia que deja
 

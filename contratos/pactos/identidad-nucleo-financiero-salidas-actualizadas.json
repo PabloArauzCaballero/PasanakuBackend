@@ -2,7 +2,7 @@
   "productor": "identidad",
   "consumidor": "nucleo-financiero, entregas",
   "version": 1,
-  "estado": "ACORDADO. El productor (identidad, E17) todavia no lo emite. Consumidores listos: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka, en nucleo-financiero y en entregas; prueba SalidasDePersonaPactoContratoTest de los dos.",
+  "estado": "VIGENTE. Productor: CuentasRestringidas, por outbox. Consumidores: AplicarSalidasDePersona, oyente ConsumidorDeSalidasDePersonaKafka, en nucleo-financiero y en entregas; prueba SalidasDePersonaPactoContratoTest de los dos.",
   "descripcion": "Si identidad permite que una persona saque dinero. Es el total de identidad: si dos medidas suyas la detienen, vuelve a true cuando no queda ninguna. Dice de quien es y si o no; nunca el motivo. Quien lo consume lo suma a lo que decide cumplimiento: puede si ninguno lo impide.",
   "topico": "aportaya.identidad.salidas_actualizadas",
   "tipo": "identidad.salidas_actualizadas",

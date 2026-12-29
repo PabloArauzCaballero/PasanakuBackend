@@ -2792,6 +2792,121 @@ ALTER TABLE operacion_evaluada_uif
              AND (usuario_id IS NULL) = (estado = 'SIN_TITULAR')
       END);
 
+-- R-UIF-26 · si una persona tiene parte con otra: es ella misma, está o estuvo en un grupo con ella, o representa o representó al
+-- mismo negocio. Una postulación o una invitación no cuentan: cualquiera podría crearlas para apartar a alguien.
+-- EXCEPCIÓN a 98.1.1 (invariante 11), enumerada también en `scripts/modelo.py`: los grupos y los negocios son de otros
+-- servicios. SECURITY DEFINER de alcance mínimo: contesta solo sí o no sobre un par; no devuelve filas, identificadores ni cuál
+-- es el vínculo, y solo `svc_cumplimiento` puede llamarla.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_con_parte(p_quien UUID, p_persona UUID) RETURNS BOOLEAN AS $$
+  SELECT COALESCE(p_quien = p_persona
+    OR EXISTS (SELECT 1 FROM grupos.participante yo JOIN grupos.participante otro ON otro.grupo_id = yo.grupo_id
+                WHERE yo.usuario_id = p_quien AND otro.usuario_id = p_persona
+                  AND yo.estado NOT IN ('POSTULANTE', 'INVITADO') AND otro.estado NOT IN ('POSTULANTE', 'INVITADO'))
+    OR EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial yo
+                 JOIN publicidad.representante_socio_comercial otro ON otro.socio_comercial_id = yo.socio_comercial_id
+                WHERE yo.usuario_id = p_quien AND otro.usuario_id = p_persona), FALSE);
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+REVOKE ALL ON FUNCTION cumplimiento.fn_uif_con_parte(UUID, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION cumplimiento.fn_uif_con_parte(UUID, UUID) TO svc_cumplimiento;
+
+-- R-UIF-29 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
+-- descartada y que libere otra persona. La base lo comprueba aunque el código no lo haga.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_liberar_freno() RETURNS trigger AS $$
+DECLARE
+  v_resultado TEXT;
+  v_resuelto_por UUID;
+BEGIN
+  IF OLD.liberado_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-29: el freno % ya esta liberado; no cambia mas', OLD.id;
+  END IF;
+  IF NEW.liberado_en IS NULL
+     OR (NEW.id, NEW.usuario_id, NEW.causa, NEW.origen_id, NEW.puesto_en)
+        IS DISTINCT FROM (OLD.id, OLD.usuario_id, OLD.causa, OLD.origen_id, OLD.puesto_en) THEN
+    RAISE EXCEPTION 'R-UIF-29: del freno % solo cambia quien y cuando lo libero', OLD.id;
+  END IF;
+  IF OLD.causa = 'COINCIDENCIA' THEN
+    SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
+      FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
+    IF NEW.liberado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
+    END IF;
+    IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por
+       OR cumplimiento.fn_uif_con_parte(NEW.liberado_por, OLD.usuario_id) THEN
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
+    END IF;
+  ELSIF NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p WHERE p.id = OLD.origen_id AND p.cribada_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-UIF-29: el control de alta % termina cuando se criba a la persona', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_freno_de_salidas_liberar ON cumplimiento.freno_de_salidas;
+CREATE TRIGGER tg_freno_de_salidas_liberar
+  BEFORE UPDATE ON cumplimiento.freno_de_salidas
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_liberar_freno();
+
+-- R-UIF-28 · con qué efecto se criba a las personas: una sola fila, y pasar de contar a aplicar exige dos personas.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_control_de_personas_unica ON cumplimiento.control_de_personas ((true));
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS ck_control_de_personas_dos;
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS ck_control_de_personas_dos;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT ck_control_de_personas_dos CHECK (
+        modo = 'SOLO_CUENTA' AND aprobado_por IS NULL AND aprobado_en IS NULL
+     OR modo = 'APLICA' AND propuesto_por IS NOT NULL AND aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL
+        AND propuesto_por <> aprobado_por);
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_modo_del_control() RETURNS trigger AS $$
+BEGIN
+  -- Nace solo contando y sin firmas: la decisión se toma después, de a una persona por vez.
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.modo <> 'SOLO_CUENTA' OR NEW.propuesto_por IS NOT NULL OR NEW.aprobado_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-28: el control de personas nace solo contando y sin firmas';
+    END IF;
+  END IF;
+  -- Encenderlo, apagarlo o dejar de exigirlo es configuración: lo escribe el arranque del servicio y nadie más. Si no, se podría
+  -- apagar a mano sin que suene ALR-42.
+  IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' AND (NEW.encendido, NEW.exigido, NEW.encendido_desde)
+     IS DISTINCT FROM (OLD.encendido, OLD.exigido, OLD.encendido_desde) THEN
+    IF NOT aportes.fn_seg_es_sistema()
+       OR aportes.fn_seg_usuario_actual() IS DISTINCT FROM '00000000-0000-0000-0000-000000000126'::uuid THEN
+      RAISE EXCEPTION 'R-UIF-28: el control de personas solo lo enciende o lo apaga el arranque del servicio';
+    END IF;
+  END IF;
+  IF TG_OP = 'INSERT' THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'DELETE' OR OLD.modo = 'APLICA' AND (NEW.modo, NEW.propuesto_por, NEW.aprobado_por)
+     IS DISTINCT FROM (OLD.modo, OLD.propuesto_por, OLD.aprobado_por) THEN
+    RAISE EXCEPTION 'R-UIF-28: el control de personas ya se aplica; no vuelve a solo contar';
+  END IF;
+  IF NEW.propuesto_por IS DISTINCT FROM OLD.propuesto_por AND NEW.propuesto_por IS DISTINCT FROM aportes.fn_seg_usuario_actual()
+     OR NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-UIF-28: lo propone y lo aprueba quien esta en sesion; nadie firma por otro';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_control_de_personas_modo ON cumplimiento.control_de_personas;
+CREATE TRIGGER tg_control_de_personas_modo
+  BEFORE INSERT OR UPDATE OR DELETE ON cumplimiento.control_de_personas
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_modo_del_control();
+
+-- R-UIF-24 · los registros que nacieron después de generarse el reporte de su mes y no están en ninguno. Un reporte de antes de
+-- este control no tiene anotado qué incluyó: ahí decide la fecha. Corre con los permisos de quien pregunta.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_registros_fuera_de_reporte()
+RETURNS TABLE (registro_id UUID, formulario VARCHAR, periodo TEXT, registrada_en TIMESTAMPTZ, reporte_generado_en TIMESTAMPTZ) AS $$
+  SELECT r.id, r.formulario, trim(r.periodo_remision), r.registrada_en, max(p.generado_en)
+    FROM cumplimiento.registro_operacion_relevante r
+    JOIN cumplimiento.reporte_regulatorio p ON p.periodo = trim(r.periodo_remision)
+    JOIN cumplimiento.catalogo_reporte_regulatorio c ON c.id = p.catalogo_reporte_id
+   WHERE r.formulario LIKE COALESCE(p.formulario, c.codigo)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.registro_en_reporte e WHERE e.registro_operacion_id = r.id)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.reporte_regulatorio v
+                       JOIN cumplimiento.catalogo_reporte_regulatorio k ON k.id = v.catalogo_reporte_id
+                      WHERE v.formulario IS NULL AND v.periodo = p.periodo AND r.formulario LIKE k.codigo
+                        AND r.registrada_en <= v.generado_en)
+   GROUP BY r.id, r.formulario, r.periodo_remision, r.registrada_en
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
 -- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
 -- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que
 -- empieza en la operación posterior a la última registrada; suman juntos los conceptos del mismo inciso; en los ROG no
@@ -3056,19 +3171,26 @@ ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribad
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_liberado;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_fuerza_coincidencia;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_documento;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
      OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
-        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+        tipo_contraparte NOT IN ('PERSONA_NATURAL', 'BENEFICIARIO_FINAL') OR usuario_id IS NOT NULL),
   -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
         (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
   ADD CONSTRAINT ck_cribado_contraparte_liberado CHECK (
         (liberado_en IS NULL AND liberado_por IS NULL AND motivo_liberacion IS NULL)
      OR (liberado_en IS NOT NULL AND liberado_por IS NOT NULL AND length(trim(motivo_liberacion)) >= 10
-         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por));
+         AND resultado = 'CONFIRMADA' AND liberado_por <> resuelto_por)),
+  -- la fuerza dice cuánto coincide: un cribado limpio no la tiene
+  ADD CONSTRAINT ck_cribado_contraparte_fuerza_coincidencia CHECK (fuerza IS NULL OR coincidencias > 0),
+  -- de una persona siempre se dice si su documento se pudo comparar: «sin comparar» no es «limpia»
+  ADD CONSTRAINT ck_cribado_contraparte_documento CHECK (
+        tipo_contraparte <> 'PERSONA_NATURAL' OR documento_comparado IS NOT NULL);
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -3085,14 +3207,20 @@ BEGIN
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
   END IF;
+  IF NEW.resuelto_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % lo resuelve quien esta en sesion; nadie firma por otro', OLD.id;
+  END IF;
+  IF cumplimiento.fn_uif_con_parte(NEW.resuelto_por, OLD.usuario_id) THEN
+    RAISE EXCEPTION 'R-UIF-26: nadie resuelve su propia coincidencia ni la de alguien con quien tiene parte (cribado %)', OLD.id;
+  END IF;
   IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
-  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
-      NEW.versiones_listas, NEW.listas_simuladas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias, NEW.fuerza, NEW.documento_comparado,
+      NEW.versiones_listas, NEW.listas_simuladas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en, NEW.huella_coincidencias, NEW.decision_previa_id)
      IS DISTINCT FROM
-     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
-      OLD.versiones_listas, OLD.listas_simuladas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias, OLD.fuerza, OLD.documento_comparado,
+      OLD.versiones_listas, OLD.listas_simuladas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en, OLD.huella_coincidencias, OLD.decision_previa_id) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;
   RETURN NEW;
@@ -3102,6 +3230,51 @@ DROP TRIGGER IF EXISTS tg_cribado_contraparte_transicion ON cumplimiento.cribado
 CREATE TRIGGER tg_cribado_contraparte_transicion
   BEFORE UPDATE ON cumplimiento.cribado_contraparte
   FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
+
+-- R-UIF-27 · el descarte anterior que todavía rige para esa persona y esas coincidencias, o NULL si hay que revisar de nuevo.
+-- Los parámetros los define Cumplimiento.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_descarte_vigente(p_usuario UUID, p_huella TEXT, p_ahora TIMESTAMPTZ)
+RETURNS UUID AS $$
+  SELECT c.id
+    FROM cumplimiento.cribado_contraparte c
+   WHERE c.usuario_id = p_usuario AND c.tipo_contraparte = 'PERSONA_NATURAL'
+     AND c.resultado = 'DESCARTADA' AND c.huella_coincidencias = p_huella
+     AND c.resuelto_en <= p_ahora AND c.resuelto_en > p_ahora - INTERVAL '12 months'
+     -- la segunda persona ya devolvió las salidas de ese cribado, si las tenía frenadas
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.freno_de_salidas f WHERE f.origen_id = c.id AND f.liberado_en IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.cribado_contraparte x
+                      WHERE x.usuario_id = p_usuario AND x.resultado = 'CONFIRMADA')
+     -- volvió a verificar su identidad después de aquel cribado: sus datos pueden ser otros
+     AND NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p
+                      WHERE p.usuario_id = p_usuario AND p.pedido_en > c.creado_en)
+     AND NOT EXISTS (
+           SELECT 1 FROM cumplimiento.calificacion_riesgo_cliente q
+            WHERE q.usuario_id = p_usuario AND q.vigente_desde > c.resuelto_en
+              AND array_position(ARRAY['BAJO','MEDIO','ALTO'], q.nivel::text) > COALESCE((
+                    SELECT array_position(ARRAY['BAJO','MEDIO','ALTO'], a.nivel::text)
+                      FROM cumplimiento.calificacion_riesgo_cliente a
+                     WHERE a.usuario_id = p_usuario AND a.vigente_desde <= c.resuelto_en
+                     ORDER BY a.vigente_desde DESC LIMIT 1), 0))
+   ORDER BY c.resuelto_en DESC, c.id LIMIT 1
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- R-UIF-27 · aplicar un descarte anterior lo comprueba la base, aunque el código no lo haga.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_aplicar_descarte() RETURNS trigger AS $$
+BEGIN
+  IF (NEW.resultado = 'DESCARTE_VIGENTE') <> (NEW.decision_previa_id IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-UIF-27: la decision anterior acompana a DESCARTE_VIGENTE y solo a ese resultado';
+  END IF;
+  IF NEW.resultado = 'DESCARTE_VIGENTE' AND NEW.decision_previa_id IS DISTINCT FROM
+     cumplimiento.fn_uif_descarte_vigente(NEW.usuario_id, NEW.huella_coincidencias, NEW.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-27: ese descarte anterior ya no rige; la coincidencia la revisa una persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_cribado_contraparte_descarte ON cumplimiento.cribado_contraparte;
+CREATE TRIGGER tg_cribado_contraparte_descarte
+  BEFORE INSERT ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_aplicar_descarte();
 
 
 -- ---------------------------------------------------------------------
@@ -3464,6 +3637,9 @@ BEGIN
     ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
       -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
       cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
+    ELSIF r.t IN ('salidas_de_persona', 'pagos_a_persona') THEN
+      -- Condicion 125 (deber de reserva): ni la persona ni quien opera; solo el sistema, que decide sin mostrarlo.
+      cond := 'fn_seg_es_sistema()';
     ELSIF r.esq = 'publicidad' AND r.t IN ('impresion_anuncio', 'clic_anuncio') THEN
       -- La misma condición que «denegar por omisión», escrita para que se evalúe una vez por consulta y no una por fila:
       -- liquidar suma todas las vistas de la cuenta, y con millones de filas eso era casi todo el tiempo.
@@ -3816,6 +3992,39 @@ DROP POLICY IF EXISTS pol_participante_companero ON grupos.participante;
 CREATE POLICY pol_participante_companero ON grupos.participante
   FOR SELECT TO rol_aplicacion
   USING (estado = 'ACTIVO' AND fn_seg_comparte_grupo(grupo_id));
+
+-- R-UIF-26 · lo que tiene parte no se ve: para esa sesión no existe, ni en un listado, ni en un conteo, ni al decidir. Es una
+-- política RESTRICTIVA: se suma a las demás con AND. Los procesos del sistema ven todo.
+DROP POLICY IF EXISTS pol_cribado_contraparte_sin_parte ON cumplimiento.cribado_contraparte;
+DROP POLICY IF EXISTS pol_cribado_contraparte_sin_parte ON cumplimiento.cribado_contraparte;
+CREATE POLICY pol_cribado_contraparte_sin_parte ON cumplimiento.cribado_contraparte
+  AS RESTRICTIVE FOR SELECT TO rol_aplicacion
+  USING (usuario_id IS NULL OR aportes.fn_seg_es_sistema()
+         OR NOT cumplimiento.fn_uif_con_parte(aportes.fn_seg_usuario_actual(), usuario_id));
+DROP POLICY IF EXISTS pol_freno_de_salidas_sin_parte ON cumplimiento.freno_de_salidas;
+DROP POLICY IF EXISTS pol_freno_de_salidas_sin_parte ON cumplimiento.freno_de_salidas;
+CREATE POLICY pol_freno_de_salidas_sin_parte ON cumplimiento.freno_de_salidas
+  AS RESTRICTIVE FOR SELECT TO rol_aplicacion
+  USING (usuario_id IS NULL OR aportes.fn_seg_es_sistema()
+         OR NOT cumplimiento.fn_uif_con_parte(aportes.fn_seg_usuario_actual(), usuario_id));
+DROP POLICY IF EXISTS pol_persona_por_cribar_sin_parte ON cumplimiento.persona_por_cribar;
+DROP POLICY IF EXISTS pol_persona_por_cribar_sin_parte ON cumplimiento.persona_por_cribar;
+CREATE POLICY pol_persona_por_cribar_sin_parte ON cumplimiento.persona_por_cribar
+  AS RESTRICTIVE FOR SELECT TO rol_aplicacion
+  USING (usuario_id IS NULL OR aportes.fn_seg_es_sistema()
+         OR NOT cumplimiento.fn_uif_con_parte(aportes.fn_seg_usuario_actual(), usuario_id));
+DROP POLICY IF EXISTS pol_caso_investigacion_lft_sin_parte ON cumplimiento.caso_investigacion_lft;
+DROP POLICY IF EXISTS pol_caso_investigacion_lft_sin_parte ON cumplimiento.caso_investigacion_lft;
+CREATE POLICY pol_caso_investigacion_lft_sin_parte ON cumplimiento.caso_investigacion_lft
+  AS RESTRICTIVE FOR SELECT TO rol_aplicacion
+  USING (usuario_id IS NULL OR aportes.fn_seg_es_sistema()
+         OR NOT cumplimiento.fn_uif_con_parte(aportes.fn_seg_usuario_actual(), usuario_id));
+DROP POLICY IF EXISTS pol_alerta_monitoreo_lft_sin_parte ON cumplimiento.alerta_monitoreo_lft;
+DROP POLICY IF EXISTS pol_alerta_monitoreo_lft_sin_parte ON cumplimiento.alerta_monitoreo_lft;
+CREATE POLICY pol_alerta_monitoreo_lft_sin_parte ON cumplimiento.alerta_monitoreo_lft
+  AS RESTRICTIVE FOR SELECT TO rol_aplicacion
+  USING (usuario_id IS NULL OR aportes.fn_seg_es_sistema()
+         OR NOT cumplimiento.fn_uif_con_parte(aportes.fn_seg_usuario_actual(), usuario_id));
 
 -- R-GRP-21 · la foto de la calificación con que se asignó el turno (ADR-059) la lee SOLO su titular, como el
 -- puntaje en su origen (`transparencia.puntaje_reputacion`, FORCE). No tiene usuario_id: el titular se resuelve por

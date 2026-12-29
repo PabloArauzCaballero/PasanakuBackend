@@ -12,7 +12,11 @@ import '../comun.dart';
 
 /// H7.S2.M3: «Mi turno llegó» solo aparece con la entrega ya ACREDITADA y con algo que recibir
 /// (regla 91.3: nada se celebra antes de estar cobrado). Datos sintéticos.
-MiCobro _cobro(String estado, {String neto = '2400.00'}) => MiCobro(
+MiCobro _cobro(
+  String estado, {
+  String neto = '2400.00',
+  DateTime? programada,
+}) => MiCobro(
   grupoId: 'c6900000-0000-4000-8000-0000000000f1',
   turnoId: 'c6900000-0000-4000-8000-0000000000a1',
   turnoNumero: 3,
@@ -24,6 +28,7 @@ MiCobro _cobro(String estado, {String neto = '2400.00'}) => MiCobro(
     deducciones: const [],
     totalDeducciones: const Importe(monto: '0.00', moneda: 'BOB'),
     neto: Importe(monto: neto, moneda: 'BOB'),
+    fechaProgramada: programada,
   ),
 );
 
@@ -138,6 +143,34 @@ void main() {
       expect(find.byType(TarjetaMiTurnoLlego), findsNothing);
     },
   );
+
+  group('un depósito que no salió en su fecha se dice, sin la causa', () {
+    // La vista recibe el reloj: 30 de noviembre de 2026 en Bolivia (UTC-4). Un solo aviso para cualquier demora.
+    final hoy = DateTime(2026, 11, 30);
+    final ayer = DateTime(2026, 11, 29);
+    final aviso = find.text('Tu turno está en proceso');
+    for (final estado in ['PROGRAMADA', 'AUTORIZADA']) {
+      testWidgets('correcto: $estado con la fecha pasada', (t) async {
+        await _ver(t, _cobro(estado, programada: ayer));
+        expect(aviso, findsOneWidget);
+        expect(find.textContaining('revis'), findsNothing);
+      });
+    }
+    testWidgets('límite: el mismo día todavía no es demora', (t) async {
+      await _ver(t, _cobro('PROGRAMADA', programada: hoy));
+      expect(aviso, findsNothing);
+    });
+    testWidgets('límite: ya en camino sigue en proceso hasta acreditarse', (
+      t,
+    ) async {
+      await _ver(t, _cobro('EN_PROCESO_DESEMBOLSO', programada: ayer));
+      expect(aviso, findsOneWidget);
+    });
+    testWidgets('inválido: ya entregada no se dice', (t) async {
+      await _ver(t, _cobro('ENTREGADA', programada: ayer));
+      expect(aviso, findsNothing);
+    });
+  });
 
   testWidgets('inválido: un estado desconocido no celebra', (t) async {
     await _ver(t, _cobro('ESTADO_RARO'));

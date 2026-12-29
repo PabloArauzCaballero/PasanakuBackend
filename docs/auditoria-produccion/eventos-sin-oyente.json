@@ -25,10 +25,7 @@
    "duena": "identidad y notificaciones (CU-134)",
    "que_falta": "Avisar a la persona de la medida sobre su cuenta y devolver a identidad que paso con cada aviso. El pacto esta acordado (identidad-notificaciones-medida-para-avisar); sin el oyente el plazo de descargo solo corre con el acuse cargado a mano."
   },
-  "identidad.salidas_actualizadas": {
-   "duena": "E18 · nucleo-financiero y entregas",
-   "que_falta": "DINERO. Sin él, una medida sobre la cuenta no detiene las salidas de dinero ya habilitadas. El pacto está acordado y los oyentes, escritos en la rama de la condición 125: salen en la misma unión."
-  },
+  "nucleo_financiero.plazo_de_persona": {"duena": "E4 · garantia y aportes", "que_falta": "Detener el plazo de pago de quien no puede pagar (condicion 142). Con el cribado apagado no se emite; no se enciende en produccion sin este oyente."},
   "grupos.retiro_liquidado": {
    "duena": "E11 · grupos",
    "que_falta": "DINERO. La devolución a quien se retira de un grupo. E11 la hace antes del pase a TEST."

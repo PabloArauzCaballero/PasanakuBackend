@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:cumplimiento:{test,webTest,integrationTest,testBarrido} :plataforma:comun-pruebas:contractTest
+ControlDePersonasWebTest, LiberacionDeSalidasWebTest, CribadosControllerWebTest: PASS
+  PASS el permiso de ver no decide: 403
+  PASS sin el permiso, ningun rol interno criba, consulta ni resuelve, tampoco el del cargo: 403
+CU06FrenoRechazosTest
+  PASS rechaza que alguien firme por otra persona al resolver, liberar o decidir (R-UIF-22)
+Suite completa: 0 fallas tras corregir la asercion de un freno ya levantado (corrida dirigida *cribados*: PASS).

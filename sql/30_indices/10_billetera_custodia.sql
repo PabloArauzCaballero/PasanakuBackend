@@ -339,3 +339,9 @@ DO $nnd$ BEGIN
 END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_qr_transferencia_transaccion_id
   ON nucleo_financiero.qr_transferencia (transaccion_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_salidas_de_persona_origen_usuario_id
+  ON nucleo_financiero.salidas_de_persona (origen, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_salidas_de_persona_usuario_id
+  ON nucleo_financiero.salidas_de_persona (usuario_id);

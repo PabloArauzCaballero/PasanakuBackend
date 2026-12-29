@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.reporte_regulatorio (
   revisado_por                       UUID,
   aprobado_por                       UUID,
   periodo                            VARCHAR(10) NOT NULL,
+  formulario                         VARCHAR(10),
   fecha_corte                        DATE NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   cantidad_registros                 INTEGER DEFAULT 0 NOT NULL,

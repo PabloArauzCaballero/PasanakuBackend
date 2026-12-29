@@ -186,6 +186,8 @@ abstract class BaseDeCumplimiento {
                 new Datos(dsl),
                 new DiligenciaRepositorio(),
                 new CalificacionRiesgoRepositorio(),
+                new DeclaracionPepRepositorio(),
+                new CasoLftRepositorio(),
                 diligenciaCU,
                 Reloj.delSistema());
         revisionCU = new CU06RevisarConocimiento(

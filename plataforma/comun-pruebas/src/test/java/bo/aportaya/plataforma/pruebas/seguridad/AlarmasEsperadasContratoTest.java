@@ -68,7 +68,10 @@ class AlarmasEsperadasContratoTest {
             "huella_de_documento_sin_comparar",
             "reembolso_sin_confirmar",
             "precio_sin_aviso",
-            "cargo_bajo_su_minimo");
+            "cargo_bajo_su_minimo",
+            "recorrido_a_medias",
+            "registros_fuera_de_reporte",
+            "control_de_personas_apagado");
 
     @Test
     @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")

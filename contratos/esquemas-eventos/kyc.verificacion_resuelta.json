@@ -10,6 +10,7 @@
     "nivelKyc": {
       "type": "string"
     },
+    "primeraAprobacionEn": {},
     "resueltaEn": {},
     "revisadaPor": {
       "type": "string"

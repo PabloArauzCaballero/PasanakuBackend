@@ -42,6 +42,10 @@ deducciones dejaran de coincidir sin que nada avise.
 que se cierra con la respuesta del proveedor. Agregar otra al contestar convertiria un
 intento en dos, y el conteo que decide si se reintenta dejaria de significar algo.
 
+**Una persona a la que por ahora no se le puede pagar.** Escucha `aportaya.cumplimiento.salidas_actualizadas` y lo guarda en
+`pagos_a_persona`. El pozo que le toca espera con su dinero reservado, con el mismo estado, código y texto de cualquier entrega
+retenida, y se paga una vez cuando se levanta. La orden que ya está en el proveedor sigue su curso.
+
 ## Pozo completo (carril C, H8) y cesion de turnos retirada
 
 **Pozo completo** (`CU22EntregarPozoCompleto`, `POST /entregas/pozo-completo`). Recibir mesa es

@@ -153,6 +153,11 @@ COMPARTIDAS_LECTURA = {
     "bitacora_evento": "auditoria",
 }
 
+# R-UIF-26 · Otra excepcion al invariante 11 que no es un GRANT: `cumplimiento.fn_uif_con_parte`
+# (SECURITY DEFINER, docs/Restricciones.md) mira `grupos.participante` y
+# `publicidad.representante_socio_comercial` y contesta solo si o no sobre un par de personas.
+# Solo la ejecuta svc_cumplimiento. Deuda declarada: a futuro, replica por evento (regla 98.1.1).
+
 # L13 (2026-12-12) · Lectura para los reportes de CU-58. `auditoria` corre las
 # `consulta_base` sembradas (infra/seeders/minimos/19-reportes-y-retencion.json) con
 # su propio `svc_auditoria` y la sesion del solicitante; sin estos GRANT la base
@@ -654,6 +659,8 @@ APPEND_ONLY = {
     # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
     "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
+    # 2026-12-25 · R-UIF-24: que registros entraron en cada reporte; se escribe al generarlo y no cambia.
+    "registro_en_reporte",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
     "factura_proveedor", "pago_a_proveedor", "cuenta_por_cobrar",
@@ -750,6 +757,9 @@ CK_AMPLIADOS = {
     # 2026-12-25: condicion 185 — lo iniciado antes de apagar CU-66 y CU-67 se puede cancelar: CANCELADA y CANCELADO.
     "disolucion_anticipada": ["estado"],
     "acuerdo": ["estado"],
+    # 2026-12-25 · condicion 125: tambien se criba al beneficiario final (tipo BENEFICIARIO_FINAL), y una coincidencia ya
+    # descartada que no cambio queda como DESCARTE_VIGENTE.
+    "cribado_contraparte": ["tipo_contraparte", "resultado"],
     # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
     "representante_socio_comercial": ["rol"],
     # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
@@ -857,6 +867,8 @@ OVERRIDES = {
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable", "cuenta_gasto_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
     "revisa_a_id": "verificacion_cuenta_destino",
+    "decision_previa_id": "cribado_contraparte",
+    "registro_operacion_id": "registro_operacion_relevante",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",

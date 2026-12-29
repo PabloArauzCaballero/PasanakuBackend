@@ -15,7 +15,7 @@ import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import '../../proveedores/pagos_de_prueba.dart';
 import 'a_la_vista.dart';
 import 'cobro_de_recarga.dart';
-import 'desglose_de_cotizacion.dart';
+import 'desglose_de_recarga.dart';
 import 'simular_carga.dart';
 import 'textos.dart';
 import 'subir_de_nivel.dart';
@@ -79,13 +79,7 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           if (cotizada != null) ...[
                             ALaVista(
                               key: ValueKey(cotizada.monto),
-                              child: DesgloseDeCotizacion(
-                                cotizacion: cotizada.cotizacion,
-                                base: TextosDeRecarga.aPagar,
-                                comision: TextosDeRecarga.comision,
-                                impuesto: TextosDeRecarga.impuesto,
-                                sinCosto: TextosDeRecarga.sinCosto,
-                              ),
+                              child: DesgloseDeRecarga(cotizada: cotizada),
                             ),
                             const SizedBox(height: Espacio.s4),
                           ],

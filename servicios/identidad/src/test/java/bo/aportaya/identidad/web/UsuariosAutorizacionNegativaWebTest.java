@@ -54,6 +54,9 @@ class UsuariosAutorizacionNegativaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
+
+    @MockitoBean
     private ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean

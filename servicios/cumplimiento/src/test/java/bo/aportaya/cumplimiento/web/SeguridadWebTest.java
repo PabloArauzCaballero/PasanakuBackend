@@ -31,6 +31,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
     private OperacionesUifWeb operacionesUif;
 
     @MockitoBean
@@ -99,4 +105,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia cu143Decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas liberarSalidas;
 }

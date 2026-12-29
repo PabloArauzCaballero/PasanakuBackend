@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.FueraDeReporte;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinFormulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
 import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio;
@@ -100,6 +101,7 @@ public class ConsultarFormulariosDeOperaciones {
             // Sin ningun umbral activo no hay «antes»: todo lo que no se midio cuenta como falla.
             LocalDate corte = vigencia.orElse(LocalDate.EPOCH);
             var sinMedir = operaciones.sinMedir(dsl, corte, DETALLE_DEL_CONTROL);
+            var fueraDeReporte = operaciones.fueraDeReporte(dsl, DETALLE_DEL_CONTROL);
             return new Control(
                     desde,
                     hasta,
@@ -108,7 +110,9 @@ public class ConsultarFormulariosDeOperaciones {
                     sinFormulario.isEmpty() ? 0 : sinFormulario.getFirst().total(),
                     sinMedir.isEmpty() ? 0 : sinMedir.getFirst().total(),
                     sinFormulario,
-                    sinMedir);
+                    sinMedir,
+                    fueraDeReporte.isEmpty() ? 0 : fueraDeReporte.getFirst().total(),
+                    fueraDeReporte);
         });
     }
 
@@ -132,5 +136,7 @@ public class ConsultarFormulariosDeOperaciones {
             int totalSinFormulario,
             int totalSinMedir,
             List<SinFormulario> sinFormulario,
-            List<SinMedir> sinMedir) {}
+            List<SinMedir> sinMedir,
+            int totalFueraDeReporte,
+            List<FueraDeReporte> fueraDeReporte) {}
 }

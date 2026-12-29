@@ -104,6 +104,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("ticket_atencion", "cuenta_suspendida"),
     # 2026-12-27 · E13 (H1.S2.M4): si el par admite excepcion temporal. FALSE en los de antes: nunca, hasta que la semilla diga.
     ("par_incompatible", "admite_excepcion"),
+    # 2026-12-25 · R-UIF-28: quien ya tenia una identidad aprobada al encender el control. FALSE en las de antes: eran altas.
+    ("persona_por_cribar", "ya_operaba"),
 }
 
 COLUMNAS_AGREGADAS = {
@@ -275,6 +277,19 @@ COLUMNAS_AGREGADAS = {
     # CU-183 · quien la puso en pausa: lo que pauso la plataforma no lo reanuda el anunciante. NULL si no esta en pausa.
     ("campana_publicitaria", "pausada_por"),
     ("pieza_creativa", "subida_por"),
+    # 2026-12-25 · condicion 125: cuanto coincide (FUERTE o A_REVISAR). NULL en los cribados limpios y en los de antes.
+    ("cribado_contraparte", "fuerza"),
+    # 2026-12-25 · condicion 125: si se pudo comparar el documento de la persona. NULL en lo que no es una persona.
+    ("cribado_contraparte", "documento_comparado"),
+    # 2026-12-25 · R-UIF-24: que formulario cubre el reporte. NULL en los de antes: lo dice el codigo de su catalogo.
+    ("reporte_regulatorio", "formulario"),
+    # 2026-12-25 · R-UIF-27: con que coincidio (resumen con clave) y que decision anterior se aplico. NULL en los de antes.
+    ("cribado_contraparte", "huella_coincidencias"),
+    ("cribado_contraparte", "decision_previa_id"),
+    ("cribado_contraparte", "fundamento"),
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),
@@ -297,6 +312,9 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "pago_revertido_en"),
     # 2026-12-25 · E3 (CU-139): con que codigo fallo el ultimo intento de terminarla. NULL en las de antes: no se guardaba.
     ("compra_a_aliado", "ultimo_error"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
     # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
     # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
     ("cuenta_billetera", "nivel_desde"),
@@ -591,6 +609,9 @@ VALORES = {
     ("alerta_riesgo", "severidad"): SEVERIDAD,
     ("alerta_temprana", "severidad"): SEVERIDAD,
     ("descuadre_custodia", "severidad"): SEVERIDAD,
+    # quien decide si de una persona puede salir dinero (condicion 125): el servicio, nunca la causa
+    ("salidas_de_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
+    ("pagos_a_persona", "origen"): ["CUMPLIMIENTO", "IDENTIDAD"],
     ("desvio_perfil", "severidad"): SEVERIDAD,
     ("hallazgo_auditoria", "severidad"): SEVERIDAD,
     ("incidente_seguridad", "severidad"): SEVERIDAD,

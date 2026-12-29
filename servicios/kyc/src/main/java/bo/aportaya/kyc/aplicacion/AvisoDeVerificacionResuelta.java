@@ -40,28 +40,43 @@ public final class AvisoDeVerificacionResuelta {
         outbox.emitir(dsl, evento(resolucion, revisadaPor, resueltaEn, correlationId));
     }
 
-    /** El payload EXACTO del pacto: seis campos, sin datos de personas. */
+    /**
+     * El payload EXACTO del pacto, sin datos de personas. {@code primeraAprobacionEn} va solo si la persona tiene alguna
+     * aprobacion: con el, cumplimiento distingue un alta de la renovacion de alguien que ya operaba (condicion 125).
+     */
     static EventoDominio evento(Resolucion r, UUID revisadaPor, OffsetDateTime resueltaEn, UUID correlationId) {
+        // Dos cargas literales y no un `put` con condicion: `registrar_esquemas.py` solo lee las literales.
+        if (r.primeraAprobacion().isEmpty()) {
+            return new EventoDominio(
+                    TIPO,
+                    AGREGADO,
+                    r.verificacionId(),
+                    Map.of(
+                            "verificacionId", r.verificacionId().toString(),
+                            "usuarioId", r.usuarioId().toString(),
+                            "decision", String.valueOf(r.estado()),
+                            "nivelKyc", String.valueOf(nivelOtorgado(r)),
+                            "revisadaPor", revisadaPor.toString(),
+                            "resueltaEn", enUtc(resueltaEn)),
+                    correlationId);
+        }
         return new EventoDominio(
                 TIPO,
                 AGREGADO,
                 r.verificacionId(),
                 Map.of(
-                        "verificacionId",
-                        r.verificacionId().toString(),
-                        "usuarioId",
-                        r.usuarioId().toString(),
-                        "decision",
-                        String.valueOf(r.estado()),
-                        "nivelKyc",
-                        String.valueOf(nivelOtorgado(r)),
-                        "revisadaPor",
-                        revisadaPor.toString(),
-                        "resueltaEn",
-                        resueltaEn
-                                .withOffsetSameInstant(ZoneOffset.UTC)
-                                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
+                        "verificacionId", r.verificacionId().toString(),
+                        "usuarioId", r.usuarioId().toString(),
+                        "decision", String.valueOf(r.estado()),
+                        "nivelKyc", String.valueOf(nivelOtorgado(r)),
+                        "revisadaPor", revisadaPor.toString(),
+                        "resueltaEn", enUtc(resueltaEn),
+                        "primeraAprobacionEn", enUtc(r.primeraAprobacion().get())),
                 correlationId);
+    }
+
+    private static String enUtc(OffsetDateTime cuando) {
+        return cuando.withOffsetSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
     }
 
     static String nivelOtorgado(Resolucion r) {

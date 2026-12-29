@@ -194,10 +194,25 @@ ALTER TABLE cumplimiento.contrato_tercero
   ADD CONSTRAINT fk_contrato_tercero_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_aprobado_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_aprobado_por
+  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.control_de_personas DROP CONSTRAINT IF EXISTS fk_control_de_personas_propuesto_por;
+ALTER TABLE cumplimiento.control_de_personas
+  ADD CONSTRAINT fk_control_de_personas_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.control_interno DROP CONSTRAINT IF EXISTS fk_control_interno_responsable_id;
 ALTER TABLE cumplimiento.control_interno
   ADD CONSTRAINT fk_control_interno_responsable_id
   FOREIGN KEY (responsable_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_decision_previa_id;
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT fk_cribado_contraparte_decision_previa_id
+  FOREIGN KEY (decision_previa_id) REFERENCES cumplimiento.cribado_contraparte (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS fk_cribado_contraparte_liberado_por;
 ALTER TABLE cumplimiento.cribado_contraparte
@@ -364,6 +379,11 @@ ALTER TABLE cumplimiento.factor_riesgo_evaluado
   ADD CONSTRAINT fk_factor_riesgo_evaluado_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.freno_de_salidas DROP CONSTRAINT IF EXISTS fk_freno_de_salidas_liberado_por;
+ALTER TABLE cumplimiento.freno_de_salidas
+  ADD CONSTRAINT fk_freno_de_salidas_liberado_por
+  FOREIGN KEY (liberado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.hallazgo_auditoria DROP CONSTRAINT IF EXISTS fk_hallazgo_auditoria_responsable_id;
 ALTER TABLE cumplimiento.hallazgo_auditoria
   ADD CONSTRAINT fk_hallazgo_auditoria_responsable_id
@@ -528,6 +548,16 @@ ALTER TABLE cumplimiento.reclamo_cliente DROP CONSTRAINT IF EXISTS fk_reclamo_cl
 ALTER TABLE cumplimiento.reclamo_cliente
   ADD CONSTRAINT fk_reclamo_cliente_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_registro_operacion_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_registro_operacion_id
+  FOREIGN KEY (registro_operacion_id) REFERENCES cumplimiento.registro_operacion_relevante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.registro_en_reporte DROP CONSTRAINT IF EXISTS fk_registro_en_reporte_reporte_regulatorio_id;
+ALTER TABLE cumplimiento.registro_en_reporte
+  ADD CONSTRAINT fk_registro_en_reporte_reporte_regulatorio_id
+  FOREIGN KEY (reporte_regulatorio_id) REFERENCES cumplimiento.reporte_regulatorio (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.registro_operacion_relevante DROP CONSTRAINT IF EXISTS fk_registro_operacion_relevante_declaracion_origen_fondos_id;
 ALTER TABLE cumplimiento.registro_operacion_relevante

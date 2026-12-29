@@ -1716,6 +1716,13 @@ COMMENT ON COLUMN entregas.verificacion_cuenta_destino.bloqueada_hasta IS '[NEGO
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.entidad_decidida IS '[NEGOCIO] Atributo que representa entidad decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(60), opcional.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.tipo_decidido IS '[NEGOCIO] Atributo que representa tipo decidido en el modelo de `verificacion_cuenta_destino`. [SISTEMA] varchar(15), opcional.';
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.moneda_decidida IS '[NEGOCIO] Atributo que representa moneda decidida en el modelo de `verificacion_cuenta_destino`. [SISTEMA] char(3), opcional.';
+COMMENT ON TABLE entregas.pagos_a_persona IS '[NEGOCIO] Si a una persona se le puede ordenar un pago, según el último aviso recibido.. Que el pozo que le toca espere, con su dinero reservado, mientras un control de otra área lo detenga; y que se pague una sola vez cuando se levante. [SISTEMA] Esquema `entregas`, servicio dueño `entregas`.';
+COMMENT ON COLUMN entregas.pagos_a_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN entregas.pagos_a_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN entregas.pagos_a_persona.origen IS '[NEGOCIO] Atributo que representa origen en el modelo de `pagos_a_persona`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.habilitados IS '[NEGOCIO] Atributo que representa habilitados en el modelo de `pagos_a_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `pagos_a_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN entregas.pagos_a_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 05 — NOTIFICACIONES Y COMUNICACIONES
@@ -3981,6 +3988,14 @@ COMMENT ON COLUMN nucleo_financiero.qr_transferencia.estado IS '[NEGOCIO] Estado
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.expira_en IS '[NEGOCIO] Marca temporal o fecha de expira en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN nucleo_financiero.qr_transferencia.usado_en IS '[NEGOCIO] Marca temporal o fecha de usado en `qr_transferencia`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE nucleo_financiero.salidas_de_persona IS '[NEGOCIO] Si de las billeteras de una persona puede salir dinero, según el último aviso recibido.. Que un control de otra área detenga retiros, transferencias, pagos, compras, inversiones y cuotas sin tocar el saldo ni lo que entra. [SISTEMA] Esquema `nucleo_financiero`, servicio dueño `nucleo-financiero`.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE, con índice B-tree.';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.origen IS '[NEGOCIO] Atributo que representa origen en el modelo de `salidas_de_persona`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.habilitadas IS '[NEGOCIO] Atributo que representa habilitadas en el modelo de `salidas_de_persona`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.decidida_en IS '[NEGOCIO] Marca temporal o fecha de decidida en `salidas_de_persona`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.actualizada_en IS '[NEGOCIO] Marca temporal UTC de la última modificación aplicada sobre esta entidad. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN nucleo_financiero.salidas_de_persona.plazo_decidido_en IS '[NEGOCIO] Marca temporal o fecha de plazo decidido en `salidas_de_persona`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 11 — TARIFAS, COMISIONES, IMPUESTOS Y FACTURACIÓN
@@ -4740,6 +4755,7 @@ COMMENT ON COLUMN cumplimiento.reporte_regulatorio.generado_por IS '[NEGOCIO] Re
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.revisado_por IS '[NEGOCIO] Identificador del usuario u operador que realizó la revisión técnica o de gobierno. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.aprobado_por IS '[NEGOCIO] Identificador del usuario con facultades que autorizó la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.periodo IS '[NEGOCIO] Atributo que representa periodo en el modelo de `reporte_regulatorio`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.reporte_regulatorio.formulario IS '[NEGOCIO] Atributo que representa formulario en el modelo de `reporte_regulatorio`. [SISTEMA] varchar(10), opcional.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.fecha_corte IS '[NEGOCIO] Marca temporal o fecha de corte en `reporte_regulatorio`. [SISTEMA] date, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.cantidad_registros IS '[NEGOCIO] Atributo que representa cantidad registros en el modelo de `reporte_regulatorio`. [SISTEMA] integer, obligatoria (NOT NULL).';
@@ -4750,6 +4766,11 @@ COMMENT ON COLUMN cumplimiento.reporte_regulatorio.url_archivo IS '[NEGOCIO] Loc
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.hash_archivo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de archivo. [SISTEMA] varchar(64), opcional, sensibilidad DERIVADO.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.fecha_limite IS '[NEGOCIO] Marca temporal o fecha de limite en `reporte_regulatorio`. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.generado_en IS '[NEGOCIO] Marca temporal o fecha de generado en `reporte_regulatorio`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE cumplimiento.registro_en_reporte IS '[NEGOCIO] Qué registros de operaciones entraron en cada reporte regulatorio.. Saber qué se informó y qué no. Un registro puede nacer después de generarse el reporte de su mes. [SISTEMA] Esquema `cumplimiento`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.registro_en_reporte.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.registro_en_reporte.reporte_regulatorio_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `reporte_regulatorio`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `reporte_regulatorio`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.registro_en_reporte.registro_operacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `registro_operacion_relevante`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `registro_operacion_relevante`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.registro_en_reporte.incluido_en IS '[NEGOCIO] Marca temporal o fecha de incluido en `registro_en_reporte`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE cumplimiento.envio_regulatorio IS '[NEGOCIO] La agenda de reportes obligatorios y el rastro de cada envío.. Una entidad supervisada envía información periódica: diaria, mensual, trimestral. El catálogo define **qué se debe enviar, a quién, con qué periodicidad, en qué formato y con qué plazo**. A partir de ahí el sistema genera los vencimientos solo, y un reporte no enviado es visible antes de vencer, no después.
 
 El envío guarda `numero_constancia`: la prueba de que se envió. La observación guarda lo que el organismo devolvió —observación, instrucción, multa o requerimiento— con su plazo de respuesta. [SISTEMA] Esquema `cumplimiento`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `cumplimiento`.';
@@ -5305,18 +5326,56 @@ COMMENT ON COLUMN cumplimiento.cribado_contraparte.id IS '[NEGOCIO] Identificado
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.tipo_contraparte IS '[NEGOCIO] `PERSONA_JURIDICA` o `PERSONA_NATURAL`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.referencia_id IS '[NEGOCIO] la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.usuario_id IS '[NEGOCIO] el representante, cuando se cribó también a la persona. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.resultado IS '[NEGOCIO] `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (rige un descarte anterior, en `decision_previa_id`). [SISTEMA] varchar(25), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.coincidencias IS '[NEGOCIO] cuántas coincidencias encontró; cero o más. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.fuerza IS '[NEGOCIO] Atributo que representa fuerza en el modelo de `cribado_contraparte`. [SISTEMA] varchar(10), opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.documento_comparado IS '[NEGOCIO] Atributo que representa documento comparado en el modelo de `cribado_contraparte`. [SISTEMA] boolean, opcional, sensibilidad PERSONAL.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.huella_coincidencias IS '[NEGOCIO] Atributo que representa huella coincidencias en el modelo de `cribado_contraparte`. [SISTEMA] varchar(64), opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.decision_previa_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `cribado_contraparte`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `cribado_contraparte`.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.versiones_listas IS '[NEGOCIO] qué versiones de las listas se consultaron. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS '[NEGOCIO] si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.solicitado_por IS '[NEGOCIO] el servicio que lo pidió. [SISTEMA] varchar(40), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_por IS '[NEGOCIO] el oficial que resolvió la coincidencia. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.resuelto_en IS '[NEGOCIO] cuándo se resolvió. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.fundamento IS '[NEGOCIO] por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa. [SISTEMA] varchar(1000), opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.clave_idempotencia IS '[NEGOCIO] la clave del pedido; reintentar devuelve el mismo cribado. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.creado_en IS '[NEGOCIO] cuándo se cribó. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_por IS '[NEGOCIO] el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.liberado_en IS '[NEGOCIO] cuándo; vacío mientras el negocio sigue frenado. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN cumplimiento.cribado_contraparte.motivo_liberacion IS '[NEGOCIO] por qué. Solo lo ve cumplimiento. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON TABLE cumplimiento.persona_por_cribar IS '[NEGOCIO] Una fila por cada verificación de identidad aprobada, mientras la persona espera su cribado y después.. Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.usuario_id IS '[NEGOCIO] por valor, sin clave foránea entre servicios. La verificación no se repite. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.verificacion_id IS '[NEGOCIO] por valor, sin clave foránea entre servicios. La verificación no se repite. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.pedido_en IS '[NEGOCIO] cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.cribada_en IS '[NEGOCIO] cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. [SISTEMA] timestamptz, opcional, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.persona_por_cribar.ya_operaba IS '[NEGOCIO] la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON TABLE cumplimiento.freno_de_salidas IS '[NEGOCIO] El registro de que una persona no puede sacar dinero por ahora, de qué control lo puso y de quién lo levantó.. Que un control de cumplimiento tenga efecto sobre el dinero mientras se resuelve, y que levantarlo pida dos personas. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.causa IS '[NEGOCIO] el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.origen_id IS '[NEGOCIO] el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.puesto_en IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_por IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_en IS '[NEGOCIO] quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
+COMMENT ON TABLE cumplimiento.control_de_personas IS '[NEGOCIO] Si el cribado de personas está encendido y qué efecto tiene. Es una sola fila.. Que Cumplimiento vea cuántas personas que ya operaban coinciden antes de que el control las alcance, y que esa decisión la tomen dos personas. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.control_de_personas.encendido IS '[NEGOCIO] los anota el servicio al arrancar. Apagado donde es exigido, suena `ALR-42`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.control_de_personas.exigido IS '[NEGOCIO] los anota el servicio al arrancar. Apagado donde es exigido, suena `ALR-42`. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.control_de_personas.modo IS '[NEGOCIO] `SOLO_CUENTA` o `APLICA`. A quien se da de alta con el control encendido se lo controla en los dos. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.control_de_personas.encendido_desde IS '[NEGOCIO] los anota el servicio al arrancar. Apagado donde es exigido, suena `ALR-42`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.propuesto_por IS '[NEGOCIO] las dos personas de la decisión (`R-UIF-28`). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.propuesto_en IS '[NEGOCIO] las dos personas de la decisión (`R-UIF-28`). [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.aprobado_por IS '[NEGOCIO] las dos personas de la decisión (`R-UIF-28`). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.aprobado_en IS '[NEGOCIO] las dos personas de la decisión (`R-UIF-28`). [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN cumplimiento.control_de_personas.actualizado_en IS '[NEGOCIO] el último arranque. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE cumplimiento.recorrido_de_lista IS '[NEGOCIO] El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.. Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.versiones_listas IS '[NEGOCIO] qué versiones se aplicaron; hay un recorrido por cada una. [SISTEMA] varchar(200), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.ultimo_usuario_id IS '[NEGOCIO] hasta dónde llegó y a cuántas miró. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.personas IS '[NEGOCIO] hasta dónde llegó y a cuántas miró. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.empezado_en IS '[NEGOCIO] sin fin, está a medias. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.recorrido_de_lista.terminado_en IS '[NEGOCIO] sin fin, está a medias. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 13 — CONTABILIDAD FINANCIERA Y ERP

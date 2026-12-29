@@ -1838,6 +1838,10 @@ paths:
   #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez
   #   AP-CU143-17  COMPARACION_NO_DISPONIBLE      · lo emite kyc: sin la clave no compara un documento; no es «no coincide»
   #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio, o es parte del negocio, no decide
+  #   AP-CU143-19  COINCIDENCIA_SIN_DESCARTAR     · lo emite cumplimiento: no se liberan salidas sin descartar antes
+  #   AP-CU143-20  MISMA_PERSONA                  · lo emite cumplimiento: libera o aprueba alguien distinto
+  #   AP-CU143-21  NADA_QUE_DECIDIR               · lo emite cumplimiento: el control de personas no esta para proponer ni aprobar
+  #   AP-CU143-22  CURSOR_INCOMPLETO              · lo emite cumplimiento: el cursor de la bandeja va completo o no va
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #

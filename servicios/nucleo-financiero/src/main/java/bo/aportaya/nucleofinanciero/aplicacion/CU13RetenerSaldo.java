@@ -119,9 +119,9 @@ public class CU13RetenerSaldo {
         OffsetDateTime ahora = ahora();
         Motivo motivo = Motivo.valueOf(entrada.motivo());
         CuerpoDeRetencion.exigirSocioSoloEnCompra(entrada); // AP-CU13-05 (MKT Ola 2, CU-148)
-
         var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
+        CuerpoDeRetencion.exigirQuePuedaGastar(motivo, cuenta);
 
         // AP-CU13-01. Se compara contra el DISPONIBLE, no contra el total: lo ya
         // retenido esta comprometido con otra cosa.

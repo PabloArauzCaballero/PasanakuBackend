@@ -12,6 +12,7 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Control;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pagina;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.FueraDeReporte;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -103,13 +104,17 @@ class OperacionesUifWebTest {
                         0,
                         1,
                         List.of(),
-                        List.of(new SinMedir(ID, "PENDIENTE_TIPO_CAMBIO", "BOB", LocalDate.of(2026, 11, 30), EN, 1))));
+                        List.of(new SinMedir(ID, "PENDIENTE_TIPO_CAMBIO", "BOB", LocalDate.of(2026, 11, 30), EN, 1)),
+                        1,
+                        List.of(new FueraDeReporte(ID, "PCC-01", "2026-11", EN, EN, 1))));
         mvc.perform(get(CONTROL).with(oficial()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vigenciaDesde").value("2026-11-15"))
                 .andExpect(jsonPath("$.totalAnteriores").value(4))
                 .andExpect(jsonPath("$.totalSinMedir").value(1))
                 .andExpect(jsonPath("$.sinMedir[0].motivo").value("PENDIENTE_TIPO_CAMBIO"))
+                .andExpect(jsonPath("$.totalFueraDeReporte").value(1))
+                .andExpect(jsonPath("$.fueraDeReporte[0].periodo").value("2026-11"))
                 .andExpect(jsonPath("$.sinMedir[0].monto").doesNotExist());
     }
 

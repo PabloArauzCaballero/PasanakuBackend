@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -45,6 +46,9 @@ class CribadosRepresentanteWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private CribadosDePersonasWeb cribadosDePersonas;
+
+    @MockitoBean
     private CU143CribarContraparte cribar;
 
     @MockitoBean
@@ -52,6 +56,12 @@ class CribadosRepresentanteWebTest {
 
     @MockitoBean
     private CU143DecidirCoincidencia decidir;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas control;
+
+    @MockitoBean
+    private LiberarSalidas liberar;
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
         return post("/cribados")
@@ -66,6 +76,7 @@ class CribadosRepresentanteWebTest {
         when(cribar.ejecutar(eq(UUID.fromString(CLAVE)), any(), any()))
                 .thenReturn(new FichaDeCribado(
                         UUID.randomUUID(),
+                        "PERSONA_JURIDICA",
                         SOCIO,
                         "SIN_COINCIDENCIA",
                         0,

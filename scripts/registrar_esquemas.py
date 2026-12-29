@@ -29,7 +29,7 @@ Con la carga `Map.of(...)` LITERAL de cada sitio arma un JSON Schema (draft-07):
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#unmodifiable), asi que toda clave
   esta siempre presente: por eso son obligatorias.
 - tipo del valor, solo cuando el codigo lo dice sin ambiguedad: `x.toString()`, `String.valueOf(x)`, `x.name()`,
-  literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false` -> `boolean`.
+  literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false`/`!x` -> `boolean`.
   Cualquier otra expresion queda SIN restriccion de tipo (`{}`): adivinar el tipo de una variable por su nombre es inventar.
 - `additionalProperties: false`: la carga es un `Map.of` cerrado, no lleva otras claves.
 - `Map.ofEntries(Map.entry("clave", valor), …)` se lee igual: es la forma literal cuando pasan de diez claves.
@@ -76,7 +76,8 @@ def _tipo_de(expr: str, constantes: dict[str, str]) -> dict:
     e = re.sub(r"\s+", " ", expr).strip()
     if e in constantes or re.fullmatch(r'"(?:[^"\\]|\\.)*"', e):
         return {"type": "string"}
-    if e in ("true", "false"):
+    # La negacion de un nombre o de una llamada sin argumentos solo puede ser un booleano.
+    if e in ("true", "false") or re.fullmatch(r"![\w.]+(\(\))?", e):
         return {"type": "boolean"}
     if e.endswith((".toString()", ".name()")) or e.startswith("String.valueOf("):
         return {"type": "string"}

@@ -180,19 +180,19 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
         dslFixtura.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'BLOQUEADA_AUTORIDAD' WHERE id = ?",
                 a.billetera());
-        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_CUENTA);
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.NO_APLICADO);
         assertThat(contar(
                         """
                         SELECT count(*) FROM nucleo_financiero.evento_dominio
                          WHERE tipo = 'nucleo_financiero.aporte_no_aplicado' AND agregado_id = ?
-                           AND payload->>'motivo' = 'CUENTA_NO_OPERATIVA' AND payload->>'codigo' = 'AP-CU12-03'
+                           AND payload->>'motivo' = 'DEBITO_NO_APLICADO' AND payload->>'codigo' = 'AP-CU12-01'
                         """,
                         a.obligacion()))
                 .isEqualTo(1);
 
         dslFixtura.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", a.billetera());
-        assertThat(procesar(reenviado(e)).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(reenviado(e)).resultado()).isEqualTo(Resultado.NO_APLICADO);
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("1000.00");
     }
 
@@ -205,7 +205,7 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
         var a = aporte("300.00");
         var e = cobrado(a, "500.00");
 
-        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.NO_APLICADO);
 
         assertThat(transacciones(a.obligacion())).isZero();
         assertThat(asientosDeAportes(a.grupo())).isZero();

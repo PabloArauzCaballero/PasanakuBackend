@@ -1,0 +1,7 @@
+cumplimiento test: 77 pruebas, 0 fallas
+cumplimiento webTest: 152 pruebas, 0 fallas
+cumplimiento integrationTest: 522 pruebas, 0 fallas
+  PASS quien comparte grupo o negocio con la persona tampoco; una postulacion no aparta a nadie
+  PASS lo suyo no deja hueco: ve los mismos conteos y listados que antes de que existiera; los demas, uno mas
+  PASS quien trabaja en Cumplimiento no ve, no resuelve ni libera lo suyo: para esa persona no existe
+humo de la base: 159 OK, 0 FALLA · 9 verificadores: 0

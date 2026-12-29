@@ -134,6 +134,10 @@ export const ErroresCU143 = {
   NADA_QUE_LIBERAR: 'AP-CU143-16',
   COMPARACION_NO_DISPONIBLE: 'AP-CU143-17',
   INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-18',
+  COINCIDENCIA_SIN_DESCARTAR: 'AP-CU143-19',
+  MISMA_PERSONA: 'AP-CU143-20',
+  NADA_QUE_DECIDIR: 'AP-CU143-21',
+  CURSOR_INCOMPLETO: 'AP-CU143-22',
 } as const
 ```
 
@@ -157,6 +161,10 @@ export const ErroresCU143 = {
 | `NADA_QUE_LIBERAR` | Solo se libera una coincidencia confirmada, y una vez |
 | `COMPARACION_NO_DISPONIBLE` | kyc no tiene la clave para comparar un documento en este ambiente: no es «no coincide» |
 | `INTERVINO_EN_EL_EXPEDIENTE` | Quien cargó, envió o es parte del negocio no resuelve ni libera su coincidencia |
+| `COINCIDENCIA_SIN_DESCARTAR` | No se devuelven las salidas de una persona sin haber descartado antes la coincidencia |
+| `MISMA_PERSONA` | Quien descartó o propuso no puede liberar ni aprobar: lo hace otra persona |
+| `NADA_QUE_DECIDIR` | El control de personas no está para proponer ni aprobar |
+| `CURSOR_INCOMPLETO` | La bandeja recibió la fecha sin el identificador, o al revés |
 
 ## Descomposición atómica
 

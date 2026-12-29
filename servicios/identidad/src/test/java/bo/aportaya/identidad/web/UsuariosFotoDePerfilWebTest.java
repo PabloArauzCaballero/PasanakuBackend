@@ -57,6 +57,9 @@ class UsuariosFotoDePerfilWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarPersonasParaCribado personasParaCribado;
+
+    @MockitoBean
     private CU07FotoDePerfil fotoDePerfil;
 
     @MockitoBean

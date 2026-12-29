@@ -598,6 +598,74 @@ La persona titular no puede leerla: cae en la política reservada, como todo lo 
 
 ---
 
+### `PersonaPorCribar` / `persona_por_cribar`
+
+**Qué es.** Una fila por cada verificación de identidad aprobada, mientras la persona espera su cribado y después.
+
+**Para qué sirve (negocio).** Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento.
+
+**Por qué debe existir.** El aviso de la verificación llega una vez. Anotarlo separa «me enteré» de «ya la cribé», y permite
+contar cuántas esperan.
+
+**A nivel de sistema.**
+
+- `usuario_id` y `verificacion_id`: por valor, sin clave foránea entre servicios. La verificación no se repite.
+- `pedido_en` y `cribada_en`: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.
+- `ya_operaba`: la persona ya tenía una identidad aprobada cuando se encendió el control. No pasa por el control de alta.
+
+---
+
+### `FrenoDeSalidas` / `freno_de_salidas`
+
+**Qué es.** El registro de que una persona no puede sacar dinero por ahora, de qué control lo puso y de quién lo levantó.
+
+**Para qué sirve (negocio).** Que un control de cumplimiento tenga efecto sobre el dinero mientras se resuelve, y que
+levantarlo pida dos personas.
+
+**Por qué debe existir.** Una persona puede tener más de un freno a la vez: las salidas vuelven solo cuando no queda ninguno.
+
+**A nivel de sistema.**
+
+- `causa` y `origen_id`: el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.
+- `puesto_en`, `liberado_por` y `liberado_en`: quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`.
+
+---
+
+### `ControlDePersonas` / `control_de_personas`
+
+**Qué es.** Si el cribado de personas está encendido y qué efecto tiene. Es una sola fila.
+
+**Para qué sirve (negocio).** Que Cumplimiento vea cuántas personas que ya operaban coinciden antes de que el control las
+alcance, y que esa decisión la tomen dos personas.
+
+**Por qué debe existir.** El interruptor vive en la configuración del servicio; quién decidió aplicarlo y cuándo, no: eso se
+guarda y no se deshace.
+
+**A nivel de sistema.**
+
+- `encendido`, `exigido` y `encendido_desde`: los anota el servicio al arrancar. Apagado donde es exigido, suena `ALR-42`.
+- `modo`: `SOLO_CUENTA` o `APLICA`. A quien se da de alta con el control encendido se lo controla en los dos.
+- `propuesto_por`, `propuesto_en`, `aprobado_por` y `aprobado_en`: las dos personas de la decisión (`R-UIF-28`).
+- `actualizado_en`: el último arranque.
+
+---
+
+### `RecorridoDeLista` / `recorrido_de_lista`
+
+**Qué es.** El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.
+
+**Para qué sirve (negocio).** Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas.
+
+**Por qué debe existir.** El recorrido va de a tandas y puede cortarse: tiene que retomar donde quedó y avisar si no terminó.
+
+**A nivel de sistema.**
+
+- `versiones_listas`: qué versiones se aplicaron; hay un recorrido por cada una.
+- `ultimo_usuario_id` y `personas`: hasta dónde llegó y a cuántas miró.
+- `empezado_en` y `terminado_en`: sin fin, está a medias.
+
+---
+
 ### `CribadoContraparte` / `cribado_contraparte`
 
 **Qué es.** El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las
@@ -613,7 +681,8 @@ listas se consultaron.
 - `tipo_contraparte`: `PERSONA_JURIDICA` o `PERSONA_NATURAL`.
 - `referencia_id`: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.
 - `usuario_id`: el representante, cuando se cribó también a la persona.
-- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA`, `DESCARTADA` o `DESCARTE_VIGENTE` (rige un descarte anterior, en `decision_previa_id`).
+- `fundamento`: por qué se confirmó o se descartó. Solo se ve en la pantalla de Cumplimiento, para que la segunda persona sepa qué revisa.
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
 - `listas_simuladas`: si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los
@@ -665,3 +734,15 @@ listas se consultaron.
 | Designación del oficial de cumplimiento | [[oficial_cumplimiento]] |
 
 Ninguna de esas respuestas requiere armar nada: son consultas.
+
+### `RegistroEnReporte` / `registro_en_reporte`
+
+**Qué es.** Qué registros de operaciones entraron en cada reporte regulatorio.
+
+**Para qué sirve (negocio).** Saber qué se informó y qué no. Un registro puede nacer después de generarse el reporte de su mes.
+
+**Por qué debe existir.** El registro es append-only y no puede guardar en qué reporte entró. Sin esta tabla, lo que quedó afuera no se ve.
+
+**A nivel de sistema.** Append-only; se escribe en la transacción que genera el reporte. `fn_uif_registros_fuera_de_reporte` lista lo que no está en ninguno (`R-UIF-24`), y lo usan la pantalla de control y la alarma `ALR-40`.
+
+*Fuente: CU-41, CU-43; `servicios/cumplimiento/.../ReporteRegulatorioRepositorio.java`.*

@@ -37,6 +37,15 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @PruebaWeb(CribadosController.class)
 class CribadosDecisionWebTest {
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas salidas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.web.CribadosDePersonasWeb personasWeb;
+
     private static final String CLAVE = "aaaaaaaa-0000-4000-8000-000000000001";
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000cc");
@@ -58,7 +67,16 @@ class CribadosDecisionWebTest {
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
         return new FichaDeCribado(
-                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO, null);
+                CRIBADO,
+                "PERSONA_JURIDICA",
+                SOCIO,
+                resultado,
+                coincidencias,
+                "DOBLE-DECLARADO-A2-11",
+                true,
+                resuelto,
+                CREADO,
+                null);
     }
 
     private static MockHttpServletRequestBuilder resolverCon(String cuerpo) {
@@ -139,7 +157,16 @@ class CribadosDecisionWebTest {
         var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         when(decidir.liberar(eq(CRIBADO), any(), any(), any()))
                 .thenReturn(Optional.of(new FichaDeCribado(
-                        CRIBADO, SOCIO, "CONFIRMADA", 1, "DOBLE-DECLARADO-A2-11", true, CREADO, CREADO, CREADO)))
+                        CRIBADO,
+                        "PERSONA_JURIDICA",
+                        SOCIO,
+                        "CONFIRMADA",
+                        1,
+                        "DOBLE-DECLARADO-A2-11",
+                        true,
+                        CREADO,
+                        CREADO,
+                        CREADO)))
                 .thenThrow(new CU143DecidirCoincidencia.Intervino());
         java.util.function.Function<String, MockHttpServletRequestBuilder> pedido =
                 c -> post("/cribados/{id}/liberacion", CRIBADO)

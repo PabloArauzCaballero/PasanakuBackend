@@ -1,0 +1,8 @@
+./gradlew :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido}, comun-dominio, barrido y contratos globales
+-> BUILD SUCCESSFUL
+CribadoDePersonasRepositorioTest, 8 casos, rol svc_cumplimiento, base real y dobles declarados de identidad y kyc:
+  aviso repetido, un cribado · identidad rechazada, ninguno · sin documento comparable, queda dicho · recaptura, se criba otra vez
+  listas, identidad o kyc caidos, sigue en espera y sin cribado; al volver se criba · persona sin cuenta no frena a las demas
+  lista nueva de a tandas, retoma y corre una vez · dos recorridos a la vez, un cribado por persona y avance exacto
+bash despliegue/ensayos/alarmas/ensayo_alarmas.sh -> PASS (ALR-08 suena, no se repite, se resuelve)
+Verificadores -> 0
