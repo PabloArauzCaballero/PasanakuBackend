@@ -1,6 +1,6 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 20 / 38 — 52,6 %.**
+> **AVANCE: 19 / 38 — 50,0 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
@@ -9,14 +9,16 @@
 - `testClasses`, `spotlessCheck`, `testBarrido`, `test`/`webTest` de `auditoria`, `garantia` y `nucleo-financiero`, y `test` de `comun-pruebas`: `BUILD SUCCESSFUL`. Backoffice `typecheck` y `lint`: salida 0. `verificar_*.py`: 0 fallas.
 - `notificaciones` sin Docker: 27/27 (anulación 6, expediente 14, medidas 7). `CU80AvisosDelExpedienteKafkaTest` exige Kafka: no se corrió.
 - La integración completa de `garantia` no se corrió: la corre la CI de la unión. Antes pasaron las clases dirigidas de anulación, cobertura y restricción.
+- M19 salió de la rama por T11-2 (código del fondo segregado): revertido, guardado en `b64c2471c`. `CoberturaAutomatica` y `CoberturaRepositorio` quedan como en `cbc1d724d`.
+- Contratos finales: auditoría 2.0.0 y garantia 7.0.0, las dos incompatibles (motivo en cada contrato).
 - Modelo A §2 y §3: 16 filas `BLOQUEADO` por T11-2 (cita en el plan). No se escribió nada de eso.
 - Despliegue: esquema y semillas antes que `nucleo-financiero`, `auditoria` y `garantia`; después el backoffice. Sin variables de entorno nuevas respecto de `dev`.
 
 ## Unión de la séptima (2026-12-29)
-- Unida `7831a185d`. Contratos: auditoría 1.3.0, garantia 6.1.0; 337 restricciones. Las semillas quedan con los permisos de las dos ramas.
+- Unida `7831a185d`. 337 restricciones. Las semillas quedan con los permisos de las dos ramas.
 - Los dos cambios que estaban a medias tienen ahora sus pruebas dirigidas en verde: restricción propia (queda `A MEDIAS` solo por las suites completas, ver su plan) y bitácora reservada.
-- Cobertura automática y `MODELO_A_HABILITADO`: siguen apagados. `CUCoberturaYAnulacionTest` 15/0 sobre la unión.
-- Para encender el modelo A sigue faltando todo lo de [`modelo-a-como-encender.md`](../../operacion/modelo-a-como-encender.md) (decisiones, §2 código que falta y §3 código a corregir). Este plan no tiene más filas que M19, y no se tocó.
+- Cobertura automática y `MODELO_A_HABILITADO`: siguen apagados.
+- Para encender el modelo A sigue faltando todo lo de [`modelo-a-como-encender.md`](../../operacion/modelo-a-como-encender.md) (decisiones, §2 código que falta y §3 código a corregir).
 - El tablero de pedidos de autoridades vencidos no se hizo: decisión pendiente.
 - Las pruebas de `notificaciones` sin correr en este paso figuran arriba, en «Cierre». Evidencia: `evidencia/union-septima-20261229.txt`.
 - Lo que este reporte dice más abajo sobre «nadie puede aprobar metas» ya no vale: la siembra unida le da `TABLERO_META_APROBAR` a `DIRECCION` (leído en la semilla).
@@ -40,7 +42,6 @@
 | M17 | El aviso de umbral comprueba el permiso en `identidad` al mandar; quien lo perdió no lo recibe | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `PermisosVigentesPorHttpTest`, `CUAvisosDeUmbralTest` | PASS |
 | M18 | La descarga respeta las áreas y CU-58 recorta y oculta | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | PASS |
 | M14 | `CLICS_EN_ENLACES`: clics de enlaces y páginas por día, sin robots (E9 ya entró) | `CUIndicadoresDePublicidadTest` · publicidad test, webTest, integrationTest y cobertura | PASS |
-| M19 | La cobertura automática aplica solo sobre expedientes abiertos y comparte el candado con la anulación; es condición para encender el modelo A, que sigue apagado | `CUCoberturaYAnulacionTest` (ambos órdenes y en paralelo) · garantia test, webTest, integrationTest, cobertura y spotless | PASS, `evidencia/cobertura-y-anulacion.txt` |
 
 ## A medias
 ### M12 — Cumplimiento y Soporte
@@ -53,6 +54,23 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | M9 (desgloses) | DESCARTADO | No hay ningún desglose todavía; la regla se escribe con el primero. A confirmar. |
+| M19 (cobertura solo sobre expedientes abiertos) | BLOQUEADO por T11-2 | Opinión de Cumplimiento (L-01) o que el dueño levante T11-2. Guardado en `b64c2471c` |
+| H2.S2.M1 reparto de lo incobrable | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S2.M2 cierre tras una cobertura | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S2.M3 billetera del fondo al abonar | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S2.M4 CU-29 y cierre | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M1 SaldoDelFondoEnElMayor | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M2 CriterioDeResiduo | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M3 crear el fondo | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M4 AporteAlFondoDelModeloA | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M5 CoberturaAutomatica | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M6 RecargoPorMoraAutomatico | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M7 RecuperacionDeLaDeudaConElFondo | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M8 SolvenciaPeriodicaDeLosFondos | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M9 CierreDelCicloDelFondo | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M10 oyente devolucion_calculada | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M11 oyente cobertura_sin_saldo | BLOQUEADO por T11-2 | Igual que M19 |
+| H2.S3.M12 oyente fondo_en_alerta | BLOQUEADO por T11-2 | Igual que M19 |
 
 ## Variables
 | Variable | Valor por defecto | Nota |
@@ -66,7 +84,7 @@
 `auditoria.archivos.maximo-de-paginas: 100` es configuración fija. `auditoria` depende ahora de `comun-documentos`.
 
 ## Cambio de base (SQL)
-Todo en `sql/`, generado; `sql/aplicar.sql` sobre una base con el esquema de `dev` corre dos veces sin error (`evidencia/base-existente.txt`).
+Todo en `sql/`, generado; En una base PostgreSQL 16 desechable con el esquema de `dev` `01862b914`, `sql/aplicar.sql` de la rama de entonces corrió dos veces sin error (`evidencia/base-existente.txt`). No se repitió sobre la base de `dev` actual.
 - Tablas nuevas: `auditoria.meta_de_indicador`, `aviso_de_umbral`, `aviso_emitido` (sin UPDATE ni DELETE), `indicador_en_curso`.
 - `ck_area_de_tablero_area` se amplía (DROP y ADD del CHECK).
 - Semillas: `15-eventos-y-plantillas` (evento y plantilla del aviso), `23-indicadores-tableros`.
@@ -98,6 +116,10 @@ Kafka real y servicios levantados. Envío real del correo. Backoffice contra el 
 - El tablero de Marketing suma «Clics en enlaces»: hace falta sembrar `23-indicadores-tableros.sql`.
 
 ## Riesgos residuales
+
+- `comun.bitacora_evento.reservada` no entra en el hash de la cadena: cambiar la marca no la rompe, así que la cadena no la protege.
+- El bloqueo de `bitacora_evento` al aplicar el cambio dura hasta el `COMMIT` de `aplicar.sql`: ventana corta en la que no se escribe la bitácora.
+- Sin M19, la cobertura automática no mira si el expediente fue anulado. Hoy no actúa (`MODELO_A_HABILITADO` apagado); hay que resolverlo antes de encenderlo.
 
 - Corregido después de la sexta: las cifras reservadas al libro (`TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`) se comparaban solo con el rol del token; ahora también con los cargos que viajan en él (`IndicadoresPermisosWebTest.publicoConTokenReal`). Reemplaza lo que este reporte diga antes sobre ese punto.
 

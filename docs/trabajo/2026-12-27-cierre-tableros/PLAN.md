@@ -34,7 +34,7 @@
 | H1.S1.M16 | Sistemas y Dirección (H3.S1.M7) | Dirección ve todo | prueba web | HECHO |
 | H1.S1.M17 | El aviso de umbral comprueba el permiso al mandar (revisión) | Quien perdió el área o el cargo no lo recibe y puede apagarlo | `CU80AvisoDeUmbralTest`, `CU98PermisoVigenteTest`, `CUAvisosDeUmbralTest` | HECHO |
 | H1.S1.M18 | Pruebas del recorte por área: descarga del tablero y CU-58 (revisión) | Cada una falla sin su control | `IndicadoresPermisosWebTest`, `CU58EntregarArchivoTest` | HECHO |
-| H1.S1.M19 | La cobertura automática aplica solo sobre expedientes abiertos, con el candado del expediente | Dado anular y cubrir a la vez, en cualquier orden, el fondo paga solo por expedientes abiertos | `CUCoberturaYAnulacionTest` contra PostgreSQL real | HECHO |
+| H1.S1.M19 | La cobertura automática aplica solo sobre expedientes abiertos, con el candado del expediente | Dado anular y cubrir a la vez, en cualquier orden, el fondo paga solo por expedientes abiertos | `CUCoberturaYAnulacionTest` contra PostgreSQL real. T11-2 prohíbe este código: revertido; guardado en `b64c2471c` | BLOQUEADO (`DECISION_REQUIRED`) |
 
 `H1.S1.M9` (desgloses) queda descartado en este cierre: no hay ningún desglose sobre el que probarlo; la regla se aplica con el primero. Decisión de la ejecutora, a confirmar.
 

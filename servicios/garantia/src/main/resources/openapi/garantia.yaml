@@ -110,7 +110,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 6.1.0
+  version: 7.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -175,8 +175,9 @@ info:
     acto, expediente e importe, responde 422 AP-CU25-28 y no cambia nada. Proponer y rechazar quedan igual. Sin periodo
     de convivencia: la anulacion (5.9.0) no llego a ningun entorno desplegado y su unico cliente es el backoffice.
 
-    6.1.0 (2026-12-28) · `consultarRestriccion` contesta solo a la propia persona; por otra, 403. Los consumidores del
-    monorepo (app y `grupos`) preguntan solo por la persona de la sesion.
+    7.0.0 (2026-12-29) · INCOMPATIBLE (96.4.1): `consultarRestriccion` contesta solo a la propia persona; por otra, 403,
+    tambien al personal, que antes podia leerla. Motivo: la restriccion y la deuda son datos financieros de una persona
+    (condicion 253). Los consumidores del monorepo (app y `grupos`) preguntan solo por la persona de la sesion.
 
     5.9.0 (2026-12-27), aditivo · Cumplimiento anula un expediente de mora con dos personas: `consultarAnulacion`,
     `proponerAnulacion`, `confirmarAnulacion`, `rechazarAnulacion` y `listarAnulacionesPendientes` son nuevas. Confirmada,

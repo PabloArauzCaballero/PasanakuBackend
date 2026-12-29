@@ -64,7 +64,7 @@
       "contrato": {
         "ruta": "servicios/auditoria/src/main/resources/openapi/auditoria.yaml",
         "titulo": "auditoria",
-        "version": "1.3.0",
+        "version": "2.0.0",
         "descripcion": "Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 47
       },
@@ -251,7 +251,7 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "6.1.0",
+        "version": "7.0.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 30
       },
