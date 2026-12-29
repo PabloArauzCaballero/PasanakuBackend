@@ -2720,7 +2720,7 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 REVOKE ALL ON FUNCTION cumplimiento.fn_uif_con_parte(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION cumplimiento.fn_uif_con_parte(UUID) TO svc_cumplimiento;
 
--- R-UIF-22 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
+-- R-UIF-29 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
 -- descartada y que libere otra persona. La base lo comprueba aunque el código no lo haga.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_liberar_freno() RETURNS trigger AS $$
 DECLARE
@@ -2728,25 +2728,25 @@ DECLARE
   v_resuelto_por UUID;
 BEGIN
   IF OLD.liberado_en IS NOT NULL THEN
-    RAISE EXCEPTION 'R-UIF-22: el freno % ya esta liberado; no cambia mas', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: el freno % ya esta liberado; no cambia mas', OLD.id;
   END IF;
   IF NEW.liberado_en IS NULL
      OR (NEW.id, NEW.usuario_id, NEW.causa, NEW.origen_id, NEW.puesto_en)
         IS DISTINCT FROM (OLD.id, OLD.usuario_id, OLD.causa, OLD.origen_id, OLD.puesto_en) THEN
-    RAISE EXCEPTION 'R-UIF-22: del freno % solo cambia quien y cuando lo libero', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: del freno % solo cambia quien y cuando lo libero', OLD.id;
   END IF;
   IF OLD.causa = 'COINCIDENCIA' THEN
     SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
       FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
     IF NEW.liberado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
-      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
     END IF;
     IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por
        OR OLD.usuario_id IN (SELECT cumplimiento.fn_uif_con_parte(NEW.liberado_por)) THEN
-      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
     END IF;
   ELSIF NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p WHERE p.id = OLD.origen_id AND p.cribada_en IS NOT NULL) THEN
-    RAISE EXCEPTION 'R-UIF-22: el control de alta % termina cuando se criba a la persona', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: el control de alta % termina cuando se criba a la persona', OLD.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;

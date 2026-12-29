@@ -26879,7 +26879,7 @@
     "negocio": "Que un control de cumplimiento tenga efecto sobre el dinero mientras se resuelve, y que levantarlo pida dos personas.",
     "porQue": "Una persona puede tener más de un freno a la vez: las salidas vuelven solo cuando no queda ninguno."
    },
-   "notaDeSistema": "- causa y origen_id: el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.\n- puesto_en, liberado_por y liberado_en: quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.",
+   "notaDeSistema": "- causa y origen_id: el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.\n- puesto_en, liberado_por y liberado_en: quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.",
    "reglas": [],
    "columnas": [
     {
@@ -26928,7 +26928,7 @@
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
      "pk": false,
-     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.",
+     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -26939,7 +26939,7 @@
      "nulable": true,
      "pk": false,
      "referencia": "usuario",
-     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.",
+     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.",
      "origenNegocio": "ficha",
      "sistema": "UUID, opcional, referencia a usuario.",
      "sensibilidad": "NINGUNA",
@@ -26950,7 +26950,7 @@
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
      "pk": false,
-     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.",
+     "negocio": "quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.",
      "origenNegocio": "ficha",
      "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"

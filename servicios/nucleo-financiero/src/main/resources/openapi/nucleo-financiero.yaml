@@ -69,7 +69,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.58.0
+  version: 3.60.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -80,11 +80,10 @@ info:
     pregunta con la misma `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Toda operacion con una clave cerrada
     responde 409 AP-CU00-06, y ese rechazo es definitivo: se puede empezar de nuevo con otra clave.
 
-    3.58.0 (2026-12-29) · ADITIVO. `SalidaCotizacionOperacion` suma `salidasDisponibles` en la cotizacion de una RECARGA: si de
+    3.60.0 (2026-12-29, numero a confirmar) · ADITIVO. `SalidaCotizacionOperacion` suma `salidasDisponibles` en la cotizacion de una RECARGA: si de
     esa billetera hoy puede salir dinero. Es uno solo para cualquier causa y no la dice. Codigos AP-CU11-22 y AP-CU13-20.
     El aviso `aporte_no_aplicado` pasa a tener un solo motivo, `DEBITO_NO_APLICADO`. ORDEN DE DESPLIEGUE: aportes,
     nucleo-financiero y app.
-    (La 3.57.0 la usa la rama de codigos y dinero.)
 
     3.54.0 (2026-12-27) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
     `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;

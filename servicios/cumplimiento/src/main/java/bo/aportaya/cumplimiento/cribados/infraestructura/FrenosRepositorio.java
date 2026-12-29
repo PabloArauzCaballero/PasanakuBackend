@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
-/** {@code cumplimiento.freno_de_salidas}: quien no puede sacar dinero por ahora, y por que control (R-UIF-22). */
+/** {@code cumplimiento.freno_de_salidas}: quien no puede sacar dinero por ahora, y por que control (R-UIF-29). */
 @Repository
 public class FrenosRepositorio {
 

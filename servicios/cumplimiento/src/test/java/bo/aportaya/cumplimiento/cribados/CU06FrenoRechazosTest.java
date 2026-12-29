@@ -8,7 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-06 · R-UIF-22 en la base: quien puede levantar un freno de salidas, aunque el codigo no lo comprobara. */
+/** CU-06 · R-UIF-29 en la base: quien puede levantar un freno de salidas, aunque el codigo no lo comprobara. */
 class CU06FrenoRechazosTest extends BaseDeCribados {
 
     private static final String LIBERAR =
@@ -56,7 +56,7 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     }
 
     @Test
-    @DisplayName("rechaza levantar el freno con la coincidencia sin resolver o confirmada (R-UIF-22)")
+    @DisplayName("rechaza levantar el freno con la coincidencia sin resolver o confirmada (R-UIF-29)")
     void sinDescartar() {
         rechaza(usuario());
         resolverCon(cribado, "CONFIRMADA", primera);
@@ -64,19 +64,19 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     }
 
     @Test
-    @DisplayName("rechaza que lo levante quien la descarto, o nadie, y que cambie despues de levantado (R-UIF-22)")
+    @DisplayName("rechaza que lo levante quien la descarto, o nadie, y que cambie despues de levantado (R-UIF-29)")
     void mismaPersona() {
         resolverCon(cribado, "DESCARTADA", primera);
         rechaza(primera);
         rechaza(persona);
-        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, cribado)).hasMessageContaining("R-UIF-22");
+        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, cribado)).hasMessageContaining("R-UIF-29");
         UUID otra = usuario();
         assertThat(enSesion(otra, LIBERAR, otra, cribado)).isEqualTo(1);
         assertThatThrownBy(() -> enSesion(otra, LIBERAR, otra, cribado)).hasMessageContaining("no cambia mas");
     }
 
     @Test
-    @DisplayName("rechaza que alguien firme por otra persona al resolver, liberar o decidir (R-UIF-22)")
+    @DisplayName("rechaza que alguien firme por otra persona al resolver, liberar o decidir (R-UIF-29)")
     void firmarPorOtro() {
         UUID otra = usuario();
         String resolver =
@@ -104,7 +104,7 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     }
 
     @Test
-    @DisplayName("rechaza terminar el control de alta sin haber cribado a la persona (R-UIF-22)")
+    @DisplayName("rechaza terminar el control de alta sin haber cribado a la persona (R-UIF-29)")
     void altaSinCribar() {
         UUID espera = dslFixtura
                 .fetchOne(
@@ -115,7 +115,7 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
                 "INSERT INTO cumplimiento.freno_de_salidas (usuario_id, causa, origen_id, puesto_en) VALUES (?, 'CONTROL_DE_ALTA', ?, now())",
                 persona,
                 espera);
-        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, espera)).hasMessageContaining("R-UIF-22");
+        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, espera)).hasMessageContaining("R-UIF-29");
         dslFixtura.execute("UPDATE cumplimiento.persona_por_cribar SET cribada_en = now() WHERE id = ?", espera);
         assertThat(dslFixtura.execute(LIBERAR, null, espera)).isEqualTo(1);
     }

@@ -2639,7 +2639,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia. Sin responder no se archiva, y su plazo no se corre | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
-| R-UIF-22 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó y de la propia persona, y solo si fue descartada; el de alta termina cuando se la criba; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
+| R-UIF-29 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó y de la propia persona, y solo si fue descartada; el de alta termina cuando se la criba; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-27 | Una coincidencia ya descartada no se vuelve a revisar solo si coincide exactamente lo mismo, los datos de la persona no cambiaron, no subió su nivel de riesgo, no pasaron doce meses y nunca tuvo una confirmada | Debida diligencia continua | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-24 | Un registro de un mes ya reportado que no está en ningún reporte se cuenta, se lista y hace sonar una alarma; el reporte generado no cambia | UIF arts. 52 y 53 · Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 | R-UIF-28 | El control de personas deja de solo contar cuando lo proponen y aprueban dos personas distintas; después no vuelve atrás. Solo el arranque del servicio lo enciende o lo apaga | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
@@ -2755,7 +2755,7 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 REVOKE ALL ON FUNCTION cumplimiento.fn_uif_con_parte(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION cumplimiento.fn_uif_con_parte(UUID) TO svc_cumplimiento;
 
--- R-UIF-22 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
+-- R-UIF-29 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
 -- descartada y que libere otra persona. La base lo comprueba aunque el código no lo haga.
 CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_liberar_freno() RETURNS trigger AS $$
 DECLARE
@@ -2763,25 +2763,25 @@ DECLARE
   v_resuelto_por UUID;
 BEGIN
   IF OLD.liberado_en IS NOT NULL THEN
-    RAISE EXCEPTION 'R-UIF-22: el freno % ya esta liberado; no cambia mas', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: el freno % ya esta liberado; no cambia mas', OLD.id;
   END IF;
   IF NEW.liberado_en IS NULL
      OR (NEW.id, NEW.usuario_id, NEW.causa, NEW.origen_id, NEW.puesto_en)
         IS DISTINCT FROM (OLD.id, OLD.usuario_id, OLD.causa, OLD.origen_id, OLD.puesto_en) THEN
-    RAISE EXCEPTION 'R-UIF-22: del freno % solo cambia quien y cuando lo libero', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: del freno % solo cambia quien y cuando lo libero', OLD.id;
   END IF;
   IF OLD.causa = 'COINCIDENCIA' THEN
     SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
       FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
     IF NEW.liberado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
-      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
     END IF;
     IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por
        OR OLD.usuario_id IN (SELECT cumplimiento.fn_uif_con_parte(NEW.liberado_por)) THEN
-      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
+      RAISE EXCEPTION 'R-UIF-29: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
     END IF;
   ELSIF NOT EXISTS (SELECT 1 FROM cumplimiento.persona_por_cribar p WHERE p.id = OLD.origen_id AND p.cribada_en IS NOT NULL) THEN
-    RAISE EXCEPTION 'R-UIF-22: el control de alta % termina cuando se criba a la persona', OLD.id;
+    RAISE EXCEPTION 'R-UIF-29: el control de alta % termina cuando se criba a la persona', OLD.id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;

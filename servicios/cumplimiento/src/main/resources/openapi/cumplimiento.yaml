@@ -129,13 +129,13 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.2.0   # 4.2.0 = liberarSalidasDePersona, aditivo. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.4.0   # 4.4.0 = cribado de personas (CU-06, CU-143), aditivo. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    4.2.0 (2026-12-29) · ADITIVO. Cribado de personas (CU-06, CU-143): `listarCribadosDePersonas`, `verCribadoDePersona`,
+    4.4.0 (2026-12-29) · ADITIVO. Cribado de personas (CU-06, CU-143): `listarCribadosDePersonas`, `verCribadoDePersona`,
     `liberarSalidasDePersona` (ruta `liberacion-de-salidas`), `consultarControlDePersonas`, `proponerControlDePersonas` y
     `aprobarControlDePersonas`. `elevarDiligencia` deja de responder AP-CU02-03: el pedido que no se puede completar todavia queda
     en PENDIENTE_2DA, y `confirmarSegundaRevisionDiligencia` suma AP-CU02-07.
@@ -1511,8 +1511,8 @@ paths:
   #   AP-CU143-22  CURSOR_INCOMPLETO    · listarCribadosDePersonas: la fecha y el identificador van juntos
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
-  #   AP-CU143-19  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-22)
-  #   AP-CU143-20  MISMA_PERSONA · libera alguien distinto de quien descarto (R-UIF-22)
+  #   AP-CU143-19  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-29)
+  #   AP-CU143-20  MISMA_PERSONA · libera alguien distinto de quien descarto (R-UIF-29)
   #   AP-CU143-21  NADA_QUE_DECIDIR · el control de personas no esta para proponer ni aprobar (R-UIF-28)
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
   #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE · ni quien lo cargo o envio ni quien es parte del negocio (403)
@@ -1729,7 +1729,7 @@ paths:
       summary: Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada
       description: >-
         Exige CRIBADO_RESOLVER y que la coincidencia este DESCARTADA (409 AP-CU143-19) y que libere alguien distinto de quien la descarto
-        (409 AP-CU143-20, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.
+        (409 AP-CU143-20, R-UIF-29). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'

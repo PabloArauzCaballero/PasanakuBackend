@@ -585,7 +585,7 @@ levantarlo pida dos personas.
 **A nivel de sistema.**
 
 - `causa` y `origen_id`: el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.
-- `puesto_en`, `liberado_por` y `liberado_en`: quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`.
+- `puesto_en`, `liberado_por` y `liberado_en`: quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`.
 
 ---
 

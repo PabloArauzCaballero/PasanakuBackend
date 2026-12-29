@@ -31136,7 +31136,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada",
-    "explicacionNegocio": "Exige CRIBADO_RESOLVER y que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.",
+    "explicacionNegocio": "Exige CRIBADO_RESOLVER y que la coincidencia este DESCARTADA (409 AP-CU143-19) y que libere alguien distinto de quien la descarto (409 AP-CU143-20, R-UIF-29). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `liberarSalidasDePersona`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -31299,7 +31299,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU143-13 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-14 MISMA_PERSONA",
+        "condicion": "AP-CU143-19 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-20 MISMA_PERSONA",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -31962,7 +31962,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR",
+        "condicion": "AP-CU143-20 MISMA_PERSONA · AP-CU143-21 NADA_QUE_DECIDIR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32064,7 +32064,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU143-14 MISMA_PERSONA · AP-CU143-15 NADA_QUE_DECIDIR",
+        "condicion": "AP-CU143-20 MISMA_PERSONA · AP-CU143-21 NADA_QUE_DECIDIR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

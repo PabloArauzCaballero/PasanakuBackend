@@ -3487,9 +3487,9 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
 | `causa` | VARCHAR(20) | el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. | VARCHAR(20), obligatoria. | NINGUNA |
 | `origen_id` | UUID | el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen. | UUID, obligatoria, restricción única. | NINGUNA |
-| `puesto_en` | TIMESTAMPTZ | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `liberado_por` | UUID | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
-| `liberado_en` | TIMESTAMPTZ | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `puesto_en` | TIMESTAMPTZ | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `liberado_por` | UUID | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `liberado_en` | TIMESTAMPTZ | quién lo levantó y cuándo; vacío mientras rige. `R-UIF-29`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
 
 ### `hallazgo_auditoria`
 

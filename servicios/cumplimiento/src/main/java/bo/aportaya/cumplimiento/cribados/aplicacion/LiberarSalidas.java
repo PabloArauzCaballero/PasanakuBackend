@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-143 · la segunda persona: con la coincidencia ya descartada, otra de Cumplimiento devuelve las salidas de dinero
- * (R-UIF-22). La base vuelve a comprobar las dos condiciones.
+ * (R-UIF-29). La base vuelve a comprobar las dos condiciones.
  */
 @Service
 public class LiberarSalidas {

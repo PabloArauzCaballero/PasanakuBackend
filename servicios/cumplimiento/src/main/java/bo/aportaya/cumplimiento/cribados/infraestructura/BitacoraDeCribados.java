@@ -164,7 +164,7 @@ public class BitacoraDeCribados {
                      valor_nuevo, motivo, fecha_hora)
                 VALUES (?, 'freno_de_salidas', ?, 'CAMBIO_ESTADO', ?, ?, ?, ?,
                         jsonb_build_object('liberado', true, 'fundamento', ?::text),
-                        'R-UIF-22: segunda persona de cumplimiento', ?::timestamptz)
+                        'R-UIF-29: segunda persona de cumplimiento', ?::timestamptz)
                 """,
                 UUID.randomUUID(),
                 cribadoId,

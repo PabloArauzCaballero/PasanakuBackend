@@ -19,6 +19,6 @@ COMMENT ON COLUMN cumplimiento.freno_de_salidas.id IS 'Identificador estable de 
 COMMENT ON COLUMN cumplimiento.freno_de_salidas.usuario_id IS 'IDX';
 COMMENT ON COLUMN cumplimiento.freno_de_salidas.causa IS 'el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.';
 COMMENT ON COLUMN cumplimiento.freno_de_salidas.origen_id IS 'el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.';
-COMMENT ON COLUMN cumplimiento.freno_de_salidas.puesto_en IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.';
-COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_por IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.';
-COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_en IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-22.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.puesto_en IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_por IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.';
+COMMENT ON COLUMN cumplimiento.freno_de_salidas.liberado_en IS 'quién lo levantó y cuándo; vacío mientras rige. R-UIF-29.';
