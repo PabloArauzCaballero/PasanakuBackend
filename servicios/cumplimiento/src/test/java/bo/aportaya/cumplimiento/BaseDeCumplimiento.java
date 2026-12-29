@@ -228,6 +228,12 @@ abstract class BaseDeCumplimiento {
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
+    /** Otra persona, del personal: la que atiende un reclamo (nunca quien reclama). */
+    protected ContextoSesion quienAtiende() {
+        return ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    }
+
     protected int contar(String consulta, Object... parametros) {
         return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }

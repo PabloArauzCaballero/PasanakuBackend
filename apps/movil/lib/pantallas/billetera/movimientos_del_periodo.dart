@@ -50,7 +50,8 @@ bool lecturaPudoQuedarCorta(
   final masViejo = movimientos
       .map((m) => m.registradoEn)
       .reduce((a, b) => a.isBefore(b) ? a : b);
-  return diaEnBolivia(masViejo).isAfter(_soloDia(desde));
+  // La medianoche de Bolivia son las 04:00 UTC: si el corte cae dentro del primer día, avisa.
+  return masViejo.isAfter(DateTime.utc(desde.year, desde.month, desde.day, 4));
 }
 
 /// El extracto cubre como mucho 366 días, contando los dos extremos (lo exige el servidor).

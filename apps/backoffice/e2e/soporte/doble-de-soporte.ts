@@ -151,8 +151,13 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
         t.estado = 'EN_ATENCION'
         return json(route, 200, t)
       case 'POST /tickets/:id/reclamo-de-entrega/resolucion':
+        // Proponer no decide ni mueve nada: queda esperando a otra persona.
+        t['propuestaDeResolucion'] = { resolucion: cuerpo['resolucion'], motivo: cuerpo['motivo'], esMia: true, propuestaEn: new Date().toISOString() }
+        t.version++
+        return json(route, 200, t)
+      case 'POST /tickets/:id/reclamo-de-entrega/confirmacion':
         t['reclamoDeEntrega'] = { ...(t['reclamoDeEntrega'] as object), estado: 'RESUELTO', resolucion: cuerpo['resolucion'], terminadoEn: new Date().toISOString() }
-        e.mensajes.get(t.ticketId)!.push(mensaje(++t.ultimaSecuencia, 'SOPORTE', cuerpo['motivo']!, t.ticketId))
+        delete t['propuestaDeResolucion']
         cambio('ESTADO', { de: t.estado, a: 'RESUELTO' })
         t.estado = 'RESUELTO'
         delete t.proximoVencimientoEn

@@ -1,0 +1,17 @@
+La app contra los servicios juntos · dev 84c61c883 · flutter 3.44.8 build web --profile · Chromium 390x844 · 2026-12-27 22:47-22:49 UTC
+Guiones: guiones/app_paga.js y guiones/espejo.py (mismo origen para la app y la API: el gateway no abre CORS).
+Cuenta sintetica de un grupo recien corrido con scripts/ciclo_central_recorrido.py (periodo 2 abierto, una cuota pendiente).
+
+ingreso:        celular + contrasena -> "Tu billetera", Disponible Bs 150,00, "Tu proximo aporte Bs 100,00"
+antes de pagar: "Te falta pagar Bs 100,00 ... Despues de pagar te queda Bs 50,00"
+al pagar:       "Tu aporte esta en proceso ... cuenta como pagado cuando la pasarela lo confirma" (Pendiente)
+inicio:         Disponible Bs 50,00, "No tenes aportes pendientes", movimiento "Debito: Aporte cobrado Bs 100,00"
+errores de consola o de API: ninguno
+
+base:  cuenta_billetera.saldo_disponible 50.00 | obligacion PAGADO, monto_pagado 100.00
+       historial_estado_pago: ACREDITADO 1 s despues de registrado
+mayor: asiento 148 (origen PAGO): debe 100.00 / haber 100.00 BOB
+
+Capturas miradas (billetera, antes, despues, inicio); no se versionan.
+Visto y no corregido: al pagar con saldo, la pantalla habla de "la pasarela" aunque el aporte se acredita al instante.
+No cubierto: tema oscuro, tablet y escritorio, Android/iOS, doble toque en el boton, cargar/retirar desde la app.

@@ -49,7 +49,7 @@ class StepUpTest {
         emisor = emisorCompartido;
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(usuario), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(eq(usuario), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), eq(usuario), any(), eq(CODIGO))).thenReturn(true);
         var datos = ContextoSinBase.datos();
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(usuario))).thenReturn(Optional.of("TOTP"));

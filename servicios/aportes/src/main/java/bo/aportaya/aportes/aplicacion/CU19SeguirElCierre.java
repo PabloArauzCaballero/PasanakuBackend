@@ -31,7 +31,11 @@ public class CU19SeguirElCierre {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5eb");
 
+    public static final String CONSUMIDOR_DE_APLICADOS = "aportes.reembolsos-aplicados";
+
     public record AporteCerrado(UUID correlationId, UUID pagoId) {}
+
+    public record ReembolsoAplicado(UUID eventoId, UUID correlationId, UUID reembolsoId, UUID pagoId) {}
 
     public record ReembolsoRechazado(UUID eventoId, UUID correlationId, UUID reembolsoId, UUID pagoId, String motivo) {}
 
@@ -84,6 +88,26 @@ public class CU19SeguirElCierre {
                             "El reembolso rechazado " + e.reembolsoId() + " no es de ese pago: se reintenta."));
             // Falso si la reversa del mismo pago llego antes y ya lo deshizo.
             return reembolsos.deshacer(dsl, cuota, reembolso, e.motivo(), e.correlationId());
+        });
+    }
+
+    /**
+     * El libro movio la plata: recien ahora el reembolso esta hecho. Repetido, nada.
+     *
+     * @return si paso a {@code EJECUTADO}
+     */
+    @Transactional
+    public boolean aplicado(ReembolsoAplicado e) {
+        return datos.conContexto(sistema(e.correlationId()), dsl -> {
+            tomarLaCuota(dsl, e.pagoId());
+            if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR_DE_APLICADOS)) {
+                return false;
+            }
+            var reembolso = pagos.verReembolso(dsl, e.reembolsoId())
+                    .filter(r -> r.pagoId().equals(e.pagoId()))
+                    .orElseThrow(() -> new IllegalStateException(
+                            "El reembolso aplicado " + e.reembolsoId() + " no es de ese pago: se reintenta."));
+            return reembolsos.confirmar(dsl, reembolso.id(), e.correlationId());
         });
     }
 

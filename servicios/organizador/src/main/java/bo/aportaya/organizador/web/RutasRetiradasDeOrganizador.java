@@ -39,20 +39,20 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> aprobarPostulacion(UUID solicitudId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> consultarExpedienteDeHabilitacion(UUID solicitudId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
 
     @Override
     @Permiso("GRUPO_CREAR")
-    @PermisoAlternativo("ADMIN_PLATAFORMA")
+    @PermisoAlternativo("BACKOFFICE")
     public ResponseEntity<Void> consultarHabilitacion(UUID organizadorId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
@@ -66,7 +66,7 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     @Override
     // Tenia GRUPO_CREAR; una operacion de participante que nombra a otra persona exige declarar su ambito
     // (MatrizDeAutorizacionContratoTest) y esta ya no existe: se cierra con el permiso de plataforma.
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> consultarHabilitacionPersonal(UUID usuarioId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
@@ -78,13 +78,13 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> emitirContrato(UUID organizadorId) {
         throw retirada(CU91_RETIRADA, "el contrato de organizador");
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> evaluarDesempeno(UUID organizadorId) {
         throw retirada(CU92_RETIRADA, "la evaluacion de desempeno del organizador");
     }
@@ -102,13 +102,13 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> habilitarOrganizador(UUID organizadorId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> listarBandejaDeHabilitaciones() {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
@@ -120,19 +120,19 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> rescindirContrato(UUID contratoId) {
         throw retirada(CU91_RETIRADA, "el contrato de organizador");
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> resolverHabilitacion(UUID solicitudId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("BACKOFFICE")
     public ResponseEntity<Void> revisarHabilitacion(UUID solicitudId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }

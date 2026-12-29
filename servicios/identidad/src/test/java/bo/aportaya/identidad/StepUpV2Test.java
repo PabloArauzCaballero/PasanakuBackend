@@ -58,7 +58,7 @@ class StepUpV2Test {
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(operador), any())).thenReturn(UUID.randomUUID());
-        when(factor.validar(eq(operador), any(), eq(CODIGO))).thenReturn(true);
+        when(factor.validarPara(any(), eq(operador), any(), eq(CODIGO))).thenReturn(true);
         datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));

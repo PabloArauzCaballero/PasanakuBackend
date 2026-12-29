@@ -94,11 +94,13 @@
 #   AP-CU52-13  TAREA_DE_OTRA_PERSONA  · la tiene otra persona, nadie la tomo o ya esta resuelta
 #   AP-CU52-14  QUIEN_RECHAZO_NO_ATIENDE · la devolucion la rechazo la misma persona (R-CON-09)
 #   AP-CU52-15  NOTA_INSUFICIENTE      · la nota no explica que se decidio
+#   AP-CU52-16  RECLAMO_PROPIO         · quien responde es quien reclamo: lo atiende otra persona
 #
 # CU-53 · Elevar un reclamo a segunda instancia
 #   AP-CU53-01  RECLAMO_NO_RESPONDIDO  · todavia en plazo de primera instancia
 #   AP-CU53-02  INSTANCIA_DUPLICADA    · ya hay una elevacion abierta en esa instancia
 #   AP-CU53-03  SIN_EVIDENCIA_TECNICA  · sin rastro suficiente; es un hallazgo en si mismo
+#   AP-CU53-04  RECLAMO_PROPIO         · quien resuelve la instancia es quien reclamo
 #
 # CU-56 · Ejecutar una prueba de continuidad
 #   AP-CU56-01  SIN_ACTA_DE_COMITE      · una prueba exitosa exige acta que la reporte
@@ -127,7 +129,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.0.0   # 4.0.0 = freno de un negocio (CU-143): `evidencia` obligatoria y cuatro ojos en `resolverCribado`; `pedirDatosDeCribado`, `liberarCribado` y `consultarFrenoDeContraparte` son nuevas. Sin convivencia: ninguna pantalla usaba `resolverCribado`. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.1.0   # 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -332,7 +334,7 @@ paths:
       operationId: listarEventosDeRiesgo   # CU-54 (backoffice carril A · H9)
       summary: Eventos de riesgo operativo, del detectado mas reciente al mas antiguo
       description: >-
-        Taxonomia, perdidas con su moneda y estado; sin descripcion ni causa raiz. Cursor descendente con desempate por id. Exige RESPONSABLE_RIESGOS o AUDITORIA_LEER.
+        Taxonomia, perdidas con su moneda y estado; sin descripcion ni causa raiz. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -355,7 +357,7 @@ paths:
           # AP-CU54-04 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin RESPONSABLE_RIESGOS ni AUDITORIA_LEER
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
     post:
@@ -407,7 +409,7 @@ paths:
       operationId: listarIncidentesDeSeguridad   # CU-55 (backoffice carril A · H9)
       summary: Incidentes de seguridad, del detectado mas reciente al mas antiguo
       description: >-
-        Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige RESPONSABLE_SEGURIDAD o AUDITORIA_LEER.
+        Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -430,7 +432,7 @@ paths:
           # AP-CU55-04 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin RESPONSABLE_SEGURIDAD ni AUDITORIA_LEER
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
     post:
@@ -831,7 +833,8 @@ paths:
 
         Reintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo
         resultado, texto y devolucion, devuelve el mismo recibo sin emitir otro evento. Cualquier
-        otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER.
+        otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER. Nadie responde su propio
+        reclamo (AP-CU52-16).
       parameters:
         - { name: reclamoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -849,7 +852,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU52-03 FALTA_REPARACION · AP-CU52-05 RECLAMO_INEXISTENTE · AP-CU52-06 RECLAMO_YA_CERRADO
-          # AP-CU52-10 DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR
+          # AP-CU52-10 DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR · AP-CU52-16 RECLAMO_PROPIO
         '403':
           description: Sin RECLAMO_ATENDER
         '401':
@@ -1217,7 +1220,7 @@ paths:
       operationId: listarPruebasDeContinuidad   # CU-56 (backoffice carril A · H9)
       summary: Pruebas de continuidad, de la mas reciente a la mas antigua
       description: >-
-        Tipo, RTO y RPO obtenidos y resultado; sin hallazgos ni evidencia. Cursor descendente con desempate por id. Exige RESPONSABLE_RIESGOS o AUDITORIA_LEER.
+        Tipo, RTO y RPO obtenidos y resultado; sin hallazgos ni evidencia. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date } }
@@ -1232,7 +1235,7 @@ paths:
           # AP-CU56-04 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin RESPONSABLE_RIESGOS ni AUDITORIA_LEER
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1272,7 +1275,7 @@ paths:
       operationId: listarActasDeComite   # CU-94 (backoffice carril A · H9)
       summary: Actas de comite, de la mas reciente a la mas antigua
       description: >-
-        Numero, fecha, quorum y hash del documento; sin asistentes, temas ni decisiones. Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.
+        Numero, fecha, quorum y hash del documento; sin asistentes, temas ni decisiones. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: antesDe, in: query, required: false, schema: { type: string, format: date } }
@@ -1287,7 +1290,7 @@ paths:
           # AP-CU94-07 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

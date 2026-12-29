@@ -104,6 +104,7 @@ export const ErroresCU100 = {
 | `ASIENTOS_SIN_PERIODO` | El libro tiene asientos del ejercicio que ningún período contiene; el mes vuelve a `ABIERTO` |
 | `PERIODO_SIN_TERMINAR` | Todavía no pasó el último día del período |
 | `SALDOS_DISTINTOS_DEL_MAYOR` | Una cuenta del plan tiene guardado un saldo distinto del que da el libro (`R-CTB-22`); el mes vuelve a `ABIERTO` |
+| `NOTAS_SIN_ASENTAR` | El mes tiene correcciones de publicidad sin su nota de crédito, o notas sin asiento (`R-CTB-61`) |
 
 **Lecturas para elegir período (backoffice carril A).** `GET /erp/ejercicios`
 (`listarEjerciciosFiscales`) devuelve los ejercicios del más reciente al más antiguo, con sus
@@ -142,7 +143,7 @@ facturas de proveedor emitidas en él siguen sin aprobar: no frenan el cierre, p
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-17` · `R-CTB-20`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-17` · `R-CTB-20` · `R-CTB-61`
 
 El asiento automático no conoce el período: se lo pone la base por su fecha de Bolivia. Si ese mes ya cerró, va al
 primer período abierto. Los asientos que nacieron sin período se suman en el de su fecha, y no se cierra un mes

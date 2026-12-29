@@ -62,7 +62,7 @@ public class CU19AprobarReembolso {
         this.transaccion = new TransactionTemplate(transacciones);
     }
 
-    /** Aprobar y ejecutar. Quien aprueba no puede ser quien solicito ni quien pago. */
+    /** Aprobar: queda en camino hasta que el libro confirme ({@link CU19SeguirElCierre#aplicado}). Quien aprueba no puede ser quien solicito ni quien pago. */
     public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
         // R-BIL-57: la pregunta a grupos va antes, y el control adentro, con lo que contesto.
         var titular = interes.titularDeLaCuota(reembolsoId, ctx);
@@ -83,7 +83,8 @@ public class CU19AprobarReembolso {
                         CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
             }
             interes.exigirQueNoTengaParte(dsl, reembolso.pagoId(), titular, ctx.usuarioId());
-            if (!"EJECUTADO".equals(reembolso.estado())) { // el reintento de uno ya hecho contesta lo de siempre
+            // El reintento de uno ya aprobado contesta lo de siempre.
+            if (!"APROBADO".equals(reembolso.estado()) && !"EJECUTADO".equals(reembolso.estado())) {
                 canales.exigir(CanalDelPagoRepositorio.de(dsl, reembolso.pagoId()));
             }
             // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.
@@ -92,7 +93,12 @@ public class CU19AprobarReembolso {
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
                 if (CierreDeAportesRepositorio.sigueAprobadoPor(dsl, reembolsoId, ctx.usuarioId())) {
-                    return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
+                    // Se vuelve a leer: el que iba delante pudo cambiarlo mientras se esperaba el candado.
+                    return new SalidaEjecucion(
+                            reembolsoId,
+                            pagos.verReembolso(dsl, reembolsoId).orElseThrow().estado(),
+                            obligacion.id(),
+                            obligacion.estado());
                 }
                 PagoReembolsable.exigir(
                         pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
@@ -120,7 +126,7 @@ public class CU19AprobarReembolso {
                     ctx.rol(),
                     correlacion,
                     null,
-                    "{\"estado\":\"EJECUTADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
+                    "{\"estado\":\"APROBADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
                     null,
                     ahora);
 
@@ -129,7 +135,7 @@ public class CU19AprobarReembolso {
                     dsl,
                     AvisoDeReembolsoEjecutado.de(dsl, reembolsoId, pago, obligacion, reembolso.monto(), correlacion));
 
-            return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
+            return new SalidaEjecucion(reembolsoId, "APROBADO", obligacion.id(), estadoNuevo);
         });
     }
 

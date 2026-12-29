@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
@@ -16,7 +17,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class MovimientoBilleteraRepositorio {
 
-    public List<Movimiento> recientes(DSLContext dsl, UUID cuentaId, Moneda moneda, int limite) {
+    /** Del mas nuevo al mas viejo, dentro de {@code [desde, hasta)} y despues de {@code antesDe}, si vienen. */
+    public List<Movimiento> recientes(DSLContext dsl, UUID cuentaId, Moneda moneda, int limite, Recorte recorte) {
         var id = DSL.field("id", UUID.class);
         return dsl.select(
                         id,
@@ -28,6 +30,7 @@ public class MovimientoBilleteraRepositorio {
                         DSL.field("registrado_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_billetera")))
                 .where(DSL.field("cuenta_billetera_id", UUID.class).eq(cuentaId))
+                .and(condicion(cuentaId, recorte))
                 .orderBy(DSL.field("registrado_en", OffsetDateTime.class).desc(), id.desc())
                 .limit(limite)
                 .fetch(fila -> new Movimiento(
@@ -58,6 +61,32 @@ public class MovimientoBilleteraRepositorio {
                         .eq(DSL.field(DSL.name("m", "transaccion_id"), UUID.class)))
                 .where(DSL.field(DSL.name("m", "id"), UUID.class).in(movimientoIds))
                 .fetchMap(f -> f.value1(), f -> f.value2()));
+    }
+
+    private static Condition condicion(UUID cuentaId, Recorte recorte) {
+        var registrado = DSL.field("registrado_en", OffsetDateTime.class);
+        Condition c = DSL.noCondition();
+        if (recorte.desde() != null) {
+            c = c.and(registrado.ge(recorte.desde()));
+        }
+        if (recorte.hasta() != null) {
+            c = c.and(registrado.lt(recorte.hasta()));
+        }
+        if (recorte.antesDe() != null) {
+            // El cursor solo vale dentro de la misma cuenta: el de otra no devuelve nada.
+            // SQL-SEGURO: literal de texto, `?` con bind real.
+            c = c.and(DSL.condition(
+                    "(registrado_en, id) < (SELECT m.registrado_en, m.id FROM nucleo_financiero.movimiento_billetera m"
+                            + " WHERE m.id = ? AND m.cuenta_billetera_id = ?)",
+                    recorte.antesDe(),
+                    cuentaId));
+        }
+        return c;
+    }
+
+    /** Los tres son opcionales: {@code null} no recorta. */
+    public record Recorte(OffsetDateTime desde, OffsetDateTime hasta, UUID antesDe) {
+        public static final Recorte NINGUNO = new Recorte(null, null, null);
     }
 
     public record Movimiento(

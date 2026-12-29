@@ -64,6 +64,9 @@ class AlarmasEsperadasContratoTest {
             "control_contable_detenido",
             "diferencia_contable",
             "huella_de_documento_sin_comparar",
+            "reembolso_sin_confirmar",
+            "precio_sin_aviso",
+            "cargo_bajo_su_minimo",
             "recorrido_a_medias");
 
     @Test

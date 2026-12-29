@@ -38,16 +38,12 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
     void clienteEnPlazo() {
         UUID t = tomado();
         CU160PedirAyudaTest.rechaza(
-                () -> resolver.resolver(t, Resolucion.NEGOCIO, DECISION, como(operador)), "AP-CU162-01");
+                () -> resolver.proponer(t, Resolucion.NEGOCIO, DECISION, como(operador)), "AP-CU162-01");
         assertThat(delCliente().reclamo().estado()).isEqualTo("ESPERANDO_CLIENTE");
         assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
 
         // A favor del cliente no hay a quien esperar.
-        assertThat(resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(operador))
-                        .comun()
-                        .reclamo()
-                        .resolucion())
-                .isEqualTo("CLIENTE");
+        assertThat(decide(t, Resolucion.CLIENTE).comun().reclamo().resolucion()).isEqualTo("CLIENTE");
     }
 
     @Test
@@ -64,7 +60,7 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
         assertThat(eventos("ticket_vencido", t)).isEqualTo(1);
         assertThat(delCliente().reclamo().estado()).isEqualTo("ESPERANDO_CLIENTE");
 
-        var v = resolver.resolver(t, Resolucion.NEGOCIO, DECISION, como(operador));
+        var v = decide(t, Resolucion.NEGOCIO);
         assertThat(v.comun().estado()).isEqualTo("RESUELTO");
         assertThat(conversar
                         .listar(t, Lado.PERSONA, null, null, 10, IP, como(cliente))
@@ -79,31 +75,107 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
                                 "conversaciones.reclamo_de_entrega_resuelto",
                                 reclamo)
                         .get(0, String.class))
-                .contains("NEGOCIO", compra.toString(), operador.toString())
+                .contains("NEGOCIO", compra.toString(), jefatura.toString())
                 .doesNotContain(DECISION, MOTIVO);
     }
 
     @Test
-    @DisplayName("Dado un reclamo en revisión · Cuando dos pedidos lo resuelven distinto a la vez · Entonces"
-            + " vale uno solo y sale un solo evento")
+    @DisplayName("Dado un reclamo en revisión · Cuando se proponen dos resoluciones distintas a la vez · Entonces"
+            + " queda una sola propuesta, y confirmarla dos veces saca un solo evento")
     void dosResoluciones() throws Exception {
         UUID t = tomado();
+        UUID otraJefatura = usuario();
         escribe(t, Lado.PERSONA, cliente, "Nunca vino");
         var r = CU152LimiteConcurrenteTest.enParalelo(2, i -> (Callable<Object>)
-                () -> resolver.resolver(t, i == 0 ? Resolucion.NEGOCIO : Resolucion.CLIENTE, DECISION, como(operador)));
+                () -> resolver.proponer(t, i == 0 ? Resolucion.NEGOCIO : Resolucion.CLIENTE, DECISION, como(operador)));
         assertThat(r).filteredOn(VistaEnAtencion.class::isInstance).hasSize(1);
-        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isEqualTo(1);
+        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
+        var quedo = Resolucion.valueOf(ficha(t).propuesta().resolucion());
+        var otra = quedo == Resolucion.NEGOCIO ? Resolucion.CLIENTE : Resolucion.NEGOCIO;
 
-        String quedo = delCliente().reclamo().resolucion();
-        resolver.resolver(t, Resolucion.valueOf(quedo), DECISION, como(operador));
-        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo))
-                .as("un reintento")
-                .isEqualTo(1);
-        var otra = "NEGOCIO".equals(quedo) ? Resolucion.CLIENTE : Resolucion.NEGOCIO;
-        CU160PedirAyudaTest.rechaza(() -> resolver.resolver(t, otra, DECISION, como(operador)), "AP-CU162-02");
+        CU160PedirAyudaTest.rechaza(() -> confirmar(t, otra, jefatura), "AP-CU162-06");
+        var c = CU152LimiteConcurrenteTest.enParalelo(
+                2, i -> (Callable<Object>) () -> confirmar(t, quedo, i == 0 ? jefatura : otraJefatura));
+        assertThat(c).filteredOn(VistaEnAtencion.class::isInstance).hasSize(1);
+        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isEqualTo(1);
+        CU160PedirAyudaTest.rechaza(() -> resolver.proponer(t, otra, DECISION, como(operador)), "AP-CU162-02");
         assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE conversaciones.reclamo_entrega SET motivo_resolucion = 'otro' WHERE id = ?", reclamo))
                 .hasMessageContaining("R-TKT-05");
+    }
+
+    @Test
+    @DisplayName("Dado una propuesta · Cuando la confirma quien la hizo · Entonces recibe AP-CU162-07, nada se publica"
+            + " y la base tampoco lo deja")
+    void quienProponeNoConfirma() {
+        UUID t = tomado();
+        escribe(t, Lado.PERSONA, cliente, "Nunca vino");
+        resolver.proponer(t, Resolucion.NEGOCIO, DECISION, como(operador));
+        // Repetir la propuesta no la duplica ni mueve nada.
+        resolver.proponer(t, Resolucion.NEGOCIO, DECISION, como(operador));
+        assertThat(ficha(t).propuesta().esMia()).isTrue();
+        assertThat(ficha(t).comun().estado()).isNotEqualTo("RESUELTO");
+        assertThat(delCliente().reclamo().estado()).isEqualTo("EN_REVISION");
+        assertThat(delCliente().reclamo().resolucion()).isNull();
+
+        CU160PedirAyudaTest.rechaza(() -> confirmar(t, Resolucion.NEGOCIO, operador), "AP-CU162-07");
+        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        UPDATE conversaciones.reclamo_entrega SET estado = 'RESUELTO', resolucion = propuesta_resolucion,
+                               motivo_resolucion = propuesta_motivo, resuelto_por = propuesta_por, resuelto_en = now()
+                         WHERE id = ?
+                        """,
+                        reclamo))
+                .hasMessageContaining("ck_reclamo_entrega_dos_personas");
+    }
+
+    @Test
+    @DisplayName("Dado una propuesta · Cuando otra persona confirma sin segundo factor o con el de otro · Entonces"
+            + " AP-CU162-10 y nada se publica")
+    void sinSegundoFactor() {
+        UUID t = tomado();
+        resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(operador));
+        for (String mala : new String[] {null, "", mfa(operador)}) {
+            CU160PedirAyudaTest.rechaza(
+                    () -> confirmar.confirmar(t, Resolucion.CLIENTE, mala, como(jefatura)), "AP-CU162-10");
+        }
+        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
+        assertThat(ficha(t).propuesta()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("Dado quien solo confirma · Cuando pide la ficha · Entonces solo la de un ticket con reclamo")
+    void soloTicketsConReclamo() {
+        UUID t = tomado();
+        confirmar.exigirReclamo(t, como(jefatura));
+        assertThatThrownBy(() -> confirmar.exigirReclamo(UUID.randomUUID(), como(jefatura)))
+                .isInstanceOf(bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.NoEncontrado.class);
+    }
+
+    @Test
+    @DisplayName("Dado una propuesta · Cuando otra persona la rechaza · Entonces no se mueve ni se publica nada y se"
+            + " puede proponer de nuevo")
+    void rechazar() {
+        UUID t = tomado();
+        resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(operador));
+        confirmar.rechazar(t, "Faltan las fotos del negocio", como(jefatura));
+        assertThat(ficha(t).propuesta()).isNull();
+        assertThat(eventos("reclamo_de_entrega_resuelto", reclamo)).isZero();
+        CU160PedirAyudaTest.rechaza(() -> confirmar(t, Resolucion.CLIENTE, jefatura), "AP-CU162-06");
+        assertThat(decide(t, Resolucion.CLIENTE).comun().reclamo().resolucion()).isEqualTo("CLIENTE");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una propuesta hecha sin respuesta · Cuando el cliente contesta después · Entonces la propuesta se"
+                    + " retira y hay que proponer habiéndolo leído")
+    void contestaDespuesDeLaPropuesta() {
+        UUID t = tomado();
+        resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(operador));
+        escribe(t, Lado.PERSONA, cliente, "Nunca vino");
+        assertThat(ficha(t).propuesta()).isNull();
+        CU160PedirAyudaTest.rechaza(() -> confirmar(t, Resolucion.CLIENTE, jefatura), "AP-CU162-06");
     }
 
     @Test
@@ -126,6 +198,7 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
             + " AP-CU162-03")
     void noEsParte() {
         UUID t = abierto();
+        UUID neutral = operador;
         for (UUID parte : new UUID[] {vendedor, miembroDelNegocio()}) {
             operador = parte;
             if (ficha(t).operador() == null) {
@@ -135,12 +208,22 @@ class CU162ReclamoDeEntregaTest extends BaseDeReclamoDeEntrega {
                 atender.reasignar(t, parte, "prueba", como(usuario()));
             }
             CU160PedirAyudaTest.rechaza(
-                    () -> resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(parte)), "AP-CU162-03");
+                    () -> resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(parte)), "AP-CU162-03");
         }
         // Sin tenerlo asignado, y el propio cliente, tampoco.
         CU160PedirAyudaTest.rechaza(
-                () -> resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(usuario())), "AP-CU161-02");
-        assertThatThrownBy(() -> resolver.resolver(t, Resolucion.CLIENTE, DECISION, como(cliente)))
+                () -> resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(usuario())), "AP-CU161-02");
+        assertThatThrownBy(() -> resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(cliente)))
+                .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        // Y ninguna de las partes confirma lo que otro propuso.
+        operador = neutral;
+        bandeja.companeros(como(neutral));
+        atender.reasignar(t, neutral, "prueba", como(usuario()));
+        resolver.proponer(t, Resolucion.CLIENTE, DECISION, como(neutral));
+        for (UUID parte : new UUID[] {vendedor, miembroDelNegocio()}) {
+            CU160PedirAyudaTest.rechaza(() -> confirmar(t, Resolucion.CLIENTE, parte), "AP-CU162-03");
+        }
+        assertThatThrownBy(() -> confirmar(t, Resolucion.CLIENTE, cliente))
                 .isInstanceOf(ErroresDelChat.NoEncontrado.class);
     }
 }

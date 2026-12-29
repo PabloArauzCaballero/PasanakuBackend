@@ -51,7 +51,7 @@ superadministradores sin el sí del usuario.
 | H1.S2.M1 | Consulta de conflictos ya existentes | Lista los casos sin escribir nada | correrla sobre datos con un conflicto sembrado | HECHO |
 | H1.S2.M2 | Disparador en la base | La base rechaza cada caso del kill-test | `integrationTest` con rol real | HECHO |
 | H1.S2.M3 | Dos asignaciones simultáneas | Entra una sola | prueba de concurrencia real | HECHO |
-| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO (no entró antes del corte: pide tabla nueva y cambiar el disparador R-SEG-21) |
+| H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | HECHO (2026-12-27: tabla `excepcion_segregacion`, `par_incompatible.admite_excepcion` para las filas 7 y 8, disparador R-SEG-21 y 5 endpoints. Identidad: `test` 361, `webTest` 282, `integrationTest` 774 con los 5 de `CU08ExcepcionTemporalTest`, `contractTest` 26, sin fallos; después `--tests` de excepciones y `RolesControllerWebTest` PASS. `aplicar.sql` y siembra dos veces sobre una base con datos, salida 0. La pantalla es M5) |
 | H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
 | H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
@@ -65,7 +65,7 @@ superadministradores sin el sí del usuario.
 |---|---|---|---|---|
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `QuienConciliaLaCustodiaWebTest` y `BilleteraControllerWebTest`, con los permisos sembrados | HECHO |
-| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
+| H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS (2026-12-27: fuera de identidad y conversaciones quedan 23 líneas de 47, cada una con su motivo en `rutas-por-rol.txt`; 16 rutas esperan [filas de siembra](../2026-12-27-cierre-roles/filas-de-semilla-lote-a.md). Las 11 retiradas piden `BACKOFFICE` y siguen en 410. `comun-pruebas` 73+98+11 y web/integración de cumplimiento, grupos, notificaciones, organizador y transparencia sin fallos) |
 | H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 | H1.S3.M6 | Qué tarea no puede terminar cada rol, y cuál no puede terminar nadie | Un caso nuevo hace fallar la prueba; la lista solo se achica | `tareas-por-rol.spec.ts` | HECHO |

@@ -123,6 +123,11 @@ public class CU52ResponderReclamo {
                     entrada.devolucionId(),
                     ctx.usuarioId(),
                     ahora)) {
+                // AP-CU52-16: la escritura no toca el reclamo de quien responde.
+                if (reclamo.usuarioId().equals(ctx.usuarioId())) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(52, 16), "No podes responder tu propio reclamo: lo atiende otra persona.");
+                }
                 // Reintento seguro: la misma respuesta del mismo responsable es el recibo de antes.
                 if (ReintentoDeRespuesta.esLaMisma(dsl, entrada, ctx)) {
                     return new SalidaReclamo(entrada.reclamoId(), null, limite, diasHabilesDeRespuesta, "CERRADO");

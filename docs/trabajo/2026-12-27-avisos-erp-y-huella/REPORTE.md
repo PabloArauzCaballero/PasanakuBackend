@@ -1,5 +1,4 @@
-> **AVANCE: 8 / 10 — 80 %.** Dos tareas bloqueadas. «Tareas por rol» y la matriz de autorización siguen en rojo en esta
-> rama por la segunda aprobación de compras, que se arregla en la sexta tanda.
+> **AVANCE: 11 / 13 — 84,6 %.** Una tarea descartada y una bloqueada (recorrido de la salida de plata, sin hacer).
 
 # Reporte — avisos de ERP, huella de documento y salida de plata
 
@@ -18,14 +17,18 @@
 | H2.S1.M3 | Propuesta de recálculo, entregada a quien coordina | — |
 | H3.S1.M3 | La pantalla de Cumplimiento ya no arrastra la descarga de otro cargo | `tareas-por-rol.spec.ts`, `documentos-para-cumplimiento.spec.ts`, `coincidencias.e2e.ts` 7/7 |
 
+| H4.S1.M1 | La base trae cargado el tope de Bs 10.000 (decisión del dueño, 2026-12-27); volver a sembrar no inserta ni pisa | `CU103TopeSembradoTest`; `aplicar.sql` y `sembrar.sql` dos veces sobre una base vacía: una sola fila |
+| H4.S1.M2 | 9.999,99 lleva una aprobación; 10.000,00 lleva dos | `CU103TopeSembradoTest` |
+| H4.S1.M3 | Las compras de un proveedor en siete días que juntas llegan al tope piden la segunda | `CU103SegundaAprobacionTest` |
+
 ## A medias
 ninguna
 
 ## Pendiente
 | Tarea | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 | BLOQUEADO | Quien coordina decide dónde va esa nota |
-| H3.S1.M2 | BLOQUEADO | Permiso para encender retiros en una pila local desechable, y un negocio con una venta |
+| H3.S1.M1 | DESCARTADO | Se resuelve con el tope cargado (decisión de quien coordina) |
+| H3.S1.M2 | BLOQUEADO | Confirmar el dictamen que exige el arranque en la pila desechable; armar la pila con una venta |
 
 ## Evidencia
 - `evidencia/01-pruebas.txt` y `evidencia/02-salida-de-plata.txt`. Capturas: no versionadas.
@@ -44,8 +47,9 @@ ninguna
 ## Decisiones y ambigüedades
 - **Quien coordina:** «cuenta usada» de un pago vuelto a cargar = la del reemplazado.
 - **Cumplimiento:** qué nivel de verificación se le exige al representante.
-- **Dueño:** monto del tope de compras y quiénes llevan el cargo `DIRECCION`.
+- **Dueño:** quiénes llevan el cargo `DIRECCION`. El monto ya está decidido.
+- **Supuesto:** «partir la compra» son las facturas del mismo proveedor en siete días corridos (la ventana que el sistema ya usaba para avisar).
 
 ## Despliegue
-1. `sql/aplicar.sql` (una columna nueva, aditiva). 2. `kyc`. 3. `erp` y `backoffice` **juntos**: `erp` 2.0.0 exige el número
+1. `sql/aplicar.sql` (una columna nueva, aditiva) y `sql/60_semillas/sembrar.sql` (sin esto no hay tope). 2. `kyc`. 3. `erp` y `backoffice` **juntos**: `erp` 2.0.0 exige el número
 al confirmar. 4. Reglas de alerta.

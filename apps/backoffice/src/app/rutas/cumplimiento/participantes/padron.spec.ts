@@ -103,6 +103,21 @@ describe('CU-134 · padrón: filtro, páginas y descarga', () => {
     req.flush(new Blob(['codigoPublico\n'], { type: 'text/csv' }));
   });
 
+  it.each([
+    ['cortado', 'codigoPublico\nAP-SINT-01\nAVISO: archivo recortado a 5000 filas. Hay mas participantes.\n', true],
+    ['entero', 'codigoPublico\nAP-SINT-01\n', false],
+  ])('descarga: un archivo %s avisa en pantalla solo si falta gente', async (_, csv, avisa) => {
+    const f = TestBed.createComponent(DirectorioDeParticipantes);
+    await f.whenStable();
+    escribir(f.nativeElement, 'Por qué consultas', MOTIVO);
+    await f.whenStable();
+    pulsar(f.nativeElement, 'Descargar padrón');
+    http.expectOne(EXPORTACION).flush(new Blob([csv], { type: 'text/csv' }));
+    await new Promise((r) => setTimeout(r, 20));
+    await f.whenStable();
+    expect(f.nativeElement.textContent.includes('Se cortó en 5000 filas')).toBe(avisa);
+  });
+
   it('descarga: al pasar el tope dice que es el tope, no un error genérico', async () => {
     const f = TestBed.createComponent(DirectorioDeParticipantes);
     await f.whenStable();

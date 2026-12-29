@@ -1,7 +1,9 @@
+import { Sesion } from '../../../nucleo/sesion'
 import { HttpClient } from '@angular/common/http'
 import { computed, inject, signal } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
 import { DefaultService } from 'clientes/angular/conversaciones/api/default.service'
+import { EntradaConfirmacionDeEntregaDecisionEnum } from 'clientes/angular/conversaciones/model/entradaConfirmacionDeEntrega'
 import { EntradaEstadoEstadoEnum } from 'clientes/angular/conversaciones/model/entradaEstado'
 import { PrioridadDeTicket } from 'clientes/angular/conversaciones/model/prioridadDeTicket'
 import { ResolucionDeEntrega } from 'clientes/angular/conversaciones/model/resolucionDeEntrega'
@@ -20,6 +22,7 @@ export type DestinoDeEstado = 'EN_ATENCION' | 'ESPERANDO_PERSONA' | 'RESUELTO' |
 export function fichaDeTicket(id: () => string) {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
+  const sesion = inject(Sesion)
   const api = new DefaultService(http, gateway)
   const ticket = signal<Ticket | null>(null)
   const mensajes = signal<readonly Mensaje[]>([])
@@ -41,7 +44,7 @@ export function fichaDeTicket(id: () => string) {
   async function leido(): Promise<void> {
     const hasta = ultima()
     // Marcar leído es accesorio: si falla, el contador se corrige en la próxima lectura.
-    if (hasta > 0) await firstValueFrom(api.marcarLeidoEnAtencion(id(), { hastaSecuencia: hasta })).catch(() => undefined)
+    if (hasta > 0 && sesion.puede('TICKET_ATENDER')) await firstValueFrom(api.marcarLeidoEnAtencion(id(), { hastaSecuencia: hasta })).catch(() => undefined)
   }
 
   function cargar(): Promise<void> {
@@ -158,6 +161,8 @@ export function fichaDeTicket(id: () => string) {
     reasignar: (operadorId: string, motivo: string) => acto(api.reasignarTicket(id(), { operadorId, motivo })),
     priorizar: (p: Prioridad, motivo: string) => acto(api.cambiarPrioridadDeTicket(id(), { prioridad: Object.values(PrioridadDeTicket).find((x) => x === p)!, motivo })),
     resolverReclamo: (r: Resolucion, motivo: string) => acto(api.resolverReclamoDeEntrega(id(), { resolucion: Object.values(ResolucionDeEntrega).find((x) => x === r)!, motivo })),
+    confirmarReclamo: (decision: 'CONFIRMAR' | 'RECHAZAR', r: Resolucion, motivo: string, evidenciaMfa?: string) =>
+      acto(api.confirmarResolucionDeEntrega(id(), { decision: Object.values(EntradaConfirmacionDeEntregaDecisionEnum).find((x) => x === decision)!, resolucion: Object.values(ResolucionDeEntrega).find((x) => x === r)!, ...(motivo ? { motivo } : {}), ...(evidenciaMfa ? { evidenciaMfa } : {}) })),
     cambiarEstado: (e: DestinoDeEstado, mensaje?: string) =>
       acto(api.cambiarEstadoDeTicket(id(), { estado: Object.values(EntradaEstadoEstadoEnum).find((x) => x === e)!, ...(mensaje ? { mensaje } : {}) })),
   }
