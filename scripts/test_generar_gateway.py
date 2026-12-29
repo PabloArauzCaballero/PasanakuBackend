@@ -802,6 +802,15 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
         self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
         self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # El pre-function de una route solo puede ser el mismo codigo mas la espera larga, tambien por huella.
+        espera = re.search(r'^local HUELLA_ESPERA_LARGA = "([0-9a-f]{32})"', guardia, re.M).group(1)
+        self.assertEqual(hashlib.md5(gg.ESPERA_LARGA.encode("utf-8")).hexdigest(), espera)
+        propios = [p for s in self.desplegado["services"] for x in [s, *s["routes"]] for p in x.get("plugins", [])]
+        propios += [p for r in self.desplegado["routes"] for p in r.get("plugins", [])]
+        propios = [p for p in propios if p["name"] == "pre-function"]
+        self.assertTrue(propios)
+        for p in propios:
+            self.assertEqual(p, {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID, gg.ESPERA_LARGA]}})
         # H3.S2.M8: el post-function global del error del borde, con ESTE codigo en ESTAS dos fases (por huella).
         huellas = dict(re.findall(r'^  (header_filter|body_filter) = "([0-9a-f]{32})"', guardia, re.M))
         self.assertEqual(globales["post-function"], {"name": "post-function", "config": {
