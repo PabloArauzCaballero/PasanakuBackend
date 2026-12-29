@@ -63,6 +63,9 @@ aportaya:
     # aportes.comision_de_orden_cobrada: la comision de Pasanaku que viajo en el QR de un aporte se devenga y se asienta aparte
     # (H3.S8.M3). ENCENDIDO por omision: apagado, una comision cobrada queda sin devengar ni asentar.
     devengo-consumo-habilitado: ${COMISION_DEVENGO_CONSUMO_HABILITADO:true}
+  servicios:
+    # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
+    cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
   tarifas:
     # R-TAR-08: encendido, el preaviso corre desde que consta que la gente tiene el aviso. Apagado hasta que
     # notificaciones lo envie: encendido sin ese envio, ningun aumento entra en vigencia.

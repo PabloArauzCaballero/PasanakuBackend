@@ -15,6 +15,7 @@ import bo.aportaya.tarifas.infraestructura.CotizacionManualRepositorio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
@@ -24,8 +25,17 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
 
     protected static final String FUENTE = "https://ejemplo.invalid/cotizacion";
+    /** Lo que diria cumplimiento: doble declarado (regla 65). Vacio = no contesta. */
+    protected Optional<Set<LocalDate>> esperando = Optional.of(Set.of());
+
     protected final CargarCotizacionManual cotizaciones = new CargarCotizacionManual(
-            new Datos(dsl), new CotizacionManualRepositorio(), REPO, Reloj.delSistema(), 5, new BigDecimal("10"));
+            new Datos(dsl),
+            new CotizacionManualRepositorio(),
+            REPO,
+            Reloj.delSistema(),
+            () -> esperando,
+            5,
+            new BigDecimal("10"));
     protected ContextoSesion una;
     protected ContextoSesion otra;
 

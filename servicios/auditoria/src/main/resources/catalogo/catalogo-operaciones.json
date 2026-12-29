@@ -132226,7 +132226,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Pedir que se cargue a mano la cotizacion de un dia que no tiene la oficial",
-    "explicacionNegocio": "Queda PEDIDA y no rige hasta que OTRA persona la autoriza. Quien pide sale del token. Repetir la misma clave con el mismo contenido devuelve el mismo pedido.",
+    "explicacionNegocio": "Queda PEDIDA y no rige hasta que OTRA persona la autoriza. Quien pide sale del token. Repetir la misma clave con el mismo contenido devuelve el mismo pedido. Un dia mas viejo que la vigencia solo se admite si tiene operaciones esperando medirse; se le pregunta a cumplimiento con el token de quien pide.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `pedirCotizacionManual`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

@@ -22,7 +22,7 @@ class CU41RechazosDeCotizacionTest extends BaseDeCumplimiento {
                 VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, ?::uuid, ?::date, ?, 100,
                         DATE '2026-11-10', now(), 'EVALUADA', now())
                 """;
-        assertThat(rechazaLaBase(medicion, null, "2026-11-10", "BCB")).contains("ck_opevaluif_con_cotizacion");
+        assertThat(rechazaLaBase(medicion, null, "2026-11-10", "BCB")).contains("R-UIF-22");
         assertThat(rechazaLaBase(medicion, UUID.randomUUID(), null, null)).contains("ck_opevaluif_con_cotizacion");
         assertThat(rechazaLaBase(medicion, UUID.randomUUID(), "2026-11-11", "BCB"))
                 .contains("ck_opevaluif_con_cotizacion");

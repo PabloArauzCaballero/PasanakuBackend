@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.tarifas.dominio.CotizacionManual;
 import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.dominio.TipoDeCambioOficial;
+import bo.aportaya.tarifas.dominio.puertos.DiasSinCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionManualRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio.Guardado;
@@ -40,8 +41,6 @@ public class CargarCotizacionManual {
 
     static final String FUENTE = "MANUAL";
     private static final CodigoError REINTENTO_DISTINTO = CodigoError.de(30, 7);
-    private static final CodigoError YA_HAY_OFICIAL = CodigoError.de(30, 8);
-    private static final CodigoError FECHA_NO_ADMITIDA = CodigoError.de(30, 9);
     private static final CodigoError MISMA_PERSONA = CodigoError.de(30, 10);
     private static final CodigoError NO_RESOLUBLE = CodigoError.de(30, 11);
     private static final CodigoError YA_HAY_UN_PEDIDO = CodigoError.de(30, 12);
@@ -65,6 +64,7 @@ public class CargarCotizacionManual {
     private final CotizacionManualRepositorio manuales;
     private final TipoDeCambioRepositorio catalogo;
     private final Reloj reloj;
+    private final DiaQueSeCarga dias;
     private final int vigenciaEnDias;
     private final BigDecimal desvioMaximo;
 
@@ -73,6 +73,7 @@ public class CargarCotizacionManual {
             CotizacionManualRepositorio manuales,
             TipoDeCambioRepositorio catalogo,
             Reloj reloj,
+            DiasSinCotizacion sinCotizacion,
             @Value("${aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias}") int vigenciaEnDias,
             @Value("${aportaya.tarifas.tipo-cambio.manual.desvio-maximo-porciento}") BigDecimal desvioMaximo) {
         if (desvioMaximo.signum() < 0) {
@@ -83,6 +84,7 @@ public class CargarCotizacionManual {
         this.manuales = manuales;
         this.catalogo = catalogo;
         this.reloj = reloj;
+        this.dias = new DiaQueSeCarga(manuales, catalogo, reloj, sinCotizacion, vigenciaEnDias);
         this.vigenciaEnDias = vigenciaEnDias;
     }
 
@@ -123,7 +125,7 @@ public class CargarCotizacionManual {
             if (nueva.corrige().isPresent()) {
                 exigirQueCorrijaLaVigente(dsl, nueva);
             } else {
-                exigirDiaSinCotizacion(dsl, nueva);
+                dias.exigirQueSeCargue(dsl, nueva.fecha());
             }
             if (manuales.agregar(dsl, nueva, clave)) {
                 return nueva;
@@ -134,24 +136,6 @@ public class CargarCotizacionManual {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             YA_HAY_UN_PEDIDO, "Ese dia ya tiene una cotizacion pedida o autorizada."));
         });
-    }
-
-    /** Una nueva: un dia reciente y sin oficial. Si ya hay una autorizada, se la corrige; no se carga otra al lado. */
-    private void exigirDiaSinCotizacion(DSLContext dsl, CotizacionManual nueva) {
-        LocalDate hoy = reloj.hoy();
-        if (nueva.fecha().isAfter(hoy) || nueva.fecha().isBefore(hoy.minusDays(vigenciaEnDias))) {
-            throw new ErrorDeNegocio(
-                    FECHA_NO_ADMITIDA,
-                    "Solo se carga la cotizacion de hoy o de los ultimos " + vigenciaEnDias + " dias.");
-        }
-        exigirSinOficial(dsl, nueva.fecha());
-        exigirSinAutorizada(dsl, nueva.fecha());
-    }
-
-    private void exigirSinAutorizada(DSLContext dsl, LocalDate dia) {
-        if (manuales.autorizadaDe(dsl, dia).isPresent()) {
-            throw new ErrorDeNegocio(YA_HAY_UN_PEDIDO, "Ese dia ya tiene una cotizacion autorizada: corregila.");
-        }
     }
 
     /**
@@ -179,8 +163,8 @@ public class CargarCotizacionManual {
                 return pedida;
             }
             if (pedida.corrige().isEmpty()) {
-                exigirSinOficial(dsl, pedida.fecha());
-                exigirSinAutorizada(dsl, pedida.fecha());
+                dias.exigirSinOficial(dsl, pedida.fecha());
+                dias.exigirSinAutorizada(dsl, pedida.fecha());
             }
             Optional<String> explicado = motivo.map(String::strip).filter(m -> !m.isEmpty());
             if (explicado.filter(m -> m.length() < 10).isPresent()) {
@@ -269,12 +253,6 @@ public class CargarCotizacionManual {
                         .divide(oficial.tasa(), 2, RoundingMode.HALF_EVEN));
         return new CargadaAMano(
                 c, desvio, desvio.map(d -> d.abs().compareTo(desvioMaximo) > 0).orElse(true));
-    }
-
-    private void exigirSinOficial(DSLContext dsl, LocalDate dia) {
-        if (ultimaOficial(dsl, dia).filter(o -> o.fecha().equals(dia)).isPresent()) {
-            throw new ErrorDeNegocio(YA_HAY_OFICIAL, "Ese dia ya tiene la cotizacion oficial: no hace falta cargarla.");
-        }
     }
 
     private Optional<TipoDeCambioOficial> ultimaOficial(DSLContext dsl, LocalDate hasta) {

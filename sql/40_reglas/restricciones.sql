@@ -2749,16 +2749,33 @@ ALTER TABLE operacion_evaluada_uif
       END);
 
 -- R-UIF-22 · una medición en otra moneda dice qué cotización usó: de qué día (nunca posterior a la operación) y de dónde salió.
--- NOT VALID: lo medido antes de esta regla queda como está; no se vuelve a calcular.
-ALTER TABLE operacion_evaluada_uif DROP CONSTRAINT IF EXISTS ck_opevaluif_con_cotizacion;
+-- La forma del dato la exige el CHECK; la obligación de traerla, el disparador, y solo al insertar o al pasar a EVALUADA: lo
+-- medido antes de esta regla queda como está y sigue admitiendo sus escrituras (el cotejo de la puesta al día).
 ALTER TABLE operacion_evaluada_uif DROP CONSTRAINT IF EXISTS ck_opevaluif_con_cotizacion;
 ALTER TABLE operacion_evaluada_uif
   ADD CONSTRAINT ck_opevaluif_con_cotizacion CHECK (
-      CASE WHEN estado = 'EVALUADA' AND moneda <> 'USD'
-           THEN cotizacion_id IS NOT NULL AND cotizacion_fecha IS NOT NULL AND cotizacion_fecha <= fecha_operacion
+      CASE WHEN cotizacion_id IS NULL
+           THEN cotizacion_fecha IS NULL AND cotizacion_fuente IS NULL
+           ELSE estado = 'EVALUADA' AND moneda <> 'USD' AND cotizacion_fecha IS NOT NULL AND cotizacion_fecha <= fecha_operacion
                 AND cotizacion_fuente IS NOT NULL AND cotizacion_fuente IN ('BCB', 'MANUAL')
-           ELSE cotizacion_id IS NULL AND cotizacion_fecha IS NULL AND cotizacion_fuente IS NULL
-      END) NOT VALID;
+      END);
+
+CREATE OR REPLACE FUNCTION fn_uif_exige_cotizacion() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'EVALUADA' AND NEW.moneda <> 'USD' AND NEW.cotizacion_id IS NULL THEN
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
+    ELSIF OLD.estado <> 'EVALUADA' OR OLD.cotizacion_id IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_opevaluif_exige_cotizacion ON operacion_evaluada_uif;
+CREATE TRIGGER tg_opevaluif_exige_cotizacion
+  BEFORE INSERT OR UPDATE ON operacion_evaluada_uif
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_exige_cotizacion();
 
 -- R-UIF-23 · si para el día de una operación hoy rige otra cotización (se corrigió, o llegó después), se vuelve a medir: se guardan las dos medidas, una vez por operación y
 -- cotización, y el formulario ya generado no se toca. En `registro_operacion_relevante`, `cotizacion_id` dice además cómo leer

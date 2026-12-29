@@ -69,7 +69,7 @@
 # CU-36 · Segmentar comercialmente y aplicar precio diferenciado
 #   AP-CU36-01  CRITERIO_INVALIDO      · el JSON no compila a expresion evaluable
 #   AP-CU30-08  YA_HAY_COTIZACION_OFICIAL · ese dia ya tiene la del BCB: no hace falta cargarla a mano
-#   AP-CU30-09  FECHA_NO_ADMITIDA      · futura, o tan vieja que ya no serviria
+#   AP-CU30-09  FECHA_NO_ADMITIDA      · futura, o mas vieja que la vigencia y sin operaciones esperando (o sin poder saberlo)
 #   AP-CU30-10  MISMA_PERSONA          · quien pidio la cotizacion no la resuelve (R-TAR-28)
 #   AP-CU30-11  PEDIDO_NO_RESOLUBLE    · no existe o ya lo resolvio otra persona
 #   AP-CU30-12  YA_HAY_UN_PEDIDO       · ese dia ya tiene una pedida o autorizada
@@ -868,7 +868,8 @@ paths:
       summary: Pedir que se cargue a mano la cotizacion de un dia que no tiene la oficial
       description: >-
         Queda PEDIDA y no rige hasta que OTRA persona la autoriza. Quien pide sale del token. Repetir la misma clave con el mismo
-        contenido devuelve el mismo pedido.
+        contenido devuelve el mismo pedido. Un dia mas viejo que la vigencia solo se admite si tiene operaciones esperando
+        medirse; se le pregunta a cumplimiento con el token de quien pide.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

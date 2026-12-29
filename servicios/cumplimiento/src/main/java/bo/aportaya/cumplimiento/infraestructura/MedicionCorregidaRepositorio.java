@@ -21,8 +21,8 @@ public class MedicionCorregidaRepositorio {
 
     /**
      * Las operaciones cuya medida ya no es la que corresponde a su dia: la cotizacion se corrigio, o la del dia (o la oficial) llego
-     * despues de medirlas. Asi la medida no depende de la hora en que se cargo. Mira solo los dias que toca una cotizacion cargada en
-     * los ultimos {@value #DIAS_QUE_MIRA} dias. Si la que rige vale lo mismo, no hay nada que volver a medir. Lo medido antes de
+     * despues de medirlas. Asi la medida no depende de la hora en que se cargo. Mira todos los dias que toca una cotizacion, sin
+     * importar cuando se cargo: una correccion que no se pudo aplicar a tiempo no se pierde. Si la que rige vale lo mismo, no hay nada que volver a medir. Lo medido antes de
      * guardar con que fila del catalogo se midio queda como esta.
      */
     private static final String POR_CORREGIR =
@@ -32,7 +32,7 @@ public class MedicionCorregidaRepositorio {
                 FROM (SELECT DISTINCT t.fecha + g AS dia
                         FROM catalogo.tipo_cambio t CROSS JOIN generate_series(0, ?) g
                        WHERE t.moneda_origen = 'USD' AND t.moneda_destino = 'BOB' AND t.fuente IN ('BCB', 'MANUAL')
-                         AND t.reemplazado_en IS NULL AND t.cargado_en > now() - make_interval(days => ?)) d
+                         AND t.reemplazado_en IS NULL) d
                 CROSS JOIN LATERAL (
                   SELECT c.tipo_cambio FROM catalogo.tipo_cambio c
                    WHERE c.moneda_origen = 'USD' AND c.moneda_destino = 'BOB' AND c.fuente IN ('BCB', 'MANUAL')
@@ -44,15 +44,12 @@ public class MedicionCorregidaRepositorio {
                  AND o.tipo_cambio_aplicado <> rige.tipo_cambio)
             """;
 
-    private static final int DIAS_QUE_MIRA = 30;
-
     /** Las personas con alguna, de la operacion mas vieja a la mas nueva. */
     public List<UUID> titularesPorCorregir(DSLContext dsl, int vigenciaEnDias, int limite) {
         return dsl.fetch(
                         POR_CORREGIR
                                 + "SELECT usuario_id FROM por_corregir GROUP BY usuario_id ORDER BY min(ocurrida_en), usuario_id LIMIT ?",
                         vigenciaEnDias,
-                        DIAS_QUE_MIRA,
                         vigenciaEnDias,
                         limite)
                 .map(f -> f.get(0, UUID.class));
@@ -64,7 +61,6 @@ public class MedicionCorregidaRepositorio {
                         POR_CORREGIR
                                 + "SELECT * FROM por_corregir WHERE usuario_id = ? ORDER BY ocurrida_en, secuencia",
                         vigenciaEnDias,
-                        DIAS_QUE_MIRA,
                         vigenciaEnDias,
                         usuarioId)
                 .map(OperacionEvaluadaRepositorio::medida);
@@ -72,11 +68,7 @@ public class MedicionCorregidaRepositorio {
 
     /** Cuantas siguen con la medida vieja: se vuelven a medir en la proxima corrida. */
     public int porVolverAMedir(DSLContext dsl, int vigenciaEnDias) {
-        return dsl.fetchOne(
-                        POR_CORREGIR + "SELECT count(*)::int FROM por_corregir",
-                        vigenciaEnDias,
-                        DIAS_QUE_MIRA,
-                        vigenciaEnDias)
+        return dsl.fetchOne(POR_CORREGIR + "SELECT count(*)::int FROM por_corregir", vigenciaEnDias, vigenciaEnDias)
                 .get(0, Integer.class);
     }
 

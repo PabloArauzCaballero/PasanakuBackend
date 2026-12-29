@@ -29,7 +29,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   'AP-CU30-07': 'Ese pedido ya se había enviado con otros datos. Actualizá la página y volvé a cargarlo.',
   'AP-CU30-08': 'Ese día ya tiene la cotización oficial: no hace falta cargarla.',
-  'AP-CU30-09': 'Solo se puede cargar la de hoy o la de los últimos días.',
+  'AP-CU30-09': 'Solo se puede cargar la de hoy, la de los últimos días o la de un día con operaciones esperando. Revisá la lista y probá de nuevo.',
   'AP-CU30-10': 'La pediste vos: la tiene que resolver otra persona de Tesorería.',
   'AP-CU30-11': 'Otra persona ya resolvió ese pedido. Actualizamos la lista.',
   'AP-CU30-12': 'Ese día ya tiene una cotización pedida o autorizada. Mirá la lista.',
