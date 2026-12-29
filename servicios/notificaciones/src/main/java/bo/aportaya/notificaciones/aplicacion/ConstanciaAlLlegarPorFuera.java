@@ -59,7 +59,7 @@ public class ConstanciaAlLlegarPorFuera implements CU83DespacharLote.RespaldoAlR
         }
         dsl.execute("SAVEPOINT constancia_por_fuera");
         try {
-            bandeja.avisoDe(dsl, envio.envioId()).ifPresent(aviso -> constancia(dsl, aviso));
+            bandeja.avisoDe(dsl, envio.envioId()).ifPresent(aviso -> constancia(dsl, envio, aviso));
             dsl.execute("RELEASE SAVEPOINT constancia_por_fuera");
         } catch (RuntimeException fallo) {
             dsl.execute("ROLLBACK TO SAVEPOINT constancia_por_fuera");
@@ -72,11 +72,22 @@ public class ConstanciaAlLlegarPorFuera implements CU83DespacharLote.RespaldoAlR
         respaldos.fallido(dsl, envio, ctx);
     }
 
+    /**
+     * Bloqueada por seguridad no corre ningun plazo, porque no puede entrar a responder. Un incidente con sus datos no le pide
+     * responder: si el correo lo acepto, se entero. El push no vale: ese telefono puede estar en otras manos.
+     */
+    private static boolean valePorFuera(String tipo, Canal canal, AccesoDeLaCuenta acceso) {
+        return acceso == AccesoDeLaCuenta.RESTRINGIDO
+                || acceso == AccesoDeLaCuenta.NINGUNO
+                        && canal == Canal.CORREO
+                        && ConstanciaDeAviso.INCIDENTE.equals(tipo);
+    }
+
     /** La clave es la de {@link AvisoPorTodosSusCanales#claveDelHecho}: tipo, expediente y persona. */
-    private void constancia(DSLContext dsl, BandejaAlAlcanceRepositorio.AvisoEnviado aviso) {
+    private void constancia(DSLContext dsl, EnCola envio, BandejaAlAlcanceRepositorio.AvisoEnviado aviso) {
         String[] clave = aviso.clave().split(":");
         String tipo = ConstanciaDeAviso.POR_AVISO.get(clave[0]);
-        if (tipo == null || bandeja.accesoDe(dsl, aviso.usuarioId()) != AccesoDeLaCuenta.RESTRINGIDO) {
+        if (tipo == null || !valePorFuera(tipo, envio.canal(), bandeja.accesoDe(dsl, aviso.usuarioId()))) {
             // No es de un expediente; o la constancia ya salio al guardarlo en la bandeja; o no puede entrar a
             // responder.
             return;

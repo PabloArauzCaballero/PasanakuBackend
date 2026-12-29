@@ -1,0 +1,48 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "listarAfectados",
+  "metodo": "get",
+  "ruta": "/cumplimiento/seguridad/incidentes/{incidenteId}/afectados/personas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "usuarioId": "e7e89faf-6775-4f9f-809d-00304f5e3f4e",
+            "avisadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "f60332ca-84c8-4a68-82cb-68a27acb8d32"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "f60332ca-84c8-4a68-82cb-68a27acb8d32"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "usuarioId": "e7e89faf-6775-4f9f-809d-00304f5e3f4e",
+            "avisadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "f60332ca-84c8-4a68-82cb-68a27acb8d32"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU55-04",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarAfectados-rechazo"
+      }
+    }
+  }
+}

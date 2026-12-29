@@ -129,7 +129,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 4.1.0   # 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
+  version: 4.2.0   # 4.2.0 = aviso a los afectados por un incidente (CU-55), aditivo. 4.1.0 = CU-52 y CU-53: nadie responde ni resuelve su propio reclamo (AP-CU52-16, AP-CU53-04). 4.0.0 = freno de un negocio (CU-143), INCOMPATIBLE: `evidencia` obligatoria y cuatro ojos en `resolverCribado`. 3.8.0 = listarMisReclamos (aditivo). 3.7.0 = consultarTitularDelReclamo (entre servicios) y el origen de las tareas. 3.5.0 = `listasSimuladas` en `Cribado` (CU-143, aditivo). 3.1.0 = formularios de operaciones (CU-41). 3.0.0 = E13 (R-UIF-15, incompatible): POST /uif/requerimientos/{id}/respuesta ya no responde el oficio, prepara la respuesta (prepararRespuestaDeRequerimiento, antes responderRequerimientoDeAutoridad); la aprueba otra persona en /respuesta/aprobacion. Su unico consumidor es el backoffice, que cambia en el mismo PR.
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -409,7 +409,7 @@ paths:
       operationId: listarIncidentesDeSeguridad   # CU-55 (backoffice carril A · H9)
       summary: Incidentes de seguridad, del detectado mas reciente al mas antiguo
       description: >-
-        Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.
+        Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige AUDITORIA_LEER o INCIDENTE_AFECTADOS_GESTIONAR.
       parameters:
         - name: estados
           in: query
@@ -432,7 +432,7 @@ paths:
           # AP-CU55-04 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin AUDITORIA_LEER
+          description: Sin AUDITORIA_LEER ni INCIDENTE_AFECTADOS_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
     post:
@@ -505,13 +505,11 @@ paths:
   /cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones:
     post:
       operationId: notificarTitulares        # CU-55
-      summary: Deja constancia de la notificacion a los titulares afectados
+      summary: Marca notificado un incidente que ya esta completo
       description: >-
-        Se notifica con lo que se sabe, sin esperar al numero final: un aviso tardio y
-        exacto le sirve menos a la persona afectada que uno a tiempo y aproximado.
-
-        Sobre un incidente que no afecto datos personales se rechaza: asustar a gente
-        sin motivo gasta la credibilidad del canal para cuando de verdad haga falta.
+        Con todos avisados, sin listas por confirmar y tantos como se declararon, el incidente queda notificado
+        solo. Si no, responde 422 y hay que usar pedirCierreDelAviso, que exige a dos personas. Repetirlo no cambia
+        nada.
       parameters:
         - name: incidenteId
           in: path
@@ -520,10 +518,293 @@ paths:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       responses:
         '204':
+          description: Notificacion cerrada
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 CIERRE_SIN_NOTIFICAR (no afecto datos personales) - AP-CU55-08 SIN_ENTREGAS
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados:
+    get:
+      operationId: consultarAvisoALosAfectados   # CU-55
+      summary: A cuantas personas afecto el incidente y a cuantas les llego el aviso
+      description: >-
+        Cantidades, nunca personas: las personas se piden aparte y dejan rastro. Exige RESPONSABLE_SEGURIDAD
+        u OFICIAL_CUMPLIMIENTO.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El estado del aviso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvisoALosAfectados' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 (el incidente no existe)
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: cargarAfectados           # CU-55
+      summary: Carga a quienes afecto el incidente, por identificador de persona
+      description: >-
+        Solo identificadores, nunca datos. No avisa a nadie: la tiene que confirmar otra persona. Hay una sola
+        lista por confirmar a la vez y nadie figura dos veces en el mismo incidente. Si aparecen mas afectados,
+        se carga otra lista.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeAfectados' }
+      responses:
+        '201':
+          description: Lista cargada, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeAfectados' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-05 LISTA_DE_AFECTADOS_INVALIDA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/{listaId}/resolucion:
+    post:
+      operationId: resolverListaDeAfectados  # CU-55
+      summary: Confirma la lista y manda los avisos, o la descarta
+      description: >-
+        Confirma una persona distinta de la que cargo la lista (R-SEG-34). Al confirmar sale un aviso por
+        persona y no se puede deshacer. Descartar no avisa a nadie y lo puede hacer tambien quien la cargo.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: listaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionDeAfectados' }
+      responses:
+        '204':
+          description: Lista resuelta
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-06 LISTA_YA_RESUELTA - AP-CU55-07 MISMA_PERSONA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/estimacion:
+    post:
+      operationId: estimarAfectados          # CU-55
+      summary: Cambia cuantas personas se cree que afecto el incidente
+      description: >-
+        La cantidad cambia mientras se investiga. La anterior no se pisa: vale la ultima. Subirla vale en el momento;
+        bajarla espera a que la confirme otra persona (R-SEG-34).
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeEstimacion' }
+      responses:
+        '204':
+          description: Estimacion guardada; si baja la cantidad, a la espera de otra persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-11 ESTIMACION_INVALIDA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/estimacion/{estimacionId}/resolucion:
+    post:
+      operationId: resolverEstimacion        # CU-55
+      summary: Confirma o descarta una estimacion que baja la cantidad
+      description: >-
+        Confirma una persona distinta de la que la pidio, y solo si la cantidad sigue siendo la misma. Descartar la puede
+        hacer tambien quien la pidio. Las dos decisiones quedan en la bitacora.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: estimacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionDeAfectados' }
+      responses:
+        '204':
+          description: Estimacion resuelta
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-11 ESTIMACION_INVALIDA
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre:
+    post:
+      operationId: pedirCierreDelAviso       # CU-55
+      summary: Pide dar por terminado el aviso cuando los numeros no cierran solos
+      description: >-
+        Para cuando a alguien no se le pudo avisar, o los afectados de las listas no son tantos como los declarados.
+        No cierra nada: guarda el motivo y los numeros del momento, y lo tiene que confirmar otra persona (R-SEG-34).
+        No se acepta con avisos en camino ni con una lista sin confirmar.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoDeCierreDelAviso' }
+      responses:
+        '204':
+          description: Pedido guardado, a la espera de otra persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-08 SIN_ENTREGAS - AP-CU55-10 CIERRE_INVALIDO
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/cierre/{cierreId}/resolucion:
+    post:
+      operationId: resolverCierreDelAviso    # CU-55
+      summary: Confirma el cierre y marca notificado el incidente, o lo descarta
+      description: >-
+        Confirma una persona distinta de la que lo pidio, y solo si los numeros siguen siendo los mismos. Descartar no
+        cambia el incidente y lo puede hacer tambien quien lo pidio. Las dos decisiones quedan en la bitacora.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: cierreId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionDeAfectados' }
+      responses:
+        '204':
+          description: Pedido resuelto
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU55-03 - AP-CU55-07 MISMA_PERSONA - AP-CU55-10 CIERRE_INVALIDO
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/personas:
+    get:
+      operationId: listarAfectados           # CU-55
+      summary: Quienes estan en cada situacion, por identificador
+      description: >-
+        Para revisar la lista antes de confirmarla y para ver a quien no le llego. Cada persona devuelta deja
+        su rastro de lectura (regla 90.2.7).
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: situacion
+          in: query
+          required: true
+          schema: { type: string, enum: [POR_CONFIRMAR, EN_CAMINO, SIN_ENTREGAR, AVISADO, POR_OTRO_MEDIO] }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nadie)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAfectados' }
+        '422':
+          # AP-CU55-04 FILTRO_DE_LISTADO_INVALIDO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cumplimiento/seguridad/incidentes/{incidenteId}/afectados/personas/{usuarioId}/aviso-por-otro-medio:
+    post:
+      operationId: registrarAvisoPorOtroMedio   # CU-55
+      summary: Deja constancia de que a un afectado se le aviso por otro medio
+      description: >-
+        Para quien no tiene como recibirlo por la app ni por correo. Queda quien lo hizo (la sesion), cuando y como.
+        Solo para quien ya figura «no le llego». Se cuenta aparte de los automaticos, no se puede cambiar y no cierra el
+        aviso: eso lo confirma otra persona.
+      parameters:
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AvisoPorOtroMedio' }
+      responses:
+        '204':
           description: Constancia registrada
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU55-03 CIERRE_SIN_NOTIFICAR
+          # AP-CU55-03 - AP-CU55-09 AVISO_A_MANO_INVALIDO
+        '403':
+          description: Sin RESPONSABLE_SEGURIDAD ni OFICIAL_CUMPLIMIENTO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2590,7 +2871,147 @@ components:
         plazoReporte: { type: string, format: date-time }
         reportadoAlOrganismoEn: { type: string, format: date-time }
         notificadoATitularesEn: { type: string, format: date-time }
+        aviso: { $ref: '#/components/schemas/SituacionDelAviso' }
         estado: { type: string, enum: [DETECTADO, EN_CONTENCION, CONTENIDO, ERRADICADO, CERRADO] }
+    SituacionDelAviso:
+      type: string
+      description: >-
+        Como va el aviso a los titulares, contado persona por persona. SIN_CONSTANCIA es un incidente que se marco
+        notificado sin decir a quien: no hay prueba de que alguien se haya enterado. NUMEROS_DISTINTOS es que les
+        llego a todos los de las listas, pero no son tantos como los declarados.
+      enum: [NO_CORRESPONDE, SIN_LISTA, POR_CONFIRMAR, AVISANDO, AVISADO, CON_FALLIDOS, NUMEROS_DISTINTOS, SIN_CONSTANCIA]
+    AvisoALosAfectados:
+      type: object
+      additionalProperties: false
+      required: [incidenteId, codigo, situacion, declarados, afectados, avisados, avisadosPorOtroMedio, enCamino, sinEntregar, sePuedeCerrar, estimaciones]
+      properties:
+        incidenteId: { type: string, format: uuid }
+        codigo: { type: string }
+        situacion: { $ref: '#/components/schemas/SituacionDelAviso' }
+        declarados: { type: integer, description: Cuantas se dijo que afecto. Vale la ultima estimacion }
+        afectados: { type: integer, description: Personas en listas confirmadas }
+        avisados: { type: integer, description: Con el aviso guardado donde lo pueden leer }
+        avisadosPorOtroMedio: { type: integer, description: Sin constancia automatica y con aviso registrado por una persona }
+        enCamino: { type: integer }
+        sinEntregar: { type: integer, description: Pasado el tiempo de espera sin constancia }
+        notificadoEn: { type: string, format: date-time }
+        sePuedeCerrar: { type: boolean, description: Que se puede pedir el cierre, no que se cierre solo }
+        cierre: { $ref: '#/components/schemas/CierreDelAviso' }
+        estimaciones:
+          type: array
+          description: Como cambio la cantidad, de la mas nueva a la mas vieja (hasta 50)
+          maxItems: 50
+          items: { $ref: '#/components/schemas/EstimacionDeAfectados' }
+        listaPorConfirmar: { $ref: '#/components/schemas/ListaDeAfectados' }
+    CierreDelAviso:
+      type: object
+      description: >-
+        El pedido que espera a otra persona o, si el incidente ya esta notificado, el que lo cerro. Los numeros son los
+        del momento del pedido.
+      additionalProperties: false
+      required: [cierreId, declarados, afectados, avisados, sinAvisar, motivo, pedidoPor, pedidoEn, loPuedeConfirmar]
+      properties:
+        cierreId: { type: string, format: uuid }
+        declarados: { type: integer }
+        afectados: { type: integer }
+        avisados: { type: integer, description: Por la app, por correo o por otro medio }
+        sinAvisar: { type: integer }
+        motivo: { type: string }
+        pedidoPor: { type: string, format: uuid }
+        pedidoEn: { type: string, format: date-time }
+        loPuedeConfirmar: { type: boolean, description: Falso para quien lo pidio o registro un aviso por otro medio }
+    EstimacionDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [estimacionId, anterior, cantidad, motivo, estado, pedidaPor, pedidaEn, laPuedeConfirmar]
+      properties:
+        estimacionId: { type: string, format: uuid }
+        anterior: { type: integer }
+        cantidad: { type: integer }
+        motivo: { type: string }
+        estado: { type: string, enum: [PEDIDA, APLICADA, DESCARTADA] }
+        pedidaPor: { type: string, format: uuid }
+        pedidaEn: { type: string, format: date-time }
+        laPuedeConfirmar: { type: boolean, description: Solo si esta PEDIDA y la pidio otra persona }
+    EntradaDeEstimacion:
+      type: object
+      additionalProperties: false
+      required: [cantidad, motivo]
+      properties:
+        cantidad: { type: integer, minimum: 1, maximum: 10000000 }
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Sin nombres ni datos de personas }
+    PedidoDeCierreDelAviso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, description: Sin nombres ni datos de personas }
+    ListaDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [listaId, cantidad, datos, cargadaPor, cargadaEn, laPuedeConfirmar]
+      properties:
+        datos: { $ref: '#/components/schemas/TiposDeDato' }
+        desde: { type: string, format: date }
+        listaId: { type: string, format: uuid }
+        cantidad: { type: integer }
+        cargadaPor: { type: string, format: uuid }
+        cargadaEn: { type: string, format: date-time }
+        laPuedeConfirmar: { type: boolean, description: Falso para quien la cargo }
+    TiposDeDato:
+      type: array
+      description: Que tipos de datos se alcanzaron, nunca su valor. Es lo que lee la persona
+      minItems: 1
+      maxItems: 7
+      items: { $ref: '#/components/schemas/TipoDeDato' }
+    TipoDeDato:
+      type: string
+      enum: [NOMBRE, CONTACTO, DOCUMENTO, FOTOS, CUENTA_BANCARIA, MOVIMIENTOS, CONTRASENA]
+    AvisoPorOtroMedio:
+      type: object
+      additionalProperties: false
+      required: [medio, cuando]
+      properties:
+        medio: { $ref: '#/components/schemas/MedioDeAviso' }
+        cuando: { type: string, format: date-time }
+    MedioDeAviso:
+      type: string
+      enum: [LLAMADA, EN_PERSONA, CARTA]
+    EntradaDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds, datos]
+      properties:
+        datos: { $ref: '#/components/schemas/TiposDeDato' }
+        desde: { type: string, format: date, description: Desde cuando estuvieron expuestos. Falta si no se sabe }
+        usuarioIds:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items: { type: string, format: uuid }
+    ResolucionDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [CONFIRMAR, DESCARTAR] }
+    PaginaDeAfectados:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AfectadoEnLista' }
+        proximoDespuesDe: { type: string, format: uuid }
+    AfectadoEnLista:
+      type: object
+      additionalProperties: false
+      required: [usuarioId]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        avisadoEn: { type: string, format: date-time }
+        porOtroMedio: { $ref: '#/components/schemas/AvisoPorOtroMedio' }
     PaginaDePruebasDeContinuidad:
       type: object
       additionalProperties: false

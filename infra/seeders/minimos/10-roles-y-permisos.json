@@ -1611,6 +1611,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "INCIDENTE_AFECTADOS_GESTIONAR",
+          "descripcion": "Cargar y confirmar a quiénes afectó un incidente de seguridad, y seguir su aviso (CU-55)",
+          "recurso": "incidente_seguridad",
+          "accion": "GESTIONAR_AFECTADOS",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "INCIDENTE_TITULARES_NOTIFICAR",
           "descripcion": "Avisar a las personas afectadas por un incidente de seguridad",
           "recurso": "incidente_seguridad",
@@ -5334,6 +5343,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "INCIDENTE_TITULARES_NOTIFICAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_AFECTADOS_GESTIONAR"
           }
         },
         {

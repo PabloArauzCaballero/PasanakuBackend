@@ -4,6 +4,7 @@ import { requiereAlguno } from './compartido/acceso'
 import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
 import { rutasDeCoincidencias } from './coincidencias/coincidencias.routes'
 import { rutasDeDescargos } from './descargos/descargos.routes'
+import { rutasDeIncidentes } from './incidentes/incidentes.routes'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
 const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.find((e) => e.ruta === `/cumplimiento/${ruta}`)?.codigos ?? ['__sin_entrada__']))
@@ -167,12 +168,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./colas/pantalla-de-eventos').then((m) => m.PantallaDeEventos),
     title: 'Eventos de riesgo operativo · AportaYa',
   },
-  {
-    path: 'seguridad/incidentes',
-    canMatch: [guardiaDe('seguridad/incidentes')],
-    loadComponent: () => import('./colas/pantalla-de-incidentes').then((m) => m.PantallaDeIncidentes),
-    title: 'Incidentes de seguridad · AportaYa',
-  },
+  ...rutasDeIncidentes(guardiaDe('seguridad/incidentes')),
   {
     path: 'reclamos/:reclamoId',
     loadComponent: () => import('./reclamos/contenedor-de-reclamo').then((m) => m.ContenedorDeReclamo),

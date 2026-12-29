@@ -237,6 +237,8 @@ ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN decision DROP NOT N
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN hallazgos DROP NOT NULL;
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN reporte_operacion_sospechosa_id DROP NOT NULL;
 ALTER TABLE cumplimiento.caso_investigacion_lft ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE cumplimiento.cierre_aviso_incidente ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE cumplimiento.cierre_aviso_incidente ALTER COLUMN resuelto_por DROP NOT NULL;
 ALTER TABLE cumplimiento.coincidencia_lista ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.coincidencia_lista ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_adhesion ALTER COLUMN aprobado_por DROP NOT NULL;
@@ -292,6 +294,8 @@ ALTER TABLE cumplimiento.entorno_prueba_regulado ALTER COLUMN moneda DROP NOT NU
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN enviado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN numero_constancia DROP NOT NULL;
 ALTER TABLE cumplimiento.envio_regulatorio ALTER COLUMN respuesta DROP NOT NULL;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE cumplimiento.estimacion_afectados_incidente ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_riesgo_producto ALTER COLUMN fecha_aprobacion DROP NOT NULL;
 ALTER TABLE cumplimiento.evaluacion_tercero ALTER COLUMN acciones_requeridas DROP NOT NULL;
@@ -314,6 +318,9 @@ ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN fecha_resolucion DROP NO
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN monto_resarcido DROP NOT NULL;
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN numero_expediente DROP NOT NULL;
 ALTER TABLE cumplimiento.instancia_reclamo ALTER COLUMN resolucion DROP NOT NULL;
+ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN datos_desde DROP NOT NULL;
+ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE cumplimiento.lista_afectados_incidente ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE cumplimiento.matriz_riesgo_lft ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.matriz_riesgo_lft ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE cumplimiento.observacion_regulatoria ALTER COLUMN envio_regulatorio_id DROP NOT NULL;
@@ -398,6 +405,10 @@ ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN resuelta_en DROP NOT NULL
 ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN tomada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN tomada_por DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_en DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_medio DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_a_mano_por DROP NOT NULL;
+ALTER TABLE cumplimiento.titular_afectado ALTER COLUMN avisado_en DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN comentario DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN confirmada_en DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN ip_confirmacion DROP NOT NULL;

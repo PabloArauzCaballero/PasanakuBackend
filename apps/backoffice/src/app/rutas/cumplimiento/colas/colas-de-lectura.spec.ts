@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { Bandeja } from '../compartido/bandeja-por-cursor'
-import { asentar, bandejaDe, filasDe, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
+import { asentar, bandejaDe, boton, filasDe, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
 import { PantallaDeActas } from './pantalla-de-actas'
 import { PantallaDeEventos } from './pantalla-de-eventos'
 import { PantallaDeIncidentes } from './pantalla-de-incidentes'
@@ -93,6 +94,16 @@ describe('PantallaDeIncidentes · CU-55 listarIncidentesDeSeguridad', () => {
     const pantalla = fixture.componentInstance as unknown as { celda: (i: typeof INCIDENTE, c: string) => unknown }
     expect(pantalla.celda(INCIDENTE, 'reportadoAlOrganismoEn')).toBe('Sin reportar')
     expect(pantalla.celda(INCIDENTE, 'plazoReporte')).toBe('2 oct 2026, 08:00 (La Paz)')
+  })
+  it('dice cómo va el aviso a los afectados; el detalle lo abre Seguridad y Cumplimiento, no Auditoría', async () => {
+    for (const [rol, puede] of [['RESPONSABLE_SEGURIDAD', true], ['OFICIAL_CUMPLIMIENTO', true], ['AUDITOR_INTERNO', false]] as const) {
+      TestBed.resetTestingModule()
+      const { fixture, http } = montar(PantallaDeIncidentes, ['AUDITORIA_LEER'], rol)
+      http.expectOne((r) => r.url === URL).flush({ items: [{ ...INCIDENTE, aviso: 'SIN_CONSTANCIA' }] })
+      await asentar(fixture)
+      expect(textoDe(fixture)).toContain('Sin constancia de aviso')
+      expect(boton(fixture, 'Ver') !== undefined, rol).toBe(puede)
+    }
   })
   it('límite: vacío', async () => {
     const vacio = montar(PantallaDeIncidentes, ['AUDITORIA_LEER'])

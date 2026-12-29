@@ -501,6 +501,48 @@ notificación a los titulares— y hay que poder demostrar cuál regía ese día
 
 ---
 
+### `ListaAfectadosIncidente` / `lista_afectados_incidente` y `TitularAfectado` / `titular_afectado`
+
+**Qué son.** A quiénes afectó un incidente: la lista que cargó Seguridad y, por cada persona, cuándo se le guardó el aviso.
+
+**Para qué sirven (negocio).** «Notificamos a los titulares» tiene que poder demostrarse persona por persona. La lista guarda
+identificadores, nunca nombres ni contactos. La carga alguien y la confirma **otra** persona: un error asusta a gente que no tuvo
+nada que ver, o deja sin avisar a quien sí.
+
+**Por qué deben existir.** Sin ellas «notificado» era una marca que ponía una persona, sin decir a quién se avisó. Ahora sale de
+contar constancias: `avisado_en` se escribe cuando `notificaciones` confirma que el aviso quedó guardado, y no se mueve más.
+
+La lista dice además qué **tipos** de datos se alcanzaron (nunca el valor) y desde cuándo, si se sabe: es lo que lee la persona, y
+lo confirman las mismas dos personas. A quien no se le pudo avisar por la app ni por correo se le avisa por otro medio:
+`avisado_a_mano_*` guarda quién lo hizo, cuándo y cómo, y se cuenta aparte.
+
+---
+
+### `EstimacionAfectadosIncidente` / `estimacion_afectados_incidente`
+
+**Qué es.** Cada vez que cambia cuántas personas se cree que afectó un incidente: cuántas eran, cuántas son ahora, por qué, quién lo
+dijo y cuándo.
+
+**Para qué sirve (negocio).** Mientras se investiga, la cantidad cambia. La primera, la de `incidente_seguridad.usuarios_afectados`,
+no se pisa: se agrega una estimación y vale la última aplicada. Subirla la puede hacer una persona; **bajarla pide dos**.
+
+**Por qué debe existir.** De ese número depende que un incidente quede notificado: bajarlo a solas sería una forma de cerrarlo sin
+avisar a todos.
+
+---
+
+### `CierreAvisoIncidente` / `cierre_aviso_incidente`
+
+**Qué es.** El pedido de dar por terminado el aviso de un incidente cuando los números no cierran solos: a alguien no se le pudo
+avisar, o se declararon más o menos afectados de los que hay en las listas.
+
+**Para qué sirve (negocio).** Lo pide una persona con el motivo escrito y lo confirma **otra**, las dos con los mismos números a la
+vista: `declarados`, `afectados`, `avisados` y `sin_avisar` son los del momento del pedido. Si cambian, hay que pedirlo de nuevo.
+
+**Por qué debe existir.** Sin ella, un incidente declarado con 500 afectados y una lista de una persona quedaba notificado solo.
+
+---
+
 ### `PlanContinuidad` / `plan_continuidad` y `PruebaContinuidad` / `prueba_continuidad`
 
 **Qué son.** Los planes de continuidad por proceso crítico y la evidencia de que se
