@@ -156,7 +156,8 @@ public class BitacoraRepositorio {
                    AND (?::timestamptz IS NULL OR (fecha_hora, id) < (?::timestamptz, ?::uuid))
                    AND (?::boolean
                         OR NOT (reservada
-                                OR entidad IN ('cribado_contraparte', 'requerimiento_autoridad', 'evaluacion_de_limites')
+                                OR entidad IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas',
+                                           'requerimiento_autoridad', 'evaluacion_de_limites')
                                 OR coalesce(motivo, '') = 'Cumplimiento elevo la debida diligencia'))
                  ORDER BY fecha_hora DESC, id DESC
                  LIMIT ?
@@ -190,7 +191,8 @@ public class BitacoraRepositorio {
                  WHERE id = ?
                    AND (?::boolean
                         OR NOT (reservada
-                                OR entidad IN ('cribado_contraparte', 'requerimiento_autoridad', 'evaluacion_de_limites')
+                                OR entidad IN ('cribado_contraparte', 'freno_de_salidas', 'control_de_personas',
+                                           'requerimiento_autoridad', 'evaluacion_de_limites')
                                 OR coalesce(motivo, '') = 'Cumplimiento elevo la debida diligencia'))
                  LIMIT 1
                 """,

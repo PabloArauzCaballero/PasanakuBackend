@@ -199,13 +199,13 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
                     actor);
             var consulta = new ConsultarBitacora(new Datos(dsl), new BitacoraRepositorio(), new ObjectMapper());
             var pagina = transaccion.execute(
-                    t -> consulta.listar(entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8"));
+                    t -> consulta.listar(entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", true));
             var enLista = pagina.getItems().stream()
                     .filter(e -> evento.equals(e.getId()))
                     .findFirst()
                     .orElseThrow();
             var porId = transaccion
-                    .execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8"))
+                    .execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", true))
                     .orElseThrow();
             for (var fila : java.util.List.of(enLista, porId)) {
                 assertThat(fila.getHashRegistro()).isNotBlank();
@@ -218,8 +218,16 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
             }
             assertThat(transaccion
                             .execute(t -> consulta.listar(
-                                    null, null, actor, null, null, 100, null, null, contexto(), "10.0.0.8"))
+                                    null, null, actor, null, null, 100, null, null, contexto(), "10.0.0.8", true))
                             .getItems())
+                    .isEmpty();
+            // Sin el permiso de lo reservado la fila no aparece, aunque quien la escribio no le haya puesto la marca.
+            assertThat(transaccion
+                            .execute(t -> consulta.listar(
+                                    entidad, null, null, null, null, 100, null, null, contexto(), "10.0.0.8", false))
+                            .getItems())
+                    .isEmpty();
+            assertThat(transaccion.execute(t -> consulta.buscarPorId(evento, contexto(), "10.0.0.8", false)))
                     .isEmpty();
         }
     }
