@@ -307,6 +307,30 @@ vale para siempre.
 
 *Fuente: GU-16 (decisión de Pablo, P-9), CU-135.*
 
+### `ExcepcionSegregacion` / `excepcion_segregacion`
+
+**Qué es.** El pedido de que una persona reúna por un plazo corto un rol que completa un par incompatible que admite excepción.
+
+**Para qué sirve (negocio).** Cubrir una ausencia o una urgencia sin apagar la segregación de funciones: lo pide una persona, lo aprueba otra y vence solo.
+
+**Por qué debe existir.** Sin esta fila, la única salida ante una urgencia sería tocar los accesos a mano, sin plazo ni segunda firma.
+
+**A nivel de sistema.** Quien aprueba no es quien pidió ni quien recibe, y el plazo no pasa de 24 horas (valor provisorio, D-4). La base solo deja escribir la asignación que forma el par si hay una fila `APROBADA` y vigente para esa persona y ese rol, y la asignación no dura más que ella. Los pares con `admite_excepcion = false` no se juntan nunca.
+
+*Fuente: ADR-095, E13 H1.S2.M4.*
+
+### `DecisionDeAcceso` / `decision_de_acceso`
+
+**Qué es.** La marca de que una decisión del dueño sobre quién hace qué ya se aplicó en esta base.
+
+**Para qué sirve (negocio).** Que una tarea quitada a un cargo no vuelva sola con la siguiente siembra, aunque después falte gente en el cargo que la recibió.
+
+**Por qué debe existir.** La siembra vuelve a declarar las concesiones en cada corrida; sin recordar que la decisión se aplicó, las devolvería.
+
+**A nivel de sistema.** La escribe solo la siembra, una fila por decisión. Con la fila puesta, la base ignora la concesión que la siembra intente reponer y rechaza cualquier otra. No se borra: deshacer una decisión es un procedimiento manual de `docs/operacion`.
+
+*Fuente: decisión del dueño, 2026-12-27.*
+
 ### `CuentaServicio` / `cuenta_servicio`
 
 **Qué es.** El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.
@@ -338,7 +362,7 @@ vale para siempre.
 
 **Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
 
-**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. El código lleva en `proposito_operacion` y `huella_operacion` para qué se pidió, y confirma solo eso. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
 
 *Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
 

@@ -48,3 +48,17 @@ Segunda vuelta (pedidos de la coordinadora: movimientos, botón desde el grupo, 
   app test:front          2702 en verde · test:a11y 36 · test:goldens 546
   regenerar.sh            sin divergencia
   verificadores           rc=0
+
+Tercera vuelta (sexta unida + cuatro arreglos)
+  gradle nucleo, grupos, aportes, auditoria (test, webTest, integrationTest, contractTest)  BUILD SUCCESSFUL 32m
+  testBarrido                  BUILD SUCCESSFUL
+  CU69PendientesTest           3, 0 fallas
+  sql/aplicar.sql              rc=0 · prueba_humo 198 OK (111 tablas selladas)
+  app test:front               2789, All tests passed
+  backoffice (prueba nueva)    1 passed
+  verificadores boveda y seguridad en verde tras corregir cifras; regenerar --rapido sin divergencia
+
+Sobre 3dd96297dc
+  SalidasDeDineroContratoTest  5, 0 fallas
+  app test:a11y                36 · test:goldens 546, todo en verde
+  backoffice test:front        359 archivos, 2646 passed · test:a11y 56 archivos, 126 passed

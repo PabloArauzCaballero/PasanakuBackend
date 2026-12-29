@@ -38,6 +38,30 @@ public final class ReemplazoDeExpedientes {
                 .execute();
     }
 
+    /**
+     * Anulado por dos personas (R-GAR-32), sin motivo de lista cerrada: no dice que la cuota se deba de otra forma, asi que
+     * no se reemplaza (supuesto a confirmar).
+     */
+    public void anularAMano(
+            DSLContext dsl,
+            Expediente expediente,
+            String estadoActual,
+            String motivo,
+            UUID quien,
+            OffsetDateTime ahora) {
+        new ExpedienteRepositorio()
+                .registrarTransicion(
+                        dsl,
+                        expediente.id(),
+                        estadoActual,
+                        EstadoDelExpediente.ANULADO_POR_ERROR,
+                        motivo,
+                        expediente.montoInvolucrado(),
+                        quien,
+                        false,
+                        ahora);
+    }
+
     /** Lo ultimo de su historial es una anulacion con motivo. Los cerrados por descargo o resolucion, y los anulados de antes, no. */
     public boolean sePuedeReemplazar(DSLContext dsl, UUID expedienteId) {
         return !dsl.fetch(

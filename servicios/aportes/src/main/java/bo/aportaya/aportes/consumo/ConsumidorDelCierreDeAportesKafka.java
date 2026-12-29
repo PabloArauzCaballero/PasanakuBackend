@@ -2,6 +2,7 @@ package bo.aportaya.aportes.consumo;
 
 import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre;
 import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre.AporteCerrado;
+import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre.ReembolsoAplicado;
 import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre.ReembolsoRechazado;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -52,6 +53,25 @@ public class ConsumidorDelCierreDeAportesKafka {
                     aviso.reembolsoId(),
                     aviso.motivo());
         }
+    }
+
+    @KafkaListener(
+            topics = "aportaya.nucleo_financiero.reembolso_aplicado",
+            groupId = "${spring.application.name}-reembolsos-aplicados")
+    public void alAplicarse(ConsumerRecord<String, String> registro) {
+        ReembolsoAplicado aviso = aplicado(registro);
+        if (seguir.aplicado(aviso)) {
+            BITACORA.info("reembolso {} confirmado por el libro", aviso.reembolsoId());
+        }
+    }
+
+    static ReembolsoAplicado aplicado(ConsumerRecord<String, String> registro) {
+        JsonNode cuerpo = cuerpo(registro);
+        return new ReembolsoAplicado(
+                UUID.fromString(cabecera(registro, "event_id")),
+                UUID.fromString(cabecera(registro, "correlation_id")),
+                uuid(cuerpo, "reembolsoId"),
+                uuid(cuerpo, "pagoId"));
     }
 
     static AporteCerrado cerrado(ConsumerRecord<String, String> registro) {

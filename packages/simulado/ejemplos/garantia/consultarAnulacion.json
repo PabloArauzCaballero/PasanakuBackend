@@ -1,0 +1,59 @@
+{
+  "servicio": "garantia",
+  "operacion": "consultarAnulacion",
+  "metodo": "get",
+  "ruta": "/incumplimientos/{expedienteId}/anulacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "e441cd9a-2a09-443e-8e48-49a40e4b51d8",
+        "anulado": true,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "9106efe1-579c-4375-869a-4c94e8a39356",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": true
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "e441cd9a-2a09-443e-8e48-49a40e4b51d8",
+        "anulado": false,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "9106efe1-579c-4375-869a-4c94e8a39356",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": false
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "e441cd9a-2a09-443e-8e48-49a40e4b51d8",
+        "anulado": true,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "9106efe1-579c-4375-869a-4c94e8a39356",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": true
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU25-02",
+        "mensaje": "Sin aviso probado",
+        "detalle": {},
+        "trazaId": "traza-consultarAnulacion-rechazo"
+      }
+    }
+  }
+}

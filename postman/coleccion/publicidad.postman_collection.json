@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · publicidad",
-    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**138 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**139 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -8440,6 +8440,104 @@
       ]
     },
     {
+      "name": "reclamarEntregaDeVenta · El negocio dice que entrego y quien compro no dio su codigo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/socios/:socioId/ventas/:compraId/reclamo-de-entrega",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "socios",
+            ":socioId",
+            "ventas",
+            ":compraId",
+            "reclamo-de-entrega"
+          ],
+          "variable": [
+            {
+              "key": "socioId",
+              "value": "{{socioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "compraId",
+              "value": "{{compraId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El negocio dice que entrego y quien compro no dio su codigo\n\nPORTAL_SOCIO con rol ADMIN o VENTAS en ese socio. Solo sobre una venta retenida. Primero `nucleo-financiero` congela la retencion (con el reclamo abierto no vence y la persona no puede cancelar) y recien despues se avisa. No paga nada: paga o devuelve la decision que confirman dos personas en soporte, o el codigo de la persona. Uno por compra: repetirlo devuelve el mismo. Si nucleo no responde, 503 y se reintenta.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `reclamarEntregaDeVenta` |\n| **Ruta** | `POST /api/v1/socios/{socioId}/ventas/{compraId}/reclamo-de-entrega` |\n| **Permiso** | `PORTAL_SOCIO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `422`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU162-08` | Ya no admite reclamo |\n| `AP-CU162-09` | Sin calendario |\n| `AP-CU167-06` | Rol insuficiente |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 422, 503];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "listarSucursalesDelPortal · Todas las sucursales del negocio, activas e inactivas (cualquier rol del socio)",
       "request": {
         "method": "GET",
@@ -11319,7 +11417,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:posicion",
+          "raw": "{{base_url}}{{prefijo_api}}/paginas-de-enlaces/publicas/:codigo/bloques/:bloqueId",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
@@ -11328,7 +11426,7 @@
             "publicas",
             ":codigo",
             "bloques",
-            ":posicion"
+            ":bloqueId"
           ],
           "variable": [
             {
@@ -11337,13 +11435,13 @@
               "description": "Identificador; se encadena desde una peticion anterior."
             },
             {
-              "key": "posicion",
-              "value": "{{posicion}}",
+              "key": "bloqueId",
+              "value": "{{bloqueId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
             }
           ]
         },
-        "description": "## Redirige al destino publicado de un bloque\n\nSIN sesion. 302 y sin cache; nunca recibe una direccion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `abrirBloqueDePagina` |\n| **Ruta** | `GET /api/v1/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `302`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Redirige al destino publicado de un bloque\n\nSIN sesion. 302 y sin cache; nunca recibe una direccion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `abrirBloqueDePagina` |\n| **Ruta** | `GET /api/v1/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `302`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -11600,6 +11698,10 @@
       "value": ""
     },
     {
+      "key": "bloqueId",
+      "value": ""
+    },
+    {
       "key": "campanaId",
       "value": ""
     },
@@ -11721,10 +11823,6 @@
     },
     {
       "key": "piezaId",
-      "value": ""
-    },
-    {
-      "key": "posicion",
       "value": ""
     },
     {

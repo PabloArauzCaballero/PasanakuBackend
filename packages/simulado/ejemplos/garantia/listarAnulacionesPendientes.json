@@ -1,0 +1,72 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarAnulacionesPendientes",
+  "metodo": "get",
+  "ruta": "/incumplimientos/anulaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "980a15e9-d08d-4a3f-8887-7fd668978028",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "severidad": "severidad",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "esMia": true
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "980a15e9-d08d-4a3f-8887-7fd668978028",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "severidad": "severidad",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "propuestaEn": "2026-01-15T10:30:00Z",
+            "esMia": true
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU25-18",
+        "mensaje": "La operación fue rechazada por la regla AP-CU25-18.",
+        "detalle": {},
+        "trazaId": "traza-listarAnulacionesPendientes-rechazo"
+      }
+    }
+  }
+}

@@ -167,6 +167,8 @@ DE_DESARROLLO = {
     "CUMPLIMIENTO_SERVICIO_TELEFONO": "",
     "CUMPLIMIENTO_SERVICIO_CLAVE": "",
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
+    # publicidad · CU-162: el reclamo de entrega nace apagado (docs/operacion/Encendido del reclamo de entrega.md).
+    "PUBLICIDAD_RECLAMOS_HABILITADOS": "false",
     # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
     "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
     "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
@@ -799,6 +801,7 @@ DE_ENTORNO = {
     "ENLACES_URL_TIENDA_IOS": "${ENLACES_URL_TIENDA_IOS:-}",
     "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
     # CU-114: APAGADO hasta que erp cierre la cuenta por cobrar de la factura corregida.
+    "PUBLICIDAD_RECLAMOS_HABILITADOS": "${PUBLICIDAD_RECLAMOS_HABILITADOS:-false}",
     "PUBLICIDAD_APROBAR_CORRECCIONES": "${PUBLICIDAD_APROBAR_CORRECCIONES:-false}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).

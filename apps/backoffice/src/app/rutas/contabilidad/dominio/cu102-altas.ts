@@ -54,6 +54,8 @@ const CAMPO_DEL_CODIGO: Readonly<Record<string, string>> = {
   'AP-CU102-02': 'documento',
   'AP-CU102-09': 'documento',
   'AP-CU102-10': 'numero',
+  'AP-CU102-15': 'numero',
+  'AP-CU102-16': 'motivo',
   'AP-CU102-06': 'monto',
   'AP-CU102-08': 'numero',
   'AP-CU103-03': 'numero',

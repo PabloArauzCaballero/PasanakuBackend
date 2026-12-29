@@ -1,4 +1,4 @@
-> **AVANCE: 15 / 15 — 100 %.**
+> **AVANCE: 19 / 19 — 100 %.**
 
 # Reporte — Cerrar el código escrito que no entró a dev
 
@@ -22,6 +22,10 @@ Detalle y números en [evidencia/corridas.txt](./evidencia/corridas.txt).
 | H1.S1.M10 | La lista de movimientos, el detalle, la tabla de escritorio y el aviso de pago igual muestran la frase del extracto | `CU13DescripcionDeMovimientoTest`, `descripcion_del_movimiento_test` | PASS |
 | H1.S1.M11 | Botón «Invitar a un número» en la pantalla «Invitar» del grupo | `boton_invitar_a_un_numero_test` | PASS |
 | H1.S1.M12 | Contrato de grupos en 3.20.0 | `grupos:contractTest` | PASS |
+| H1.S1.M13 | Sexta tanda (ad80daeb74) unida; aportes 4.16.0, núcleo 3.55.0, grupos 3.20.0 | regresión Gradle, `testBarrido`, verificadores | PASS |
+| H1.S1.M14 | `AP-CU00-06` suelta la clave en app y backoffice | pruebas dirigidas | PASS |
+| H1.S1.M15 | Dos organizadores del mismo grupo no ven las invitaciones del otro | `CU69PendientesTest` | PASS |
+| H1.S1.M16 | El pago por QR en un local se lee «Pago en un negocio» y, para el negocio, «Cobro por QR en el local» | `DescripcionDeMovimientoTest` | PASS |
 | H1.S2.M1 | Generados al día | `bash scripts/regenerar.sh` | rc=0 |
 | H1.S2.M2 | Regresión de lo tocado | Gradle, yarn, Flutter | PASS |
 | H1.S2.M3 | Verificadores | `verificar_*.py` | rc=0 |
@@ -71,6 +75,10 @@ ninguna de este plan. De los planes de origen:
 - Web en otros navegadores y TEST desplegado.
 
 ## Desvíos del plan
+- La sexta se unió antes de entrar a `dev`, a pedido de la coordinadora. Versiones de esta rama después de unirla: aportes 4.16.0, núcleo 3.55.0 (el reclamo quedó en 3.54.0 y las claves cerradas en 3.55.0), grupos 3.20.0. Las cifras de versión de más arriba son las de antes de unir.
+- Al unir aparecieron tres fallas de la sexta, corregidas acá: `test_front.sh` sin `despliegue` ni `enlaces`; los códigos CU-185 a 187 sin declarar como ajenos a la app; y «salir» de «frenar recuperación» iba a una ruta que no existe (ahora va al ingreso).
+- Después de unir se corrieron sobre 3dd96297dc: app `test:a11y` 36 y `test:goldens` 546; backoffice `test:front` 2646 y `test:a11y` 126, todo en verde.
+- La mergeadora marcó cinco rutas sin declarar en `SalidasDeDineroDeclaradas`; se declararon y `SalidasDeDineroContratoTest` pasa (5 de 5).
 - La coordinadora sumó tres pedidos después del primer cierre (M10 a M12).
 - Cuando la sexta tanda entre a `dev`, hay que unir `dev` en esta rama; al cierre `dev` seguía en 84c61c883.
 - La primera corrida completa de la app dejó dos archivos sin cargar (error del corredor); solos pasaron y la segunda corrida completa dio 2697 en verde.

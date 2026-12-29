@@ -1,0 +1,5 @@
+Pactos definitivos en la prueba del consumidor (notificaciones) · 2026-12-27
+  pasan a leer contratos/pactos y se borran sus dobles: reparto-pagado, pago-sin-aplicar, pago-sin-aplicar-resuelto, cuenta-de-negocio-cambiada
+  ./gradlew :servicios:notificaciones:test :servicios:notificaciones:testBarrido :servicios:notificaciones:spotlessCheck -> BUILD SUCCESSFUL
+  siguen con doble por no existir pacto definitivo: grupo-iniciado, desembolso-acreditado, pago-automatico-apagado, reclamo (abierto y terminado), venta-en-local
+  compra-actualizada: pendiente, detalle enviado a la sesion que coordina

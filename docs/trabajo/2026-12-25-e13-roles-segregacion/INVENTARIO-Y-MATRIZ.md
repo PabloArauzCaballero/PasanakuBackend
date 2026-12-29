@@ -164,6 +164,34 @@ Cada función de una misma línea (pedir, aprobar, pagar; armar, aprobar; cobrar
 
 Los plazos de D-3, D-4 y D-6 son propuestas, no exigencias de una norma. Tiene que confirmarlos Cumplimiento.
 
+## 6-bis. Decisiones del dueño (2026-12-27): D-1 y D-7
+
+**D-1, aplicada por la siembra.** El administrador general (`SUPER_ADMIN` y `ADMIN_PLATAFORMA`) ve todo y da accesos, pero no
+mueve plata, no revela datos ocultos ni restablece claves.
+
+| Cargo | Pierde | Gana |
+|---|---|---|
+| `SUPER_ADMIN` | `SEGURIDAD_ACCESO_RESTABLECER`, `SEGURIDAD_FACTOR_REINSCRIBIR`, `FONDO_ADMINISTRAR`, `INVERSION_OPERAR` | nada |
+| `ADMIN_PLATAFORMA` | lo anterior y `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR`, `PAGO_SIMULAR` | nada |
+| `TESORERIA` | nada | `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR`, `PAGO_SIMULAR` |
+| `FINANCE_MANAGER` | nada | `INVERSIONES_PROCESAR`, `OBLIGACIONES_GENERAR`, `PROVEEDOR_PAGO_REGISTRAR` |
+
+- La primera vez se aplica solo con **dos** personas activas en `RESPONSABLE_SEGURIDAD` y **una** en `TESORERIA`. Si faltan, no cambia
+  nada y la siembra dice cuál falta. Después de dar los cargos: `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql`.
+- Aplicada, ninguna siembra devuelve las tareas (R-SEG-32). Si un cargo queda bajo su mínimo, avisa la siembra y suena ALR-79.
+  Seguridad no baja de dos personas sin nombrar antes a otra (R-SEG-33). Sin salida desde la pantalla:
+  `docs/operacion/emergencia-de-accesos.md`.
+- El pago simulado solo existe con perfil `local` o `test`: en producción la ruta no se crea (ya probado en `aportes`).
+- Pares incompatibles: ninguno de los cuatro permisos que recibe Tesorería está en un par. Queda para mirar que Tesorería da de alta
+  proveedores de pago y además paga en el ERP (`CONTABILIDAD_ERP_PAGAR`): no hay par definido y no se inventó.
+
+**D-7.** En producción, una persona distinta por cargo, con dos como mínimo en Seguridad y dos que otorguen accesos. En TEST alcanza
+una casilla con alias, una cuenta por cargo: `casilla+seguridad1` y `casilla+seguridad2` (`RESPONSABLE_SEGURIDAD`),
+`casilla+tesoreria` (`TESORERIA`), `casilla+finanzas` (`FINANCE_MANAGER`), `casilla+contabilidad` (`CONTABILIDAD`),
+`casilla+cumplimiento` (`OFICIAL_CUMPLIMIENTO`), `casilla+accesos1` y `casilla+accesos2` (`INTERNAL_IDENTITY_ADMIN`).
+
+**Pendientes de la misma decisión, sin aplicar:** D-2 (parámetros y tarifario) y quién decide una identidad (H2.S1.M9).
+
 ## 7. Fuentes
 
 - [NIST, propuesta de estándar RBAC](https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf): separación estática (al asignar) y dinámica (en la sesión). Se elige la estática.

@@ -9,7 +9,7 @@
 openapi: 3.1.0
 info:
   title: auditoria
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1609,13 +1609,15 @@ components:
   schemas:
     BandejaDeColasMuertas:
       type: object
-      required: [disponible, mensajes]
+      required: [disponible, mensajes, recortada, ultimosPorParticion]
       properties:
         disponible: { type: boolean }
         mensajes:
           type: array
           maxItems: 2000
           items: { $ref: '#/components/schemas/MensajeSinProcesar' }
+        recortada: { type: boolean, description: Hay mensajes mas viejos que no se revisaron }
+        ultimosPorParticion: { type: integer, format: int32, minimum: 0, description: Cuantos se leen por particion }
     MensajeSinProcesar:
       type: object
       required: [topico, particion, posicion, motivo, cayo, reprocesos, situacion]

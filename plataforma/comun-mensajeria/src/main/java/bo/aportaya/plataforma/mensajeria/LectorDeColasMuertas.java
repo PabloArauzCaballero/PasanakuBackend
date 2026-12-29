@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -52,8 +53,15 @@ public class LectorDeColasMuertas {
         this.topeDeReprocesos = topeDeReprocesos;
     }
 
+    /** {@code recortada}: alguna particion tiene mas de {@code ultimosPorParticion} y los anteriores no se miraron. */
+    public record Lectura(List<MensajeMuerto> mensajes, boolean recortada, int ultimosPorParticion) {}
+
     /** Lo pendiente y lo estacionado de todos los topicos de la casa, lo mas reciente primero. */
     public List<MensajeMuerto> listar() {
+        return bandeja().mensajes();
+    }
+
+    public Lectura bandeja() {
         List<String> muertas;
         try (var explorador = consumidores.createConsumer("bandeja", null, null, new Properties())) {
             muertas = explorador.listTopics(PLAZO).keySet().stream()
@@ -62,16 +70,21 @@ public class LectorDeColasMuertas {
                     .toList();
         }
         List<MensajeMuerto> todos = new ArrayList<>();
+        var recortada = new AtomicBoolean();
         for (String muerta : muertas) {
-            todos.addAll(
-                    de(muerta.substring(0, muerta.length() - ConfiguracionMensajeria.SUFIJO_COLA_MUERTA.length())));
+            String topico = muerta.substring(0, muerta.length() - ConfiguracionMensajeria.SUFIJO_COLA_MUERTA.length());
+            todos.addAll(leer(topico, recortada));
         }
         todos.sort((a, b) -> b.cayo().compareTo(a.cayo()));
-        return todos;
+        return new Lectura(todos, recortada.get(), ultimosPorParticion);
     }
 
     /** Lo que espera atencion en la cola muerta de un topico de negocio. */
     public List<MensajeMuerto> de(String topico) {
+        return leer(topico, new AtomicBoolean());
+    }
+
+    private List<MensajeMuerto> leer(String topico, AtomicBoolean recortada) {
         String muerta = topico + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA;
         String grupo = "reproceso-" + topico;
         var propiedades = new Properties();
@@ -90,6 +103,9 @@ public class LectorDeColasMuertas {
             var fin = lector.endOffsets(particiones);
             var inicio = lector.beginningOffsets(particiones);
             var confirmado = lector.committed(java.util.Set.copyOf(particiones));
+            if (particiones.stream().anyMatch(p -> fin.get(p) - inicio.get(p) > ultimosPorParticion)) {
+                recortada.set(true);
+            }
             particiones.forEach(p -> lector.seek(p, Math.max(inicio.get(p), fin.get(p) - ultimosPorParticion)));
             long hasta = System.nanoTime() + PLAZO.toNanos();
             while (particiones.stream().anyMatch(p -> lector.position(p) < fin.get(p)) && System.nanoTime() < hasta) {

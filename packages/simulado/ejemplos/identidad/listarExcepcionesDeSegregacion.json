@@ -1,0 +1,61 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarExcepcionesDeSegregacion",
+  "metodo": "get",
+  "ruta": "/roles/excepciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "e5d363a1-1fc0-4657-8a13-f5f60593f9f8",
+          "usuarioId": "772c2db1-e244-4e49-8568-03f859705bfa",
+          "rolId": "0a365ebc-8bac-4e34-819a-508895e26cf0",
+          "rolCodigo": "rolCodigo",
+          "usuarioNombre": "usuarioNombre",
+          "pedidaPorNombre": "pedidaPorNombre",
+          "estado": "PENDIENTE",
+          "motivo": "motivo",
+          "pedidaPor": "0eb79c70-ba9c-4cfa-842b-608ac954996a",
+          "pedidaEn": "2026-01-15T10:30:00Z",
+          "venceEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "98872cc8-1752-401c-8fd5-7cd4afd97ce4",
+          "resueltaEn": "2026-01-15T10:30:00Z"
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "e5d363a1-1fc0-4657-8a13-f5f60593f9f8",
+          "usuarioId": "772c2db1-e244-4e49-8568-03f859705bfa",
+          "rolId": "0a365ebc-8bac-4e34-819a-508895e26cf0",
+          "rolCodigo": "rolCodigo",
+          "usuarioNombre": "usuarioNombre",
+          "pedidaPorNombre": "pedidaPorNombre",
+          "estado": "PENDIENTE",
+          "motivo": "motivo",
+          "pedidaPor": "0eb79c70-ba9c-4cfa-842b-608ac954996a",
+          "pedidaEn": "2026-01-15T10:30:00Z",
+          "venceEn": "2026-01-15T10:30:00Z",
+          "resueltaPor": "98872cc8-1752-401c-8fd5-7cd4afd97ce4",
+          "resueltaEn": "2026-01-15T10:30:00Z"
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU135-01",
+        "mensaje": "Codigo invalido",
+        "detalle": {},
+        "trazaId": "traza-listarExcepcionesDeSegregacion-rechazo"
+      }
+    }
+  }
+}

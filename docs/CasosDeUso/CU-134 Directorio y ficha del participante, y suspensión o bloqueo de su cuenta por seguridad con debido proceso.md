@@ -561,6 +561,14 @@ Entonces sale solo el encabezado y queda el rastro en cero
 Dado el tope alcanzado o un motivo corto
 Cuando se descarga
 Entonces se rechaza y no sale archivo
+
+Dada una busqueda sin resultados
+Cuando termina
+Entonces deja su rastro, sin el telefono que se busco
+
+Dado un padrón mayor que el tope
+Cuando se descarga
+Entonces el archivo dice que está cortado
 ```
 
 ## Decisiones aprobadas

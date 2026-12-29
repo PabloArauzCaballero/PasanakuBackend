@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,9 +35,21 @@ public class CU134ExportarPadron {
     private final ParticipantesRepositorio participantes;
     private final CU134ConsultarParticipante consulta;
     private final Reloj reloj;
+    private final int filasMaximas;
 
     public CU134ExportarPadron(
             Datos datos, ParticipantesRepositorio participantes, CU134ConsultarParticipante consulta, Reloj reloj) {
+        this(datos, participantes, consulta, reloj, FILAS_MAXIMAS_DEL_ARCHIVO);
+    }
+
+    @Autowired
+    public CU134ExportarPadron(
+            Datos datos,
+            ParticipantesRepositorio participantes,
+            CU134ConsultarParticipante consulta,
+            Reloj reloj,
+            @Value("${aportaya.padron.filas-maximas:5000}") int filasMaximas) {
+        this.filasMaximas = filasMaximas;
         this.datos = datos;
         this.participantes = participantes;
         this.consulta = consulta;
@@ -64,30 +78,37 @@ public class CU134ExportarPadron {
             List<Fila> filas = new ArrayList<>();
             Optional<OffsetDateTime> antesDe = Optional.empty();
             Optional<UUID> antesDeId = Optional.empty();
-            while (filas.size() < FILAS_MAXIMAS_DEL_ARCHIVO) {
+            while (filas.size() < filasMaximas) {
+                int pedidas = Math.min(POR_PAGINA, filasMaximas - filas.size());
                 List<Fila> pagina = participantes.buscar(
-                        dsl,
-                        Optional.empty(),
-                        Optional.empty(),
-                        pedido.estado(),
-                        antesDe,
-                        antesDeId,
-                        POR_PAGINA,
-                        ahora);
+                        dsl, Optional.empty(), Optional.empty(), pedido.estado(), antesDe, antesDeId, pedidas, ahora);
                 filas.addAll(pagina);
-                if (pagina.size() < POR_PAGINA) {
+                if (pagina.size() < pedidas) {
                     break;
                 }
                 Fila ultima = pagina.get(pagina.size() - 1);
                 antesDe = Optional.of(ultima.fechaRegistro());
                 antesDeId = Optional.of(ultima.usuarioId());
             }
+            // Con el archivo lleno se mira si queda alguien mas: esa persona no sale, solo se avisa del corte.
+            boolean recortado = filas.size() == filasMaximas
+                    && !participantes
+                            .buscar(
+                                    dsl,
+                                    Optional.empty(),
+                                    Optional.empty(),
+                                    pedido.estado(),
+                                    antesDe,
+                                    antesDeId,
+                                    1,
+                                    ahora)
+                            .isEmpty();
             // Vacia tambien queda rastro, con cantidad 0 y el propio actor, como en la busqueda.
             if (filas.isEmpty()) {
                 registrar(dsl, ctx.usuarioId(), ctx.usuarioId(), pedido, 0, ip, ahora);
             }
             filas.forEach(f -> registrar(dsl, ctx.usuarioId(), f.usuarioId(), pedido, 1, ip, ahora));
-            return aCsv(filas);
+            return recortado ? aCsv(filas) + avisoDeRecorte(filas.size()) : aCsv(filas);
         });
     }
 
@@ -129,6 +150,13 @@ public class CU134ExportarPadron {
                     .append('\n');
         }
         return csv.toString();
+    }
+
+    /** Ultima linea de un archivo cortado; la pantalla la reconoce por el comienzo. */
+    static String avisoDeRecorte(int filas) {
+        return ExportarUsuariosInternos.celda("AVISO: archivo recortado a " + filas
+                        + " filas. Hay mas participantes que no estan en este archivo; filtra por estado.")
+                + "\n";
     }
 
     private static String si(boolean valor) {

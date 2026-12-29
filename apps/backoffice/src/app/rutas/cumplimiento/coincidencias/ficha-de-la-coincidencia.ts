@@ -3,7 +3,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import { AvisoDeListasSimuladas } from '../../publicidad/socios/aviso-de-listas-simuladas'
 import type { ExpedienteDeSocio } from '../../publicidad/socios/dominio/tipos'
-import { SeccionDeDocumentos } from '../../publicidad/socios/seccion-de-documentos'
+import { DocumentosParaCumplimiento } from '../../publicidad/socios/documentos-para-cumplimiento'
 import { TONO_DE_ESTADO, type CoincidenciaDeSocio } from './dominio/coincidencias'
 import { textosCoincidencias } from './textos'
 
@@ -13,7 +13,7 @@ const T = textosCoincidencias.detalle
 @Component({
   selector: 'ap-ficha-de-la-coincidencia',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AvisoDeListasSimuladas, ChipEstado, SeccionClaveValor, SeccionDeDocumentos],
+  imports: [AvisoDeListasSimuladas, ChipEstado, SeccionClaveValor, DocumentosParaCumplimiento],
   styleUrl: './coincidencias.css',
   template: `
     <ap-aviso-de-listas-simuladas [expediente]="coincidencia()" />
@@ -23,7 +23,7 @@ const T = textosCoincidencias.detalle
       <ap-seccion-clave-valor [titulo]="coincidencia().nombre" [items]="quien()" />
     </section>
     <section class="tarjeta">
-      <ap-seccion-de-documentos [socioId]="expediente().socioId" [documentos]="expediente().documentos" [editable]="false" [abreReservados]="true" />
+      <ap-documentos-para-cumplimiento [socioId]="expediente().socioId" [documentos]="expediente().documentos" />
     </section>
   `,
   host: { style: 'display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4)' },

@@ -28,6 +28,7 @@ export 'package:aportaya_cliente_identidad/src/model/candidata_a_cuenta_de_servi
 export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
+export 'package:aportaya_cliente_identidad/src/model/conflicto_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
 export 'package:aportaya_cliente_identidad/src/model/consumo_invitacion.dart';
@@ -56,6 +57,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_consulta_invitacion
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_alta_de_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_creacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_edicion_de_rol.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_de_excepcion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_resolucion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_retiro_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_de_revocacion_de_cuenta_de_servicio.dart';
@@ -93,6 +95,7 @@ export 'package:aportaya_cliente_identidad/src/model/estado_de_invitacion_de_ope
 export 'package:aportaya_cliente_identidad/src/model/estado_de_recuperacion_asistida.dart';
 export 'package:aportaya_cliente_identidad/src/model/estado_de_verificacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/evidencia_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/excepcion_de_segregacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/expediente_de_medida.dart';
 export 'package:aportaya_cliente_identidad/src/model/factor_presentado.dart';
 export 'package:aportaya_cliente_identidad/src/model/fecha_expiracion_documento.dart';
@@ -112,6 +115,7 @@ export 'package:aportaya_cliente_identidad/src/model/nombre_de_usuario_interno.d
 export 'package:aportaya_cliente_identidad/src/model/nombre_del_titular.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
+export 'package:aportaya_cliente_identidad/src/model/par_incompatible.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_comprobado.dart';

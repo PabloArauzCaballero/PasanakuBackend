@@ -86,7 +86,8 @@ class ObligacionesDelParticipanteWebTest {
                 Dinero.de(pendiente, Moneda.BOB),
                 "PENDIENTE",
                 LocalDate.of(2026, 12, 10).plusDays(dias),
-                false);
+                false,
+                Optional.empty());
     }
 
     @Test

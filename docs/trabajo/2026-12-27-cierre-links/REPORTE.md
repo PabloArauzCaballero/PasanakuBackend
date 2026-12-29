@@ -151,8 +151,13 @@ El tope de la bandeja de colas muertas sale de `aportaya.kafka.colas-muertas.ult
   nota entró (`erp.nota_de_publicidad_emitida`, contrato nuevo). Si `erp` la rechaza, no se factura de nuevo y la pantalla
   dice «Aprobada, espera a Contabilidad». Base: columna `publicidad.cobro_de_factura_publicidad.acreditada_en` (nula).
   Orden: base → `erp` → `publicidad` → backoffice; recién después encender `PUBLICIDAD_APROBAR_CORRECCIONES`.
-- **Pendiente, sin empezar:** el botón de página por identificador (hoy va por posición) y el aviso de la bandeja de colas
-  muertas cuando recorta a 100. Los dos cambian contrato y no entraban antes del corte.
+- **Botón de página por identificador (SHA `3956ed662`):** `/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}`; el
+  identificador sale del contenido, sin cambio de base. Rompe la ruta anterior: `publicidad` y la web se despliegan juntas.
+  `publicidad` completo, web 152 y su navegador, backoffice 2771.
+- **Bandeja que avisa cuando recorta:** `recortada` y `ultimosPorParticion` en `GET /plataforma/colas-muertas` (contrato de
+  `auditoria` 1.2.0); `auditoria` y backoffice se despliegan juntos. Mensajería y `auditoria` en verde, backoffice 2772.
+- **Mejora no aplicada:** `SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=1` en TEST. Queda en `0` porque
+  `verificar_limites_compose.py` lo exige; proponerla pide antes el presupuesto de conexiones calculado.
 - **E9 H4.S1.M1:** marcada HECHO; no funciona en un iPhone hasta firmar con `RunnerConEnlaces`.
 - **Probado:** `publicidad` y `erp` (test, webTest, integrationTest), `contractTest`, `testBarrido` de esos módulos,
   `spotlessCheck`, facturas en navegador 3 de 3, `verificar_*.py`. Backoffice 2770 de 2771: falla `tareas-por-rol` por

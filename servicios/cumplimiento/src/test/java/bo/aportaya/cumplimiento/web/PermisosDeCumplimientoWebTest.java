@@ -21,7 +21,7 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
 import bo.aportaya.cumplimiento.aplicacion.OficioConRespuesta;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
-import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -101,7 +101,7 @@ class PermisosDeCumplimientoWebTest {
     private CU143ConsultarCribado consultar;
 
     @MockitoBean
-    private CU143ResolverCribado resolver;
+    private CU143DecidirCoincidencia decidir;
 
     private static MockHttpServletRequestBuilder escribir(String ruta, String cuerpo) {
         return post(ruta)
@@ -123,7 +123,7 @@ class PermisosDeCumplimientoWebTest {
         String resolucion = "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\"}";
         rechaza(() -> get("/cribados/" + ID), "OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         rechaza(() -> escribir("/cribados/" + ID + "/resolucion", resolucion), "OFICIAL_CUMPLIMIENTO", "CRIBADO_VER");
-        verifyNoInteractions(cribar, consultar, resolver);
+        verifyNoInteractions(cribar, consultar, decidir);
     }
 
     @Test

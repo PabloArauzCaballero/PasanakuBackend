@@ -105,7 +105,7 @@ public class RecargoPorDescargoRepositorio {
                           SELECT p.id, o.id AS recargo_id, o.grupo_id, p.moneda, p.fecha_hora_pago, p.canal,
                                  p.monto - COALESCE((SELECT sum(r.monto) FROM aportes.reembolso r
                                                       WHERE r.pago_id = p.id AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
-                                              WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), r.estado) = 'EJECUTADO'), 0) AS falta
+                                              WHERE h.reembolso_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), r.estado) IN ('APROBADO', 'EJECUTADO')), 0) AS falta
                             FROM aportes.obligacion_aporte o
                             JOIN aportes.pago p ON p.obligacion_id = o.id
                         """

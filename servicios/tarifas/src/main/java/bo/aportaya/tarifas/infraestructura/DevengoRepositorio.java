@@ -200,8 +200,23 @@ public class DevengoRepositorio {
                 DSL.field("monto_comision", BigDecimal.class),
                 DSL.field("monto_total", BigDecimal.class),
                 DSL.field("moneda", String.class),
-                DSL.field("estado", String.class),
+                estadoCorriente(),
                 DSL.field("periodo_contable", String.class));
+    }
+
+    /**
+     * La fila del devengo es de solo agregar: su estado corriente sale de lo que cuelga de ella, no de un {@code UPDATE}.
+     * Cobrado lo dice su cargo {@code COBRADO}; devuelto por completo, la suma de sus devoluciones {@code EJECUTADA}.
+     */
+    private org.jooq.Field<String> estadoCorriente() {
+        return DSL.field(
+                        "CASE WHEN estado IN ('DEVENGADO','COBRADO') AND EXISTS (SELECT 1 FROM tarifas.cargo_comision k"
+                                + " WHERE k.devengo_id = devengo_comision.id AND k.estado = 'COBRADO')"
+                                + " THEN CASE WHEN (SELECT COALESCE(SUM(v.monto_devuelto), 0) FROM tarifas.devolucion_comision v"
+                                + " WHERE v.devengo_id = devengo_comision.id AND v.estado = 'EJECUTADA') >= monto_total"
+                                + " THEN 'DEVUELTO' ELSE 'COBRADO' END ELSE estado END",
+                        String.class)
+                .as("estado");
     }
 
     private Devengo aDevengo(org.jooq.Record f) {

@@ -46,6 +46,7 @@ parametros:
   compra_minutos: 30        # minutos que una compra puede quedar a medio pedir (provisorio)
   aviso_minutos: 15         # minutos que un aviso de seguridad puede tardar en salir (provisorio)
   cotizacion_dias: 3        # dias de atraso de la cotizacion del BCB para avisar; vence a los 5 (provisorio)
+  reembolso_minutos: 30     # minutos que un reembolso aprobado puede estar en camino; el libro reintenta antes (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
   medida_sin_aviso_dias: 3           # dias que una medida de cuenta puede esperar sin que conste el aviso  (sintetico)
 
@@ -1101,6 +1102,45 @@ reglas:
     evidencia: |
       SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
 
+  - id: ALR-75
+    nombre: reembolso_sin_confirmar
+    aviso: "Hay reembolsos aprobados que todavía no llegaron a la billetera de la persona. Seguí el procedimiento."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un reembolso aprobado lleva mas de :reembolso_minutos minutos en camino: el libro no confirmo que movio la plata. El aviso no
+      salio, el libro lo esta reintentando (por ejemplo, la cuenta del grupo sin saldo) o quedo en la cola muerta.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_REEMBOLSO_SIN_CONFIRMAR
+    runbook: docs/operacion/alarmas/ALR-75-reembolso-sin-confirmar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_reembolsos_sin_confirmar(:reembolso_minutos)
+
+  - id: ALR-76
+    nombre: precio_sin_aviso
+    aviso: "Hay precios nuevos publicados y todavía no consta que se haya avisado a la gente: su preaviso no corre."
+    enlace: /sistemas/incidentes
+    descripcion: >-
+      Un precio nuevo lleva mas de una hora publicado sin que conste su aviso. Mientras tanto el plazo de preaviso no empieza y el
+      precio no puede entrar en vigencia. Cuenta cambios de tarifa.
+    cuenta_casos: true
+    severidad: NORMAL
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: FINANCE_MANAGER
+    evento_notificable: OPERACION_PRECIO_SIN_AVISO
+    runbook: docs/operacion/alarmas/ALR-76-precio-sin-aviso.md
+    detector: |
+      SELECT CASE WHEN desde < now() - interval '1 hour' THEN cuantos ELSE 0 END
+        FROM aportes.fn_ops_tarifarios_sin_aviso()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_tarifarios_sin_aviso()
+
   # CU-52: lo que espera autorizacion muestra su fecha limite en el backoffice; esta avisa aunque nadie abra esa pantalla.
   - id: ALR-77
     nombre: reclamo_por_vencer
@@ -1174,6 +1214,43 @@ reglas:
        WHERE e.cerrada_en IS NULL
          AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL) OR e.avisada_por = 'CORREO')
        ORDER BY e.propuesta_en LIMIT 5
+
+  - id: ALR-78
+    nombre: huella_de_documento_sin_comparar
+    aviso: "Hay documentos que no se pueden comparar: la clave de las huellas no es la misma en identidad y en kyc."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      kyc recibio del alta un documento sin huella o con la huella de otra clave. Mientras siga asi no se puede saber si ese
+      documento es de una persona parte de un negocio.
+    severidad: CRITICA
+    reservada: false
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_SERVICIO_CON_ERRORES
+    runbook: docs/operacion/alarmas/ALR-78-huella-de-documento-sin-comparar.md
+    fuente: prometheus
+    detector: |
+      ceil(sum((aportaya_kyc_huella_sin_comparar_total - aportaya_kyc_huella_sin_comparar_total offset 15m) >= 0 or aportaya_kyc_huella_sin_comparar_total) > 0)
+
+  # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
+  - id: ALR-79
+    nombre: cargo_bajo_su_minimo
+    aviso: "Un cargo que recibió tareas del administrador general quedó con menos personas de las necesarias. Nombrá a alguien."
+    enlace: /sistemas/usuarios-internos
+    descripcion: >-
+      Con D-1 aplicada, Seguridad quedo con menos de dos personas activas o Tesoreria sin ninguna. Las tareas no vuelven a los
+      administradores: se resuelve dando el cargo. Cuenta cargos.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: RESPONSABLE_SEGURIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CARGO_BAJO_MINIMO
+    runbook: docs/operacion/alarmas/ALR-79-cargo-bajo-su-minimo.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_cargos_bajo_minimo()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

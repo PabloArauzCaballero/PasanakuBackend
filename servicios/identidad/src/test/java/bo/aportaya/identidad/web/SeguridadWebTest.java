@@ -70,6 +70,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ExcepcionesDeSegregacion excepciones;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
 
     @MockitoBean

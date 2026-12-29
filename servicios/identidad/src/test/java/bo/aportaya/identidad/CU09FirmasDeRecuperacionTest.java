@@ -36,6 +36,28 @@ class CU09FirmasDeRecuperacionTest extends BaseDeRecuperacionAsistida {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · la escritura de la aprobacion no toma a quien verifico: cero filas, sin apoyarse en el servicio")
+    void laEscrituraExigeOtraPersona() {
+        Pedido p = enRevision(persona());
+        verificar(p.id(), ana);
+
+        assertThat(escribirAprobacion(p.id(), ana)).isFalse();
+        assertThat(escribirAprobacion(p.id(), beto)).isTrue();
+    }
+
+    /** La escritura sola, con el mismo contexto con que la llama el servicio. */
+    private boolean escribirAprobacion(UUID pedido, UUID quien) {
+        var firmas = new bo.aportaya.identidad.infraestructura.FirmasDeRecuperacionRepositorio();
+        var ahora = java.time.OffsetDateTime.now();
+        return servicio.execute(t -> new bo.aportaya.plataforma.datos.Datos(dsl)
+                .conContexto(
+                        operador(quien),
+                        d -> bo.aportaya.plataforma.datos.Datos.comoSistema(
+                                d, () -> firmas.aprobar(d, pedido, quien, "x", false, ahora, ahora.plusDays(1)))));
+    }
+
+    @Test
     @DisplayName("rechaza R-SEG-30 · la duena no decide la suya, ni en el servicio ni en la base")
     void niLaDuena() {
         Persona duenia = persona();
