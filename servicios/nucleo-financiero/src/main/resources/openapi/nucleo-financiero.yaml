@@ -67,12 +67,12 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.57.0
+  version: 3.58.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.57.0 (2026-12-28) · ADITIVO, salvo un permiso (CU-14, CU-245). La operacion del libro dice si se puede pedir su reverso; las
+    3.58.0 (2026-12-28) · ADITIVO, salvo un permiso (CU-14, CU-245). La operacion del libro dice si se puede pedir su reverso; las
     solicitudes de reverso dicen quien pidio y quien resolvio; restituciones: lista, ficha, pedido, autorizacion y rechazo.
     `solicitarReverso` exige REVERSO_SOLICITAR: quien solo autoriza ya no pide.
     3.56.0 (2026-12-27) · ADITIVO (CU-13). Los movimientos de la billetera aceptan `desde`, `hasta` y `antesDe`, y la respuesta trae
@@ -1722,7 +1722,7 @@ paths:
         mueve hasta que OTRA persona la autoriza con su propio token en
         /billetera/reversos/{solicitudId}/autorizacion. El cuerpo no declara ningun
         autorizador: si un cliente lo manda, se rechaza como campo no declarado. Exige
-        REVERSO_SOLICITAR (3.57.0): quien solo autoriza no pide.
+        REVERSO_SOLICITAR (3.58.0): quien solo autoriza no pide.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
