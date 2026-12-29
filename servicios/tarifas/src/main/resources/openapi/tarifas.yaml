@@ -84,9 +84,10 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    8.0.0 (2026-12-28) · INCOMPATIBLE: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
+    8.0.0 (2026-12-28) · INCOMPATIBLE: EL IVA LO CALCULA EL SERVIDOR, con lo que regia en la fecha en que nacio la comision.
     `emitirFactura`: `montoIva` pasa a opcional y, si viene y no coincide, 422 AP-CU32-05 (antes se aceptaba). Nueva
-    `calcularImpuestos` (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha.
+    `calcularImpuestos` (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con la cuenta de esa fecha.
+    Los importes son los de siempre mientras `catalogo.impuesto.segun_tipo_calculo` no encienda otra cuenta desde una fecha.
     El IVA de una nota de credito es la parte proporcional del IVA de la factura que corrige.
     Consumidores del monorepo al 2026-12-29: ningun servicio, el backoffice, la web ni la app llaman a `emitirFactura`; lo enviaban
     las colecciones de Postman generadas, que ya no mandan `montoIva`. Un consumidor nuevo no lo manda.
@@ -316,9 +317,9 @@ paths:
       summary: Los impuestos de un importe en una fecha
       description: >-
         La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa
-        la alicuota y el metodo que regian en `fecha`. En una comision va la fecha de la comision. Metodos:
-        INCLUIDO_EN_PRECIO, la alicuota sobre el total facturado («por dentro»); SOBRE_PRECIO, sobre el neto («por fuera»). No
-        guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.
+        la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de la comision. La de siempre toma cada
+        impuesto por separado (redondeo bancario) y lo saca del importe o lo suma. Solo desde que el catalogo la encienda rige por
+        `tipo_calculo`: INCLUIDO_EN_PRECIO sobre el total facturado, SOBRE_PRECIO sobre el neto. No guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.
       parameters:
         - { name: fecha, in: query, required: true, schema: { type: string, format: date } }
         - { name: monto, in: query, required: true, schema: { type: string, pattern: '^\d{1,12}\.\d{2}$' } }

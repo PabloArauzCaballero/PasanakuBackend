@@ -121,7 +121,7 @@ aportaya:
     # Lo que el titular tiene para disputar un cargo. Es politica comercial, no un
     # numero del codigo (invariante 10).
     plazo-de-disputa: P7D
-    # Reembolsar pagos que no salieron de la billetera (AP-CU19-20).
+    # Reembolsar pagos que no salieron de la billetera (AP-CU19-20). Encenderlo suma solo el QR.
     otros-canales:
       habilitado: ${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false}
   proveedores:

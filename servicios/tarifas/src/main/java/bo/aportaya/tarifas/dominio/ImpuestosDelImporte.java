@@ -11,8 +11,10 @@ import java.util.UUID;
  * Condicion 155 · los impuestos de un importe. Es la UNICA cuenta: la usan la comision, la factura y los servicios que facturan
  * otra cosa. Puro: recibe los impuestos que regian en la fecha de la factura, cada uno con su alicuota y su metodo.
  *
- * <p>Cada impuesto se redondea al centavo como lo hace Impuestos Nacionales: con el tercer decimal en 5 o mas, sube. El centavo que
- * no cae en ninguna linea nunca se pierde: el neto es lo que queda del total.
+ * <p>Hay dos cuentas y manda un dato con vigencia. {@link Metodo#SEGUN_EL_PRECIO} es la de siempre: cada impuesto por separado,
+ * redondeo bancario, sacado del importe si el precio ya lo incluye y sumado si no. Las otras dos rigen solo desde que
+ * {@code catalogo.impuesto.segun_tipo_calculo} las enciende: por {@code tipo_calculo}, con el tercer decimal en 5 o mas hacia arriba.
+ * En las dos, el centavo que no cae en ninguna linea nunca se pierde: el neto es lo que queda del total.
  */
 public final class ImpuestosDelImporte {
 
@@ -21,12 +23,14 @@ public final class ImpuestosDelImporte {
 
     private ImpuestosDelImporte() {}
 
-    /** Los dos metodos de {@code catalogo.impuesto.tipo_calculo}. Cual rige es un dato con vigencia, no codigo. */
+    /** Cual rige es un dato con vigencia, no codigo. */
     public enum Metodo {
         /** «Por dentro»: la alicuota se aplica al TOTAL facturado, que ya lo contiene. 13 % de 10,50 es 1,37. */
         INCLUIDO_EN_PRECIO,
         /** «Por fuera»: la alicuota se aplica al neto. Dentro de un total de 10,50 al 13 % hay 1,21. */
-        SOBRE_PRECIO
+        SOBRE_PRECIO,
+        /** La cuenta de siempre: no la decide el impuesto sino el precio del concepto. No se mezcla con las otras dos. */
+        SEGUN_EL_PRECIO
     }
 
     /** @param id la version del catalogo que se uso. */
@@ -48,6 +52,9 @@ public final class ImpuestosDelImporte {
 
     /** El importe ya los contiene: es lo que paga la persona, y se saca cuanto es impuesto. */
     public static Resultado contenidosEn(Dinero total, List<Vigente> impuestos) {
+        if (deSiempre(impuestos)) {
+            return porSeparado(total, impuestos, true);
+        }
         BigDecimal neto = total.monto()
                 .multiply(BigDecimal.ONE.subtract(suma(impuestos, Metodo.INCLUIDO_EN_PRECIO)))
                 .divide(BigDecimal.ONE.add(suma(impuestos, Metodo.SOBRE_PRECIO)), PRECISION, RoundingMode.HALF_UP);
@@ -61,6 +68,9 @@ public final class ImpuestosDelImporte {
 
     /** El importe es el neto: se calcula cuanto hay que sumarle para que, facturado, queden justo los impuestos. */
     public static Resultado sumadosA(Dinero neto, List<Vigente> impuestos) {
+        if (deSiempre(impuestos)) {
+            return porSeparado(neto, impuestos, false);
+        }
         BigDecimal total = neto.monto()
                 .multiply(BigDecimal.ONE.add(suma(impuestos, Metodo.SOBRE_PRECIO)))
                 .divide(
@@ -73,6 +83,34 @@ public final class ImpuestosDelImporte {
             facturado = facturado.mas(l.monto());
         }
         return new Resultado(neto, facturado, lineas);
+    }
+
+    private static boolean deSiempre(List<Vigente> impuestos) {
+        long sinEncender = impuestos.stream()
+                .filter(i -> i.metodo() == Metodo.SEGUN_EL_PRECIO)
+                .count();
+        if (sinEncender != 0 && sinEncender != impuestos.size()) {
+            throw new IllegalArgumentException("Los impuestos de un importe se calculan todos con la misma cuenta");
+        }
+        return sinEncender == impuestos.size();
+    }
+
+    private static Resultado porSeparado(Dinero importe, List<Vigente> impuestos, boolean incluidos) {
+        List<Linea> lineas = new ArrayList<>();
+        Dinero suma = Dinero.cero(importe.moneda());
+        for (Vigente i : impuestos) {
+            BigDecimal producto = importe.monto().multiply(i.alicuota());
+            Dinero monto = Dinero.de(
+                    incluidos
+                            ? producto.divide(BigDecimal.ONE.add(i.alicuota()), ESCALA, RoundingMode.HALF_EVEN)
+                            : producto.setScale(ESCALA, RoundingMode.HALF_EVEN),
+                    importe.moneda());
+            suma = suma.mas(monto);
+            lineas.add(new Linea(i, monto));
+        }
+        return incluidos
+                ? new Resultado(importe.menos(suma), importe, List.copyOf(lineas))
+                : new Resultado(importe, importe.mas(suma), List.copyOf(lineas));
     }
 
     /** Las dos cuentas usan la misma base: el total para lo que va por dentro y el neto para lo que va por fuera. */

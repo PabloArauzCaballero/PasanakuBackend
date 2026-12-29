@@ -1,0 +1,145 @@
+package bo.aportaya.tarifas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.tarifas.dominio.CalculoDeComision;
+import bo.aportaya.tarifas.dominio.PoliticaDeRedondeo;
+import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** Con la semilla cargada rigen los importes de siempre; el metodo por tipo entra solo con la correccion versionada. */
+class CU30ImpuestosDeLaSemillaTest extends BaseDeTarifas {
+
+    private final LocalDate hoy = LocalDate.now(Reloj.ZONA);
+    private final LocalDate manana = hoy.plusDays(1);
+
+    @BeforeEach
+    void sembrar() {
+        fixtura.limpiar();
+        ejecutar(
+                Map.of("search_path", "catalogo, nucleo_financiero, public"), leer("sql/60_semillas/05-impuestos.sql"));
+    }
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    @Test
+    @DisplayName("cuadre: con la semilla, 10,50 incluido lleva 1,21 de IVA y 0,31 de IT, y un neto de 10,00 suma 11,60")
+    void comoHoy() {
+        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
+        espera(hoy, "10.00", false, "1.30", "0.30", "11.60");
+    }
+
+    @Test
+    @DisplayName("cuadre: la correccion enciende el metodo desde manana y hoy no cambia; repetirla no hace nada")
+    void desdeManana() {
+        corregir("0.13", "si", manana);
+        corregir("0.13", "si", manana);
+
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(2);
+        espera(hoy, "10.50", true, "1.21", "0.31", "10.50");
+        espera(manana, "10.50", true, "1.37", "0.27", "10.50");
+        espera(manana, "10.00", false, "1.54", "0.30", "11.84");
+    }
+
+    @Test
+    @DisplayName("rechaza un cambio para hoy y otro distinto para una fecha ya cargada")
+    void rechazos() {
+        assertThatThrownBy(() -> corregir("0.13", "si", hoy)).hasStackTraceContaining("desde manana");
+        corregir("0.13", "si", manana);
+        assertThatThrownBy(() -> corregir("0.14", "si", manana)).hasStackTraceContaining("Ya hay una version");
+        assertThat(contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'"))
+                .isEqualTo(2);
+    }
+
+    private void corregir(String alicuota, String porTipo, LocalDate desde) {
+        ejecutar(
+                Map.of(
+                        "cambio.codigo",
+                        "IVA",
+                        "cambio.alicuota",
+                        alicuota,
+                        "cambio.tipo_calculo",
+                        "INCLUIDO_EN_PRECIO",
+                        "cambio.por_tipo",
+                        porTipo,
+                        "cambio.base_legal",
+                        "sintetica",
+                        "cambio.desde",
+                        desde.toString()),
+                leer("docs/operacion/cambiar-un-impuesto.sql"));
+    }
+
+    private void espera(LocalDate dia, String comision, boolean incluye, String iva, String it, String total) {
+        var concepto = new CalculoDeComision.Concepto(
+                "COM", "Comision", "FIJO", null, new BigDecimal(comision), null, null, true, true, incluye);
+        var impuestos = transaccion.execute(t -> new TarifarioRepositorio().impuestosVigentes(dsl, dia));
+        var r = CalculoDeComision.calcular(
+                Dinero.de(comision, Moneda.BOB), concepto, impuestos, PoliticaDeRedondeo.alCentavo());
+
+        var lineas = r.desglose();
+        assertThat(lineas.stream()
+                        .filter(l -> l.concepto().equals("IVA"))
+                        .findFirst()
+                        .orElseThrow()
+                        .monto())
+                .isEqualTo(Dinero.de(iva, Moneda.BOB));
+        assertThat(lineas.stream()
+                        .filter(l -> l.concepto().equals("IT"))
+                        .findFirst()
+                        .orElseThrow()
+                        .monto())
+                .isEqualTo(Dinero.de(it, Moneda.BOB));
+        assertThat(r.montoTotal()).isEqualTo(Dinero.de(total, Moneda.BOB));
+    }
+
+    /** En una sola conexion: los ajustes de sesion y despues el archivo tal como esta en el repositorio. */
+    private static void ejecutar(Map<String, String> ajustes, String archivo) {
+        dslFixtura.connection(conexion -> {
+            try (PreparedStatement fijar = conexion.prepareStatement("SELECT set_config(?, ?, false)");
+                    Statement sentencia = conexion.createStatement()) {
+                for (var ajuste : ajustes.entrySet()) {
+                    fijar.setString(1, ajuste.getKey());
+                    fijar.setString(2, ajuste.getValue());
+                    fijar.execute();
+                }
+                try {
+                    sentencia.execute(archivo);
+                } finally {
+                    sentencia.execute("RESET search_path");
+                }
+            }
+        });
+    }
+
+    private static String leer(String ruta) {
+        Path p = Path.of("").toAbsolutePath();
+        while (p != null && !Files.exists(p.resolve(ruta))) {
+            p = p.getParent();
+        }
+        try {
+            return Files.readString(p.resolve(ruta));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

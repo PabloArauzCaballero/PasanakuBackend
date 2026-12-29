@@ -178,6 +178,44 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("compensa: sin IVA el dia anterior y con otro importe hoy, el devengo sale igual y sin detalle")
+    void probarElDiaAnteriorNoFrena() {
+        dslFixtura.execute("DELETE FROM catalogo.impuesto");
+        facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", "2026-01-01", null);
+        facturacion.impuesto("IT", "0.03", "SOBRE_PRECIO", "2026-01-01", null);
+        var cotizacion = transaccion.execute(t -> cotizacionCU.cotizar(
+                new EntradaCotizacion(
+                        "cot-" + unico,
+                        "TAR-" + unico,
+                        "HECHO-" + unico,
+                        "ENTREGA_FONDO",
+                        UUID.randomUUID(),
+                        bob("3500.00"),
+                        Optional.empty()),
+                contextoDe(usuario)));
+        dslFixtura.execute(
+                """
+                UPDATE catalogo.impuesto SET alicuota = 0.14, vigente_desde = (now() AT TIME ZONE 'America/La_Paz')::date
+                 WHERE codigo = 'IVA'
+                """);
+
+        var devengo = transaccion.execute(t -> devengoCU.devengar(
+                new EntradaDevengo(
+                        "dev-" + unico,
+                        cotizacion.cotizacionId(),
+                        tarifario,
+                        "ENTREGA_FONDO",
+                        UUID.randomUUID(),
+                        usuario,
+                        Optional.empty()),
+                contadora));
+
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.calculo_impuesto WHERE devengo_id = ?", devengo.devengoId()))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza por R-TAR-32")
     void rechazaRTAR26() {
         // Dos versiones del mismo impuesto que se pisan: la base no las admite, ni para siempre ni por un dia.

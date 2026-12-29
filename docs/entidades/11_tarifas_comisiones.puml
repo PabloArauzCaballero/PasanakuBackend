@@ -449,6 +449,7 @@ package "Impuestos y facturacion electronica" {
     - nombre: String
     - alicuota: Decimal
     - tipoCalculo: String <<SOBRE_PRECIO | INCLUIDO_EN_PRECIO>>
+    - segunTipoCalculo: Boolean
     - baseLegal: String
     - cuentaContableId: UUID <<M3>>
     - vigenteDesde: Date
@@ -971,6 +972,7 @@ entity "impuesto" as impuesto {
   nombre : VARCHAR(80)
   alicuota : DECIMAL(6,4)
   tipo_calculo : VARCHAR(20) <<CK>>
+  segun_tipo_calculo : BOOLEAN <<NULL>>
   base_legal : VARCHAR(120)
   vigente_desde : DATE
   vigente_hasta : DATE <<NULL>>

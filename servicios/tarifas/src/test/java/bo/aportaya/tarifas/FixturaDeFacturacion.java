@@ -38,7 +38,10 @@ class FixturaDeFacturacion {
 
     /** Un impuesto vigente del catalogo. Nunca una constante en el codigo. */
     UUID impuesto(String codigo, String alicuota) {
-        return impuesto(codigo, alicuota, "SOBRE_PRECIO");
+        UUID id = impuesto(codigo, alicuota, "SOBRE_PRECIO");
+        // Como la semilla: sin encender el metodo, rige la cuenta de siempre.
+        dsl.execute("UPDATE catalogo.impuesto SET segun_tipo_calculo = NULL WHERE id = ?", id);
+        return id;
     }
 
     UUID impuesto(String codigo, String alicuota, String tipoCalculo) {
@@ -46,8 +49,8 @@ class FixturaDeFacturacion {
         dsl.execute(
                 """
                 INSERT INTO catalogo.impuesto
-                    (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde)
-                VALUES (?, ?, ?, ?, ?, 'Ley 843', current_date - 30)
+                    (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde, segun_tipo_calculo)
+                VALUES (?, ?, ?, ?, ?, 'Ley 843', current_date - 30, true)
                 """,
                 id,
                 codigo,
@@ -62,8 +65,9 @@ class FixturaDeFacturacion {
         dsl.execute(
                 """
                 INSERT INTO catalogo.impuesto
-                    (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde, vigente_hasta)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, 'sintetica', ?::date, ?::date)
+                    (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde, vigente_hasta,
+                     segun_tipo_calculo)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, 'sintetica', ?::date, ?::date, true)
                 """,
                 codigo,
                 codigo,

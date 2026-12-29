@@ -147,11 +147,12 @@ public class TarifarioRepositorio {
      * Nunca constantes (invariante 10).
      */
     public List<ImpuestosDelImporte.Vigente> impuestosVigentes(DSLContext dsl, java.time.LocalDate fecha) {
-        return dsl.select(
+        var filas = dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("codigo", String.class),
                         DSL.field("alicuota", BigDecimal.class),
-                        DSL.field("tipo_calculo", String.class))
+                        DSL.field("tipo_calculo", String.class),
+                        DSL.field("segun_tipo_calculo", Boolean.class))
                 .distinctOn(DSL.field("codigo"))
                 .from(DSL.table(DSL.name("catalogo", "impuesto")))
                 .where(DSL.field("vigente_desde", java.time.LocalDate.class)
@@ -161,11 +162,18 @@ public class TarifarioRepositorio {
                                 .or(DSL.field("vigente_hasta", java.time.LocalDate.class)
                                         .ge(fecha))))
                 .orderBy(DSL.field("codigo"), DSL.field("vigente_desde").desc())
-                .fetch(f -> new ImpuestosDelImporte.Vigente(
+                .fetch();
+        // La cuenta nueva rige si alguna de las versiones del dia la enciende, y entonces es la de todas.
+        boolean porTipo = filas.stream().anyMatch(f -> Boolean.TRUE.equals(f.get("segun_tipo_calculo", Boolean.class)));
+        return filas.stream()
+                .map(f -> new ImpuestosDelImporte.Vigente(
                         f.get("id", UUID.class),
                         f.get("codigo", String.class),
                         f.get("alicuota", BigDecimal.class),
-                        ImpuestosDelImporte.Metodo.valueOf(f.get("tipo_calculo", String.class))));
+                        porTipo
+                                ? ImpuestosDelImporte.Metodo.valueOf(f.get("tipo_calculo", String.class))
+                                : ImpuestosDelImporte.Metodo.SEGUN_EL_PRECIO))
+                .toList();
     }
 
     /** La politica de redondeo de un concepto, si tiene una. */

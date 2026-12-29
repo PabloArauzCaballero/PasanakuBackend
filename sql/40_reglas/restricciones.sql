@@ -2076,6 +2076,7 @@ RETURNS JSONB AS $$
         LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id), '[]'::jsonb),
     'impuestos', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('codigo', i.codigo, 'alicuota', i.alicuota, 'metodo', i.tipo_calculo,
+                                          'por_tipo', i.segun_tipo_calculo,
                                           'desde', i.vigente_desde, 'hasta', i.vigente_hasta)
                        ORDER BY i.codigo, i.vigente_desde)
         FROM catalogo.impuesto i WHERE i.codigo IN ('IVA', 'IT')), '[]'::jsonb))
@@ -2101,10 +2102,12 @@ CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(
   p_foto JSONB, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ,
   OUT neto NUMERIC, OUT iva NUMERIC, OUT it NUMERIC, OUT cobrado NUMERIC)
 AS $$
-  -- La misma cuenta de ImpuestosDelImporte.sumadosA: «por dentro» sobre lo facturado, «por fuera» sobre el neto.
+  -- La misma cuenta de ImpuestosDelImporte.sumadosA. La de siempre suma cada impuesto sobre la comision con redondeo bancario. Desde
+  -- que una version vigente enciende `por_tipo`: «por dentro» sobre lo facturado, «por fuera» sobre el neto, mitad hacia arriba. Unos
+  -- precios avisados sin `por_tipo` se leen como la de siempre.
   SELECT n.neto, i.iva, i.it,
-         r.comision + tarifas.fn_tar_redondear((CASE WHEN i.iva_dentro THEN b2.facturado ELSE r.comision END) * i.iva, 0.01, 'MAS_CERCANO')
-                    + tarifas.fn_tar_redondear((CASE WHEN i.it_dentro THEN b2.facturado ELSE r.comision END) * i.it, 0.01, 'MAS_CERCANO')
+         r.comision + tarifas.fn_tar_redondear((CASE WHEN i.iva_dentro THEN b2.facturado ELSE r.comision END) * i.iva, 0.01, m.redondeo)
+                    + tarifas.fn_tar_redondear((CASE WHEN i.it_dentro THEN b2.facturado ELSE r.comision END) * i.it, 0.01, m.redondeo)
     FROM (SELECT 1) uno
     LEFT JOIN jsonb_to_recordset(p_foto -> 'conceptos') AS c(
            hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, incluye BOOLEAN,
@@ -2131,9 +2134,13 @@ AS $$
     CROSS JOIN LATERAL (
       SELECT COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IVA' AND c.gravado_iva), 0) AS iva,
              COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IT' AND c.gravado_it), 0) AS it,
-             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IVA'), false) AS iva_dentro,
-             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IT'), false) AS it_dentro
-        FROM jsonb_to_recordset(p_foto -> 'impuestos') AS x(codigo TEXT, alicuota NUMERIC, metodo TEXT, desde DATE, hasta DATE)
+             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IVA'), false)
+               AND COALESCE(bool_or(x.por_tipo), false) AS iva_dentro,
+             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IT'), false)
+               AND COALESCE(bool_or(x.por_tipo), false) AS it_dentro,
+             COALESCE(bool_or(x.por_tipo), false) AS por_tipo
+        FROM jsonb_to_recordset(p_foto -> 'impuestos')
+             AS x(codigo TEXT, alicuota NUMERIC, metodo TEXT, por_tipo BOOLEAN, desde DATE, hasta DATE)
        WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'America/La_Paz')::date
          AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'America/La_Paz')::date)) i
     CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r
@@ -2141,7 +2148,8 @@ AS $$
       SELECT round(r.comision
                    * (1 + CASE WHEN i.iva_dentro THEN 0 ELSE i.iva END + CASE WHEN i.it_dentro THEN 0 ELSE i.it END)
                    / (1 - CASE WHEN i.iva_dentro THEN i.iva ELSE 0 END - CASE WHEN i.it_dentro THEN i.it ELSE 0 END), 12)
-             AS facturado) b2;
+             AS facturado) b2
+    CROSS JOIN LATERAL (SELECT CASE WHEN i.por_tipo THEN 'MAS_CERCANO' ELSE 'BANCARIO' END AS redondeo) m;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
 -- Los importes y los momentos que alcanza con mirar para comparar dos versiones. El precio es lineal por tramos: los bordes de cada

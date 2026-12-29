@@ -884,6 +884,18 @@ ensaya con `despliegue/host/pruebas/probar_vuelta_atras_con_apartados.sh`.
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
 
+## Antes de desplegar CU-19 al saldo: reembolsos ejecutados sin devolver (obligatorio)
+
+Antes del despliegue, en la base del entorno (TEST o producción), con el rol dueño:
+
+```bash
+psql -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql
+```
+
+**Si devuelve alguna fila, no se despliega** hasta que dos personas la hayan resuelto una por una (qué se le debe a quién y por qué
+vía). No hay reemisión automática, y no se corrige a mano en la base. Se anota el resultado, sin importes ni identificadores en el
+repositorio.
+
 ## Antes de promover a `test`: variables obligatorias
 
 `nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10

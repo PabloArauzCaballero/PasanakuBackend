@@ -32,6 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mockito;
 
 /** CU-19 · AP-CU19-20, con {@code svc_aportes}. Los pedidos «de antes» se hacen con el interruptor encendido. */
 class CU19CanalSinReembolsoTest extends BaseDeAportes {
@@ -79,20 +80,22 @@ class CU19CanalSinReembolsoTest extends BaseDeAportes {
                 .reembolsoId();
     }
 
+    private static CU19ReembolsarPago reembolsos(CanalesDeReembolso canales) {
+        return new CU19ReembolsarPago(
+                new Datos(dsl),
+                new PagoRepositorio(),
+                new DisputaPagoRepositorio(),
+                new ObligacionRepositorio(),
+                consumidos,
+                new Outbox("aportes"),
+                canales,
+                Reloj.delSistema(),
+                Duration.ofDays(7));
+    }
+
     /** El pedido hecho cuando todavia se admitia. */
     private UUID pedidoDeAntes(UUID pagoId) {
-        return pedir(
-                new CU19ReembolsarPago(
-                        new Datos(dsl),
-                        new PagoRepositorio(),
-                        new DisputaPagoRepositorio(),
-                        new ObligacionRepositorio(),
-                        consumidos,
-                        new Outbox("aportes"),
-                        new CanalesDeReembolso(true),
-                        Reloj.delSistema(),
-                        Duration.ofDays(7)),
-                pagoId);
+        return pedir(reembolsos(Mockito.mock(CanalesDeReembolso.class)), pagoId);
     }
 
     private static CU19AprobarReembolso aprobacion(boolean otrosCanales) {
@@ -148,6 +151,28 @@ class CU19CanalSinReembolsoTest extends BaseDeAportes {
         UUID deAntes = pedidoDeAntes(pagoId);
         rechaza(() -> aprobacionCU.aprobar(deAntes, contextoDe(otra)));
         nadaCambio(pagoId);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"TRANSFERENCIA_BANCARIA", "TARJETA", "COMPENSACION_INTERNA"})
+    @DisplayName("rechaza, con los otros canales encendidos, lo que nucleo-financiero no sabe devolver")
+    void encendidoSoloSumaElQr(String canal) {
+        UUID pagoId = pago(canal);
+        var cu19 = reembolsos(new CanalesDeReembolso(true));
+        rechaza(() -> pedir(cu19, pagoId));
+        assertThat(contar("SELECT count(*)::int FROM aportes.reembolso WHERE pago_id = ?", pagoId))
+                .isZero();
+        UUID deAntes = pedidoDeAntes(pagoId);
+        rechaza(() -> aprobacion(true).aprobar(deAntes, contextoDe(otra)));
+        nadaCambio(pagoId);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"BILLETERA_MOVIL", "QR_INTEROPERABLE"})
+    @DisplayName("cuadre: con los otros canales encendidos entran la billetera y el QR")
+    void encendidoAdmite(String canal) {
+        UUID uno = pedir(reembolsos(new CanalesDeReembolso(true)), pago(canal));
+        assertThat(aprobacion(true).aprobar(uno, contextoDe(otra)).estado()).isEqualTo("APROBADO");
     }
 
     @Test

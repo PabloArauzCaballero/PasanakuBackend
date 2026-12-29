@@ -64,6 +64,39 @@ class CU34MismaCuentaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("cuadre: sin el metodo encendido la base y el servicio siguen haciendo la misma cuenta")
+    void elMismoTotalConLaCuentaDeSiempre() {
+        dslFixtura.execute("UPDATE catalogo.impuesto SET segun_tipo_calculo = NULL");
+        for (boolean incluye : List.of(true, false)) {
+            String codigo = "TAR-" + corto();
+            UUID tarifario = tarifa(codigo, "0.01", "BANCARIO", "0.0137", incluye);
+            fixtura.activar(tarifario);
+            for (String importe : IMPORTES) {
+                assertThat(cobradoSegunLaBase(tarifario, importe))
+                        .as("incluye %s, sobre %s", incluye, importe)
+                        .isEqualByComparingTo(cotizado(codigo, importe));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("cuadre: unos precios avisados de antes, sin metodo, valen lo mismo y no piden un aviso nuevo")
+    void avisadoSinMetodo() {
+        dslFixtura.execute("UPDATE catalogo.impuesto SET segun_tipo_calculo = NULL");
+        UUID tarifario = tarifa("TAR-" + corto(), "0.01", "BANCARIO", "0.0137", false);
+        assertThat(contar(
+                        """
+                        SELECT (tarifas.fn_tar_sube_precio(v.vieja, v.hoy, now()) OR tarifas.fn_tar_sube_precio(v.hoy, v.vieja, now()))::int
+                          FROM (SELECT f.hoy, jsonb_set(f.hoy, '{impuestos}',
+                                         (SELECT jsonb_agg(i - 'metodo' - 'por_tipo')
+                                            FROM jsonb_array_elements(f.hoy -> 'impuestos') i)) AS vieja
+                                  FROM (SELECT tarifas.fn_tar_foto(?) AS hoy) f) v
+                        """,
+                        tarifario))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("cuadre: el redondeo de la base es el del servicio en los cuatro modos, tambien en la mitad justa")
     void elMismoRedondeo() {
         for (var modo : PoliticaDeRedondeo.Modo.values()) {

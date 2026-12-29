@@ -1,4 +1,6 @@
-> **AVANCE: 15 / 15 — 100 %.** Filas de `PENDIENTES.txt` de contabilidad: 29 de 30 hechas (una con su interruptor apagado), 1 bloqueada.
+> **AVANCE: 15 / 15 — 100 %.** El 100 % son las 15 microtareas de este plan. Aparte, de las 30 filas de contabilidad de
+> `PENDIENTES.txt` hay 29 hechas (una con su interruptor apagado) y 1 bloqueada, `e15 H3.S1.M6`, que es de otro plan y no
+> entra en las 15.
 
 # Reporte — Cierre de contabilidad, extracto y libro de asientos
 
@@ -41,9 +43,12 @@ La lista original de P3 no está en ninguna rama; la reemplaza la revisión sobr
 
 ## Octava tanda: IVA calculado por el servidor
 Traídos y adaptados `b3ecf7bec9`, `352abb443b` y `2a6318f58f`. `tarifas`, `contractTest` y verificadores en verde.
-- El servidor calcula con el método cargado para la fecha y rechaza un IVA distinto; `montoIva` pasa a opcional; nueva
-  `calcularImpuestos` (contrato `tarifas` 8.0.0). La cuenta de la base (`fn_tar_precio`) usa el mismo método y redondeo.
-- El redondeo de cada impuesto pasa de bancario a mitad hacia arriba.
+- El servidor calcula el IVA y rechaza uno distinto; `montoIva` pasa a opcional; nueva `calcularImpuestos` (contrato
+  `tarifas` 8.0.0).
+- **Al desplegar no cambia ningún importe:** rige la cuenta de `dev` (por separado, bancario, según si el precio incluye el
+  impuesto). La cuenta por `tipo_calculo` queda disponible por dato con vigencia (columna nueva
+  `catalogo.impuesto.segun_tipo_calculo`, vacía). La base (`fn_tar_precio`) hace la misma en los dos casos.
+- Cambiar método o tasa: `docs/operacion/cambiar-un-impuesto.md` (cierra la vigencia e inserta la nueva). No la corre nadie solo.
 - La regla de una versión por día ya había entrado como R-TAR-32: no se duplicó.
 - La semilla de impuestos quedó como estaba en la rama (un `ON CONFLICT` frenado por R-TAR-32), no la de `352abb443b`.
 - El `REPORTE.md` traído en `docs/trabajo/2026-12-25-e1-metodo-del-iva/` cita evidencia que no está en el repositorio: vale
@@ -79,8 +84,8 @@ saldo siguen apagados. Séptima aprobada `ed537ea0e` unida.
 Sin probar: suite completa de integración de los tres servicios, `test:a11y` del backoffice, pantalla nueva en el navegador,
 servicios corriendo juntos con Kafka. Antes de encender los interruptores: revisión de otra persona.
 
-Decisiones pendientes (no se inventaron): el cálculo del IVA y del IT (ver `PREGUNTA-IVA.md`), las cuentas contables de
-CU-245 y a dónde va un reembolso de otros canales.
+Decisiones pendientes (no se inventaron): el cálculo del IVA y del IT (ver `PREGUNTA-IVA.md`) y las cuentas contables de
+CU-245. A dónde va la cuota pagada por QR ya está decidido (decisión 9: al saldo).
 
 `tarifas` 8.0.0 (incompatible): rechaza un IVA distinto del calculado. Ningún servicio, pantalla ni app llama a
 `emitirFactura`; los ejemplos de Postman ya no mandan `montoIva` (queda solo en el caso de borde, que admite el rechazo).
@@ -89,6 +94,23 @@ Cierre para fusionar (29/12): `regenerar.sh` (catálogo y Postman al día), `tes
 `testBarrido` de todo el repositorio, typecheck y lint del backoffice y `verificar_*.py`. Salieron dos fallas, corregidas: la
 web de `aportes` importaba un registro de infraestructura (pasó a `dominio`) y `CU31DevengarComision` llegó a 300 líneas.
 La integración completa, `test:a11y`, Kafka y la captura de la pantalla nueva quedan sin correr, para la CI de la unión.
+
+## Arreglos tras la revisión de `329213fa3`
+- IVA/IT: la cuenta de hoy se mantiene (ver arriba); probado con la semilla en `CU30ImpuestosDeLaSemillaTest`.
+- «Otros canales» encendido admite solo billetera y QR; el resto se rechaza antes de tocar la cuota.
+- Probar el día anterior al anotar el impuesto ya no frena el devengo si ese día no tiene IVA.
+- Precios avisados sin `metodo` se leen con la cuenta de hoy, sin pedir otro aviso.
+- **Paso obligatorio antes de desplegar:** `despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql`; con filas no se
+  despliega hasta resolverlas entre dos personas (`despliegue/TEST.md`). No hay reemisión automática.
+
+```text
+test y webTest (aportes, nucleo-financiero, tarifas), testClasses, spotlessCheck, testBarrido    BUILD SUCCESSFUL
+tarifas:integrationTest --tests '*CU3*'      287 pruebas, 0 fallas
+aportes:integrationTest --tests '*CU19*'     115 pruebas, 0 fallas
+comun-pruebas:contractTest                   BUILD SUCCESSFUL
+scripts/regenerar.sh                         exit 0
+scripts/verificar_*.py                       0 fallan
+```
 
 ## A medias
 Ninguna.
@@ -162,19 +184,24 @@ scripts/verificar_*.py                                 0 fallan
 ## No cubierto
 - El reintento simultáneo de un reembolso no tiene prueba de carrera: se corrigió que contestara el estado leído antes de esperar.
 - El reembolso no se probó con `aportes` y `nucleo-financiero` corriendo juntos ni con la cola real; el pacto prueba cada lado.
-- Un pago que no salió de la billetera (canales apagados) quedaría en camino sin confirmación posible: lo marcaría ALR-75.
+- Un reembolso de otro canal ejecutado antes de esta rama quedó sin devolver: lo lista el diagnóstico obligatorio.
 - Android, iOS y teléfono real: la app se probó solo con `flutter test`; no se tomaron capturas de la app.
 - Servicios reales corriendo juntos y caída de un dependido (regla 98.8).
 - El CI no corrió sobre los commits intermedios (llevan `[skip ci]`); su resultado sobre el último no está leído.
 - Las suites completas del backoffice y la web no se repitieron después de la revisión del extracto: solo las pruebas de lo tocado, lint y typecheck.
 
 ## Desvíos del plan
+- Los arreglos tras la revisión se hicieron desde la lista de la revisora; no se agregaron como microtareas al `PLAN.md`.
 - La parte de «cada línea dice su billetera» de `1d0483716` se portó a mano: unir el commit entero chocaba con la base.
 - ALR-76 se usó para los precios sin aviso (umbral de una hora, provisorio). `-h19` no se trajo: la confirmación se hizo sobre el aviso que el libro ya publicaba.
 - Dos aserciones de `PdfDeDocumentoTest` cambiaron de `-1250,00` a `-1.250,00` porque la observación 8 pide separar los miles.
 - Los instantes de `movimientos_del_periodo_test` pasaron a hora de La Paz, con las mismas aserciones, y se regeneraron cuatro imágenes de referencia donde solo cambia la hora.
 
 ## Riesgos residuales
+- Si falta el IVA para una fecha, solo se entera quien llama (422 `AP-CU32-06` o `AP-CU30-01`): no hay alarma ni caso. Un
+  devengo de un día sin IVA queda sin su detalle y su factura se rechaza hasta que se cargue.
+- La fecha del impuesto es la de Bolivia; en `dev` era la UTC. Solo difiere entre las 20:00 y las 24:00 del día anterior a
+  un cambio de vigencia.
 - Una diferencia contable que cambie de importe entre las dos corridas de cada noche no abre caso hasta que dos den el mismo.
 - Un asiento atrasado escrito directo en la base con todos los meses cerrados se cuenta en su mes ya cerrado. Por el ERP no
   pasa (espera un mes abierto) y no hay otro camino que ponga una fecha pasada.

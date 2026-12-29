@@ -45,7 +45,12 @@ public class ImpuestosDeLaComision {
             String periodoFiscal) {
         LocalDate dia = diaDe(momento);
         for (LocalDate candidato : List.of(dia, dia.minusDays(1))) {
-            var calculo = calcular(concepto, comision, total, delConcepto(dsl, concepto, candidato));
+            var vigentes = tarifarios.impuestosVigentes(dsl, candidato);
+            if (faltaElIva(concepto, vigentes)) {
+                // Probar un dia no frena el devengo: sin IVA ese dia, ahi no hay detalle que anotar.
+                continue;
+            }
+            var calculo = calcular(concepto, comision, total, delConcepto(concepto, vigentes));
             if (calculo.impuestos().equals(impuesto)) {
                 for (var linea : calculo.lineas()) {
                     boolean incluido = linea.impuesto().metodo() == ImpuestosDelImporte.Metodo.INCLUIDO_EN_PRECIO;
@@ -74,7 +79,11 @@ public class ImpuestosDeLaComision {
         if (anotado.isPresent()) {
             return Dinero.de(anotado.get(), devengo.montoTotal().moneda());
         }
-        var tributos = delConcepto(dsl, concepto, diaDe(devengo.devengadoEn()));
+        var vigentes = tarifarios.impuestosVigentes(dsl, diaDe(devengo.devengadoEn()));
+        if (faltaElIva(concepto, vigentes)) {
+            throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para la fecha de esa comision.");
+        }
+        var tributos = delConcepto(concepto, vigentes);
         return calcular(concepto, devengo.montoComision(), devengo.montoTotal(), tributos).lineas().stream()
                 .filter(l -> "IVA".equals(l.impuesto().codigo()))
                 .findFirst()
@@ -89,11 +98,11 @@ public class ImpuestosDeLaComision {
                 : ImpuestosDelImporte.sumadosA(comision, tributos);
     }
 
-    private List<Vigente> delConcepto(DSLContext dsl, TarifarioRepositorio.Concepto concepto, LocalDate dia) {
-        var vigentes = tarifarios.impuestosVigentes(dsl, dia);
-        if (concepto.gravadoIva() && vigentes.stream().noneMatch(i -> "IVA".equals(i.codigo()))) {
-            throw new ErrorDeNegocio(CodigoError.de(32, 6), "No hay IVA cargado para la fecha de esa comision.");
-        }
+    private static boolean faltaElIva(TarifarioRepositorio.Concepto concepto, List<Vigente> vigentes) {
+        return concepto.gravadoIva() && vigentes.stream().noneMatch(i -> "IVA".equals(i.codigo()));
+    }
+
+    private static List<Vigente> delConcepto(TarifarioRepositorio.Concepto concepto, List<Vigente> vigentes) {
         return vigentes.stream()
                 .filter(i -> "IVA".equals(i.codigo()) && concepto.gravadoIva()
                         || "IT".equals(i.codigo()) && concepto.gravadoIt())

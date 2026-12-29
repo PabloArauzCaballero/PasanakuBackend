@@ -120,6 +120,7 @@ ALTER TABLE auditoria.ticket_soporte ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE auditoria.ticket_soporte ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE catalogo.dia_no_habil ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE catalogo.impuesto ALTER COLUMN cuenta_contable_id DROP NOT NULL;
+ALTER TABLE catalogo.impuesto ALTER COLUMN segun_tipo_calculo DROP NOT NULL;
 ALTER TABLE catalogo.impuesto ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE catalogo.licencia_regulatoria ALTER COLUMN documento_url DROP NOT NULL;
 ALTER TABLE catalogo.licencia_regulatoria ALTER COLUMN fecha_otorgamiento DROP NOT NULL;

@@ -74,9 +74,8 @@ public final class CalculoDeComision {
         Dinero comision = Dinero.de(politica.aplicar(bruto), moneda);
         desglose.add(new LineaDesglose(concepto.codigo(), explicar(concepto, piso, techo), comision));
 
-        // Si el precio ya lo incluye, el impuesto se EXTRAE del total, no se suma encima: sumarlo cobraria el impuesto
-        // dos
-        // veces (R-TAR-12). Con que metodo, lo dice cada impuesto segun la fecha.
+        // Si el precio ya lo incluye, el impuesto se EXTRAE del total, no se suma encima: sumarlo lo cobraria dos veces
+        // (R-TAR-12). Con que cuenta, lo dice el catalogo segun la fecha.
         var tributos = impuestos.stream().filter(i -> aplica(concepto, i)).toList();
         var conImpuestos = concepto.precioIncluyeImpuesto()
                 ? ImpuestosDelImporte.contenidosEn(comision, tributos)

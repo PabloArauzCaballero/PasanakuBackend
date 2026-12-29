@@ -54,6 +54,8 @@ COMMENT ON COLUMN auditoria.indicador_kpi.margen IS 'NULL';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS personas INTEGER;
 COMMENT ON COLUMN auditoria.indicador_kpi.personas IS 'NULL';
 ALTER TABLE auditoria.indicador_kpi ADD COLUMN IF NOT EXISTS solo_libro BOOLEAN DEFAULT FALSE NOT NULL;
+ALTER TABLE catalogo.impuesto ADD COLUMN IF NOT EXISTS segun_tipo_calculo BOOLEAN;
+COMMENT ON COLUMN catalogo.impuesto.segun_tipo_calculo IS 'NULL';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
