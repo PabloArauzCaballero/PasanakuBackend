@@ -2,7 +2,7 @@ import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
 import type { CuentaDeProveedor } from '../dominio/cu102-cuentas'
 import { configurarListado, esperar, GW, montarListado, textoDe } from '../listado/listado.apoyo'
-import { enviar, errorDe, escribir } from './altas.apoyo'
+import { control, enviar, errorDe, escribir } from './altas.apoyo'
 import { CuentasDeProveedor } from './cuentas-de-proveedor'
 import { TablaDeProveedores } from './tabla-de-proveedores'
 
@@ -61,15 +61,32 @@ describe('Cuenta bancaria de un proveedor', () => {
     await esperar(f)
     http.expectNone((r) => r.method === 'POST')
     expect(textoDe(f)).toContain('por un medio que ya conocías')
-    boton('Confirmar la cuenta')!.click()
+    await enviar(f, 'Confirmar la cuenta')
+    http.expectNone((r) => r.method === 'POST')
+    expect(errorDe(f, 'Número de cuenta completo')).toContain('entre 6 y 20')
+    escribir(f, 'Número de cuenta completo', '1000-9998 887777')
+    await enviar(f, 'Confirmar la cuenta')
     const pedido = http.expectOne(`${RUTA}/c-1/resolucion`)
-    expect(pedido.request.body).toEqual({ resultado: 'CONFIRMADA' })
+    expect(pedido.request.body).toEqual({ resultado: 'CONFIRMADA', numeroCuenta: '10009998887777' })
     pedido.flush(null)
     await esperar(f)
     http.expectOne(RUTA).flush({ items: [cuenta({ estado: 'EN_ESPERA', pagableDesde: '2026-12-28T12:00:00Z' }), cuenta({ cuentaId: 'c-0', estado: 'REEMPLAZADA' })] })
     await esperar(f)
     expect(textoDe(f)).toContain('No se le paga hasta el')
     expect(textoDe(f)).toContain('Reemplazada')
+  })
+
+  it('inválido · si el número no coincide, el error queda junto al campo y lo escrito no se pierde', async () => {
+    const { http, f } = await abrir(COMPRAS, [cuenta()])
+    boton('Confirmar')!.click()
+    await esperar(f)
+    escribir(f, 'Número de cuenta completo', '10009998887778')
+    await enviar(f, 'Confirmar la cuenta')
+    http.expectOne(`${RUTA}/c-1/resolucion`).flush({ codigo: 'AP-CU102-15', mensaje: 'interno' }, { status: 422, statusText: 'x' })
+    await esperar(f)
+    expect(errorDe(f, 'Número de cuenta completo')).toContain('no es el de la cuenta propuesta')
+    expect(control(f, 'Número de cuenta completo').value).toBe('10009998887778')
+    expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
   it('error · si el servidor la rechaza lo dice y vuelve a leer', async () => {

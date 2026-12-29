@@ -576,6 +576,9 @@ listas se consultaron.
 - `versiones_listas`: qué versiones de las listas se consultaron.
 - `listas_simuladas`: si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los
   cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.
+- `liberado_por`: el oficial que levantó el freno de una coincidencia confirmada (R-UIF-14).
+- `liberado_en`: cuándo; vacío mientras el negocio sigue frenado.
+- `motivo_liberacion`: por qué. Solo lo ve cumplimiento.
 - `solicitado_por`: el servicio que lo pidió.
 - `resuelto_por`: el oficial que resolvió la coincidencia.
 - `resuelto_en`: cuándo se resolvió.

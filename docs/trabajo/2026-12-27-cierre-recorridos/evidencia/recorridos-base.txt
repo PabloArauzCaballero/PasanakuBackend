@@ -1,0 +1,8 @@
+recorridos_t2.py d a b c e adj · dev 84c61c883, 17 servicios juntos, datos sinteticos · 20:22:15 UTC
+[d] ANDA (41s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[a] ANDA (4s) saldo 0.00 -> 500.00; repetida no duplica; n.º 32 BILLETERA debe 500.00 = haber 500.00
+[b] ANDA (25s) sin confirmar -> 422 AP-CU12-15; saldo 500.00 -> 464.50; n.º 33 BILLETERA debe 35.50 = haber 35.50; destino True
+[c] ANDA (60s) sin confirmar -> 422 AP-CU11-02; PAGADA; saldo ('464.50', '0.00') -> ('364.50', '0.00'); n.º 34 BILLETERA debe 100.00 = haber 100.00
+[e] ANDA (32s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('364.50', '0.00') -> ('284.50', '0.00'); negocio disponible 80.00 · asiento: n.º 35 debe 80.00 = haber 80.00
+[adj] ANDA (35s) foto 8822 bytes: la ve quien la mando 200, el negocio 200, el cajero sin permiso de chat 404, otra persona 404, sin sesion 401 · la misma foto en otro mensaje 409 AP-CU152-06 · HTML disfrazado de PNG 422 AP-CU152-03 · almacen colgado: subir 503 AP-CU152-07, ver 503 AP-CU152-07 · vuelve: subir 201 · servicio muerto entre la foto y el mensaje: ve 504, reintento 201, otra vez 200, mensajes guardados 1
+asientos descuadrados: [['0']]

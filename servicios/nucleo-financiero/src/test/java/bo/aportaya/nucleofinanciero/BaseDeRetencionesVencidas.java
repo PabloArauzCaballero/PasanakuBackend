@@ -27,7 +27,11 @@ abstract class BaseDeRetencionesVencidas extends BaseDePagoAlAliado {
     void elTrabajo() {
         // El trabajo mira toda la base, y la comparten las demas pruebas: lo que dejaron vigente no es de estos casos.
         dslFixtura.execute(
-                "UPDATE nucleo_financiero.retencion_saldo SET estado = 'LIBERADA' WHERE estado = 'VIGENTE' AND expira_en IS NOT NULL AND id <> ?",
+                """
+                UPDATE nucleo_financiero.retencion_saldo
+                   SET estado = 'LIBERADA', reclamo_resuelto_en = CASE WHEN reclamo_id IS NOT NULL THEN now() END
+                 WHERE estado = 'VIGENTE' AND expira_en IS NOT NULL AND id <> ?
+                """,
                 retencion);
         vencidas = trabajo(EN_OCHO_DIAS, Duration.ofHours(1));
     }

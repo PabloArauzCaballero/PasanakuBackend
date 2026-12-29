@@ -1,0 +1,18 @@
+Cuota por el camino vigente (recarga por el banco + pago con saldo) · septima cbd97b840f · stack entero · 2026-12-27 · guiones/grupo_umbral.py
+precondicion SINTETICA: limites de billetera de la diligencia SIMPLIFICADA ampliados en catalogo; search_path para las consultas del guion (base descartable)
+==> P1: PASS — [real; buzon y S3 contra doble] alta 437b9cf4… APROBADA (BASICO/ACTIVO); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+==> P2: PASS — [real; la persona viene de P1] creador con KYC aprobado, grupo c08b4278… ABIERTO_A_INSCRIPCION; invalido cupos=2 -> 400
+==> P3: PASS — [real; altas con buzon y S3 contra doble] cupos ocupados 3/4 (>= 75 %); invalido iniciar con menos -> 422 AP-CU69-16
+==> P4a: PASS — CONFORMADO con 3 cupos y 3 periodos; sorteo antes de la primera cuota -> 404 AP-VAL-05
+==> P5·apertura: PASS — periodo 1 ABIERTO tras el inicio, sin doble; invalido: periodo 2 PROGRAMADO -> 422 AP-CU21-04
+==> P5: PASS — [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 ABIERTO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 pagos ACREDITADO; duplicado mismo pagoId esNuevo=False filas=1; 6 asientos, cuadran=True; invalidos: monto/canal dictados por el cliente 400 AP-VAL-02, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422]
+    registros antes: ninguno
+    registros despues: PCC-01 CARGA_BILLETERA monto=6000.00 acumulado_usd=1724.14 ; ROG-03 TRANSFERENCIA_BILLETERA monto=3000.00 acumulado_usd=1005.74
+==> P5u: PASS — transferencia 201; registro al sumar aporte+transferencia
+==> P4b·verificacion publica: PASS — verifica=true, ordenCoincide=true
+==> P4b: PASS — el inicio dejo el sorteo REVELADO en el detalle, paquete 200, 3 turnos; invalidos: sorteo inexistente 422 (AP-CU60-01), ruta manual retirada 404, antes de la 1a cuota 404 AP-VAL-05
+ruta retirada del pago por QR externo:
+  LIMITE ruta retirada /pagos -> 410 POST /aportes/obligaciones/c096cfcc-92ce-4087-92ce-e5d8de1a27d8/pagos  
+    -> 410 {"codigo": "AP-CU21-11", "mensaje": "Esta version de la app ya no puede pagar cuotas: actualizala para pagar con tu saldo.", "trazaId": "-"}
+llamadores de CU21EmitirOrdenDeCobro en src/main (fuera de su propia clase): 0
+La corrida se corto por tiempo despues de P4b: la entrega del pozo ya esta en grupo-umbral.txt (dev).

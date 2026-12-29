@@ -1,0 +1,6 @@
+./gradlew :servicios:erp:test :servicios:erp:integrationTest  -> rc=0
+./gradlew :servicios:kyc:test :servicios:kyc:integrationTest  -> rc=0
+./gradlew :plataforma:comun-pruebas:contractTest --tests '*Alarmas*' -> rc=0
+python3 -m pytest despliegue/alertas/test_avisos.py -> 53 passed
+ng test (rutas/contabilidad) -> 42 archivos, 376 pruebas en verde
+playwright (especificacion temporal, contra doble) -> 6 passed: 3 anchos x 2 temas, capturas miradas

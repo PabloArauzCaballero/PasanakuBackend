@@ -236,6 +236,8 @@ package "Tokens de Verificacion y Credenciales" {
     # dispositivoId: UUID <<opcional, ata el token al dispositivo>>
     # correlationId: UUID <<traza el flujo completo>>
     # claveIdempotencia: String <<unica, evita doble emision>>
+    # propositoOperacion: String <<para que se pidio; solo SEGUNDO_FACTOR>>
+    # huellaOperacion: String <<SHA-256 de la operacion que confirma>>
     --
     + {abstract} generarValor(): String
     + {abstract} ttlPorDefecto(): Integer
@@ -945,6 +947,8 @@ entity "token_verificacion" as token {
   clicks : SMALLINT <<NULL, subtipo ENLACE>>
   familia_id : UUID <<NULL, subtipo REFRESCO>>
   rotado_de_id : UUID <<FK, NULL, subtipo REFRESCO>>
+  proposito_operacion : VARCHAR(35) <<NULL, subtipo OTP>>
+  huella_operacion : VARCHAR(64) <<NULL, subtipo OTP>>
 }
 
 entity "intento_validacion_token" as intok {

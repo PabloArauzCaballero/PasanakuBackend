@@ -361,6 +361,13 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
 
 /// Rutas registradas que NO se fotografían, con su motivo.
 const rutasExcluidas = <String, String>{
+  // CU-188: resuelve el enlace corto y sigue de largo a la pantalla que corresponda.
+  '/enlace/:via/:codigo':
+      'Resuelve el enlace y redirige; sin capturas todavia: sus estados se prueban en test/enlaces/pantalla_enlace_corto_test.dart',
+  '/cuenta/suspendida':
+      'Tiene sus propias capturas: cuenta_suspendida_capturas_test.dart.',
+  r'$rutaDeCuentaSuspendida/:expedienteId/${tipo.name}':
+      'Tiene sus propias capturas: cuenta_suspendida_capturas_test.dart.',
   '/pasanaku/expedientes':
       'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
   r'$rutaDeMisExpedientes/:expedienteId':

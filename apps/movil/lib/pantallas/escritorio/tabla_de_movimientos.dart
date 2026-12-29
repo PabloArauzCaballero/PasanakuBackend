@@ -1,9 +1,13 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
+import '../../dominio/dia_boliviano.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+
+import '../soporte/tickets/ayuda_con_movimiento.dart';
 
 /// Los movimientos de la billetera como tabla, para la web de escritorio (H7): fecha,
 /// concepto, sentido e importe en columnas alineadas, el importe a la derecha con cifras
@@ -80,37 +84,58 @@ class TablaDeMovimientos extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final hablado =
-        '${_fecha(m.registradoEn)}, ${m.glosa}, ${entra ? 'entrada' : 'salida'}, '
+        '${_fecha(m.registradoEn)}, ${m.descripcion ?? m.glosa}, ${entra ? 'entrada' : 'salida'}, '
         '${entra ? '' : 'menos '}${formatearMonto(monto: absoluto, moneda: m.monto.moneda.value)}';
+    // CU-160: como la fila del celular, abre el movimiento con «Pedir ayuda».
+    void abrir() => verMovimientoYPedirAyuda(
+      context,
+      movimientoId: m.id,
+      concepto: m.glosa,
+      importe:
+          '${entra ? '+' : '\u2212'}${formatearMonto(monto: absoluto, moneda: m.monto.moneda.value)}',
+      cuando: Fecha.formatear(m.registradoEn.toIso8601String()),
+    );
+    // Toda la fila responde al toque; con teclado, una sola parada por fila (la de la fecha).
+    Widget tocable(Widget hijo, {bool derecha = false}) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: abrir,
+      child: celda(hijo, derecha: derecha),
+    );
     return TableRow(
       decoration: separador,
       children: [
         // R-D-12: el lector lee la fila entera de una vez (fecha, concepto, sentido e
         // importe); las demás celdas no se anuncian sueltas.
-        celda(
-          Semantics(
-            label: hablado,
-            excludeSemantics: true,
-            child: Text(
-              _fecha(m.registradoEn),
-              style: Tipo.cuerpoChico.copyWith(
-                color: t.text2,
-                fontFeatures: const [FontFeature.tabularFigures()],
+        InkWell(
+          onTap: abrir,
+          child: celda(
+            Semantics(
+              label: hablado,
+              button: true,
+              onTap: abrir,
+              excludeSemantics: true,
+              child: Text(
+                _fecha(m.registradoEn),
+                style: Tipo.cuerpoChico.copyWith(
+                  color: t.text2,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ),
         ),
-        celda(
+        tocable(
           ExcludeSemantics(
             child: Text(
-              m.glosa,
+              m.descripcion ?? m.glosa,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Tipo.cuerpo.copyWith(color: t.text),
             ),
           ),
         ),
-        celda(
+        tocable(
           ExcludeSemantics(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -129,7 +154,7 @@ class TablaDeMovimientos extends StatelessWidget {
             ),
           ),
         ),
-        celda(
+        tocable(
           ExcludeSemantics(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -150,10 +175,10 @@ class TablaDeMovimientos extends StatelessWidget {
   }
 }
 
-/// La misma hora local que la fila del celular (`lista_de_movimientos.dart`), con el año:
+/// La misma hora de Bolivia que la fila del celular (`lista_de_movimientos.dart`), con el año:
 /// en una tabla que cruza períodos, «03/11» solo no alcanza.
 String _fecha(DateTime registrado) {
-  final l = registrado.toLocal();
+  final l = enBolivia(registrado);
   String dos(int n) => n.toString().padLeft(2, '0');
   return '${dos(l.day)}/${dos(l.month)}/${l.year} · ${dos(l.hour)}:${dos(l.minute)}';
 }

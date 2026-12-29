@@ -162,16 +162,6 @@ def abrir_periodo(grupo: Grupo, k: int) -> None:
     psql("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE id = %s", grupo.periodos[k - 1])
 
 
-def capacidad_de_respaldo(responsable_usuario_id: str, tope: str = "100000.00") -> None:
-    """Tope SINTETICO de la capacidad empresarial GENERAL/BOB. Es un dato de gobierno; sin el se deniega por omision."""
-    existe = uno("SELECT id FROM garantia.capacidad_respaldo WHERE ambito = 'GENERAL' AND moneda = 'BOB'")
-    if existe:
-        psql("UPDATE garantia.capacidad_respaldo SET monto_tope = GREATEST(monto_tope, monto_comprometido + %s) WHERE id = %s", tope, existe)
-        return
-    psql("""INSERT INTO garantia.capacidad_respaldo (id, ambito, moneda, monto_tope, monto_comprometido, responsable_id, vigente_desde, version)
-            VALUES (gen_random_uuid(), 'GENERAL', 'BOB', %s, 0, %s, now(), 0)""", tope, responsable_usuario_id)
-
-
 def oferta_publicada(g: Grupo, k: int, vendedor: Cuenta, precio: str, cargos: str) -> str:
     """Una oferta PUBLICADA sobre el turno k, como la dejaria `publicarOferta`.
 

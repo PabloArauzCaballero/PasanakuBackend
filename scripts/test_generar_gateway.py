@@ -1148,6 +1148,15 @@ class GenerarGatewayTest(unittest.TestCase):
             ruta = next(r for r in config["routes"] if r["name"] == "gateway--version")
             self.assertEqual(json.loads(ruta["plugins"][0]["config"]["body"])["contrato"], compilada)
 
+    def test_el_borde_espera_al_extracto_mas_de_lo_que_tarda_el_servidor(self):
+        """CU-15: el servidor arma el PDF en hasta 60 s; un corte antes es un error de algo que se iba a entregar."""
+        for config in (self.local, self.test, self.desplegado):
+            codigo = _plugins(_rutas(config)["nucleo-financiero--extractos"][1])["pre-function"]["access"]
+            # Reemplaza a la global en esta route: tiene que seguir validando el X-Request-Id.
+            self.assertEqual(codigo[0], gg.VALIDAR_X_REQUEST_ID)
+            espera = int(re.search(r"set_timeouts\(\d+, \d+, (\d+)\)", codigo[1]).group(1))
+            self.assertGreater(espera, 60000)
+
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))
 

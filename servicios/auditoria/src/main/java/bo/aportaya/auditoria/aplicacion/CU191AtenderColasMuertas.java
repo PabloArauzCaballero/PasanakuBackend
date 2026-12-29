@@ -40,7 +40,8 @@ public class CU191AtenderColasMuertas {
     private static final Pattern TOPICO = Pattern.compile("aportaya\\.[a-z_]+\\.[a-z_]+");
     private static final Duration PLAZO = Duration.ofSeconds(20);
 
-    public record Bandeja(boolean disponible, List<MensajeMuerto> mensajes) {}
+    public record Bandeja(
+            boolean disponible, List<MensajeMuerto> mensajes, boolean recortada, int ultimosPorParticion) {}
 
     public record Reprocesado(int republicados, int estacionados) {}
 
@@ -71,12 +72,13 @@ public class CU191AtenderColasMuertas {
     public Bandeja listar() {
         var disponible = Optional.ofNullable(lector.getIfAvailable());
         if (disponible.isEmpty()) {
-            return new Bandeja(false, List.of());
+            return new Bandeja(false, List.of(), false, 0);
         }
         try {
-            return new Bandeja(true, disponible.get().listar());
+            var leida = disponible.get().bandeja();
+            return new Bandeja(true, leida.mensajes(), leida.recortada(), leida.ultimosPorParticion());
         } catch (org.apache.kafka.common.KafkaException sinBroker) {
-            return new Bandeja(false, List.of());
+            return new Bandeja(false, List.of(), false, 0);
         }
     }
 

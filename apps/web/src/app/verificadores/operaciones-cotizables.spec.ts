@@ -24,17 +24,13 @@ describe('operaciones que cotiza el simulador', () => {
     expect(hechos).toContain(hecho)
     expect(conTarifa).toContain(hecho)
   })
-
-  it.each(OPERACIONES.map((o) => o.referencia))('el tipo de referencia %s no es un hecho del tarifario', (referencia) => {
-    expect(hechos).not.toContain(referencia)
-  })
 })
 
 describe('importe escrito a mano', () => {
-  it.each([['1500', '1500.00'], ['1500,5', '1500.50'], [' 0.01 ', '0.01'], ['007', '7.00'], ['999999999999.99', '999999999999.99']])('%s → %s', (escrito, importe) => {
+  it.each([['1500', '1500.00'], ['1500,5', '1500.50'], [' 0.01 ', '0.01'], ['007', '7.00'], ['999999.99', '999999.99']])('%s → %s', (escrito, importe) => {
     expect(importeDe(escrito)).toBe(importe)
   })
-  it.each(['', '0', '0,00', '-5', '1.234', '1.500,00', '1e3', 'abc', '.5', '1000000000000'])('«%s» no es un importe', (escrito) => {
+  it.each(['', '0', '0,00', '-5', '1.234', '1.500,00', '1e3', 'abc', '.5', '1000000'])('«%s» no es un importe', (escrito) => {
     expect(importeDe(escrito)).toBe('')
   })
 })

@@ -9,11 +9,11 @@ import org.springframework.transaction.interceptor.TransactionInterceptor;
  * Le pone a un caso de uso construido a mano el mismo proxy transaccional que le pondria
  * Spring: sin el, {@code @Transactional} no abre nada y {@code Datos} se niega a operar.
  */
-final class TransaccionalDePrueba {
+public final class TransaccionalDePrueba {
     private TransaccionalDePrueba() {}
 
     @SuppressWarnings("unchecked")
-    static <T> T conTransaccion(T objetivo, PlatformTransactionManager manager) {
+    public static <T> T conTransaccion(T objetivo, PlatformTransactionManager manager) {
         var interceptor = new TransactionInterceptor();
         interceptor.setTransactionManager(manager);
         interceptor.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());

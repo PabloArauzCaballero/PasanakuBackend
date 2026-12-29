@@ -19,12 +19,12 @@ async function montar() {
 }
 
 describe('BloquesDePagina · CU-186', () => {
-  it('escribe el texto como texto y cada botón apunta a nuestra dirección por posición', async () => {
+  it('escribe el texto como texto y cada botón apunta a nuestra dirección por identificador', async () => {
     const { f, http } = await montar()
     http.expectOne('https://gw.example/paginas-de-enlaces/publicas/Kx7mPq2RtZ').flush({
       bloques: [
-        { posicion: 0, tipo: 'TITULO', texto: '<img src=x>' },
-        { posicion: 1, tipo: 'ENLACE', texto: 'Cómo funciona' },
+        { id: 'b-titulo', posicion: 0, tipo: 'TITULO', texto: '<img src=x>' },
+        { id: 'b-enlace', posicion: 1, tipo: 'ENLACE', texto: 'Cómo funciona' },
       ],
     })
     await f.whenStable()
@@ -32,7 +32,7 @@ describe('BloquesDePagina · CU-186', () => {
     expect(nodo.querySelector('h2')!.textContent).toContain('<img src=x>')
     expect(nodo.querySelector('img')).toBeNull()
     const boton = nodo.querySelector('a')!
-    expect(boton.getAttribute('href')).toBe('https://gw.example/paginas-de-enlaces/publicas/Kx7mPq2RtZ/bloques/1')
+    expect(boton.getAttribute('href')).toBe('https://gw.example/paginas-de-enlaces/publicas/Kx7mPq2RtZ/bloques/b-enlace')
     expect(boton.getAttribute('rel')).toBe('noreferrer')
     expect(await axe(nodo)).toHaveNoViolations()
   })

@@ -20,6 +20,12 @@ public final class MovimientosDeEnsayo {
         return LecturaDeExpedientes.leer(registro(tema, evento, agregado, cuando, cuerpo));
     }
 
+    public static java.util.Optional<bo.aportaya.notificaciones.aplicacion.AvisoDeExpedienteAnulado.Anulacion>
+            leerAnulacion(UUID evento, Instant cuando, String cuerpo) {
+        return LecturaDeAnulaciones.leer(
+                registro("garantia.atraso_desestimado", evento, UUID.randomUUID(), cuando, cuerpo));
+    }
+
     /** Con la corrida que lo origino: dos eventos de la misma traen la misma. */
     public static Movimiento leer(
             String tema, UUID evento, UUID agregado, UUID correlacion, Instant cuando, String cuerpo) {

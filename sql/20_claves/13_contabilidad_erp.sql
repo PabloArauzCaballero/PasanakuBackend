@@ -239,6 +239,11 @@ ALTER TABLE erp.pago_a_proveedor
   ADD CONSTRAINT fk_pago_a_proveedor_autorizado_por
   FOREIGN KEY (autorizado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.pago_a_proveedor DROP CONSTRAINT IF EXISTS fk_pago_a_proveedor_cuenta_de_proveedor_id;
+ALTER TABLE erp.pago_a_proveedor
+  ADD CONSTRAINT fk_pago_a_proveedor_cuenta_de_proveedor_id
+  FOREIGN KEY (cuenta_de_proveedor_id) REFERENCES erp.cuenta_de_proveedor (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE erp.pago_a_proveedor DROP CONSTRAINT IF EXISTS fk_pago_a_proveedor_factura_proveedor_id;
 ALTER TABLE erp.pago_a_proveedor
   ADD CONSTRAINT fk_pago_a_proveedor_factura_proveedor_id

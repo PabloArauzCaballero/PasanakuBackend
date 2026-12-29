@@ -2,6 +2,8 @@ import { Routes } from '@angular/router'
 import { aterrizaje } from '../../nucleo/permisos'
 import { requiereAlguno } from './compartido/acceso'
 import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
+import { rutasDeCoincidencias } from './coincidencias/coincidencias.routes'
+import { rutasDeDescargos } from './descargos/descargos.routes'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
 const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.find((e) => e.ruta === `/cumplimiento/${ruta}`)?.codigos ?? ['__sin_entrada__']))
@@ -14,13 +16,11 @@ const guardiaDe = (ruta: string) => requiereAlguno(...(ENTRADAS_DE_CUMPLIMIENTO.
  * Cada bandeja lleva en `canMatch` los MISMOS códigos que exige su operación en
  * `cumplimiento.yaml` (y `GuardiaDePermiso` del servidor: un código alcanza si es el rol o un
  * permiso de la sesión). El rol oculta, no protege: el servidor vuelve a decidir.
- *
  * `alertas/:alertaId` (CU-97), `actas/:actaId` (detalle de CU-94) y `reclamos/:reclamoId`
  * Desde 2026-10-26 los códigos de cada bandeja salen de `ENTRADAS_DE_CUMPLIMIENTO` (`compartido/navegacion.ts`), la
  * misma lista con la que el shell dibuja las pestañas: la pestaña se ve si y solo si la guardia deja entrar
  * (`nucleo/menu-y-guardias.spec.ts`). `verificaciones` pasó a exigir `VERIFICACION_RESOLVER` (antes bastaba el permiso
  * de sección): es la cola de decisión humana de identidad. La raíz aterriza en la primera bandeja que la sesión abre.
- *
  * muestran indisponibilidad honesta: el contrato no publica esas consultas (o, en reclamos,
  * la atención vive en `operacion/reclamos`), y antes dibujaban datos de ejemplo.
  */
@@ -60,27 +60,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./negocios/ficha-de-negocio').then((m) => m.FichaDeNegocio),
     title: 'Documentos del negocio · AportaYa',
   },
-  {
-    // P-12 · Cumplimiento resuelve un descargo, leído el expediente (garantia 1.6.0). `full` por el mismo motivo que `casos`.
-    path: 'descargos',
-    pathMatch: 'full',
-    canMatch: [guardiaDe('descargos')],
-    loadComponent: () => import('./descargos/bandeja-de-descargos').then((m) => m.BandejaDeDescargos),
-    title: 'Descargos por resolver · AportaYa',
-  },
-  {
-    // R-GAR-21 · antes que `:expedienteId`, que si no la tomaría como un identificador.
-    path: 'descargos/sin-aviso',
-    canMatch: [guardiaDe('descargos/sin-aviso')],
-    loadComponent: () => import('./descargos/expedientes-sin-aviso').then((m) => m.ExpedientesSinAviso),
-    title: 'Expedientes sin aviso · AportaYa',
-  },
-  {
-    path: 'descargos/:expedienteId',
-    canMatch: [guardiaDe('descargos')],
-    loadComponent: () => import('./descargos/pantalla-de-descargo').then((m) => m.PantallaDeDescargo),
-    title: 'Descargo del expediente · AportaYa',
-  },
+  ...rutasDeDescargos(guardiaDe),
   {
     // CU-25 · la apelación de un descargo rechazado la resuelve otra persona (garantia 5.3.0).
     path: 'apelaciones',
@@ -95,6 +75,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./apelaciones/pantalla-de-apelacion').then((m) => m.PantallaDeApelacion),
     title: 'Apelación del expediente · AportaYa',
   },
+  ...rutasDeCoincidencias(guardiaDe),
   {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.

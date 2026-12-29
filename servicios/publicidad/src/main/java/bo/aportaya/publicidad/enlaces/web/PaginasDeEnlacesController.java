@@ -145,8 +145,8 @@ public class PaginasDeEnlacesController implements PaginasDeEnlacesApi {
     /** Igual que un enlace corto: 302 sin cache y sin contar de donde venia. */
     @Override
     @Publico("CU-186: quien toca un boton de la pagina no tiene sesion; solo redirige a un destino publicado")
-    public ResponseEntity<Void> abrirBloqueDePagina(String codigo, Integer posicion) {
-        var abierto = consultas.destinoDeBloque(codigo, posicion, traza()).orElseThrow(EnlaceNoDisponible::new);
+    public ResponseEntity<Void> abrirBloqueDePagina(String codigo, UUID bloqueId) {
+        var abierto = consultas.destinoDeBloque(codigo, bloqueId, traza()).orElseThrow(EnlaceNoDisponible::new);
         contar(abierto.paginaId(), Apertura.CLIC);
         String destino = abierto.destino();
         return ResponseEntity.status(HttpStatus.FOUND)

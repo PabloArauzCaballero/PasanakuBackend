@@ -72,7 +72,7 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1c | El proveedor ya tiene ese número de factura, escrito con otros espacios, signos o mayúsculas | Se rechaza (`R-CTB-04`): cargarla dos veces es pagarla dos veces. La serie cuenta: «1-12» y «11-2» son dos facturas |
-| 2a | Las facturas de un proveedor en siete días corridos llegan juntas al tope, y ninguna sola | Se avisa a quien aprueba, para que revise si es una compra partida. No se frena |
+| 2a | Las facturas de un proveedor en siete días corridos llegan juntas al tope, y ninguna sola | Se avisa a quien aprueba y la que se aprueba exige la segunda aprobación (`R-CTB-55`) |
 | 2c | Quien dio la segunda aprobación la repite, por un corte de red | Recibe la factura como está; no se informa otra vez |
 | 2b | El mes cierra con compras que esperan la segunda firma | El cierre las muestra y no se frena; al firmarlas, su gasto se asienta en el mes abierto |
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
@@ -205,6 +205,10 @@ Dada una cuenta confirmada que todavía espera
 Cuando Tesorería paga al proveedor
 Entonces el sistema devuelve PROVEEDOR_EN_ESPERA y no queda pago; cumplida la espera, se paga
 
+Dado un pago transferido a la cuenta de antes y vuelto a cargar tras cambiarla
+Cuando se guarda
+Entonces dice la cuenta a la que salió la plata, no la vigente hoy; un cheque no dice ninguna
+
 Dada una cuenta vigente
 Cuando quiere pagar quien la propuso o quien la confirmó
 Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR; otra persona paga
@@ -223,7 +227,19 @@ Entonces el cierre lo muestra, no se frena, y al firmarla su gasto se informa co
 
 Dadas dos compras del mismo proveedor en siete días que juntas llegan al tope
 Cuando van a aprobarse
-Entonces cada una lo avisa y no se frena
+Entonces cada una lo avisa y pide la segunda aprobación
+
+Dadas dos compras del mismo proveedor cargadas la misma semana con fechas de emisión alejadas
+Cuando se aprueba la segunda
+Entonces pide la segunda aprobación
+
+Dado el tope que la base trae cargado
+Cuando se aprueba una compra de 9.999,99 y otra de 10.000,00
+Entonces la primera queda aprobada y la segunda espera a Dirección
+
+Dado el tope que la base trae cargado y ya confirmado otro por dos personas
+Cuando se vuelve a sembrar la base
+Entonces sigue rigiendo el que confirmaron
 
 Dada una factura_proveedor aprobada con saldo_pendiente > 0
 Cuando Tesorería registra un pago_a_proveedor por el saldo total

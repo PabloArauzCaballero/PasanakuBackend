@@ -412,6 +412,34 @@ package "Creatividad y moderacion" {
     - reemplazadoEn: DateTime
   }
 
+  class CoincidenciaPorAclarar {
+    - id: UUID
+    - socioComercialId: UUID
+    - cribadoId: UUID
+    - estado: String <<ABIERTA | TRASLADADA | DESCARTADA | LIBERADA>>
+    - confirmadaPor: UUID
+    - recibidaEn: DateTime
+    - aclaradaPor: UUID
+    - aclaradaEn: DateTime
+  }
+
+  class CribadoDeSocio {
+    - id: UUID
+    - socioComercialId: UUID
+    - cribadoId: UUID
+    - sobre: String <<NEGOCIO | BENEFICIARIO>>
+    - nombre: String
+    - documento: String
+    - representanteId: UUID
+    - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - listasSimuladas: Boolean
+    - resueltoPor: UUID
+    - resueltoEn: DateTime
+    - liberadoPor: UUID
+    - liberadoEn: DateTime
+    - creadoEn: DateTime
+  }
+
   class ActuacionExpedienteKyb {
     - id: UUID
     - socioComercialId: UUID
@@ -1092,6 +1120,36 @@ entity "representante_legal_anterior" as repant {
   reemplazado_en : TIMESTAMPTZ
 }
 
+entity "coincidencia_por_aclarar" as poracl {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  cribado_id : UUID <<UQ, polimorfica>>
+  estado : VARCHAR(12) <<CK>>
+  # confirmada_por : UUID <<FK, NULL>>
+  recibida_en : TIMESTAMPTZ
+  # aclarada_por : UUID <<FK, NULL>>
+  aclarada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "cribado_de_socio" as cribsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  cribado_id : UUID <<UQ, polimorfica>>
+  sobre : VARCHAR(12) <<CK>>
+  nombre : VARCHAR(150)
+  documento : VARCHAR(30)
+  # representante_id : UUID <<FK, NULL>>
+  resultado : VARCHAR(25) <<CK>>
+  listas_simuladas : BOOLEAN <<NULL>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL>>
+  creado_en : TIMESTAMPTZ
+}
+
 entity "actuacion_expediente_kyb" as actkyb {
   * id : UUID <<PK>>
   --
@@ -1464,6 +1522,7 @@ entity "cobro_de_factura_publicidad" as cobfacpub {
   --
   # factura_publicidad_id : UUID <<FK, NULL, IDX>>
   cobrado_en : TIMESTAMPTZ <<NULL>>
+  acreditada_en : TIMESTAMPTZ <<NULL>>
 }
 
 anunc ||--o| cuentapub : "opera"
@@ -1502,6 +1561,21 @@ sociocom ||--o| expkyb : "se verifica con"
 sociocom ||--o{ docsoc : "respalda con"
 sociocom ||--o{ benfin : "lo controla"
 sociocom ||--o{ repant : "quien lo represento"
+sociocom ||--o{ cribsoc : "se controla en listas"
+sociocom ||--o{ poracl : "la frena sin control"
+note bottom of poracl
+  E7 (condicion 168): cumplimiento confirmo una
+  coincidencia y aca no hay control anotado. Frena
+  igual, sin inventar el control (R-PUB-35).
+end note
+
+note bottom of cribsoc
+  E7: todos los controles en listas del negocio, tambien
+  los de quien ya no es su dueno o representante. Una
+  coincidencia sin resolver, o confirmada y sin liberar,
+  lo frena (R-PUB-35).
+end note
+
 note bottom of repant
   E7 (condicion 190): lo escribe la base cada vez
   que cambia el representante. Solo se agrega: quien

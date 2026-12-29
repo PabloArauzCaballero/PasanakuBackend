@@ -17,7 +17,7 @@ import {
  */
 export type EntradaDesafioV2 = EntradaDesafioDeStepUp
 
-export type AudienciaDeStepUp = 'aportaya-entregas' | 'aportaya-nucleo-financiero' | 'aportaya-conversaciones'
+export type AudienciaDeStepUp = 'aportaya-entregas' | 'aportaya-nucleo-financiero' | 'aportaya-conversaciones' | 'aportaya-garantia'
 export type MonedaDeStepUp = `${Moneda}`
 
 /** Los actos de dinero del enum de 1.1.0 y el servicio que los ejecuta (su `aud`). Los sin monto van en `AUDIENCIA_SIN_MONTO`. */
@@ -28,6 +28,7 @@ export const AUDIENCIA_DEL_ACTO = {
   APROBAR_RETIRO: 'aportaya-nucleo-financiero',
   RECHAZAR_RETIRO: 'aportaya-nucleo-financiero',
   CONFIRMAR_RECLAMO_DE_ENTREGA: 'aportaya-conversaciones',
+  CONFIRMAR_ANULACION_DE_EXPEDIENTE: 'aportaya-garantia',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
 export type ActoDeDinero = keyof typeof AUDIENCIA_DEL_ACTO
 

@@ -1,0 +1,68 @@
+Devolucion del fondo de garantia con el interruptor apagado y encendido · dev 84c61c883, servicios juntos, datos sinteticos · 2026-12-27 21:48:50 UTC
+disparo real: aviso transparencia.grupo_perfecto_otorgado -> garantia (CU-29) -> garantia.fondo_devuelto -> nucleo-financiero
+precondiciones SINTETICAS por SQL: fondo y aportes de dos grupos (100.00 por persona), billetera del fondo de cada grupo, y una persona del segundo grupo sin billetera
+-- antes
+fondo 150f50f4 saldo=300.00 estado=ACTIVO
+fondo d753c9c0 saldo=300.00 estado=ACTIVO
+billetera de beneficiario: 2b51bd0a saldo=50.00
+billetera de beneficiario: 95bd6e65 saldo=3050.00
+billetera de beneficiario: b3f951c0 saldo=50.00
+billetera de beneficiario: bd6f91f3 saldo=3050.00
+billetera de beneficiario: d8b11e08 saldo=50.00
+aportaya.garantia.fondo_devuelto:0:0
+aportaya.garantia.fondo_devuelto.DLT:0:0
+-- interruptor APAGADO, despues del aviso
+fondo 150f50f4 saldo=0.00 estado=ACTIVO
+fondo d753c9c0 saldo=0.00 estado=ACTIVO
+billetera de beneficiario: 2b51bd0a saldo=50.00
+billetera de beneficiario: 95bd6e65 saldo=3050.00
+billetera de beneficiario: b3f951c0 saldo=50.00
+billetera de beneficiario: bd6f91f3 saldo=3050.00
+billetera de beneficiario: d8b11e08 saldo=50.00
+aportaya.garantia.fondo_devuelto:0:2
+aportaya.garantia.fondo_devuelto.DLT:0:0
+-- interruptor encendido, antes de completar las precondiciones: los dos avisos van a la cola muerta y no se acredita a nadie (DLT=2, DEVOLUCION=0)
+-- se fondea por el libro la billetera del fondo de cada grupo (300.00, precondicion SINTETICA)
+-- reprocesar-cola-muerta.sh nucleo-financiero aportaya.garantia.fondo_devuelto
+reproceso de cola muerta terminado: 2 republicado(s), 0 estacionado(s) en aportaya.garantia.fondo_devuelto.DLT
+-- 2do reproceso: el primer grupo completo; al segundo le sigue faltando la billetera de una persona
+billetera 150f50f4 FONDO_GRUPO e9a36866 saldo=0.00
+billetera 150f50f4 USUARIO 2b51bd0a saldo=150.00
+billetera 150f50f4 USUARIO b3f951c0 saldo=150.00
+billetera 150f50f4 USUARIO d8b11e08 saldo=150.00
+billetera d753c9c0 FONDO_GRUPO abd5b423 saldo=300.00
+billetera d753c9c0 USUARIO 95bd6e65 saldo=3050.00
+billetera d753c9c0 USUARIO bd6f91f3 saldo=3050.00
+transacciones DEVOLUCION=3 acreditado=300.00 debitado=300.00
+aportaya.garantia.fondo_devuelto.DLT:0:5
+UPDATE 1
+-- la persona recupera su billetera
+-- reprocesar-cola-muerta.sh nucleo-financiero aportaya.garantia.fondo_devuelto
+reproceso de cola muerta terminado: 1 republicado(s), 0 estacionado(s) en aportaya.garantia.fondo_devuelto.DLT
+-- 3er reproceso
+billetera 150f50f4 FONDO_GRUPO e9a36866 saldo=0.00
+billetera 150f50f4 USUARIO 2b51bd0a saldo=150.00
+billetera 150f50f4 USUARIO b3f951c0 saldo=150.00
+billetera 150f50f4 USUARIO d8b11e08 saldo=150.00
+billetera d753c9c0 FONDO_GRUPO abd5b423 saldo=0.00
+billetera d753c9c0 USUARIO 95bd6e65 saldo=3150.00
+billetera d753c9c0 USUARIO bd6f91f3 saldo=3150.00
+billetera d753c9c0 USUARIO d9b48822 saldo=150.00
+transacciones DEVOLUCION=6 acreditado=600.00 debitado=600.00
+aportaya.garantia.fondo_devuelto.DLT:0:5
+-- reprocesar-cola-muerta.sh nucleo-financiero aportaya.garantia.fondo_devuelto
+reproceso de cola muerta terminado: 0 republicado(s), 0 estacionado(s) en aportaya.garantia.fondo_devuelto.DLT
+-- despues de reiniciar nucleo-financiero y reprocesar otra vez
+billetera 150f50f4 FONDO_GRUPO e9a36866 saldo=0.00
+billetera 150f50f4 USUARIO 2b51bd0a saldo=150.00
+billetera 150f50f4 USUARIO b3f951c0 saldo=150.00
+billetera 150f50f4 USUARIO d8b11e08 saldo=150.00
+billetera d753c9c0 FONDO_GRUPO abd5b423 saldo=0.00
+billetera d753c9c0 USUARIO 95bd6e65 saldo=3150.00
+billetera d753c9c0 USUARIO bd6f91f3 saldo=3150.00
+billetera d753c9c0 USUARIO d9b48822 saldo=150.00
+transacciones DEVOLUCION=6 acreditado=600.00 debitado=600.00
+aportaya.garantia.fondo_devuelto.DLT:0:5
+-- mayor (asientos cuyo origen es cada fondo):
+asiento 122 AJUSTE debe=300.00 haber=300.00
+asiento 123 AJUSTE debe=300.00 haber=300.00

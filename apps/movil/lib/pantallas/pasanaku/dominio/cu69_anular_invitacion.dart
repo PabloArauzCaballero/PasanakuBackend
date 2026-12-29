@@ -9,7 +9,6 @@ import 'memoria_de_la_sesion.dart';
 Future<void> anularInvitacion(
   WidgetRef ref, {
   required String grupoId,
-  required String telefono,
   required String invitacionId,
 }) async {
   final hechas = ref.read(invitacionesHechasProvider.notifier);
@@ -17,7 +16,7 @@ Future<void> anularInvitacion(
     await DefaultApi(
       ref.read(dioProvider),
     ).revocarInvitacionDelGrupo(grupoId: grupoId, invitacionId: invitacionId);
-    hechas.olvidar((grupoId: grupoId, telefono: telefono));
+    hechas.olvidarValor(invitacionId);
   } catch (e) {
     throw errorDeDominio(e);
   }

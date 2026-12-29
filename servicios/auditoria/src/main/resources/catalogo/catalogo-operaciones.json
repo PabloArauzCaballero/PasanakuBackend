@@ -222,6 +222,153 @@
     }
   },
   {
+    "id": "aportes-cerrarClaveDePagoDeCuota",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/aportes/obligaciones/{obligacionId}/pago-con-saldo/claves/cierre",
+    "operationId": "cerrarClaveDePagoDeCuota",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Que paso con el pago de una cuota que no contesto",
+    "explicacionNegocio": "`Idempotency-Key` es la del pago original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se pregunta recien pasados 60 segundos del ultimo envio. No mueve plata. Repetirla contesta lo mismo.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `cerrarClaveDePagoDeCuota`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "preferencia_pago_automatico",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `preferencia_pago_automatico` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "corrida_pago_automatico",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `corrida_pago_automatico` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "proveedor_pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cerrarClaveDePagoDeCuota",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeClaveDePago",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: HECHA, CERRADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "pagoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pagoId de la operación"
+        },
+        {
+          "nombre": "estadoPago",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El de `SalidaCobro.estadoPago`; solo si HECHA"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "obligacionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "resultado": "HECHA",
+      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estadoPago": "valor",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "HECHA: el pago existe, y `estadoPago` dice como esta (EN_PROCESO: falta el debito; RECHAZADO: no se cobro nada). CERRADA: no se hizo y ya no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 · la cuota se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-solicitarReembolso",
     "servicio": "aportes",
     "metodo": "POST",
@@ -677,7 +824,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EJECUTADO",
+          "validacion": "@NotNull / Requerido; Valores: APROBADO, EJECUTADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -702,7 +849,7 @@
     },
     "payloadRespuesta": {
       "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "EJECUTADO",
+      "estado": "APROBADO",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "estadoObligacion": "Ejemplo de texto"
     },
@@ -710,7 +857,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Reembolso ejecutado",
+        "condicion": "Reembolso aprobado (en camino); EJECUTADO cuando el libro confirma que movio la plata",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -2405,6 +2552,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
+        },
+        {
+          "nombre": "devolucionEnCamino",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo devolucionEnCamino de la operación"
         }
       ]
     },
@@ -2422,7 +2576,11 @@
       },
       "estado": "ANULADO",
       "vence": "2026-10-20",
-      "pagoEnProceso": true
+      "pagoEnProceso": true,
+      "devolucionEnCamino": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "decisiones": [
       {
@@ -3168,7 +3326,7 @@
       {
         "codigo": "AP-CU21-06",
         "http": null,
-        "condicion": "OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE",
+        "condicion": "OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE: no se cerro nada",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -3385,6 +3543,14 @@
     "tablasImpactadas": [
       {
         "esquema": "aportes",
+        "tabla": "clave_de_pago_cerrada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `clave_de_pago_cerrada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
         "tabla": "pago",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
@@ -3566,6 +3732,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "clave_de_pago_cerrada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `clave_de_pago_cerrada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "aportes",
         "tabla": "conciliacion",
@@ -7341,6 +7515,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo mensajes de la operación"
+        },
+        {
+          "nombre": "recortada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hay mensajes mas viejos que no se revisaron"
+        },
+        {
+          "nombre": "ultimosPorParticion",
+          "tipo": "integer (int32)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantos se leen por particion"
         }
       ]
     },
@@ -7349,7 +7537,9 @@
       "disponible": true,
       "mensajes": [
         {}
-      ]
+      ],
+      "recortada": true,
+      "ultimosPorParticion": 0
     },
     "decisiones": [
       {
@@ -29976,6 +30166,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -29997,7 +30194,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -30184,6 +30382,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
@@ -30198,7 +30403,8 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -30236,6 +30442,99 @@
     }
   },
   {
+    "id": "cumplimiento-consultarFrenoDeContraparte",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cribados/contrapartes/{referenciaId}/freno",
+    "operationId": "consultarFrenoDeContraparte",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si una contraparte tiene una coincidencia confirmada sin liberar",
+    "explicacionNegocio": "Solo `SERVICIO_PUBLICIDAD`, que lo pregunta antes de contestar si puede salir plata de un negocio. Es lo que vale ahora: no se guarda. No dice cual ni por que (deber de reserva). Una contraparte sin controles no esta frenada.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarFrenoDeContraparte`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarFrenoDeContraparte",
+      "campos": [
+        {
+          "nombre": "referenciaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro referenciaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDeContraparte",
+      "campos": [
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "frenado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "referenciaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frenado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El freno, ahora",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-resolverCribado",
     "servicio": "cumplimiento",
     "metodo": "POST",
@@ -30244,7 +30543,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "El oficial de cumplimiento confirma o descarta una coincidencia potencial",
-    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva).",
+    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado, resueltoPor}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente, o es dueno, representante o usuario del negocio, no la resuelve (403 AP-CU143-18); si publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `resolverCribado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -30278,6 +30577,197 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
           "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Queda en la bitacora de cumplimiento; no viaja a publicidad"
+        },
+        {
+          "nombre": "evidencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Que se reviso para decidir (documento, consulta, fecha). Queda en la bitacora; no viaja a publicidad"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Cribado",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "CONFIRMADA",
+      "fundamento": "Ejemplo de texto",
+      "evidencia": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "SIN_COINCIDENCIA",
+      "coincidencias": 0,
+      "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-pedirDatosDeCribado",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/{cribadoId}/pedidos-de-datos",
+    "operationId": "pedirDatosDeCribado",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "El oficial pide mas datos antes de decidir una coincidencia potencial",
+    "explicacionNegocio": "No resuelve: la coincidencia sigue pendiente. Publica `cumplimiento.cribado_datos_pedidos` por outbox con {cribadoId, referenciaId, datos}; publicidad deja el expediente OBSERVADO con esa lista. Mismos cuatro ojos que `resolverCribado`. Ya resuelta → 409 AP-CU143-10; sin coincidencia → 409 AP-CU143-11.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `pedirDatosDeCribado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "tarea_de_reclamo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tarea_de_reclamo` al invocar `pedirDatosDeCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeDatos",
+      "campos": [
+        {
+          "nombre": "datos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lista cerrada: es lo unico que ve quien carga el expediente, y no dice por que se pide"
         },
         {
           "nombre": "fundamento",
@@ -30346,11 +30836,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
         }
       ]
     },
     "payloadEjemplo": {
-      "decision": "CONFIRMADA",
+      "datos": [
+        {}
+      ],
       "fundamento": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -30361,13 +30860,14 @@
       "versionesListas": "Ejemplo de texto",
       "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "creadoEn": "2026-10-20T14:30:00Z"
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Resuelto",
+        "condicion": "Pedido; el cribado sigue en COINCIDENCIA_POTENCIAL",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -30379,7 +30879,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin permiso de oficial de cumplimiento",
+        "condicion": "Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -30392,6 +30892,195 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-liberarCribado",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/{cribadoId}/liberacion",
+    "operationId": "liberarCribado",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "El oficial levanta el freno de una coincidencia confirmada",
+    "explicacionNegocio": "Una confirmada frena al negocio (R-PUB-35) aunque cambien sus duenos o su representante; solo esto lo libera. El resultado sigue CONFIRMADA. Guarda quien, cuando y por que, y publica `cumplimiento.cribado_liberado` por outbox con {cribadoId, referenciaId, liberadoPor}: el motivo no viaja. Mismos cuatro ojos que `resolverCribado`, y ademas no la libera quien la confirmo (403 AP-CU143-18). Sin confirmar, o ya liberada por otra persona → 409 AP-CU143-16.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `liberarCribado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `liberarCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeCribado",
+      "campos": [
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Por que se libera; no viaja a publicidad"
+        },
+        {
+          "nombre": "evidencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Que se reviso para decidir (documento, consulta, fecha)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Cribado",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        },
+        {
+          "nombre": "liberadoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo CONFIRMADA: cuando dejo de frenar al negocio"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fundamento": "Ejemplo de texto",
+      "evidencia": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "SIN_COINCIDENCIA",
+      "coincidencias": 0,
+      "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z",
+      "liberadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Liberada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_RESOLVER · AP-CU143-18 INTERVINO_EN_EL_EXPEDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-16 NADA_QUE_LIBERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -34796,6 +35485,12 @@
         "http": null,
         "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-13",
+        "http": null,
+        "condicion": "NOTAS_SIN_ASENTAR · R-CTB-61: el mes tiene notas de credito sin asentar",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -35237,6 +35932,12 @@
         "codigo": "AP-CU100-12",
         "http": null,
         "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-13",
+        "http": null,
+        "condicion": "NOTAS_SIN_ASENTAR · R-CTB-61: el mes tiene notas de credito sin asentar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -35961,6 +36662,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -36119,6 +36832,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -36329,6 +37054,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -36399,12 +37136,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
           "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "numeroCuenta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d{6,20}$",
+          "descripcion": "Obligatorio para CONFIRMADA: quien confirma lo reescribe entero y se compara. No se devuelve (422 AP-CU102-15)"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
-      "resultado": "CONFIRMADA"
+      "resultado": "CONFIRMADA",
+      "numeroCuenta": "Ejemplo de texto"
     },
     "payloadRespuesta": null,
     "decisiones": [
@@ -36508,6 +37253,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -36739,6 +37496,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -38750,6 +39519,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -38907,6 +39688,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -39306,6 +40099,18 @@
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -39515,6 +40320,18 @@
         "codigo": "AP-CU102-14",
         "http": 503,
         "condicion": "CUENTAS_NO_DISPONIBLES · 503: falta la llave que las cifra o la espera antes de pagarles",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-15",
+        "http": null,
+        "condicion": "NUMERO_NO_COINCIDE · quien confirma la cuenta no escribio el mismo numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-16",
+        "http": null,
+        "condicion": "MOTIVO_CON_EL_NUMERO · el motivo o la entidad traen el numero de la cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -44566,6 +45383,721 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-listarAnulacionesPendientes",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/anulaciones",
+    "operationId": "listarAnulacionesPendientes",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Las anulaciones propuestas que esperan a una segunda persona, de la mas antigua a la mas reciente",
+    "explicacionNegocio": "No trae a la persona del expediente ni quien propuso: `esMia` dice si la propuso quien pregunta. No lista expedientes terminados ni el propio. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarAnulacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de propuestas sin decidir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-consultarAnulacion",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion",
+    "operationId": "consultarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "La anulacion de un expediente",
+    "explicacionNegocio": "Si se puede proponer, por que no, y la propuesta sin decidir. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `propuesta_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-proponerAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/propuesta",
+    "operationId": "proponerAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Pedir que se anule un expediente",
+    "explicacionNegocio": "No cambia el estado ni publica nada. Repetir la misma propuesta por la misma persona devuelve la que hay.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPropuestaDeAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 300",
+          "descripcion": "Sin datos personales."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-confirmarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/confirmacion",
+    "operationId": "confirmarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Confirmar la anulacion propuesta por otra persona",
+    "explicacionNegocio": "Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `confirmarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-rechazarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/rechazo",
+    "operationId": "rechazarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Rechazar (o retirar) una anulacion propuesta",
+    "explicacionNegocio": "La descarta una sola persona; quien la propuso puede retirarla. El expediente no cambia.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `rechazarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -49941,6 +51473,103 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-listarInvitacionesDelGrupo",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/invitaciones",
+    "operationId": "listarInvitacionesDelGrupo",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Las invitaciones a un número que todavía puedo anular en este grupo",
+    "explicacionNegocio": "Solo quien administra ese grupo, y solo las que emitió esa persona: son las que puede revocar. Viva es enviada y sin vencer. El celular sale enmascarado (cuatro últimos dígitos) y nunca se devuelve el enlace ni su secreto. Las más nuevas primero, acotadas a `limite`.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarInvitacionesDelGrupo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "invitacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `invitacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarInvitacionesDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "InvitacionesDelGrupo",
+      "campos": [
+        {
+          "nombre": "invitaciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo invitaciones de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "invitaciones": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las invitaciones vivas; vacía si no hay ninguna",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -58875,7 +60504,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-identidad",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-garantia",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -58883,14 +60512,14 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones, CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
@@ -83370,6 +84999,27 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · primer día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · último día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue."
         }
       ]
     },
@@ -83389,18 +85039,29 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo movimientos de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.56.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`."
         }
       ]
     },
     "payloadEjemplo": {
       "cuentaId": "ejemplo-uuid",
-      "limite": "1"
+      "limite": "1",
+      "desde": "1",
+      "hasta": "1",
+      "antesDe": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "movimientos": [
         {}
-      ]
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -86097,6 +87758,292 @@
     }
   },
   {
+    "id": "nucleo-financiero-congelarRetencionDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/reclamo",
+    "operationId": "congelarRetencionDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Deja quieta la plata de una compra mientras hay un reclamo de entrega",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403) cuando el negocio dice que entrego y el cliente no lo confirma. Con el reclamo abierto la retencion no vence y no se cancela (R-BIL-40); sigue VIGENTE. Solo una `COMPRA_A_ALIADO` vigente, sin vencer y sin la entrega confirmada. Repetirlo con el mismo `reclamoId` responde igual.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `congelarRetencionDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `congelarRetencionDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `congelarRetencionDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `congelarRetencionDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReclamoDeCompra",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReclamoDeCompra",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "aFavorDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Solo con el reclamo ya resuelto."
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aFavorDe": "NEGOCIO",
+      "resueltoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Congelada (o ya lo estaba por ese mismo reclamo)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-resolverReclamoDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/reclamo/resolucion",
+    "operationId": "resolverReclamoDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Paga la compra al negocio o la devuelve al cliente, segun lo que decidio soporte",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` con la decision de una persona. `NEGOCIO` hace el mismo pago que `pagarAlAliado`: asiento, comision e idempotencia. `CLIENTE` libera la retencion: la plata vuelve a su disponible, el mayor no cambia y `retencion_liberada` sale con `motivo` RECLAMO_RESUELTO. Ocurre una sola vez: repetir la misma decision responde igual y la contraria, AP-CU13-03. Si antes se entrego con el codigo, el reclamo ya quedo resuelto a favor del negocio. Si `tarifas` no responde, no se paga y el reclamo sigue abierto (AP-CU13-11).",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `resolverReclamoDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `resolverReclamoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `resolverReclamoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `resolverReclamoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeReclamo",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "aFavorDe",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Campo aFavorDe de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReclamoDeCompra",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "aFavorDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Solo con el reclamo ya resuelto."
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aFavorDe": "NEGOCIO"
+    },
+    "payloadRespuesta": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aFavorDe": "NEGOCIO",
+      "resueltoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelto (o la misma respuesta si se repite). Sin saldos de la persona.",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-consultarRetencionDeCompra",
     "servicio": "nucleo-financiero",
     "metodo": "GET",
@@ -87070,6 +89017,159 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "AP-CU11-16 RETIRO_NO_ENCONTRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-cerrarClaveDeBilletera",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/{cuentaId}/claves/cierre",
+    "operationId": "cerrarClaveDeBilletera",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Que paso con un retiro, una transferencia o un pago que no contesto",
+    "explicacionNegocio": "`Idempotency-Key` es la del pedido original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se pregunta recien pasados 60 segundos del ultimo envio, cuando no puede quedar ninguno en curso. No mueve plata. La clave de otra persona contesta igual que una que no existe. Repetirla contesta lo mismo.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarClaveDeBilletera`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `cerrarClaveDeBilletera`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `cerrarClaveDeBilletera`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `cerrarClaveDeBilletera`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCierreDeClave",
+      "campos": [
+        {
+          "nombre": "operacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RETIRO, TRANSFERENCIA, PAGO_QR",
+          "descripcion": "Campo operacion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeClave",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: HECHA, CERRADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "operacionId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El retiro o el comprobante; solo si HECHA"
+        },
+        {
+          "nombre": "estado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El del retiro (AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA) o el del movimiento (APLICADA, REVERSADA); solo si HECHA"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "hechaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo hechaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "operacion": "RETIRO"
+    },
+    "payloadRespuesta": {
+      "resultado": "HECHA",
+      "operacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "valor",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "hechaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU11-16 · la billetera no existe o no es tuya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -92058,7 +94158,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Sumas y saldos del periodo, en CSV",
-    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarSumasYSaldos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -92083,14 +94183,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -92147,7 +94247,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "El mayor de una cuenta en el periodo, en CSV",
-    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarMayor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -92179,14 +94279,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -93654,7 +95754,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Explicar que paso",
-    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.",
+    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `explicarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -93712,7 +95812,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD ni TESORERIA",
+        "condicion": "Sin CONTABILIDAD_CASOS_EXPLICAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -93746,7 +95846,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Devolver la explicacion con un motivo",
-    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `devolverCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -93804,7 +95904,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -93844,7 +95944,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Cerrar un caso explicado",
-    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -93918,7 +96018,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -97194,6 +99294,184 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No representa al socio (o no existe)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-cerrarClaveDeRetiroDeSocio",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billeteras-de-socio/{socioId}/retiros/claves/cierre",
+    "operationId": "cerrarClaveDeRetiroDeSocio",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Que paso con un retiro del negocio que no contesto",
+    "explicacionNegocio": "Como `cerrarClaveDeBilletera`, para el retiro del negocio. Mismo permiso que pedirlo: solo ADMIN. Funciona aunque los retiros esten apagados. Un negocio sin billetera no pudo pedir ninguno: 422 AP-CU11-01.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarClaveDeRetiroDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "reparto_del_cierre",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reparto_del_cierre` al invocar `cerrarClaveDeRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `cerrarClaveDeRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `cerrarClaveDeRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cerrarClaveDeRetiroDeSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeClave",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: HECHA, CERRADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "operacionId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El retiro o el comprobante; solo si HECHA"
+        },
+        {
+          "nombre": "estado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El del retiro (AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA) o el del movimiento (APLICADA, REVERSADA); solo si HECHA"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "hechaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo hechaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "resultado": "HECHA",
+      "operacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "valor",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "hechaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No representa al socio (o no existe)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -101601,17 +103879,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "factura_publicidad",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `emitirCodigoDeEntrega`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "linea_factura_publicidad",
+        "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
         "principal": true,
         "auditoria": false
       },
@@ -108537,17 +110815,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "factura_publicidad",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `resolverCorreccionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "linea_factura_publicidad",
+        "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
+        "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `resolverCorreccionDeFactura`.",
         "principal": true,
         "auditoria": false
       },
@@ -111280,17 +113558,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "importacion_catalogo",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `importacion_catalogo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "fila_importacion_catalogo",
+        "tabla": "importacion_catalogo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `fila_importacion_catalogo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `importacion_catalogo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -111721,6 +113999,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -111784,6 +114069,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -111943,6 +114231,531 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarCoincidenciasDeSocios",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/coincidencias",
+    "operationId": "listarCoincidenciasDeSocios",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero",
+    "explicacionNegocio": "Con `CRIBADO_VER`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es representante o usuaria del negocio, y no puede decidir. A un dueno se lo reconoce por el documento recien al decidir.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCoincidenciasDeSocios`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCoincidenciasDeSocios",
+      "campos": [
+        {
+          "nombre": "frenan",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "true = las confirmadas sin liberar"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCoincidencias",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "frenan": "1",
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina con desempate estable por id",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · cursor ilegible",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verCoincidenciaDeSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/coincidencias/{cribadoId}",
+    "operationId": "verCoincidenciaDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla",
+    "explicacionNegocio": "Con `CRIBADO_VER`. Descartada, liberada o de un expediente rechazado → 404.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verCoincidenciaDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verCoincidenciaDeSocio",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cribadoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CoincidenciaDeSocio",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "sobre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, BENEFICIARIO",
+          "descripcion": "NEGOCIO incluye a su representante legal"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "documentoEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentoEnmascarado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS, CONFIRMADA, POR_ACLARAR",
+          "descripcion": "CONFIRMADA y POR_ACLARAR = el negocio esta frenado hasta que cumplimiento lo libere. POR_ACLARAR: llego confirmada y aca no hay un control que la respalde, asi que nombre y documento son los del negocio"
+        },
+        {
+          "nombre": "intervine",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo intervine de la operación"
+        },
+        {
+          "nombre": "laConfirme",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "true = quien consulta la confirmo y por eso no la libera"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo listasSimuladas de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cuando se hizo el control"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cribadoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "sobre": "NEGOCIO",
+      "nombre": "Ejemplo de texto",
+      "documentoEnmascarado": "Ejemplo de texto",
+      "estado": "POR_RESOLVER",
+      "intervine": true,
+      "laConfirme": true,
+      "listasSimuladas": true,
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La coincidencia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CRIBADO_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o ya no espera una decision",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-consultarParticipacionEnExpediente",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/interno/{socioId}/participacion/{usuarioId}",
+    "operationId": "consultarParticipacionEnExpediente",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio",
+    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de decidir una coincidencia. Parte del negocio (R-PUB-35) = lo que contesta `consultarVinculoConElNegocio`: dueno declarado, representante legal o usuario, tambien los que dejaron de serlo. Sin expediente → 404; si kyc o identidad no contestan → 503. Queda en el rastro de lecturas.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarParticipacionEnExpediente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarParticipacionEnExpediente",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ParticipacionEnExpediente",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "intervino",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo intervino de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "intervino": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si intervino",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 · no se pudo comprobar quien es",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-consultarFrenoDelSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/interno/{socioId}/freno",
+    "operationId": "consultarFrenoDelSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio",
+    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`, justo antes de cada salida de plata. «Libre» se confirma con cumplimiento en el momento. Los avisos son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice por que: es reservado y no se le muestra al negocio.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarFrenoDelSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarFrenoDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDelSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "frenado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenado de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Sube con cada freno y cada liberacion; 0 = nunca lo hubo"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frenado": true,
+      "version": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El freno, hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · no se pudo confirmar con cumplimiento. No es «libre»: no se mueve plata y se vuelve a preguntar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -112192,6 +115005,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -112248,6 +115068,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -112268,7 +115091,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES ni un permiso de Cumplimiento (solo lectura)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -112587,6 +115410,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -112650,6 +115480,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -112947,6 +115780,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -113006,6 +115846,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -113302,6 +116145,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -113358,6 +116208,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -114004,6 +116857,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -114061,6 +116921,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -114131,9 +116994,9 @@
     "tablasImpactadas": [
       {
         "esquema": "publicidad",
-        "tabla": "socio_comercial",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `socio_comercial` al invocar `solicitarCribadoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `solicitarCribadoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -114364,6 +117227,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -114420,6 +117290,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -114733,6 +117606,13 @@
           "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
         },
         {
+          "nombre": "coincidencias",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie"
+        },
+        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -114791,6 +117671,9 @@
       "paquete": "valor",
       "usuariosActivos": 0,
       "listasSimuladas": true,
+      "coincidencias": [
+        {}
+      ],
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -119912,6 +122795,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "cribado_de_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `reclamarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "cobro_de_factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `cobro_de_factura_publicidad` al invocar `reclamarEntregaDeVenta`.",
@@ -124043,17 +126934,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -124204,17 +127095,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `crearPaginaDeEnlaces`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `crearPaginaDeEnlaces`.",
         "principal": true,
         "auditoria": false
       },
@@ -124416,17 +127307,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -124620,17 +127511,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `guardarBorradorDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `guardarBorradorDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `guardarBorradorDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -125062,17 +127953,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -125210,17 +128101,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `decidirVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `decidirVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `decidirVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -125433,17 +128324,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `restaurarVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `version_pagina_enlaces` al invocar `restaurarVersionDePagina`.",
+        "impacto": "Afecta el estado de negocio de `pagina_enlaces` al invocar `restaurarVersionDePagina`.",
         "principal": true,
         "auditoria": false
       },
@@ -125645,17 +128536,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -125719,7 +128610,7 @@
     "id": "publicidad-abrirBloqueDePagina",
     "servicio": "publicidad",
     "metodo": "GET",
-    "ruta": "/paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}",
+    "ruta": "/paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}",
     "operationId": "abrirBloqueDePagina",
     "modulo": "publicidad",
     "cu": null,
@@ -125742,17 +128633,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -125768,18 +128659,18 @@
           "descripcion": "Parámetro codigo"
         },
         {
-          "nombre": "posicion",
-          "tipo": "integer",
+          "nombre": "bloqueId",
+          "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: path",
-          "descripcion": "Parámetro posicion"
+          "descripcion": "Parámetro bloqueId"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
       "codigo": "1",
-      "posicion": "1"
+      "bloqueId": "ejemplo-uuid"
     },
     "payloadRespuesta": null,
     "decisiones": [
@@ -125971,17 +128862,17 @@
       },
       {
         "esquema": "publicidad",
-        "tabla": "pagina_enlaces",
+        "tabla": "cribado_de_socio",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cribado_de_socio` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "publicidad",
-        "tabla": "version_pagina_enlaces",
+        "tabla": "pagina_enlaces",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `version_pagina_enlaces` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `pagina_enlaces` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -127425,7 +130316,7 @@
     "metodo": "GET",
     "ruta": "/tarifas/tarifarios/propuestas",
     "operationId": "listarPropuestasDeTarifario",
-    "modulo": "propuestasDeTarifario",
+    "modulo": "tarifas",
     "cu": null,
     "proposito": "Propuestas de tarifario, de la mas reciente a la mas antigua",
     "explicacionNegocio": "Cursor (propuestaEn, id) descendente. Sin filtro trae todos los estados. Exige TARIFARIO_PROPONER, TARIFARIO_PUBLICAR, TARIFARIO_CONSULTAR o AUDITORIA_LEER.",
@@ -127558,7 +130449,7 @@
     "metodo": "POST",
     "ruta": "/tarifas/tarifarios/propuestas",
     "operationId": "proponerTarifario",
-    "modulo": "propuestasDeTarifario",
+    "modulo": "tarifas",
     "cu": null,
     "proposito": "Proponer la version siguiente de un tarifario; no rige hasta que otra persona la publica",
     "explicacionNegocio": "Proponer la version siguiente de un tarifario; no rige hasta que otra persona la publica",
@@ -127914,7 +130805,7 @@
     "metodo": "POST",
     "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/publicacion",
     "operationId": "publicarPropuestaDeTarifario",
-    "modulo": "propuestasDeTarifario",
+    "modulo": "tarifas",
     "cu": null,
     "proposito": "Publicar lo propuesto por otra persona",
     "explicacionNegocio": "Recien aca nace la version del tarifario, con su preaviso. Quien aprueba es quien firma con su sesion y no puede ser quien propuso. Repetirlo la misma persona devuelve lo ya publicado.",
@@ -128053,7 +130944,7 @@
     "metodo": "POST",
     "ruta": "/tarifas/tarifarios/propuestas/{propuestaId}/devolucion",
     "operationId": "devolverPropuestaDeTarifario",
-    "modulo": "propuestasDeTarifario",
+    "modulo": "tarifas",
     "cu": null,
     "proposito": "Devolver lo propuesto por otra persona, con motivo",
     "explicacionNegocio": "Devolver lo propuesto por otra persona, con motivo",

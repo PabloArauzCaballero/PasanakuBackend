@@ -8,10 +8,13 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.19.0
+  version: 3.20.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.20.0 (2026-12-27, compatible; condicion 312): se AGREGA listarInvitacionesDelGrupo (GET /grupos/{grupoId}/invitaciones), las
+    invitaciones vivas que quien pregunta puede anular, para anularlas despues de cerrar la app o desde otro telefono.
 
     3.19.0 (2026-12-27, compatible; condicion 288): `consultarEnlaceDelGrupo` suma `yaPediste`: quien abre el enlace ya tiene un
     pedido esperando respuesta en ese grupo. La app lo dice en vez de ofrecer pedir de nuevo.
@@ -823,6 +826,25 @@ paths:
           # creo nada y se puede reintentar (cabecera Retry-After, en segundos).
 
   /grupos/{grupoId}/invitaciones:
+    get:
+      operationId: listarInvitacionesDelGrupo    # CU-69
+      summary: Las invitaciones a un número que todavía puedo anular en este grupo
+      description: >-
+        Solo quien administra ese grupo, y solo las que emitió esa persona: son las que puede revocar. Viva es enviada y sin
+        vencer. El celular sale enmascarado (cuatro últimos dígitos) y nunca se devuelve el enlace ni su secreto. Las más
+        nuevas primero, acotadas a `limite`.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Las invitaciones vivas; vacía si no hay ninguna
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitacionesDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-07 EMISOR_NO_HABILITADO (no administra ese grupo, o el grupo no existe)
     post:
       operationId: invitarAlGrupo              # CU-69
       summary: Invitar a un contacto, con token de un solo uso
@@ -1833,6 +1855,25 @@ components:
         enlace:       { type: [string, 'null'], description: Enlace para compartir por el canal elegido }
         token: { type: string, description: Secreto para compartir; no registrar ni incluir en URL de consulta }
         expiraEn: { type: string, format: date-time }
+    InvitacionesDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [invitaciones]
+      properties:
+        invitaciones:
+          type: array
+          items: { $ref: '#/components/schemas/InvitacionPendiente' }
+    InvitacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [invitacionId, telefonoEnmascarado, canal, enviadaEn, expiraEn]
+      properties:
+        invitacionId:        { type: string, format: uuid }
+        telefonoEnmascarado: { type: string, description: Solo los cuatro últimos dígitos }
+        nombreSugerido:      { type: [string, 'null'] }
+        canal:               { type: string, enum: [ENLACE, SMS, WHATSAPP] }
+        enviadaEn:           { type: string, format: date-time }
+        expiraEn:            { type: string, format: date-time }
     SalidaEnlaceDelGrupo:
       type: object
       additionalProperties: false

@@ -43,7 +43,8 @@ abstract class RutasDeColasMuertas extends RutasDeIncidentes {
                                         m.situacion().name()))
                         .eventoId(m.eventoId()))
                 .toList();
-        return ResponseEntity.ok(new BandejaDeColasMuertas(bandeja.disponible(), mensajes));
+        return ResponseEntity.ok(new BandejaDeColasMuertas(
+                bandeja.disponible(), mensajes, bandeja.recortada(), bandeja.ultimosPorParticion()));
     }
 
     @Override

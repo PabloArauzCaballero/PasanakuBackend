@@ -38,11 +38,12 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
 
     @Test
     @DisplayName(
-            "Dada una factura sin cobros con una corrección pedida · Cuando la aprueba otra persona · Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente")
+            "Dada una factura sin cobros con una corrección pedida · Cuando la aprueba otra persona y erp confirma la nota · Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente")
     void aprobada() {
         consumir(ENERO, "100", "BOB");
         UUID factura = liquidar(ENERO).facturaPublicidadId();
-        cuentaAbierta(factura, UUID.randomUUID());
+        UUID cuenta = UUID.randomUUID();
+        cuentaAbierta(factura, cuenta);
         var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
         assertThat(nota.estado()).isEqualTo("PENDIENTE");
         assertThat(nota.monto()).isEqualByComparingTo("100.00");
@@ -61,6 +62,10 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
                         SELECT count(*)::int FROM publicidad.evento_dominio WHERE agregado_id = ? AND tipo = 'publicidad.factura_publicidad_corregida'""",
                         nota.id()))
                 .isEqualTo(1);
+        assertThat(pendientes())
+                .as("sin la confirmacion de erp no se vuelve a facturar")
+                .isEmpty();
+        notaEmitida(factura, cuenta);
         assertThat(liquidar(FEBRERO).montoTotal()).isEqualByComparingTo("100.00");
         assertThat(pendientes()).isEmpty();
     }
@@ -144,6 +149,39 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
         assertThat(fila.monto()).isEqualByComparingTo("10.00");
         assertThat(comoServicio(() -> correccion.facturas(factura, 100, quienPide)))
                 .noneMatch(f -> f.id().equals(factura));
+    }
+
+    @Test
+    @DisplayName("rechaza · aprobada con el aviso del cobro atrasado: sin la nota en erp no se vuelve a facturar")
+    void avisoAtrasado() {
+        consumir(ENERO, "10", "BOB");
+        UUID factura = liquidar(ENERO).facturaPublicidadId();
+        UUID cuenta = UUID.randomUUID();
+        cuentaAbierta(factura, cuenta);
+        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
+        comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba));
+
+        // erp ya la habia cobrado, rechaza la nota y nunca la confirma; el aviso del cobro llega despues.
+        aviso(factura, cuenta, true);
+
+        assertThat(pendientes()).isEmpty();
+        assertThat(comoServicio(() -> correccion.facturas(null, 100, quienPide)).stream()
+                        .filter(f -> f.id().equals(factura))
+                        .findFirst()
+                        .orElseThrow()
+                        .acreditada())
+                .isFalse();
+    }
+
+    private void notaEmitida(UUID factura, UUID cuentaPorCobrar) {
+        comoServicio(() -> {
+            cobros.procesar(
+                    "aportaya.erp.nota_de_publicidad_emitida",
+                    UUID.randomUUID().toString(),
+                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}"
+                            .formatted(cuentaPorCobrar, factura));
+            return null;
+        });
     }
 
     private void cuentaAbierta(UUID factura, UUID cuentaPorCobrar) {

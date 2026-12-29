@@ -198,7 +198,7 @@
 | H7.S2.M2 | App: el hilo explica el reclamo, el plazo y que no se puede cancelar | se ve y se puede contestar | `flutter test test/widget/soporte` | HECHO |
 | H7.S2.M3 | Capturas miradas | tres anchos, dos temas | guiones de capturas | HECHO |
 | H7.S2.M4 | Regresión y reporte | todo en verde | suites y gates | HECHO |
-| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | A MEDIAS: `publicidad` abre, publica, consume y ejecuta contra un doble del núcleo (regla 65), apagado (`PUBLICIDAD_RECLAMOS_HABILITADOS=false`). Falta el recorrido con los tres servicios reales: la congelación del núcleo está en `claude/f1-cierre-ramas-20261227`; no hay pantalla del portal para abrir el reclamo |
+| H7.S2.M5 | Conectar con `publicidad` y el núcleo reales | el caso completo, con el dinero | recorrido con los tres servicios, cuando existan los eventos de E3 y la congelación de E11 | TODO (2026-12-27: no corrió; `dev` 84c61c883 no tiene los eventos de E3 ni la congelación de E11) |
 | H7.S2.M6 | «¿No fuiste vos?» abre un ticket de seguridad con el tema elegido | ruta fija `/soporte/tickets/nuevo/seguridad` | `flutter test test/widget/soporte` | HECHO |
 
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |

@@ -45,6 +45,8 @@ export const ERRORES_DE_LA_EMPRESA: Readonly<Record<string, string>> = {
   'AP-CU102-11': 'Este proveedor ya tiene una cuenta por confirmar. Primero hay que responder esa.',
   'AP-CU102-12': 'La tiene que confirmar otra persona, no quien la propuso.',
   'AP-CU102-13': 'Esa cuenta ya se respondió. Actualizá la lista.',
+  'AP-CU102-15': 'Ese número no es el de la cuenta propuesta. Comprobalo con el proveedor; si la propuesta está mal, descartala.',
+  'AP-CU102-16': 'No escribas el número de la cuenta en el motivo ni en el nombre del banco.',
   'AP-CU102-14': 'Todavía no se pueden cargar ni confirmar cuentas de proveedor. Avisale a quien administra el sistema.',
   'AP-CU103-17': 'La cuenta de este proveedor cambió hace poco y todavía no se le paga. En su cuenta bancaria dice desde cuándo.',
   'AP-CU103-16': 'Cambió lo que falta volver a cargar en esta factura. Actualizá la lista y volvé a abrir el pago.',

@@ -11,9 +11,9 @@ test('página pública de enlaces', async ({ page }) => {
       headers: { 'access-control-allow-origin': '*' },
       body: JSON.stringify({
         bloques: [
-          { posicion: 0, tipo: 'TITULO', texto: 'AportaYa en la feria de emprendedores' },
-          { posicion: 1, tipo: 'TEXTO', texto: '<script>alert(1)</script> se ve como texto.' },
-          { posicion: 2, tipo: 'ENLACE', texto: 'Cómo funciona' },
+          { id: 'b0', posicion: 0, tipo: 'TITULO', texto: 'AportaYa en la feria de emprendedores' },
+          { id: 'b1', posicion: 1, tipo: 'TEXTO', texto: '<script>alert(1)</script> se ve como texto.' },
+          { id: 'b2', posicion: 2, tipo: 'ENLACE', texto: 'Cómo funciona' },
         ],
       }),
     }),

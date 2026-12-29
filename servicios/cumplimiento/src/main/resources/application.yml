@@ -34,6 +34,10 @@ aportaya:
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}
       dias: ${INDICADORES_RELLENO_DIAS:0}
+  # Idempotency-Key persistida (filtro de plataforma): sin esto la clave se descartaba y un pedido de datos repetido salia
+  # otra vez (E7, CU-143).
+  idempotencia:
+    persistida: true
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
@@ -43,6 +47,8 @@ aportaya:
     tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # Quien intervino en el expediente de un negocio, para los cuatro ojos de una coincidencia (E7, CU-143).
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.

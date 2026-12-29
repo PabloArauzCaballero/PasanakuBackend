@@ -1,0 +1,53 @@
+{
+  "servicio": "grupos",
+  "operacion": "listarInvitacionesDelGrupo",
+  "metodo": "get",
+  "ruta": "/grupos/{grupoId}/invitaciones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "invitaciones": [
+          {
+            "invitacionId": "f838d887-085e-4bb5-8066-13320097a43c",
+            "telefonoEnmascarado": "telefonoEnmascarado",
+            "nombreSugerido": "nombreSugerido",
+            "canal": "ENLACE",
+            "enviadaEn": "2026-01-15T10:30:00Z",
+            "expiraEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "invitaciones": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "invitaciones": [
+          {
+            "invitacionId": "f838d887-085e-4bb5-8066-13320097a43c",
+            "telefonoEnmascarado": "telefonoEnmascarado",
+            "nombreSugerido": "nombreSugerido",
+            "canal": "ENLACE",
+            "enviadaEn": "2026-01-15T10:30:00Z",
+            "expiraEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU69-07",
+        "mensaje": "Emisor no habilitado",
+        "detalle": {},
+        "trazaId": "traza-listarInvitacionesDelGrupo-rechazo"
+      }
+    }
+  }
+}

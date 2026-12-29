@@ -1,6 +1,8 @@
 package bo.aportaya.grupos.web;
 
+import bo.aportaya.grupos.dominio.InvitacionVigente;
 import bo.aportaya.grupos.web.generado.modelo.Dinero;
+import bo.aportaya.grupos.web.generado.modelo.InvitacionPendiente;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -31,6 +33,17 @@ final class MapeoDeGrupos {
             return "****";
         }
         return "*".repeat(telefono.length() - 4) + telefono.substring(telefono.length() - 4);
+    }
+
+    /** Una invitacion viva como la ve quien la puede anular: sin el celular completo ni el enlace. */
+    static InvitacionPendiente pendiente(InvitacionVigente invitacion) {
+        return new InvitacionPendiente(
+                        invitacion.id(),
+                        enmascarar(invitacion.telefono()),
+                        InvitacionPendiente.CanalEnum.fromValue(invitacion.canal()),
+                        invitacion.enviadaEn(),
+                        invitacion.expiraEn())
+                .nombreSugerido(invitacion.nombreSugerido());
     }
 
     /** El orden publicado del sorteo, que viaja como numeros de cupo. */

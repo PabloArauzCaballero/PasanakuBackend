@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.ComprobanteQr;
 import bo.aportaya.nucleofinanciero.aplicacion.QrInterno.EntradaPagoQr;
+import bo.aportaya.nucleofinanciero.dominio.DescripcionDeMovimiento;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
@@ -157,8 +158,8 @@ public class PagarANegocioPorQr {
 
         UUID persona = entrada.cuentaOrigenId();
         var patas = new ArrayList<Pata>();
-        patas.add(Pata.debito(persona, importe, "Pago en un negocio"));
-        patas.add(Pata.credito(qr.cuentaId(), alNegocio, "Cobro por QR en el local"));
+        patas.add(Pata.debito(persona, importe, DescripcionDeMovimiento.PAGO_EN_UN_NEGOCIO));
+        patas.add(Pata.credito(qr.cuentaId(), alNegocio, DescripcionDeMovimiento.COBRO_EN_EL_LOCAL));
         var involucradas = new ArrayList<>(List.of(persona, qr.cuentaId()));
         if (!comisionCobrada.esCero()) {
             UUID ingresos = sistema.ingresosDePlataforma(dsl, importe.moneda())

@@ -178,7 +178,7 @@ mueve plata, no revela datos ocultos ni restablece claves.
 
 - La primera vez se aplica solo con **dos** personas activas en `RESPONSABLE_SEGURIDAD` y **una** en `TESORERIA`. Si faltan, no cambia
   nada y la siembra dice cuál falta. Después de dar los cargos: `psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql`.
-- Aplicada, ninguna siembra devuelve las tareas (R-SEG-32). Si un cargo queda bajo su mínimo, avisa la siembra y suena ALR-78.
+- Aplicada, ninguna siembra devuelve las tareas (R-SEG-32). Si un cargo queda bajo su mínimo, avisa la siembra y suena ALR-79.
   Seguridad no baja de dos personas sin nombrar antes a otra (R-SEG-33). Sin salida desde la pantalla:
   `docs/operacion/emergencia-de-accesos.md`.
 - El pago simulado solo existe con perfil `local` o `test`: en producción la ruta no se crea (ya probado en `aportes`).

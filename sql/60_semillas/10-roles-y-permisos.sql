@@ -699,7 +699,7 @@ DECLARE
 BEGIN
   IF EXISTS (SELECT 1 FROM decision_de_acceso WHERE codigo = 'D-1') THEN
     IF (SELECT cuantos FROM aportes.fn_ops_cargos_bajo_minimo()) > 0 THEN
-      RAISE WARNING 'D-1 sigue aplicada y algún cargo quedó bajo su mínimo (ALR-78): hay que nombrar gente. No se devuelve ninguna tarea.';
+      RAISE WARNING 'D-1 sigue aplicada y algún cargo quedó bajo su mínimo (ALR-79): hay que nombrar gente. No se devuelve ninguna tarea.';
     END IF;
     RETURN;
   END IF;

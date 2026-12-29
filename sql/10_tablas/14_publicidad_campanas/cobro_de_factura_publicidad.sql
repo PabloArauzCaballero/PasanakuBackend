@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS publicidad.cobro_de_factura_publicidad (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   factura_publicidad_id              UUID,
   cobrado_en                         TIMESTAMPTZ,
+  acreditada_en                      TIMESTAMPTZ,
   CONSTRAINT pk_cobro_de_factura_publicidad PRIMARY KEY (id)
 );
 
