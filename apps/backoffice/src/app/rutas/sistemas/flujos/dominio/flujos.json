@@ -1756,8 +1756,15 @@
         "de": "restringir-deudor",
         "a": "FIN",
         "tipo": "error",
-        "etiqueta": "AP-CU27-07 · Hay un reclamo en curso o cumplimiento no contestó",
+        "etiqueta": "AP-CU27-07 · Hay un reclamo en curso",
         "http": 422
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-09 · No se pudo confirmar si hay un reclamo",
+        "http": 503
       },
       {
         "de": "restringir-deudor",

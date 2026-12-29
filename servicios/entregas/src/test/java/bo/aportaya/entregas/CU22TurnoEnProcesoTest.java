@@ -2,6 +2,7 @@ package bo.aportaya.entregas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.aplicacion.LecturaDeMiCobro;
 import bo.aportaya.entregas.infraestructura.LecturaDeEntregasRepositorio;
 import bo.aportaya.entregas.infraestructura.LecturaDelBeneficiarioRepositorio;
@@ -145,6 +146,37 @@ class CU22TurnoEnProcesoTest extends BaseDeSagaAutomatica {
         assertThat(enProceso(c)).isEmpty();
     }
 
+    @Test
+    @DisplayName("rls · LIMITE · con dos turnos, lo que se muestra es del que esta en proceso, no el pago del otro")
+    void dosTurnos() {
+        var c = ordenada();
+        dslFixtura.execute("UPDATE entregas.entrega_fondo SET estado = 'ENTREGADA' WHERE id = ?", entregaDe(c));
+        assertThat(mirar(c, c.e().participanteId()).entrega()).isPresent();
+        var turno = UUID.randomUUID();
+        var periodo = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO entregas.turno_del_grupo (turno_id, grupo_id, periodo_id, cupo_id, titular_participante_id)
+                VALUES (?, ?, ?, ?, ?)""",
+                turno,
+                c.e().grupoId(),
+                periodo,
+                c.e().cupoId(),
+                c.e().participanteId());
+        dslFixtura.execute("DELETE FROM entregas.estado_saga");
+        dslFixtura.execute(
+                """
+                INSERT INTO entregas.estado_saga (tipo_saga, clave_negocio, paso, estado, datos)
+                VALUES ('entrega-automatica', ?, 0, 'INICIADA', jsonb_build_object('grupoId', ?::text))""",
+                periodo.toString(),
+                c.e().grupoId().toString());
+
+        var visto = mirar(c, c.e().participanteId());
+
+        assertThat(visto.turnoEnProceso()).contains(turno);
+        assertThat(visto.entrega()).as("el pago anterior no es de este turno").isEmpty();
+    }
+
     private Caso ordenada() {
         var c = conTurno();
         cuentaDelBeneficiario(c, true);
@@ -179,10 +211,13 @@ class CU22TurnoEnProcesoTest extends BaseDeSagaAutomatica {
     }
 
     private Optional<UUID> leer(Caso c, UUID participanteId) {
+        return mirar(c, participanteId).turnoEnProceso();
+    }
+
+    private ConsultarMiCobro.MiCobro mirar(Caso c, UUID participanteId) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_entregas");
-            return lectura.leer(c.e().grupoId(), participanteId, "127.0.0.1", c.ctx())
-                    .turnoEnProceso();
+            return lectura.leer(c.e().grupoId(), participanteId, "127.0.0.1", c.ctx());
         });
     }
 }

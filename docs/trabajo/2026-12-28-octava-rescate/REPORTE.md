@@ -10,7 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1 | Cuotas, condición 182 (`edd70ada14`) | suites de `garantia` y `aportes` | PASS ([salida](evidencia/bloque-1.txt)) |
 | M3, M6 | Sin respuesta de kyc o identidad no se afirma que falte la verificación | gradle dirigido | PASS ([salida](evidencia/octava-final.txt)) |
-| M7–M9 | Cobro sin cuenta, sus avisos y el titular del aviso | gradle dirigido + Flutter | PASS |
+| M7–M9 | Cobro sin cuenta, sus avisos y el titular del aviso | `integrationTest` dirigido (la primera vez que corre sin fallar) + Flutter | PASS, 8/8 ([salida](evidencia/revision.txt)) |
 | M10 | Turno en proceso | gradle dirigido + Flutter | PASS |
 | M14–M16 | Aviso de retiro igual, compra en duda, prueba de alarma reservada | gradle / Flutter | PASS |
 
@@ -35,13 +35,15 @@ Además: séptima `ed537ea0e` unida; versiones aportes 4.20.0, garantia 7.1.0, e
 | M11, M12 (`58ee09fcfe`, `fcad761831`) | BLOQUEADO | publicidad publica `reclamo` en la compra y `POST /publicidad/compras/{id}/reclamo/respuesta`; sin eso la pantalla sería fachada |
 | M20 retirar CU-21 | BLOQUEADO | decisión del dueño: borra la única emisión de orden QR que CU-21 describe y unas 18 pruebas de comisión |
 | M21 anular factura | BLOQUEADO | decisión del dueño: quién propone y aprueba, plazo y registro ante el SIN |
+| Alarma del pozo sin cuenta (revisión) | TODO | falta una alarma cuando pasa el recordatorio y sigue sin cuenta (`AvisoDeCobroSinCuenta.java:45`); hoy la entrega automática está apagada |
 | M2, M13, M18 | DESCARTADO | M2 lo lleva otra sesión; M13 y M18 ya estaban en la rama |
 
 ## Evidencia
 [evidencia/bloque-1.txt](evidencia/bloque-1.txt) · [evidencia/octava-final.txt](evidencia/octava-final.txt)
 
 ## No cubierto
-CI. `integrationTest` de notificaciones y los `contractTest` de arranque (piden Docker); de `integrationTest` de entregas y
+CI. Cuatro pruebas de `mi_cuenta_de_cobro_test.dart` FALLAN en la rama (la pantalla y la prueba son iguales en la séptima y
+en dev; no las corrí allá). Siete clases Kafka de notificaciones y los `contractTest` de arranque (piden Docker); de `integrationTest` de entregas y
 grupos hubo corridas anteriores a la última unión de la séptima. Kafka, e2e, accesibilidad e imágenes de referencia
 (Linux). Sin prueba visual.
 

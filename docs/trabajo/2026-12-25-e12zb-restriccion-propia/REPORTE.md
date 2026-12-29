@@ -15,6 +15,9 @@
 | H1.S2.M2 | `grupos` y `garantia` reales por HTTP: 201 sin restricción, 422 con restricción, 503 con `garantia` caída y 201 al reintentar | [evidencia](./evidencia/admision-con-los-dos-servicios.txt) | PASS |
 | H1.S2.M3 | Sin respuesta de `identidad` nadie entra ni crea un grupo, y no se le dice que le falta verificarse ni que su enlace venció | suite de `grupos`; [evidencia](./evidencia/admision-con-los-dos-servicios.txt) | PASS |
 
+> **Nota 2026-12-29 (PR #1220):** el control del servidor (M1 y M3, el 403 por otra persona) no está en la rama
+> `claude/f1-cierre-recorridos-20261227`: llega con el PR #1219. Aquí solo se rescató la parte de `grupos`.
+
 ## A medias
 ninguna
 

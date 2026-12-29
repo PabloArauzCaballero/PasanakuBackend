@@ -124,8 +124,8 @@ abstract final class TextosDelCobro {
       'Ya llegó tu turno y estamos preparando tu depósito. Volvé a mirar mañana; '
       'si sigue igual, escribinos desde Ayuda.';
   static const enProcesoFaltaCuenta =
-      'Ya llegó tu turno. Te depositamos cuando tu cuenta de cobro esté lista: '
-      'fijate más arriba qué le falta.';
+      'Ya llegó tu turno. Para depositarte hace falta que tu cuenta de cobro esté '
+      'lista: fijate más arriba qué le falta.';
 
   static const pasos = ['Programada', 'Autorizada', 'Depositando', 'Entregada'];
 

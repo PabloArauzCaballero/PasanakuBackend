@@ -21,7 +21,7 @@
 | H1.S1.M3 | 2dc2e23293 · kyc no contesta | ver nota | `evidencia/octava-final.txt` | HECHO · AP-CU18-21 (el 18 ya estaba usado), entregas 7.3.0 |
 | H1.S1.M6 | cb34e7f5a3 · identidad no contesta | ver nota | `evidencia/octava-final.txt` | HECHO · grupos 3.22.0 |
 | H1.S1.M7 | 46efe45ab4 · cobro sin cuenta | ver nota | `evidencia/octava-final.txt` | HECHO · con M8 y M9 |
-| H1.S1.M8 | 2e294af43e · avisos del cobro sin cuenta | ver nota | `evidencia/octava-final.txt` | HECHO |
+| H1.S1.M8 | 2e294af43e · avisos del cobro sin cuenta | ver nota | `evidencia/revision.txt` | HECHO · AvisosDeCobroSinCuentaRepositorioTest 8/8 (antes no había corrido: la primera versión de este plan lo daba por pasado) |
 | H1.S1.M9 | b9cf401a18 · lo avisado vale para ese titular | ver nota | `evidencia/octava-final.txt` | HECHO |
 | H1.S1.M10 | 49d2a8dde1 · turno en proceso | ver nota | `evidencia/octava-final.txt` | HECHO · prueba de anulada: la anula otra persona (R-DES-07) |
 | H1.S1.M11 | 58ee09fcfe · reclamo de quien compra (app) | ver nota | `evidencia/octava-final.txt` | BLOQUEADO · el servidor no publica `reclamo` en la compra ni `POST /publicidad/compras/{id}/reclamo/respuesta`; traerlo era una fachada. Contrato y doble ya declarados en el commit de origen. Destraba: publicidad |

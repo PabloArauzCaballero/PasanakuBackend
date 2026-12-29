@@ -38,12 +38,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('ENTREGA_LIBERADA', 'Se liberó una entrega retenida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('APELACION_RECHAZADA_EN_PAUSA', 'La apelación de un expediente fue rechazada mientras la cuenta está suspendida', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('RESTRICCION_POR_DEUDA', 'Se restringió a la persona por una deuda firme', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('RESTRICCION_POR_DEUDA_LEVANTADA', 'Se levantó la restricción por deuda', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_ANTES', 'Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA', 'Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_RECORDATORIO', 'Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_SIN_VERIFICAR', 'Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_EN_ESPERA', 'Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('RESTRICCION_POR_DEUDA_LEVANTADA', 'Se levantó la restricción por deuda', 'REGULATORIA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -87,12 +82,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('MORA_APLICADA', 'Se aplicó el recargo por mora previsto en el reglamento', 'COBRANZA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COBERTURA_APLICADA', 'El fondo de garantía cubrió tu aporte y quedó una deuda a tu nombre', 'COBRANZA', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('PROMESA_DE_PAGO_POR_VENCER', 'Vence la fecha que comprometiste para regularizar', 'COBRANZA', FALSE, 'NORMAL', FALSE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('PLAN_REGULARIZACION_APROBADO', 'Se aprobó tu plan de regularización con su cronograma', 'COBRANZA', TRUE, 'NORMAL', FALSE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_ANTES', 'Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA', 'Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_RECORDATORIO', 'Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_SIN_VERIFICAR', 'Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_EN_ESPERA', 'Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('PLAN_REGULARIZACION_APROBADO', 'Se aprobó tu plan de regularización con su cronograma', 'COBRANZA', TRUE, 'NORMAL', FALSE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Regulatorios y de debido proceso: la notificación es parte del acto. Si no se probó el envío, el plazo no corre (R-PLZ).
@@ -111,12 +101,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('DESCARGO_RECHAZADO', 'No se aceptó el descargo y corre el plazo de apelación', 'REGULATORIA', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('EXPEDIENTE_FIRME', 'Terminó el plazo y el expediente quedó firme', 'REGULATORIA', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('APELACION_ACEPTADA', 'Se aceptó la apelación y el expediente se cierra', 'REGULATORIA', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('APELACION_RECHAZADA', 'No se aceptó la apelación y el expediente quedó firme', 'REGULATORIA', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('COBRO_FALTA_CUENTA_ANTES', 'Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA', 'Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_RECORDATORIO', 'Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_SIN_VERIFICAR', 'Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_EN_ESPERA', 'Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('APELACION_RECHAZADA', 'No se aceptó la apelación y el expediente quedó firme', 'REGULATORIA', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Vida del grupo y avisos comerciales: los únicos que el usuario puede apagar sin perder información obligatoria.
@@ -145,12 +130,7 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('PAGO_DEVUELTO', 'El pago que no se pudo aplicar se devolvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_COMPLETA_BOLSA', 'Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('REPARTO_DEVOLUCION', 'Se devolvió al saldo lo que aportó quien se retiró de un pasanaku', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_ANTES', 'Se acerca un turno y la persona no tiene una cuenta con la que cobrarlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA', 'Le toca cobrar y no tiene una cuenta con la que hacerlo; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_FALTA_CUENTA_RECORDATORIO', 'Recordatorio único de que le falta la cuenta de cobro; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_SIN_VERIFICAR', 'Le toca cobrar y su cuenta todavía no está verificada; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
-  ('COBRO_CUENTA_EN_ESPERA', 'Le toca cobrar y su cuenta está en la espera de seguridad; no se puede desactivar y espera al horario de envío', 'TRANSACCIONAL', TRUE, 'BAJA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
+  ('VOTACION_FRENADA', 'La plataforma frenó una votación del grupo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Una plantilla por (evento, canal). Las de canal externo nacen en BORRADOR: recién pasan a APROBADA cuando el proveedor devuelve su identificador, y sin `id_plantilla_proveedor` no se pueden enviar.

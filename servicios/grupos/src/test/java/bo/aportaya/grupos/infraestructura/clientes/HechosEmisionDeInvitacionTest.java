@@ -180,6 +180,22 @@ class HechosEmisionDeInvitacionTest {
     }
 
     @Test
+    @DisplayName(
+            "invalido: ningun estado de error al validar se lee como «invitacion no valida»; solo 200 valido=false")
+    void soloElRechazoPactadoInvalidaElEnlace() throws Exception {
+        for (int estado : new int[] {400, 401, 403, 404, 422, 429, 503}) {
+            var hechos = contra(estado, "{\"codigo\":\"AP-CU69-05\",\"mensaje\":\"x\"}");
+
+            assertThatThrownBy(() -> hechos.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                    .isInstanceOf(ServicioNoDisponible.class);
+            servidor.stop(0);
+        }
+        var rechazado = contra(200, "{\"valido\":false}");
+        assertThat(rechazado.enlaceDeInvitacionValido(TOKEN, SECRETO, TELEFONO, "NINGUNO"))
+                .isFalse();
+    }
+
+    @Test
     @DisplayName("un enlace valido no deja rastro de falla")
     void validarCorrectoNoLoguea() throws Exception {
         var hechos = contra(200, "{\"valido\":true}");

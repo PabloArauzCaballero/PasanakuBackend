@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -105,9 +104,8 @@ final class TokensDeInvitacionPorHttp {
             return resultado != null && resultado.valido();
         } catch (RuntimeException noSePudoValidar) {
             BITACORA.warn("identidad no pudo validar el enlace de invitacion: {}", queFallo(noSePudoValidar));
-            // Un rechazo suyo (4xx) es un enlace que no vale. Que no conteste no lo es: no se entra, pero se puede
-            // reintentar con el mismo enlace.
-            if (noSePudoValidar instanceof HttpClientErrorException) return false;
+            // El unico «no vale» pactado es 200 con valido=false. Un error de cualquier estado (401, 403, 429, 5xx)
+            // no dice nada del enlace: no se entra, pero se puede reintentar con el mismo.
             throw AdmisionSinConfirmar.alEntrar();
         }
     }

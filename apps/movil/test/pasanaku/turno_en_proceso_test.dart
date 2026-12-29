@@ -89,7 +89,7 @@ void main() {
   testWidgets('límite: sin cuenta lista, dice que falta la cuenta', (t) async {
     await _ver(t, _cobro(conCuenta: false, enProceso: true), _el5EnLaPaz);
     expect(find.text(_titulo), findsOneWidget);
-    expect(find.textContaining('cuando tu cuenta de cobro'), findsOneWidget);
+    expect(find.textContaining('hace falta que tu cuenta de cobro'), findsOneWidget);
     expect(find.textContaining('Volvé a mirar mañana'), findsNothing);
   });
 

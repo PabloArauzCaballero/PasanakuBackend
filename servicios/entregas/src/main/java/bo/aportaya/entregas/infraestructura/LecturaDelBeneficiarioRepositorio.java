@@ -19,18 +19,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class LecturaDelBeneficiarioRepositorio {
 
-    /** La entrega mas reciente de ese participante en ese grupo (una por turno). */
-    public Optional<MiEntrega> miEntrega(DSLContext dsl, UUID grupoId, UUID participanteId) {
+    /**
+     * La entrega mas reciente de ese participante en ese grupo (una por turno). Con {@code soloTurno}, la de ese turno o
+     * ninguna: lo que se muestra junto a «en proceso» no puede ser el pago de otro turno.
+     */
+    public Optional<MiEntrega> miEntrega(DSLContext dsl, UUID grupoId, UUID participanteId, Optional<UUID> soloTurno) {
         return dsl.fetchOptional(
                         """
                         SELECT id, estado, turno_id, fecha_programada, fecha_entrega, monto_bolsa_bruto,
                                total_deducciones, monto_neto_a_entregar, moneda
                           FROM entregas.entrega_fondo
                          WHERE grupo_id = ? AND beneficiario_participante_id = ?
+                           AND turno_id = COALESCE(CAST(? AS uuid), turno_id)
                          ORDER BY fecha_programada DESC, id DESC
                          LIMIT 1""",
                         grupoId,
-                        participanteId)
+                        participanteId,
+                        soloTurno.orElse(null))
                 .map(r -> new MiEntrega(
                         r.get("id", UUID.class),
                         r.get("estado", String.class),
