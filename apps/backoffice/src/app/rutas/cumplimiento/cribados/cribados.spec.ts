@@ -134,7 +134,7 @@ describe('PantallaDeCribado · CU-06', () => {
     area.value = PORQUE
     area.dispatchEvent(new Event('input'))
     botonConfirmar(fixture).click()
-    http.expectOne(`${GW}/cribados/${ID}/liberacion`).flush({})
+    http.expectOne(`${GW}/cribados/${ID}/liberacion-de-salidas`).flush({})
     await asentar(fixture)
     http.expectOne(`${LISTA}/${ID}`).flush({ ...DETALLE, puedeResolver: false, cribado: { ...FILA, situacion: 'CERRADO', resultado: 'DESCARTADA', frenada: false } })
     await asentar(fixture)

@@ -153,7 +153,11 @@ void main() {
       testWidgets('correcto: $estado con la fecha pasada', (t) async {
         await _ver(t, _cobro(estado, programada: ayer));
         expect(aviso, findsOneWidget);
-        expect(find.textContaining('revis'), findsNothing);
+        // La causa no se dice: ni «revisión» ni «revisando». «Prevista» sí puede estar.
+        expect(
+          find.textContaining(RegExp(r'\brevis', caseSensitive: false)),
+          findsNothing,
+        );
       });
     }
     testWidgets('límite: el mismo día todavía no es demora', (t) async {
