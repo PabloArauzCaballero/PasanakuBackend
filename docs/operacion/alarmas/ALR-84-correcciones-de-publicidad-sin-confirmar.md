@@ -1,6 +1,6 @@
 # ALR-84 · Correcciones de publicidad sin confirmar
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-84`, severidad MEDIA). Responsable: rol `SYSTEMS_ADMIN`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-84`, severidad NORMAL). Responsable: rol `SYSTEMS_ADMIN`.
 Escala a: `ADMIN_PLATAFORMA`. Las 24 horas son **provisorias**.
 
 ## Síntomas

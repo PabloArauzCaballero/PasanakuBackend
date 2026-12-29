@@ -3,6 +3,7 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.trabajos.MedidorDeCorreccionesSinConfirmar;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.UUID;
@@ -17,8 +18,9 @@ class CU114CondicionesDeCorreccionTest extends BaseDeCorreccionDeFactura {
             "Dada una factura con comprobante fiscal · Cuando se pide corregirla · Entonces se rechaza y la resuelve Contabilidad")
     void conComprobanteFiscal() {
         consumir(ENERO, "10", "BOB");
+        UUID comprobante = fixtura.facturaElectronica(operaciones.usuarioId(), "10.00");
         UUID factura = comoServicio(() -> liquidacionCU.liquidar(
-                        new CU114LiquidarPublicidad.Entrada(cuentaId, ENERO.toString(), UUID.randomUUID(), null),
+                        new CU114LiquidarPublicidad.Entrada(cuentaId, ENERO.toString(), comprobante, null),
                         operaciones))
                 .facturaPublicidadId();
         cuentaAbierta(factura, UUID.randomUUID());
@@ -62,7 +64,11 @@ class CU114CondicionesDeCorreccionTest extends BaseDeCorreccionDeFactura {
         comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba));
         var metricas = new SimpleMeterRegistry();
 
-        new MedidorDeCorreccionesSinConfirmar(consulta, metricas, -1).medir();
+        var medidor = new MedidorDeCorreccionesSinConfirmar(consulta, metricas, -1);
+        comoServicio(() -> {
+            medidor.medir();
+            return null;
+        });
 
         assertThat(metricas.get("aportaya.publicidad.correcciones.sin_confirmar")
                         .gauge()

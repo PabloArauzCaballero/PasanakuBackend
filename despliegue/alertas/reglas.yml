@@ -344,12 +344,12 @@ reglas:
     descripcion: >-
       Alguna correccion aprobada lleva mas de las horas configuradas (24) sin que erp la confirme.
     cuenta_casos: true
-    severidad: MEDIA
+    severidad: NORMAL
     reservada: false
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_COLA_MUERTA
-    runbook: docs/operacion/alarmas/ALR-84-correcciones-sin-confirmar.md
+    runbook: docs/operacion/alarmas/ALR-84-correcciones-de-publicidad-sin-confirmar.md
     fuente: prometheus
     detector: |
       count(max(aportaya_publicidad_correcciones_sin_confirmar) > 0)
