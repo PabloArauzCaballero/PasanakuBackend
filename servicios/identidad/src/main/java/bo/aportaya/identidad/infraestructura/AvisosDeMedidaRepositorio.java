@@ -4,6 +4,7 @@ import static bo.aportaya.identidad.generado.Tables.EXPEDIENTE_MEDIDA_CUENTA;
 import static bo.aportaya.identidad.generado.Tables.HECHO_DEL_AVISO_DE_MEDIDA;
 
 import bo.aportaya.identidad.dominio.AvisoDeMedida;
+import bo.aportaya.identidad.dominio.AvisoDeMedida.Hecho;
 import bo.aportaya.identidad.dominio.AvisoDeMedida.SinAviso;
 import bo.aportaya.identidad.dominio.AvisoDeMedida.Via;
 import java.time.OffsetDateTime;
@@ -47,6 +48,30 @@ public final class AvisosDeMedidaRepositorio {
                         .and(HECHO_DEL_AVISO_DE_MEDIDA.MENSAJE_ID.eq(mensajeId))
                         .and(HECHO_DEL_AVISO_DE_MEDIDA.HECHO.eq("CORREO_ACEPTADO"))
                         .and(HECHO_DEL_AVISO_DE_MEDIDA.OCURRIDO_EN.ge(desde)));
+    }
+
+    /** Un hecho que sigue valiendo: visto en la bandeja, o correo aceptado que no volvio. */
+    public record Valido(Hecho hecho, OffsetDateTime ocurridoEn) {}
+
+    /** Lo anotado que vale para el texto que hoy se le muestra, sin los correos que volvieron, en el orden que sea que llegaron. */
+    public List<Valido> validosDesde(DSLContext dsl, UUID expedienteId, OffsetDateTime desde) {
+        var rechazado = HECHO_DEL_AVISO_DE_MEDIDA.as("rechazado");
+        return dsl.select(HECHO_DEL_AVISO_DE_MEDIDA.HECHO, HECHO_DEL_AVISO_DE_MEDIDA.OCURRIDO_EN)
+                .from(HECHO_DEL_AVISO_DE_MEDIDA)
+                .where(HECHO_DEL_AVISO_DE_MEDIDA.EXPEDIENTE_MEDIDA_CUENTA_ID.eq(expedienteId))
+                .and(HECHO_DEL_AVISO_DE_MEDIDA.OCURRIDO_EN.ge(desde))
+                .and(HECHO_DEL_AVISO_DE_MEDIDA
+                        .HECHO
+                        .eq(Hecho.VISTO_EN_BANDEJA.name())
+                        .or(HECHO_DEL_AVISO_DE_MEDIDA
+                                .HECHO
+                                .eq(Hecho.CORREO_ACEPTADO.name())
+                                .andNotExists(dsl.selectOne()
+                                        .from(rechazado)
+                                        .where(rechazado.EXPEDIENTE_MEDIDA_CUENTA_ID.eq(expedienteId))
+                                        .and(rechazado.MENSAJE_ID.eq(HECHO_DEL_AVISO_DE_MEDIDA.MENSAJE_ID))
+                                        .and(rechazado.HECHO.eq(Hecho.CORREO_RECHAZADO.name())))))
+                .fetch(f -> new Valido(Hecho.valueOf(f.value1()), f.value2()));
     }
 
     /** Vale el primero de los dos: un aviso posterior al que ya valio no mueve el plazo. */

@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AvisoDeMedida;
+import bo.aportaya.identidad.dominio.AvisoDeMedida.Hecho;
 import bo.aportaya.identidad.dominio.AvisoDeMedida.SinAviso;
 import bo.aportaya.identidad.dominio.AvisoDeMedida.Via;
 import bo.aportaya.identidad.dominio.PlazosDeMedida;
@@ -16,6 +17,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -89,49 +91,55 @@ public class CU134AvisarMedida {
     }
 
     private void aplicar(DSLContext dsl, Expediente e, AvisoDeMedida a, ContextoSesion ctx, OffsetDateTime ahora) {
-        switch (a.hecho()) {
-            case VISTO_EN_BANDEJA -> avisada(dsl, e, a, a.ocurridoEn(), Via.BANDEJA, ctx, ahora);
-            case CORREO_ACEPTADO -> {
-                if (correoAlcanza) {
-                    var calendario = efectos.calendario(dsl, a.ocurridoEn());
-                    avisada(
-                            dsl,
-                            e,
-                            a,
-                            PlazosDeMedida.valeElCorreoDesde(a.ocurridoEn(), calendario),
-                            Via.CORREO,
-                            ctx,
-                            ahora);
-                }
-            }
-            case CORREO_RECHAZADO -> volvio(dsl, e, a, ctx, ahora);
+        if (a.hecho() == Hecho.CORREO_RECHAZADO) {
+            volvio(dsl, e, a, ctx, ahora);
+            return;
         }
-    }
-
-    private void avisada(
-            DSLContext dsl,
-            Expediente e,
-            AvisoDeMedida a,
-            OffsetDateTime desde,
-            Via via,
-            ContextoSesion ctx,
-            OffsetDateTime ahora) {
         efectos.noPrescrito(e, ahora);
         ReglasDelTexto.exigirAvisable(efectos.textos.de(dsl, e.id()), a.ocurridoEn());
+        elPrimeroQueVale(dsl, e).ifPresent(v -> avisada(dsl, e, v, ctx, ahora));
+    }
+
+    private record Vale(OffsetDateTime desde, Via via) {}
+
+    /** Sale de TODO lo anotado y no del ultimo hecho: da igual en que orden llegaron la aceptacion, el rechazo y la bandeja. */
+    private Optional<Vale> elPrimeroQueVale(DSLContext dsl, Expediente e) {
+        OffsetDateTime texto = ReglasDelTexto.ultimoAprobado(efectos.textos.de(dsl, e.id()));
+        return avisos.validosDesde(dsl, e.id(), texto).stream()
+                .filter(v -> v.hecho() == Hecho.VISTO_EN_BANDEJA || correoAlcanza)
+                .map(v -> v.hecho() == Hecho.VISTO_EN_BANDEJA
+                        ? new Vale(v.ocurridoEn(), Via.BANDEJA)
+                        : new Vale(
+                                PlazosDeMedida.valeElCorreoDesde(
+                                        v.ocurridoEn(), efectos.calendario(dsl, v.ocurridoEn())),
+                                Via.CORREO))
+                .min(Comparator.comparing(Vale::desde));
+    }
+
+    private void avisada(DSLContext dsl, Expediente e, Vale vale, ContextoSesion ctx, OffsetDateTime ahora) {
         var plazos = medidas.politica(dsl, e.politicaId()).plazos();
-        OffsetDateTime local = desde.atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
+        OffsetDateTime local = vale.desde().atZoneSameInstant(Reloj.ZONA).toOffsetDateTime();
         OffsetDateTime limite = PlazosDeMedida.limiteDescargo(local, plazos, efectos.calendario(dsl, local));
-        if (avisos.avisada(dsl, e.id(), desde, limite, via) && !"EN_DESCARGO".equals(e.estado())) {
-            medidas.transicion(dsl, e, "EN_DESCARGO", null, "Persona avisada: " + via, ahora);
+        if (avisos.avisada(dsl, e.id(), vale.desde(), limite, vale.via()) && !"EN_DESCARGO".equals(e.estado())) {
+            medidas.transicion(dsl, e, "EN_DESCARGO", null, "Persona avisada: " + vale.via(), ahora);
         }
     }
 
-    /** Solo detiene el plazo el rechazo del correo que lo habia hecho correr, y si la persona todavia no contesto. */
+    /**
+     * Solo cambia el plazo el rechazo del correo que lo habia hecho correr, y si la persona todavia no contesto. Si queda otro aviso
+     * que vale, el plazo pasa a correr desde ese; si no, se detiene.
+     */
     private void volvio(DSLContext dsl, Expediente e, AvisoDeMedida a, ContextoSesion ctx, OffsetDateTime ahora) {
         OffsetDateTime texto = ReglasDelTexto.ultimoAprobado(efectos.textos.de(dsl, e.id()));
-        if (avisos.correoAceptadoDesde(dsl, e.id(), a.mensajeId(), texto)
-                && !medidas.tieneDescargoDesde(dsl, e.id(), texto)
-                && avisos.dejaDeEstarAvisada(dsl, e.id())) {
+        if (!avisos.correoAceptadoDesde(dsl, e.id(), a.mensajeId(), texto)
+                || medidas.tieneDescargoDesde(dsl, e.id(), texto)
+                || !avisos.dejaDeEstarAvisada(dsl, e.id())) {
+            return;
+        }
+        var queda = elPrimeroQueVale(dsl, e);
+        if (queda.isPresent()) {
+            avisada(dsl, e, queda.get(), ctx, ahora);
+        } else {
             medidas.transicion(dsl, e, "NOTIFICACION_PENDIENTE", null, "El correo no llego", ahora);
         }
     }

@@ -51,7 +51,6 @@ COMMENT ON COLUMN identidad.expediente_medida_cuenta.estado IS 'CK, IDX';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.estado_cuenta_previo IS 'estado de la cuenta antes de la medida, al que vuelve cuando la medida termina.';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.propuesta_por IS 'FK';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.notificada_en IS 'NULL';
-COMMENT ON COLUMN identidad.expediente_medida_cuenta.avisada_por IS 'CK: BANDEJA|CORREO, NULL';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.fecha_limite_descargo IS 'plazo de descargo calculado en días hábiles al notificar y guardado; no se recalcula.';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.decidida_por IS 'FK, NULL';
 COMMENT ON COLUMN identidad.expediente_medida_cuenta.decidida_en IS 'NULL';
