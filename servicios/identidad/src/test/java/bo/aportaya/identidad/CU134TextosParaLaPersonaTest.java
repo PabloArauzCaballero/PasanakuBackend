@@ -147,7 +147,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("cuadre · una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
+    @DisplayName("rechaza · R-SEG-34: una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
     void unaAclaracionReiniciaElPlazo() {
         UUID analista = persona();
         UUID ana = persona();
@@ -203,8 +203,12 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
         UUID ana = persona();
         UUID id = cautelar(analista, ana);
         siembra.execute(
-                "UPDATE identidad.expediente_medida_cuenta SET estado = 'EN_DESCARGO', notificada_en = now() - interval '30 days',"
-                        + " fecha_limite_descargo = now() - interval '20 days' WHERE id = ?",
+                """
+                UPDATE identidad.expediente_medida_cuenta
+                   SET estado = 'EN_DESCARGO', notificada_en = now() - interval '30 days',
+                       fecha_limite_descargo = now() - interval '20 days'
+                 WHERE id = ?
+                """,
                 id);
         rechaza(
                 "AP-CU134-13",
