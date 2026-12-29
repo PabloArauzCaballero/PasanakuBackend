@@ -11,7 +11,7 @@ Base: `290c6a3e5e`, junto con la séptima tanda (`e0a422605a`). Rama: `claude/f1
 | 5 | Si falta esperar para otro código, el ingreso dice desde cuándo (`AP-CU04-15`, `detalle.desde`) | `identidad`, `backoffice`, `portal-socios` | `CU194SesionDeEnrolamientoTest`, `SesionesControllerWebTest`, `errores.spec.ts` |
 | 6 | Qué hacer si `aplicar.sql` encuentra frenos repetidos | `docs/operacion` | corrida en una base aparte |
 | 7 | Sin respuesta al pagar la cuota, la app deja comprobar ese mismo pago | `movil` | `cuota_en_duda_test.dart` |
-| 8 | Una factura de compra anulada no sale en «Al día» | `backoffice` | `tablas-de-compras.spec.ts` |
+| 8 | Una factura de compra anulada no sale en «Al día» | `backoffice` | `tabla-de-facturas.spec.ts` |
 
 No cambia qué operaciones piden código: pagar la cuota con saldo y comprar entre personas siguen sin pedirlo. Los retiros de negocios
 siguen apagados.
