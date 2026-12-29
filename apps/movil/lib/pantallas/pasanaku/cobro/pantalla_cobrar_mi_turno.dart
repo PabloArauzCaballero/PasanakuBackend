@@ -13,6 +13,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../proveedores/sesion.dart';
 import 'dominio/errores_del_cobro.dart';
 import 'dominio/mi_cobro.dart';
 import 'dominio/proveedores_del_cobro.dart';
@@ -64,7 +65,11 @@ class PantallaCobrarMiTurno extends ConsumerWidget {
                   etiquetaDeCarga: TextosDelCobro.cargando,
                   mensajeVacio: TextosDelCobro.sinTurno,
                   reintentar: reintentar,
-                  exito: (c) => VistaDelCobro(cobro: c, nombre: nombre),
+                  exito: (c) => VistaDelCobro(
+                    cobro: c,
+                    nombre: nombre,
+                    ahora: ref.watch(relojDeSesionProvider)(),
+                  ),
                 ),
               },
             ],
@@ -78,8 +83,14 @@ class PantallaCobrarMiTurno extends ConsumerWidget {
 /// Lo que se pinta con el cobro ya leído. Separado de la pantalla para probarlo y
 /// capturarlo sin red.
 class VistaDelCobro extends StatelessWidget {
-  const VistaDelCobro({super.key, required this.cobro, this.nombre});
+  const VistaDelCobro({
+    super.key,
+    required this.cobro,
+    required this.ahora,
+    this.nombre,
+  });
   final MiCobro cobro;
+  final DateTime ahora;
   final String? nombre;
 
   @override
@@ -89,6 +100,7 @@ class VistaDelCobro extends StatelessWidget {
     final sinTurno = cobro.sinTurno;
     final entrega = cobro.entrega;
     final grupo = nombre;
+    final enProceso = cobro.turnoEnProceso(ahora);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -119,13 +131,25 @@ class VistaDelCobro extends StatelessWidget {
           style: Tipo.titulo3.copyWith(color: t.text),
         ),
         const SizedBox(height: Espacio.s3),
+        if (enProceso) ...[
+          Alerta(
+            titulo: TextosDelCobro.enProcesoTitulo,
+            detalle: cobro.cuenta?.lista(ahora) ?? false
+                ? TextosDelCobro.enProcesoDetalle
+                : TextosDelCobro.enProcesoFaltaCuenta,
+            tono: Tono.info,
+          ),
+          if (entrega != null) const SizedBox(height: Espacio.s3),
+        ],
         if (entrega != null)
           TarjetaDeEntrega(
             entrega: entrega,
             nombreDelGrupo: grupo,
             turno: turno,
+            enProceso: enProceso,
+            atrasada: entrega.atrasada(ahora),
           )
-        else
+        else if (!enProceso)
           Text(
             sinTurno
                 ? TextosDelCobro.sinTurno
