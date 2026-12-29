@@ -138,8 +138,7 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
                         .puedeLiberar())
                 .as("solo con permiso de ver")
                 .isFalse();
-        transaccion.execute(
-                t -> liberar.ejecutar(cribadoDe(una), "homonimo verificado", "Expediente sintetico", oficial(segunda)));
+        transaccion.execute(t -> liberarSalidas.ejecutar(cribadoDe(una), "homonimo verificado", oficial(segunda)));
         assertThat(personas(Situacion.CERRADO, quien)).contains(una);
     }
 

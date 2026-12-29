@@ -63,8 +63,7 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
     private void descartar(UUID cribado, boolean liberada) {
         resolverCon(cribado, "DESCARTADA", usuario());
         if (liberada) {
-            transaccion.execute(
-                    t -> liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(usuario())));
+            transaccion.execute(t -> liberarSalidas.ejecutar(cribado, "homonimo verificado", oficial(usuario())));
         }
     }
 

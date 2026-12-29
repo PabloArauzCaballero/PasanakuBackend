@@ -69,8 +69,7 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
         assertThat(enTransaccion(() -> resolver.ejecutar(
                         cribado, "DESCARTADA", "no es, de verdad", "Consulta sintetica", oficial(quien))))
                 .isEmpty();
-        assertThat(enTransaccion(
-                        () -> liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(quien))))
+        assertThat(enTransaccion(() -> liberarSalidas.ejecutar(cribado, "homonimo verificado", oficial(quien))))
                 .isEmpty();
     }
 
@@ -172,8 +171,7 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
                                     cribado);
                 }))
                 .hasMessageContaining("otra persona");
-        assertThat(enTransaccion(() ->
-                        liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(usuario()))))
+        assertThat(enTransaccion(() -> liberarSalidas.ejecutar(cribado, "homonimo verificado", oficial(usuario()))))
                 .isPresent();
         assertThat(frenada(persona)).isFalse();
     }

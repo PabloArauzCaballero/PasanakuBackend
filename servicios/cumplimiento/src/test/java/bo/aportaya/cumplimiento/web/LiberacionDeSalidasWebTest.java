@@ -59,7 +59,7 @@ class LiberacionDeSalidasWebTest {
     private LiberarSalidas liberar;
 
     private static MockHttpServletRequestBuilder liberarCon(String cuerpo) {
-        return post("/cribados/{id}/liberacion", CRIBADO)
+        return post("/cribados/{id}/liberacion-de-salidas", CRIBADO)
                 .header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(cuerpo);

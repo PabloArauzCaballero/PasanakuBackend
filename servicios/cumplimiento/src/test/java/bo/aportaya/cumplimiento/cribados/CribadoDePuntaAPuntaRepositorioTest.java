@@ -43,6 +43,7 @@ import org.springframework.test.context.DynamicPropertySource;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext
+@org.springframework.test.context.ActiveProfiles("test") // las listas simuladas solo se admiten en local o test
 class CribadoDePuntaAPuntaRepositorioTest extends BaseDeCribados {
 
     private static final Duration PLAZO = Duration.ofSeconds(60);

@@ -49,7 +49,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class CribarPersonas {
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000125");
-
     private final Datos datos;
     private final TransactionTemplate transaccion;
     private final CribadosRepositorio cribados;
