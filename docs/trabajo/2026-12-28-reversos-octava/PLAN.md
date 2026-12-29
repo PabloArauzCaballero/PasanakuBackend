@@ -26,7 +26,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Servidor: listados y pedir desde el libro | Pide 201; autorizar lo propio 403 | `integrationTest --tests '*CU14*' --tests '*CU19*' --tests '*CU192*'` y `webTest` → PASS | A MEDIAS |
-| H1.S1.M2 | El aviso dice quién pidió y quién autorizó | El pacto lo exige | `integrationTest --tests '*CU14PactoConAportes*'` → PASS | A MEDIAS |
+| H1.S1.M2 | El aviso dice quién pidió y quién autorizó | El pacto lo exige | `integrationTest --tests '*CU14PactoConAportes*'` → PASS | HECHO |
 | H1.S1.M3 | Pantalla y la línea borrada de `tareas-que-no-cierran.txt` | La tarea cierra | `vitest` de `tareas-por-rol` y `devoluciones` → PASS | A MEDIAS |
 
 ## H2 — Cerrar una restitución (CU-245)
@@ -37,7 +37,7 @@
 **CA:** sin decisión del dueño no se condona ni absorbe nada. **DoD:** los de abajo. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | A MEDIAS |
+| H2.S1.M1 | Modelo y reglas en la base | Dos vueltas sobre base con datos, sin error | `aplicar.sql` dos veces → sin diferencias | HECHO |
 | H2.S1.M2 | Casos de uso y contrato | Dos personas; una carrera deja un asiento | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
 | H2.S1.M3 | Asumir la pérdida con llave propia, apagada | Apagada: se rechaza aunque estén las cuentas | `integrationTest --tests '*CU245*'` → PASS | A MEDIAS |
 | H2.S1.M4 | Pantalla de Restituciones | Los cuatro estados | `vitest` y `restituciones.e2e.ts` → PASS | A MEDIAS |
@@ -62,8 +62,19 @@
 |---|---|---|---|---|
 | H4.S1.M1 | Generados al día | Sin divergencia | `scripts/regenerar.sh` → 0 | A MEDIAS |
 | H4.S1.M2 | Servicios tocados | 0 fallos | `spotlessCheck testBarrido contractTest` y `check` → PASS | A MEDIAS |
-| H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | A MEDIAS |
+| H4.S1.M3 | Verificadores | Salida 0 | `verificar_*.py` y `test_*.py` → 0 | HECHO |
 | H4.S1.M4 | Backoffice entero | 0 fallos | `yarn lint`, `test:front`, `test:a11y` → PASS | A MEDIAS |
+
+## Microtareas agregadas el 2026-12-29
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | Unir el cierre de la séptima (`d678046aa`) | Sin choques ni cambios perdidos | `git merge` → automático, commit `97a4d77d7` | HECHO |
+| H4.S2.M2 | El listado conserva quién aprobó tras confirmar el libro | Un reembolso `EJECUTADO` trae `resueltoPor` | `integrationTest --tests '*CU19ListadoTest'` → rojo antes, 2/2 después | HECHO |
+| H4.S2.M3 | Las pruebas de `notificaciones` compilan | 0 errores | `:servicios:notificaciones:test testBarrido spotlessCheck` → PASS | HECHO |
+| H4.S2.M4 | Explicaciones del backoffice bajo 200 líneas | El verificador pasa | `verificar_frontend.py` → 0 (sin `vitest`) | HECHO |
+
+Las integraciones sin Docker corren con `APORTAYA_TEST_DB_URL` (`ComoElServicio`) sobre `pasanaku_1215`. Las que usan
+`BaseDePrueba` (contextos Spring) siguen pidiendo Docker.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
