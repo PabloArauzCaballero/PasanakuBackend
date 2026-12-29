@@ -3,6 +3,7 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.infraestructura.CierreDeRecuperacionesRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio.Politica;
+import bo.aportaya.identidad.infraestructura.PersonaQueRecuperaRepositorio;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
 import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionAsistidaRepositorio.Pedido;
@@ -33,7 +34,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * fotos y espera. Nada de esto cambia la cuenta ni la frena: eso recien pasa con dos firmas del equipo, la espera cumplida y
  * el codigo que sale al correo nuevo.
  *
- * <p>El recorrido es el mismo exista o no la cuenta: el pedido se guarda igual, sin persona, y vence solo.
+ * <p>El recorrido es el mismo exista o no la cuenta: el pedido se guarda igual, sin persona, y vence solo. Las cuentas
+ * del personal y las de servicio no se recuperan por esta via: su pedido sigue ese mismo recorrido.
  */
 @Service
 public class CU09RecuperarConAyuda {
@@ -51,6 +53,7 @@ public class CU09RecuperarConAyuda {
     private final Reloj reloj;
     private final TopesDeRecuperacionAsistida topes;
     private final CierreDeRecuperacionesRepositorio cierres;
+    private final PersonaQueRecuperaRepositorio personas;
     private final Duration memoriaDelFreno;
     private final Duration vigenciaDelPedido;
     private final PisoDeRespuesta piso;
@@ -70,6 +73,7 @@ public class CU09RecuperarConAyuda {
             Reloj reloj,
             TopesDeRecuperacionAsistida topes,
             CierreDeRecuperacionesRepositorio cierres,
+            PersonaQueRecuperaRepositorio personas,
             @Value("${aportaya.acceso.recuperacion.memoria-del-freno:P90D}") Duration memoriaDelFreno,
             @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigenciaDelPedido,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
@@ -86,6 +90,7 @@ public class CU09RecuperarConAyuda {
         this.reloj = reloj;
         this.topes = topes;
         this.cierres = cierres;
+        this.personas = personas;
         this.memoriaDelFreno = memoriaDelFreno;
         this.vigenciaDelPedido = vigenciaDelPedido;
         this.piso = new PisoDeRespuesta(pisoMs);
@@ -136,6 +141,7 @@ public class CU09RecuperarConAyuda {
                                 cuentaDe(dsl, s.identificador())
                                         // Cerrada por el equipo: el recorrido es el de una cuenta que no existe.
                                         .filter(cuenta -> !cierres.viaCerrada(dsl, cuenta))
+                                        .filter(cuenta -> !esDelPersonal(dsl, cuenta))
                                         .orElse(null),
                                 destino,
                                 huella("correo-nuevo", s.pedidoId(), codigo),
@@ -246,6 +252,10 @@ public class CU09RecuperarConAyuda {
         return identificador.indexOf('@') >= 0
                 ? usuarios.porCorreo(dsl, identificador)
                 : usuarios.porTelefono(dsl, identificador);
+    }
+
+    private boolean esDelPersonal(DSLContext dsl, UUID cuenta) {
+        return usuarios.perfilDe(dsl, cuenta).esOperador() || personas.esPersonalInternoODeServicio(dsl, cuenta);
     }
 
     private String huella(String proposito, UUID id, String valor) {

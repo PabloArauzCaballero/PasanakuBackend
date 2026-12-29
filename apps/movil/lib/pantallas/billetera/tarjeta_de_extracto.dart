@@ -73,6 +73,11 @@ class TarjetaDeExtracto extends StatelessWidget {
               estilo: Tipo.cifraGrande.copyWith(color: t.text),
             ),
           ),
+          const SizedBox(height: Espacio.s1),
+          Text(
+            TextosDelExtracto.incluyeRetenido,
+            style: Tipo.cuerpoChico.copyWith(color: t.text2),
+          ),
           if (diasSinCerrar) ...[
             const SizedBox(height: Espacio.s2),
             Text(

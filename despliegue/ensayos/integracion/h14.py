@@ -461,6 +461,9 @@ def h13_m6() -> None:
     e, g = preparar(3, abiertos=1, periodos=1, saldo="0")
     deudor = e.participantes[0]
     ob = obligaciones(g, 1, e)
+    # Precondicion SINTETICA: la cuota ya paso su gracia (antes de eso no se declara, AP-CU25-16).
+    psql("UPDATE aportes.obligacion_aporte SET fecha_vencimiento = current_date - 15, fecha_fin_gracia = current_date - 12 WHERE id = %s",
+         ob[e.participantes[0].codigo])
     # Quien declara es del personal; quien restringe es el sistema, con SOLO los permisos que la semilla le da a SERVICIO_GARANTIA, y
     # garantia le pregunta a cumplimiento con su propia cuenta. Un actor con permisos de mas escondio que no podia restringir a nadie.
     cobranza = persona("ICB", "ORGANIZADOR", "Cobranza")
@@ -483,10 +486,10 @@ def h13_m6() -> None:
     INF.comprobar("H13.S1.M6-organizador-sin-permiso", "un ORGANIZADOR sin RECLAMO_VER recibe 403 de cumplimiento", soloorg.estado == 403, str(soloorg)[:100])
     INF.comprobar("H13.S1.M6-permiso", "un participante NO ve el rastro de reclamos de otra persona (403)", sin.estado == 403, str(sin)[:100])
 
-    d = cobranza.post("/incumplimientos", {
+    d = sistema.post("/incumplimientos", {  # declarar es del sistema (SERVICIO_GARANTIA), ya no del personal
         "codigoExpediente": "EINT-" + reclamo[:6].upper(), "usuarioId": deudor.id, "participanteId": g.participantes[0], "grupoId": g.id,
         "periodoId": g.periodos[0], "cupoId": g.cupos[0], "obligacionId": ob[deudor.codigo], "tipo": "APORTE_IMPAGO", "severidad": "MODERADA",
-        "origenDeteccion": "AUDITORIA_INTERNA", "montoInvolucrado": dinero("1500.00"), "diasMora": 12, "tipoDeEvidencia": "LOG_SISTEMA",
+        "origenDeteccion": "AUDITORIA_INTERNA", "tipoDeEvidencia": "LOG_SISTEMA",  # el monto y los dias salen de la obligacion
         "descripcionDeLaEvidencia": "Obligacion sin pagar al cierre del periodo (ensayo sintetico)"})
     INF.comprobar("H13.S1.M6-expediente", "se declara el incumplimiento (expediente con plazo de descargo)", d.estado in (200, 201), str(d)[:200])
     exp = d.cuerpo.get("expedienteId")
@@ -504,6 +507,13 @@ def h13_m6() -> None:
                       r1b.estado == 422 and r1b.codigo == "AP-CU27-07", str(r1b)[:160])
         psql("UPDATE cumplimiento.reclamo_cliente SET estado = 'CERRADO', resultado = 'DESISTIDO', respuesta = 'El cliente desistio (ensayo)', "
              "fecha_respuesta = now() WHERE id = %s", reclamo)
+        # Precondicion SINTETICA: el aviso fue antes del reclamo y su plazo de descargo ya vencio (sin eso no esta FIRME, AP-CU27-08; un
+        # aviso que se cruza con un reclamo no vale, fn_gar_constancia_vale). La constancia es solo de agregar:
+        # en esta base descartable se adelanta su reloj con los disparadores apagados.
+        esperar(lambda: numero("SELECT count(*) FROM garantia.constancia_aviso_expediente WHERE registro_id = %s", exp) > 0)
+        psql("BEGIN; SET LOCAL session_replication_role = replica; UPDATE garantia.constancia_aviso_expediente SET guardado_en = now() - interval '30 days', registrada_en = now() - interval '30 days', limite = now() - interval '20 days' "
+             "WHERE registro_id = %s; UPDATE garantia.registro_incumplimiento SET fecha_limite_subsanacion = notificado_en + interval '1 millisecond' WHERE id = %s; COMMIT;",
+             exp, exp)
         r2 = sistema.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
         INF.comprobar("H13.S1.M6-garantia-pasa", "desistido el reclamo la restriccion procede (201)", r2.estado in (200, 201), str(r2)[:200])
     # organizador: la sancion firme de un ORGANIZADOR tambien espera al reclamo (CU-93). Se siembra el organizador (habilitar exige

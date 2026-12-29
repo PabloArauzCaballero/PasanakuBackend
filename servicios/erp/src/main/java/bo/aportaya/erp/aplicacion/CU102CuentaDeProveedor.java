@@ -9,6 +9,8 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -78,6 +80,10 @@ public class CU102CuentaDeProveedor {
                 || cuenta.motivo().isBlank()) {
             throw noAdmitida("La cuenta lleva entre 6 y 20 digitos, su entidad y el motivo.");
         }
+        // El motivo y la entidad se muestran: escrito ahi, con o sin separadores, el numero quedaria a la vista.
+        if (contiene(cuenta.motivo(), numero) || contiene(cuenta.entidad(), numero)) {
+            throw new ErrorDeNegocio(CodigoError.de(102, 16), "El motivo no puede contener el numero de la cuenta.");
+        }
         UUID id = UUID.randomUUID();
         var protegido = new CuentaBancaria.Protegido(
                 CifradorSimetrico.cifrar(numero, llave, id.toString()),
@@ -89,18 +95,44 @@ public class CU102CuentaDeProveedor {
         }));
     }
 
+    /**
+     * Quien confirma reescribe el numero completo, cotejado con el proveedor: con cuatro digitos no se puede saber si la
+     * cargada es la buena. Se compara aca y nunca se devuelve. Descartar no lo pide.
+     */
     @Transactional
-    public void resolver(UUID terceroId, UUID cuentaId, boolean confirmar, ContextoSesion ctx) {
-        if (confirmar && espera.isEmpty()) {
+    public void resolver(UUID terceroId, UUID cuentaId, boolean confirmar, String numero, ContextoSesion ctx) {
+        if (confirmar && (llave.isBlank() || espera.isEmpty())) {
             throw noDisponible("Todavia no se confirman cuentas: falta definir cuanto se espera antes de pagarles.");
         }
         OffsetDateTime ahora = ahora();
         Optional<OffsetDateTime> pagableDesde = confirmar ? espera.map(ahora::plus) : Optional.empty();
-        boolean respondida = conRechazos(() -> datos.conContexto(
-                ctx, dsl -> cuentas.resolver(dsl, terceroId, cuentaId, pagableDesde, ctx.usuarioId(), ahora)));
+        boolean respondida = conRechazos(() -> datos.conContexto(ctx, dsl -> {
+            if (confirmar) {
+                String guardado =
+                        cuentas.cifrado(dsl, terceroId, cuentaId).orElseThrow(CU102CuentaDeProveedor::sinResolver);
+                cotejar(numero, CifradorSimetrico.descifrar(guardado, llave, cuentaId.toString()));
+            }
+            return cuentas.resolver(dsl, terceroId, cuentaId, pagableDesde, ctx.usuarioId(), ahora);
+        }));
         if (!respondida) {
-            throw new ErrorDeNegocio(CodigoError.de(102, 13), "Esa cuenta no existe o ya se respondio.");
+            throw sinResolver();
         }
+    }
+
+    private static void cotejar(String escrito, String guardado) {
+        if (escrito == null
+                || !MessageDigest.isEqual(
+                        escrito.getBytes(StandardCharsets.UTF_8), guardado.getBytes(StandardCharsets.UTF_8))) {
+            throw new ErrorDeNegocio(CodigoError.de(102, 15), "El numero no coincide con el de la cuenta propuesta.");
+        }
+    }
+
+    private static boolean contiene(String texto, String numero) {
+        return texto.replaceAll("[^\\p{L}\\p{N}]", "").contains(numero);
+    }
+
+    private static ErrorDeNegocio sinResolver() {
+        return new ErrorDeNegocio(CodigoError.de(102, 13), "Esa cuenta no existe o ya se respondio.");
     }
 
     private OffsetDateTime ahora() {

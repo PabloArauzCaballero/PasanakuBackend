@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
+import '../../dominio/dia_boliviano.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
@@ -97,7 +98,7 @@ class FilaDeMovimiento extends StatelessWidget {
   Widget build(BuildContext context) {
     final esCredito =
         movimiento.sentido == MovimientoBilleteraSentidoEnum.CREDITO;
-    final instante = movimiento.registradoEn.toLocal();
+    final instante = enBolivia(movimiento.registradoEn);
     final fecha =
         '${instante.day.toString().padLeft(2, '0')}/'
         '${instante.month.toString().padLeft(2, '0')} · '
@@ -106,7 +107,7 @@ class FilaDeMovimiento extends StatelessWidget {
     final crudo = movimiento.monto.monto;
     final absoluto = crudo.startsWith('-') ? crudo.substring(1) : crudo;
     return diseno.FilaDeMovimiento(
-      concepto: movimiento.glosa,
+      concepto: movimiento.descripcion ?? movimiento.glosa,
       // El signo lo da `sentido`; `Dinero` admite «-» y el contrato no dice si viene, así que
       // se normaliza para no escribir nunca «--».
       monto: esCredito ? absoluto : '-$absoluto',
@@ -116,7 +117,7 @@ class FilaDeMovimiento extends StatelessWidget {
       onTap: () => verMovimientoYPedirAyuda(
         context,
         movimientoId: movimiento.id,
-        concepto: movimiento.glosa,
+        concepto: movimiento.descripcion ?? movimiento.glosa,
         importe:
             '${esCredito ? '+' : '\u2212'}${formatearMonto(monto: absoluto, moneda: movimiento.monto.moneda.value)}',
         cuando: Fecha.formatear(movimiento.registradoEn.toIso8601String()),

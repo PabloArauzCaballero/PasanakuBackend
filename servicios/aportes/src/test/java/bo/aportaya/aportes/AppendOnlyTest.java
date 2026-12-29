@@ -154,7 +154,7 @@ class AppendOnlyTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("cuadre: aprobar un reembolso lo deja EJECUTADO por su historial, con quien aprobo, sin tocar la fila")
+    @DisplayName("cuadre: aprobar un reembolso lo deja APROBADO por su historial, con quien aprobo, sin tocar la fila")
     void reembolsoEjecutadoPorHistorial() {
         UUID solicitante = fixtura.usuario();
         UUID aprobador = fixtura.usuario();
@@ -168,11 +168,11 @@ class AppendOnlyTest extends BaseDeAportes {
         assertThat(pagos.verReembolso(dsl, solicitud.reembolsoId())
                         .orElseThrow()
                         .estado())
-                .isEqualTo("EJECUTADO");
+                .isEqualTo("APROBADO");
         assertThat(contar(
                         """
                         SELECT count(*)::int FROM aportes.historial_estado_reembolso
-                         WHERE reembolso_id = ? AND estado_nuevo = 'EJECUTADO' AND ejecutado_por = ?
+                         WHERE reembolso_id = ? AND estado_nuevo = 'APROBADO' AND ejecutado_por = ?
                         """,
                         solicitud.reembolsoId(),
                         aprobador))

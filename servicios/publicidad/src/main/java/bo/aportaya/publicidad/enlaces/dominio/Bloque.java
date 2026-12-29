@@ -1,7 +1,9 @@
 package bo.aportaya.publicidad.enlaces.dominio;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /** Un bloque de una pagina de enlaces (CU-186): texto plano, nunca HTML. Solo un ENLACE lleva destino. */
 public record Bloque(String tipo, String texto, String destino) {
@@ -33,6 +35,15 @@ public record Bloque(String tipo, String texto, String destino) {
         public String razon() {
             return razon;
         }
+    }
+
+    /**
+     * Sale del contenido, asi que un bloque igual conserva su identificador entre versiones y uno cambiado no hereda el
+     * del anterior: un enlace tocado en una pagina vieja nunca lleva a otro destino.
+     */
+    public UUID identificador() {
+        String contenido = String.join("\u0000", tipo, texto, destino == null ? "" : destino);
+        return UUID.nameUUIDFromBytes(contenido.getBytes(StandardCharsets.UTF_8));
     }
 
     public boolean esEnlace() {

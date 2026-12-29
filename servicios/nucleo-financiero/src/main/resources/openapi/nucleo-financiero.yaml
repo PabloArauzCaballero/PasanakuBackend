@@ -67,11 +67,20 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.53.0
+  version: 3.56.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.56.0 (2026-12-27) · ADITIVO (CU-13). Los movimientos de la billetera aceptan `desde`, `hasta` y `antesDe`, y la respuesta trae
+    `siguiente` cuando quedan movimientos mas viejos.
+    3.55.0 (2026-12-27) · ADITIVO (condicion 194). `cerrarClaveDeBilletera` y `cerrarClaveDeRetiroDeSocio`: quien no recibio respuesta
+    pregunta con la misma `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Toda operacion con una clave cerrada
+    responde 409 AP-CU00-06, y ese rechazo es definitivo: se puede empezar de nuevo con otra clave.
+
+    3.54.0 (2026-12-27) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
+    `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;
+    `marcarEjecucionPendiente` y `pagarAlAliado` siguen y cierran el reclamo. Ninguna compra sin reclamo cambia.
     3.53.0 (2026-12-27) · ADITIVO. `consultarTitularDeRetiroPendiente` (sobre que negocio se declara, con rastro) y
     `RetiroPendiente.propuestaPropia`, para no ofrecer la segunda firma a quien puso la primera. Aditivo.
     3.52.0 (2026-12-27) · MAYOR Y SUMAS Y SALDOS (CU-193). Rutas nuevas `exportarMayor` y `exportarSumasYSaldos`, en CSV; el
@@ -401,6 +410,21 @@ paths:
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 5 }
+        - name: desde
+          in: query
+          required: false
+          description: 3.56.0 · primer día del período, hora de Bolivia, incluido.
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          required: false
+          description: 3.56.0 · último día del período, hora de Bolivia, incluido.
+          schema: { type: string, format: date }
+        - name: antesDe
+          in: query
+          required: false
+          description: 3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue.
+          schema: { type: string, format: uuid }
       responses:
         '200':
           description: Movimientos recientes y saldos posteriores del libro
@@ -976,7 +1000,76 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
-          # AP-CU13-09 SOLO_SERVICIO
+          # AP-CU13-09 SOLO_SERVICIO · AP-CU13-15 COMPRA_EN_RECLAMO (3.54.0)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo:
+    post:
+      operationId: congelarRetencionDeCompra    # CU-13 / CU-139
+      summary: Deja quieta la plata de una compra mientras hay un reclamo de entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403)
+        cuando el negocio dice que entrego y el cliente no lo confirma. Con el reclamo abierto la retencion no vence y no se
+        cancela (R-BIL-40); sigue VIGENTE. Solo una `COMPRA_A_ALIADO` vigente, sin vencer y sin la entrega confirmada.
+        Repetirlo con el mismo `reclamoId` responde igual.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeCompra' }
+      responses:
+        '200':
+          description: Congelada (o ya lo estaba por ese mismo reclamo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 vencida, entregada o cerrada · AP-CU13-05 · AP-CU13-09 · AP-CU13-14 RECLAMO_DE_OTRA_COMPRA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo/resolucion:
+    post:
+      operationId: resolverReclamoDeCompra      # CU-13 / CU-139
+      summary: Paga la compra al negocio o la devuelve al cliente, segun lo que decidio soporte
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` con la decision de una persona. `NEGOCIO` hace el mismo pago que
+        `pagarAlAliado`: asiento, comision e idempotencia. `CLIENTE` libera la retencion: la plata vuelve a su disponible, el
+        mayor no cambia y `retencion_liberada` sale con `motivo` RECLAMO_RESUELTO. Ocurre una sola vez: repetir la misma
+        decision responde igual y la contraria, AP-CU13-03. Si antes se entrego con el codigo, el reclamo ya quedo resuelto a
+        favor del negocio. Si `tarifas` no responde, no se paga y el reclamo sigue abierto (AP-CU13-11).
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeReclamo' }
+      responses:
+        '200':
+          description: Resuelto (o la misma respuesta si se repite). Sin saldos de la persona.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 ya resuelto al reves · AP-CU13-05 · AP-CU13-09 · AP-CU13-11 · AP-CU13-14 RECLAMO_DE_OTRA_COMPRA
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -1182,6 +1275,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/{cuentaId}/claves/cierre:
+    post:
+      operationId: cerrarClaveDeBilletera       # CU-11 / CU-12 (3.36.0)
+      summary: Que paso con un retiro, una transferencia o un pago que no contesto
+      description: >-
+        `Idempotency-Key` es la del pedido original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se
+        pregunta recien pasados 60 segundos del ultimo envio, cuando no puede quedar ninguno en curso. No mueve plata. La clave de
+        otra persona contesta igual que una que no existe. Repetirla contesta lo mismo.
+      parameters:
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCierreDeClave' }
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: AP-CU11-16 · la billetera no existe o no es tuya
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2161,10 +2291,10 @@ paths:
       summary: Sumas y saldos del periodo, en CSV
       description: >-
         Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por
-        moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.
+        moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.
       parameters:
-        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: desde, in: query, required: true, description: Primer dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
       responses:
         '200':
           description: El archivo
@@ -2188,13 +2318,14 @@ paths:
       operationId: exportarMayor # CU-193 (3.51.0)
       summary: El mayor de una cuenta en el periodo, en CSV
       description: >-
-        Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas,
+        Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el
+        CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas,
         AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige
         CONTABILIDAD_ERP_REPORTES.
       parameters:
         - { name: cuentaCodigo, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 20 } }
-        - { name: desde, in: query, required: true, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
-        - { name: hasta, in: query, required: true, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: desde, in: query, required: true, description: Primer dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, description: Ultimo dia contable (America/La_Paz) inclusive, schema: { type: string, format: date } }
       responses:
         '200':
           description: El archivo
@@ -2476,7 +2607,7 @@ paths:
       operationId: explicarCasoContable
       summary: Explicar que paso
       description: >-
-        El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.
+        El caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -2498,7 +2629,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: Sin el rol CONTABILIDAD ni TESORERIA
+          description: Sin CONTABILIDAD_CASOS_EXPLICAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2507,7 +2638,7 @@ paths:
       operationId: devolverCasoContable
       summary: Devolver la explicacion con un motivo
       description: >-
-        El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.
+        El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -2532,7 +2663,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU230-03 ES_LA_MISMA_PERSONA
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin CONTABILIDAD_CASOS_RESOLVER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2541,7 +2672,7 @@ paths:
       operationId: cerrarCasoContable
       summary: Cerrar un caso explicado
       description: >-
-        Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.
+        Lo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.
       parameters:
         - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -2561,7 +2692,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU230-03 ES_LA_MISMA_PERSONA · AP-CU230-04 LA_DIFERENCIA_SIGUE
         '403':
-          description: Sin el rol CONTABILIDAD
+          description: Sin CONTABILIDAD_CASOS_RESOLVER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -3338,6 +3469,45 @@ paths:
         '404': { description: No representa al socio (o no existe) }
         '403':
           description: AP-CU148-01 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billeteras-de-socio/{socioId}/retiros/claves/cierre:
+    post:
+      operationId: cerrarClaveDeRetiroDeSocio   # CU-149 (3.36.0)
+      summary: Que paso con un retiro del negocio que no contesto
+      description: >-
+        Como `cerrarClaveDeBilletera`, para el retiro del negocio. Mismo permiso que pedirlo: solo ADMIN. Funciona aunque los retiros
+        esten apagados. Un negocio sin billetera no pudo pedir ninguno: 422 AP-CU11-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: >-
+            HECHA: existio, y `estado` dice como esta. En RECHAZADA o REVERSADA la plata volvio: no es «salio». CERRADA: no se hizo y ya
+            no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-06.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClave' }
+        '409':
+          description: AP-CU00-02 · se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No representa al socio (o no existe) }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -4224,6 +4394,31 @@ components:
         retencionId:   { type: string, format: uuid }
         montoAlAliado: { $ref: '#/components/schemas/Dinero' }
         comision:      { $ref: '#/components/schemas/Dinero' }
+    EntradaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [reclamoId]
+      properties:
+        reclamoId: { type: string, format: uuid }
+    EntradaResolucionDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, aFavorDe]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        aFavorDe:  { type: string, enum: [NEGOCIO, CLIENTE] }
+    SalidaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [retencionId, reclamoId]
+      properties:
+        retencionId: { type: string, format: uuid }
+        reclamoId:   { type: string, format: uuid }
+        aFavorDe:
+          type: string
+          enum: [NEGOCIO, CLIENTE]
+          description: Solo con el reclamo ya resuelto.
+        resueltoEn: { type: string, format: date-time }
     EntradaAcreditacionRescate:
       type: object
       additionalProperties: false
@@ -4735,6 +4930,10 @@ components:
         movimientos:
           type: array
           items: { $ref: '#/components/schemas/MovimientoBilletera' }
+        siguiente:
+          type: string
+          format: uuid
+          description: 3.56.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`.
     MovimientoBilletera:
       type: object
       additionalProperties: false
@@ -4746,6 +4945,10 @@ components:
         saldoDisponiblePosterior: { $ref: '#/components/schemas/Dinero' }
         saldoRetenidoPosterior: { $ref: '#/components/schemas/Dinero' }
         glosa: { type: string, maxLength: 160 }
+        descripcion:
+          type: string
+          maxLength: 200
+          description: Que fue el movimiento, dicho para la persona (la misma frase del extracto PDF y CSV). Es lo que se muestra.
         registradoEn: { type: string, format: date-time }
     PaginaDeOperacionesConfirmadas:
       type: object
@@ -5029,6 +5232,25 @@ components:
         destinoEnmascarado: { type: [string, 'null'], maxLength: 30 }
         solicitadoEn: { type: string, format: date-time }
         pagadoEn: { type: [string, 'null'], format: date-time }
+    EntradaCierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [operacion]
+      properties:
+        operacion: { type: string, enum: [RETIRO, TRANSFERENCIA, PAGO_QR] }
+    CierreDeClave:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [HECHA, CERRADA] }
+        operacionId: { type: [string, 'null'], format: uuid, description: El retiro o el comprobante; solo si HECHA }
+        estado:
+          type: [string, 'null']
+          description: >-
+            El del retiro (AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA) o el del movimiento (APLICADA, REVERSADA); solo si HECHA
+        monto: { $ref: '#/components/schemas/Dinero' }
+        hechaEn: { type: [string, 'null'], format: date-time }
     PaginaDeRetirosEnviados:
       type: object
       additionalProperties: false

@@ -33,8 +33,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -276,14 +274,5 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
         } catch (Exception ilegible) {
             throw new ErrorDeSocio(400, "AP-VAL-02", "No pudimos leer el archivo enviado.", Map.of("campo", "archivo"));
         }
-    }
-
-    /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); detras del gateway la pone el proxy. */
-    static String ipDeOrigen() {
-        var atributos = RequestContextHolder.getRequestAttributes();
-        if (atributos instanceof ServletRequestAttributes servlet) {
-            return servlet.getRequest().getRemoteAddr();
-        }
-        return "127.0.0.1";
     }
 }

@@ -48,6 +48,8 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
             "ANULAR_DESEMBOLSO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
             "RECHAZAR_RETIRO", "aportaya-nucleo-financiero",
+            // conversaciones: el operador confirma un reclamo de entrega; recurso = el reclamo, con su monto y moneda.
+            "CONFIRMAR_RECLAMO_DE_ENTREGA", "aportaya-conversaciones",
             // garantia (CU-25, dos personas): confirmar la anulacion; recurso = el expediente, con su monto y moneda.
             "CONFIRMAR_ANULACION_DE_EXPEDIENTE", "aportaya-garantia");
 

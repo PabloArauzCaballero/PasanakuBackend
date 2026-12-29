@@ -730,6 +730,8 @@ entity "retencion_saldo" as reten {
   expira_en : TIMESTAMPTZ <<NULL, IDX>>
   ejecucion_pendiente : BOOLEAN
   socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
+  reclamo_id : UUID <<NULL, UQ, polimorfica>>
+  reclamo_resuelto_en : TIMESTAMPTZ <<NULL>>
   creada_en : TIMESTAMPTZ
   liberada_en : TIMESTAMPTZ <<NULL>>
 }
@@ -878,6 +880,16 @@ entity "cierre_de_grupo" as cierregrupo {
   moneda : CHAR(3)
   recibido_en : TIMESTAMPTZ
   revisado_en : TIMESTAMPTZ
+}
+
+entity "clave_cerrada" as claveclosed {
+  * id : UUID <<PK>>
+  --
+  recurso : VARCHAR(30) <<CK>>
+  alcance : VARCHAR(80)
+  clave_idempotencia : VARCHAR(100)
+  cerrada_por : UUID <<polimorfica>>
+  cerrada_en : TIMESTAMPTZ
 }
 
 entity "devolucion_de_movimiento" as devmov {

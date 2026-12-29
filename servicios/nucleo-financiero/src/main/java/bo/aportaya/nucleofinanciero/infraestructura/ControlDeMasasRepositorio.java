@@ -19,7 +19,7 @@ public class ControlDeMasasRepositorio {
 
     /**
      * Compara y deja la constancia en UNA sentencia: una sola foto de la base. Una diferencia queda confirmada si la corrida
-     * anterior, ni pegada a esta ni de hace mas de un dia, dio la misma.
+     * anterior, ni pegada a esta ni de hace mas de un dia, dio la misma diferencia: el mismo importe.
      */
     public Control correr(DSLContext dsl, OffsetDateTime ahora, Duration espera, Duration vigencia) {
         return dsl.fetchOne(
@@ -48,7 +48,8 @@ public class ControlDeMasasRepositorio {
                                    SELECT 1 FROM nucleo_financiero.resultado_control_contable r JOIN anterior a
                                      ON a.id = r.control_contable_id
                                     WHERE r.comparacion = c.comparacion AND r.clave = c.clave AND r.moneda = c.moneda
-                                      AND r.resultado = 'DISTINTO')
+                                      AND r.resultado = 'DISTINTO'
+                                      AND r.segun_libro - r.segun_origen = c.segun_libro - c.segun_origen)
                             FROM comparado c CROSS JOIN control k
                         )
                         SELECT id, corrido_en, comparaciones, distintas, sin_dato FROM control

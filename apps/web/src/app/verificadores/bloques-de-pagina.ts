@@ -7,7 +7,7 @@ import { GATEWAY } from '../nucleo/gateway'
 
 /**
  * CU-186 — lo publicado de una página de enlaces, sin sesión. Los destinos no llegan: cada botón es una dirección nuestra
- * por posición, que redirige y suma el clic. Todo el texto se escribe como texto.
+ * por identificador del bloque, que redirige y suma el clic. Todo el texto se escribe como texto.
  */
 @Component({
   selector: 'ap-bloques-de-pagina',
@@ -31,5 +31,5 @@ export class BloquesDePagina {
     return `${this.gateway}/paginas-de-enlaces/publicas/${encodeURIComponent(this.codigo())}`
   }
 
-  protected readonly destino = (posicion: number): string => `${this.base()}/bloques/${posicion}`
+  protected readonly destino = (bloqueId: string): string => `${this.base()}/bloques/${encodeURIComponent(bloqueId)}`
 }

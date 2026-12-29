@@ -5,7 +5,9 @@ import static bo.aportaya.grupos.generado.Tables.INVITACION;
 import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
 
 import bo.aportaya.grupos.dominio.InvitacionRegistrada;
+import bo.aportaya.grupos.dominio.InvitacionVigente;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -76,6 +78,25 @@ public class InvitacionRepositorio {
                 .and(INVITACION.TELEFONO_INVITADO.eq(telefono))
                 .and(INVITACION.ESTADO.eq("ENVIADA"))
                 .and(INVITACION.FECHA_EXPIRACION.gt(ahora)));
+    }
+
+    /** Las vivas que emitio esa persona en ese grupo, las mas nuevas primero. */
+    public List<InvitacionVigente> vigentesDe(
+            DSLContext dsl, UUID grupoId, UUID emisorId, OffsetDateTime ahora, int limite) {
+        return dsl.selectFrom(INVITACION)
+                .where(INVITACION.GRUPO_ID.eq(grupoId))
+                .and(INVITACION.EMISOR_ID.eq(emisorId))
+                .and(INVITACION.ESTADO.eq("ENVIADA"))
+                .and(INVITACION.FECHA_EXPIRACION.gt(ahora))
+                .orderBy(INVITACION.FECHA_ENVIO.desc(), INVITACION.ID)
+                .limit(limite)
+                .fetch(f -> new InvitacionVigente(
+                        f.getId(),
+                        f.getTelefonoInvitado(),
+                        f.getNombreSugerido(),
+                        f.getCanal(),
+                        f.getFechaEnvio(),
+                        f.getFechaExpiracion()));
     }
 
     /** Revoca solo si sigue ENVIADA; cero filas significa que ya no era revocable. */

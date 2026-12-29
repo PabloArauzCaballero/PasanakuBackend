@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:aportaya_diseno/errores.dart';
+import 'boton_invitar_a_un_numero.dart';
 import 'compartir_invitacion.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'dominio/enlace_del_grupo.dart';
@@ -184,6 +185,7 @@ class _PantallaEnlaceDelGrupoState
                 );
               },
             ),
+            BotonInvitarAUnNumero(grupoId: widget.grupoId),
             const SizedBox(height: Espacio.s5),
           ],
         ),

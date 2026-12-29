@@ -92,4 +92,28 @@ class CU80AvisosDeMovimientosTest extends BaseDeMovimientos {
         assertThat(llega(COMPRA, UUID.randomUUID(), otra, DE_NOCHE, compra(otra, "APARTADA", comprador, negocio)))
                 .isEqualTo(Resultado.AVISADO);
     }
+
+    @Test
+    @DisplayName(
+            "Dado que no se sabe si el saldo se apartó · Cuando el hecho llega dos veces · Entonces hay un solo aviso, y si la compra ya se confirmó, ninguno de «no compres de nuevo»")
+    void compraEnConfirmacion() {
+        UUID comprador = fixtura.usuario();
+        UUID negocio = fixtura.usuario();
+        UUID compra = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        String enDuda = compra(compra, "EN_CONFIRMACION", comprador, negocio);
+
+        llega(COMPRA, evento, compra, DE_NOCHE, enDuda);
+        assertThat(llega(COMPRA, evento, compra, DE_NOCHE, enDuda)).isEqualTo(Resultado.YA_PROCESADO);
+        llega(COMPRA, UUID.randomUUID(), compra, DE_NOCHE, enDuda);
+        assertThat(bandeja(comprador)).singleElement().asString().contains("No compres de nuevo");
+
+        UUID otra = UUID.randomUUID();
+        llega(COMPRA, UUID.randomUUID(), otra, DE_NOCHE, compra(otra, "CONFIRMADA", comprador, negocio));
+        assertThat(llega(
+                        COMPRA, UUID.randomUUID(), otra, DE_NOCHE, compra(otra, "EN_CONFIRMACION", comprador, negocio)))
+                .isEqualTo(Resultado.SUPERADO);
+        assertThat(bandeja(comprador)).hasSize(2);
+        assertThat(bandeja(negocio)).isEmpty();
+    }
 }

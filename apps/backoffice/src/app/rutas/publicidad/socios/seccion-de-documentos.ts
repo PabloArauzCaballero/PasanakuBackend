@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
-import { Fecha, formatearFecha } from '@aportaya/ui/fecha/fecha'
+import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Progreso } from '@aportaya/ui/progreso/progreso'
 import { claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
 import { guardarArchivo } from '../../contabilidad/estados/guardar-archivo'
-import { AperturaDeDocumento } from './apertura-de-documento'
+import { EXTENSION, FORMATO, nombreDeDocumento } from './dominio/documentos'
 import { TOPE_DE_ARCHIVO, accionesDeExpediente } from './dominio/expedientes'
 import { errorDe, errorGeneral, traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { DocumentoDeSocio, TipoDeDocumento } from './dominio/tipos'
@@ -15,8 +15,6 @@ import { textosSocios } from './textos'
 
 const t = textosSocios.documentos
 let secuencia = 0
-const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' }
-const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }
 
 /**
  * CU-143 · Los documentos del expediente: la lista con el TIPO REAL que detectó el servidor (por los primeros bytes,
@@ -27,7 +25,7 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
 @Component({
   selector: 'ap-seccion-de-documentos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AperturaDeDocumento, Boton, ChipEstado, ErrorDeEnvio, Fecha, ListaDeOpciones, Progreso],
+  imports: [Boton, ChipEstado, ErrorDeEnvio, Fecha, ListaDeOpciones, Progreso],
   template: `
     <h2 class="titulo">{{ t.titulo }}</h2>
     @if (documentos().length === 0) {
@@ -40,19 +38,14 @@ const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicat
             <span>{{ formato[d.tipoContenido] }} · {{ kb(d.tamanoBytes) }} KB</span>
             <ap-fecha [iso]="d.creadoEn" />
             <ap-chip-estado [tono]="d.estado === 'VIGENTE' ? 'ok' : 'apagado'">{{ d.estado === 'VIGENTE' ? t.vigente : t.reemplazado }}</ap-chip-estado>
-            @if (abreReservados()) {
-              <ap-boton variante="fantasma" tamano="sm" icono="candado" [deshabilitado]="bajando() !== null" (pulsado)="noSeBajo.set(''); pidiendo.set(d)">{{ t.abrir(nombre(d)) }}</ap-boton>
-            } @else if (!d.reservado) {
+            @if (!d.reservado) {
               <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(nombre(d)) }}</ap-boton>
             } @else { <span class="reservado">{{ t.reservado }}</span> }
           </li>
         }
       </ul>
     }
-    @if (noSeBajo() && !pidiendo()) { <p class="error" role="alert">{{ t.noSeBajo(noSeBajo()) }}</p> }
-    @if (abreReservados()) {
-      <ap-apertura-de-documento [documento]="pidiendo()" [abriendo]="bajando() !== null" [error]="noSeBajo() ? t.noSeBajo(noSeBajo()) : ''" (cerrado)="pidiendo.set(null)" (conMotivo)="abrir($event)" />
-    }
+    @if (noSeBajo()) { <p class="error" role="alert">{{ t.noSeBajo(noSeBajo()) }}</p> }
     @if (editable()) {
       <div class="subida">
         <ap-lista-de-opciones [etiqueta]="t.tipo" [opciones]="opciones" [(valor)]="tipo" />
@@ -95,8 +88,6 @@ export class SeccionDeDocumentos {
   readonly socioId = input.required<string>()
   readonly documentos = input.required<DocumentoDeSocio[]>()
   readonly editable = input(true)
-  /** Cumplimiento: abre cualquiera, siempre con motivo, también los que traen datos de una persona. El servidor lo vuelve a exigir. */
-  readonly abreReservados = input(false)
   /** Tras el 201: quien aloja vuelve a pedir el expediente (faltantes al día). */
   readonly subido = output<DocumentoDeSocio>()
 
@@ -121,23 +112,12 @@ export class SeccionDeDocumentos {
   /** El nombre del que no se pudo bajar; vacío si no falló ninguno. */
   protected readonly noSeBajo = signal('')
 
-  protected readonly pidiendo = signal<DocumentoDeSocio | null>(null)
-
-  /** Con dos del mismo tipo, el nombre solo no dice cuál es: suma cuándo se subió, sin la zona, que ya está en la fila y no entra en 360 px. */
   protected nombre(d: DocumentoDeSocio): string {
-    const repetido = this.documentos().filter((x) => x.tipo === d.tipo).length > 1
-    return repetido ? `${this.tipos[d.tipo]} del ${formatearFecha(d.creadoEn).replace(' (La Paz)', '')}` : this.tipos[d.tipo]
+    return nombreDeDocumento(d, this.documentos())
   }
 
   protected descargar(d: DocumentoDeSocio): Promise<void> {
     return this.bajar(d, () => this.acciones.descargarDocumento(this.socioId(), d.documentoId))
-  }
-
-  protected async abrir(motivo: string): Promise<void> {
-    const d = this.pidiendo()
-    if (!d || this.bajando()) return
-    await this.bajar(d, () => this.acciones.abrirReservado(this.socioId(), d.documentoId, motivo))
-    if (!this.noSeBajo()) this.pidiendo.set(null)
   }
 
   private async bajar(d: DocumentoDeSocio, traer: () => Promise<Blob>): Promise<void> {

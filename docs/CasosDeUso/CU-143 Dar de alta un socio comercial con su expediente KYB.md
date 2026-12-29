@@ -77,6 +77,13 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
 | 6e | El control se hizo contra listas inventadas (TEST) | El resultado queda marcado `listasSimuladas` y la ficha lo avisa, en el alta y en Cumplimiento. Fuera de local y test no sirve: falta el `CRIBADO`. Con `CRIBADO_LISTAS_SIMULADAS` en producción, `cumplimiento` no arranca |
+| 6f | El oficial no sabe si es la misma persona | `pedirDatosDeCribado`: quien carga el alta ve solo qué datos faltan, nunca el motivo |
+| 6g | La coincidencia se confirma | El negocio queda frenado (R-PUB-35): no se aprueba, no vende y no sale plata, aunque cambie de dueño o de representante |
+| 6h | Quien resuelve o libera es parte del negocio, o cargó o envió el alta | 403 `AP-CU143-18`; si no se puede saber, 503 |
+| 6i | Liberar una coincidencia | Solo una confirmada, una vez y otra persona que la que confirmó; 409 `AP-CU143-16` |
+| 6j | Antes de que salga plata de un negocio | Publicidad le pregunta a cumplimiento en el momento (`consultarFrenoDeContraparte`); si no contesta, 503 y el retiro espera |
+| 6k | Cumplimiento confirmó un control que publicidad no tiene | El negocio queda frenado y «por aclarar»; lo ve Cumplimiento |
+| 6l | El caso de un negocio frenado | Muestra los retiros que pudieron salir desde la hora de la confirmación (`consultarRetirosEnviadosDesde`), o que no salió ninguno |
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
 | 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
@@ -124,6 +131,9 @@ export const ErroresCU143 = {
   VERSION_DESACTUALIZADA: 'AP-CU143-13',
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
   DOCUMENTO_RESERVADO: 'AP-CU143-15',
+  NADA_QUE_LIBERAR: 'AP-CU143-16',
+  COMPARACION_NO_DISPONIBLE: 'AP-CU143-17',
+  INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-18',
 } as const
 ```
 
@@ -144,6 +154,9 @@ export const ErroresCU143 = {
 | `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
 | `DOCUMENTO_RESERVADO` | El poder o un documento suelto puede traer la cédula de una persona: lo abre Cumplimiento, con motivo |
+| `NADA_QUE_LIBERAR` | Solo se libera una coincidencia confirmada, y una vez |
+| `COMPARACION_NO_DISPONIBLE` | kyc no tiene la clave para comparar un documento en este ambiente: no es «no coincide» |
+| `INTERVINO_EN_EL_EXPEDIENTE` | Quien cargó, envió o es parte del negocio no resuelve ni libera su coincidencia |
 
 ## Descomposición atómica
 
@@ -157,12 +170,18 @@ export const ErroresCU143 = {
 | Organismo | `CU143AltaDeSocioConKyb` | Abre y resuelve, con la activación en la misma transacción |
 | Organismo | `CargarExpediente`, `CribarExpediente` | Editar, representante, beneficiarios, revisión y cribados |
 | Página | Backoffice «Socios · expedientes» | Bandeja, ficha, documentos, cribado y decisión |
+| Página | Backoffice «Coincidencias de negocios» | Bandeja, decisión, pedido de datos, liberación y retiros tras la confirmación |
 
 ## Eventos, trabajos y permisos
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto` (outbox, lo consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
+
+El freno (R-PUB-35) viaja en `publicidad.socio_frenado` y `publicidad.socio_liberado` (outbox, con versión creciente y sin el motivo).
+Publicidad consume `cumplimiento.cribado_liberado` y `cumplimiento.cribado_datos_pedidos`. La alarma `ALR-50` (negocio «por aclarar»)
+llega **apagada**. Resolver y liberar exigen `CRIBADO_RESOLVER`; mirar los nombres, `CRIBADO_VER`; los retiros,
+`CUMPLIMIENTO_CASOS_DECIDIR`.
 
 ## Interfaz
 
@@ -185,6 +204,14 @@ por tipo) · `R-PUB-30` (quien cargó no aprueba) · `R-PUB-34` (beneficiarios f
 ## Criterios de aceptación
 
 ```gherkin
+Dado un negocio con un NIT de treinta caracteres y un control anterior
+Cuando se vuelve a aplicar el esquema
+Entonces el control se copia entero
+
+Dado un negocio con una coincidencia ya liberada
+Cuando se vuelve a aplicar el esquema dos veces
+Entonces la copia queda liberada y el negocio no vuelve a frenarse
+
 Dado un expediente con documentos, representante con KYC, cribado SIN_COINCIDENCIA y cuenta verificada
 Cuando un operador distinto del que lo abrió lo aprueba
 Entonces el expediente queda APROBADO y el socio ACTIVO
@@ -224,6 +251,10 @@ Entonces falta el CRIBADO y no se puede aprobar; en TEST alcanza, con el aviso a
 Dado un representante con cuenta
 Cuando el operador lo designa por su correo
 Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
+
+Dado un negocio y su beneficiaria con coincidencia
+Cuando el oficial abre la bandeja
+Entonces ve las dos, sin el documento entero
 ```
 
 ## Ver también

@@ -7,8 +7,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Lo que comparten las pruebas de la cuenta bancaria de un proveedor (R-CTB-60), con {@code svc_erp}. Valores sinteticos. */
 abstract class EscenarioDeCuentaDeProveedor extends EscenarioDeAnulacion {
@@ -39,12 +41,21 @@ abstract class EscenarioDeCuentaDeProveedor extends EscenarioDeAnulacion {
     }
 
     protected UUID proponer(String numero, ContextoSesion quien) {
-        return conSuRol(() -> cuentas.proponer(proveedor, BANCO, numero, quien));
+        UUID cuenta = conSuRol(() -> cuentas.proponer(proveedor, BANCO, numero, quien));
+        numeros.put(cuenta, numero);
+        return cuenta;
     }
 
+    /** Quien confirma reescribe el numero: por defecto, el que se propuso. */
+    private final Map<UUID, String> numeros = new ConcurrentHashMap<>();
+
     protected void responder(UUID cuenta, boolean confirmar, ContextoSesion quien) {
+        responder(cuenta, confirmar, confirmar ? numeros.get(cuenta) : null, quien);
+    }
+
+    protected void responder(UUID cuenta, boolean confirmar, String numero, ContextoSesion quien) {
         conSuRol(() -> {
-            cuentas.resolver(proveedor, cuenta, confirmar, quien);
+            cuentas.resolver(proveedor, cuenta, confirmar, numero, quien);
             return null;
         });
     }

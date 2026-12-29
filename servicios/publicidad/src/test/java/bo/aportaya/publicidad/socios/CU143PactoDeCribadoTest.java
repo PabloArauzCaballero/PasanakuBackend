@@ -79,7 +79,16 @@ class CU143PactoDeCribadoTest extends BaseDeSocios {
                     s.url(),
                     ConfiguracionDeCircuito.porOmision(),
                     CredencialDeServicio.fija("token-de-servicio-publicidad"));
-            new CribarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, cliente, Reloj.delSistema())
+            new CribarExpediente(
+                            tx,
+                            expedientesRepo,
+                            cargaRepo,
+                            controlesRepo,
+                            frenoRepo,
+                            expedientes,
+                            accesos,
+                            cliente,
+                            Reloj.delSistema())
                     .solicitar(socio, UUID.randomUUID().toString(), sesionDe(operador));
             return JSON.readTree(s.cuerpoRecibido.get());
         }

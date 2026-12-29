@@ -41,6 +41,8 @@ class CU211TopeDeCompraTest extends EscenarioDeCompraGrande {
         assertThat(enLista(enCurso).esperaSegunda())
                 .as("la que ya estaba en curso")
                 .isTrue();
+        // La de antes se anula para que la nueva no cuente como compra partida (R-CTB-55).
+        anular(bo.aportaya.erp.aplicacion.CU210AnularDocumento.Tipo.FACTURA, enCurso);
         assertThat(primera(cargada("6000.00"))).isFalse();
         assertThat(primera(cargada("8000.00"))).isTrue();
 

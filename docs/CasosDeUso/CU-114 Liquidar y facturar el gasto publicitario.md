@@ -70,8 +70,10 @@ de liquidar:
 
 1. Una la pide con un motivo (`POST /publicidad/facturas/{facturaId}/correcciones`): queda `PENDIENTE` y nada cambia.
 2. Otra la aprueba o la rechaza (`POST /publicidad/correcciones-de-factura/{notaId}/resolucion`).
-3. Aprobada, la factura deja de contar como cobrada: el consumo que sí correspondía entra en la factura siguiente, y se
-   publica `publicidad.factura_publicidad_corregida` para que `erp` baje la cuenta por cobrar.
+3. Aprobada, se publica `publicidad.factura_publicidad_corregida` para que `erp` baje la cuenta por cobrar.
+4. Cuando `erp` confirma que la nota entró (`erp.nota_de_publicidad_emitida`), la factura deja de contar como cobrada y el
+   consumo que sí correspondía entra en la factura siguiente. Si la nota no entra (por ejemplo, ya estaba cobrada), no se
+   vuelve a facturar nada y lo resuelve Contabilidad.
 
 | Si | Entonces |
 |---|---|
@@ -82,14 +84,13 @@ de liquidar:
 | No hay una nota pendiente con ese identificador | `AP-CU114-16` |
 
 Publicidad sabe de los cobros por `erp.cuenta_de_publicidad_abierta` y `erp.cobro_registrado`. Un cobro que todavía no
-llegó no frena la nota: en ese caso el saldo a favor lo resuelve `erp` con Contabilidad.
+llegó no frena la aprobación, pero `erp` rechaza la nota y el consumo no se vuelve a facturar.
 
 Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y la corrección se rechaza
 (AP-CU114-17). Las facturas cuya cuenta se abrió antes de este cambio quedan así y las resuelve Contabilidad.
 
-**Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). `erp` todavía no consume el evento de la
-corrección: la cuenta anterior seguiría cobrable y el consumo volvería a facturarse. Se enciende cuando `erp` la cierre.
-Pedir y rechazar funcionan igual.
+**Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). Se enciende cuando estén desplegados el
+`erp` que consume la corrección y confirma la nota, y este `publicidad`. Pedir y rechazar funcionan igual.
 
 ## Control diario
 
@@ -211,7 +212,7 @@ Cuando se consultan las liquidaciones pendientes
 Entonces aparece ese mes con la diferencia y la factura siguiente la cobra
 
 Dada una factura sin cobros con una corrección pedida
-Cuando la aprueba otra persona
+Cuando la aprueba otra persona y erp confirma la nota
 Entonces la factura no cambia y su consumo vuelve a entrar en la siguiente
 
 Dada una factura con una corrección pendiente

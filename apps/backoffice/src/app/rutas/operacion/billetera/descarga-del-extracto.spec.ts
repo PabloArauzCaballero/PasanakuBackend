@@ -71,6 +71,19 @@ describe('DescargaDelExtracto', () => {
     expect(raiz().querySelector('[role="status"]')?.textContent).toContain('Listo')
   })
 
+  it('al pasar a otra billetera no arrastra el motivo ni el resultado de la anterior', async () => {
+    await elegirMotivo('RECLAMO')
+    await enviar()
+    http.expectOne(URL_DEL_EXTRACTO).flush(new Blob(['%PDF-']))
+    await fixture.whenStable()
+    fixture.componentRef.setInput('cuentaId', '22222222-2222-4222-8222-222222222222')
+    await fixture.whenStable()
+    expect(raiz().querySelector('[role="status"]')?.textContent?.trim()).toBe('')
+    await enviar()
+    http.expectNone(URL_DEL_EXTRACTO)
+    expect(raiz().querySelector('ap-lista-de-opciones [role="alert"]')?.textContent).toContain('por qué')
+  })
+
   it('el rechazo llega como archivo y se lee igual: dice qué pasó y conserva lo elegido', async () => {
     await elegirMotivo('CONTROL_INTERNO')
     await enviar()

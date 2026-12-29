@@ -186,7 +186,7 @@ class CU19CanalSinReembolsoTest extends BaseDeAportes {
             "reintento: lo pagado con la billetera se reembolsa como siempre, y repetir uno ya hecho contesta lo mismo")
     void billetera() {
         UUID deBilletera = pedir(reembolsoCU, pago("BILLETERA_MOVIL"));
-        assertThat(aprobacionCU.aprobar(deBilletera, contextoDe(otra)).estado()).isEqualTo("EJECUTADO");
+        assertThat(aprobacionCU.aprobar(deBilletera, contextoDe(otra)).estado()).isEqualTo("APROBADO");
 
         // Con el interruptor encendido se hizo uno de otro canal; apagarlo despues no cambia lo que se le contesta.
         UUID hecho = pedidoDeAntes(pago("QR_INTEROPERABLE"));

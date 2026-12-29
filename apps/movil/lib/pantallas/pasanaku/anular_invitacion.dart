@@ -11,11 +11,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/errores.dart';
 import 'dominio/cu69_anular_invitacion.dart';
+import 'dominio/cu69_invitaciones_pendientes.dart';
 import 'dominio/memoria_de_la_sesion.dart';
 import 'textos_invitacion.dart';
 
 /// «Anular la invitación» hecha a un número (312): pide confirmación, avisa y llama a [alAnular].
-/// No se muestra si en esta sesión no se invitó a ese número.
+/// Sin [invitacionId] se busca entre las hechas en esta sesión, y si no está no se muestra.
 class AnularInvitacion extends ConsumerStatefulWidget {
   const AnularInvitacion({
     super.key,
@@ -23,6 +24,7 @@ class AnularInvitacion extends ConsumerStatefulWidget {
     required this.telefono,
     required this.alAnular,
     this.explicacion,
+    this.invitacionId,
   });
 
   final String grupoId;
@@ -31,6 +33,9 @@ class AnularInvitacion extends ConsumerStatefulWidget {
 
   /// Por qué conviene anularla, arriba del botón.
   final String? explicacion;
+
+  /// La invitación a anular cuando viene de la lista del servidor.
+  final String? invitacionId;
 
   @override
   ConsumerState<AnularInvitacion> createState() => _AnularInvitacionState();
@@ -50,10 +55,10 @@ class _AnularInvitacionState extends ConsumerState<AnularInvitacion> {
       await anularInvitacion(
         ref,
         grupoId: widget.grupoId,
-        telefono: widget.telefono,
         invitacionId: invitacionId,
       );
       if (!mounted) return;
+      ref.invalidate(invitacionesPendientesProvider(widget.grupoId));
       mostrarSnackbar(context, TextosInvitacion.anulada);
       widget.alAnular();
     } on Object catch (e) {
@@ -83,11 +88,12 @@ class _AnularInvitacionState extends ConsumerState<AnularInvitacion> {
 
   @override
   Widget build(BuildContext context) {
-    final id = ref.watch(
+    final hecha = ref.watch(
       invitacionesHechasProvider.select(
         (h) => h[(grupoId: widget.grupoId, telefono: widget.telefono)],
       ),
     );
+    final id = widget.invitacionId ?? hecha;
     if (id == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

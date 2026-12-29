@@ -5,6 +5,7 @@ export interface BloqueVisible {
   readonly texto?: string | null
   readonly destino?: string | null
   readonly posicion?: number
+  readonly id?: string
 }
 
 /**
@@ -21,8 +22,8 @@ export interface BloqueVisible {
         @case ('TITULO') { <h2>{{ b.texto }}</h2> }
         @case ('TEXTO') { <p>{{ b.texto }}</p> }
         @case ('ENLACE') {
-          @if (direccionDe(); as direccion) {
-            <a class="boton" [href]="direccion(b.posicion ?? $index)" rel="noreferrer">{{ b.texto }}</a>
+          @if (direccionDe() && b.id) {
+            <a class="boton" [href]="direccionDe()!(b.id)" rel="noreferrer">{{ b.texto }}</a>
           } @else {
             <p class="boton">{{ b.texto }}</p>
             @if (conDestinos()) { <p class="destino">{{ b.destino }}</p> }
@@ -43,6 +44,6 @@ export interface BloqueVisible {
 })
 export class BloquesDePaginaVista {
   readonly bloques = input.required<readonly BloqueVisible[]>()
-  readonly direccionDe = input<((posicion: number) => string) | null>(null)
+  readonly direccionDe = input<((bloqueId: string) => string) | null>(null)
   readonly conDestinos = input(false)
 }

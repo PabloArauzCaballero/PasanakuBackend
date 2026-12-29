@@ -95,6 +95,12 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
     void unaSolaVez() {
         UUID vieja = abrir(factura);
         assertThat(llega()).isEqualTo(NotaDeCreditoDePublicidad.Resultado.EMITIDA);
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*) FROM erp.evento_dominio WHERE agregado_id = ? AND tipo = 'erp.nota_de_publicidad_emitida'",
+                                vieja)
+                        .get(0, Integer.class))
+                .as("publicidad espera este aviso para volver a facturar")
+                .isEqualTo(1);
         UUID nueva = abrir(fixtura.facturaDePublicidad(UUID.randomUUID(), "125.50", "BOB"));
         assertThat(llega()).as("repetida").isEqualTo(NotaDeCreditoDePublicidad.Resultado.YA_EMITIDA);
 

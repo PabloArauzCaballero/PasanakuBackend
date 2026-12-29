@@ -45,6 +45,7 @@ abstract class RutasDeCorreccionDeFacturas extends RutasDeLaEntregaYLaLiquidacio
                     vista.setMoneda(f.moneda());
                     vista.setGeneradaEn(f.generadaEn());
                     vista.setConCobros(f.conCobros());
+                    vista.setAcreditada(f.acreditada());
                     if (f.nota() != null) {
                         vista.setCorreccion(vista(f.nota()));
                         vista.setMotivo(f.nota().motivo());

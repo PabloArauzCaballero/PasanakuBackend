@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.dominio.puertos;
 
+import bo.aportaya.identidad.dominio.OperacionAConfirmar;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ import java.util.UUID;
  */
 public interface DesafioDeFactor {
 
-    /** Emite el desafio para el factor dado y devuelve el token que lo identifica. */
+    /** Emite el desafio del INGRESO para el factor dado y devuelve el token que lo identifica. */
     UUID emitir(UUID usuarioId, String tipoDeFactor);
 
     /**
@@ -26,11 +27,11 @@ public interface DesafioDeFactor {
 
     /**
      * El codigo por correo para algo que la persona pidio con su sesion abierta: a ella se le puede decir si no salio y desde
-     * cuando volver a pedirlo. El correo nombra el acto ({@code proposito}). {@code deDinero}: confirma una operacion, y gasta de la parte de correos que es solo para eso.
+     * cuando volver a pedirlo. El correo nombra el acto (el proposito de {@code operacion}). {@code deDinero}: confirma una operacion, y gasta de la parte
+     * de correos que es solo para eso. El codigo sirve solo para esa {@code operacion}: si ya hay uno vivo para ella se usa ese;
+     * si el vivo es de otra, sale uno nuevo que lo reemplaza, o no sale ninguno y se dice desde cuando.
      */
-    default Emision emitirPorCorreo(UUID usuarioId, String destino, String proposito, boolean deDinero) {
-        return Emision.salio(emitir(usuarioId, "CORREO", destino));
-    }
+    Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero);
 
     /** Con {@code id}, hay un codigo que sirve. Sin {@code id}, no hay ninguno: {@code desde} dice cuando volver a pedirlo. */
     record Emision(UUID id, Instant desde) {
@@ -45,7 +46,7 @@ public interface DesafioDeFactor {
     }
 
     /**
-     * {@code true} si el ultimo desafio de este usuario salio por correo y el proveedor
+     * {@code true} si el ultimo desafio de INGRESO de este usuario salio por correo y el proveedor
      * acepto el mensaje. Asi el ingreso puede decirle a la app que el codigo ya viaja,
      * en lugar de pedirlo sin confirmar el envio. Por omision, {@code false}.
      */
@@ -53,6 +54,9 @@ public interface DesafioDeFactor {
         return false;
     }
 
-    /** {@code true} si el valor presentado corresponde al desafio vigente. */
+    /** {@code true} si el valor presentado corresponde al desafio de INGRESO vigente. */
     boolean validar(UUID usuarioId, String tipoDeFactor, String valorPresentado);
+
+    /** {@code true} si el valor presentado corresponde al desafio vigente de ESA operacion, y de ninguna otra. */
+    boolean validarPara(OperacionAConfirmar operacion, UUID usuarioId, String tipoDeFactor, String valorPresentado);
 }

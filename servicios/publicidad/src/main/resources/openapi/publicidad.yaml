@@ -141,11 +141,18 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.8.0
+  version: 5.11.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    5.10.0 (2026-12-27) · CU-186: el boton de una pagina publica se abre por `bloqueId`, no por posicion. Rompe la ruta
+    anterior: publicidad y la web se despliegan juntos.
+
+    5.9.0 (2026-12-27) · freno de un negocio (CU-143, R-PUB-35), aditivo: `listarCoincidenciasDeSocios`, `verCoincidenciaDeSocio` y las
+    internas `consultarParticipacionEnExpediente` (cumplimiento) y `consultarFrenoDelSocio` (nucleo-financiero, que ya la llamaba).
+    `ExpedienteDeSocio` suma `coincidencias` y dos `faltantes`. Una coincidencia confirmada frena hasta que cumplimiento la libere.
 
     5.8.0 (2026-12-27) · PAGINAS DE ENLACES (CU-186), aditivo, prefijo `/paginas-de-enlaces`: borrador, publicar con la
     misma aprobacion que los enlaces, versiones inmutables, restaurar y las dos operaciones publicas. Tambien CU-187
@@ -184,6 +191,9 @@ info:
     acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
     valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
     moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
+
+
+    5.9.0 (2026-12-27) · ADITIVO. `reclamarEntregaDeVenta` (CU-162). Con un reclamo abierto, `cancelar` responde AP-CU139-06.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1811,13 +1821,17 @@ paths:
   #   AP-CU143-03  ARCHIVO_NO_ADMITIDO            · tipo real (por los primeros bytes) fuera de PDF/JPEG/PNG
   #   AP-CU143-04  REPRESENTANTE_SIN_KYC          · el usuario no tiene el KYC aprobado en identidad
   #   AP-CU143-05  EXPEDIENTE_INCOMPLETO          · falta documento obligatorio, KYC, cribado limpio o cuenta verificada
-  #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: quien abrio el expediente no lo resuelve (R-PUB-12)
+  #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: ni quien abrio o cargo (R-PUB-12, R-PUB-30), ni quien es parte del
+  #                                               negocio, ni quien resolvio su coincidencia (R-PUB-35)
   #   AP-CU143-07  EXPEDIENTE_YA_RESUELTO         · APROBADO o RECHAZADO no cambian
   #   AP-CU143-08  DEPENDENCIA_NO_DISPONIBLE      · identidad, cumplimiento o nucleo-financiero no respondieron (falla cerrado)
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
   #   AP-CU143-15  DOCUMENTO_RESERVADO            · puede traer la cedula de una persona: lo abre Cumplimiento, con motivo
+  #   AP-CU143-16  NADA_QUE_LIBERAR               · lo emite cumplimiento: solo se libera una coincidencia confirmada, y una vez
+  #   AP-CU143-17  COMPARACION_NO_DISPONIBLE      · lo emite kyc: sin la clave no compara un documento; no es «no coincide»
+  #   AP-CU143-18  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio, o es parte del negocio, no decide
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1954,6 +1968,100 @@ paths:
         '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: 'Sin sesion' }
 
+  /socios/coincidencias:
+    get:
+      operationId: listarCoincidenciasDeSocios     # CU-143 (5.9.0): la bandeja del oficial de cumplimiento
+      summary: Las coincidencias en listas que faltan resolver, o las confirmadas que frenan a un negocio; la mas vieja primero
+      description: >-
+        Con `CRIBADO_VER`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento
+        (`resolverCribado`, `pedirDatosDeCribado`, `liberarCribado`). `intervine` = esa persona cargo o envio el expediente, o es
+        representante o usuaria del negocio, y no puede decidir. A un dueno se lo reconoce por el documento recien al decidir.
+      parameters:
+        - { name: frenan, in: query, required: false, schema: { type: boolean, default: false }, description: true = las confirmadas sin liberar }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina con desempate estable por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCoincidencias' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin CRIBADO_VER }
+        '401': { description: 'Sin sesion' }
+
+  /socios/coincidencias/{cribadoId}:
+    get:
+      operationId: verCoincidenciaDeSocio         # CU-143 (5.9.0)
+      summary: Una coincidencia sin resolver, o confirmada que frena al negocio, para decidirla
+      description: Con `CRIBADO_VER`. Descartada, liberada o de un expediente rechazado → 404.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La coincidencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoincidenciaDeSocio' }
+        '404': { description: No existe o ya no espera una decision }
+        '403': { description: Sin CRIBADO_VER }
+        '401': { description: 'Sin sesion' }
+
+  /socios/interno/{socioId}/participacion/{usuarioId}:
+    get:
+      operationId: consultarParticipacionEnExpediente   # CU-143 (5.9.0, interna): cuatro ojos de la coincidencia
+      summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente, o es parte del negocio"
+      description: >-
+        Solo `SERVICIO_CUMPLIMIENTO`, antes de decidir una coincidencia. Parte del negocio (R-PUB-35) = lo que contesta
+        `consultarVinculoConElNegocio`: dueno declarado, representante legal o usuario, tambien los que dejaron de serlo. Sin
+        expediente → 404; si kyc o identidad no contestan → 503. Queda en el rastro de lecturas.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParticipacionEnExpediente' }
+        '404': { description: No existe }
+        '403': { description: No es el servicio autorizado }
+        '503':
+          description: AP-CU143-08 · no se pudo comprobar quien es
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin token }
+
+  /socios/interno/{socioId}/freno:
+    get:
+      operationId: consultarFrenoDelSocio          # CU-143 / CU-149 (5.9.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`, justo antes de cada salida de plata. «Libre» se confirma con cumplimiento en el momento. Los avisos
+        son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice
+        por que: es reservado y no se le muestra al negocio.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: El freno, hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDelSocio' }
+        '503':
+          description: 'AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · no se pudo confirmar con cumplimiento. No es «libre»: no se mueve plata y se vuelve a preguntar'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { description: No existe }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
   /socios/expedientes/{socioId}:
     get:
       operationId: verExpedienteDeSocio            # CU-143 (1.4.0)
@@ -1967,7 +2075,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
         '404': { description: No existe }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES ni un permiso de Cumplimiento (solo lectura) }
         '401': { description: 'Sin sesion' }
 
     patch:
@@ -2924,6 +3032,43 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { description: 'Sin sesion' }
 
+  /socios/{socioId}/ventas/{compraId}/reclamo-de-entrega:
+    post:
+      operationId: reclamarEntregaDeVenta        # CU-162 (5.9.0)
+      summary: 'El negocio dice que entrego y quien compro no dio su codigo'
+      description: >-
+        PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio. Solo sobre una venta retenida. Primero `nucleo-financiero`
+        congela la retencion (con el reclamo abierto no vence y la persona no puede cancelar) y recien despues se avisa.
+        No paga nada: paga o devuelve la decision que confirman dos personas en soporte, o el codigo de la persona.
+        Uno por compra: repetirlo devuelve el mismo. Si nucleo no responde, 503 y se reintenta.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeEntrega' }
+      responses:
+        '200':
+          description: 'El reclamo abierto'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReclamoDeVenta' }
+        '404': { description: 'No existe, es de otro socio o la persona no lo representa' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU162-08 YA_NO_ADMITE_RECLAMO · AP-CU162-09 SIN_CALENDARIO
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: 'AP-CU167-06 ROL_INSUFICIENTE (ATENCION)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: 'Sin sesion' }
+
   /socios/{socioId}/sucursales:
     get:
       operationId: listarSucursalesDelPortal     # CU-168 (4.0.0)
@@ -3701,7 +3846,7 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaVisible' }
         '404': { description: No disponible }
 
-  /paginas-de-enlaces/publicas/{codigo}/bloques/{posicion}:
+  /paginas-de-enlaces/publicas/{codigo}/bloques/{bloqueId}:
     get:
       operationId: abrirBloqueDePagina                          # CU-186
       summary: Redirige al destino publicado de un bloque
@@ -3710,7 +3855,7 @@ paths:
       security: []
       parameters:
         - { name: codigo, in: path, required: true, schema: { type: string } }
-        - { name: posicion, in: path, required: true, schema: { type: integer, minimum: 0, maximum: 39 } }
+        - { name: bloqueId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '302':
           description: Al destino publicado
@@ -3947,8 +4092,9 @@ components:
         siguiente: { type: string, format: uuid }
     FacturaDePublicidad:
       type: object
-      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros]
+      required: [facturaPublicidadId, razonSocial, periodo, montoTotal, moneda, generadaEn, conCobros, acreditada]
       properties:
+        acreditada: { type: boolean, description: erp confirmo que la nota entro y el consumo se puede volver a facturar }
         facturaPublicidadId: { type: string, format: uuid }
         razonSocial: { type: string }
         periodo: { type: string }
@@ -4303,8 +4449,9 @@ components:
     BloqueVisible:
       type: object
       additionalProperties: false
-      required: [posicion, tipo, texto]
+      required: [id, posicion, tipo, texto]
       properties:
+        id: { type: string, format: uuid, description: Sale del contenido; cambia si el bloque cambia }
         posicion: { type: integer }
         tipo: { type: string, enum: [TITULO, TEXTO, ENLACE] }
         texto: { type: string }
@@ -4532,6 +4679,20 @@ components:
       properties:
         clicId: { type: string, format: uuid }
         costo: { $ref: '#/components/schemas/MontoFino' }
+    EntradaReclamoDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 1000 }
+    ReclamoDeVenta:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, compraId, responderHasta]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        compraId: { type: string, format: uuid }
+        responderHasta: { type: string, format: date-time, description: 'Hasta cuando puede contestar quien compro' }
     EntradaConversion:
       type: object
       additionalProperties: false
@@ -5434,7 +5595,7 @@ components:
         faltantes:
           type: array
           description: Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI.
-          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA, BENEFICIARIOS_FINALES, CRIBADO_BENEFICIARIOS] }
+          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA, BENEFICIARIOS_FINALES, CRIBADO_BENEFICIARIOS, COINCIDENCIA_SIN_RESOLVER, COINCIDENCIA_CONFIRMADA] }
         motivoDecision: { type: [string, 'null'] }
         abiertoPorMi: { type: boolean, description: Si quien consulta lo abrio (no puede resolverlo) }
         cargadoPorMi: { type: boolean, description: Si quien consulta cargo algo del expediente (no puede resolverlo, R-PUB-30) }
@@ -5453,9 +5614,64 @@ components:
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
         listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
+        coincidencias: { type: array, items: { $ref: '#/components/schemas/CoincidenciaDelExpediente' }, description: 'Lo que encontro cada control en listas, del mas nuevo al mas viejo. Vacia = nunca coincidio nadie' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    CoincidenciaDelExpediente:
+      type: object
+      additionalProperties: false
+      description: >-
+        Un control en listas que encontro algo. Sigue aca aunque esa persona ya no sea duena ni representante (R-PUB-35).
+      required: [cribadoId, sobre, nombre, estado, vigente, hechaEn]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO] }
+        nombre: { type: string }
+        estado: { type: string, enum: [SIN_RESOLVER, CONFIRMADA, LIBERADA, DESCARTADA], description: SIN_RESOLVER y CONFIRMADA impiden aprobar }
+        vigente: { type: boolean, description: false = es de un control anterior }
+        hechaEn: { type: string, format: date-time }
+        resueltaEn: { type: [string, 'null'], format: date-time }
+        liberadaEn: { type: [string, 'null'], format: date-time }
+    PaginaDeCoincidencias:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CoincidenciaDeSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    CoincidenciaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [cribadoId, socioId, razonSocial, sobre, nombre, documentoEnmascarado, estado, intervine, listasSimuladas, desde]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO], description: NEGOCIO incluye a su representante legal }
+        nombre: { type: string }
+        documentoEnmascarado: { type: string }
+        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS, CONFIRMADA, POR_ACLARAR], description: 'CONFIRMADA y POR_ACLARAR = el negocio esta frenado hasta que cumplimiento lo libere. POR_ACLARAR: llego confirmada y aca no hay un control que la respalde, asi que nombre y documento son los del negocio' }
+        intervine: { type: boolean }
+        laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
+        listasSimuladas: { type: boolean }
+        desde: { type: string, format: date-time, description: Cuando se hizo el control }
+    FrenoDelSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, frenado, version]
+      properties:
+        socioId: { type: string, format: uuid }
+        frenado: { type: boolean }
+        version: { type: integer, format: int64, minimum: 0, description: 'Sube con cada freno y cada liberacion; 0 = nunca lo hubo' }
+    ParticipacionEnExpediente:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, intervino]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        intervino: { type: boolean }
     PaginaDeExpedientes:
       type: object
       additionalProperties: false

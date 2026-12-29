@@ -25,7 +25,6 @@ import org.junit.jupiter.api.BeforeEach;
 /** Calendario, servicio de avisos y ayudas comunes de los avisos del expediente. */
 abstract class BaseDeAvisosDelExpediente extends BaseDeMovimientos {
 
-
     static final String DECLARADO = "garantia.incumplimiento_declarado";
     /** Miercoles 23 de diciembre de 2026, 15:00 en La Paz. El viernes 25 es feriado nacional en el catalogo. */
     static final Instant MIERCOLES = Instant.parse("2026-12-23T19:00:00.123456789Z");
@@ -86,7 +85,7 @@ abstract class BaseDeAvisosDelExpediente extends BaseDeMovimientos {
                 expediente);
     }
 
-    private JsonNode constancia(UUID expediente) throws Exception {
+    JsonNode constancia(UUID expediente) throws Exception {
         assertThat(constancias(expediente)).isEqualTo(1);
         return new ObjectMapper()
                 .readTree(dslFixtura

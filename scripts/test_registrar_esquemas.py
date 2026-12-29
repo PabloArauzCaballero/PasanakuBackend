@@ -37,6 +37,23 @@ class AMano(unittest.TestCase):
         self.assertIsNone(re_.a_mano("x.y", [{"id"}], None))
 
 
+class CargaLiteral(unittest.TestCase):
+    def test_of_entries_se_lee_como_map_of(self):
+        carga = 'Map.ofEntries(Map.entry("a", x.toString()), Map.entry("b", y))'
+        props, motivo = re_._props(carga, {})
+        self.assertEqual(motivo, "")
+        self.assertEqual(props, {"a": {"type": "string"}, "b": {}})
+
+    def test_una_entrada_no_literal_no_se_adivina(self):
+        props, motivo = re_._props('Map.ofEntries(Map.entry("a", x), otra)', {})
+        self.assertIsNone(props)
+        self.assertIn("entrada no literal", motivo)
+
+    def test_una_lista_de_ids_a_texto_es_una_lista_de_textos(self):
+        props, _ = re_._props('Map.of("ids", x.stream() .map(UUID::toString) .toList())', {})
+        self.assertEqual(props["ids"], {"type": "array", "items": TEXTO})
+
+
 class CompletarTipos(unittest.TestCase):
     def test_vale_el_escrito_a_mano_solo_donde_el_codigo_calla(self):
         nuevo = re_.completar_tipos(esquema({"a": {}, "b": TEXTO, "c": {}}, ["a", "b", "c"]),

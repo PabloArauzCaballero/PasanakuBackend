@@ -158,7 +158,7 @@ class CU58BitacoraReservadaTest extends BaseDeAuditoria {
 
     @Test
     @DisplayName(
-            "la siembra da BITACORA_RESERVADA_LEER, con segundo factor, a los tres cargos de Cumplimiento y a ninguno mas")
+            "rechaza dar BITACORA_RESERVADA_LEER fuera de los tres cargos de Cumplimiento, y la siembra pide segundo factor")
     void quienLoRecibe() {
         var cargos = dslFixtura.fetch(
                 """

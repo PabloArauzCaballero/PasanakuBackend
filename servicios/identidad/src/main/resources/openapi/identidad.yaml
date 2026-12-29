@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.43.0   # 2.43.0 = CU-04 y CU-25 (aditivo): audiencia aportaya-garantia y acto CONFIRMAR_ANULACION_DE_EXPEDIENTE en abrirDesafioDeStepUp, con recurso, monto y moneda. 2.42.0 = CU-98 (aditivo): comprobarPermisoVigente, solo para la identidad de servicio de notificaciones. 2.41.0 = E17 (aditivo): recuperacion con revision de identidad y dos personas (CU-09 §4b). 2.40.0 = CU-04 y CU-83 (aditivo): acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA con audiencia aportaya-notificaciones en abrirDesafioDeStepUp, con recurso y sin monto. 2.35.1 = CU-69 (aditivo): `emisorId` en emitirTokenDeInvitacion y revocarInvitacion, solo para la identidad de servicio de grupos. 2.35.0 = CU-08 y CU-135: revocar una asignacion cierra siempre las sesiones (`cerrarSesiones` se acepta y se ignora), y quitarle un permiso a un rol cierra las de sus titulares. 2.30.0 = union de las dos 2.27.0, las dos aditivas: CU-15 (`consultarNombreDelTitular`, el nombre que nucleo-financiero imprime en el extracto) y E12. 2.27.0 = E12 (aditivo): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.23.0 = CU-01 (aditivo): el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.21.0 = E13 (aditivo, condicion 173): `avisarASuperusuarios`. 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-17..19) 2.11.0 (ADR-095: cada solicitud de rol dice quien la pide, quienes reciben, los permisos de riesgo alto y cuando vence; AP-CU135-15) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc Trae ademas de E17: 2.23.0 = CU-01 (aditivo): `fechaNacimiento` y `edad` en TitularDeExpediente; el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.44.0   # 2.44.0 = CU-04 y CU-25 (aditivo): audiencia aportaya-garantia y acto CONFIRMAR_ANULACION_DE_EXPEDIENTE en abrirDesafioDeStepUp, con recurso, monto y moneda. 2.43.0 = CU-04 (aditivo): audiencia aportaya-conversaciones y acto CONFIRMAR_RECLAMO_DE_ENTREGA en abrirDesafioDeStepUp, con recurso, monto y moneda. 2.42.0 = CU-98 (aditivo): comprobarPermisoVigente, solo para la identidad de servicio de notificaciones. 2.41.0 = E17 (aditivo): recuperacion con revision de identidad y dos personas (CU-09 §4b). 2.40.0 = CU-04 y CU-83 (aditivo): acto CAMBIAR_PROVEEDOR_DE_MENSAJERIA con audiencia aportaya-notificaciones en abrirDesafioDeStepUp, con recurso y sin monto. 2.35.1 = CU-69 (aditivo): `emisorId` en emitirTokenDeInvitacion y revocarInvitacion, solo para la identidad de servicio de grupos. 2.35.0 = CU-08 y CU-135: revocar una asignacion cierra siempre las sesiones (`cerrarSesiones` se acepta y se ignora), y quitarle un permiso a un rol cierra las de sus titulares. 2.30.0 = union de las dos 2.27.0, las dos aditivas: CU-15 (`consultarNombreDelTitular`, el nombre que nucleo-financiero imprime en el extracto) y E12. 2.27.0 = E12 (aditivo): el operador confirma el correo de su cuenta (`consultarMiCorreo`, `enviarCodigoDeMiCorreo`, `confirmarMiCorreo`). 2.23.0 = CU-01 (aditivo): el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.21.0 = E13 (aditivo, condicion 173): `avisarASuperusuarios`. 2.26.0 = union con E13 (aditivos): 2.12.0 (CU-01, `fechaNacimiento` y `edad`; AP-CU01-17..19) 2.11.0 (ADR-095: cada solicitud de rol dice quien la pide, quienes reciben, los permisos de riesgo alto y cuando vence; AP-CU135-15) y 2.10.0 (ADR-095, 202 y solicitudes de rol tipo ASIGNAR). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc Trae ademas de E17: 2.23.0 = CU-01 (aditivo): `fechaNacimiento` y `edad` en TitularDeExpediente; el alta valida nombre y fecha (AP-CU01-17..19). 2.22.0 = CU-04 §2a, sin cambio de forma: las claves equivocadas de otro no dejan afuera a la persona. 2.25.0 = cupo comun de correos: AP-CU01-15, AP-CU01-16 y AP-CU04-17 (ver abajo). 2.20.0 = union de 2.19.0 y 2.14.0 (los dos aditivos). 2.19.0 = respuesta 503 `AP-CU04-16` (ver abajo). 2.14.0 = E8 (aditivo, ADR-086): permiso propio de avisos comerciales en /identidad/permiso-de-avisos, y su consulta por lote para notificaciones. 2.11.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.10.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4). 2.9.0 = CUENTA_DESTINO (ver abajo). 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2090,6 +2090,159 @@ paths:
   # AP-CU135-15 SOLICITUD_DESACTUALIZADA · AP-CU135-16 YA_HAY_OTRA_SOLICITUD · AP-CU135-17 TITULAR_DEL_ROL
   # AP-CU135-18 APROBADOR_SIN_CONFIRMAR
 
+  /roles/excepciones:
+    get:
+      operationId: listarExcepcionesDeSegregacion
+      tags: [Roles]
+      summary: Excepciones de segregacion que esperan a otra persona o siguen vigentes
+      responses:
+        '200':
+          description: La que antes vence primero (hasta 100)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ExcepcionDeSegregacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_LEER ni SEGREGACION_EXCEPCION_APROBAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: pedirExcepcionDeSegregacion
+      tags: [Roles]
+      summary: Pedir que una persona reuna por un plazo corto un rol que completa un par que lo admite
+      description: >-
+        ADR-095. No da nada: queda pendiente hasta que otra persona, que no la pidio ni la recibe, la aprueba. El
+        plazo vence como mucho a las 24 horas. Pedir lo mismo no la duplica. Exige step-up (acto ASIGNAR_ROL sobre
+        el usuario). AP-CU08-21 EXCEPCION_NO_ADMITIDA · AP-CU08-23 PLAZO_DE_EXCEPCION_INVALIDO.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeExcepcion' }
+      responses:
+        '201':
+          description: Pedido pendiente de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExcepcionDeSegregacion' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /roles/excepciones/conflicto:
+    get:
+      operationId: consultarConflictoDeRol
+      tags: [Roles]
+      summary: Que pares incompatibles completaria esa persona con ese rol, antes de enviar nada
+      parameters:
+        - name: usuarioId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: rolId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sin pares, el rol se puede dar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConflictoDeRol' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /roles/excepciones/{excepcionId}/aprobacion:
+    post:
+      operationId: aprobarExcepcionDeSegregacion
+      tags: [Roles]
+      summary: Aprobar la excepcion que pidio otra persona y dar el rol hasta su vencimiento
+      description: >-
+        Exige step-up (acto APROBAR_SOLICITUD_DE_ROL sobre la excepcion) y motivo. AP-CU08-04 si quien aprueba la
+        pidio o la recibe · AP-CU08-22 EXCEPCION_NO_VIGENTE.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: excepcionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeResolucionDeRol' }
+      responses:
+        '200':
+          description: Aprobada; el rol queda dado con ese vencimiento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExcepcionDeSegregacion' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin SEGREGACION_EXCEPCION_APROBAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /roles/excepciones/{excepcionId}/rechazo:
+    post:
+      operationId: rechazarExcepcionDeSegregacion
+      tags: [Roles]
+      summary: Rechazar la excepcion que pidio otra persona, con motivo
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: excepcionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeResolucionDeRol' }
+      responses:
+        '200':
+          description: Rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExcepcionDeSegregacion' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin SEGREGACION_EXCEPCION_APROBAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /roles/solicitudes:
     get:
       operationId: listarSolicitudesDeRol
@@ -2659,7 +2812,8 @@ paths:
       description: >-
         Columnas: codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro y las tres marcas. No lleva
         telefono, correo ni apellido completo. Deja una fila en registro_acceso_datos (EXPORTACION) por cada persona
-        del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas.
+        del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas: si hay
+        mas, el archivo termina con una linea que empieza con `AVISO: archivo recortado a`.
       requestBody:
         required: true
         content:
@@ -3711,7 +3865,7 @@ components:
         proposito: { type: string, enum: [RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA, CUENTA_DESTINO, CAMBIO_CUENTA, ADMIN] }
         audiencia:
           type: string
-          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-garantia, aportaya-identidad, aportaya-notificaciones]
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-garantia, aportaya-identidad, aportaya-notificaciones]
           description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
         acto:
           type: string
@@ -3723,6 +3877,7 @@ components:
             - CAMBIAR_PROVEEDOR_DE_MENSAJERIA
             - APROBAR_RETIRO
             - RECHAZAR_RETIRO
+            - CONFIRMAR_RECLAMO_DE_ENTREGA
             - CONFIRMAR_ANULACION_DE_EXPEDIENTE
             - CREAR_ROL
             - EDITAR_ROL
@@ -3751,7 +3906,8 @@ components:
             VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni
             moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien
             SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con
-            aportaya-nucleo-financiero; CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia,
+            aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones,
+            CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia,
             con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
             moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
         recurso:
@@ -3761,7 +3917,7 @@ components:
             Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso
             (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del
             pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO,
-            RECHAZAR_RETIRO), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno.
+            RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno.
         monto:
           type: string
           pattern: '^\d{1,12}\.\d{2}$'
@@ -4416,6 +4572,55 @@ components:
       properties:
         motivo: { type: string, minLength: 1, maxLength: 160 }
         evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    EntradaDeExcepcion:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, rolId, venceEn, motivo, evidenciaMfa]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        rolId: { type: string, format: uuid }
+        venceEn: { type: string, format: date-time }
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    ExcepcionDeSegregacion:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, rolId, rolCodigo, estado, motivo, pedidaPor, pedidaEn, venceEn]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        rolId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+        usuarioNombre: { type: string, nullable: true }
+        pedidaPorNombre: { type: string, nullable: true }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA, VENCIDA] }
+        motivo: { type: string }
+        pedidaPor: { type: string, format: uuid }
+        pedidaEn: { type: string, format: date-time }
+        venceEn: { type: string, format: date-time }
+        resueltaPor: { type: string, format: uuid, nullable: true }
+        resueltaEn: { type: string, format: date-time, nullable: true }
+
+    ConflictoDeRol:
+      type: object
+      additionalProperties: false
+      required: [pares, admiteExcepcion]
+      properties:
+        pares:
+          type: array
+          items: { $ref: '#/components/schemas/ParIncompatible' }
+        admiteExcepcion: { type: boolean }
+
+    ParIncompatible:
+      type: object
+      additionalProperties: false
+      required: [permisoUno, permisoOtro, admiteExcepcion]
+      properties:
+        permisoUno: { type: string }
+        permisoOtro: { type: string }
+        admiteExcepcion: { type: boolean }
 
     SalidaDeRol:
       type: object
