@@ -15,3 +15,23 @@ Base: `290c6a3e5e`, junto con la séptima tanda (`e0a422605a`). Rama: `claude/f1
 
 No cambia qué operaciones piden código: pagar la cuota con saldo y comprar entre personas siguen sin pedirlo. Los retiros de negocios
 siguen apagados.
+
+## Cierre sobre la séptima (2026-12-29)
+
+## H1 — La rama queda junta con la séptima y comprobada
+**CA:** Dado el PR #1214, cuando entra a la octava tanda, entonces contiene la séptima entera (`d678046aa`) y cada arreglo tiene su prueba.
+**DoD:** las microtareas de abajo. **Estado:** A MEDIAS
+
+### H1.S1 — Unión y comprobación
+**CA:** sin choques ni versiones repetidas. **DoD:** salidas en `REPORTE.md`. **Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+| --- | --- | --- | --- | --- |
+| H1.S1.M1 | Unir `d678046aa` | identidad 2.45.0, nucleo 3.57.0 | `git log`, `grep version` | HECHO |
+| H1.S1.M2 | Formato, compilar y probar sin contenedor | `test`, `webTest`, `testBarrido`, `spotlessCheck` en verde | gradlew | HECHO |
+| H1.S1.M3 | `verificar_*.py` y `regenerar.sh` | 0 en rojo, sin diferencias | los scripts | HECHO |
+| H1.S1.M4 | Prueba de `desdeCuando` | en verde | `ng test` de `packages/ui` | HECHO |
+| H1.S1.M5 | Ver en rojo cada arreglo del servidor | 6 de 6 en rojo y restaurados | gradlew + `git status` | HECHO |
+| H1.S1.M6 | `contractTest` e integración completos | todo en verde | gradlew con Docker | A MEDIAS |
+| H1.S1.M7 | `flutter test` completo y captura de la cuota en duda | en verde | `flutter test` | TODO |
+| H1.S1.M8 | e2e de `portal-socios` | en verde | `playwright test` | TODO |
