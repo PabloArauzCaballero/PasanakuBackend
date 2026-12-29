@@ -69,15 +69,17 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 4.1.0
+  version: 4.2.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    4.2.0 (2026-12-28) · CU-14, decision 9 del dueno: `autorizarReverso` de una cuota por QR puede rechazar con AP-CU14-14
+    (CUOTA_SIN_DEVOLUCION_POSIBLE). Sigue apagado (`REVERSO_DE_CUOTA_CON_QR_HABILITADO=false`).
+
     4.0.0 (2026-12-29) · INCOMPATIBLE: registrar la cuenta con un codigo de RETIRO ahora es 422.
     CU-149. `registrarCuentaBancariaDeSocio`: la confirmacion de un usuario del socio va con el proposito
     CAMBIO_CUENTA y ligada a esa cuenta (ver la operacion). El operador del KYB no cambia. Necesita identidad 3.0.0.
-
     3.56.0 (2026-12-27) · ADITIVO (CU-13). Los movimientos de la billetera aceptan `desde`, `hasta` y `antesDe`, y la respuesta trae
     `siguiente` cuando quedan movimientos mas viejos.
     3.55.0 (2026-12-27) · ADITIVO (condicion 194). `cerrarClaveDeBilletera` y `cerrarClaveDeRetiroDeSocio`: quien no recibio respuesta
@@ -1760,6 +1762,7 @@ paths:
           # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
           # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
           # AP-CU14-13 CUOTA_CON_QR_SIN_REVERSA (apagada mientras REVERSO_DE_CUOTA_CON_QR_HABILITADO sea false)
+          # AP-CU14-14 CUOTA_SIN_DEVOLUCION_POSIBLE (la persona no tiene billetera activa, o la cuota no esta en el mayor)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

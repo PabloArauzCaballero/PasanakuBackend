@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS catalogo.impuesto (
   nombre                             VARCHAR(80) NOT NULL,
   alicuota                           NUMERIC(6,4) NOT NULL,
   tipo_calculo                       VARCHAR(20) NOT NULL,
+  segun_tipo_calculo                 BOOLEAN,
   base_legal                         VARCHAR(120) NOT NULL,
   vigente_desde                      DATE NOT NULL,
   vigente_hasta                      DATE,

@@ -74,6 +74,8 @@ ALTER TABLE auditoria.solicitud_datos_personales ADD CONSTRAINT ck_solicitud_dat
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.respuesta_fija IS 'CK, NULL';
 ALTER TABLE auditoria.solicitud_datos_personales ADD COLUMN IF NOT EXISTS ultima_actividad DATE;
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.ultima_actividad IS 'NULL';
+ALTER TABLE catalogo.impuesto ADD COLUMN IF NOT EXISTS segun_tipo_calculo BOOLEAN;
+COMMENT ON COLUMN catalogo.impuesto.segun_tipo_calculo IS 'NULL';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS puesto_vigente_por UUID;
@@ -480,6 +482,8 @@ ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS solicitada_por 
 COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS 'FK, NULL';
 ALTER TABLE tarifas.liquidacion_ingresos ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE tarifas.nota_credito_debito ADD COLUMN IF NOT EXISTS monto_iva NUMERIC(12,2);
+COMMENT ON COLUMN tarifas.nota_credito_debito.monto_iva IS 'NULL';
 ALTER TABLE tarifas.version_parametro ADD COLUMN IF NOT EXISTS motivo_rechazo VARCHAR(500);
 COMMENT ON COLUMN tarifas.version_parametro.motivo_rechazo IS 'NULL';
 ALTER TABLE tarifas.version_parametro ADD COLUMN IF NOT EXISTS rechazado_en TIMESTAMPTZ;

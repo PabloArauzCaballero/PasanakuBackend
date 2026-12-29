@@ -44,6 +44,7 @@ public class CU32EmitirFactura {
     private final FacturaRepositorio facturas;
     private final DevengoRepositorio devengos;
     private final ServicioDeImpuestos impuestos;
+    private final ImpuestosDeLaComision impuestosDeLaComision;
     private final Outbox outbox;
     private final Reloj reloj;
     private final String nitEmisor;
@@ -56,6 +57,7 @@ public class CU32EmitirFactura {
             FacturaRepositorio facturas,
             DevengoRepositorio devengos,
             ServicioDeImpuestos impuestos,
+            ImpuestosDeLaComision impuestosDeLaComision,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.facturacion.nit-emisor}") String nitEmisor,
@@ -66,6 +68,7 @@ public class CU32EmitirFactura {
         this.facturas = facturas;
         this.devengos = devengos;
         this.impuestos = impuestos;
+        this.impuestosDeLaComision = impuestosDeLaComision;
         this.outbox = outbox;
         this.reloj = reloj;
         this.nitEmisor = nitEmisor;
@@ -125,6 +128,13 @@ public class CU32EmitirFactura {
                                 + "pero el documento no se puede emitir hasta que los complete.");
             }
 
+            // El IVA lo pone el servidor (condicion 155).
+            Dinero iva = impuestosDeLaComision.ivaDe(dsl, devengo);
+            if (entrada.montoIva() != null && !entrada.montoIva().equals(iva)) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(32, 5), "El IVA informado no es el que corresponde a esa comision en su fecha.");
+            }
+
             UUID contingenciaId = null;
             String estadoFiscal = "VALIDADA";
             if (servicioCaido) {
@@ -175,7 +185,7 @@ public class CU32EmitirFactura {
                     cuf,
                     cufd,
                     devengo.montoTotal(),
-                    entrada.montoIva(),
+                    iva,
                     estadoFiscal,
                     contingenciaId,
                     selloDe(cuf),
@@ -224,6 +234,7 @@ public class CU32EmitirFactura {
 
     public record ConsultaFiscal(String cufd, boolean servicioCaido) {}
 
+    /** @param montoIva opcional: si viene, tiene que ser el mismo que calcula el servidor. */
     public record EntradaFactura(UUID devengoId, Dinero montoIva, String urlPdf) {}
 
     public record SalidaFactura(

@@ -52,7 +52,11 @@ final class FuenteDelPdf {
         plano.codePoints()
                 .forEach(c -> salida.append(
                         Character.isWhitespace(c) ? " " : dibujables.computeIfAbsent(c, this::dibujable)));
-        return ESPACIOS.matcher(salida).replaceAll(" ").strip();
+        String limpio = ESPACIOS.matcher(salida).replaceAll(" ").strip();
+        // Si lo quitado era todo lo que seguia a «:», no queda el signo colgando.
+        return limpio.endsWith(":") && !plano.stripTrailing().endsWith(":")
+                ? limpio.substring(0, limpio.length() - 1).stripTrailing()
+                : limpio;
     }
 
     private String dibujable(int c) {

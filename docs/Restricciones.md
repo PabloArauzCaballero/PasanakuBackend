@@ -2132,7 +2132,9 @@ RETURNS JSONB AS $$
                WHERE x.tarifario_id = t.id AND x.activo ORDER BY x.hecho_generador_id, x.orden_aplicacion) c
         LEFT JOIN tarifas.politica_redondeo p ON p.id = c.politica_redondeo_id), '[]'::jsonb),
     'impuestos', COALESCE((
-      SELECT jsonb_agg(jsonb_build_object('codigo', i.codigo, 'alicuota', i.alicuota, 'desde', i.vigente_desde, 'hasta', i.vigente_hasta)
+      SELECT jsonb_agg(jsonb_build_object('codigo', i.codigo, 'alicuota', i.alicuota, 'metodo', i.tipo_calculo,
+                                          'por_tipo', i.segun_tipo_calculo,
+                                          'desde', i.vigente_desde, 'hasta', i.vigente_hasta)
                        ORDER BY i.codigo, i.vigente_desde)
         FROM catalogo.impuesto i WHERE i.codigo IN ('IVA', 'IT')), '[]'::jsonb))
     FROM catalogo.tarifario t WHERE t.id = p_tarifario;
@@ -2157,8 +2159,12 @@ CREATE OR REPLACE FUNCTION tarifas.fn_tar_precio(
   p_foto JSONB, p_hecho UUID, p_monto NUMERIC, p_momento TIMESTAMPTZ,
   OUT neto NUMERIC, OUT iva NUMERIC, OUT it NUMERIC, OUT cobrado NUMERIC)
 AS $$
-  SELECT n.neto, i.iva, i.it, r.comision + tarifas.fn_tar_redondear(r.comision * i.iva, 0.01, 'BANCARIO')
-                                         + tarifas.fn_tar_redondear(r.comision * i.it, 0.01, 'BANCARIO')
+  -- La misma cuenta de ImpuestosDelImporte.sumadosA. La de siempre suma cada impuesto sobre la comision con redondeo bancario. Desde
+  -- que una version vigente enciende `por_tipo`: «por dentro» sobre lo facturado, «por fuera» sobre el neto, mitad hacia arriba. Unos
+  -- precios avisados sin `por_tipo` se leen como la de siempre.
+  SELECT n.neto, i.iva, i.it,
+         r.comision + tarifas.fn_tar_redondear((CASE WHEN i.iva_dentro THEN b2.facturado ELSE r.comision END) * i.iva, 0.01, m.redondeo)
+                    + tarifas.fn_tar_redondear((CASE WHEN i.it_dentro THEN b2.facturado ELSE r.comision END) * i.it, 0.01, m.redondeo)
     FROM (SELECT 1) uno
     LEFT JOIN jsonb_to_recordset(p_foto -> 'conceptos') AS c(
            hecho UUID, metodo TEXT, fijo NUMERIC, porcentual NUMERIC, piso NUMERIC, techo NUMERIC, incluye BOOLEAN,
@@ -2184,11 +2190,23 @@ AS $$
     CROSS JOIN LATERAL (SELECT CASE WHEN b.bruto IS NOT NULL THEN LEAST(GREATEST(b.bruto, v.piso), v.techo) END AS neto) n
     CROSS JOIN LATERAL (
       SELECT COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IVA' AND c.gravado_iva), 0) AS iva,
-             COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IT' AND c.gravado_it), 0) AS it
-        FROM jsonb_to_recordset(p_foto -> 'impuestos') AS x(codigo TEXT, alicuota NUMERIC, desde DATE, hasta DATE)
-       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'UTC')::date
-         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'UTC')::date)) i
-    CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r;
+             COALESCE(sum(x.alicuota) FILTER (WHERE x.codigo = 'IT' AND c.gravado_it), 0) AS it,
+             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IVA'), false)
+               AND COALESCE(bool_or(x.por_tipo), false) AS iva_dentro,
+             COALESCE(bool_or(x.metodo = 'INCLUIDO_EN_PRECIO') FILTER (WHERE x.codigo = 'IT'), false)
+               AND COALESCE(bool_or(x.por_tipo), false) AS it_dentro,
+             COALESCE(bool_or(x.por_tipo), false) AS por_tipo
+        FROM jsonb_to_recordset(p_foto -> 'impuestos')
+             AS x(codigo TEXT, alicuota NUMERIC, metodo TEXT, por_tipo BOOLEAN, desde DATE, hasta DATE)
+       WHERE NOT c.incluye AND x.desde <= (p_momento AT TIME ZONE 'America/La_Paz')::date
+         AND (x.hasta IS NULL OR x.hasta >= (p_momento AT TIME ZONE 'America/La_Paz')::date)) i
+    CROSS JOIN LATERAL (SELECT tarifas.fn_tar_redondear(n.neto, c.unidad, c.modo) AS comision) r
+    CROSS JOIN LATERAL (
+      SELECT round(r.comision
+                   * (1 + CASE WHEN i.iva_dentro THEN 0 ELSE i.iva END + CASE WHEN i.it_dentro THEN 0 ELSE i.it END)
+                   / (1 - CASE WHEN i.iva_dentro THEN i.iva ELSE 0 END - CASE WHEN i.it_dentro THEN i.it ELSE 0 END), 12)
+             AS facturado) b2
+    CROSS JOIN LATERAL (SELECT CASE WHEN i.por_tipo THEN 'MAS_CERCANO' ELSE 'BANCARIO' END AS redondeo) m;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
 
 -- Los importes y los momentos que alcanza con mirar para comparar dos versiones. El precio es lineal por tramos: los bordes de cada
@@ -2220,12 +2238,12 @@ RETURNS TABLE (hecho UUID, monto NUMERIC, cuando TIMESTAMPTZ) AS $$
     SELECT p_desde AS cuando
     UNION SELECT v.rige_desde FROM valor v WHERE v.rige_desde > p_desde
     UNION SELECT v.rige_hasta FROM valor v WHERE v.rige_hasta > p_desde
-    -- Un impuesto rige por dia, en UTC como en el servicio: el dia en que empieza y el siguiente al ultimo.
-    UNION SELECT b.dia AT TIME ZONE 'UTC'
+    -- Un impuesto rige por dia de Bolivia, como en el servicio: el dia en que empieza y el siguiente al ultimo.
+    UNION SELECT b.dia AT TIME ZONE 'America/La_Paz'
             FROM (VALUES (p_una), (p_otra)) AS f(foto)
            CROSS JOIN LATERAL jsonb_to_recordset(f.foto -> 'impuestos') AS i(desde DATE, hasta DATE)
            CROSS JOIN LATERAL (VALUES (i.desde::timestamp), ((i.hasta + 1)::timestamp)) AS b(dia)
-           WHERE b.dia AT TIME ZONE 'UTC' > p_desde
+           WHERE b.dia AT TIME ZONE 'America/La_Paz' > p_desde
   )
   SELECT i.hecho, i.monto, m.cuando FROM importe i CROSS JOIN momento m;
 $$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
@@ -6135,6 +6153,10 @@ BEGIN
                   WHERE t.id = NEW.transaccion_original_id AND t.moneda = NEW.moneda) THEN
     RAISE EXCEPTION 'R-BIL-51: la devolucion no va en la moneda del movimiento %', NEW.transaccion_original_id;
   END IF;
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+              WHERE t.id = NEW.transaccion_original_id AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%') THEN
+    RAISE EXCEPTION 'R-BIL-51: lo que entro a la persona por el reverso de una cuota no se vuelve a devolver';
+  END IF;
   IF nucleo_financiero.fn_bil_devuelto_al_cierre(NEW.transaccion_original_id) THEN
     RAISE EXCEPTION 'R-BIL-51: el movimiento % ya se devolvio al terminar su grupo', NEW.transaccion_original_id;
   END IF;
@@ -6153,6 +6175,14 @@ CREATE TRIGGER tg_devolucion_de_movimiento_sin_pasarse
 -- una tiene su propia unicidad (por beneficiario, y R-BIL-50).
 CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen() RETURNS trigger AS $$
 BEGIN
+  -- La segunda transaccion del reverso de una cuota por QR: no devuelve otra vez el movimiento, pasa al saldo de la persona lo
+  -- que ese reverso dejo en la custodia. Solo vale con el reverso de ESE cobro, por ese importe, y la clave es unica.
+  IF NEW.tipo = 'DEVOLUCION' AND NEW.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%'
+     AND EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                  WHERE d.transaccion_original_id = substring(NEW.clave_idempotencia FROM 25)::uuid AND d.via = 'REVERSO'
+                    AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
+    RETURN NULL;
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
                   WHERE d.transaccion_id = NEW.id AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
     RAISE EXCEPTION 'R-BIL-51: la devolucion % no dice de que movimiento sale', NEW.id;
@@ -6177,6 +6207,7 @@ CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
         + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
             WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
               AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND NOT (t.tipo = 'DEVOLUCION' AND t.clave_idempotencia LIKE 'reverso-de-cuota-por-qr:%')
               AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_de_mas() FROM PUBLIC;

@@ -4319,6 +4319,7 @@ COMMENT ON COLUMN catalogo.impuesto.codigo IS '[NEGOCIO] Código mnemotécnico o
 COMMENT ON COLUMN catalogo.impuesto.nombre IS '[NEGOCIO] Nombre descriptivo de la entidad para visualización y referencia en el sistema. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.alicuota IS '[NEGOCIO] Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %. [SISTEMA] decimal(6,4), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.tipo_calculo IS '[NEGOCIO] Atributo que representa tipo calculo en el modelo de `impuesto`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN catalogo.impuesto.segun_tipo_calculo IS '[NEGOCIO] Atributo que representa segun tipo calculo en el modelo de `impuesto`. [SISTEMA] boolean, opcional.';
 COMMENT ON COLUMN catalogo.impuesto.base_legal IS '[NEGOCIO] Atributo que representa base legal en el modelo de `impuesto`. [SISTEMA] varchar(120), obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.vigente_desde IS '[NEGOCIO] Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. [SISTEMA] date, obligatoria (NOT NULL).';
 COMMENT ON COLUMN catalogo.impuesto.vigente_hasta IS '[NEGOCIO] Hasta cuándo rigió esta versión; vacía mientras sigue vigente. [SISTEMA] date, opcional.';
@@ -4409,6 +4410,7 @@ COMMENT ON COLUMN tarifas.nota_credito_debito.devolucion_comision_id IS '[NEGOCI
 COMMENT ON COLUMN tarifas.nota_credito_debito.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(8), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.nota_credito_debito.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(200), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.nota_credito_debito.monto IS '[NEGOCIO] Importe monetario principal de la transacción o concepto financiero. [SISTEMA] decimal(12,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN tarifas.nota_credito_debito.monto_iva IS '[NEGOCIO] Importe monetario correspondiente a iva en `nota_credito_debito`. [SISTEMA] decimal(12,2), opcional, sensibilidad FINANCIERO.';
 COMMENT ON COLUMN tarifas.nota_credito_debito.cuf IS '[NEGOCIO] Atributo que representa cuf en el modelo de `nota_credito_debito`. [SISTEMA] varchar(80), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.nota_credito_debito.fecha_emision IS '[NEGOCIO] Marca temporal o fecha de emision en `nota_credito_debito`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.nota_credito_debito.estado_fiscal IS '[NEGOCIO] Atributo que representa estado fiscal en el modelo de `nota_credito_debito`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';

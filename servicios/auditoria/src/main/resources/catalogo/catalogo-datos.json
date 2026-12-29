@@ -48,7 +48,7 @@
    "descripcion": "Catálogos compartidos: todos los servicios los consultan y solo su dueño declarado los escribe (ADR-029).",
    "tablas": 8,
    "tablasDeNegocio": 8,
-   "columnas": 83,
+   "columnas": 84,
    "relaciones": 6,
    "appendOnly": 0,
    "conDatosPersonales": 1
@@ -211,7 +211,7 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 35,
    "tablasDeNegocio": 28,
-   "columnas": 403,
+   "columnas": 404,
    "relaciones": 66,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -12171,6 +12171,16 @@
      "negocio": "Atributo que representa tipo calculo en el modelo de impuesto.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "segun_tipo_calculo",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa segun tipo calculo en el modelo de impuesto.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -114748,6 +114758,16 @@
      "sensibilidad": "FINANCIERO"
     },
     {
+     "nombre": "monto_iva",
+     "tipo": "DECIMAL(12,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Importe monetario correspondiente a iva en nota_credito_debito.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(12,2), opcional, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
      "nombre": "cuf",
      "tipo": "VARCHAR(80)",
      "nulable": false,
@@ -114806,7 +114826,7 @@
    "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de devolucion_comision, factura_electronica. Reglas nombradas: uq_nota_cuf.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 1,
+    "financieros": 2,
     "secretos": 0,
     "derivados": 0
    },

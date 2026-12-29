@@ -73,6 +73,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'Registro de pagos que tuvieron que devolverse. Si un banco rechazó una transferencia o un usuario pagó dos veces por error, aquí se comprueba que el dinero haya sido devuelto íntegramente a su legítimo dueño sin cobrar comisiones indebidas.',
     },
+    '/operacion/reembolsos-por-devolver': {
+      sistemas:
+        'Reembolsos aprobados que el libro todavía no confirmó (CU-19), del más viejo al más nuevo: `GET /pagos/reembolsos/por-devolver` de aportes, por cursor. Son los que cuenta ALR-75. Solo lectura, con `TESORERIA_OPERAR` o `AUDITORIA_LEER`.',
+      negocio:
+        'Lo que ya aprobamos devolver y todavía no llegó a la persona, con los días que lleva esperando. Normalmente se vacía sola; lo que quede acá hay que revisarlo.',
+    },
     '/operacion/repartos': {
       sistemas:
         'Pagos pendientes de grupos que terminaron y grupos que no cerraron en cero (CU-215). Lee `listarRepartosPorRevisar` y `listarCierresPorRevisar`; el pago lo hace un trabajo programado de `nucleo-financiero`, en orden y con su asiento. Solo lectura, con permiso `TESORERIA_OPERAR` y rastro de la consulta.',

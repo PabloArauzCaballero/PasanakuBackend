@@ -33,6 +33,8 @@
 #   AP-CU32-02  SERVICIO_FISCAL_CAIDO  · se emite offline bajo evento significativo
 #   AP-CU32-03  DOCUMENTO_RECHAZADO    · el servicio de impuestos rechazo el envio
 #   AP-CU32-04  FACTURA_YA_EMITIDA     · un devengo, una factura (R-TAR-09)
+#   AP-CU32-05  IVA_NO_COINCIDE        · el IVA informado no es el que calcula el servidor para esa fecha
+#   AP-CU32-06  SIN_IMPUESTOS_DE_ESA_FECHA · el catalogo no tiene impuestos para la fecha: no se contesta cero
 #
 # CU-33 · Devolver comision y emitir nota de credito
 #   AP-CU33-01  EXCEDE_LO_COBRADO      · contra lo YA devuelto, no contra lo cobrado
@@ -80,19 +82,25 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 7.0.0
+  version: 8.0.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    8.0.0 (2026-12-28) · INCOMPATIBLE: EL IVA LO CALCULA EL SERVIDOR, con lo que regia en la fecha en que nacio la comision.
+    `emitirFactura`: `montoIva` pasa a opcional y, si viene y no coincide, 422 AP-CU32-05 (antes se aceptaba). Nueva
+    `calcularImpuestos` (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con la cuenta de esa fecha.
+    Los importes son los de siempre mientras `catalogo.impuesto.segun_tipo_calculo` no encienda otra cuenta desde una fecha.
+    El IVA de una nota de credito es la parte proporcional del IVA de la factura que corrige.
+    Consumidores del monorepo al 2026-12-29: ningun servicio, el backoffice, la web ni la app llaman a `emitirFactura`; lo enviaban
+    las colecciones de Postman generadas, que ya no mandan `montoIva`. Un consumidor nuevo no lo manda.
 
     7.0.0 (2026-12-28) · INCOMPATIBLE (decision D-2 del dueno): se retira `publicarTarifario` (`POST /tarifas/tarifarios`). Un
     tarifario se propone (`proponerTarifario`) y otra persona lo publica (`publicarPropuestaDeTarifario`) o lo devuelve con motivo
     (`devolverPropuestaDeTarifario`); quien propuso no decide (422 AP-CU34-11) y nada propuesto rige. Poner en vigencia lo hace otra
     persona que quien publico (422 AP-CU34-09). Los parametros los propone quien tiene TARIFARIO_ADMINISTRAR y los decide
     TARIFARIO_PARAMETRO_DECIDIR. ORDEN DE DESPLIEGUE: esquema y semilla, tarifas, backoffice.
-
-
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
     `listarDevolucionesPendientes` suma `reclamoId`, opcional.
 
@@ -311,6 +319,32 @@ paths:
                   aceptada: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+
+  /facturas/impuestos:
+    get:
+      operationId: calcularImpuestos           # CU-32 (condicion 155)
+      summary: Los impuestos de un importe en una fecha
+      description: >-
+        La UNICA cuenta de impuestos de la plataforma: quien factura otra cosa (publicidad, el ERP) la consulta y no hace la suya. Usa
+        la alicuota y la cuenta que regian en `fecha`. En una comision va la fecha de la comision. La de siempre toma cada
+        impuesto por separado (redondeo bancario) y lo saca del importe o lo suma. Solo desde que el catalogo la encienda rige por
+        `tipo_calculo`: INCLUIDO_EN_PRECIO sobre el total facturado, SOBRE_PRECIO sobre el neto. No guarda nada. Exige FACTURA_EMITIR o la identidad de servicio SERVICIO_PUBLICIDAD o SERVICIO_ERP.
+      parameters:
+        - { name: fecha, in: query, required: true, schema: { type: string, format: date } }
+        - { name: monto, in: query, required: true, schema: { type: string, pattern: '^\d{1,12}\.\d{2}$' } }
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
+        - name: incluidos
+          in: query
+          required: true
+          description: true si el importe ya los contiene; false si es el neto y hay que sumarlos
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: El neto, el total y cada impuesto; siempre suman
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImpuestosDeUnImporte' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }   # AP-CU32-06 sin impuestos para esa fecha
 
   /facturas:
     post:
@@ -1076,11 +1110,32 @@ components:
     EntradaFactura:
       type: object
       additionalProperties: false
-      required: [devengoId, montoIva]
+      required: [devengoId]
       properties:
         devengoId: { type: string, format: uuid }
-        montoIva:  { $ref: '#/components/schemas/Dinero' }
+        montoIva:
+          $ref: '#/components/schemas/Dinero'
+          description: Opcional. Lo calcula el servidor; si viene y no coincide, 422 AP-CU32-05
+          x-omitir-en-ejemplo: true
         urlPdf:    { type: [string, 'null'] }
+    ImpuestosDeUnImporte:
+      type: object
+      additionalProperties: false
+      required: [neto, total, impuestos]
+      properties:
+        neto:  { $ref: '#/components/schemas/Dinero' }
+        total: { $ref: '#/components/schemas/Dinero' }
+        impuestos: { type: array, items: { $ref: '#/components/schemas/ImpuestoDelImporte' } }
+    ImpuestoDelImporte:
+      type: object
+      additionalProperties: false
+      required: [impuestoId, codigo, alicuota, metodo, monto]
+      properties:
+        impuestoId: { type: string, format: uuid, description: La version del catalogo que se uso }
+        codigo:     { type: string, maxLength: 15 }
+        alicuota:   { type: string, description: 'Fraccion: 0.1300 es 13 %' }
+        metodo:     { type: string, enum: [INCLUIDO_EN_PRECIO, SOBRE_PRECIO] }
+        monto:      { $ref: '#/components/schemas/Dinero' }
     SalidaFactura:
       type: object
       additionalProperties: false

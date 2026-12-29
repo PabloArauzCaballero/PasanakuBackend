@@ -1,0 +1,65 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarReembolsosPorDevolver",
+  "metodo": "get",
+  "ruta": "/pagos/reembolsos/por-devolver",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "2275f4f4-41fd-44d2-8388-b026647339c6",
+            "pagoId": "0ef24655-4a41-4473-84b3-b22659343ac8",
+            "canal": "canal",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "aprobadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "202adfee-faec-4ec6-8ac6-a1281b175eb4"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "202adfee-faec-4ec6-8ac6-a1281b175eb4"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "reembolsoId": "2275f4f4-41fd-44d2-8388-b026647339c6",
+            "pagoId": "0ef24655-4a41-4473-84b3-b22659343ac8",
+            "canal": "canal",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "motivo": "motivo",
+            "aprobadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "202adfee-faec-4ec6-8ac6-a1281b175eb4"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU19-01",
+        "mensaje": "Pago no reembolsable",
+        "detalle": {},
+        "trazaId": "traza-listarReembolsosPorDevolver-rechazo"
+      }
+    }
+  }
+}

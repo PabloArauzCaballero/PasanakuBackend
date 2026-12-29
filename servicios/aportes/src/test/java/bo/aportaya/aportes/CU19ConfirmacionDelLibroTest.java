@@ -7,14 +7,19 @@ import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre;
 import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre.ReembolsoAplicado;
 import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre.ReembolsoRechazado;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
+import bo.aportaya.aportes.aplicacion.ReembolsosPorDevolver;
+import bo.aportaya.aportes.dominio.PorDevolver;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReembolsosPorDevolverRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.util.List;
 import java.util.Optional;
@@ -163,5 +168,36 @@ class CU19ConfirmacionDelLibroTest extends BaseDeAportes {
             }
         }
         assertThat(hechas).isEqualTo(1);
+    }
+
+    private List<PorDevolver> porDevolverDe(java.time.OffsetDateTime desde, UUID desdeId) {
+        var tesorero = ContextoSesion.de(
+                fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
+        var lista = new ReembolsosPorDevolver(new Datos(dsl), new ReembolsosPorDevolverRepositorio());
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_aportes");
+            return lista.listar(desde, desdeId, 100, tesorero).items();
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: la lista por devolver muestra lo aprobado sin confirmar, una sola vez, y lo suelta al confirmarse")
+    void porDevolver() {
+        aprobado();
+
+        var antes = porDevolverDe(null, null).stream()
+                .filter(f -> f.reembolsoId().equals(reembolso))
+                .toList();
+        assertThat(antes).hasSize(1);
+        assertThat(antes.get(0).monto()).isEqualByComparingTo("40.00");
+        assertThat(antes.get(0).pagoId()).isEqualTo(pago);
+        assertThat(porDevolverDe(antes.get(0).aprobadoEn(), reembolso))
+                .as("desde el cursor no se repite")
+                .noneMatch(f -> f.reembolsoId().equals(reembolso));
+
+        confirma(UUID.randomUUID());
+
+        assertThat(porDevolverDe(null, null)).noneMatch(f -> f.reembolsoId().equals(reembolso));
     }
 }

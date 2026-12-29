@@ -449,6 +449,7 @@ package "Impuestos y facturacion electronica" {
     - nombre: String
     - alicuota: Decimal
     - tipoCalculo: String <<SOBRE_PRECIO | INCLUIDO_EN_PRECIO>>
+    - segunTipoCalculo: Boolean
     - baseLegal: String
     - cuentaContableId: UUID <<M3>>
     - vigenteDesde: Date
@@ -530,6 +531,7 @@ package "Impuestos y facturacion electronica" {
     - tipo: String <<CREDITO | DEBITO>>
     - motivo: String
     - monto: Decimal
+    - montoIva: Decimal
     - cuf: String
     - fechaEmision: DateTime
     - estadoFiscal: String
@@ -996,6 +998,7 @@ entity "impuesto" as impuesto {
   nombre : VARCHAR(80)
   alicuota : DECIMAL(6,4)
   tipo_calculo : VARCHAR(20) <<CK>>
+  segun_tipo_calculo : BOOLEAN <<NULL>>
   base_legal : VARCHAR(120)
   vigente_desde : DATE
   vigente_hasta : DATE <<NULL>>
@@ -1094,6 +1097,7 @@ entity "nota_credito_debito" as notacd {
   tipo : VARCHAR(8) <<CK>>
   motivo : VARCHAR(200)
   monto : DECIMAL(12,2)
+  monto_iva : DECIMAL(12,2) <<NULL>>
   cuf : VARCHAR(80)
   fecha_emision : TIMESTAMPTZ
   estado_fiscal : VARCHAR(20) <<CK>>

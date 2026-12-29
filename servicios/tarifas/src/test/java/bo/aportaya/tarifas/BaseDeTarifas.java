@@ -83,6 +83,7 @@ abstract class BaseDeTarifas {
         var cotizaciones = new CotizacionRepositorio();
         var devengos = new DevengoRepositorio();
         var devoluciones = new DevolucionRepositorio();
+        var impuestosDeLaComision = new bo.aportaya.tarifas.aplicacion.ImpuestosDeLaComision(tarifarios, devengos);
 
         cotizacionCU = new CU30CotizarComision(
                 datos,
@@ -102,6 +103,7 @@ abstract class BaseDeTarifas {
                 devengos,
                 cotizaciones,
                 tarifarios,
+                impuestosDeLaComision,
                 outbox,
                 Reloj.delSistema(),
                 INTENTOS_ANTES_DE_INCOBRABLE,
@@ -111,6 +113,7 @@ abstract class BaseDeTarifas {
                 new FacturaRepositorio(),
                 devengos,
                 servicioFiscal,
+                impuestosDeLaComision,
                 outbox,
                 Reloj.delSistema(),
                 NIT_EMISOR,

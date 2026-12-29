@@ -267,6 +267,8 @@ class FixturaDeTarifas {
             {"tarifas", "segmento_comercial"},
             {"tarifas", "evento_dominio"},
             {"tarifas", "evento_consumido"},
+            // El detalle del impuesto de cada devengo apunta al catalogo: va antes.
+            {"tarifas", "calculo_impuesto"},
             {"catalogo", "impuesto"}
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name(tabla[0], tabla[1])))

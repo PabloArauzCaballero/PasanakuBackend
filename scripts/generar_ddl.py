@@ -109,6 +109,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-29 · condicion 155: si esa version del impuesto se calcula por su tipo_calculo. NULL en las de antes: la cuenta de siempre.
+    ("impuesto", "segun_tipo_calculo"),
+    # 2026-12-28 · CU-33: el IVA de la nota de credito, proporcional al de su factura. NULL en las de antes.
+    ("nota_credito_debito", "monto_iva"),
     # 2026-12-27 · CU-114: erp confirmo que la nota de credito entro. NULL en las de antes: ninguna se aprobo (nace apagado).
     ("cobro_de_factura_publicidad", "acreditada_en"),
     # 2026-12-27 · R-BIL-40: el reclamo de entrega de una compra. NULL en las de antes: ninguna tenia uno.

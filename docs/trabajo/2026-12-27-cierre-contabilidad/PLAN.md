@@ -34,3 +34,16 @@
 |---|---|---|
 | Ramas viejas con choques en esquema y contratos | Regresión silenciosa | Unir de a una, regenerar y correr las suites |
 | Android, iOS y teléfono real | No se pueden probar acá | BLOQUEADO con quién lo destraba |
+
+## H4 — Octava tanda (pedido de la coordinadora, 2026-12-28)
+**CA:** Dado el código ya escrito que no entró, cuando se trae a esta rama, entonces compila, sus pruebas pasan y los interruptores siguen apagados.
+**DoD:** suites dirigidas de los módulos tocados, `contractTest` y `scripts/verificar_*.py` en verde. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | IVA calculado por el servidor | Un IVA distinto del calculado se rechaza | `tarifas:test/webTest/integrationTest`, `contractTest` | HECHO (`93fc5c987`) |
+| H4.S1.M2 | Reembolsos aprobados sin devolver: lista, pantalla y alarma | Un reembolso aprobado sin confirmar se ve en la lista y sale al confirmarse | `aportes:integrationTest`, `contractTest` | HECHO |
+| H4.S1.M3 | La cuota por QR reembolsada o reversada vuelve al saldo (apagado) | Con el interruptor encendido en prueba, se acredita una sola vez | `nucleo-financiero:integrationTest` dirigido | HECHO |
+| H4.S1.M4 | Unir la séptima aprobada (`ed537ea0e`) | La rama la contiene y los módulos tocados pasan | suites dirigidas | HECHO (`6838ef0d9`) |
+| H4.S1.M5 | Reintentar un reembolso ya pagado repite la confirmación sin mover dinero | Un pedido nuevo repite el aviso; la reentrega no | `CUConsumoDeReembolsosTest`, `CUReembolsoDeRecargoTest` | HECHO |
+| H4.S1.M6 | Extracto: corte el primer día, concepto en otro alfabeto, lista cortada con servidor anterior | Los tres tienen prueba | `flutter test`, `comun-documentos:test` | HECHO |
