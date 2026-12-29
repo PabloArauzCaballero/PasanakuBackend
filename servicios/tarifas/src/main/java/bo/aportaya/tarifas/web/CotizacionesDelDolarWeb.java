@@ -67,7 +67,9 @@ class CotizacionesDelDolarWeb {
                 Optional.ofNullable(cuerpo.getCorrige())
                         .map(c -> new Correccion(
                                 c.getCotizacionId(), c.getMotivo().strip())));
-        return contrato(cargar.comparada(cargar.solicitar(pedido, clave, ctx), ctx), ctx.usuarioId());
+        return contrato(
+                cargar.comparada(cargar.solicitar(pedido, cargar.diasEsperando(pedido), clave, ctx), ctx),
+                ctx.usuarioId());
     }
 
     bo.aportaya.tarifas.web.generado.modelo.CotizacionManual autorizar(UUID id, String motivo) {

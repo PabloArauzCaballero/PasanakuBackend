@@ -46,6 +46,12 @@ public class PonerAlDiaOperacionesUif {
     private final int porPagina;
     private final int paginasPorCorrida;
 
+    /**
+     * Desde que carga de cotizaciones falta mirar si hay que volver a medir. Vive en memoria: al arrancar se mira todo una vez, asi
+     * ninguna correccion se pierde; despues solo lo cargado desde la ultima pasada completa, con el margen hacia atras.
+     */
+    private volatile OffsetDateTime revisadoHasta;
+
     public PonerAlDiaOperacionesUif(
             Datos datos,
             TransactionTemplate transaccion,
@@ -120,8 +126,11 @@ public class PonerAlDiaOperacionesUif {
     private Correcciones volverAMedir(ContextoSesion ctx) {
         int operaciones = 0;
         int fallidas = 0;
-        for (UUID titular : leer(
-                ctx, dsl -> correcciones.titularesPorCorregir(dsl, vigenciaEnDias, porPagina * paginasPorCorrida))) {
+        OffsetDateTime inicio = reloj.ahora().atOffset(ZoneOffset.UTC);
+        int tope = porPagina * paginasPorCorrida;
+        List<UUID> titulares =
+                leer(ctx, dsl -> correcciones.titularesPorCorregir(dsl, vigenciaEnDias, revisadoHasta, tope));
+        for (UUID titular : titulares) {
             try {
                 operaciones += transaccion.execute(t -> motor.corregir(titular, ctx));
             } catch (RuntimeException noSePudo) {
@@ -130,6 +139,11 @@ public class PonerAlDiaOperacionesUif {
                         noSePudo.getClass().getSimpleName());
                 fallidas++;
             }
+        }
+        // Con alguna fallida o con mas de las que entran, la marca no avanza: la proxima corrida las vuelve a
+        // encontrar.
+        if (fallidas == 0 && titulares.size() < tope) {
+            revisadoHasta = inicio.minus(margen);
         }
         return new Correcciones(operaciones, fallidas);
     }

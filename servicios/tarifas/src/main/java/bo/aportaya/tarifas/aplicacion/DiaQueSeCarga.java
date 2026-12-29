@@ -8,6 +8,8 @@ import bo.aportaya.tarifas.dominio.puertos.DiasSinCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionManualRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import java.time.LocalDate;
+import java.util.Optional;
+import java.util.Set;
 import org.jooq.DSLContext;
 
 /**
@@ -39,13 +41,18 @@ final class DiaQueSeCarga {
         this.vigenciaEnDias = vigenciaEnDias;
     }
 
-    void exigirQueSeCargue(DSLContext dsl, LocalDate dia) {
+    /** Lo que hay que preguntarle a cumplimiento por ese dia, antes de abrir la transaccion. Uno reciente no pregunta. */
+    Optional<Set<LocalDate>> esperando(LocalDate dia) {
+        return dia.isBefore(reloj.hoy().minusDays(vigenciaEnDias)) ? sinCotizacion.pendientes() : Optional.empty();
+    }
+
+    void exigirQueSeCargue(DSLContext dsl, LocalDate dia, Optional<Set<LocalDate>> esperando) {
         LocalDate hoy = reloj.hoy();
         if (dia.isAfter(hoy)) {
             throw new ErrorDeNegocio(FECHA_NO_ADMITIDA, "No se carga la cotizacion de un dia que todavia no llego.");
         }
         if (dia.isBefore(hoy.minusDays(vigenciaEnDias))) {
-            exigirOperacionesEsperando(dia);
+            exigirOperacionesEsperando(dia, esperando);
         }
         exigirSinOficial(dsl, dia);
         exigirSinAutorizada(dsl, dia);
@@ -65,12 +72,9 @@ final class DiaQueSeCarga {
         }
     }
 
-    private void exigirOperacionesEsperando(LocalDate dia) {
-        var pendientes = sinCotizacion
-                .pendientes()
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        FECHA_NO_ADMITIDA,
-                        "No se pudo comprobar si ese dia tiene operaciones esperando. Proba de nuevo."));
+    private void exigirOperacionesEsperando(LocalDate dia, Optional<Set<LocalDate>> esperando) {
+        var pendientes = esperando.orElseThrow(() -> new ErrorDeNegocio(
+                FECHA_NO_ADMITIDA, "No se pudo comprobar si ese dia tiene operaciones esperando. Proba de nuevo."));
         if (!pendientes.contains(dia)) {
             throw new ErrorDeNegocio(
                     FECHA_NO_ADMITIDA,

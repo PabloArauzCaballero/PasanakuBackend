@@ -2,7 +2,7 @@
   "consumidor": "tarifas",
   "productor": "cumplimiento",
   "version": 1,
-  "estado": "Consumidor probado contra un doble (DiasSinCotizacionPorHttpTest); el productor, por las pruebas web de cumplimiento. Sin probar los dos servicios juntos.",
+  "estado": "Consumidor probado contra un doble (DiasSinCotizacionPorHttpTest); el productor, DiasSinCotizacionPactoWebTest. Sin probar los dos servicios juntos.",
   "descripcion": "contarOperacionesSinCotizacion. Para cargar a mano la cotizacion de un dia mas viejo que la vigencia, tarifas necesita saber si ese dia tiene operaciones esperando. Sin respuesta valida no se carga.",
   "identidades": {
     "PERSONA_DE_TESORERIA": "Authorization: Bearer <token de quien pide la carga>, con TESORERIA_OPERAR; sin el permiso, 403"

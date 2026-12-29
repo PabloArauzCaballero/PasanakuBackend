@@ -137,7 +137,7 @@ class CotizacionesDelDolarWebTest {
     @Test
     @DisplayName("Correcto · pedir contesta 201 con el valor como cadena decimal")
     void pide() throws Exception {
-        when(cargar.solicitar(any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
+        when(cargar.solicitar(any(), any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
         pedir(tesoreria(Sesiones.USUARIO), CUERPO)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.bolivianosPorDolar").value("6.970000"))
@@ -147,13 +147,14 @@ class CotizacionesDelDolarWebTest {
     @Test
     @DisplayName("Correcto e inválido · la correccion viaja con su motivo; sin motivo, o corto, 400")
     void pideCorregir() throws Exception {
-        when(cargar.solicitar(any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
+        when(cargar.solicitar(any(), any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
         String corrige =
                 CUERPO.replace("}", ",\"corrige\":{\"cotizacionId\":\"" + ID + "\",\"motivo\":\"Se corrio la coma\"}}");
         pedir(tesoreria(Sesiones.USUARIO), corrige).andExpect(status().isCreated());
         verify(cargar)
                 .solicitar(
                         argThat(p -> p.corrige().equals(Optional.of(new Correccion(ID, "Se corrio la coma")))),
+                        any(),
                         any(),
                         any());
         pedir(tesoreria(Sesiones.USUARIO), corrige.replace("Se corrio la coma", "corta"))
@@ -171,7 +172,7 @@ class CotizacionesDelDolarWebTest {
                 CUERPO.replace("{\"fecha\"", "{\"pedidaPor\":\"" + ID + "\",\"fecha\""))) {
             pedir(tesoreria(Sesiones.USUARIO), malo).andExpect(status().isBadRequest());
         }
-        verify(cargar, never()).solicitar(any(), any(), any());
+        verify(cargar, never()).solicitar(any(), any(), any(), any());
     }
 
     @Test

@@ -32,7 +32,7 @@ public class MedicionCorregidaRepositorio {
                 FROM (SELECT DISTINCT t.fecha + g AS dia
                         FROM catalogo.tipo_cambio t CROSS JOIN generate_series(0, ?) g
                        WHERE t.moneda_origen = 'USD' AND t.moneda_destino = 'BOB' AND t.fuente IN ('BCB', 'MANUAL')
-                         AND t.reemplazado_en IS NULL) d
+                         AND t.reemplazado_en IS NULL AND t.cargado_en >= COALESCE(?::timestamptz, '-infinity')) d
                 CROSS JOIN LATERAL (
                   SELECT c.tipo_cambio FROM catalogo.tipo_cambio c
                    WHERE c.moneda_origen = 'USD' AND c.moneda_destino = 'BOB' AND c.fuente IN ('BCB', 'MANUAL')
@@ -44,12 +44,17 @@ public class MedicionCorregidaRepositorio {
                  AND o.tipo_cambio_aplicado <> rige.tipo_cambio)
             """;
 
-    /** Las personas con alguna, de la operacion mas vieja a la mas nueva. */
-    public List<UUID> titularesPorCorregir(DSLContext dsl, int vigenciaEnDias, int limite) {
+    /**
+     * Las personas con alguna, de la operacion mas vieja a la mas nueva.
+     *
+     * @param desde solo los dias que toca una cotizacion cargada desde entonces; nulo = todos
+     */
+    public List<UUID> titularesPorCorregir(DSLContext dsl, int vigenciaEnDias, OffsetDateTime desde, int limite) {
         return dsl.fetch(
                         POR_CORREGIR
                                 + "SELECT usuario_id FROM por_corregir GROUP BY usuario_id ORDER BY min(ocurrida_en), usuario_id LIMIT ?",
                         vigenciaEnDias,
+                        desde,
                         vigenciaEnDias,
                         limite)
                 .map(f -> f.get(0, UUID.class));
@@ -61,6 +66,7 @@ public class MedicionCorregidaRepositorio {
                         POR_CORREGIR
                                 + "SELECT * FROM por_corregir WHERE usuario_id = ? ORDER BY ocurrida_en, secuencia",
                         vigenciaEnDias,
+                        (OffsetDateTime) null,
                         vigenciaEnDias,
                         usuarioId)
                 .map(OperacionEvaluadaRepositorio::medida);
@@ -68,7 +74,11 @@ public class MedicionCorregidaRepositorio {
 
     /** Cuantas siguen con la medida vieja: se vuelven a medir en la proxima corrida. */
     public int porVolverAMedir(DSLContext dsl, int vigenciaEnDias) {
-        return dsl.fetchOne(POR_CORREGIR + "SELECT count(*)::int FROM por_corregir", vigenciaEnDias, vigenciaEnDias)
+        return dsl.fetchOne(
+                        POR_CORREGIR + "SELECT count(*)::int FROM por_corregir",
+                        vigenciaEnDias,
+                        (OffsetDateTime) null,
+                        vigenciaEnDias)
                 .get(0, Integer.class);
     }
 

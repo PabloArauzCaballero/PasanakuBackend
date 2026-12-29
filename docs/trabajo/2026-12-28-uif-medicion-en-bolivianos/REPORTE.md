@@ -19,6 +19,10 @@
 | H1.S2.M4 | #1217 cuenta y lista los registros nacidos después del reporte de su mes (R-UIF-24) | lectura de su carpeta (`fd136237f`): catálogo, `CU43RemitirReportes`, contrato | comprobado por lectura, sin ejecutar |
 | H1.S2.M5 | Un solo valor de vigencia, «provisorio» en pantalla y las correcciones de más de 30 días ya no se pierden | `tarifas` y `cumplimiento`, `yarn typecheck`, `lint`, `test:front` | 0 fallas |
 
+Retoques tras la aprobación: `tarifas` le pregunta a `cumplimiento` antes de abrir la transacción; lo revisado no se vuelve a leer;
+una medida en dólares no pasa a bolivianos sin cotización; el pacto se prueba también del lado de `cumplimiento`. Corrida dirigida de
+ambos servicios (cotización, barrido, pacto, formato) y verificadores: 0 fallas; no se repitieron las suites completas.
+
 Corridas de esta vuelta: `cumplimiento` `test` 76, `webTest` 167 e `integrationTest` completo 574 con 3 fallas de Kafka y 1 de una
 prueba nueva mal armada; arreglada, se repitió lo de cotización, UIF y CU-41/42 (65, 0 fallas). `tarifas` `test` 96,
 `integrationTest` 356, `webTest` 126, `contractTest` 1: 0 fallas. `verificar_*.py` y humo del esquema: sin fallas.
@@ -58,7 +62,8 @@ Salidas de Gradle y del backoffice de las corridas de arriba, en la máquina; no
   no contesta, ese día no se carga.
 - `cumplimiento` lee la vigencia de `TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS`, la misma de `tarifas`. La consulta previa la lleva
   escrita: si se cambia la variable, hay que cambiarla también ahí.
-- La búsqueda de lo que hay que volver a medir ya no se limita a lo cargado hace poco: su costo crece con la historia.
+- El trabajo que vuelve a medir mira toda la historia una vez al arrancar y después solo lo cargado desde su última pasada completa
+  (marca en memoria, por instancia). La cuenta de pendientes de la pantalla de control sigue mirando todo cuando alguien la consulta.
 - La unión con las otras ramas de la octava cambiará conteos (tablas, restricciones, tablas selladas del humo): hay que recalcularlos.
 
 ## Decisiones y ambigüedades

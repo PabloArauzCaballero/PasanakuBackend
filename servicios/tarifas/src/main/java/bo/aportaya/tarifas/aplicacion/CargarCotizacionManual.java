@@ -20,6 +20,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
@@ -100,8 +101,17 @@ public class CargarCotizacionManual {
                                 .toList()));
     }
 
+    /**
+     * Los dias con operaciones esperando, si hace falta saberlo para ese pedido. Se llama ANTES de {@link #solicitar}: a otro
+     * servicio no se le pregunta con una transaccion abierta.
+     */
+    public Optional<Set<LocalDate>> diasEsperando(Pedido pedido) {
+        return pedido.corrige().isPresent() ? Optional.empty() : dias.esperando(pedido.fecha());
+    }
+
     @Transactional
-    public CotizacionManual solicitar(Pedido pedido, UUID clave, ContextoSesion ctx) {
+    public CotizacionManual solicitar(
+            Pedido pedido, Optional<Set<LocalDate>> esperando, UUID clave, ContextoSesion ctx) {
         var nueva = new CotizacionManual(
                 UUID.randomUUID(),
                 pedido.fecha(),
@@ -125,7 +135,7 @@ public class CargarCotizacionManual {
             if (nueva.corrige().isPresent()) {
                 exigirQueCorrijaLaVigente(dsl, nueva);
             } else {
-                dias.exigirQueSeCargue(dsl, nueva.fecha());
+                dias.exigirQueSeCargue(dsl, nueva.fecha(), esperando);
             }
             if (manuales.agregar(dsl, nueva, clave)) {
                 return nueva;

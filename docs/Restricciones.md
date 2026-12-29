@@ -2793,7 +2793,7 @@ BEGIN
   IF NEW.estado = 'EVALUADA' AND NEW.moneda <> 'USD' AND NEW.cotizacion_id IS NULL THEN
     IF TG_OP = 'INSERT' THEN
       RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
-    ELSIF OLD.estado <> 'EVALUADA' OR OLD.cotizacion_id IS NOT NULL THEN
+    ELSIF OLD.estado <> 'EVALUADA' OR OLD.moneda = 'USD' OR OLD.cotizacion_id IS NOT NULL THEN
       RAISE EXCEPTION 'R-UIF-22: una operacion en otra moneda no se da por medida sin su cotizacion';
     END IF;
   END IF;

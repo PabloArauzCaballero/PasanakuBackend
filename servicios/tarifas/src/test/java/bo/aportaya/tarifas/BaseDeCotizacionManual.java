@@ -62,14 +62,14 @@ abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
     }
 
     protected CotizacionManual pedir(LocalDate fecha, String valor, UUID clave, ContextoSesion quien) {
-        return comoServicio(() -> cotizaciones.solicitar(
+        return solicitar(
                 new Pedido(fecha, new BigDecimal(valor), "Banco Central, boletin impreso", FUENTE, Optional.empty()),
                 clave,
-                quien));
+                quien);
     }
 
     protected CotizacionManual corregir(CotizacionManual cual, String valor, ContextoSesion quien) {
-        return comoServicio(() -> cotizaciones.solicitar(
+        return solicitar(
                 new Pedido(
                         cual.fecha(),
                         new BigDecimal(valor),
@@ -77,7 +77,13 @@ abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
                         FUENTE,
                         Optional.of(new Correccion(cual.id(), "Se habia corrido la coma"))),
                 UUID.randomUUID(),
-                quien));
+                quien);
+    }
+
+    /** Como la capa web: primero se pregunta, despues se abre la transaccion. */
+    private CotizacionManual solicitar(Pedido pedido, UUID clave, ContextoSesion quien) {
+        var dias = cotizaciones.diasEsperando(pedido);
+        return comoServicio(() -> cotizaciones.solicitar(pedido, dias, clave, quien));
     }
 
     protected CotizacionManual autorizar(UUID id, ContextoSesion quien) {
