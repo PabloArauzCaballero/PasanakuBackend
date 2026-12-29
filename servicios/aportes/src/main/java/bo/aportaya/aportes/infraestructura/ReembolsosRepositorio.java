@@ -16,13 +16,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReembolsosRepositorio {
 
-    /** El reembolso es append-only: manda el ultimo paso de su historial. SQL-SEGURO: literal, sin entrada interpolada. */
+    /** El reembolso es append-only: manda el ultimo paso; la confirmacion del libro no borra a quien aprobo. SQL-SEGURO: literal, sin entrada interpolada. */
     private static final String PAGINA =
             """
             WITH vigentes AS (
               SELECT r.id, r.pago_id, r.motivo, r.monto, r.solicitado_por, r.fecha_solicitud,
                      COALESCE(h.estado_nuevo, r.estado) AS estado,
-                     CASE WHEN h.id IS NULL THEN r.aprobado_por ELSE h.ejecutado_por END AS resuelto_por,
+                     CASE WHEN h.id IS NULL THEN r.aprobado_por
+                          WHEN h.estado_nuevo = 'EJECUTADO' THEN COALESCE(h.ejecutado_por,
+                               (SELECT a.ejecutado_por FROM aportes.historial_estado_reembolso a
+                                 WHERE a.reembolso_id = r.id AND a.estado_nuevo = 'APROBADO'), r.aprobado_por)
+                          ELSE h.ejecutado_por END AS resuelto_por,
                      CASE WHEN h.id IS NULL THEN r.fecha_ejecucion ELSE h.fecha_hora END AS resuelto_en,
                      h.motivo AS motivo_del_paso
                 FROM aportes.reembolso r

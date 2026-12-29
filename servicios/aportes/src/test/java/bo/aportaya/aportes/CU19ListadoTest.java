@@ -8,6 +8,7 @@ import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.aplicacion.ListarReembolsos;
 import bo.aportaya.aportes.dominio.ReembolsoPedido;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
@@ -107,6 +108,10 @@ class CU19ListadoTest extends BaseDeAportes {
         }
     }
 
+    private void confirmaElLibro(UUID reembolso) {
+        comoServicio(() -> new CierreDeAportesRepositorio().confirmar(dsl, reembolso, OffsetDateTime.now()));
+    }
+
     private static ReembolsoPedido uno(List<ReembolsoPedido> filas, UUID id) {
         return filas.stream()
                 .filter(f -> f.reembolsoId().equals(id))
@@ -149,7 +154,8 @@ class CU19ListadoTest extends BaseDeAportes {
         assertThat(p.resueltoEn()).isEmpty();
         assertThat(p.solicitadoPor()).isEqualTo(duena);
         var h = uno(filas, hecho);
-        assertThat(h.estado()).isEqualTo("EJECUTADO");
+        // Aprobado queda en camino: EJECUTADO recien cuando el libro confirma (753c1eb4f).
+        assertThat(h.estado()).isEqualTo("APROBADO");
         assertThat(h.resueltoPor()).contains(otra);
         assertThat(h.monto()).isEqualTo(Dinero.de("20.00", Moneda.BOB));
         assertThat(h.motivoRechazo()).isEmpty();
@@ -166,6 +172,12 @@ class CU19ListadoTest extends BaseDeAportes {
                 .extracting(ReembolsoPedido::estado)
                 .containsOnly("RECHAZADO");
         assertThat(rastros(contadora, duena)).as("queda a quien se miro").isPositive();
+
+        confirmaElLibro(hecho);
+        var confirmado = uno(todos(contadora, "EJECUTADO"), hecho);
+        assertThat(confirmado.resueltoPor())
+                .as("lo confirma el sistema, pero lo resolvio quien aprobo")
+                .contains(otra);
     }
 
     @Test
