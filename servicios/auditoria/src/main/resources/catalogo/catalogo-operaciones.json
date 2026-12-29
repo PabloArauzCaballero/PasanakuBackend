@@ -109800,6 +109800,12 @@
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -110051,6 +110057,12 @@
         "codigo": "AP-CU114-18",
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -110311,6 +110323,12 @@
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -110533,6 +110551,12 @@
         "codigo": "AP-CU114-18",
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -110777,6 +110801,12 @@
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -111019,6 +111049,12 @@
         "codigo": "AP-CU114-18",
         "http": null,
         "condicion": "APROBACION_APAGADA · erp todavia no cierra la cuenta anterior: no se aprueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-19",
+        "http": null,
+        "condicion": "FACTURA_CON_COMPROBANTE_FISCAL · sin nota fiscal no se corrige: la resuelve Contabilidad",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
