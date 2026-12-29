@@ -2,10 +2,15 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.Espera;
+import java.sql.Connection;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +75,41 @@ class CU13ReclamoDeCompraCarreraTest extends BaseDeReclamoDeCompra {
             var r = juntos(() -> resolver(de, con, "NEGOCIO"), () -> resolver(de, con, "CLIENTE"));
             unoSolo(de, r.get(0), r.get(1));
         }
+    }
+
+    /** El orden que hacia abrazarse a las dos: el pago ya hace fila por la cuenta cuando llega la devolucion. */
+    @Test
+    @DisplayName(
+            "concurrencia · el pago espera la cuenta y llega la devolución: no se abrazan, una gana y la otra recibe AP-CU13-03")
+    void devolverMientrasElPagoEsperaLaCuenta() throws Exception {
+        UUID de = retencion;
+        UUID con = reclamo;
+        congelar(de, con);
+        try (Connection ocupa = BaseDePrueba.conexion();
+                var hilos = Executors.newFixedThreadPool(2)) {
+            ocupa.setAutoCommit(false);
+            try (var s = ocupa.prepareStatement(
+                    "SELECT 1 FROM nucleo_financiero.cuenta_billetera WHERE id = ? FOR UPDATE")) {
+                s.setObject(1, billetera);
+                s.execute();
+            }
+            var pago = hilos.submit(() -> resolver(de, con, "NEGOCIO"));
+            esperanUnCandado(1);
+            var devolucion = hilos.submit(() -> resolver(de, con, "CLIENTE"));
+            esperanUnCandado(2);
+            ocupa.rollback();
+            unoSolo(de, pago.get(30, TimeUnit.SECONDS), devolucion.get(30, TimeUnit.SECONDS));
+        }
+    }
+
+    private void esperanUnCandado(int cuantas) {
+        Espera.hasta(
+                Duration.ofSeconds(10),
+                Duration.ofMillis(20),
+                cuantas + " esperando un candado",
+                () -> contar(
+                                "SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0")
+                        == cuantas);
     }
 
     private void unoSolo(UUID de, Http alNegocio, Http alCliente) {

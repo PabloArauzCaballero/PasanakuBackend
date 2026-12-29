@@ -28,6 +28,7 @@ final class SalidasDeDineroDeclaradas {
                     entregas/emitirOrdenDesembolso
                     entregas/anularOrdenDesembolso
                     publicidad/comprarAAliado
+                    garantia/confirmarAnulacion
             """);
 
     /** Sacan o mueven plata sin pedir codigo, y por que. Los que dicen DUENO son decision del dueno del producto. */
@@ -126,7 +127,8 @@ final class SalidasDeDineroDeclaradas {
                     """
                     declararIncumplimiento presentarDescargo avisarDeNuevo resolverDescargo apelarDescargo
                     resolverApelacion ejecutarAval restringirDeudor levantarRestriccion devolverFondo proponerReemplazo
-                    aprobarReemplazo cancelarReemplazo iniciarDisolucion cancelarDisolucion
+                    aprobarReemplazo cancelarReemplazo iniciarDisolucion cancelarDisolucion proponerAnulacion
+                    rechazarAnulacion
                     """),
             Map.entry("grupos", "solicitarRetiro"),
             Map.entry(
@@ -176,6 +178,7 @@ final class SalidasDeDineroDeclaradas {
                     solicitarCorreccionDeFactura resolverCorreccionDeFactura crearEnlace editarEnlace
                     proponerDestinoDeEnlace decidirDestinoDeEnlace cambiarEstadoDeEnlace crearPaginaDeEnlaces
                     guardarBorradorDePagina publicarPaginaDeEnlaces decidirVersionDePagina restaurarVersionDePagina
+                    reclamarEntregaDeVenta
                     """),
             Map.entry(
                     "tarifas",
