@@ -39,6 +39,24 @@ class MedidaEnElMostradorWebTest {
     @MockitoBean
     private CU134GestionarMedida medidas;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
+    private CU134ConsultarParticipante consulta;
+
+    @MockitoBean
+    private CU134LiberarEntrega liberacion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExportarPadron padron;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ExplicarMedida textos;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU134ResolverApelacion apelaciones;
+
     @Test
     @DisplayName("consultar expediente: el mostrador ve la medida sin lo que se escribio de la persona")
     void elMostradorNoVeElMotivo() throws Exception {
