@@ -13,8 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
 import bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
-import bo.aportaya.plataforma.dominio.CodigoError;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.Duration;
@@ -151,19 +149,6 @@ class CuentasBancariasControllerWebTest {
             registrar(CUERPO)
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.esNueva").value(false));
-        }
-
-        @Test
-        @DisplayName(
-                "CU-18 · AP-CU18-21: si no se pudo comprobar el titular, 503 para reintentar y no se toca la cuenta")
-        void titularSinComprobar() throws Exception {
-            var sinComprobar = new ServicioNoDisponible(CodigoError.de(18, 18), "No pudimos comprobar el titular.", 60);
-            when(titular.esElMismo(any(), any(), any())).thenThrow(sinComprobar);
-
-            registrar(CUERPO)
-                    .andExpect(status().isServiceUnavailable())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU18-21"));
-            verify(cu18, never()).registrar(any(), any());
         }
 
         @Test

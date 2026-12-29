@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
-import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.pruebas.Espera;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;

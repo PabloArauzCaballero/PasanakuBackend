@@ -118,7 +118,7 @@ class CU22TurnoEnProcesoTest extends BaseDeSagaAutomatica {
                 UPDATE entregas.orden_desembolso
                    SET estado = 'ANULACION_PENDIENTE', anulada_por = ?, anulada_en = now(), motivo_anulacion = 'Prueba sintetica de anulacion'
                  WHERE id = ?""",
-                c.usuario(),
+                fixtura.usuario(), // R-DES-07: la anula otra persona, nunca quien cobra
                 ordenDe(c));
 
         assertThat(enProceso(c)).isEmpty();

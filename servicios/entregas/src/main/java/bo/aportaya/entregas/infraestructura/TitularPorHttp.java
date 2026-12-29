@@ -118,7 +118,7 @@ public class TitularPorHttp implements TitularDeLaBilletera {
         BITACORA.error("verificar titularidad: no se pudo comprobar causa={}", causa);
         metricas.counter(SIN_COMPROBAR, "causa", causa).increment();
         return new ServicioNoDisponible(
-                CodigoError.de(18, 18),
+                CodigoError.de(18, 21),
                 "No pudimos comprobar el titular ahora. Tu cuenta no se registro ni cambio: proba de nuevo mas tarde.",
                 REINTENTAR_EN_SEGUNDOS);
     }

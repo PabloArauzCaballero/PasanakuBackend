@@ -41,6 +41,8 @@ public class AvisosPreviosRepositorio {
                         usuarioId,
                         prefijo)
                 .map(f -> f.get(0, String.class));
+    }
+
     /**
      * Saca de la cola lo que todavia no salio por fuera de la app: por hecho, o de una persona. Lo que un lote ya reservo sigue su
      * camino, y lo guardado en la bandeja queda como historia. Devuelve cuantos avisos retiro.

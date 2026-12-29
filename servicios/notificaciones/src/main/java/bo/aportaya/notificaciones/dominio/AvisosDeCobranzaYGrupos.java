@@ -1,9 +1,9 @@
 package bo.aportaya.notificaciones.dominio;
 
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.AYUDA;
-import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.CUENTA_DE_COBRO;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.BANDEJA;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.CONVERSACIONES;
+import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.CUENTA_DE_COBRO;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.EXPEDIENTES;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.GRUPOS;
 import static bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada.MI_ESTADO;
