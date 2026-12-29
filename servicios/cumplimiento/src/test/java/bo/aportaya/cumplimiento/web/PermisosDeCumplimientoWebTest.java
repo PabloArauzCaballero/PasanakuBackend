@@ -45,6 +45,16 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @PruebaWeb({UifController.class, CumplimientoController.class, CribadosController.class})
 @Import(AccionesDeCumplimientoWeb.class)
 class PermisosDeCumplimientoWebTest {
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas salidas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.web.CribadosDePersonasWeb personasWeb;
+
     private static final UUID ID = UUID.fromString("c9000000-0000-4000-8000-000000000095");
     private static final String OFICIO =
             """

@@ -51,7 +51,7 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
                 frenos,
                 bitacora,
                 control,
-                new FuenteDeListasDoble(true, "P-" + UUID.randomUUID(), "Persona Sintetica Listada|1234567 LP"),
+                new FuenteDeListasDoble(true, "P-" + UUID.randomUUID(), "Persona Sintetica Listada|1234567 LP", ""),
                 fuentes,
                 fuentes,
                 Reloj.delSistema(),
@@ -220,7 +220,7 @@ class PrimerRecorridoRepositorioTest extends BaseDeCribados {
         UUID oficial = usuario();
         try (var hilos = Executors.newSingleThreadExecutor()) {
             var aplicando = transaccion.execute(t -> {
-                resolver.ejecutar(suyo, "DESCARTADA", "homonimo sin relacion", oficial(oficial));
+                resolver.ejecutar(suyo, "DESCARTADA", "homonimo sin relacion", "Consulta sintetica", oficial(oficial));
                 var otro = hilos.submit(() -> cribado(200).aplicar());
                 esperarBloqueado();
                 return otro;

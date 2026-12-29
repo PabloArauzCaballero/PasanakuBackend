@@ -49,7 +49,7 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
                         frenos,
                         bitacora,
                         control,
-                        new FuenteDeListasDoble(true, "D-" + UUID.randomUUID(), registros),
+                        new FuenteDeListasDoble(true, "D-" + UUID.randomUUID(), registros, ""),
                         fuentes,
                         fuentes,
                         Reloj.delSistema(),
@@ -63,7 +63,8 @@ class DecisionAnteriorRepositorioTest extends BaseDeCribados {
     private void descartar(UUID cribado, boolean liberada) {
         resolverCon(cribado, "DESCARTADA", usuario());
         if (liberada) {
-            transaccion.execute(t -> liberar.ejecutar(cribado, "homonimo verificado", oficial(usuario())));
+            transaccion.execute(
+                    t -> liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(usuario())));
         }
     }
 

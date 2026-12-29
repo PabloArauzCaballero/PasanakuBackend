@@ -44,6 +44,9 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(CribadosDePersonasWeb.class)
 class CribadosDePersonasWebTest {
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia decidir;
+
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000d1");
     private static final UUID PERSONA = UUID.fromString("00000000-0000-4000-8000-00000000abcd");
     private static final OffsetDateTime CUANDO = OffsetDateTime.of(2026, 12, 25, 12, 0, 0, 0, ZoneOffset.UTC);

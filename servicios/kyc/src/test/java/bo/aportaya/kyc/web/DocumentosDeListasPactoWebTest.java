@@ -64,6 +64,12 @@ class DocumentosDeListasPactoWebTest {
     @MockitoBean
     private CompararDocumentosDeListas comparacion;
 
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.ControlDeHuellas huellas;
+
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumento comparacionDeUno;
+
     private JsonNode pacto;
 
     @BeforeEach

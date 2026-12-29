@@ -45,14 +45,16 @@ class GuardiaDelControlDePersonasTest {
         assertThatThrownBy(() -> arrancar(true, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "production"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContainingAll("la fuente de listas", "identidad", "kyc");
-        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "production"))
+        assertThatThrownBy(
+                        () -> arrancar(true, new FuenteDeListasDoble(true, "V", "", ""), fuentes, sinKyc, "production"))
                 .hasMessageContaining("falta kyc.");
         when(sinKyc.configurado()).thenReturn(true);
-        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "staging"))
+        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", "", ""), fuentes, sinKyc, "staging"))
                 .as("sin ese dato una renovacion se tomaria por un alta")
                 .hasMessageContaining("falta la fecha de la primera aprobacion, que informa kyc.");
         when(sinKyc.informaLaPrimeraAprobacion()).thenReturn(true);
-        assertThatThrownBy(() -> arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, sinKyc, "production"))
+        assertThatThrownBy(
+                        () -> arrancar(true, new FuenteDeListasDoble(true, "V", "", ""), fuentes, sinKyc, "production"))
                 .as("sin la clave toda alta quedaria frenada")
                 .hasMessageContaining("falta la clave de las huellas de documento en kyc.");
         verify(control, never()).alArrancar(anyBoolean(), anyBoolean());
@@ -62,13 +64,13 @@ class GuardiaDelControlDePersonasTest {
     @DisplayName(
             "encendido con las tres, arranca; apagado arranca sin ninguna, y es exigido salvo en local, pruebas o TEST")
     void arranca() {
-        arrancar(true, new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes, "production");
+        arrancar(true, new FuenteDeListasDoble(true, "V", "", ""), fuentes, fuentes, "production");
         verify(control).alArrancar(true, true);
         arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "otro-nombre");
         verify(control).alArrancar(false, true);
         arrancar(false, new FuenteDeListasNoConfigurada(), sinIdentidad, sinKyc, "staging");
         verify(control).alArrancar(false, false);
-        assertThat(ControlDePersonas.loQueFalta(new FuenteDeListasDoble(true, "V", ""), fuentes, fuentes))
+        assertThat(ControlDePersonas.loQueFalta(new FuenteDeListasDoble(true, "V", "", ""), fuentes, fuentes))
                 .isEmpty();
     }
 }

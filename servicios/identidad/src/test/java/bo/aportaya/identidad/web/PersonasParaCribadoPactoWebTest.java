@@ -61,6 +61,9 @@ class PersonasParaCribadoPactoWebTest {
     private ConsultarPersonasParaCribado cribado;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConsultarNombreDelTitular nombreDelTitular;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean

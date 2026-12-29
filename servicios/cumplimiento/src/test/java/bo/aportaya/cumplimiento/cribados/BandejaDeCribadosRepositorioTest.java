@@ -36,7 +36,7 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
     @BeforeEach
     void fuentesLimpias() {
         fuentes = new DoblesDelCribado();
-        listas = new FuenteDeListasDoble(true, "B-" + UUID.randomUUID(), LISTA);
+        listas = new FuenteDeListasDoble(true, "B-" + UUID.randomUUID(), LISTA, "");
     }
 
     private ConsultarCribadosDePersonas consultas(FuenteDeListasDoble conListas) {
@@ -138,7 +138,8 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
                         .puedeLiberar())
                 .as("solo con permiso de ver")
                 .isFalse();
-        transaccion.execute(t -> liberar.ejecutar(cribadoDe(una), "homonimo verificado", oficial(segunda)));
+        transaccion.execute(
+                t -> liberar.ejecutar(cribadoDe(una), "homonimo verificado", "Expediente sintetico", oficial(segunda)));
         assertThat(personas(Situacion.CERRADO, quien)).contains(una);
     }
 
@@ -180,7 +181,7 @@ class BandejaDeCribadosRepositorioTest extends BaseDeCribados {
                 .isEmpty();
         fuentes.kycCaido = false;
         fuentes.identidadCaida = false;
-        var sinListas = consultas(new FuenteDeListasDoble(false, "x", LISTA));
+        var sinListas = consultas(new FuenteDeListasDoble(false, "x", LISTA, ""));
         assertThat(sinListas
                         .detalle(cribadoDe(persona), true, oficial(usuario()))
                         .orElseThrow()

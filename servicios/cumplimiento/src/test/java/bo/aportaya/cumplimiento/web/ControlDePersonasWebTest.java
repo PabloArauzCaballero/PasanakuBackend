@@ -39,6 +39,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @PruebaWeb(CribadosController.class)
 class ControlDePersonasWebTest {
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia decidir;
+
     private static final String RUTA = "/cribados/personas/control";
     private static final String CUERPO = "{\"fundamento\":\"revisado con la direccion\"}";
     private static final OffsetDateTime CUANDO = OffsetDateTime.of(2026, 12, 25, 12, 0, 0, 0, ZoneOffset.UTC);
@@ -166,9 +169,10 @@ class ControlDePersonasWebTest {
         mvc.perform(post("/cribados/" + UUID.randomUUID() + "/resolucion")
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\"}")
+                        .content(
+                                "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"Cedula revisada\"}")
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isForbidden());
-        verifyNoInteractions(resolver);
+        verifyNoInteractions(decidir);
     }
 }

@@ -42,6 +42,9 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(KycController.class)
 class ComparacionDeDocumentoPactoWebTest {
 
+    @MockitoBean
+    private bo.aportaya.kyc.aplicacion.CompararDocumentosDeListas comparacionDeListas;
+
     private static final String PACTO = "contratos/pactos/publicidad-kyc-comparar-documento.json";
     private static final String RUTA = "/kyc/documentos/comparacion";
     private static final UUID PERSONA = UUID.fromString("f7000000-0000-4000-8000-000000000201");

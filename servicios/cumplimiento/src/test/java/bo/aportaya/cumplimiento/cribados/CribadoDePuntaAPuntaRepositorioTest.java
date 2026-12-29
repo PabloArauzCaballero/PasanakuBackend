@@ -162,7 +162,7 @@ class CribadoDePuntaAPuntaRepositorioTest extends BaseDeCribados {
             esperar(lector, leidos, coincide, List.of(false));
 
             UUID cribado = cribadoQueFreno(coincide);
-            resolucion.ejecutar(cribado, "DESCARTADA", "homonimo verificado", oficial(usuario()));
+            resolucion.ejecutar(cribado, "DESCARTADA", "homonimo verificado", "Consulta sintetica", oficial(usuario()));
             assertThat(de(leidos, coincide)).as("descartar no alcanza").containsExactly(false);
             liberacion.ejecutar(cribado, "homonimo verificado", oficial(usuario()));
             esperar(lector, leidos, coincide, List.of(false, true));

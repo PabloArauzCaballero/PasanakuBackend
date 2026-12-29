@@ -41,7 +41,8 @@ class PersonasParaCribadoRepositorioTest {
     static void armar() {
         DataSource fuente = ComoElServicio.conRol("svc_identidad");
         dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new org.springframework.jdbc.datasource.DataSourceTransactionManager(fuente));
+        transaccion =
+                new TransactionTemplate(new org.springframework.jdbc.datasource.DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeIdentidad(dslFixtura);
         consulta = new ConsultarPersonasParaCribado(
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),

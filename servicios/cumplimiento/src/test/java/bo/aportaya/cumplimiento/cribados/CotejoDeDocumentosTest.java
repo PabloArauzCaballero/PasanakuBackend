@@ -35,7 +35,9 @@ class CotejoDeDocumentosTest {
     /** Coincidencias de alguien con ese documento contra una lista que tiene otro nombre y este documento. */
     private static int contra(String enLaLista, String documento) {
         var lista = new Cotejo.Instantanea(
-                List.of(new Cotejo.Registro(NombreNormalizado.de("Persona Inventada en Lista"), enLaLista)), "V1");
+                List.of(new Cotejo.Registro(NombreNormalizado.de("Persona Inventada en Lista"), enLaLista)),
+                "V1",
+                false);
         return Cotejo.cotejar(NombreNormalizado.de("Otra Distinta"), documento, lista, UMBRAL)
                 .coincidencias();
     }

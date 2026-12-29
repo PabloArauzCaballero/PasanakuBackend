@@ -258,6 +258,7 @@ public class CribarPersonas {
 
         private final Cotejo.Instantanea vigentes;
         private final Map<UUID, Map<Integer, Comparacion>> porPersona;
+
         Comparador(Cotejo.Instantanea vigentes, Map<UUID, Map<Integer, Comparacion>> porPersona) {
             this.vigentes = vigentes;
             this.porPersona = porPersona;

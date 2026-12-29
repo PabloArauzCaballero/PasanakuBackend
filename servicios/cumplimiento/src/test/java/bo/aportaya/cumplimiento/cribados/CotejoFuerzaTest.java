@@ -54,8 +54,7 @@ class CotejoFuerzaTest {
                 UMBRAL);
         assertThat(fuerte.coincidencias()).isEqualTo(2);
         assertThat(fuerte.fuerza()).isEqualTo(Cotejo.Fuerza.FUERTE);
-        var limpia = Cotejo.cotejar(
-                NombreNormalizado.de("Panaderia Sintetica del Sur SRL"), null, lista, UMBRAL);
+        var limpia = Cotejo.cotejar(NombreNormalizado.de("Panaderia Sintetica del Sur SRL"), null, lista, UMBRAL);
         assertThat(limpia.sumar(fuerte).fuerza()).isEqualTo(Cotejo.Fuerza.FUERTE);
     }
 }

@@ -168,7 +168,7 @@ cumplimiento:
     # R-UIF-27: la clave del resumen de cada coincidencia. Sale del almacen de secretos. Vacia, no se guarda el resumen y ningun
     # descarte anterior se reutiliza: todo se revisa de nuevo. Cambiarla tiene ese mismo efecto, una vez.
     huella:
-      clave: ${CRIBADO_HUELLA_CLAVE}
+      clave: ${CRIBADO_HUELLA_CLAVE:}
     # Cada cuanto se criba a quien todavia no se comparo con las listas vigentes, y de a cuantos.
     recorrido:
       cada: PT2M

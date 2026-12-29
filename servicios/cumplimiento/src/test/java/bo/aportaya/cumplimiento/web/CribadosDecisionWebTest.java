@@ -37,6 +37,15 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @PruebaWeb(CribadosController.class)
 class CribadosDecisionWebTest {
 
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas salidas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.ControlDePersonas controlDePersonas;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.web.CribadosDePersonasWeb personasWeb;
+
     private static final String CLAVE = "aaaaaaaa-0000-4000-8000-000000000001";
     private static final UUID SOCIO = UUID.fromString("00000000-0000-4000-8000-0000000000aa");
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000cc");

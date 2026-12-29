@@ -36,7 +36,8 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
                         frenos,
                         bitacora,
                         control,
-                        new FuenteDeListasDoble(true, "C-" + UUID.randomUUID(), "Persona Sintetica Listada|1234567 LP"),
+                        new FuenteDeListasDoble(
+                                true, "C-" + UUID.randomUUID(), "Persona Sintetica Listada|1234567 LP", ""),
                         fuentes,
                         fuentes,
                         Reloj.delSistema(),
@@ -65,9 +66,11 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
     private static void noExistePara(UUID quien, UUID cribado) {
         assertThat(enTransaccion(() -> consultar.ejecutar(cribado, false, oficial(quien))))
                 .isEmpty();
-        assertThat(enTransaccion(() -> resolver.ejecutar(cribado, "DESCARTADA", "no es, de verdad", oficial(quien))))
+        assertThat(enTransaccion(() -> resolver.ejecutar(
+                        cribado, "DESCARTADA", "no es, de verdad", "Consulta sintetica", oficial(quien))))
                 .isEmpty();
-        assertThat(enTransaccion(() -> liberar.ejecutar(cribado, "homonimo verificado", oficial(quien))))
+        assertThat(enTransaccion(
+                        () -> liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(quien))))
                 .isEmpty();
     }
 
@@ -169,7 +172,8 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
                                     cribado);
                 }))
                 .hasMessageContaining("otra persona");
-        assertThat(enTransaccion(() -> liberar.ejecutar(cribado, "homonimo verificado", oficial(usuario()))))
+        assertThat(enTransaccion(() ->
+                        liberar.ejecutar(cribado, "homonimo verificado", "Expediente sintetico", oficial(usuario()))))
                 .isPresent();
         assertThat(frenada(persona)).isFalse();
     }

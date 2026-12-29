@@ -86,7 +86,8 @@ public class CU143DecidirCoincidencia {
         if (ficha.isEmpty()) {
             return ficha;
         }
-        // A una persona no la carga ningun expediente de negocio: «ni propio ni con parte» lo impone la base (R-UIF-26).
+        // A una persona no la carga ningun expediente de negocio: «ni propio ni con parte» lo impone la base
+        // (R-UIF-26).
         if (!"PERSONA_JURIDICA".equals(ficha.get().tipo())) {
             return decidir.get();
         }
