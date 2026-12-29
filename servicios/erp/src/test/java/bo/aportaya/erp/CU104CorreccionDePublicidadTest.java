@@ -120,6 +120,18 @@ class CU104CorreccionDePublicidadTest extends EscenarioDeAnulacion {
     }
 
     @Test
+    @DisplayName(
+            "Dada una cuenta ya anulada · Cuando llega la nota de su corrección · Entonces queda atendida sin emitirla y el aviso se repite")
+    void notaSobreCuentaAnulada() {
+        UUID cuenta = abrir(factura);
+        anular(Tipo.CUENTA_POR_COBRAR, cuenta);
+
+        assertThat(llega()).isEqualTo(NotaDeCreditoDePublicidad.Resultado.SIN_EFECTO);
+        assertThat(avisos(cuenta, "erp.cuenta_de_publicidad_anulada")).isEqualTo(2);
+        assertThat(avisos(cuenta, "erp.nota_de_publicidad_emitida")).isZero();
+    }
+
+    @Test
     @DisplayName("cuadre: factura, corrección y nueva liquidación dejan el total por cobrar una sola vez")
     void unaSolaVez() {
         UUID vieja = abrir(factura);

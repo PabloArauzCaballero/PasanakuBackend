@@ -96,18 +96,6 @@ Si `erp` no avisó la cuenta por cobrar de la factura, no se sabe si se cobró y
 **Aprobar nace apagado** (`PUBLICIDAD_APROBAR_CORRECCIONES=false`, AP-CU114-18). Se enciende cuando estén desplegados el
 `erp` que consume la corrección y confirma la nota, y este `publicidad`. Pedir y rechazar funcionan igual.
 
-```gherkin
-Escenario: comprobante fiscal
-  Dada una factura con comprobante fiscal
-  Cuando se pide corregirla
-  Entonces se rechaza y la resuelve Contabilidad
-
-Escenario: cobro anulado
-  Dada una factura cobrada
-  Cuando erp avisa que se anuló el cobro
-  Entonces se puede volver a pedir su corrección
-```
-
 ## Control diario
 
 Cada madrugada un proceso compara, sin corregir nada: consumo contra facturado más pendiente por cuenta y mes, y el
@@ -246,6 +234,22 @@ Entonces se rechaza porque ya tiene cobros
 Dado un aviso de erp de que la cuenta de una factura dejó de cobrar
 Cuando llega por Kafka, repetido
 Entonces la factura queda confirmada una sola vez
+
+Dada una factura con comprobante fiscal
+Cuando se pide corregirla
+Entonces se rechaza y la resuelve Contabilidad
+
+Dada una factura cobrada
+Cuando erp avisa que se anuló el cobro
+Entonces se puede volver a pedir su corrección
+
+Dada una factura cobrada
+Cuando erp avisa por Kafka que se anuló el cobro
+Entonces queda sin cobros
+
+Dada una corrección aprobada que erp no confirma
+Cuando la mide un proceso recién arrancado
+Entonces informa la corrección sin confirmar
 ```
 
 ## Ver también

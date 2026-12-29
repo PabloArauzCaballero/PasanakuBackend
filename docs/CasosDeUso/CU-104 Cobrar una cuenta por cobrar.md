@@ -180,6 +180,10 @@ Entonces la cobrada figura COBRADA con saldo cero, la pendiente sigue PENDIENTE 
 Dada la cuenta de una factura de publicidad
 Cuando se confirma su anulación
 Entonces publicidad recibe el aviso; pedida y sin confirmar, no
+
+Dada una cuenta ya anulada
+Cuando llega la nota de su corrección
+Entonces queda atendida sin emitirla y el aviso se repite
 ```
 
 ## Ver también

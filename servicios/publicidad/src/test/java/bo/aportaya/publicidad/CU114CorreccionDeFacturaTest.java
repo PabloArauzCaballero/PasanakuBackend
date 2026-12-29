@@ -4,40 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.aplicacion.CU114CorregirFactura;
-import bo.aportaya.publicidad.consumo.ConsumidorDeCobrosDeErpKafka;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.NotaDeCreditoRepositorio;
-import bo.aportaya.publicidad.trabajos.MedidorDeCorreccionesSinConfirmar;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-114 · corregir una factura no cobrada: nota por el total, dos personas, la original no se toca. */
-class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
-
-    static final String MOTIVO = "se facturo dos veces el mismo mes";
-    CU114CorregirFactura correccion;
-    ConsumidorDeCobrosDeErpKafka cobros;
-    ContextoSesion quienPide;
-    ContextoSesion quienAprueba;
-
-    @BeforeEach
-    void preparar() {
-        var notas = new NotaDeCreditoRepositorio();
-        correccion = new CU114CorregirFactura(
-                new Datos(dsl), notas, new AnuncianteRepositorio(), new Outbox("publicidad"), Reloj.delSistema(), true);
-        cobros = new ConsumidorDeCobrosDeErpKafka(
-                new Datos(dsl), notas, Reloj.delSistema(), transaccion.getTransactionManager());
-        quienPide = contextoDe(UUID.randomUUID());
-        quienAprueba = contextoDe(UUID.randomUUID());
-    }
+class CU114CorreccionDeFacturaTest extends BaseDeCorreccionDeFactura {
 
     @Test
     @DisplayName(
@@ -180,90 +157,6 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
     }
 
     @Test
-    @DisplayName(
-            "Dada una factura con comprobante fiscal · Cuando se pide corregirla · Entonces se rechaza y la resuelve Contabilidad")
-    void conComprobanteFiscal() {
-        consumir(ENERO, "10", "BOB");
-        UUID factura = comoServicio(() -> liquidacionCU.liquidar(
-                        new CU114LiquidarPublicidad.Entrada(cuentaId, ENERO.toString(), UUID.randomUUID(), null),
-                        operaciones))
-                .facturaPublicidadId();
-        cuentaAbierta(factura, UUID.randomUUID());
-
-        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide)))
-                .hasMessageContaining("comprobante fiscal");
-    }
-
-    @Test
-    @DisplayName(
-            "Dada una factura cobrada · Cuando erp avisa que se anuló el cobro · Entonces se puede volver a pedir su corrección")
-    void sinCobrosDeNuevo() {
-        consumir(ENERO, "10", "BOB");
-        UUID factura = liquidar(ENERO).facturaPublicidadId();
-        UUID cuenta = UUID.randomUUID();
-        aviso(factura, cuenta, true);
-        assertThatThrownBy(() -> comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide)))
-                .hasMessageContaining("ya tiene cobros");
-
-        comoServicio(() -> {
-            cobros.procesar(
-                    "aportaya.erp.cuenta_de_publicidad_sin_cobros",
-                    UUID.randomUUID().toString(),
-                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}".formatted(cuenta, factura));
-            return null;
-        });
-
-        assertThat(comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide))
-                        .estado())
-                .isEqualTo("PENDIENTE");
-    }
-
-    @Test
-    @DisplayName(
-            "la medida de correcciones sin confirmar sale de la base: un proceso recien arrancado la informa igual")
-    void medidaSinConfirmar() {
-        consumir(ENERO, "10", "BOB");
-        UUID factura = liquidar(ENERO).facturaPublicidadId();
-        cuentaAbierta(factura, UUID.randomUUID());
-        var nota = comoServicio(() -> correccion.solicitar(factura, MOTIVO, quienPide));
-        comoServicio(() -> correccion.resolver(nota.id(), true, quienAprueba));
-        var metricas = new SimpleMeterRegistry();
-
-        new MedidorDeCorreccionesSinConfirmar(consulta, metricas, -1).medir();
-
-        assertThat(metricas.get("aportaya.publicidad.correcciones.sin_confirmar")
-                        .gauge()
-                        .value())
-                .isGreaterThanOrEqualTo(1);
-    }
-
-    private List<UUID> sinConfirmar(int horas) {
-        return comoServicio(() -> consulta.correccionesSinConfirmar(horas, quienAprueba));
-    }
-
-    private void notaEmitida(UUID factura, UUID cuentaPorCobrar) {
-        comoServicio(() -> {
-            cobros.procesar(
-                    "aportaya.erp.nota_de_publicidad_emitida",
-                    UUID.randomUUID().toString(),
-                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}"
-                            .formatted(cuentaPorCobrar, factura));
-            return null;
-        });
-    }
-
-    private void cuentaAbierta(UUID factura, UUID cuentaPorCobrar) {
-        comoServicio(() -> {
-            cobros.procesar(
-                    "aportaya.erp.cuenta_de_publicidad_abierta",
-                    UUID.randomUUID().toString(),
-                    "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}"
-                            .formatted(cuentaPorCobrar, factura));
-            return null;
-        });
-    }
-
-    @Test
     @DisplayName("rechaza · con la aprobacion apagada no aprueba ni toca nada, y rechazar sigue andando")
     void apagada() {
         consumir(ENERO, "10", "BOB");
@@ -290,24 +183,5 @@ class CU114CorreccionDeFacturaTest extends EscenarioDeLiquidacion {
         assertThat(comoServicio(() -> apagada.resolver(nota.id(), false, quienAprueba))
                         .estado())
                 .isEqualTo("RECHAZADA");
-    }
-
-    /** Los dos avisos de erp, dos veces cada uno: la entrega es al menos una vez y sin orden entre topicos. */
-    private void aviso(UUID factura, UUID cuentaPorCobrar, boolean cuentaPrimero) {
-        String abierta =
-                "{\"cuentaPorCobrarId\":\"%s\",\"facturaPublicidadId\":\"%s\"}".formatted(cuentaPorCobrar, factura);
-        String cobro = "{\"cuentaPorCobrarId\":\"%s\"}".formatted(cuentaPorCobrar);
-        String traza = UUID.randomUUID().toString();
-        for (int vez = 0; vez < 2; vez++) {
-            for (boolean primero : new boolean[] {cuentaPrimero, !cuentaPrimero}) {
-                comoServicio(() -> {
-                    cobros.procesar(
-                            primero ? "aportaya.erp.cuenta_de_publicidad_abierta" : "aportaya.erp.cobro_registrado",
-                            traza,
-                            primero ? abierta : cobro);
-                    return null;
-                });
-            }
-        }
     }
 }
