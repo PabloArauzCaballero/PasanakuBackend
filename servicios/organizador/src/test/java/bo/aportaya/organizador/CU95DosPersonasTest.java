@@ -126,9 +126,7 @@ class CU95DosPersonasTest extends BaseDeOrganizador {
             "prioridad = 82"
         }) {
             var orden = "UPDATE organizador.regla_automatizacion SET %s WHERE id = ?".formatted(cambio);
-            assertThat(comoServicio(orden, regla))
-                    .as(cambio)
-                    .contains("R-ORG-09");
+            assertThat(comoServicio(orden, regla)).as(cambio).contains("R-ORG-09");
         }
         assertThat(comoServicio(ALTA, UUID.randomUUID(), "NACE-ENCENDIDA", true))
                 .contains("R-ORG-09");

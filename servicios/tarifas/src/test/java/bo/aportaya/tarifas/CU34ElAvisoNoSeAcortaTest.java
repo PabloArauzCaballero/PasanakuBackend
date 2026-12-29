@@ -150,7 +150,10 @@ class CU34ElAvisoNoSeAcortaTest extends BaseDeTarifas {
                             dslFixtura.execute(
                                     "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = now() WHERE id = ?",
                                     uno);
-                            dslFixtura.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", dos);
+                            dslFixtura.execute(
+                                    "UPDATE catalogo.tarifario SET estado = 'VIGENTE', puesto_vigente_por = ? WHERE id = ?",
+                                    activa.usuarioId(),
+                                    dos);
                         },
                         () -> comoElServicio(
                                 """

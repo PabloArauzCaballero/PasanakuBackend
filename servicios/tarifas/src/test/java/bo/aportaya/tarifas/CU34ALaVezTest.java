@@ -99,7 +99,10 @@ class CU34ALaVezTest extends BaseDeTarifas {
             dslFixtura.execute(
                     "UPDATE catalogo.tarifario SET estado = 'SUSTITUIDO', vigente_hasta = clock_timestamp() WHERE id = ?",
                     uno);
-            dslFixtura.execute("UPDATE catalogo.tarifario SET estado = 'VIGENTE' WHERE id = ?", dos);
+            dslFixtura.execute(
+                                    "UPDATE catalogo.tarifario SET estado = 'VIGENTE', puesto_vigente_por = ? WHERE id = ?",
+                                    activa.usuarioId(),
+                                    dos);
             return otro;
         });
         segundo.orTimeout(30, TimeUnit.SECONDS).join();

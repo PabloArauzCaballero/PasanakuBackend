@@ -3,14 +3,9 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +39,8 @@ class CU08GuardaDeAdministradoresTest extends BaseDeGuardas {
     }
 
     @Test
-    @DisplayName("Dado D-1 aplicada · Cuando la penultima persona que da accesos pierde el cargo sin relevo · Entonces se rechaza")
+    @DisplayName(
+            "Dado D-1 aplicada · Cuando la penultima persona que da accesos pierde el cargo sin relevo · Entonces se rechaza")
     void laPenultimaQueDaAccesosNoSale() {
         enTransaccionQueSeDeshace(() -> {
             aplicarD1();

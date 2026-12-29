@@ -270,10 +270,11 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
         return """
                 UPDATE catalogo.tarifario
                    SET estado = 'VIGENTE', publicado_en = now(), url_publicacion = 'https://aportaya.test/v',
-                       hash_documento = repeat('a', 64)
+                       hash_documento = repeat('a', 64), aprobado_por = COALESCE(aprobado_por, '%s'),
+                       puesto_vigente_por = '%s'
                  WHERE id = '%s'
                 """
-                .formatted(version);
+                .formatted(fixtura.usuario(), fixtura.usuario(), version);
     }
 
     private String cerrarYAbrir(UUID version) {

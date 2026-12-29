@@ -660,6 +660,10 @@ Dado produccion
 Cuando se da de alta un operador con alias
 Entonces AP-CU08-24
 
+Dado D-1 y D-2 aplicadas
+Cuando se mira al administrador general
+Entonces da accesos y no mueve plata, publica tarifas, ve datos ocultos ni reinicia claves
+
 Dado personas en Finanzas y Contabilidad
 Cuando se aplica D-2
 Entonces el tarifario lo propone Finanzas, lo decide Contabilidad y el administrador y Comercial dejan de hacerlo

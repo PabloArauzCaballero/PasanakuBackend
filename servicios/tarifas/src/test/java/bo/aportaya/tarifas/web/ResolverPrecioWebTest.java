@@ -44,7 +44,6 @@ class ResolverPrecioWebTest {
     @MockitoBean
     private CU36ResolverPrecio cu36;
 
-
     @Test
     @DisplayName("CU-36 · 200 con el segmento elegido y el MOTIVO de la elección")
     void segmentoConMotivo() throws Exception {

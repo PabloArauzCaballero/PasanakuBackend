@@ -146,11 +146,13 @@ class CU34PropuestaTest extends BaseDeTarifas {
         var quien = otraPersona();
         UUID id = proponer(quien, null);
 
-        var decidePropiaPropuesta = """
+        var decidePropiaPropuesta =
+                """
                 UPDATE tarifas.propuesta_tarifario SET estado = 'DEVUELTA', resuelta_por = propuesta_por,
                     resuelta_en = now(), motivo_devolucion = 'x' WHERE id = '%s'
                 """;
-        var cambiaLoPropuesto = """
+        var cambiaLoPropuesto =
+                """
                 UPDATE tarifas.propuesta_tarifario SET nombre = 'otro' WHERE id = '%s'
                 """;
         assertThat(rechazaLaBase(decidePropiaPropuesta.formatted(id))).contains("ck_propuesta_tarifario_dos_personas");

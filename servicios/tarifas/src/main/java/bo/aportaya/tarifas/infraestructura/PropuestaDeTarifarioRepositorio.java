@@ -16,7 +16,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class PropuestaDeTarifarioRepositorio {
 
-    private static final String LEER = """
+    private static final String LEER =
+            """
             SELECT p.*, t.codigo FROM tarifas.propuesta_tarifario p
             JOIN catalogo.tarifario t ON t.id = p.tarifario_base_id
             """;
