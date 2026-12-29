@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS identidad.token_verificacion (
   clicks                             SMALLINT,
   familia_id                         UUID,
   rotado_de_id                       UUID,
+  proposito_operacion                VARCHAR(35),
+  huella_operacion                   VARCHAR(64),
   CONSTRAINT pk_token_verificacion PRIMARY KEY (id),
   CONSTRAINT ck_token_verificacion_tipo_token CHECK (tipo_token IN ('OTP', 'ENLACE', 'REFRESCO'))
 );

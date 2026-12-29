@@ -190,7 +190,7 @@ class CU19RechazoTest extends BaseDeAportes {
             }
         }
         assertThat(ganaron).isEqualTo(1);
-        assertThat(historial(reembolso, "RECHAZADO") + historial(reembolso, "EJECUTADO"))
+        assertThat(historial(reembolso, "RECHAZADO") + historial(reembolso, "APROBADO"))
                 .isEqualTo(1);
     }
 

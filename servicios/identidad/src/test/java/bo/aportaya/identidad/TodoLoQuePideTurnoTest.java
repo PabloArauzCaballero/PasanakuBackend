@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class TodoLoQuePideTurnoTest {
 
     private static final Pattern LO_PIDE = Pattern.compile(
-            "hasheador\\s*(\\.|::)\\s*(hashear|coincide)|desafio\\.(emitir\\w*|validar)\\(|intentos\\.exigir\\(|emitirYEnviar\\(|invitador\\.invitar\\(|codigos\\.mandar\\(");
+            "hasheador\\s*(\\.|::)\\s*(hashear|coincide)|desafio\\.(emitir\\w*|validar\\w*)\\(|intentos\\.exigir\\(|emitirYEnviar\\(|invitador\\.invitar\\(|codigos\\.mandar\\(");
 
     /** Un metodo con sus anotaciones: el formato de la casa lo abre y lo cierra con cuatro espacios. */
     private static final Pattern METODO = Pattern.compile(

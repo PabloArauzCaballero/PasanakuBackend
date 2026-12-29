@@ -54,6 +54,8 @@ aportaya:
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
+  step-up:
+    audiencia: aportaya-garantia    # CU-25 confirmar una anulacion: una evidencia firmada para otro servicio no sirve aca
   servicios:
     # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
     # Apagado por omision solo para el arranque local; el compose desplegado lo enciende.

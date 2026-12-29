@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS grupos.freno_acuerdo (
 
 COMMENT ON TABLE grupos.freno_acuerdo IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. [append-only] La constancia de que Soporte o Riesgos frenaron una votación por abuso: cuál, por qué, quién y cuándo.';
 COMMENT ON COLUMN grupos.freno_acuerdo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN grupos.freno_acuerdo.acuerdo_id IS 'FK, UK';
+COMMENT ON COLUMN grupos.freno_acuerdo.acuerdo_id IS 'FK, UQ';

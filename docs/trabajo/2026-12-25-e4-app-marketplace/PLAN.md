@@ -176,7 +176,7 @@ sigue apartada; y puedo responder una vez.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | Aviso, «No la recibí» y estados del reclamo | Sin cancelar ni promesa de devolución mientras hay reclamo | `flutter test test/alianzas/reclamo_test.dart` | HECHO |
-| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | TODO |
+| H7.S1.M2 | Comparar con el contrato publicado y recorrerlo con el servidor | 0 diferencias; la respuesta llega a soporte | `evidencia/contrato-e3.txt` y recorrido | TODO (2026-12-27: no corrió; `dev` 84c61c883 no publica el contrato de CU-162) |
 
 Este hito vive en la rama `…-h3`, sin fusionar: espera el contrato del reclamo de E3. Se restituyó acá el 2026-12-26 para que el
 plan no pierda filas entre ramas. H7.S1.M1 está hecha en esa rama, contra el doble.

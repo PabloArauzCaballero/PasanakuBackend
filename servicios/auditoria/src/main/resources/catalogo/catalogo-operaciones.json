@@ -824,7 +824,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: EJECUTADO",
+          "validacion": "@NotNull / Requerido; Valores: APROBADO, EJECUTADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -849,7 +849,7 @@
     },
     "payloadRespuesta": {
       "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "EJECUTADO",
+      "estado": "APROBADO",
       "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "estadoObligacion": "Ejemplo de texto"
     },
@@ -857,7 +857,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Reembolso ejecutado",
+        "condicion": "Reembolso aprobado (en camino); EJECUTADO cuando el libro confirma que movio la plata",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -2552,6 +2552,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
+        },
+        {
+          "nombre": "devolucionEnCamino",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo devolucionEnCamino de la operación"
         }
       ]
     },
@@ -2569,7 +2576,11 @@
       },
       "estado": "ANULADO",
       "vence": "2026-10-20",
-      "pagoEnProceso": true
+      "pagoEnProceso": true,
+      "devolucionEnCamino": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "decisiones": [
       {
@@ -19900,6 +19911,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -19954,6 +19972,12 @@
         "respondidoEn": {},
         "resolucion": {},
         "terminadoEn": {}
+      },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
       },
       "encuesta": {
         "puntaje": {},
@@ -20929,6 +20953,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -20983,6 +21014,12 @@
         "respondidoEn": {},
         "resolucion": {},
         "terminadoEn": {}
+      },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
       },
       "encuesta": {
         "puntaje": {},
@@ -21272,6 +21309,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -21327,6 +21371,12 @@
         "respondidoEn": {},
         "resolucion": {},
         "terminadoEn": {}
+      },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
       },
       "encuesta": {
         "puntaje": {},
@@ -21622,6 +21672,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -21677,6 +21734,12 @@
         "respondidoEn": {},
         "resolucion": {},
         "terminadoEn": {}
+      },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
       },
       "encuesta": {
         "puntaje": {},
@@ -21966,6 +22029,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -22022,6 +22092,12 @@
         "resolucion": {},
         "terminadoEn": {}
       },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
+      },
       "encuesta": {
         "puntaje": {},
         "comentario": {},
@@ -22076,8 +22152,8 @@
     "operationId": "resolverReclamoDeEntrega",
     "modulo": "conversaciones",
     "cu": null,
-    "proposito": "Decide a quien le corresponde el dinero retenido de una compra",
-    "explicacionNegocio": "Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo va al hilo y lo lee el cliente. No mueve dinero: publica la decision.",
+    "proposito": "Propone a quien le corresponde el dinero retenido de una compra",
+    "explicacionNegocio": "Solo si el ticket tiene un reclamo de entrega. Queda como propuesta: no publica nada ni cambia el ticket hasta que otra persona la confirme. Repetir la misma propuesta devuelve la que quedo.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `resolverReclamoDeEntrega`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22316,6 +22392,13 @@
           "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         },
         {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
           "nombre": "encuesta",
           "tipo": "EncuestaDeTicket",
           "requerido": false,
@@ -22372,6 +22455,12 @@
         "resolucion": {},
         "terminadoEn": {}
       },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
+      },
       "encuesta": {
         "puntaje": {},
         "comentario": {},
@@ -22382,7 +22471,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Resuelto",
+        "condicion": "Propuesta registrada",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -22406,7 +22495,386 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE",
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE · AP-CU162-05 PROPUESTA_PENDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-confirmarResolucionDeEntrega",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/confirmacion",
+    "operationId": "confirmarResolucionDeEntrega",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Otra persona confirma o rechaza la resolucion propuesta",
+    "explicacionNegocio": "Quien propuso no confirma. Al confirmar, el motivo va al hilo, el ticket queda resuelto y se publica la decision; este servicio no mueve dinero. Rechazar deja el reclamo abierto y sin propuesta.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `confirmarResolucionDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `confirmarResolucionDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `confirmarResolucionDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "reclamo_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reclamo_entrega` al invocar `confirmarResolucionDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeEntrega",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMAR, RECHAZAR",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "resolucion",
+          "tipo": "ResolucionDeEntrega",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Campo resolucion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 1000",
+          "descripcion": "Obligatorio al rechazar; queda en el historial interno"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "Obligatoria para CONFIRMAR (422 AP-CU162-10): step-up v2 de identidad con audiencia aportaya-conversaciones, acto CONFIRMAR_RECLAMO_DE_ENTREGA, recurso = el reclamo, y su monto y moneda."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "cuentaSuspendida",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima vez que paso por su caso tenia la cuenta suspendida. No se le habla del motivo"
+        },
+        {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        },
+        {
+          "nombre": "propuestaDeResolucion",
+          "tipo": "PropuestaDeResolucion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Espera a otra persona. No se ha decidido ni movido nada."
+        },
+        {
+          "nombre": "encuesta",
+          "tipo": "EncuestaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo encuesta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "CONFIRMAR",
+      "resolucion": "NEGOCIO",
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "cuentaSuspendida": true,
+      "referenciaVerificada": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      },
+      "propuestaDeResolucion": {
+        "resolucion": {},
+        "motivo": {},
+        "esMia": {},
+        "propuestaEn": {}
+      },
+      "encuesta": {
+        "puntaje": {},
+        "comentario": {},
+        "creadaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Confirmada o rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso RECLAMO_DE_ENTREGA_CONFIRMAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe, es de quien pide o no tiene un reclamo de entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE · AP-CU162-06 SIN_ESA_PROPUESTA · AP-CU162-07 CONFIRMA_OTRA_PERSONA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -24445,7 +24913,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Eventos de riesgo operativo, del detectado mas reciente al mas antiguo",
-    "explicacionNegocio": "Taxonomia, perdidas con su moneda y estado; sin descripcion ni causa raiz. Cursor descendente con desempate por id. Exige RESPONSABLE_RIESGOS o AUDITORIA_LEER.",
+    "explicacionNegocio": "Taxonomia, perdidas con su moneda y estado; sin descripcion ni causa raiz. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarEventosDeRiesgo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -24566,7 +25034,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_RIESGOS ni AUDITORIA_LEER",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -24823,7 +25291,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Incidentes de seguridad, del detectado mas reciente al mas antiguo",
-    "explicacionNegocio": "Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige RESPONSABLE_SEGURIDAD o AUDITORIA_LEER.",
+    "explicacionNegocio": "Tipo, severidad, relojes de reporte y notificacion, y estado; sin vector ni leccion. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarIncidentesDeSeguridad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -24944,7 +25412,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_SEGURIDAD ni AUDITORIA_LEER",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -25767,7 +26235,7 @@
       {
         "codigo": "AP-CU52-10",
         "http": null,
-        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR · AP-CU52-16 RECLAMO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -25798,6 +26266,12 @@
         "codigo": "AP-CU52-15",
         "http": null,
         "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-16",
+        "http": null,
+        "condicion": "RECLAMO_PROPIO · quien responde es quien reclamo: lo atiende otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26147,7 +26621,7 @@
       {
         "codigo": "AP-CU52-10",
         "http": null,
-        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR · AP-CU52-16 RECLAMO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -26178,6 +26652,12 @@
         "codigo": "AP-CU52-15",
         "http": null,
         "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-16",
+        "http": null,
+        "condicion": "RECLAMO_PROPIO · quien responde es quien reclamo: lo atiende otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26981,7 +27461,7 @@
     "modulo": "cumplimiento",
     "cu": "CU-52",
     "proposito": "Responder y cerrar un reclamo",
-    "explicacionNegocio": "Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto exige la devolucion ya autorizada en tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Tiene que ser de ese reclamo y persona, por el mismo monto y moneda (AP-CU52-10, R-CON-10; un PARCIAL admite menos). Si no se pudo comprobar, el reclamo sigue abierto (AP-CU52-11). Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).\nReintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo resultado, texto y devolucion, devuelve el mismo recibo sin emitir otro evento. Cualquier otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER.",
+    "explicacionNegocio": "Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto exige la devolucion ya autorizada en tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Tiene que ser de ese reclamo y persona, por el mismo monto y moneda (AP-CU52-10, R-CON-10; un PARCIAL admite menos). Si no se pudo comprobar, el reclamo sigue abierto (AP-CU52-11). Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).\nReintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo resultado, texto y devolucion, devuelve el mismo recibo sin emitir otro evento. Cualquier otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER. Nadie responde su propio reclamo (AP-CU52-16).",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `responderReclamo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -27146,7 +27626,7 @@
       {
         "codigo": "AP-CU52-10",
         "http": null,
-        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR · AP-CU52-16 RECLAMO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -27177,6 +27657,12 @@
         "codigo": "AP-CU52-15",
         "http": null,
         "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-16",
+        "http": null,
+        "condicion": "RECLAMO_PROPIO · quien responde es quien reclamo: lo atiende otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -29110,7 +29596,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Pruebas de continuidad, de la mas reciente a la mas antigua",
-    "explicacionNegocio": "Tipo, RTO y RPO obtenidos y resultado; sin hallazgos ni evidencia. Cursor descendente con desempate por id. Exige RESPONSABLE_RIESGOS o AUDITORIA_LEER.",
+    "explicacionNegocio": "Tipo, RTO y RPO obtenidos y resultado; sin hallazgos ni evidencia. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarPruebasDeContinuidad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -29223,7 +29709,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin RESPONSABLE_RIESGOS ni AUDITORIA_LEER",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -29484,7 +29970,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Actas de comite, de la mas reciente a la mas antigua",
-    "explicacionNegocio": "Numero, fecha, quorum y hash del documento; sin asistentes, temas ni decisiones. Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.",
+    "explicacionNegocio": "Numero, fecha, quorum y hash del documento; sin asistentes, temas ni decisiones. Cursor descendente con desempate por id. Exige AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarActasDeComite`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -29597,7 +30083,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER",
+        "condicion": "Sin AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -36016,6 +36502,12 @@
         "http": null,
         "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-13",
+        "http": null,
+        "condicion": "NOTAS_SIN_ASENTAR · R-CTB-61: el mes tiene notas de credito sin asentar",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -36457,6 +36949,12 @@
         "codigo": "AP-CU100-12",
         "http": null,
         "condicion": "SALDOS_DISTINTOS_DEL_MAYOR · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-13",
+        "http": null,
+        "condicion": "NOTAS_SIN_ASENTAR · R-CTB-61: el mes tiene notas de credito sin asentar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -45902,6 +46400,721 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-listarAnulacionesPendientes",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/anulaciones",
+    "operationId": "listarAnulacionesPendientes",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Las anulaciones propuestas que esperan a una segunda persona, de la mas antigua a la mas reciente",
+    "explicacionNegocio": "No trae a la persona del expediente ni quien propuso: `esMia` dice si la propuso quien pregunta. No lista expedientes terminados ni el propio. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarAnulacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAnulacionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de propuestas sin decidir",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-consultarAnulacion",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion",
+    "operationId": "consultarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "La anulacion de un expediente",
+    "explicacionNegocio": "Si se puede proponer, por que no, y la propuesta sin decidir. Exige `INCUMPLIMIENTO_RESOLVER`.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `propuesta_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_anulacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-proponerAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/propuesta",
+    "operationId": "proponerAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Pedir que se anule un expediente",
+    "explicacionNegocio": "No cambia el estado ni publica nada. Repetir la misma propuesta por la misma persona devuelve la que hay.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `proponerAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPropuestaDeAnulacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 300",
+          "descripcion": "Sin datos personales."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-confirmarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/confirmacion",
+    "operationId": "confirmarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Confirmar la anulacion propuesta por otra persona",
+    "explicacionNegocio": "Anula el expediente a favor de la persona. `propuestaId` es la que vio quien confirma y `evidenciaMfa` su segundo factor (422 AP-CU25-28 si falta o no corresponde). Repetirlo no hace nada mas.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `confirmarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `confirmarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "Obligatoria (422 AP-CU25-28): step-up v2 de identidad con audiencia aportaya-garantia, acto CONFIRMAR_ANULACION_DE_EXPEDIENTE, recurso = el expediente, y su monto involucrado y moneda."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-rechazarAnulacion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/anulacion/rechazo",
+    "operationId": "rechazarAnulacion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Rechazar (o retirar) una anulacion propuesta",
+    "explicacionNegocio": "La descarta una sola persona; quien la propuso puede retirarla. El expediente no cambia.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `rechazarAnulacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "propuesta_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "decision_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_anulacion` al invocar `rechazarAnulacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDecisionDeAnulacion",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo propuestaId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeAnulacion",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "anulado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulado de la operación"
+        },
+        {
+          "nombre": "impedimento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ES_TU_EXPEDIENTE, EXPEDIENTE_TERMINADO, DINERO_YA_MOVIDO, None",
+          "descripcion": "Por que no se puede anular; null si se puede."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La que espera decision; null si no hay."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "anulado": true,
+      "impedimento": "ES_TU_EXPEDIENTE",
+      "propuesta": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como queda la anulacion de ese expediente para quien pregunta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "El estado de la anulacion cambio (409)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -60308,7 +61521,7 @@
           "nombre": "audiencia",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad, aportaya-notificaciones",
+          "validacion": "Valores: aportaya-entregas, aportaya-nucleo-financiero, aportaya-conversaciones, aportaya-garantia",
           "descripcion": "El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15)."
         },
         {
@@ -60316,14 +61529,14 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Valores: AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO, ANULAR_DESEMBOLSO, VERIFICAR_CUENTA_DESTINO",
-          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
+          "descripcion": "AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda; VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni moneda (excepcion cerrada, R10-26); CAMBIAR_PROVEEDOR_DE_MENSAJERIA (E6) va con aportaya-notificaciones, tambien SIN monto ni moneda; APROBAR_RETIRO y RECHAZAR_RETIRO con aportaya-nucleo-financiero; CONFIRMAR_RECLAMO_DE_ENTREGA (recurso = el reclamo) va con aportaya-conversaciones, CONFIRMAR_ANULACION_DE_EXPEDIENTE (recurso = el expediente) va con aportaya-garantia, con monto y moneda; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO)."
         },
         {
           "nombre": "recurso",
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO) o el recurso del acto de gobierno."
+          "descripcion": "Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la huella del pedido al proponer o el cambio al aprobar (CAMBIAR_PROVEEDOR_DE_MENSAJERIA), la orden de retiro (APROBAR_RETIRO, RECHAZAR_RETIRO), el reclamo (CONFIRMAR_RECLAMO_DE_ENTREGA), el expediente (CONFIRMAR_ANULACION_DE_EXPEDIENTE) o el recurso del acto de gobierno."
         },
         {
           "nombre": "monto",
@@ -61673,9 +62886,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `cambiarMiFotoDePerfil`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `cambiarMiFotoDePerfil`.",
         "principal": true,
         "auditoria": false
       },
@@ -61759,9 +62972,9 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -63586,6 +64799,12 @@
         "http": null,
         "condicion": "ULTIMO_ADMINISTRADOR · AP-CU08-09",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-21",
+        "http": null,
+        "condicion": "EXCEPCION_NO_ADMITIDA · AP-CU08-23 PLAZO_DE_EXCEPCION_INVALIDO.",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -64089,6 +65308,12 @@
         "codigo": "AP-CU08-06",
         "http": null,
         "condicion": "ULTIMO_ADMINISTRADOR · AP-CU08-09",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-21",
+        "http": null,
+        "condicion": "EXCEPCION_NO_ADMITIDA · AP-CU08-23 PLAZO_DE_EXCEPCION_INVALIDO.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -64917,6 +66142,838 @@
       "paso": "crear-rol",
       "precondicion": "Código nuevo, no SERVICIO_* ni de participante; permisos existentes sin par incompatible; motivo.",
       "exito": "asignar-rol"
+    }
+  },
+  {
+    "id": "identidad-listarExcepcionesDeSegregacion",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/roles/excepciones",
+    "operationId": "listarExcepcionesDeSegregacion",
+    "modulo": "Roles",
+    "cu": null,
+    "proposito": "Excepciones de segregacion que esperan a otra persona o siguen vigentes",
+    "explicacionNegocio": "Excepciones de segregacion que esperan a otra persona o siguen vigentes",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `listarExcepcionesDeSegregacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "rol",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rol` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": [
+      {
+        "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "rolCodigo": "Ejemplo de texto",
+        "usuarioNombre": "Ejemplo de texto",
+        "pedidaPorNombre": "Ejemplo de texto",
+        "estado": "PENDIENTE",
+        "motivo": "Ejemplo de texto",
+        "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "pedidaEn": "2026-10-20T14:30:00Z",
+        "venceEn": "2026-10-20T14:30:00Z",
+        "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "resueltaEn": "2026-10-20T14:30:00Z"
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La que antes vence primero (hasta 100)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ROLES_INTERNOS_LEER ni SEGREGACION_EXCEPCION_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-pedirExcepcionDeSegregacion",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/roles/excepciones",
+    "operationId": "pedirExcepcionDeSegregacion",
+    "modulo": "Roles",
+    "cu": null,
+    "proposito": "Pedir que una persona reuna por un plazo corto un rol que completa un par que lo admite",
+    "explicacionNegocio": "ADR-095. No da nada: queda pendiente hasta que otra persona, que no la pidio ni la recibe, la aprueba. El plazo vence como mucho a las 24 horas. Pedir lo mismo no la duplica. Exige step-up (acto ASIGNAR_ROL sobre el usuario). AP-CU08-21 EXCEPCION_NO_ADMITIDA · AP-CU08-23 PLAZO_DE_EXCEPCION_INVALIDO.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirExcepcionDeSegregacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "rol",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rol` al invocar `pedirExcepcionDeSegregacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeExcepcion",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "rolId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolId de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExcepcionDeSegregacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "rolId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolId de la operación"
+        },
+        {
+          "nombre": "rolCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolCodigo de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA, VENCIDA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolCodigo": "Ejemplo de texto",
+      "usuarioNombre": "Ejemplo de texto",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "motivo": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pedido pendiente de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarConflictoDeRol",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/roles/excepciones/conflicto",
+    "operationId": "consultarConflictoDeRol",
+    "modulo": "Roles",
+    "cu": null,
+    "proposito": "Que pares incompatibles completaria esa persona con ese rol, antes de enviar nada",
+    "explicacionNegocio": "Que pares incompatibles completaria esa persona con ese rol, antes de enviar nada",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarConflictoDeRol`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "rol",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rol` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarConflictoDeRol",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuarioId"
+        },
+        {
+          "nombre": "rolId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro rolId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ConflictoDeRol",
+      "campos": [
+        {
+          "nombre": "pares",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pares de la operación"
+        },
+        {
+          "nombre": "admiteExcepcion",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo admiteExcepcion de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid",
+      "rolId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "pares": [
+        {}
+      ],
+      "admiteExcepcion": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Sin pares, el rol se puede dar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-aprobarExcepcionDeSegregacion",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/roles/excepciones/{excepcionId}/aprobacion",
+    "operationId": "aprobarExcepcionDeSegregacion",
+    "modulo": "Roles",
+    "cu": null,
+    "proposito": "Aprobar la excepcion que pidio otra persona y dar el rol hasta su vencimiento",
+    "explicacionNegocio": "Exige step-up (acto APROBAR_SOLICITUD_DE_ROL sobre la excepcion) y motivo. AP-CU08-04 si quien aprueba la pidio o la recibe · AP-CU08-22 EXCEPCION_NO_VIGENTE.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarExcepcionDeSegregacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "rol",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rol` al invocar `aprobarExcepcionDeSegregacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeResolucionDeRol",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExcepcionDeSegregacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "rolId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolId de la operación"
+        },
+        {
+          "nombre": "rolCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolCodigo de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA, VENCIDA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolCodigo": "Ejemplo de texto",
+      "usuarioNombre": "Ejemplo de texto",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "motivo": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Aprobada; el rol queda dado con ese vencimiento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin SEGREGACION_EXCEPCION_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-rechazarExcepcionDeSegregacion",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/roles/excepciones/{excepcionId}/rechazo",
+    "operationId": "rechazarExcepcionDeSegregacion",
+    "modulo": "Roles",
+    "cu": null,
+    "proposito": "Rechazar la excepcion que pidio otra persona, con motivo",
+    "explicacionNegocio": "Rechazar la excepcion que pidio otra persona, con motivo",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `rechazarExcepcionDeSegregacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "rol",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rol` al invocar `rechazarExcepcionDeSegregacion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeResolucionDeRol",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4096",
+          "descripcion": "Campo evidenciaMfa de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExcepcionDeSegregacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "rolId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolId de la operación"
+        },
+        {
+          "nombre": "rolCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rolCodigo de la operación"
+        },
+        {
+          "nombre": "usuarioNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioNombre de la operación"
+        },
+        {
+          "nombre": "pedidaPorNombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pedidaPorNombre de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA, VENCIDA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rolCodigo": "Ejemplo de texto",
+      "usuarioNombre": "Ejemplo de texto",
+      "pedidaPorNombre": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "motivo": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin SEGREGACION_EXCEPCION_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -66513,6 +68570,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
@@ -66524,14 +68589,6 @@
         "tabla": "rol_permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66625,6 +68682,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `permitirAvisos`.",
@@ -66636,14 +68701,6 @@
         "tabla": "rol_permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `permitirAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `permitirAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -66764,6 +68821,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `permiso` al invocar `retirarPermisoDeAvisos`.",
@@ -66775,14 +68840,6 @@
         "tabla": "rol_permiso",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `retirarPermisoDeAvisos`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `retirarPermisoDeAvisos`.",
         "principal": true,
         "auditoria": false
       },
@@ -66884,6 +68941,14 @@
     "tablasImpactadas": [
       {
         "esquema": "identidad",
+        "tabla": "decision_de_acceso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `decision_de_acceso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
@@ -66895,14 +68960,6 @@
         "tabla": "rol_permiso",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "identidad",
-        "tabla": "tope_de_consulta",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -67342,7 +69399,7 @@
     "modulo": "Participantes",
     "cu": "CU-134",
     "proposito": "Descarga enmascarada del padron, armada por el servidor, con rastro por persona (CU-134)",
-    "explicacionNegocio": "Columnas: codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro y las tres marcas. No lleva telefono, correo ni apellido completo. Deja una fila en registro_acceso_datos (EXPORTACION) por cada persona del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas.",
+    "explicacionNegocio": "Columnas: codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro y las tres marcas. No lleva telefono, correo ni apellido completo. Deja una fila en registro_acceso_datos (EXPORTACION) por cada persona del archivo, en la misma transaccion, y cuenta para el tope de busquedas por hora. Como mucho 5000 filas: si hay mas, el archivo termina con una linea que empieza con `AVISO: archivo recortado a`.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `exportarParticipantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -69235,17 +71292,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `decidirMedidaDeCuenta`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `decidirMedidaDeCuenta`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "politica_medida_cuenta",
+        "tabla": "cuenta_servicio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `decidirMedidaDeCuenta`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `decidirMedidaDeCuenta`.",
         "principal": true,
         "auditoria": false
       },
@@ -70204,17 +72261,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "cuenta_servicio",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "politica_medida_cuenta",
+        "tabla": "cuenta_servicio",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_medida_cuenta` al invocar `liberarEntregaRetenidaPorMedida`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_servicio` al invocar `liberarEntregaRetenidaPorMedida`.",
         "principal": true,
         "auditoria": false
       },
@@ -70686,17 +72743,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `invitarUsuarioDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `invitarUsuarioDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -70852,17 +72909,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `buscarPersonaParaSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -71018,17 +73075,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `consultarAccesosDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `consultarAccesosDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -71129,17 +73186,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `reenviarInvitacionDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -71268,17 +73325,17 @@
       },
       {
         "esquema": "identidad",
-        "tabla": "tope_de_consulta",
+        "tabla": "decision_de_acceso",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `decision_de_acceso` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "identidad",
-        "tabla": "envio_de_correo",
+        "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `revocarAccesoDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -83959,6 +86016,27 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · primer día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · último día del período, hora de Bolivia, incluido."
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "3.56.0 · el `siguiente` de la respuesta anterior, para la página que sigue."
         }
       ]
     },
@@ -83978,18 +86056,29 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo movimientos de la operación"
+        },
+        {
+          "nombre": "siguiente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.56.0 · opcional; está solo si quedan movimientos más viejos. Se manda como `antesDe`."
         }
       ]
     },
     "payloadEjemplo": {
       "cuentaId": "ejemplo-uuid",
-      "limite": "1"
+      "limite": "1",
+      "desde": "1",
+      "hasta": "1",
+      "antesDe": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "movimientos": [
         {}
-      ]
+      ],
+      "siguiente": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "decisiones": [
       {
@@ -93086,7 +95175,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Sumas y saldos del periodo, en CSV",
-    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Por cuenta: saldo al empezar, debe, haber y saldo final, con el signo de su naturaleza, y el total del debe y del haber por moneda. `desde` y `hasta` son dias contables. Sale de las lineas del mayor. Queda en `comun.registro_acceso_datos` como EXPORTACION. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarSumasYSaldos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -93111,14 +95200,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -93175,7 +95264,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "El mayor de una cuenta en el periodo, en CSV",
-    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Saldo inicial, cada linea de la cuenta en orden con su saldo corrido, y saldo final. `desde` y `hasta` son dias contables: el CSV suma por la columna «Fecha contable», no por la del hecho. Hasta 5000 asientos; con mas, AP-CU193-01. Queda en `comun.registro_acceso_datos` como EXPORTACION, una fila por persona alcanzada. Exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `exportarMayor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -93207,14 +95296,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Primer dia (America/La_Paz) inclusive"
+          "descripcion": "Primer dia contable (America/La_Paz) inclusive"
         },
         {
           "nombre": "hasta",
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: query",
-          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+          "descripcion": "Ultimo dia contable (America/La_Paz) inclusive"
         }
       ]
     },
@@ -94682,7 +96771,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Explicar que paso",
-    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.",
+    "explicacionNegocio": "El caso tiene que estar ABIERTO. Exige el permiso CONTABILIDAD_CASOS_EXPLICAR.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `explicarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -94740,7 +96829,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD ni TESORERIA",
+        "condicion": "Sin CONTABILIDAD_CASOS_EXPLICAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -94774,7 +96863,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Devolver la explicacion con un motivo",
-    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `devolverCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -94832,7 +96921,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -94872,7 +96961,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Cerrar un caso explicado",
-    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.",
+    "explicacionNegocio": "Lo hace otra persona, y solo si el ultimo control ya da igual. Exige CONTABILIDAD_CASOS_RESOLVER.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `cerrarCasoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -94946,7 +97035,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol CONTABILIDAD",
+        "condicion": "Sin CONTABILIDAD_CASOS_RESOLVER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -121654,6 +123743,149 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "La venta, PAGADA (o la misma respuesta si se repite)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "AP-CU167-06 ROL_INSUFICIENTE (ATENCION)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe, es de otro socio o la persona no lo representa",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-reclamarEntregaDeVenta",
+    "servicio": "publicidad",
+    "metodo": "POST",
+    "ruta": "/socios/{socioId}/ventas/{compraId}/reclamo-de-entrega",
+    "operationId": "reclamarEntregaDeVenta",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "El negocio dice que entrego y quien compro no dio su codigo",
+    "explicacionNegocio": "PORTAL_SOCIO con rol ADMIN o VENTAS en ese socio. Solo sobre una venta retenida. Primero `nucleo-financiero` congela la retencion (con el reclamo abierto no vence y la persona no puede cancelar) y recien despues se avisa. No paga nada: paga o devuelve la decision que confirman dos personas en soporte, o el codigo de la persona. Uno por compra: repetirlo devuelve el mismo. Si nucleo no responde, 503 y se reintenta.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `reclamarEntregaDeVenta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "codigo_de_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `codigo_de_entrega` al invocar `reclamarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "cribado_de_socio",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cribado_de_socio` al invocar `reclamarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "cobro_de_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cobro_de_factura_publicidad` al invocar `reclamarEntregaDeVenta`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReclamoDeEntrega",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ReclamoDeVenta",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "responderHasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hasta cuando puede contestar quien compro"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "responderHasta": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El reclamo abierto",
         "siguiente": "Respuesta de la operación"
       },
       {

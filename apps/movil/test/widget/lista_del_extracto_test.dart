@@ -26,7 +26,13 @@ MovimientoBilletera _mov(
   saldoDisponiblePosterior: Dinero(monto: '0.00', moneda: DineroMonedaEnum.BOB),
   saldoRetenidoPosterior: Dinero(monto: '0.00', moneda: DineroMonedaEnum.BOB),
   glosa: 'Glosa $id',
-  registradoEn: cuando,
+  // La hora escrita es la de La Paz (UTC-4): así el día no depende del huso de la máquina.
+  registradoEn: DateTime.utc(
+    cuando.year,
+    cuando.month,
+    cuando.day,
+    cuando.hour + 4,
+  ),
 );
 
 class _Compartir implements Compartir {

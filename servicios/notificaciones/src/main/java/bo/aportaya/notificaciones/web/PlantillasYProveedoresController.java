@@ -93,7 +93,6 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
     public ResponseEntity<VersionDePlantillaDetalle> verVersionDePlantilla(UUID versionId) {
         Traza.marcarCasoDeUso("CU-80", "ver-version");
         var ctx = sesion.actual();

@@ -1,17 +1,17 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetencionDeCompra;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13ReclamoDeCompra;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13ReclamoDeCompra.AFavorDe;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetencionDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReclamoDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaResolucionDeReclamo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoAlAliado;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReclamoDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompra;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaRetencionDeCompraRetencion;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReclamoDeCompra;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;

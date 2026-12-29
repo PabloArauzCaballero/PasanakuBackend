@@ -27,6 +27,13 @@ CREATE TABLE IF NOT EXISTS publicidad.compra_a_aliado (
   proximo_intento_en                 TIMESTAMPTZ,
   pago_revertido_en                  TIMESTAMPTZ,
   ultimo_error                       VARCHAR(20),
+  reclamo_id                         UUID,
+  reclamo_motivo                     VARCHAR(1000),
+  reclamo_abierto_por                UUID,
+  reclamo_abierto_en                 TIMESTAMPTZ,
+  reclamo_responder_hasta            TIMESTAMPTZ,
+  reclamo_decision                   VARCHAR(10),
+  reclamo_terminado_en               TIMESTAMPTZ,
   CONSTRAINT pk_compra_a_aliado PRIMARY KEY (id),
   CONSTRAINT ck_compra_a_aliado_monto CHECK (monto > 0),
   CONSTRAINT ck_compra_a_aliado_estado CHECK (estado IN ('ENTREGA_CONFIRMADA', 'LIBERADA', 'PAGADA', 'PAGO_FALLIDO', 'PENDIENTE_RETENCION', 'RECHAZADA', 'RETENIDA'))

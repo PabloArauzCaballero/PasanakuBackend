@@ -9,9 +9,12 @@ import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.aplicacion.CU167EntregarConCodigo;
 import bo.aportaya.publicidad.aplicacion.EsperaDeReintentos;
+import bo.aportaya.publicidad.aplicacion.EventosDelReclamo;
+import bo.aportaya.publicidad.aplicacion.ReclamoAlEntregar;
 import bo.aportaya.publicidad.consumo.ConsumidorDeLiberacionesKafka;
 import bo.aportaya.publicidad.infraestructura.CodigosDeEntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
+import bo.aportaya.publicidad.infraestructura.ReclamoDeEntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.SucursalesRepositorio;
 import bo.aportaya.publicidad.socios.aplicacion.AutorizacionDeEntrega;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
@@ -72,6 +75,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                         Duration.ofMinutes(10),
                         Duration.ofMinutes(2)),
                 avisos(),
+                new ReclamoAlEntregar(new ReclamoDeEntregaRepositorio(), eventosDelReclamo()),
                 transaccion.getTransactionManager(),
                 () -> Instant.now().plus(adelanto),
                 7);
@@ -110,6 +114,11 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
 
     List<String> hechosDe(UUID compra) throws IOException {
         return avisosDe(compra).stream().map(e -> e.path("hecho").asText()).toList();
+    }
+
+    EventosDelReclamo eventosDelReclamo() {
+        return new EventosDelReclamo(new VinculosDelSocioRepositorio(), new Outbox("publicidad"), () -> Instant.now()
+                .plus(adelanto));
     }
 
     AvisosDeCompra avisos() {

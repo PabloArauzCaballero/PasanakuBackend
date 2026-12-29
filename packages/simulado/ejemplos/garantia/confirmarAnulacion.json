@@ -1,0 +1,82 @@
+{
+  "servicio": "garantia",
+  "operacion": "confirmarAnulacion",
+  "metodo": "post",
+  "ruta": "/incumplimientos/{expedienteId}/anulacion/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6d59ed6a-5168-4c46-8c31-112cbec2e9b0",
+        "anulado": true,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "97ac55b1-a7a9-4fcd-8005-ea7c3f56157e",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": true
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6d59ed6a-5168-4c46-8c31-112cbec2e9b0",
+        "anulado": false,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "97ac55b1-a7a9-4fcd-8005-ea7c3f56157e",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": false
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "6d59ed6a-5168-4c46-8c31-112cbec2e9b0",
+        "anulado": true,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "97ac55b1-a7a9-4fcd-8005-ea7c3f56157e",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": true
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "expedienteId": "6d59ed6a-5168-4c46-8c31-112cbec2e9b0",
+        "anulado": true,
+        "impedimento": "ES_TU_EXPEDIENTE",
+        "propuesta": {
+          "propuestaId": "97ac55b1-a7a9-4fcd-8005-ea7c3f56157e",
+          "motivo": "motivo",
+          "propuestaEn": "2026-01-15T10:30:00Z",
+          "esMia": true
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU25-02",
+        "mensaje": "Sin aviso probado",
+        "detalle": {},
+        "trazaId": "traza-confirmarAnulacion-rechazo"
+      }
+    }
+  }
+}

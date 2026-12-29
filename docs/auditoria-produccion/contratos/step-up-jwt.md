@@ -69,7 +69,7 @@ evidencia pedida para la entrega A autorizaba la entrega B por otro monto.
 
 | Claim | Valor | Quién lo exige |
 |---|---|---|
-| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas`, `aportaya-nucleo-financiero` o `aportaya-notificaciones` | cada consumidor, la suya |
+| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas`, `aportaya-nucleo-financiero`, `aportaya-garantia` (CU-25, `CONFIRMAR_ANULACION_DE_EXPEDIENTE`) o `aportaya-notificaciones` | cada consumidor, la suya |
 | `proposito` | `ADMIN` | los dos |
 | `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` · `ANULAR_DESEMBOLSO` (entregas; desde 2.6.0, R10-18; monto = el de la orden) · `VERIFICAR_CUENTA_DESTINO` (entregas, desde 2.8.0, P-25: SIN monto) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) · `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` (notificaciones, desde identidad 2.40.0: SIN monto) | cada uno el suyo |
 | `recurso` | UUID de la entrega (autorizar, emitir), de la **orden de desembolso** (`ANULAR_DESEMBOLSO`, desde entregas 2.8.0 — REV-13 B6; antes, la entrega: una evidencia atada a la entrega se rechaza con AP-CU28-20), de la **cuenta destino** (`VERIFICAR_CUENTA_DESTINO`), de la huella del pedido (proveedor, acción y prioridad; notificaciones 1.8.0) al proponer o del cambio al aprobar (`CAMBIAR_PROVEEDOR_DE_MENSAJERIA`) o de la orden de retiro (núcleo) | los dos |

@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.spring.boot.websocket)   // ADR-071: el socket /conversaciones/tiempo-real (lote L2)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.validation)
+    implementation(libs.spring.boot.oauth2)     // CU-162: leer la evidencia del segundo factor
     implementation(libs.jooq)
     implementation(libs.kafka)
     implementation(libs.shedlock)

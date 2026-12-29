@@ -91,6 +91,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
                 bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante.EstadoEnum.fromValue(o.estado()));
         salida.setVence(o.vence());
         salida.setPagoEnProceso(o.pagoEnProceso());
+        o.devolucionEnCamino().ifPresent(d -> salida.setDevolucionEnCamino(MapeoDeAportes.dinero(d)));
         return salida;
     }
 }

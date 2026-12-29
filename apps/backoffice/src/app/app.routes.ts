@@ -11,9 +11,8 @@ import { requiereCorreoConfirmado } from './rutas/ingreso/correo/requiere-correo
  * carril de pantallas llena el `<dominio>.routes.ts` de su directorio y este archivo no
  * cambia. La prueba `enchufe-de-rutas.spec.ts` lo verifica agregando una ruta.
  *
- * Todo cuelga de `ShellFinanciero` (menú + cabecera). `sistemas` reutiliza el mismo
- * shell hasta que `B5` (F8.D) dibuje `layout/sistemas/` — ese directorio ya existe,
- * vacío, y cambiarlo no toca este archivo.
+ * Todo cuelga de `ShellFinanciero` (menú + cabecera). `sistemas` reutiliza ese shell hasta que
+ * `B5` (F8.D) dibuje `layout/sistemas/` (ya existe, vacío; cambiarlo no toca este archivo).
  */
 export const routes: Routes = [
   // L2 · With a session but without a confirmed TOTP: outside the shell, nothing else is reachable until it is confirmed.
@@ -142,7 +141,8 @@ export const routes: Routes = [
       {
         // CU-161 (ADR-075): los tickets que las personas abren desde la app.
         path: 'soporte',
-        canMatch: [requierePermiso('ver:soporte')],
+        // CU-162: quien confirma un reclamo entra por el enlace a la ficha, sin atender tickets.
+        canMatch: [requiereAlguno('ver:soporte', 'RECLAMO_DE_ENTREGA_CONFIRMAR')],
         loadChildren: () => import('./rutas/soporte/soporte.routes').then((m) => m.rutasSoporte),
       },
       {

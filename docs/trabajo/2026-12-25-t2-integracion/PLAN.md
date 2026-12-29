@@ -95,7 +95,7 @@
 | H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | HECHO |
 | H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado, con el importe, y uno solo aunque el evento se repita | ciclo hasta la entrega con #1114 | HECHO |
 | H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | HECHO (2026-12-27, dev `84c61c883`): con asientos de 400 días atrás se sella un bloque con los 3 eventos y las colas muertas quedan en 0 ([salida](../2026-12-27-cierre-recorridos/evidencia/sello-mas-de-un-anio.txt)) |
-| H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | A MEDIAS: la compilación web se cortó al reiniciarse el contenedor |
+| H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | HECHO (2026-12-27): compilada en profile e ingresó y pagó su cuota contra el gateway; saldo 150 → 50 y asiento 148 cuadrado ([salida](../2026-12-27-cierre-recorridos/evidencia/app-contra-stack.txt)) |
 
 ### H3.S4 — Vuelta 7: lo que pidieron F1 y la orquestadora
 **CA:** cada pedido tiene su recorrido con servicios reales, sobre un commit nombrado, y sus fallas avisadas. **DoD:** `evidencia/recorridos-vuelta-7.txt` y `evidencia/cadena-de-la-cuota.txt`.
@@ -124,7 +124,7 @@
 | H3.S5.M7 | Recargas y retiros simulados desde la pantalla (234) | la operadora contesta y en producción no existe | recorrido por pantalla | HECHO |
 | H3.S5.M8 | Recargo cuando se acepta un descargo (261) | impago se anula, pagado se devuelve entre dos | recorrido con `aportes` y `garantia` reales | HECHO |
 | H3.S5.M9 | Las webs se construyen como en producción | código 0 | `yarn workspace @aportaya/backoffice build` | HECHO |
-| H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS: versión 8, quedan filas |
+| H3.S5.M10 | Matriz de lo mostrado sin filas de dinero o identidad en «sin probar» | ninguna | la matriz | A MEDIAS (2026-12-27): la matriz (versión 8, en `origin/claude/t2-integracion-20261225`) todavía tiene filas de dinero o identidad con «sin probar»: pagar a un proveedor, entrega y cobro del turno, pagar por QR, cargar rechazada, enlace, invitar, quitar un acceso, recuperar la clave y operación |
 | H3.S5.M11 | Quitar un acceso con la sesión abierta (276), sobre `61372503e` | el mismo token deja de servir enseguida | recorrido contra `aportes`, núcleo y `erp` | HECHO |
 | H3.S5.M12 | Invitar con `notificaciones` apagado (#1200), sobre `61372503e` | 503 sin crear nada; al reintentar, una sola invitación | recorrido con el servicio apagado y colgado | HECHO |
 | H3.S5.M13 | El dinero entero, cada pedido dos veces | un efecto por pedido y el libro cuadra | `recorrido/dinero_entero.sh <TMP>` sobre `61372503e` | HECHO |
