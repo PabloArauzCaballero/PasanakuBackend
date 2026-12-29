@@ -28,8 +28,8 @@ ninguna
 El mismo control pasó a las 18:15 UTC en el PR #1213 y falló en `dev` unas dos horas después, sin que cambiara el lockfile: los avisos son nuevos.
 
 ## No cubierto
-La instalación completa la ejercita la CI. La CI no demuestra la compilación de un módulo nativo: nadie la necesita hoy, porque
-los paquetes traen su binario. La descarga de cabeceras se probó en una carpeta aparte con las mismas versiones, en Node 22 de Mac.
+La instalación completa la ejercita la CI. La CI no demuestra la compilación de un módulo nativo, y no se revisó si algún
+paquete la necesita. La descarga de cabeceras se probó en una carpeta aparte con las mismas versiones, en Node 22 de Mac.
 
 ## Desvíos del plan
 Se sumó `node-gyp`: la 13.0.1 usa una forma de `tar` que la 8 quitó, y estaba rota desde que se forzó la 8.0.2 (`7656b41d2`).
