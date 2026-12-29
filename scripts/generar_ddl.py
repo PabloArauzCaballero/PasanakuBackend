@@ -177,6 +177,17 @@ COLUMNAS_AGREGADAS = {
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
     # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    # 2026-12-25 · CU-07: el pedido de la persona y las dos firmas de un borrado. NULL en las solicitudes de antes.
+    ("solicitud_datos_personales", "clave_idempotencia"),
+    ("solicitud_datos_personales", "ultima_actividad"),
+    ("solicitud_datos_personales", "borrado_propuesto_por"),
+    ("solicitud_datos_personales", "borrado_propuesto_en"),
+    ("solicitud_datos_personales", "borrado_motivo"),
+    ("solicitud_datos_personales", "borrado_confirmado_por"),
+    ("solicitud_datos_personales", "borrado_confirmado_en"),
+    ("solicitud_datos_personales", "respuesta_fija"),
+    ("solicitud_datos_personales", "nota_interna"),
+    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),
@@ -596,6 +607,11 @@ VALORES = {
 
     # --- reportes a la unidad de inteligencia financiera ---
     ("umbral_reporte_uif", "formulario"): FORMULARIOS_UIF,
+    # Las mismas de RespuestaFija (auditoria): lo unico que se le contesta a quien pide algo sobre sus datos.
+    ("solicitud_datos_personales", "respuesta_fija"): [
+        "CUMPLIDO", "EN_PARTE_POR_LEY", "EN_PARTE_SIN_RESPALDO", "SIN_RESPALDO", "YA_ESTABA_ASI", "POR_LEY",
+        "CUENTA_CON_PENDIENTES", "NO_ES_SOBRE_DATOS",
+    ],
     ("registro_operacion_relevante", "formulario"): FORMULARIOS_UIF,
     ("registro_operacion_relevante", "concepto_operacion"): CONCEPTOS_UIF,
     ("operacion_evaluada_uif", "concepto_operacion"): CONCEPTOS_UIF,

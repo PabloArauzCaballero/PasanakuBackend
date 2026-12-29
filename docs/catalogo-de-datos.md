@@ -1601,7 +1601,7 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 
 **Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`)
 
-**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `proceso_anonimizacion`.
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `proceso_anonimizacion`. Reglas nombradas: `ck_soldatos_firmas`, `uq_soldatos_abierta`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1613,8 +1613,17 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `fecha_limite_legal` | TIMESTAMPTZ | Marca temporal o fecha de limite legal en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `respuesta` | TEXT | Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. | TEXT, opcional. | NINGUNA |
+| `respuesta_fija` | VARCHAR(30) | Atributo que representa respuesta fija en el modelo de `solicitud_datos_personales`. | VARCHAR(30), opcional. | NINGUNA |
+| `nota_interna` | VARCHAR(2000) | Atributo que representa nota interna en el modelo de `solicitud_datos_personales`. | VARCHAR(2000), opcional. | NINGUNA |
 | `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `atendida_en` | TIMESTAMPTZ | Marca temporal o fecha de atendida en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional, restricción única. | NINGUNA |
+| `ultima_actividad` | DATE | Atributo que representa ultima actividad en el modelo de `solicitud_datos_personales`. | DATE, opcional. | NINGUNA |
+| `borrado_propuesto_por` | UUID | Atributo que representa borrado propuesto por en el modelo de `solicitud_datos_personales`. | UUID, opcional. | NINGUNA |
+| `borrado_propuesto_en` | TIMESTAMPTZ | Marca temporal o fecha de borrado propuesto en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `borrado_motivo` | VARCHAR(500) | Atributo que representa borrado motivo en el modelo de `solicitud_datos_personales`. | VARCHAR(500), opcional. | NINGUNA |
+| `borrado_confirmado_por` | UUID | Atributo que representa borrado confirmado por en el modelo de `solicitud_datos_personales`. | UUID, opcional. | NINGUNA |
+| `borrado_confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de borrado confirmado en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `tablero`
 
@@ -2624,7 +2633,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 En el incidente, `plazo_reporte` se calcula al detectar y **se guarda**: tres relojes distintos corren en paralelo —contención, reporte al organismo y notificación a los titulares— y hay que poder demostrar cuál regía ese día.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`)
+**Casos de uso que la nombran.** CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `contrato_tercero`, `identidad.usuario`. La referencian `incidente_seguridad`.
 
@@ -2804,7 +2813,7 @@ Lo importante es que **descartar también deja rastro**: `conclusion` es obligat
 
 `plazo_limite` en el caso obliga a que la investigación tenga fecha de vencimiento.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-03 Declaración PEP y beneficiario final · CU-06 Revisión periódica de conocimiento del cliente · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-48 Calibrar reglas de cumplimiento y triar sus alertas
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `reporte_operacion_sospechosa`. La referencian `alerta_monitoreo_lft`. Reglas nombradas: `ck_caso_plazo`, `ck_caso_revision`, `ck_caso_reporte`, `ix_caso_vencidos`.
 
@@ -2962,7 +2971,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Para qué sirve.** Una billetera se apoya en terceros críticos: pasarela, mensajería, nube, antifraude. La responsabilidad frente al cliente **no se terceriza**, así que hay que registrar quién procesa qué, si accede a datos personales, en qué país los procesa, con qué cláusulas de confidencialidad, auditoría y continuidad, y con qué nivel de servicio. La evaluación periódica mide cumplimiento de acuerdo de nivel de servicio e incidentes atribuibles.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
+**Casos de uso que la nombran.** CU-55 Gestionar un incidente de seguridad (`registrarIncidente`, `notificarTitulares`, `reportarIncidente`) · CU-99 Dar de alta un proveedor de pago y enrutar el cobro (`enrutarCobro`, `darDeAltaProveedor`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `activo_informacion`, `evaluacion_tercero`.
 
@@ -3454,7 +3463,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 `retencion_hasta` es también lo que hace compatible el derecho a la eliminación de datos personales con la obligación de conservación: [[proceso_anonimizacion]] (M9) consulta esta fecha antes de borrar.
 
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente · CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`)
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarTitulares`, `consultarEstadoDeVerificacion`, `iniciarVerificacion`, `designarRepresentanteLegal`) · CU-06 Revisión periódica de conocimiento del cliente · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`)
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_expediente_retencion_futura`.
 
@@ -3499,7 +3508,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Para qué sirve.** Un hallazgo sin responsable y sin plazo no se corrige. El plan de acción tiene responsable, fecha comprometida, porcentaje de avance y evidencia de cierre. Los hallazgos vencidos son visibles y **son exactamente lo primero que revisa una inspección de seguimiento**.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-43 Remitir los reportes mensuales a la UIF · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-49 Designar al oficial de cumplimiento y capacitar · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-56 Ejecutar una prueba de continuidad · CU-94 Elevar una decisión al comité de gobierno
+**Casos de uso que la nombran.** CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-43 Remitir los reportes mensuales a la UIF · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-45 Atender un requerimiento de autoridad · CU-47 Evaluar el riesgo del producto antes de lanzarlo · CU-49 Designar al oficial de cumplimiento y capacitar · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-54 Registrar un evento de riesgo operativo (`registrarRiesgoOperativo`) · CU-56 Ejecutar una prueba de continuidad · CU-94 Elevar una decisión al comité de gobierno
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `plan_accion_riesgo`.
 
@@ -4137,7 +4146,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 
 **Por qué existe.** Porque **nunca se ejecuta una orden sin el documento que la respalda**, y porque el día que el titular reclame por qué le congelaron el saldo, la respuesta tiene que ser el número de oficio, no "nos lo pidieron".
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-45 Atender un requerimiento de autoridad
+**Casos de uso que la nombran.** CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-45 Atender un requerimiento de autoridad
 
 **Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `nucleo_financiero.bloqueo_saldo`. Reglas nombradas: `ix_requerimiento_vencidos`.
 
@@ -9989,7 +9998,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Por qué existe.** Una tasa alta de quejas hace que el proveedor limite o suspenda la cuenta de envío. Cuando eso pasa, **ningún** usuario recibe recordatorios, y la cobranza de toda la plataforma se cae.
 
-**Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`) · CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
+**Casos de uso que la nombran.** CU-69 Invitar a un contacto y registrar sus referencias (`buscarPorTelefono`, `emitirTokenDeInvitacion`, `validarTokenDeInvitacion`) · CU-80 Despachar una notificación (`emitirNotificacion`, `consultarAvisosInternos`, `emitirAvisoInterno`, `marcarTodosAvisosLeidos`, `marcarAvisoLeido`, `registrarCanalPush`, `listarPlantillas`, `verificarSupresion`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
 **Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 

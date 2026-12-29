@@ -66,8 +66,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU07-01",
-        "mensaje": "Identidad no verificada",
+        "codigo": "AP-CU07-04",
+        "mensaje": "Ya hay una abierta",
         "detalle": {},
         "trazaId": "traza-ejercerDerechos-rechazo"
       }
