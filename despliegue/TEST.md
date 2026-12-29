@@ -454,7 +454,7 @@ backoffice, arriba de las fotos.
 **Todo lo decide una persona.** No hay proveedor biométrico, ni puntaje, ni regla que
 apruebe sola: el alta abre la verificación en `EN_REVISION` y lo único que la resuelve es
 `POST /identidad/verificaciones/{id}/decision`, que exige el permiso
-`VERIFICACION_RESOLVER` y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
+`VERIFICACION_RESOLVER` junto con `DOCUMENTO_IDENTIDAD_VER` (decide solo quien puede ver el documento) y guarda en `revisada_por` quién decidió. Rechazar sin motivo no
 se admite. Eso es exactamente lo que hace útil al corpus: cada expediente queda con una
 etiqueta puesta por alguien con nombre.
 
