@@ -137,6 +137,8 @@ public class CU149CuentaDelNegocioDeSocio {
                 + entrada.titularDocumento().strip());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return escritura.execute(t -> datos.conContexto(ctx, dsl -> {
+            // Antes de mirar la clave: el segundo envio a la vez espera al primero y lee lo que ese dejo.
+            cuentas.turnarse(dsl, socioId);
             var previa = idempotencia.buscar(
                     dsl,
                     ctx.usuarioId(),
@@ -151,7 +153,6 @@ public class CU149CuentaDelNegocioDeSocio {
             if (quien == QuienOpera.PORTAL) {
                 confirmacion.gastar(dsl, entrada, evidencia, ctx);
             }
-            cuentas.turnarse(dsl, socioId);
             boolean teniaOtra = cuentas.vigente(dsl, socioId).isPresent();
             OffsetDateTime hasta = ahora.plus(enfriamiento);
             UUID id = cuentas.registrar(

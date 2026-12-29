@@ -3,14 +3,14 @@
 > **AVANCE: 6 / 9 — 66,7 %.**
 
 - Fecha: 2026-12-29 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-arreglos-dinero-2-20261227`
-- Peldaño del trabajo (regla 30): `TESTED`, con **una prueba en rojo** (abajo). La integración completa y los e2e quedan para la CI de la unión.
+- Peldaño del trabajo (regla 30): `TESTED`, sin rojos conocidos. La integración completa y los e2e quedan para la CI de la unión.
 
 ## Completado
 
 | ID | Qué se logró | Comando | Resultado |
 | --- | --- | --- | --- |
-| H1.S1.M1 | Unida la séptima aprobada (`ed537ea0e`) sin choques; identidad **2.45.0**, nucleo-financiero **3.57.0** | `git merge ed537ea0e` | `937b4a4ad` |
-| H1.S1.M2 | Servidor sin contenedor | `gradlew … testClasses test webTest testBarrido spotlessCheck` | en verde salvo una prueba de `nucleo-financiero` (abajo) |
+| H1.S1.M1 | Unida la séptima aprobada (`ed537ea0e`) sin choques; identidad **3.0.0**, nucleo-financiero **4.0.0** (incompatibles) | `git merge ed537ea0e` | `937b4a4ad` |
+| H1.S1.M2 | Servidor sin contenedor | `gradlew … testClasses test webTest testBarrido spotlessCheck` | en verde (repetido en identidad y nucleo-financiero tras la revisión) |
 | H1.S1.M3 | Gates y generados | `scripts/verificar_*.py`, `bash scripts/regenerar.sh` | `verificar=18 rojos=0`; `Todo al dia: no cambio ningun archivo generado.` |
 | H1.S1.M4 | `desdeCuando` con su prueba | `ng test --include=src/fecha/fecha.spec.ts` | `Tests 33 passed` (antes de unir `ed537ea0e`, que no toca web) |
 | H1.S1.M5 | Cada arreglo del servidor, quitado, pone su prueba en rojo | `integrationTest` | 6 de 6 (antes de unir `ed537ea0e`, que no toca esos archivos) |
@@ -20,15 +20,18 @@ Al repetir las mutaciones, cinco no ponían nada en rojo (cambio de cuenta en el
 `AP-CU21-15`/`18`/`19` en la app). Se agregaron sus pruebas (`53ba9eaff`) y ahora las cinco dan rojo al quitar el arreglo.
 El doble de la cuota pasó a `doble_de_cuota.dart` por el límite de 200 líneas.
 
+## Arreglos pedidos por la revisión
+
+- `EstadoGrupoPorGrupo`: marca por pedido; tras el primer fallo no sale otra consulta. `primerFallo` exige como máximo 8 y pasó 5 de 5
+  corridas seguidas (antes fallaba con `40 to be less than: 30`).
+- `CU149CuentaDelNegocioDeSocio`: `turnarse` antes de mirar la clave, con `dosALaVez`. `CU149CambioDeCuentaConfirmadoTest` 4/4,
+  `…CuentaDelNegocio*` 17/17.
+  La prueba de carrera **también pasa con el orden anterior**: la clave ya se turnaba por (persona, operación, clave). El cambio
+  queda como resguardo; no hay un fallo reproducido.
+- App: «No recibimos respuesta» en vez de «Se cortó la conexión».
+- Generados: catálogos de operaciones y servicios; `verificar=18 rojos=0`.
+
 ## A medias
-
-### En rojo en esta Mac: `EstadoGrupoPorGrupoTest.primerFallo` (nucleo-financiero, `test`)
-
-- **Qué anda:** las otras 320 de `test`, 256 `webTest` y 4 `testBarrido`. Esta misma prueba pasó antes hoy (321/0).
-- **Qué no anda:** en la unión falló 2 de 2 corridas (la segunda sola): `40 to be less than: 30`.
-- **Qué falta:** verla en la CI. El código y la prueba vienen de `dev` (#1191) y esta rama no los toca. **Hipótesis sin demostrar:**
-  con la máquina cargada, las 8 consultas simultáneas despachan las 40 antes de que el hilo principal cancele.
-- **Dónde quedó:** sin tocar.
 
 ### H1.S1.M6 — integración y contratos
 
@@ -65,12 +68,17 @@ Unión:
 
 ```text
 identidad   test 375 · webTest 287 · testBarrido 4        0 fallos
-nucleo      test 321 (1 fallo) · webTest 256 · testBarrido 4
+nucleo      test · webTest · testBarrido · spotlessCheck      BUILD SUCCESSFUL (tras la revisión)
 comun-web   test 146 · comun-dominio test 252             0 fallos
 portal      typecheck 0 · Tests 198 passed
 backoffice  typecheck 0 · All files pass linting · a11y 130 passed
 mutaciones  portal 5/5 · backoffice 2/2 · app 8/8 en rojo
 ```
+
+## Anotado como pendiente (no se tocó)
+
+- `EnvioDelCodigoDeIngreso.java:72-77`: el candado de la persona queda tomado mientras se manda el correo.
+- `docs/operacion/frenos-repetidos.sql` necesita el visto del dueño antes de usarse.
 
 ## No cubierto
 
@@ -84,15 +92,15 @@ mutaciones  portal 5/5 · backoffice 2/2 · app 8/8 en rojo
 ## Riesgos residuales
 
 - `SOCIOS_RETIRO_EXIGIR_LIGADO` queda fijo en `true`: un portal viejo no puede confirmar retiros.
-- `CAMBIO_CUENTA` exige `ligadura` (identidad 2.45.0); el cambio de cuenta desde el portal no tiene pantalla.
+- `CAMBIO_CUENTA` exige `ligadura` (identidad 3.0.0) y registrar la cuenta con un código de `RETIRO` da 422 (nucleo-financiero 4.0.0); el cambio de cuenta desde el portal no tiene pantalla.
 - En una máquina fuera de UTC fallan comparaciones de fecha en `grupos` y el orden en `CU181`.
 - `SOCIOS_RETIROS_HABILITADOS` sigue apagado. No cambia qué operaciones piden código.
 
 ## Decisiones y ambigüedades
 
-- La séptima usa identidad 2.44.0 y nucleo-financiero 3.56.0: las notas propias son 2.45.0 y 3.57.0.
+- La séptima usa identidad 2.44.0 y nucleo-financiero 3.56.0: los dos cambios propios rompen contrato y van como 3.0.0 y 4.0.0; las demás ramas se renumeran en la unión.
 
 ## Despliegue
 
-Esquema de la séptima → portal de negocios → `identidad` 2.45.0 → `nucleo-financiero` 3.57.0 → app. La app necesita `aportes` 4.16.0.
+Esquema de la séptima → portal de negocios → `identidad` 3.0.0 → `nucleo-financiero` 4.0.0 → app. La app necesita `aportes` 4.16.0.
 Sin variables nuevas propias de esta rama.

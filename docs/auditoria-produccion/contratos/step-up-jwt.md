@@ -138,7 +138,7 @@ Orden de despliegue: base (el `CHECK` solo se amplía) → identidad → entrega
 
 ## v6 — la cuenta del negocio, y el código en su sesión (2026-12-27)
 
-identidad 2.45.0 y nucleo-financiero 3.57.0.
+identidad 3.0.0 y nucleo-financiero 4.0.0.
 
 - `CAMBIO_CUENTA` (`cambio-cuenta-v1`) lleva la `ligadura` obligatoria de v4 y lo verifica `nucleo-financiero` cuando un usuario del socio
   registra o cambia la cuenta del negocio. `cuentaBilleteraId` es el socio, `monto` va en `0.00`, la clave es la `Idempotency-Key` del pedido

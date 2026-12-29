@@ -36,3 +36,6 @@ siguen apagados.
 | H1.S1.M7 | `flutter test` completo y captura de la cuota en duda | en verde | `flutter test` | A MEDIAS |
 | H1.S1.M8 | e2e de `portal-socios` | en verde | `playwright test` | TODO |
 | H1.S1.M9 | Repetir sobre la unión con `ed537ea0e` las mutaciones de web y app, y `test:a11y` del backoffice | cada arreglo quitado deja una prueba en rojo | `ng test`, `flutter test` | HECHO |
+
+Pendientes anotados por la revisión: el candado de la persona tomado durante el envío del correo (`EnvioDelCodigoDeIngreso.java:72-77`)
+y el visto del dueño para `docs/operacion/frenos-repetidos.sql` antes de usarlo.

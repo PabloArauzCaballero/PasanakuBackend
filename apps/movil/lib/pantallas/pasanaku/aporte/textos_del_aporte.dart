@@ -28,7 +28,7 @@ abstract final class TextosDelAporte {
   static const reintentar = 'Volver a intentar';
   static const enDuda = 'No sabemos si tu pago salió';
   static const enDudaDetalle =
-      'Se cortó la conexión. Comprobalo acá: es el mismo pago, no se cobra dos veces.';
+      'No recibimos respuesta. Comprobalo acá: es el mismo pago, no se cobra dos veces.';
   static const comprobar = 'Comprobar el pago';
   static const noSalio = 'Tu pago no salió';
   static const noSalioDetalle =

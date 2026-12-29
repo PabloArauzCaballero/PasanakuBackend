@@ -28,7 +28,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -131,6 +136,23 @@ class CU149CambioDeCuentaConfirmadoTest extends BaseDeRetiroDeSocio {
                         "SELECT count(*) FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ? AND proposito = 'CAMBIO_CUENTA'",
                         admin.usuarioId()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia: dos envíos a la vez con la misma clave devuelven la misma cuenta, y se registra una")
+    void dosALaVez() throws Exception {
+        String codigo = codigoPara(Proposito.CAMBIO_CUENTA, socio, numero, clave);
+        var salida = new CyclicBarrier(2);
+        Callable<UUID> envio = () -> {
+            salida.await(10, TimeUnit.SECONDS);
+            return registrar(numero, clave, codigo);
+        };
+
+        try (var hilos = Executors.newFixedThreadPool(2)) {
+            var ambos = hilos.invokeAll(List.of(envio, envio));
+            assertThat(ambos.get(0).get()).isEqualTo(ambos.get(1).get());
+        }
+        assertThat(cuentas()).isEqualTo(1);
     }
 
     @Test

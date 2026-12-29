@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * ellos {@code destinoId} es el {@code destinoDeConfirmacion} que entrega nucleo-financiero. El nombre de la clase se conserva.
  *
  * <p>Desde 2.9.0, CUENTA_DESTINO: la persona dice en que cuenta cobra. No mueve plata (monto 0.00); los cinco campos los arma y
- * los verifica {@code entregas}. Desde 2.45.0, CAMBIO_CUENTA: la cuenta bancaria de un negocio, que verifica nucleo-financiero.
+ * los verifica {@code entregas}. Desde 3.0.0, CAMBIO_CUENTA: la cuenta bancaria de un negocio, que verifica nucleo-financiero.
  *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos
  * lados: {@code retiro-v1|cuenta|destino|monto|moneda|clave}, SHA-256 en hexadecimal minuscula. El importe viaja como cadena
