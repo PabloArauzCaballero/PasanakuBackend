@@ -41,6 +41,8 @@ final class MapeoDePostulacion {
                 .politicaDelGrupo(grupoId, ctx)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(68, 4), "Ese grupo no existe."));
         var restriccion = afuera.restriccion(ctx.usuarioId());
+        // Vacio si identidad no contesta: tampoco entra, pero no se le dice que le falta verificarse.
+        var kyc = afuera.nivelDeKycSiResponde(ctx.usuarioId());
         var reputacion = afuera.reputacion(ctx.usuarioId());
         int moroso = afuera.morososDelGrupo(grupoId);
 
@@ -48,11 +50,11 @@ final class MapeoDePostulacion {
                 grupoId,
                 cuerpo.getCuposSolicitados().shortValue(),
                 cuerpo.getMensaje(),
-                restriccion.vigente(),
+                restriccion.vigente() && restriccion.confirmada(),
                 restriccion.montoQueLaLevanta(),
                 // El nivel lo dice identidad (fuera de la transaccion); aca solo se compara con
-                // el minimo del grupo. Sin respuesta vale NINGUNO: no se deja pasar por omision.
-                TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(ctx.usuarioId()), politica.kycMinimo()),
+                // el minimo del grupo.
+                TraspasoAdmisible.NivelDeKyc.suficiente(kyc.orElse("NINGUNO"), politica.kycMinimo()),
                 reputacion.puntaje().intValue(),
                 moroso,
                 afinidadNeutra,
@@ -63,7 +65,7 @@ final class MapeoDePostulacion {
                 !reputacion.tieneHistorial(),
                 moroso == HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS,
                 false,
-                !restriccion.confirmada());
+                !restriccion.confirmada() || kyc.isEmpty());
     }
 
     /**

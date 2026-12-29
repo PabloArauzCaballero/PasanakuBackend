@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.pruebas.Espera;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
@@ -140,8 +141,8 @@ class HechosCaidaTest {
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU69-20"));
             assertThatThrownBy(() -> hechos.consumirInvitacion(TOKEN, GRUPO, UUID.randomUUID(), "secreto"))
                     .isInstanceOf(ResourceAccessException.class);
-            assertThat(hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
-                    .isFalse();
+            assertThatThrownBy(() -> hechos.enlaceDeInvitacionValido(TOKEN, "secreto", TELEFONO, "BASICO"))
+                    .isInstanceOf(bo.aportaya.plataforma.dominio.ServicioNoDisponible.class);
             assertThat(hechos.revocarTokenDeInvitacion(TOKEN, QUIEN)).isFalse();
             assertThat(identidad.peticionesRecibidas()).isZero();
         }

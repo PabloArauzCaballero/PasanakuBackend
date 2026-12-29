@@ -35,6 +35,7 @@
 |---|---|---|---|---|
 | H1.S2.M1 | 503 `AP-CU68-21` cuando `garantia` no responde | Nadie entra, no se afirma una restricción, el reintento devuelve lo ya hecho | suite de `grupos` → 0 fallas | HECHO |
 | H1.S2.M2 | Prueba con `grupos` y `garantia` reales | Tres casos: 201, 422 y 503 | recorrido por HTTP → los tres códigos | HECHO |
+| H1.S2.M3 | El mismo criterio cuando no responde `identidad` | 503 al entrar (`AP-CU68-21`) y al crear un grupo (`AP-CU20-10`); un enlace que no se pudo mirar no se da por vencido | suite de `grupos` y recorrido por HTTP → PASS | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
