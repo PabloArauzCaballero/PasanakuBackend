@@ -30,7 +30,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
     /** Los estados que declara la base, uno por uno: uno nuevo entra solo a la prueba. */
     static Stream<String> estados() {
-        String regla = dsl.fetchSingle(
+        String regla = siembra.fetchSingle(
                         "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = ?", "ck_usuario_estado")
                 .get(0, String.class);
         return Pattern.compile("'([A-Z_]+)'").matcher(regla).results().map(m -> m.group(1));
@@ -43,7 +43,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
 
     @BeforeEach
     void elCodigoEsBueno() {
-        Mockito.when(factor.validar(Mockito.any(), Mockito.any(), Mockito.any()))
+        Mockito.when(factor.validarPara(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
                 .thenReturn(true);
     }
 
@@ -54,7 +54,7 @@ class CU04CuentaSuspendidaFirmaTest extends BaseDeClaveOlvidada {
     }
 
     private static void ponerEn(Persona quien, String estado) {
-        dsl.execute("UPDATE identidad.usuario SET estado = ? WHERE id = ?", estado, quien.id());
+        siembra.execute("UPDATE identidad.usuario SET estado = ? WHERE id = ?", estado, quien.id());
     }
 
     private UUID abrir(Persona quien, String proposito) {

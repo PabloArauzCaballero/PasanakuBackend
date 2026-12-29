@@ -44,12 +44,12 @@ class CupoPorRedRepositorioTest extends BaseDeAccesoDeOperador {
 
     @BeforeEach
     void vaciar() {
-        dsl.execute("DELETE FROM identidad.envio_de_correo");
+        siembra.execute("DELETE FROM identidad.envio_de_correo");
     }
 
     @AfterEach
     void liberarElPiloto() {
-        creadas.forEach(id -> dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
+        creadas.forEach(id -> siembra.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", id));
     }
 
     private UUID persona() {
@@ -61,15 +61,15 @@ class CupoPorRedRepositorioTest extends BaseDeAccesoDeOperador {
     /** La red del ultimo ingreso que salio bien, y despues un fallo desde otra: el fallo no cuenta. */
     private UUID pendienteQueEntroDesde(String red) {
         UUID id = persona();
-        dsl.execute("UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC' WHERE id = ?", id);
+        siembra.execute("UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC' WHERE id = ?", id);
         String alta =
                 """
                 INSERT INTO identidad.intento_autenticacion
                     (usuario_id, identificador_usado, fecha_hora, exitoso, ip_origen, agente_usuario, puntaje_riesgo)
                 VALUES (?, 'sintetico', now() - make_interval(mins => ?), ?, ?::inet, 'prueba', 0)
                 """;
-        dsl.execute(alta, id, 5, true, red);
-        dsl.execute(alta, id, 1, false, OTRA_RED);
+        siembra.execute(alta, id, 5, true, red);
+        siembra.execute(alta, id, 1, false, OTRA_RED);
         return id;
     }
 
