@@ -1,9 +1,16 @@
 # Reporte — cierre de los tableros
 
-> **AVANCE: 17 / 19 — 89,5 %.**
+> **AVANCE: 20 / 38 — 52,6 %.**
 
 - Fecha: 2026-12-27 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/f1-cierre-tableros-20261227` (con `dev` `01862b914` unido)
 - Peldaño: `TESTED`. No se ejercitó con los servicios levantados ni con Kafka real.
+
+## Cierre (2026-12-29, con `dev` `cbc1d724d` unido)
+- `testClasses`, `spotlessCheck`, `testBarrido`, `test`/`webTest` de `auditoria`, `garantia` y `nucleo-financiero`, y `test` de `comun-pruebas`: `BUILD SUCCESSFUL`. Backoffice `typecheck` y `lint`: salida 0. `verificar_*.py`: 0 fallas.
+- `notificaciones` sin Docker: 27/27 (anulación 6, expediente 14, medidas 7). `CU80AvisosDelExpedienteKafkaTest` exige Kafka: no se corrió.
+- La integración completa de `garantia` no se corrió: la corre la CI de la unión. Antes pasaron las clases dirigidas de anulación, cobertura y restricción.
+- Modelo A §2 y §3: 16 filas `BLOQUEADO` por T11-2 (cita en el plan). No se escribió nada de eso.
+- Despliegue: esquema y semillas antes que `nucleo-financiero`, `auditoria` y `garantia`; después el backoffice. Sin variables de entorno nuevas respecto de `dev`.
 
 ## Unión de la séptima (2026-12-29)
 - Unida `7831a185d`. Contratos: auditoría 1.3.0, garantia 6.1.0; 337 restricciones. Las semillas quedan con los permisos de las dos ramas.
@@ -11,7 +18,7 @@
 - Cobertura automática y `MODELO_A_HABILITADO`: siguen apagados. `CUCoberturaYAnulacionTest` 15/0 sobre la unión.
 - Para encender el modelo A sigue faltando todo lo de [`modelo-a-como-encender.md`](../../operacion/modelo-a-como-encender.md) (decisiones, §2 código que falta y §3 código a corregir). Este plan no tiene más filas que M19, y no se tocó.
 - El tablero de pedidos de autoridades vencidos no se hizo: decisión pendiente.
-- Sin correr: 28 pruebas de `notificaciones` que exigen Docker. Evidencia: `evidencia/union-septima-20261229.txt`.
+- Las pruebas de `notificaciones` sin correr en este paso figuran arriba, en «Cierre». Evidencia: `evidencia/union-septima-20261229.txt`.
 - Lo que este reporte dice más abajo sobre «nadie puede aprobar metas» ya no vale: la siembra unida le da `TABLERO_META_APROBAR` a `DIRECCION` (leído en la semilla).
 
 ## Completado

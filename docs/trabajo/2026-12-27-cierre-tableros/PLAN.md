@@ -37,3 +37,32 @@
 | H1.S1.M19 | La cobertura automática aplica solo sobre expedientes abiertos, con el candado del expediente | Dado anular y cubrir a la vez, en cualquier orden, el fondo paga solo por expedientes abiertos | `CUCoberturaYAnulacionTest` contra PostgreSQL real | HECHO |
 
 `H1.S1.M9` (desgloses) queda descartado en este cierre: no hay ningún desglose sobre el que probarlo; la regla se aplica con el primero. Decisión de la ejecutora, a confirmar.
+
+## H2 — Cierre de la tanda (2026-12-29)
+| ID | Tarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Unir la séptima y `dev` | Sin conflictos; generados al día | `regenerar.sh --rapido`, `verificar_*.py` | HECHO |
+| H2.S1.M2 | Avisos de `notificaciones` sin Docker | 27 pasan; la de Kafka queda declarada | `pesado-db.sh` | HECHO |
+| H2.S1.M3 | Gates dirigidos del cierre | Compila, formato, barrido, unitarias, web y backoffice | `gradlew testClasses spotlessCheck testBarrido test webTest`, `typecheck`, `lint` | HECHO |
+| H2.S2.M1 | §3 Reparto de lo incobrable según ADR-056 A5 | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S2.M2 | §3 El cierre cuadra después de una cobertura | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S2.M3 | §3 `deuda_abonada` mueve la billetera del fondo en la misma transacción | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S2.M4 | §3 Un grupo no pasa por CU-29 y por el cierre | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M1 | §2 Adaptador de `SaldoDelFondoEnElMayor` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M2 | §2 Adaptador de `CriterioDeResiduo` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M3 | §2 Crear el fondo de cada grupo | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M4 | §2 Llamar a `AporteAlFondoDelModeloA` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M5 | §2 Llamar a `CoberturaAutomatica` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M6 | §2 Llamar a `RecargoPorMoraAutomatico` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M7 | §2 Llamar a `RecuperacionDeLaDeudaConElFondo` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M8 | §2 Llamar a `SolvenciaPeriodicaDeLosFondos` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M9 | §2 Llamar a `CierreDelCicloDelFondo` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M10 | §2 Oyente de `garantia.devolucion_calculada` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M11 | §2 Oyente de `garantia.cobertura_sin_saldo` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+| H2.S3.M12 | §2 Oyente de `garantia.fondo_en_alerta` | Ver `docs/operacion/modelo-a-como-encender.md` | prueba roja antes y verde después | BLOQUEADO (`DECISION_REQUIRED`) |
+
+Las 16 filas `H2.S2` y `H2.S3` no se empezaron. Las frena T11-2, `docs/trabajo/2026-11-20-auditoria-consolidado/DECISIONES.md:110`:
+«Esperar a Cumplimiento (F3.S3.M7). No se crean tablas ni código del fondo segregado hasta la opinión.» No se encontró una decisión escrita que la levante; el código del modelo A que ya existe es posterior. Lo destraba la opinión de Cumplimiento
+(L-01) o que el dueño levante T11-2.
+
+Decisión pendiente: qué cargos llevan `BITACORA_RESERVADA_LEER` (hoy, provisorio: los tres de Cumplimiento).
