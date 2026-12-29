@@ -17,7 +17,8 @@
 | H1.S1.M6 | App | `flutter analyze`; `flutter test` de mis datos, perfil, unidad, navegación e identidad | sin avisos; 942 pasan, 12 fallan (ver abajo); ninguna es de mis datos |
 | H1.S1.M8 | Diseño del borrado en su versión 3 | `verificar_boveda.py` | 0 |
 
-Además: `testBarrido`, `spotlessCheck` de auditoría, los `verificar_*.py` y `dart format` en 0.
+Además: `dart format` en 0. Cierre sobre la unión final (contrato de auditoría 1.4.0, generados al día): `testClasses`,
+`spotlessCheck`, `test` y `webTest` de auditoría, `testBarrido`, los `verificar_*.py` y el control de frontend en 0.
 
 ## A medias
 ninguna
@@ -35,6 +36,7 @@ ninguna
 
 ## No cubierto
 - Todo junto en un servidor, Kafka y un teléfono real.
+- La integración de auditoría, la app y el backoffice se corrieron antes de unir `ed537ea0e`, que no toca auditoría ni las pantallas.
 - El recorrido visual de Playwright del backoffice no se volvió a correr después de unir la séptima.
 - La comprobación por imagen en Linux (la hace CI).
 
