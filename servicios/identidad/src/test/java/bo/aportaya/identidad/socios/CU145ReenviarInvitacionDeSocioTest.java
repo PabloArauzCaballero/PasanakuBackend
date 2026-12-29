@@ -42,7 +42,7 @@ class CU145ReenviarInvitacionDeSocioTest extends BaseDeInvitacionDeSocio {
     }
 
     private Optional<InvitacionesDeSocio.Invitado> reenvio(UUID clave, UUID usuario) {
-        return transaccion.execute(e -> socios.reenviar(clave, usuario, comoServicio()));
+        return transaccion.execute(e -> socios.reenviar(clave, usuario, UUID.randomUUID(), comoServicio()));
     }
 
     @Test

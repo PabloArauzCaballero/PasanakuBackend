@@ -75,6 +75,11 @@ public class DesafioLocal implements DesafioDeFactor {
 
     @Override
     public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino) {
+        return emitir(usuarioId, tipoDeFactor, destino, null);
+    }
+
+    @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
         if (!CORREO.equals(tipoDeFactor)) {
             return emitir(usuarioId, tipoDeFactor);
         }
@@ -82,7 +87,7 @@ public class DesafioLocal implements DesafioDeFactor {
         return Optional.ofNullable(mandar(
                                 usuarioId,
                                 OperacionAConfirmar.INGRESO,
-                                () -> cupo.paraIngresar(usuarioId),
+                                () -> cupo.paraIngresar(usuarioId, ip),
                                 destino,
                                 codigo -> correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA))
                         .id())
@@ -94,7 +99,7 @@ public class DesafioLocal implements DesafioDeFactor {
         return mandar(
                 usuarioId,
                 operacion,
-                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId),
+                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId, null),
                 destino,
                 codigo -> correo.enviarCodigoParaConfirmar(destino, codigo, VIGENCIA, operacion.proposito()));
     }

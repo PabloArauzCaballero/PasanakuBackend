@@ -41,6 +41,11 @@ final class DesafioConRespaldo implements DesafioDeFactor {
     }
 
     @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return base.emitir(usuarioId, tipoDeFactor, destino, ip);
+    }
+
+    @Override
     public Emision emitirPorCorreo(UUID usuarioId, String destino, OperacionAConfirmar operacion, boolean deDinero) {
         return base.emitirPorCorreo(usuarioId, destino, operacion, deDinero);
     }

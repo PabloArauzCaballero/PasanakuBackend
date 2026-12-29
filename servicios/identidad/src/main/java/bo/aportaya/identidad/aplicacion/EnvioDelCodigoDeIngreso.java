@@ -61,7 +61,7 @@ public class EnvioDelCodigoDeIngreso {
         this.ejecutor = ejecutor;
     }
 
-    void enviar(UUID usuario, String tipoDeFactor, String destino, String traza) {
+    void enviar(UUID usuario, String tipoDeFactor, String destino, String ip, String traza) {
         DespuesDelCommit.ejecutar(
                 "codigo del ingreso",
                 () -> ejecutor.execute(() -> turnos.con(
@@ -69,6 +69,6 @@ public class EnvioDelCodigoDeIngreso {
                         1,
                         () -> transaccion.execute(t -> datos.conContexto(
                                 ContextoSesion.deSistema(EntradaAutenticacion.PROCESO_INGRESO, new Traza(traza)),
-                                dsl -> desafio.emitir(usuario, tipoDeFactor, destino))))));
+                                dsl -> desafio.emitir(usuario, tipoDeFactor, destino, ip))))));
     }
 }

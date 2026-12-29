@@ -6,6 +6,7 @@ import bo.aportaya.identidad.dominio.RepartoDeCorreos.Tope;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -15,6 +16,8 @@ import org.springframework.core.env.Environment;
 class ConfiguracionDelCupoDeCorreos {
 
     private static final String RAIZ = "aportaya.correo.cupo.";
+    /** Las que se piden sin una cuenta aprobada: con varias cuentas propias se agotaria la parte entera. */
+    private static final Set<Parte> CON_RED = Set.of(Parte.ALTA, Parte.RECUPERACION, Parte.INGRESO);
 
     @Bean
     RepartoDeCorreos repartoDeCorreos(Environment entorno) {
@@ -23,13 +26,14 @@ class ConfiguracionDelCupoDeCorreos {
             String nombre = parte.name().toLowerCase(Locale.ROOT);
             int total = numero(entorno, nombre + ".total");
             // Al pedir el codigo del alta todavia no hay cuenta: ahi cuentan el correo y la red.
-            partes.put(parte, new Tope(total, parte == Parte.ALTA ? total : numero(entorno, nombre + ".por-persona")));
+            partes.put(
+                    parte,
+                    new Tope(
+                            total,
+                            parte == Parte.ALTA ? total : numero(entorno, nombre + ".por-persona"),
+                            CON_RED.contains(parte) ? numero(entorno, nombre + ".por-red") : total));
         }
-        return new RepartoDeCorreos(
-                partes,
-                numero(entorno, "alta.por-red"),
-                numero(entorno, "socio.por-negocio"),
-                numero(entorno, "aviso-por-ciento"));
+        return new RepartoDeCorreos(partes, numero(entorno, "socio.por-negocio"), numero(entorno, "aviso-por-ciento"));
     }
 
     private static int numero(Environment entorno, String nombre) {
