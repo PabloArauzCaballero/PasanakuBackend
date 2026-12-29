@@ -127,12 +127,10 @@ public class ConsumoDeReembolsos {
         ContextoSesion ctx =
                 ContextoSesion.deSistema(PROCESO, new Traza(r.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
-            if (!consumidos.registrar(dsl, r.eventoId(), CONSUMIDOR)) {
-                return Salida.sinEfecto(Resultado.DUPLICADO);
-            }
+            boolean nuevo = consumidos.registrar(dsl, r.eventoId(), CONSUMIDOR);
             boolean porQr = ConsumoDeAportes.CANAL_QR.equals(r.canal());
             if (!CANAL_BILLETERA.equals(r.canal()) && !porQr) {
-                return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
+                return Salida.sinEfecto(nuevo ? Resultado.CANAL_SIN_BILLETERA : Resultado.DUPLICADO);
             }
             if (r.monto().esCero() || r.monto().esNegativo()) {
                 throw new ErrorDeNegocio(CodigoError.de(24, 7), "El reembolso no es por un importe positivo.");
@@ -142,7 +140,12 @@ public class ConsumoDeReembolsos {
             libro.bloquearIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             var previa = libro.porClaveIdempotencia(dsl, sinTitular, ORIGEN_TRANSACCION, clave);
             if (previa.isPresent()) {
-                return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
+                // Quien lo vuelve a mandar no se entero de que ya esta pagado: se repite el aviso, sin mover nada.
+                volverAConfirmar(dsl, r, previa.get());
+                return new Salida(nuevo ? Resultado.YA_APLICADO : Resultado.DUPLICADO, previa, Optional.empty());
+            }
+            if (!nuevo) {
+                return Salida.sinEfecto(Resultado.DUPLICADO);
             }
 
             var aporte = aportes.delPago(dsl, r.pagoId())
@@ -234,6 +237,16 @@ public class ConsumoDeReembolsos {
             devoluciones.anotar(dsl, aporte.transaccionId(), Via.REEMBOLSO, r.monto(), transaccionId);
             return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
         });
+    }
+
+    private void volverAConfirmar(org.jooq.DSLContext dsl, ReembolsoEjecutado r, UUID devolucion) {
+        var aporte = aportes.delPago(dsl, r.pagoId()).orElseThrow();
+        var original = asientos.movimientosDe(dsl, aporte.asientoId()).stream()
+                .filter(m -> m.haber().signum() > 0)
+                .findFirst()
+                .orElseThrow()
+                .haber();
+        outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, original, devolucion));
     }
 
     private static EventoDominio rechazo(ReembolsoEjecutado r) {

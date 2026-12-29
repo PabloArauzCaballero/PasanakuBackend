@@ -46,14 +46,14 @@ public final class DescripcionDeMovimiento {
     }
 
     private static String conConcepto(String que, String concepto) {
-        // Un concepto de solo emojis no se puede dibujar en el PDF: queda la descripcion sola.
+        // Un concepto sin letras ni numeros (solo emojis) no dice nada escrito: queda la descripcion sola. En cualquier
+        // alfabeto se conserva: la planilla y la app lo muestran, y el PDF quita lo que su fuente no dibuja.
         return concepto == null || concepto.codePoints().noneMatch(DescripcionDeMovimiento::seLee)
                 ? que
                 : que + ": " + concepto.strip();
     }
 
     private static boolean seLee(int c) {
-        return Character.isDigit(c)
-                || Character.isLetter(c) && Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN;
+        return Character.isLetterOrDigit(c);
     }
 }

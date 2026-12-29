@@ -67,10 +67,13 @@ final _delServidorProvider = FutureProvider.autoDispose
           siguiente = pagina.siguiente;
           if (siguiente == null) break;
         }
-        // Algo posterior al período: el servidor no lo recortó.
-        final sinRecortar = todos.any(
-          (m) => diaEnBolivia(m.registradoEn).isAfter(p.hasta),
-        );
+        // Un servidor anterior ignora el período: manda algo posterior a él, o una sola
+        // página llena sin cursor (si el período llega hasta hoy no hay nada posterior).
+        final sinRecortar =
+            todos.any(
+              (m) => diaEnBolivia(m.registradoEn).isAfter(p.hasta),
+            ) ||
+            (siguiente == null && todos.length == _porPagina);
         return (
           movimientos: todos,
           corta: sinRecortar
