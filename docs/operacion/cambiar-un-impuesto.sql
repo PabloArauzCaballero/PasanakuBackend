@@ -10,6 +10,8 @@ DECLARE
   v_base     TEXT    := current_setting('cambio.base_legal');
   v_desde    DATE    := current_setting('cambio.desde');
   v_rige     catalogo.impuesto%ROWTYPE;
+  v_cobro    RECORD;
+  v_cuantos  INTEGER := 0;
 BEGIN
   IF v_por_tipo NOT IN ('si', 'no') THEN
     RAISE EXCEPTION 'cambio.por_tipo es «si» (manda tipo_calculo) o «no» (la cuenta de siempre)';
@@ -38,6 +40,27 @@ BEGIN
    ORDER BY vigente_desde DESC LIMIT 1;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'No hay una version de % que rija hasta esa fecha: no se cambio nada', v_codigo;
+  END IF;
+  -- Cambia el metodo (no solo la alicuota): lo cobrado y sin facturar quedaria en el libro con una cuenta y en la factura con otra.
+  IF COALESCE(v_rige.segun_tipo_calculo, false) <> (v_por_tipo = 'si')
+     OR (v_por_tipo = 'si' AND v_rige.tipo_calculo <> v_tipo) THEN
+    FOR v_cobro IN
+      SELECT d.id, (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date AS dia, d.estado
+        FROM tarifas.devengo_comision d
+        JOIN tarifas.concepto_tarifa c ON c.id = d.concepto_tarifa_id
+       WHERE d.estado IN ('DEVENGADO', 'COBRADO', 'COBRADO_PARCIAL') AND d.monto_total > 0
+         AND (c.gravado_iva OR c.gravado_it)
+         AND (d.fecha_devengo AT TIME ZONE 'America/La_Paz')::date < v_desde
+         AND NOT EXISTS (SELECT 1 FROM tarifas.factura_electronica f
+                          WHERE f.devengo_id = d.id AND f.estado_fiscal <> 'ANULADA')
+       ORDER BY d.fecha_devengo, d.id
+    LOOP
+      v_cuantos := v_cuantos + 1;
+      RAISE NOTICE 'Sin facturar: cobro % del % (%)', v_cobro.id, v_cobro.dia, v_cobro.estado;
+    END LOOP;
+    IF v_cuantos > 0 THEN
+      RAISE EXCEPTION 'No se cambia el metodo: hay % cobro(s) sin facturar anteriores al %. No se cambio nada', v_cuantos, v_desde;
+    END IF;
   END IF;
   UPDATE catalogo.impuesto SET vigente_hasta = v_desde - 1 WHERE id = v_rige.id;
   INSERT INTO catalogo.impuesto

@@ -19,7 +19,7 @@ final class ClonarPreciosDeTarifario {
                     SELECT gen_random_uuid(), ?, hecho_generador_id, politica_redondeo_id, cuenta_ingreso_id,
                         codigo, nombre_comercial, descripcion_usuario, metodo_calculo, base_calculo,
                         valor_porcentual, valor_fijo, monto_minimo, monto_maximo, sujeto_obligado,
-                        forma_cobro, momento_cobro, gravado_iva, gravado_it, precio_incluye_impuesto,
+                        forma_cobro, momento_cobro, gravado_iva, gravado_it, precio_incluye_impuesto OR gravado_iva,
                         orden_aplicacion, activo
                     FROM tarifas.concepto_tarifa WHERE tarifario_id = ?
                     RETURNING id, codigo

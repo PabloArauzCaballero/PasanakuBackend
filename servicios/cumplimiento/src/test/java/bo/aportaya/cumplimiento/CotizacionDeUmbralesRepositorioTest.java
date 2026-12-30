@@ -75,6 +75,21 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
+    @DisplayName(
+            "limite: decision 38 · con la del dia anterior no mide: queda sin cotizacion del dia y se completa con la del dia")
+    void soloLaDelDia() {
+        motorConVigencia(0);
+        cotizacion("2026-11-09", "6.96", "BCB");
+        UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
+        // La operacion ya esta confirmada: medirla despues no la frena.
+        assertThat(avisar(carga)).isEqualTo(Resultado.PENDIENTE);
+        assertThat(estado(carga)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
+        cotizacion(DIA.toString(), "7.00", "BCB");
+        assertThat(avisar(carga)).isEqualTo(Resultado.EVALUADA);
+        assertThat(conQue(carga)).isEqualTo("1285.71 7.000000 " + DIA + " BCB");
+    }
+
+    @Test
     @DisplayName("invalido: ni la inversa, ni otra fuente, ni otra moneda sirven: queda pendiente")
     void noSirven() {
         dslFixtura.execute(

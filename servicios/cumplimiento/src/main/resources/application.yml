@@ -150,9 +150,9 @@ cumplimiento:
     por-pagina: 200
     paginas-por-corrida: 50
     cotizacion:
-      # Con cuantos dias de atraso sirve la ultima cotizacion (condicion 102). Pasados, la operacion queda pendiente de medir.
-      # PROVISORIO hasta que lo fije Cumplimiento.
-      vigencia-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
+      # Decision 38 del dueno (2026-12-30): se mide con la cotizacion del dia de la operacion, no con una anterior. Sin la del
+      # dia, la operacion no se frena: queda «sin cotizacion del dia» hasta que llegue. No es la antiguedad que usa `tarifas`.
+      vigencia-dias: 0
     # Cuantos dias hacia atras revisa el control de la pantalla: un mes y la ventana mas larga (igual que ALR-07).
     dias-de-control: 35
   caso-lft:

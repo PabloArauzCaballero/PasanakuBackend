@@ -58,7 +58,7 @@ abstract class BaseDeComisionDeOrdenCobrada extends BaseDeTarifas {
         return Dinero.de(monto, Moneda.BOB);
     }
 
-    /** Un tarifario con UN concepto porcentual sobre el hecho del aporte: 2,50 % (SINTETICO de prueba) mas IVA encima. */
+    /** Un tarifario con UN concepto porcentual sobre el hecho del aporte: 2,50 % (SINTETICO de prueba) con IVA adentro. */
     protected record Caso(String codigoTarifario, String hecho, UUID usuario, UUID grupo, ContextoSesion ctx) {}
 
     protected Caso caso() {
@@ -77,7 +77,7 @@ abstract class BaseDeComisionDeOrdenCobrada extends BaseDeTarifas {
                 null,
                 null,
                 true,
-                false,
+                true,
                 "PLATAFORMA_ASUME");
         if (contar("SELECT count(*)::int FROM catalogo.impuesto WHERE codigo = 'IVA'") == 0) {
             facturacion.impuesto("IVA", "0.13");

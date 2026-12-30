@@ -174,7 +174,7 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
             dslFixtura.execute(
                     """
                     INSERT INTO catalogo.impuesto (codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde)
-                    VALUES ('IVA', 'IVA', 0.13, 'SOBRE_PRECIO', 'Prueba', current_date + 10)
+                    VALUES ('IT', 'IT', 0.03, 'SOBRE_PRECIO', 'Prueba', current_date + 10)
                     """);
             boolean sube = dslFixtura
                     .fetchOne(
@@ -197,9 +197,12 @@ class CU34PreavisoContraLaQueRigeTest extends BaseDeTarifas {
                 "0.0030",
                 null,
                 null,
-                gravado,
+                false,
                 false,
                 "ORGANIZADOR");
+        // Con IVA no existe el precio «aparte»: el impuesto que puede empezar sumandose es el IT.
+        dslFixtura.execute(
+                "UPDATE tarifas.concepto_tarifa SET gravado_it = ? WHERE tarifario_id = ?", gravado, tarifario);
     }
 
     private String corto() {

@@ -26,7 +26,7 @@ export const textosOperaciones = {
     explicacionSinFormulario: 'Estas operaciones debían generar un formulario y no lo tienen. Avisá al equipo de sistemas con el número de operación. Si la fecha de remisión está cerca, el oficial de cumplimiento decide cómo completarlo.',
     sinMedir: (n: number) => (n === 1 ? '1 operación sin medir' : `${n} operaciones sin medir`),
     explicacionSinMedir: 'Las operaciones se completaron, pero todavía no se pudieron comparar con el umbral. Se miden solas cuando se carga lo que falta.',
-    motivos: { PENDIENTE_TIPO_CAMBIO: 'Falta la cotización del día', PENDIENTE_UMBRAL: 'No regía ningún umbral ese día' } as Record<string, string>,
+    motivos: { PENDIENTE_TIPO_CAMBIO: 'Sin cotización del día', PENDIENTE_UMBRAL: 'No regía ningún umbral ese día' } as Record<string, string>,
     fueraDeReporte: (n: number) => (n === 1 ? '1 formulario quedó fuera del reporte de su mes' : `${n} formularios quedaron fuera del reporte de su mes`),
     explicacionFueraDeReporte: 'Se registraron después de generar el reporte de ese mes y no están en ninguno. El reporte generado no cambia: el oficial de cumplimiento decide si lo rectifica o los suma al siguiente.',
     antiguedad: (dia: string, dias: number) => `registrado el ${dia}, hace ${dias === 0 ? 'menos de un día' : dias === 1 ? '1 día' : `${dias} días`}`,

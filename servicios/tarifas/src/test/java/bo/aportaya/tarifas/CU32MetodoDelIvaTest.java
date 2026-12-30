@@ -8,16 +8,24 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision.EntradaCotizacion;
 import bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaCobro;
 import bo.aportaya.tarifas.aplicacion.CU31DevengarComision.EntradaDevengo;
+import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura;
 import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.EntradaFactura;
 import bo.aportaya.tarifas.aplicacion.ConsultarImpuestos;
+import bo.aportaya.tarifas.aplicacion.ImpuestosDeLaComision;
 import bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Resultado;
+import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
+import bo.aportaya.tarifas.infraestructura.FacturaRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -108,6 +116,37 @@ class CU32MetodoDelIvaTest extends BaseDeTarifas {
     void mandaLaFechaDeLaFactura() {
         assertThat(ivaFacturado(comisionDel("2026-05-31 12:00:00-04"), null)).isEqualByComparingTo("1.18");
         assertThat(ivaFacturado(comisionDel("2026-06-01 00:00:00-04"), null)).isEqualByComparingTo("1.18");
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: a las 23:59 del 31 en La Paz la factura lleva el metodo de ese dia, aunque en UTC ya sea junio")
+    void mandaElDiaDeBoliviaDeLaFactura() {
+        assertThat(facturadoEl("2026-05-31T23:59:00-04:00")).isEqualByComparingTo("1.37");
+        assertThat(facturadoEl("2026-06-01T00:00:00-04:00")).isEqualByComparingTo("1.18");
+    }
+
+    /** La factura se emite con el reloj parado en ese instante. */
+    private BigDecimal facturadoEl(String momento) {
+        var devengos = new DevengoRepositorio();
+        var factura = new CU32EmitirFactura(
+                new Datos(dsl),
+                new FacturaRepositorio(),
+                devengos,
+                servicioFiscal,
+                new ImpuestosDeLaComision(new TarifarioRepositorio(), devengos),
+                new Outbox("tarifas"),
+                Reloj.fijo(OffsetDateTime.parse(momento).toInstant()),
+                NIT_EMISOR,
+                SUCURSAL,
+                PUNTO_VENTA,
+                Duration.ofHours(48));
+        var consulta = factura.consultarAlServicio();
+        var entrada = new EntradaFactura(comisionDel("2026-05-20 12:00:00-04"), null, "https://f.test/x.pdf");
+        var salida = transaccion.execute(t -> factura.emitir(entrada, consulta, contadora));
+        return dslFixtura
+                .fetchOne("SELECT monto_iva FROM tarifas.factura_electronica WHERE id = ?", salida.facturaId())
+                .get(0, BigDecimal.class);
     }
 
     @Test

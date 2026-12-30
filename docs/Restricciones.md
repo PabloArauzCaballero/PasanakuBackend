@@ -2612,6 +2612,16 @@ ALTER TABLE concepto_tarifa
       NOT (gravado_iva AND NOT precio_incluye_impuesto
            AND sujeto_obligado IN ('BENEFICIARIO_DEL_TURNO','PAGADOR_DE_LA_OPERACION'))
   );
+-- Decisión del dueño (2026-12-30): con IVA se paga lo mismo, lo pague quien lo pague: el precio lo incluye siempre.
+-- NOT VALID y solo si no existe (regla 97.3.5): las filas de antes quedan como se publicaron; ninguna nueva entra así.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_concepto_precio_iva_incluido'
+                    AND conrelid = 'tarifas.concepto_tarifa'::regclass) THEN
+    ALTER TABLE tarifas.concepto_tarifa
+      ADD CONSTRAINT ck_concepto_precio_iva_incluido CHECK (precio_incluye_impuesto OR NOT gravado_iva) NOT VALID;
+  END IF;
+END $$;
 
 -- R-TAR-13 · toda factura offline bajo un evento significativo
 ALTER TABLE factura_electronica

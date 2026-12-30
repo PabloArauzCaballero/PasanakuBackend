@@ -211,7 +211,8 @@ class CU34MismaCuentaTest extends BaseDeTarifas {
                 porcentaje,
                 "0.30",
                 "900.00",
-                true,
+                // Con IVA el precio siempre lo incluye: «aparte» solo queda el IT.
+                incluye,
                 incluye,
                 "ORGANIZADOR");
         dslFixtura.execute("UPDATE tarifas.concepto_tarifa SET gravado_it = true WHERE id = ?", concepto);
