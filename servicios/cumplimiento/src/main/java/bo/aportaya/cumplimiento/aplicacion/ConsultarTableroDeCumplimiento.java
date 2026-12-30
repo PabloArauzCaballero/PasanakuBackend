@@ -180,6 +180,11 @@ public class ConsultarTableroDeCumplimiento {
     }
 
     @Transactional(readOnly = true)
+    public int requerimientosVencidos(ContextoSesion ctx) {
+        return datos.conContexto(ctx, tablero::requerimientosVencidos);
+    }
+
+    @Transactional(readOnly = true)
     public Pagina<EventoDeRiesgo, OffsetDateTime> eventos(
             List<String> estados,
             Optional<OffsetDateTime> antesDe,

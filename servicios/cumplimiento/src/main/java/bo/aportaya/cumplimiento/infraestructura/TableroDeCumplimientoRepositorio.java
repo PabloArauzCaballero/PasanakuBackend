@@ -53,6 +53,16 @@ public class TableroDeCumplimientoRepositorio {
                         f.get("aprobado_por", UUID.class)));
     }
 
+    /** Los que pasaron su plazo sin respuesta, con la misma condicion que la alarma ALR-20. Solo la cantidad. */
+    public int requerimientosVencidos(DSLContext dsl) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM cumplimiento.requerimiento_autoridad
+                         WHERE estado NOT IN ('RESPONDIDO', 'ARCHIVADO') AND plazo_respuesta < now()
+                        """)
+                .get(0, Integer.class);
+    }
+
     public List<Requerimiento> requerimientos(
             DSLContext dsl, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
         return dsl.fetch(

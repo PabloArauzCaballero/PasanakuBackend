@@ -64,6 +64,27 @@ class CU45ColaTest extends EscenarioDeColas {
                 });
     }
 
+    private static int vencidos(bo.aportaya.plataforma.dominio.ContextoSesion ctx) {
+        return transaccion.execute(t -> colas().requerimientosVencidos(ctx));
+    }
+
+    @Test
+    @DisplayName("cuenta solo los que pasaron su plazo y siguen sin respuesta")
+    void cuentaLosVencidos() {
+        var ctx = operador();
+        var ahora = OffsetDateTime.now(ZoneOffset.UTC);
+        int antes = vencidos(ctx);
+
+        oficio(ahora.minusDays(5).plusHours(1), "RECIBIDO"); // vence dentro de una hora
+        assertThat(vencidos(ctx)).isEqualTo(antes);
+
+        oficio(ahora.minusDays(5).minusMinutes(1), "RECIBIDO"); // vencio hace un minuto
+        oficio(ahora.minusDays(30), "EN_PROCESO");
+        oficio(ahora.minusDays(30), "RESPONDIDO");
+        oficio(ahora.minusDays(30), "ARCHIVADO");
+        assertThat(vencidos(ctx)).isEqualTo(antes + 2);
+    }
+
     @Test
     @DisplayName("rechaza un estado desconocido o un cursor a medias con AP-CU45-05")
     void rechazaFiltroInvalido() {

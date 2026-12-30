@@ -11,6 +11,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeIncidentes;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
+import bo.aportaya.cumplimiento.web.generado.modelo.PedidosDeAutoridadVencidos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PruebaDeContinuidadEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.ReporteRegulatorioEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.RequerimientoEnLista;
@@ -100,6 +101,13 @@ class TableroDeCumplimientoWeb {
                 .toList());
         salida.setProximoAntesDe(p.proximoAntesDe().orElse(null));
         salida.setProximoAntesDeId(p.proximoAntesDeId().orElse(null));
+        return ResponseEntity.ok(salida);
+    }
+
+    ResponseEntity<PedidosDeAutoridadVencidos> requerimientosVencidos() {
+        Traza.marcarCasoDeUso("CU-45", "vencidos");
+        var salida = new PedidosDeAutoridadVencidos();
+        salida.setCantidad(tablero.requerimientosVencidos(sesion.actual()));
         return ResponseEntity.ok(salida);
     }
 
