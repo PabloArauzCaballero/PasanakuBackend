@@ -83,3 +83,10 @@ playwright apps/portal-socios: 71 passed (3.9m)
 <testsuite name="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:41:50.095Z" time="0.047">
   <testcase name="rechaza retirar el permiso mientras nadie activo de Tesorería pueda confirmar; con alguien, lo retira" classname="bo.aportaya.identidad.RetiroDeConfirmarReclamoRepositorioTest" time="0.047"/>
 BUILD SUCCESSFUL
+
+## flutter test completo en la union (Mac, 2026-12-30, salida literal recortada)
+$ flutter test -r expanded --dart-define=PAGOS_DE_PRUEBA=true --timeout 60s   # apps/movil
+05:34 +2933 ~4 -538: Some tests failed.
+Las 538 fallas son comparaciones de imagen (LocalFileComparator): los maestros se generan en Linux.
+$ flutter test test/capturas/rediseno/inventario_test.dart
+00:00 +1: All tests passed!
