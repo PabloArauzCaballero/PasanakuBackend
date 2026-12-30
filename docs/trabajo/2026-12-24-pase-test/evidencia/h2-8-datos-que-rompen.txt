@@ -1,0 +1,6 @@
+## Base 63f con una fila politica_mora DIARIO_COMPUESTO (valor 5) -> job de esquema de dev
+esquema: esperando a postgres
+psql:/tmp/expandir.sql:28478: ERROR:  check constraint "ck_politica_mora_tipo_recargo" of relation "politica_mora" is violated by some row
+esquema: la expansion fallo
+rc=1
+lineas distintas de esquema antes/despues del fallo: 0

@@ -1,0 +1,11 @@
+## respaldo (como respaldar() de reconstruir-si-cambio.sh: pg_dump -Fc) sobre base 63f1ed691 con datos sinteticos
+pg_dump rc=0  bytes=4513048
+esquema: listo
+## restauracion en base nueva y cambio de nombre
+pg_restore rc=0
+rename rc=0
+tablas antes=489 restaurada=489 ; lineas distintas (conteo+hash por tabla): 0
+ajustes por base (ALTER DATABASE ... SET) que pg_dump -Fc NO lleva: original:
+## el esquema de 63f1ed691 vuelve a aplicar sobre la base restaurada
+esquema: 489 tablas en pasanaku
+esquema: listo

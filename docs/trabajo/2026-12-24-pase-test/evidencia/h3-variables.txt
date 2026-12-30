@@ -1,0 +1,34 @@
+# Comparacion de ${VAR} de los compose: 63f = 63f1ed691, 5b3 = 5b391ffd8, dev = 9954e7ac8
+# (lista solo las que cambian; ':-' = omision vacia, '(sin omision)' = obligatoria)
+===== docker-compose.coolify.yml total {'63f': 159, '5b3': 167, 'dev': 174}
+APORTES_SERVICIO_CLAVE 63f=-- 5b3=-- dev=:- svcs=aportes
+APORTES_SERVICIO_TELEFONO 63f=-- 5b3=-- dev=:- svcs=aportes
+APORTES_SERVICIO_TOTP_SEMILLA 63f=-- 5b3=-- dev=:- svcs=aportes
+CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB 63f=:- 5b3=:-1.1.02 dev=:-1.1.02 svcs=nucleo-financiero
+CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB 63f=:- 5b3=:-1.2.02 dev=:-1.2.02 svcs=nucleo-financiero
+CUENTA_LOGICA_DESEMBOLSO_BOB 63f=:-9.1.04 5b3=:-1.1.01 dev=:-1.1.01 svcs=nucleo-financiero
+CUENTA_LOGICA_DESEMBOLSO_USD 63f=:-9.2.04 5b3=:- dev=:- svcs=nucleo-financiero
+CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB 63f=:- 5b3=:-2.1.03 dev=:-2.1.03 svcs=nucleo-financiero
+CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB 63f=:-9.1.02 5b3=:-2.1.03 dev=:-2.1.03 svcs=nucleo-financiero
+CUENTA_LOGICA_FONDO_DE_GARANTIA_USD 63f=:-9.2.02 5b3=:- dev=:- svcs=nucleo-financiero
+CUENTA_LOGICA_INGRESO_COMISIONES_BOB 63f=:-4.1 5b3=:-4.1.01 dev=:-4.1.01 svcs=nucleo-financiero
+CUENTA_LOGICA_POZO_DEL_GRUPO_BOB 63f=:- 5b3=:-2.1.02 dev=:-2.1.02 svcs=nucleo-financiero
+CUENTA_LOGICA_POZO_GRUPO_BOB 63f=:-9.1.03 5b3=:-2.1.02 dev=:-2.1.02 svcs=nucleo-financiero
+CUENTA_LOGICA_POZO_GRUPO_USD 63f=:-9.2.03 5b3=:- dev=:- svcs=nucleo-financiero
+ENTREGAS_ACH_SIMULADO_HABILITADO 63f=-- 5b3=:-false dev=:-false svcs=entregas
+ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA 63f=-- 5b3=:-false dev=:-false svcs=entregas
+ENTREGAS_METODO_DESEMBOLSO 63f=-- 5b3=:- dev=:- svcs=entregas
+ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO 63f=-- 5b3=:-false dev=:-false svcs=entregas
+ENTREGAS_PROVEEDOR_DESEMBOLSO_ID 63f=-- 5b3=:- dev=:- svcs=entregas
+ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO 63f=-- 5b3=:- dev=:- svcs=entregas
+IDENTIDAD_FACTOR_CORREO_OPERADOR 63f=-- 5b3=-- dev=:-false svcs=identidad
+IDENTIDAD_PISO_RESPUESTA_MS 63f=-- 5b3=:-800 dev=:-800 svcs=identidad
+IDENTIDAD_TOPE_AVISOS_ALTA_AJENA 63f=-- 5b3=:-3 dev=:-3 svcs=identidad
+METRICAS_OTLP_HABILITADAS 63f=:-false 5b3=:-false dev=:-true svcs=aportes,auditoria,conversaciones,cumplimiento,entregas,erp+11
+NOTIFICACIONES_CORREO_PROVEEDOR 63f=-- 5b3=-- dev=:-simulado svcs=notificaciones
+NOTIFICACIONES_DESPACHO_HABILITADO 63f=-- 5b3=-- dev=:-true svcs=notificaciones
+PROMETHEUS_URL 63f=:- 5b3=:- dev=:-http://prometheus:9090 svcs=auditoria
+URL_BACKOFFICE 63f=-- 5b3=-- dev=(sin omision) svcs=identidad
+===== despliegue/coolify/web.yml total {'63f': 2, '5b3': 2, 'dev': 2}
+===== despliegue/coolify/backoffice.yml total {'63f': 0, '5b3': 0, 'dev': 0}
+===== despliegue/coolify/movil.yml total {'63f': 0, '5b3': 0, 'dev': 0}
