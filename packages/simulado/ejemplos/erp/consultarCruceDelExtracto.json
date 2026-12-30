@@ -1,0 +1,124 @@
+{
+  "servicio": "erp",
+  "operacion": "consultarCruceDelExtracto",
+  "metodo": "get",
+  "ruta": "/erp/banco/extractos/{extractoId}/cruce",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicialSegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "saldoFinalSegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "lineas": [
+          {
+            "orden": 1,
+            "fecha": "2026-01-15",
+            "referencia": "referencia",
+            "descripcion": "descripcion",
+            "sentido": "INGRESO",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "situacion": "UNA",
+            "propuestas": [
+              {
+                "origen": "ASIENTO",
+                "id": "a4430748-0300-4924-8743-3e6ca743406c",
+                "fecha": "2026-01-15",
+                "coincideReferencia": true
+              }
+            ]
+          }
+        ],
+        "movimientosSinLinea": [
+          {
+            "asientoId": "902bb824-fe6a-4466-8e41-9c428e95dc8a",
+            "fecha": "2026-01-15",
+            "sentido": "INGRESO",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicialSegunMayor": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "saldoFinalSegunMayor": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "lineas": [],
+        "movimientosSinLinea": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "saldoInicialSegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "saldoFinalSegunMayor": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "lineas": [
+          {
+            "orden": 1,
+            "fecha": "2026-01-15",
+            "referencia": "referencia",
+            "descripcion": "descripcion",
+            "sentido": "INGRESO",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "situacion": "UNA",
+            "propuestas": [
+              {
+                "origen": "ASIENTO",
+                "id": "a4430748-0300-4924-8743-3e6ca743406c",
+                "fecha": "2026-01-15",
+                "coincideReferencia": true
+              }
+            ]
+          }
+        ],
+        "movimientosSinLinea": [
+          {
+            "asientoId": "902bb824-fe6a-4466-8e41-9c428e95dc8a",
+            "fecha": "2026-01-15",
+            "sentido": "INGRESO",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU106-11",
+        "mensaje": "Extracto inexistente",
+        "detalle": {},
+        "trazaId": "traza-consultarCruceDelExtracto-rechazo"
+      }
+    }
+  }
+}

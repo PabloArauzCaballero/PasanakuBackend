@@ -3,13 +3,15 @@ import { inject } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import type { ActoDeRestitucion } from 'clientes/angular/nucleo-financiero/model/actoDeRestitucion'
 import type { EntradaActoDeRestitucion } from 'clientes/angular/nucleo-financiero/model/entradaActoDeRestitucion'
+import type { ListaDeReclamosDeRestitucion } from 'clientes/angular/nucleo-financiero/model/listaDeReclamosDeRestitucion'
 import type { PaginaDeRestituciones } from 'clientes/angular/nucleo-financiero/model/paginaDeRestituciones'
+import type { ReclamoDeRestitucion } from 'clientes/angular/nucleo-financiero/model/reclamoDeRestitucion'
 import type { Restitucion } from 'clientes/angular/nucleo-financiero/model/restitucion'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 import type { PedirPorCursor } from '../../../nucleo/tabla/cursor'
 
-export type { ActoDeRestitucion, EntradaActoDeRestitucion, Restitucion }
+export type { ActoDeRestitucion, EntradaActoDeRestitucion, ReclamoDeRestitucion, Restitucion }
 export type TipoDePaso = 'RECUPERADA' | 'PAGO' | 'ACUERDO' | 'ASUMIDA'
 export type Pago = { readonly venceEn: string; readonly monto: string }
 type Cursor = { a: string; b: string }
@@ -49,6 +51,9 @@ export function restitucionesDe() {
       firstValueFrom(http.post<ActoDeRestitucion>(`${base}/${reversoId}/actos`, acto, { context: contextoIdempotente() })),
     autorizar: (actoId: string) => firstValueFrom(http.post<ActoDeRestitucion>(`${base}/actos/${actoId}/autorizacion`, null)),
     rechazar: (actoId: string, motivo: string) => firstValueFrom(http.post<ActoDeRestitucion>(`${base}/actos/${actoId}/rechazo`, { motivo })),
+    reclamos: async (reversoId: string) => (await firstValueFrom(http.get<ListaDeReclamosDeRestitucion>(`${base}/${reversoId}/reclamos`))).avisos,
+    resolverReclamo: (avisoId: string, aceptado: boolean, motivo: string) =>
+      firstValueFrom(http.post<ReclamoDeRestitucion>(`${base}/reclamos/${avisoId}/resolucion`, { aceptado, motivo })),
   }
 }
 export type ServicioDeRestituciones = ReturnType<typeof restitucionesDe>

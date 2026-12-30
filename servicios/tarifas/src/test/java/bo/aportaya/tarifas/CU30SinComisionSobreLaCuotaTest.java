@@ -27,7 +27,7 @@ class CU30SinComisionSobreLaCuotaTest extends BaseDeComisionDeOrdenCobrada {
                 null,
                 null,
                 true,
-                false,
+                true,
                 "PLATAFORMA_ASUME");
         fixtura.activar(tarifario);
         UUID usuario = fixtura.usuario();

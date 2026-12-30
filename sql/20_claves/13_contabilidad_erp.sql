@@ -94,6 +94,16 @@ ALTER TABLE erp.cobro_cuenta_por_cobrar
   ADD CONSTRAINT fk_cobro_cuenta_por_cobrar_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.contrato_con_proveedor DROP CONSTRAINT IF EXISTS fk_contrato_con_proveedor_registrado_por;
+ALTER TABLE erp.contrato_con_proveedor
+  ADD CONSTRAINT fk_contrato_con_proveedor_registrado_por
+  FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.contrato_con_proveedor DROP CONSTRAINT IF EXISTS fk_contrato_con_proveedor_tercero_comercial_id;
+ALTER TABLE erp.contrato_con_proveedor
+  ADD CONSTRAINT fk_contrato_con_proveedor_tercero_comercial_id
+  FOREIGN KEY (tercero_comercial_id) REFERENCES erp.tercero_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.correccion_de_publicidad DROP CONSTRAINT IF EXISTS fk_correccion_de_publicidad_factura_publicidad_id;
 ALTER TABLE erp.correccion_de_publicidad
   ADD CONSTRAINT fk_correccion_de_publicidad_factura_publicidad_id
@@ -159,6 +169,11 @@ ALTER TABLE erp.estado_financiero_generado
   ADD CONSTRAINT fk_estado_financiero_generado_periodo_contable_id
   FOREIGN KEY (periodo_contable_id) REFERENCES erp.periodo_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.extracto_de_empresa DROP CONSTRAINT IF EXISTS fk_extracto_de_empresa_cargado_por;
+ALTER TABLE erp.extracto_de_empresa
+  ADD CONSTRAINT fk_extracto_de_empresa_cargado_por
+  FOREIGN KEY (cargado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor_aprobada_por;
 ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_aprobada_por
@@ -193,6 +208,16 @@ ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor
 ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_tercero_comercial_id
   FOREIGN KEY (tercero_comercial_id) REFERENCES erp.tercero_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.gasto_de_rendicion DROP CONSTRAINT IF EXISTS fk_gasto_de_rendicion_rendicion_de_gastos_id;
+ALTER TABLE erp.gasto_de_rendicion
+  ADD CONSTRAINT fk_gasto_de_rendicion_rendicion_de_gastos_id
+  FOREIGN KEY (rendicion_de_gastos_id) REFERENCES erp.rendicion_de_gastos (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.linea_de_extracto_de_empresa DROP CONSTRAINT IF EXISTS fk_linea_de_extracto_de_empresa_extracto_de_empresa_id;
+ALTER TABLE erp.linea_de_extracto_de_empresa
+  ADD CONSTRAINT fk_linea_de_extracto_de_empresa_extracto_de_empresa_id
+  FOREIGN KEY (extracto_de_empresa_id) REFERENCES erp.extracto_de_empresa (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE erp.linea_plantilla_asiento DROP CONSTRAINT IF EXISTS fk_linea_plantilla_asiento_cuenta_contable_id;
 ALTER TABLE erp.linea_plantilla_asiento
@@ -299,6 +324,11 @@ ALTER TABLE erp.reconfirmacion_de_autor
   ADD CONSTRAINT fk_reconfirmacion_de_autor_reconfirmada_por
   FOREIGN KEY (reconfirmada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.rendicion_de_gastos DROP CONSTRAINT IF EXISTS fk_rendicion_de_gastos_rendida_por;
+ALTER TABLE erp.rendicion_de_gastos
+  ADD CONSTRAINT fk_rendicion_de_gastos_rendida_por
+  FOREIGN KEY (rendida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.resolucion_de_anulacion DROP CONSTRAINT IF EXISTS fk_resolucion_de_anulacion_anulacion_de_documento_id;
 ALTER TABLE erp.resolucion_de_anulacion
   ADD CONSTRAINT fk_resolucion_de_anulacion_anulacion_de_documento_id
@@ -317,6 +347,16 @@ ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
 ALTER TABLE erp.resolucion_de_cuenta_de_proveedor DROP CONSTRAINT IF EXISTS fk_resolucion_de_cuenta_de_proveedor_resuelta_por;
 ALTER TABLE erp.resolucion_de_cuenta_de_proveedor
   ADD CONSTRAINT fk_resolucion_de_cuenta_de_proveedor_resuelta_por
+  FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_rendicion DROP CONSTRAINT IF EXISTS fk_resolucion_de_rendicion_rendicion_de_gastos_id;
+ALTER TABLE erp.resolucion_de_rendicion
+  ADD CONSTRAINT fk_resolucion_de_rendicion_rendicion_de_gastos_id
+  FOREIGN KEY (rendicion_de_gastos_id) REFERENCES erp.rendicion_de_gastos (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.resolucion_de_rendicion DROP CONSTRAINT IF EXISTS fk_resolucion_de_rendicion_resuelta_por;
+ALTER TABLE erp.resolucion_de_rendicion
+  ADD CONSTRAINT fk_resolucion_de_rendicion_resuelta_por
   FOREIGN KEY (resuelta_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE erp.resolucion_de_tope DROP CONSTRAINT IF EXISTS fk_resolucion_de_tope_resuelto_por;

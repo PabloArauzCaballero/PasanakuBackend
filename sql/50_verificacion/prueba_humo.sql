@@ -211,9 +211,11 @@ $q$);
 -- 113 → 116: cumplimiento.registro_en_reporte (R-UIF-24), la medida corregida y el formulario medido de nuevo (R-UIF-23).
 -- 116 → 117 al unir la octava tanda: identidad.hecho_del_aviso_de_medida (aviso de una medida sobre la cuenta).
 -- 117 → 118 al sellar aportes.acceso_para_recargo (R-GRP-26).
-SELECT CASE WHEN count(*) = 118
-            THEN 'OK    · R-AUD-01 las 118 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 118 tablas selladas' END
+-- 118 → 124 al sellar las seis tablas de la empresa en erp: extracto y sus líneas, rendición, gastos y resolución, y
+-- contrato con proveedor (R-CTB-62 a 64, 2026-12-30).
+SELECT CASE WHEN count(*) = 124
+            THEN 'OK    · R-AUD-01 las 124 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 124 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

@@ -1,7 +1,7 @@
 {
   "descripcion": "Impuestos vigentes. La alícuota se guarda con vigencia: un cambio es una fila nueva.",
   "entorno": "minimo",
-  "estado": "PROVISORIO por decisión del dueño (2026-12-30): IVA 13 % e IT 3 %, a confirmar por Contabilidad",
+  "estado": "PROVISORIO y solo para pruebas, por decisión del dueño (2026-12-30): IVA 13 % sobre el total de la factura («por dentro») e IT 3 %, a confirmar por Contabilidad",
   "bloques": [
     {
       "tabla": "impuesto",
@@ -12,7 +12,8 @@
           "nombre": "Impuesto al Valor Agregado",
           "alicuota": 0.13,
           "tipo_calculo": "INCLUIDO_EN_PRECIO",
-          "base_legal": "Ley 843. Decisión del dueño, 2026-12-30: provisorio, a confirmar por Contabilidad",
+          "segun_tipo_calculo": true,
+          "base_legal": "Ley 843. Decisión del dueño, 2026-12-30: IVA por dentro, provisorio y solo para pruebas, a confirmar por Contabilidad",
           "vigente_desde": {
             "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"
           },
@@ -26,6 +27,7 @@
           "nombre": "Impuesto a las Transacciones",
           "alicuota": 0.03,
           "tipo_calculo": "SOBRE_PRECIO",
+          "segun_tipo_calculo": false,
           "base_legal": "Ley 843. Decisión del dueño, 2026-12-30: provisorio, a confirmar por Contabilidad",
           "vigente_desde": {
             "$sql": "(now() AT TIME ZONE 'America/La_Paz')::date"

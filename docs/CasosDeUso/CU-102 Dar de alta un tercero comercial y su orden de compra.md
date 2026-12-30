@@ -242,3 +242,8 @@ Entonces solo ve la que falta aprobar
 ## Ver también
 
 [[CU-103 Registrar y pagar una factura de proveedor]]
+
+## Contratos con proveedores
+
+Un contrato registra número, objeto, vigencia y monto opcional; no se edita: se reemplaza por otro del mismo proveedor
+(`R-CTB-64`). La pantalla marca los vencidos y los que vencen dentro del plazo configurado (30 días, provisorio). No envía mensajes.

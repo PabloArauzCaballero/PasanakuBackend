@@ -68,6 +68,8 @@ APPEND_ONLY = {
     "anulacion_de_documento", "resolucion_de_anulacion", "ejecucion_presupuestaria",
     "segunda_aprobacion_factura", "tope_de_compra", "resolucion_de_tope", "archivo_de_factura", "nota_de_credito", "correccion_de_publicidad",
     "cuenta_de_proveedor", "resolucion_de_cuenta_de_proveedor",
+    "extracto_de_empresa", "linea_de_extracto_de_empresa", "rendicion_de_gastos", "gasto_de_rendicion",
+    "resolucion_de_rendicion", "contrato_con_proveedor",
     "cobro_cuenta_por_cobrar", "depreciacion_activo", "estado_financiero_generado",
     "cierre_periodo_contable",
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",

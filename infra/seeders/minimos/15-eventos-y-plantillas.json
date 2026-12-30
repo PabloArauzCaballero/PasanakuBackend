@@ -2749,6 +2749,19 @@
           "activa": true
         },
         {
+          "codigo": "TARIFARIO_MODIFICADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "TARIFARIO_MODIFICADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Cambian nuestras comisiones",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "CONTRATO_MODIFICADO_IN_APP",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -8165,6 +8178,23 @@
               "ruta": "/legal/tarifario"
             }
           ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "TARIFARIO_MODIFICADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambian nuestras comisiones",
+          "cuerpo": "Desde el {{vigente_desde}} rige un tarifario nuevo. Los cambios están detallados en la app y en nuestro sitio.\n\nAportaYa",
+          "variables": {
+            "vigente_desde": "date"
+          },
+          "botones": null,
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",
           "vigente_hasta": null

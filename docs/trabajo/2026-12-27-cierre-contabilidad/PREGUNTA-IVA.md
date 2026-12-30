@@ -1,5 +1,9 @@
 # Pregunta para Contabilidad (#1139): método y redondeo del IVA
 
+> **2026-12-30 — decisión del dueño, PROVISORIA y solo para pruebas:** la semilla carga el IVA «por dentro» (10,50 → IVA 1,37 ·
+> IT 0,27 · neto 8,86), con la fecha de cada factura. Contabilidad todavía tiene que confirmar. Lo de abajo describe la
+> situación anterior. Una base ya sembrada no cambia sola: se corre `docs/operacion/cambiar-un-impuesto.sql`.
+
 **Hoy rige la cuenta de siempre** (la misma que en `dev`): cada impuesto por separado sobre la comisión, con redondeo
 bancario; si el precio ya lo incluye se saca con `alícuota / (1 + alícuota)` y si no, se suma. El `tipo_calculo` cargado
 (IVA `INCLUIDO_EN_PRECIO`, IT `SOBRE_PRECIO`) **no se usa** todavía.

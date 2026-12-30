@@ -124,6 +124,7 @@ final class SalidasDeDineroDeclaradas {
                     registrarFacturaDeProveedor aprobarFacturaDeProveedor abrirCuentaPorCobrar registrarCobro
                     depreciarActivo correrDepreciacionDelPeriodo generarEstadoFinanciero
                     proponerCuentaDeProveedor subirArchivoDeFactura proponerTopeDeCompra resolverTopeDeCompra
+                    cargarExtractoDeEmpresa rendirGastos resolverRendicion registrarContratoConProveedor
                     """),
             Map.entry(
                     "garantia",
@@ -161,6 +162,7 @@ final class SalidasDeDineroDeclaradas {
                     recibirAvisoDeRecarga explicarCasoContable devolverCasoContable cerrarCasoContable
                     proponerLiberacionDeRetiros cerrarClaveDeBilletera cerrarClaveDeRetiroDeSocio
                     congelarRetencionDeCompra pedirActoDeRestitucion rechazarActoDeRestitucion
+                    presentarReclamoDeRestitucion resolverReclamoDeRestitucion
                     """),
             Map.entry(
                     "publicidad",
@@ -192,6 +194,7 @@ final class SalidasDeDineroDeclaradas {
                     proponerTarifario publicarPropuestaDeTarifario devolverPropuestaDeTarifario
                     proponerVersionDeParametro aprobarVersionDeParametro rechazarVersionDeParametro resolverPrecio
                     pedirCotizacionManual autorizarCotizacionManual rechazarCotizacionManual
+                    pedirAnulacionDeFactura aprobarAnulacionDeFactura rechazarAnulacionDeFactura
                     """));
 
     static final Set<String> NO_SACAN_PLATA = SIN_SALIDA.entrySet().stream()

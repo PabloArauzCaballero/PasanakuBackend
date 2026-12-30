@@ -29,7 +29,7 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
 
     /** Casos de uso que ningun consumidor, tarea ni operacion llama. */
     static final List<String> REGLAS_QUE_NADIE_LLAMA =
-            List.of("CierreDelCicloDelFondo", "RecargoPorMoraAutomatico", "RecuperacionDeLaDeudaConElFondo");
+            List.of("RecargoPorMoraAutomatico", "RecuperacionDeLaDeudaConElFondo");
 
     /** Lo que esas reglas publican y ningun servicio consume. */
     static final List<String> EVENTOS_SIN_OYENTE = List.of("garantia.devolucion_calculada");

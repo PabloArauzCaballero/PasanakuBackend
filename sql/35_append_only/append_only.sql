@@ -133,6 +133,11 @@ CREATE TRIGGER tg_constancia_aviso_expediente_append_only
   BEFORE UPDATE OR DELETE ON garantia.constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_contrato_con_proveedor_append_only ON erp.contrato_con_proveedor;
+CREATE TRIGGER tg_contrato_con_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON erp.contrato_con_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_control_contable_append_only ON nucleo_financiero.control_contable;
 CREATE TRIGGER tg_control_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.control_contable
@@ -293,6 +298,11 @@ CREATE TRIGGER tg_evidencia_step_up_mensajeria_append_only
   BEFORE UPDATE OR DELETE ON notificaciones.evidencia_step_up_mensajeria
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_extracto_de_empresa_append_only ON erp.extracto_de_empresa;
+CREATE TRIGGER tg_extracto_de_empresa_append_only
+  BEFORE UPDATE OR DELETE ON erp.extracto_de_empresa
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_factura_proveedor_append_only ON erp.factura_proveedor;
 CREATE TRIGGER tg_factura_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.factura_proveedor
@@ -316,6 +326,11 @@ CREATE TRIGGER tg_foto_expediente_append_only
 DROP TRIGGER IF EXISTS tg_freno_acuerdo_append_only ON grupos.freno_acuerdo;
 CREATE TRIGGER tg_freno_acuerdo_append_only
   BEFORE UPDATE OR DELETE ON grupos.freno_acuerdo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_gasto_de_rendicion_append_only ON erp.gasto_de_rendicion;
+CREATE TRIGGER tg_gasto_de_rendicion_append_only
+  BEFORE UPDATE OR DELETE ON erp.gasto_de_rendicion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_hecho_contable_recibido_append_only ON nucleo_financiero.hecho_contable_recibido;
@@ -381,6 +396,11 @@ CREATE TRIGGER tg_indicador_publicado_append_only
 DROP TRIGGER IF EXISTS tg_intento_validacion_token_append_only ON identidad.intento_validacion_token;
 CREATE TRIGGER tg_intento_validacion_token_append_only
   BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_linea_de_extracto_de_empresa_append_only ON erp.linea_de_extracto_de_empresa;
+CREATE TRIGGER tg_linea_de_extracto_de_empresa_append_only
+  BEFORE UPDATE OR DELETE ON erp.linea_de_extracto_de_empresa
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_append_only ON publicidad.linea_factura_publicidad;
@@ -503,6 +523,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_rendicion_de_gastos_append_only ON erp.rendicion_de_gastos;
+CREATE TRIGGER tg_rendicion_de_gastos_append_only
+  BEFORE UPDATE OR DELETE ON erp.rendicion_de_gastos
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_representante_legal_anterior_append_only ON publicidad.representante_legal_anterior;
 CREATE TRIGGER tg_representante_legal_anterior_append_only
   BEFORE UPDATE OR DELETE ON publicidad.representante_legal_anterior
@@ -516,6 +541,11 @@ CREATE TRIGGER tg_resolucion_de_anulacion_append_only
 DROP TRIGGER IF EXISTS tg_resolucion_de_cuenta_de_proveedor_append_only ON erp.resolucion_de_cuenta_de_proveedor;
 CREATE TRIGGER tg_resolucion_de_cuenta_de_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.resolucion_de_cuenta_de_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_resolucion_de_rendicion_append_only ON erp.resolucion_de_rendicion;
+CREATE TRIGGER tg_resolucion_de_rendicion_append_only
+  BEFORE UPDATE OR DELETE ON erp.resolucion_de_rendicion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_resolucion_de_tope_append_only ON erp.resolucion_de_tope;

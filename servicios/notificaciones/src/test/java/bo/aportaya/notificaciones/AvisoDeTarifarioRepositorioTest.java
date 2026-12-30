@@ -96,6 +96,29 @@ class AvisoDeTarifarioRepositorioTest extends BaseDeAvisoDeAcceso {
     }
 
     @Test
+    @DisplayName("con correo verificado el aviso sale tambien por correo, una vez aun con reentrega")
+    void porCorreo() {
+        conBandeja(() -> {
+            var persona = fixtura.usuario();
+            fixtura.canalVerificado(persona, "CORREO", "tarifa-" + persona + "@ejemplo.test");
+            var recorrido = con((t, desde, limite, c) -> new Pagina(List.of(persona), null));
+            var cambio = cambio(30);
+
+            comoServicio(() -> recorrido.recorrer(cambio));
+            comoServicio(() -> recorrido.recorrer(cambio));
+
+            assertThat((Integer) dsl.fetchValue(
+                            """
+                            SELECT count(*)::int FROM notificaciones.notificacion
+                             WHERE usuario_id = ? AND contexto->>'canal' = 'CORREO'
+                               AND estado IN ('EN_COLA', 'PROGRAMADA', 'ENVIADA', 'ENTREGADA', 'LEIDA')
+                            """,
+                            persona))
+                    .isEqualTo(1);
+        });
+    }
+
+    @Test
     @DisplayName("sin nadie no dice que consta; una baja o un cambio sin preaviso ni siquiera pregunta")
     void limite() {
         conBandeja(() -> {

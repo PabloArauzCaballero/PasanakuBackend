@@ -29,9 +29,9 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
     void devengaYAsientaAparte() {
         Caso c = caso();
         SalidaCotizacion cot = cotizarComoAportes(c, "500.00", "orden-comision:k-1");
-        // 2,50 % de 500.00 = 12.50 exactos; el IVA se suma encima y la suma es exacta.
+        // 2,50 % de 500.00 = 12.50 exactos; el IVA va adentro: el total es la comision.
         assertThat(cot.montoComision()).isEqualByComparingTo(bob("12.50"));
-        assertThat(cot.montoComision().mas(cot.montoImpuesto())).isEqualByComparingTo(cot.montoTotal());
+        assertThat(cot.montoTotal()).isEqualByComparingTo(cot.montoComision());
         UUID orden = UUID.randomUUID();
         var evento =
                 cobrada(c, cot, UUID.randomUUID(), orden, OffsetDateTime.now().minusSeconds(5));

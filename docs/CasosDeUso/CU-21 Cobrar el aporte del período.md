@@ -548,6 +548,18 @@ Entonces suma solo el atraso posterior, una sola vez
 Dado un aviso de acceso ya anotado
 Cuando llega repetido o llega tarde uno más viejo
 Entonces se anota una vez y no pisa al más nuevo
+
+Dado un recargo sumado después de volver
+Cuando los avisos de la suspensión y de la vuelta llegan en orden o al revés
+Entonces el recargo legítimo se conserva
+
+Dadas dos suspensiones
+Cuando llega tarde el aviso de la primera, ya cerrada, y después el de la segunda
+Entonces solo la segunda anula el recargo de su tramo
+
+Dado un recargo ya sumado
+Cuando llega tarde el aviso de que la cuenta estaba suspendida, y se repite
+Entonces el recargo sin pagar se anula una sola vez y no vuelve mientras siga suspendida
 ```
 
 ## Ver también

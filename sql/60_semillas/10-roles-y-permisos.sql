@@ -74,6 +74,10 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE', 'Segunda aprobación de una compra grande y su tope (CU-103, CU-211); lo tiene solo Dirección', 'orden_compra', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_CERRAR', 'Cerrar un período o ejercicio contable', 'periodo_contable', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_COBRAR', 'Registrar cobros de cuentas por cobrar', 'cuenta_por_cobrar', 'GESTIONAR', TRUE, 'ALTO', TRUE),
+  ('CONTABILIDAD_ERP_EXTRACTO', 'Cargar el extracto del banco de la empresa y ver su cruce', 'extracto_de_empresa', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_RENDIR_GASTOS', 'Rendir gastos de la empresa', 'rendicion_de_gastos', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_APROBAR_GASTOS', 'Aprobar o rechazar rendiciones de gastos ajenas', 'rendicion_de_gastos', 'APROBAR', TRUE, 'ALTO', FALSE),
+  ('CONTABILIDAD_ERP_CONTRATOS', 'Registrar contratos con proveedores', 'contrato_con_proveedor', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_ERP_COMPRAS', 'Dar de alta terceros comerciales y aprobar órdenes de compra', 'orden_compra', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'Registrar y aprobar facturas de proveedor', 'factura_proveedor', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_PAGAR', 'Autorizar el pago de una factura de proveedor', 'pago_a_proveedor', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
@@ -156,6 +160,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TESORERIA_OPERAR', 'Generación de órdenes de desembolso y conciliación de custodia bancaria (CU-28)', 'tesoreria', 'OPERAR', TRUE, 'CRITICO', TRUE),
   ('RESTITUCION_AUTORIZAR', 'Aprobar o rechazar el cierre de plata por recuperar que pidió Tesorería (CU-245); lo tiene Contabilidad', 'restitucion', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
   ('RESTITUCION_ASUMIR', 'Autorizar que la empresa de por perdida plata que no se pudo recuperar (CU-245); lo tiene Direccion, junto con Contabilidad', 'restitucion', 'ASUMIR', TRUE, 'CRITICO', TRUE),
+  ('REPARTO_RECARGOS_PREPARAR', 'Preparar el reparto de los recargos sobrantes (CU-29); lo tienen Tesoreria y la jefatura de Finanzas', 'reparto_de_recargos', 'PREPARAR', TRUE, 'CRITICO', TRUE),
   ('REPARTO_RECARGOS_AUTORIZAR', 'Autorizar el reparto de los recargos sobrantes que preparo otra persona (CU-29); lo tiene Contabilidad', 'reparto_de_recargos', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
   ('INVERSION_OPERAR', 'Operación de inversión voluntaria y rescates de fondos (CU-121, CU-125)', 'inversion', 'OPERAR', TRUE, 'CRITICO', TRUE),
   ('RECLAMO_FRENO_LEER', 'Saber si un reclamo de una persona frena restringirla por su deuda, solo si o no (servicio a servicio, CU-27 y CU-52)', 'reclamo_cliente', 'LEER', FALSE, 'BAJO', FALSE),
@@ -295,6 +300,13 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_REPORTES')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_PAGAR')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_COBRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_EXTRACTO')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_RENDIR_GASTOS')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_GASTOS')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_CONTRATOS')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_EXTRACTO')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_RENDIR_GASTOS')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_APROBAR_GASTOS')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_INTERNO'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_REPORTES')),
   ((SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ANUNCIANTES')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ADMINISTRAR')),
@@ -515,6 +527,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_PAGAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_EXTRACTO')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_RENDIR_GASTOS')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_COBRAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'FONDO_ADMINISTRAR')),
@@ -534,6 +548,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_LIBRO_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'RESTITUCION_AUTORIZAR')),
+  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'REPARTO_RECARGOS_PREPARAR')),
+  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REPARTO_RECARGOS_PREPARAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'REPARTO_RECARGOS_AUTORIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'RESTITUCION_ASUMIR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'REVERSO_SOLICITAR')),
@@ -682,10 +698,26 @@ UPDATE permiso p SET descripcion = v.descripcion
  WHERE p.codigo = v.codigo
    AND p.descripcion IS DISTINCT FROM v.descripcion;
 
--- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: estos DELETE lo retiran y son re-ejecutables.
-DELETE FROM rol_permiso
- WHERE permiso_id = (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR')
-   AND rol_id IN (SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
+-- Decision del dueno (2026-12-30): en un reclamo por una compra, soporte investiga y propone y Tesoreria confirma. En una base ya sembrada los tres cargos conservarian el permiso: esto lo retira solo si hay alguien activo de Tesoreria que pueda confirmar; si no, avisa y no toca nada. Re-ejecutable.
+DO $retiro$
+DECLARE
+  v_permiso UUID := (SELECT id FROM permiso WHERE codigo = 'RECLAMO_DE_ENTREGA_CONFIRMAR');
+  v_viejos  UUID[] := ARRAY(SELECT id FROM rol WHERE codigo IN ('SUPPORT_MANAGER', 'RESPONSABLE_RIESGOS', 'RISK_MANAGER'));
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM rol_permiso WHERE permiso_id = v_permiso AND rol_id = ANY (v_viejos)) THEN
+    RETURN;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM asignacion_rol a
+         JOIN usuario u ON u.id = a.usuario_id AND u.estado = 'ACTIVO'
+         JOIN rol r ON r.id = a.rol_id AND r.codigo IN ('TESORERIA', 'FINANCE_MANAGER')
+         JOIN rol_permiso rp ON rp.rol_id = r.id AND rp.permiso_id = v_permiso
+        WHERE a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())) THEN
+    RAISE WARNING 'No se retiro «confirmar reclamo» a soporte ni a riesgos: nadie activo de Tesoreria puede confirmarlo. Asigne el cargo y vuelva a sembrar.';
+    RETURN;
+  END IF;
+  DELETE FROM rol_permiso WHERE permiso_id = v_permiso AND rol_id = ANY (v_viejos);
+END $retiro$;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso
@@ -725,7 +757,7 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo, v.excepcion
   ('CONTABILIDAD_ERP_CERRAR','CONTABILIDAD_ERP_PAGAR','Quien paga no cierra los libros (ADR-095, fila 7).',true),
   ('REVERSO_AUTORIZAR','ENTREGA_EJECUTAR','Quien ejecuta una entrega no autoriza deshacerla (ADR-095, fila 8).',true),
   ('TESORERIA_OPERAR','RESTITUCION_AUTORIZAR','Quien pide el cierre de plata por recuperar no lo aprueba (CU-245).',false),
-  ('FONDO_ADMINISTRAR','REPARTO_RECARGOS_AUTORIZAR','Quien prepara el reparto de recargos no lo autoriza (CU-29).',false),
+  ('REPARTO_RECARGOS_PREPARAR','REPARTO_RECARGOS_AUTORIZAR','Quien prepara el reparto de recargos no lo autoriza (CU-29).',false),
   ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_COMPRAS','Quien compra no da la segunda aprobacion de la compra grande (CU-211).',false),
   ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','Quien aprueba la factura no da su segunda aprobacion (CU-211).',false),
   ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','CONTABILIDAD_ERP_PAGAR','Quien paga no da la segunda aprobacion de la compra grande (CU-211).',false)

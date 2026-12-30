@@ -823,6 +823,22 @@ entity "acto_de_restitucion" as actres {
   # asiento_id : UUID <<FK, NULL>>
 }
 
+entity "aviso_de_restitucion" as avires {
+  * id : UUID <<PK>>
+  --
+  # reverso_transaccion_id : UUID <<FK, UQ+usuario_id>>
+  # usuario_id : UUID <<FK>>
+  pedido_en : TIMESTAMPTZ
+  guardado_en : TIMESTAMPTZ <<NULL>>
+  fecha_limite : TIMESTAMPTZ <<NULL>>
+  reclamo_motivo : VARCHAR(300) <<NULL>>
+  reclamado_en : TIMESTAMPTZ <<NULL>>
+  estado_del_reclamo : VARCHAR(10) <<CK: ABIERTO | ACEPTADO | RECHAZADO, NULL>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  motivo_de_la_resolucion : VARCHAR(300) <<NULL>>
+}
+
 entity "cuota_de_restitucion" as cuores {
   * id : UUID <<PK>>
   --

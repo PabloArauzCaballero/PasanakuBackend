@@ -90,6 +90,47 @@ public class LibroContablePorHttp implements LibroContable {
                 .flatMap(LibroContablePorHttp::leerCuentasDeGasto);
     }
 
+    @Override
+    public Optional<BancoPropio> bancoPropio(String moneda, java.time.LocalDate desde, java.time.LocalDate hasta) {
+        return pedir(rest -> rest.get().uri(u -> u.path("/contabilidad/banco-propio")
+                        .queryParam("moneda", moneda)
+                        .queryParam("desde", desde)
+                        .queryParam("hasta", hasta)
+                        .build()))
+                .flatMap(cuerpo -> leerBanco(cuerpo, moneda));
+    }
+
+    /** Fuera de forma o en otra moneda es «no se pudo saber». */
+    static Optional<BancoPropio> leerBanco(JsonNode cuerpo, String moneda) {
+        var inicial = dinero(cuerpo.path("saldoInicial")).filter(i -> i.moneda().equals(moneda));
+        var fin = dinero(cuerpo.path("saldoFinal")).filter(i -> i.moneda().equals(moneda));
+        if (inicial.isEmpty() || fin.isEmpty() || !cuerpo.path("movimientos").isArray()) {
+            return Optional.empty();
+        }
+        List<MovimientoDelBanco> movimientos = new ArrayList<>();
+        try {
+            for (JsonNode m : cuerpo.path("movimientos")) {
+                var debe = dinero(m.path("debe")).filter(i -> i.moneda().equals(moneda));
+                var haber = dinero(m.path("haber")).filter(i -> i.moneda().equals(moneda));
+                if (debe.isEmpty() || haber.isEmpty()) {
+                    return Optional.empty();
+                }
+                movimientos.add(new MovimientoDelBanco(
+                        UUID.fromString(m.path("asientoId").asText()),
+                        java.time.LocalDate.parse(m.path("fecha").asText()),
+                        debe.get().monto(),
+                        haber.get().monto()));
+            }
+        } catch (IllegalArgumentException | java.time.format.DateTimeParseException fueraDeForma) {
+            return Optional.empty();
+        }
+        return Optional.of(new BancoPropio(
+                inicial.get().monto(),
+                fin.get().monto(),
+                movimientos,
+                cuerpo.path("truncado").asBoolean(true)));
+    }
+
     private Optional<JsonNode> pedir(Function<RestClient, RestClient.RequestHeadersSpec<?>> peticion) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
