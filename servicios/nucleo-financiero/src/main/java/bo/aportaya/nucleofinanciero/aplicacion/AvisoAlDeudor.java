@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.AvisoDeRestitucion;
 import bo.aportaya.nucleofinanciero.dominio.Restitucion;
 import bo.aportaya.nucleofinanciero.infraestructura.AvisosDeRestitucionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -16,6 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
@@ -81,19 +83,46 @@ public class AvisoAlDeudor {
                     dsl, r.reversoId(), usuario, r.falta(), false, ctx.traza().id(), ahora);
         }
         for (UUID socio : negocios(dsl, r.transaccionOriginalId())) {
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.restitucion_de_negocio_por_avisar",
-                            "reverso_transaccion",
-                            r.reversoId(),
-                            Map.of(
-                                    "referenciaId", r.reversoId().toString(),
-                                    "socioId", socio.toString(),
-                                    "monto", r.falta().monto().toPlainString(),
-                                    "moneda", r.falta().moneda().name()),
-                            UUID.fromString(ctx.traza().id())));
+            pedirRepresentantes(dsl, r, socio, ctx.traza().id());
         }
+    }
+
+    boolean habilitado() {
+        return habilitado;
+    }
+
+    /**
+     * Antes de autorizar: por cada negocio que debe y no tiene aviso a nadie que lo represente HOY, se vuelve a preguntar
+     * quienes son, para que al representante nuevo le llegue el suyo.
+     */
+    void volverAPedir(DSLContext dsl, Restitucion r, Map<UUID, Set<UUID>> vigentes, String traza) {
+        if (!habilitado || r.cerrada()) {
+            return;
+        }
+        var filas = Datos.comoSistema(dsl, () -> avisos.delReverso(dsl, r.reversoId()));
+        negocios(dsl, r.transaccionOriginalId()).stream()
+                .filter(socio -> filas.stream().noneMatch(a -> representaHoy(a, socio, vigentes)))
+                .forEach(socio -> pedirRepresentantes(dsl, r, socio, traza));
+    }
+
+    private static boolean representaHoy(AvisoDeRestitucion a, UUID socio, Map<UUID, Set<UUID>> vigentes) {
+        return a.negocios().contains(socio)
+                && vigentes.getOrDefault(a.usuarioId(), Set.of()).contains(socio);
+    }
+
+    private void pedirRepresentantes(DSLContext dsl, Restitucion r, UUID socio, String traza) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.restitucion_de_negocio_por_avisar",
+                        "reverso_transaccion",
+                        r.reversoId(),
+                        Map.of(
+                                "referenciaId", r.reversoId().toString(),
+                                "socioId", socio.toString(),
+                                "monto", r.falta().monto().toPlainString(),
+                                "moneda", r.falta().moneda().name()),
+                        UUID.fromString(traza)));
     }
 
     /**
@@ -149,8 +178,11 @@ public class AvisoAlDeudor {
         return true;
     }
 
-    /** Al autorizar el cobro. */
-    void exigirAvisado(DSLContext dsl, Restitucion r, OffsetDateTime ahora) {
+    /**
+     * Al autorizar el cobro. {@code vigentes}: por persona con aviso de un negocio, los negocios que representa hoy. El aviso
+     * de quien ya no representa no vale (ni lo frena), salvo que haya dejado un reclamo sin resolver o aceptado.
+     */
+    void exigirAvisado(DSLContext dsl, Restitucion r, Map<UUID, Set<UUID>> vigentes, OffsetDateTime ahora) {
         if (!habilitado) {
             return;
         }
@@ -160,26 +192,35 @@ public class AvisoAlDeudor {
             throw noSeCobra("No hay una persona a quien avisarle: no se puede cobrar desde aca.");
         }
         var filas = Datos.comoSistema(dsl, () -> avisos.delReverso(dsl, r.reversoId()));
-        if (!negocios.stream()
-                .allMatch(socio -> filas.stream().anyMatch(a -> a.negocios().contains(socio)))) {
-            throw noSeCobra("A un negocio que debe todavia no le salio el aviso a nadie que lo represente.");
+        if (filas.stream()
+                .anyMatch(a -> !a.negocios().isEmpty()
+                        && !deudores.contains(a.usuarioId())
+                        && !vigentes.containsKey(a.usuarioId()))) {
+            throw noSeCobra("Los avisos cambiaron mientras se comprobaba: volve a intentar.");
         }
-        var avisados = new LinkedHashSet<>(deudores);
-        filas.forEach(a -> avisados.add(a.usuarioId()));
-        for (UUID usuario : avisados) {
-            var aviso = filas.stream()
-                    .filter(a -> a.usuarioId().equals(usuario))
-                    .findFirst()
-                    .filter(a -> a.fechaLimite().isPresent())
-                    .orElseThrow(() -> noSeCobra("A quien debe todavia no le quedo guardado el aviso."));
-            var reclamo = aviso.estadoDelReclamo().orElse("");
+        if (!negocios.stream().allMatch(socio -> filas.stream().anyMatch(a -> representaHoy(a, socio, vigentes)))) {
+            throw noSeCobra("A un negocio que debe le falta el aviso a alguien que hoy lo represente.");
+        }
+        var exigidos = new LinkedHashSet<>(deudores);
+        for (var a : filas) {
+            var reclamo = a.estadoDelReclamo().orElse("");
             if (reclamo.equals("ABIERTO")) {
                 throw noSeCobra("Hay un reclamo sin resolver.");
             }
             if (reclamo.equals("ACEPTADO")) {
                 throw noSeCobra("El reclamo se acepto: esa plata no se cobra.");
             }
-            if (reclamo.isEmpty() && !aviso.fechaLimite().get().isBefore(ahora)) {
+            if (a.negocios().stream().anyMatch(socio -> representaHoy(a, socio, vigentes))) {
+                exigidos.add(a.usuarioId());
+            }
+        }
+        for (UUID usuario : exigidos) {
+            var aviso = filas.stream()
+                    .filter(a -> a.usuarioId().equals(usuario))
+                    .findFirst()
+                    .filter(a -> a.fechaLimite().isPresent())
+                    .orElseThrow(() -> noSeCobra("A quien debe todavia no le quedo guardado el aviso."));
+            if (aviso.estadoDelReclamo().isEmpty() && !aviso.fechaLimite().get().isBefore(ahora)) {
                 throw noSeCobra("Todavia corre el plazo para reclamar.");
             }
         }

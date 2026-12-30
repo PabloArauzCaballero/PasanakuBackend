@@ -7281,7 +7281,9 @@ BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'R-BIL-64: un aviso de restitucion no se borra';
   END IF;
-  IF OLD.estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO')
+  IF (OLD.estado_del_reclamo IN ('ACEPTADO', 'RECHAZADO')
+         AND (to_jsonb(NEW) - 'socios_representados') IS DISTINCT FROM (to_jsonb(OLD) - 'socios_representados'))
+     OR NOT COALESCE(NEW.socios_representados, '{}') @> COALESCE(OLD.socios_representados, '{}')
      OR NEW.reverso_transaccion_id <> OLD.reverso_transaccion_id OR NEW.usuario_id <> OLD.usuario_id
      OR (OLD.guardado_en IS NOT NULL AND (NEW.guardado_en IS DISTINCT FROM OLD.guardado_en
                                           OR NEW.fecha_limite IS DISTINCT FROM OLD.fecha_limite)) THEN

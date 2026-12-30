@@ -75,6 +75,27 @@ public final class AccesosParaRecargo {
                 .map(f -> new Anulado(f.get(0, UUID.class), f.get(1, LocalDate.class), f.get(2, LocalDate.class)));
     }
 
+    public boolean yaRepuesto(DSLContext dsl, UUID recargoId) {
+        return !dsl.fetch(
+                        "SELECT 1 FROM aportes.evento_consumido WHERE id_evento = ? AND consumidor = ?",
+                        recargoId,
+                        REPUESTO)
+                .isEmpty();
+    }
+
+    /** Sigue quitado por una suspension: a la persona ya se le dijo, y no hay nada mas que quitar. */
+    public boolean sigueQuitadoPorSuspension(DSLContext dsl, UUID recargoId) {
+        return !dsl.fetch(
+                        """
+                SELECT 1 FROM aportes.obligacion_aporte o
+                  JOIN aportes.evento_consumido e ON e.id_evento = o.id AND e.consumidor = ?
+                 WHERE o.id = ? AND o.estado = 'ANULADO'
+                """,
+                        ANULADO_POR_SUSPENSION,
+                        recargoId)
+                .isEmpty();
+    }
+
     public boolean reponer(DSLContext dsl, UUID recargoId) {
         return dsl.execute(
                         """

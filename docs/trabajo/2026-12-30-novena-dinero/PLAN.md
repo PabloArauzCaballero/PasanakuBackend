@@ -61,6 +61,10 @@
 | H1.S1.M29 | A quien representa se le dice que el cobro es del negocio (aviso y app) | El texto lo dice | notificaciones y `cobros_por_reclamar_test.dart` | HECHO |
 | H1.S1.M30 | Quien dejó de representar no ve ni reclama | Lista vacía y 422 | `CU245CobroAUnNegocioTest` | HECHO |
 | H1.S1.M31 | Salidas literales versionadas de M11 y M20–M24 | Archivos `.txt` en `evidencia/` | `git ls-files` | HECHO |
+| H1.S1.M32 | Un recargo vuelto a anular tras reponerlo avisa otra vez, una sola | Anular → reponer → anular deja tres avisos; el reintento ninguno | `CU21RecargoSuspendidoTest`, `AvisosDeRestriccionYRecargoRepositorioTest` | HECHO |
+| H1.S1.M33 | El recargo anulado por suspensión tiene texto propio | El aviso no dice «lo que nos contaste» | `AvisosDeRestriccionYRecargoRepositorioTest` | HECHO |
+| H1.S1.M34 | Al autorizar, el aviso de quien ya no representa no vale y se avisa al nuevo | 422 y pedido de aviso; sin respuesta de publicidad no se autoriza | `CU245CobroAUnNegocioTest` | HECHO |
+| H1.S1.M35 | El segundo negocio queda anotado aunque el reclamo esté resuelto | Se anota y se puede cobrar | `CU245CobroAUnNegocioTest` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

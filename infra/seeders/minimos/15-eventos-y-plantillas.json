@@ -1465,6 +1465,19 @@
           "activo": true
         },
         {
+          "tipo": "RECARGO_ANULADO_POR_SUSPENSION",
+          "descripcion": "Se quitó un recargo por mora sumado con la cuenta suspendida",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
           "tipo": "RECARGO_REPUESTO",
           "descripcion": "Vuelve un recargo por mora que se había quitado por una suspensión más corta de lo avisado",
           "categoria": "TRANSACCIONAL",
@@ -5102,6 +5115,19 @@
           "activa": true
         },
         {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Quitamos un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "RECARGO_REPUESTO_IN_APP",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -5128,6 +5154,19 @@
           "activa": true
         },
         {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Quitamos un recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "RECARGO_REPUESTO_PUSH",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -5148,6 +5187,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Ya no debés el recargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECARGO_ANULADO_POR_SUSPENSION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECARGO_ANULADO_POR_SUSPENSION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Quitamos un recargo",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -12320,6 +12372,24 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "RECARGO_REPUESTO_IN_APP"
           },
           "version": 1,
@@ -12356,6 +12426,24 @@
         {
           "plantilla_id": {
             "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
             "codigo": "RECARGO_REPUESTO_PUSH"
           },
           "version": 1,
@@ -12380,6 +12468,24 @@
           "idioma": "es-BO",
           "asunto": "Ya no debés el recargo",
           "cuerpo": "{{fecha}} · Aceptamos lo que nos contaste y quitamos el recargo de {{monto}} por ese atraso. No tenés que pagarlo.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECARGO_ANULADO_POR_SUSPENSION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Quitamos un recargo",
+          "cuerpo": "{{fecha}} · Quitamos el recargo de {{monto}}: se había sumado cuando tu cuenta estaba suspendida.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "monto": "money"

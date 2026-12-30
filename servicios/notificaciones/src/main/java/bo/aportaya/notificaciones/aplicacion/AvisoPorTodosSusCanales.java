@@ -39,7 +39,7 @@ final class AvisoPorTodosSusCanales {
     }
 
     void despachar(DSLContext dsl, UUID agregado, Aviso aviso, boolean viejo, ContextoSesion ctx) {
-        despachar(dsl, claveDelHecho(aviso.tipo(), agregado, aviso.usuarioId()), aviso, viejo, ctx);
+        despachar(dsl, claveDelHecho(aviso.clave(), agregado, aviso.usuarioId()), aviso, viejo, ctx);
     }
 
     /** Con la clave dada: para volver a avisar un hecho del que ya se aviso, con otra fecha. */
