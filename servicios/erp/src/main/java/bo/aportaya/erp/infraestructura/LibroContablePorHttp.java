@@ -104,7 +104,10 @@ public class LibroContablePorHttp implements LibroContable {
     static Optional<BancoPropio> leerBanco(JsonNode cuerpo, String moneda) {
         var inicial = dinero(cuerpo.path("saldoInicial")).filter(i -> i.moneda().equals(moneda));
         var fin = dinero(cuerpo.path("saldoFinal")).filter(i -> i.moneda().equals(moneda));
-        if (inicial.isEmpty() || fin.isEmpty() || !cuerpo.path("movimientos").isArray()) {
+        if (inicial.isEmpty()
+                || fin.isEmpty()
+                || !cuerpo.path("movimientos").isArray()
+                || !cuerpo.path("meses").isArray()) {
             return Optional.empty();
         }
         List<MovimientoDelBanco> movimientos = new ArrayList<>();
@@ -124,11 +127,24 @@ public class LibroContablePorHttp implements LibroContable {
         } catch (IllegalArgumentException | java.time.format.DateTimeParseException fueraDeForma) {
             return Optional.empty();
         }
+        List<bo.aportaya.erp.dominio.FlujoDeCaja.Realizado> meses = new ArrayList<>();
+        for (JsonNode s : cuerpo.path("meses")) {
+            var debe = dinero(s.path("debe")).filter(i -> i.moneda().equals(moneda));
+            var haber = dinero(s.path("haber")).filter(i -> i.moneda().equals(moneda));
+            if (debe.isEmpty() || haber.isEmpty() || !s.path("mes").asText().matches("\\d{4}-(0[1-9]|1[0-2])")) {
+                return Optional.empty();
+            }
+            meses.add(new bo.aportaya.erp.dominio.FlujoDeCaja.Realizado(
+                    java.time.YearMonth.parse(s.path("mes").asText()),
+                    debe.get().monto(),
+                    haber.get().monto()));
+        }
         return Optional.of(new BancoPropio(
                 inicial.get().monto(),
                 fin.get().monto(),
                 movimientos,
-                cuerpo.path("truncado").asBoolean(true)));
+                cuerpo.path("truncado").asBoolean(true),
+                meses));
     }
 
     private Optional<JsonNode> pedir(Function<RestClient, RestClient.RequestHeadersSpec<?>> peticion) {

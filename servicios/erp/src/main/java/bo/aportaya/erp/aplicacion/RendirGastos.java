@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RendirGastos {
 
+    /** DECIMAL(14,2): doce enteros. */
+    private static final int ENTEROS_DEL_IMPORTE = 12;
+
     private final Datos datos;
     private final RendicionesRepositorio rendiciones;
     private final Reloj reloj;
@@ -42,16 +45,27 @@ public class RendirGastos {
             throw noAdmitida("La rendicion lleva su motivo y al menos un gasto.");
         }
         for (var g : gastos) {
-            if (g.monto().signum() <= 0 || g.monto().scale() > 2) {
-                throw noAdmitida("Cada gasto lleva un importe mayor que cero, con hasta dos decimales.");
+            if (g.monto().signum() <= 0
+                    || g.monto().scale() > 2
+                    || g.monto().precision() - g.monto().scale() > ENTEROS_DEL_IMPORTE) {
+                throw noAdmitida("Cada gasto lleva un importe mayor que cero, de hasta 12 enteros y dos decimales.");
             }
             if (g.fecha().isAfter(hoy)
+                    || g.emisor().isBlank()
                     || g.descripcion().isBlank()
                     || g.numeroComprobante().isBlank()) {
-                throw noAdmitida("Cada gasto lleva fecha no futura, descripcion y numero de comprobante.");
+                throw noAdmitida(
+                        "Cada gasto lleva fecha no futura, quien emitio el comprobante, descripcion y su numero.");
             }
         }
-        return datos.conContexto(ctx, dsl -> rendiciones.rendir(dsl, motivo, moneda, gastos, ctx.usuarioId()));
+        try {
+            return datos.conContexto(ctx, dsl -> rendiciones.rendir(dsl, motivo, moneda, gastos, ctx.usuarioId()));
+        } catch (org.jooq.exception.DataAccessException | org.springframework.dao.DataAccessException e) {
+            if (String.valueOf(e.getMessage()).contains("R-CTB-65")) {
+                throw new ErrorDeNegocio(CodigoError.de(103, 21), "Uno de esos comprobantes ya se rindio.");
+            }
+            throw e;
+        }
     }
 
     @Transactional

@@ -276,6 +276,15 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         respuesta.setSaldoInicial(dinero(banco.saldoInicial(), moneda));
         respuesta.setSaldoFinal(dinero(banco.saldoFinal(), moneda));
         respuesta.setTruncado(banco.truncado());
+        respuesta.setMeses(banco.meses().stream()
+                .map(s -> {
+                    var x = new bo.aportaya.nucleofinanciero.web.generado.modelo.MesDelBanco();
+                    x.setMes(java.time.YearMonth.from(s.mes()).toString());
+                    x.setDebe(dinero(s.debe(), moneda));
+                    x.setHaber(dinero(s.haber(), moneda));
+                    return x;
+                })
+                .toList());
         respuesta.setMovimientos(banco.movimientos().stream()
                 .map(m -> {
                     var x = new MovimientoDelBanco();
