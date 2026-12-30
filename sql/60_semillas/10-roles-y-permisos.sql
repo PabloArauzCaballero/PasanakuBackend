@@ -56,7 +56,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion, 
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación', 'DUPLICADO'),
   ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios', 'DUPLICADO'),
   ('SUPPORT_MANAGER', 'Jefatura de soporte', 'GLOBAL', TRUE, 'SOPORTE', 'Atiende tickets y edita las respuestas guardadas del equipo; no mueve dinero', NULL),
-  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas', NULL)
+  ('DIRECCION', 'Dirección', 'GLOBAL', TRUE, 'EJECUTIVO', 'Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas', NULL)
 ON CONFLICT (codigo) DO UPDATE SET clase_catalogo = EXCLUDED.clase_catalogo
   WHERE rol.clase_catalogo IS DISTINCT FROM EXCLUDED.clase_catalogo;
 
@@ -203,7 +203,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('FACTURA_ANULACION_PEDIR', 'Pedir que se anule una factura (CU-32)', 'factura', 'PEDIR_ANULACION', TRUE, 'CRITICO', TRUE),
-  ('FACTURA_ANULACION_APROBAR', 'Aprobar o rechazar la anulación de una factura que pidió otra persona (CU-32)', 'factura', 'APROBAR_ANULACION', TRUE, 'CRITICO', TRUE),
+  ('FACTURA_ANULACION_APROBAR', 'Aprobar o rechazar, desde Dirección, la anulación de una factura que pidió Contabilidad (CU-32)', 'factura', 'APROBAR_ANULACION', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
   ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
   ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
@@ -617,7 +617,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_SINCRONIZAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_EMITIR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_ANULACION_PEDIR')),
-  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_ANULACION_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'DIRECCION'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_ANULACION_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'LIQUIDACION_COMISIONES_CERRAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRADOR_SUSTITUIR')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),

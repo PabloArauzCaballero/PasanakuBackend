@@ -1,5 +1,6 @@
 package bo.aportaya.tarifas.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -97,5 +98,22 @@ class AnulacionDeFacturaWebTest {
                     .andExpect(status().isBadRequest());
         }
         verifyNoInteractions(anular);
+    }
+
+    @Test
+    @DisplayName("en la siembra, solo Contabilidad pide y solo Direccion aprueba: ningun cargo tiene los dos permisos")
+    void quienPideNoAprueba() throws Exception {
+        var semilla = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Path.of("..", "..", "infra", "seeders", "minimos", "10-roles-y-permisos.json")
+                        .toFile());
+        assertThat(rolesCon(semilla, "FACTURA_ANULACION_PEDIR")).containsExactly("CONTABILIDAD");
+        assertThat(rolesCon(semilla, "FACTURA_ANULACION_APROBAR")).containsExactly("DIRECCION");
+    }
+
+    private static List<String> rolesCon(com.fasterxml.jackson.databind.JsonNode semilla, String permiso) {
+        return semilla.findParents("rol_id").stream()
+                .filter(f -> f.path("permiso_id").path("codigo").asText().equals(permiso))
+                .map(f -> f.path("rol_id").path("codigo").asText())
+                .toList();
     }
 }

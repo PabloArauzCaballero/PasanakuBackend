@@ -42,17 +42,31 @@
 | H4.S1.M1 | `RECLAMO_DE_ENTREGA_CONFIRMAR` solo para `TESORERIA`, también en bases ya sembradas | los tres cargos anteriores lo pierden | prueba con la siembra | HECHO |
 
 ## H5 — Anular una factura emitida con dos personas (decisión 4)
-**CA:** dado que Contabilidad pide anular, cuando aprueba otra persona, entonces queda aprobada; la misma persona no puede. Función apagada.
+**CA:** dado que Contabilidad pide anular, cuando **Dirección** aprueba, entonces queda aprobada; Contabilidad no aprueba, Dirección no pide y nadie hace las dos cosas. Función apagada.
 **DoD:** pruebas de `tarifas` con base.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | Tabla `pedido_anulacion_factura` y R-TAR-33 | un pedido vivo por factura, dos personas, resuelto no cambia; la factura no cambia | `prueba_humo.sql` R-TAR-33 sin FALLA | TODO |
 | H5.S1.M2 | Pedir, aprobar y rechazar, apagado por interruptor | apagado rechaza; repetir no duplica; dos que aprueban a la vez dejan una firma | `tarifas:integrationTest --tests '*CU32Anulacion*'` | TODO |
-| H5.S1.M3 | Rutas, permisos de Contabilidad y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | TODO |
+| H5.S1.M3 | Rutas, permisos (pide Contabilidad, aprueba Dirección) y contrato | matriz negativa: sin token, otro permiso, pedir sin aprobar y al revés | `tarifas:webTest --tests '*AnulacionDeFactura*'` | TODO |
 | H5.S1.M4 | Pantalla del backoffice | cargando, vacío, error y con datos; apagada lo dice | `yarn ng test` de la carpeta | TODO |
 | H5.S1.M5 | Siembra, catálogos, Postman y compose al día | verificadores verdes | `scripts/regenerar.sh` y `verificar_*.py` | TODO |
 | H5.S1.M6 | Siembra aplicada dos veces sobre base ya sembrada | la segunda no cambia nada | salida en `evidencia/` | TODO |
 | H5.S1.M7 | La pantalla del representante muestra la verificación pendiente | prueba que lo afirma | `yarn ng test` de socios | TODO |
+
+## H7 — «Qué grupos afecta» filtra por moneda (decisión posterior)
+**CA:** dado un monto en BOB o USD que se propone o aprueba, cuando se mira la lista, entonces solo aparecen grupos sin arrancar en esa moneda.
+**DoD:** pruebas del backoffice de la carpeta de parámetros.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Filtrar por la moneda del monto y quitar la lista de los que conservan | los de otra moneda y los ya arrancados no se listan | `yarn ng test` de `configuracion/parametros` | TODO |
+
+## H8 — IVA 13 % e IT 3 % provisorios (decisión posterior)
+**CA:** dado el catálogo sembrado, cuando se calcula una comisión con fecha en que rigen, entonces no se rechaza por falta de IVA.
+**DoD:** pruebas de la siembra de impuestos.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Procedencia «provisorio» en la siembra que ya carga las tasas | las dos filas la dicen; sembrar dos veces no duplica | `tarifas:integrationTest --tests '*Impuesto*' --tests '*SemillasSinRepetidos*'` | TODO |
 
 ## H6 — Se retira la comisión del cobro por QR (decisión 2)
 **CA:** dado cualquier tarifario, cuando se cotiza la cuota (`APORTE_ACREDITADO`), entonces la comisión es cero; lo ya cobrado no cambia.
@@ -70,3 +84,5 @@
 
 ## Cambios del plan (2026-12-30)
 - El coordinador pidió construir H5 y, con la decisión del dueño sobre el aviso (billetera activa a la que le rige la tarifa nueva, solo si algo sube o es nuevo), desbloquear H3.S1.M2.
+- El dueño corrigió H5: aprueba Dirección, no otra persona de Contabilidad. Y pidió H7 (grupos por moneda), después del aviso.
+- `GET /grupos/backoffice` ya trae `moneda`: no se toca el servicio. Un parámetro en porcentaje o días no tiene moneda: ahí no se filtra y la pantalla lo dice.

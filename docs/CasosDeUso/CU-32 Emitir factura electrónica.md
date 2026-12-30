@@ -53,8 +53,8 @@ normas: [SIN — facturación en línea (CUF, CUFD, código de control, eventos 
 
 ## Anular una factura (entre dos personas, apagado)
 
-Decisión del dueño, 2026-12-30: una persona de Contabilidad pide anular una factura `VALIDADA` y **otra** aprueba o rechaza
-(`R-TAR-33`). Hay un solo pedido vivo por factura. **Aprobar no pasa la factura a `ANULADA`** ni habla con el servicio de
+Decisión del dueño, 2026-12-30: **Contabilidad** pide anular una factura `VALIDADA` y **Dirección** aprueba o rechaza
+(en producción hay una persona por cargo). Quien la pidió nunca la resuelve (`R-TAR-33`). Hay un solo pedido vivo por factura. **Aprobar no pasa la factura a `ANULADA`** ni habla con el servicio de
 impuestos: cómo se registra la anulación ante el SIN no está definido. Nace apagado.
 
 | Error | Cuándo |

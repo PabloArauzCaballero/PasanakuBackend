@@ -468,7 +468,7 @@
           "ambito": "GLOBAL",
           "es_sistema": true,
           "departamento": "EJECUTIVO",
-          "descripcion": "Aprueba las metas de los tableros y da la segunda aprobación de las compras grandes; no paga ni administra personas"
+          "descripcion": "Aprueba las metas de los tableros, las compras grandes y la anulación de facturas; no paga ni administra personas"
         }
       ]
     },
@@ -1756,7 +1756,7 @@
         },
         {
           "codigo": "FACTURA_ANULACION_APROBAR",
-          "descripcion": "Aprobar o rechazar la anulación de una factura que pidió otra persona (CU-32)",
+          "descripcion": "Aprobar o rechazar, desde Dirección, la anulación de una factura que pidió Contabilidad (CU-32)",
           "recurso": "factura",
           "accion": "APROBAR_ANULACION",
           "requiere_mfa": true,
@@ -5769,7 +5769,7 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "CONTABILIDAD"
+            "codigo": "DIRECCION"
           },
           "permiso_id": {
             "$ref": "permiso",

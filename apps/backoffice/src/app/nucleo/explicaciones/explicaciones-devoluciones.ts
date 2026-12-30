@@ -10,7 +10,7 @@ export const vistasDeDevoluciones: ExplicacionDeModulo['vistas'] = {
   },
   '/contabilidad/anulacion-de-facturas': {
     sistemas:
-      'Pedidos de anulación de facturas de comisión (CU-32, `consultarAnulacionesDeFactura`). Pedir exige `FACTURA_ANULACION_PEDIR`; aprobar o rechazar, `FACTURA_ANULACION_APROBAR` y otra persona (R-TAR-33). Aprobar no cambia la factura. Nace apagado.',
+      'Pedidos de anulación de facturas de comisión (CU-32, `consultarAnulacionesDeFactura`). Pedir exige `FACTURA_ANULACION_PEDIR`; aprobar o rechazar, `FACTURA_ANULACION_APROBAR` (Dirección) y nunca quien la pidió (R-TAR-33). Aprobar no cambia la factura. Nace apagado.',
     negocio:
       'Cuando una factura salió mal, acá queda quién pidió anularla, por qué y quién lo aprobó. La anulación ante el servicio de impuestos todavía no se hace desde el sistema.',
   },

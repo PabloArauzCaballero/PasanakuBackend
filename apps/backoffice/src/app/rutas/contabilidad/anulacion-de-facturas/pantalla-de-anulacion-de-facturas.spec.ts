@@ -62,6 +62,17 @@ describe('Anulación de facturas', () => {
     expect(raiz(f).textContent).toContain('La pediste vos')
   })
 
+  it('Contabilidad pide y no ve aprobar; Dirección aprueba y no ve el formulario', async () => {
+    TestBed.inject(Sesion).puede = (permiso: string) => permiso === 'FACTURA_ANULACION_PEDIR'
+    const contabilidad = await montar({ habilitada: true, pedidos: [pedido()] })
+    expect(botones(contabilidad)).toContain('Pedir anulación')
+    expect(botones(contabilidad)).not.toContain('Aprobar')
+    TestBed.inject(Sesion).puede = (permiso: string) => permiso === 'FACTURA_ANULACION_APROBAR'
+    const direccion = await montar({ habilitada: true, pedidos: [pedido()] })
+    expect(botones(direccion)).toContain('Aprobar')
+    expect(botones(direccion)).not.toContain('Pedir anulación')
+  })
+
   it('un formulario incompleto no sale a la red', async () => {
     const f = await montar({ habilitada: true, pedidos: [] })
     raiz(f).querySelector('form')!.dispatchEvent(new Event('submit'))

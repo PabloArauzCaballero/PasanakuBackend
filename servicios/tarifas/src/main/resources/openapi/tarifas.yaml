@@ -95,8 +95,8 @@ info:
 
 
     8.3.0 (2026-12-30) · ANULACION DE FACTURAS, APAGADA (decision del dueno). ADITIVO: `consultarAnulacionesDeFactura`,
-    `pedirAnulacionDeFactura`, `aprobarAnulacionDeFactura` y `rechazarAnulacionDeFactura`. La pide una persona de Contabilidad
-    y la resuelve otra. Aprobar NO cambia la factura: el registro ante el SIN no esta definido.
+    `pedirAnulacionDeFactura`, `aprobarAnulacionDeFactura` y `rechazarAnulacionDeFactura`. La pide Contabilidad y la resuelve
+    Direccion; nunca la misma persona. Aprobar NO cambia la factura: el registro ante el SIN no esta definido.
 
     8.2.0 (2026-12-30) · SIN COMISION SOBRE LA CUOTA (decision del dueno: se retira la comision del cobro por QR). La forma no
     cambia. `cotizarComision` y `consultarCostoDeOperacion` sobre `APORTE_ACREDITADO` responden comision, impuesto y total en
