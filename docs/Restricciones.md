@@ -9806,6 +9806,53 @@ RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
    WHERE t.fuente = 'BCB'
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-58 · medidas sobre cuentas de personas que esperan que conste el aviso. Solo cuantas y desde cuando: ni de quien ni que caso.
+CREATE OR REPLACE FUNCTION fn_ops_medidas_sin_aviso(p_dias INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(e.propuesta_en)
+    FROM identidad.expediente_medida_cuenta e
+    LEFT JOIN LATERAL (SELECT max(t.revisado_en) AS listo_en FROM identidad.texto_de_medida_cuenta t
+                        WHERE t.expediente_medida_cuenta_id = e.id AND t.tipo = 'HECHOS'
+                          AND t.revision = 'APROBADO') t ON TRUE
+   WHERE e.cerrada_en IS NULL
+     AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL
+           AND coalesce(t.listo_en, e.propuesta_en) < now() - make_interval(days => p_dias))
+       OR (e.avisada_por = 'CORREO' AND e.decidida_en IS NOT NULL AND EXISTS (
+             SELECT 1 FROM identidad.hecho_del_aviso_de_medida h
+              WHERE h.expediente_medida_cuenta_id = e.id AND h.hecho = 'CORREO_RECHAZADO'
+                AND h.ocurrido_en >= coalesce(t.listo_en, e.propuesta_en))))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-08 · un control sobre personas que quedo a medias: altas que esperan y recorrido sin terminar. Solo conteos.
+CREATE OR REPLACE FUNCTION fn_ops_recorrido_a_medias(p_minutos INTEGER, p_horas INTEGER)
+RETURNS TABLE (altas_en_espera BIGINT, recorrido_sin_terminar BIGINT) AS $$
+  SELECT (SELECT count(*) FROM cumplimiento.persona_por_cribar
+           WHERE cribada_en IS NULL AND pedido_en < now() - make_interval(mins => p_minutos)),
+         (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista
+                                 ORDER BY empezado_en DESC LIMIT 1) r
+           WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => p_horas))
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-40 · registros que nacieron despues del reporte de su mes. Solo cuantos y desde que dia.
+CREATE OR REPLACE FUNCTION fn_ops_registros_fuera_de_reporte()
+RETURNS TABLE (cuantos BIGINT, desde DATE) AS $$
+  SELECT count(*), min(f.registrada_en)::date FROM cumplimiento.fn_uif_registros_fuera_de_reporte() f
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-42 · controles sobre personas apagados donde se exigen. Solo cuantos.
+CREATE OR REPLACE FUNCTION fn_ops_controles_apagados()
+RETURNS TABLE (cuantos BIGINT) AS $$
+  SELECT count(*) FROM cumplimiento.control_de_personas WHERE exigido AND NOT encendido
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_medidas_sin_aviso(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_medidas_sin_aviso(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_recorrido_a_medias(INTEGER, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_recorrido_a_medias(INTEGER, INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_registros_fuera_de_reporte() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_registros_fuera_de_reporte() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_controles_apagados() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_controles_apagados() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;

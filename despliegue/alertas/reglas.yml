@@ -1234,24 +1234,9 @@ reglas:
     evento_notificable: OPERACION_MEDIDA_SIN_AVISO
     runbook: docs/operacion/alarmas/ALR-58-medida-de-cuenta-sin-aviso.md
     detector: |
-      SELECT count(*)
-        FROM identidad.expediente_medida_cuenta e
-        LEFT JOIN LATERAL (SELECT max(t.revisado_en) AS listo_en FROM identidad.texto_de_medida_cuenta t
-                            WHERE t.expediente_medida_cuenta_id = e.id AND t.tipo = 'HECHOS'
-                              AND t.revision = 'APROBADO') t ON TRUE
-       WHERE e.cerrada_en IS NULL
-         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL
-               AND coalesce(t.listo_en, e.propuesta_en) < now() - make_interval(days => :medida_sin_aviso_dias))
-           OR (e.avisada_por = 'CORREO' AND e.decidida_en IS NOT NULL AND EXISTS (
-                 SELECT 1 FROM identidad.hecho_del_aviso_de_medida h
-                  WHERE h.expediente_medida_cuenta_id = e.id AND h.hecho = 'CORREO_RECHAZADO'
-                    AND h.ocurrido_en >= coalesce(t.listo_en, e.propuesta_en))))
+      SELECT cuantas FROM aportes.fn_ops_medidas_sin_aviso(:medida_sin_aviso_dias)
     evidencia: |
-      SELECT e.id, e.estado, e.cautelar, e.propuesta_en
-        FROM identidad.expediente_medida_cuenta e
-       WHERE e.cerrada_en IS NULL
-         AND ((e.decidida_en IS NULL AND e.fecha_limite_descargo IS NULL) OR e.avisada_por = 'CORREO')
-       ORDER BY e.propuesta_en LIMIT 5
+      SELECT cuantas, desde FROM aportes.fn_ops_medidas_sin_aviso(:medida_sin_aviso_dias)
 
   - id: ALR-78
     nombre: huella_de_documento_sin_comparar
@@ -1285,16 +1270,9 @@ reglas:
     evento_notificable: OPERACION_RECORRIDO_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-08-recorrido-a-medias.md
     detector: |
-      SELECT (SELECT count(*) FROM cumplimiento.persona_por_cribar
-             WHERE cribada_en IS NULL AND pedido_en < now() - make_interval(mins => :cribado_espera_minutos))
-           + (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista ORDER BY empezado_en DESC LIMIT 1) r
-             WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => :cribado_recorrido_horas))
+      SELECT altas_en_espera + recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
     evidencia: |
-      SELECT 'altas_en_espera' AS motivo, (SELECT count(*) FROM cumplimiento.persona_por_cribar
-             WHERE cribada_en IS NULL AND pedido_en < now() - make_interval(mins => :cribado_espera_minutos)) AS cuantas
-      UNION ALL
-      SELECT 'recorrido_sin_terminar', (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista ORDER BY empezado_en DESC LIMIT 1) r
-             WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => :cribado_recorrido_horas))
+      SELECT altas_en_espera, recorrido_sin_terminar FROM aportes.fn_ops_recorrido_a_medias(:cribado_espera_minutos, :cribado_recorrido_horas)
 
   # D-1 (decision del duenio, 2026-12-27): aplicada, la siembra no devuelve tareas; si falta gente, hay que nombrarla.
   - id: ALR-79
@@ -1331,10 +1309,9 @@ reglas:
     evento_notificable: OPERACION_FUERA_DE_REPORTE
     runbook: docs/operacion/alarmas/ALR-40-registros-fuera-de-reporte.md
     detector: |
-      SELECT count(*) FROM cumplimiento.fn_uif_registros_fuera_de_reporte()
+      SELECT cuantos FROM aportes.fn_ops_registros_fuera_de_reporte()
     evidencia: |
-      SELECT 'fuera_de_reporte' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS cuantas,
-             (SELECT min(registrada_en)::date FROM cumplimiento.fn_uif_registros_fuera_de_reporte()) AS desde
+      SELECT cuantos, desde FROM aportes.fn_ops_registros_fuera_de_reporte()
 
   - id: ALR-42
     nombre: control_de_personas_apagado
@@ -1350,9 +1327,9 @@ reglas:
     evento_notificable: OPERACION_CONTROL_APAGADO
     runbook: docs/operacion/alarmas/ALR-42-control-de-personas-apagado.md
     detector: |
-      SELECT count(*) FROM cumplimiento.control_de_personas WHERE exigido AND NOT encendido
+      SELECT cuantos FROM aportes.fn_ops_controles_apagados()
     evidencia: |
-      SELECT 'control_apagado' AS motivo, (SELECT count(*) FROM cumplimiento.control_de_personas WHERE exigido AND NOT encendido) AS cuantas
+      SELECT cuantos FROM aportes.fn_ops_controles_apagados()
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
