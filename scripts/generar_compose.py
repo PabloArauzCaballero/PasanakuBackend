@@ -432,6 +432,10 @@ DE_DESARROLLO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
+    "MODELO_A_CUENTA_DEL_FONDO_BOB": "",
+    "MODELO_A_CUENTA_DEL_FONDO_USD": "",
+    "GARANTIA_DEUDA_DIAS_PARA_EXIGIR": "",
+    "GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION": "",
     "REPARTO_DE_RECARGOS_HABILITADO": "false",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "false",
@@ -853,6 +857,10 @@ DE_ENTORNO = {
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    "MODELO_A_CUENTA_DEL_FONDO_BOB": "${MODELO_A_CUENTA_DEL_FONDO_BOB:-}",
+    "MODELO_A_CUENTA_DEL_FONDO_USD": "${MODELO_A_CUENTA_DEL_FONDO_USD:-}",
+    "GARANTIA_DEUDA_DIAS_PARA_EXIGIR": "${GARANTIA_DEUDA_DIAS_PARA_EXIGIR:-}",
+    "GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION": "${GARANTIA_DEUDA_ANIOS_DE_PRESCRIPCION:-}",
     "REPARTO_DE_RECARGOS_HABILITADO": "${REPARTO_DE_RECARGOS_HABILITADO:-false}",
     # garantia y grupos · CU-66 y CU-67: APAGADO hasta que el reemplazo cambie el titular y la disolucion pague.
     "REEMPLAZO_Y_DISOLUCION_HABILITADO": "${REEMPLAZO_Y_DISOLUCION_HABILITADO:-false}",

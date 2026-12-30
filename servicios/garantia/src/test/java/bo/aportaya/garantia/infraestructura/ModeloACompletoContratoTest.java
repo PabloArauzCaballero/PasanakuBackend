@@ -52,7 +52,7 @@ class ModeloACompletoContratoTest {
                     .filter(e ->
                             !e.getKey().equals(archivo) && !nombre(e.getKey()).equals("GuardiaDelModeloA"))
                     .anyMatch(e -> menciona(e.getValue(), nombre));
-            if (!usada && !nombre.equals("GuardiaDelModeloA")) {
+            if (!usada && !nombre.equals("GuardiaDelModeloA") && !loLlamaElMarco(codigo)) {
                 sueltas.add(nombre);
             }
         });
@@ -85,6 +85,13 @@ class ModeloACompletoContratoTest {
                 .filter(f -> !documento.contains(f))
                 .toList();
         assertThat(ausentes).isEmpty();
+    }
+
+    /** Un oyente, una tarea o el adaptador de un puerto no los nombra ninguna clase: los llama Spring. */
+    private static boolean loLlamaElMarco(String codigo) {
+        return codigo.contains("@KafkaListener(")
+                || codigo.contains("@Scheduled(")
+                || codigo.contains("implements SaldoDelFondoEnElMayor");
     }
 
     private static Map<Path, String> delModeloA() {

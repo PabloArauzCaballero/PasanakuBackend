@@ -84,6 +84,40 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
         return ResponseEntity.ok(respuesta);
     }
 
+    private ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo> saldoDelFondo;
+
+    @Autowired
+    void conSaldoDelFondo(
+            ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldoDelFondo> saldoDelFondo) {
+        this.saldoDelFondo = saldoDelFondo;
+    }
+
+    /** Modelo A: garantia pide el saldo del fondo de un grupo sumado desde el mayor. Solo {@code SERVICIO_GARANTIA}. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo> consultarSaldoDelFondo(
+            UUID grupoId, String moneda) {
+        Traza.marcarCasoDeUso("CU-31", grupoId.toString());
+        bo.aportaya.plataforma.dominio.Moneda pedida;
+        try {
+            pedida = bo.aportaya.plataforma.dominio.Moneda.valueOf(moneda);
+        } catch (IllegalArgumentException desconocida) {
+            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                    bo.aportaya.plataforma.dominio.CodigoError.de(132, 4), "La moneda pedida no es BOB ni USD.");
+        }
+        var saldo = saldoDelFondo
+                .getObject()
+                .de(grupoId, pedida, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
+        var dinero = new bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero();
+        dinero.setMonto(importe(saldo.monto()));
+        dinero.setMoneda(bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero.MonedaEnum.fromValue(
+                saldo.moneda().name()));
+        var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoDelPozo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setSaldo(dinero);
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** CU-72: desde cuando hay hechos que sellar en el grupo. Solo {@code SERVICIO_TRANSPARENCIA}. */
     @Override
     @Permiso("SERVICIO_TRANSPARENCIA")

@@ -25,20 +25,24 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
     static final String GUIA_PARA_ENCENDER = "docs/operacion/modelo-a-como-encender.md";
 
     /** Puertos sin ninguna implementacion. */
-    static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("CriterioDeResiduo", "SaldoDelFondoEnElMayor");
+    static final List<String> PUERTOS_SIN_ADAPTADOR = List.of("CriterioDeResiduo");
 
     /** Casos de uso que ningun consumidor, tarea ni operacion llama. */
     static final List<String> REGLAS_QUE_NADIE_LLAMA = List.of(
             "AporteAlFondoDelModeloA",
             "CierreDelCicloDelFondo",
-            "CoberturaAutomatica",
             "RecargoPorMoraAutomatico",
-            "RecuperacionDeLaDeudaConElFondo",
-            "SolvenciaPeriodicaDeLosFondos");
+            "RecuperacionDeLaDeudaConElFondo");
 
     /** Lo que esas reglas publican y ningun servicio consume. */
     static final List<String> EVENTOS_SIN_OYENTE =
             List.of("garantia.cobertura_sin_saldo", "garantia.devolucion_calculada", "garantia.fondo_en_alerta");
+
+    /** Lo que falta en otros servicios y no se ve leyendo {@code garantia}: sin esto la plata se cobraria mal. */
+    static final List<String> PIEZAS_EN_OTROS_SERVICIOS = List.of(
+            "aportes no cobra el aporte al fondo",
+            "aportes no marca la cuota cubierta",
+            "aportes no cobra la reposicion del moroso");
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory fabrica) {
@@ -46,12 +50,13 @@ class GuardiaDelModeloA implements BeanFactoryPostProcessor {
                 "El modelo A esta encendido (MODELO_A_HABILITADO) y le faltan piezas. Puertos sin adaptador: "
                         + String.join(", ", PUERTOS_SIN_ADAPTADOR) + ". Reglas que nadie llama: "
                         + String.join(", ", REGLAS_QUE_NADIE_LLAMA) + ". Eventos sin oyente: "
-                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". Ponelo en false. Todo lo que falta: "
+                        + String.join(", ", EVENTOS_SIN_OYENTE) + ". En otros servicios: "
+                        + String.join(", ", PIEZAS_EN_OTROS_SERVICIOS) + ". Ponelo en false. Todo lo que falta: "
                         + GUIA_PARA_ENCENDER);
     }
 
     static Stream<String> faltantes() {
-        return Stream.of(PUERTOS_SIN_ADAPTADOR, REGLAS_QUE_NADIE_LLAMA, EVENTOS_SIN_OYENTE)
+        return Stream.of(PUERTOS_SIN_ADAPTADOR, REGLAS_QUE_NADIE_LLAMA, EVENTOS_SIN_OYENTE, PIEZAS_EN_OTROS_SERVICIOS)
                 .flatMap(List::stream);
     }
 }

@@ -82,7 +82,7 @@ class ConsumidorDeAsientosKafkaTest {
         when(conBilletera.procesar(any())).thenReturn(hecho);
         when(soloAsiento.procesar(any()))
                 .thenReturn(new ConsumoDeAsientos.Salida(ConsumoDeAsientos.Resultado.REGISTRADO, Optional.empty()));
-        var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas);
+        var consumidor = new ConsumidorDeAsientosKafka(soloAsiento, conBilletera, devueltas, null);
 
         consumidor.alDevolver(deTipo("entregas.entrega_reversada"));
         verify(devueltas).procesar(any());

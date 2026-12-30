@@ -1,0 +1,41 @@
+# Plan — Fondo de garantia separado (modelo A), programado y APAGADO
+
+- Fecha: 2026-12-30 · Rama: `claude/f1-decima-fondo-separado-20261230` · Predecesor: `2026-12-27-cierre-tableros` (H2.S2, H2.S3, H1.S1.M19)
+- Resultado observable: con `MODELO_A_HABILITADO` encendido en pruebas, el fondo de un grupo se crea, cubre, recupera y se cierra cuadrado; apagado, nada cambia.
+- Kill-test: con el interruptor apagado aparece un asiento, evento o bean nuevo; o el fondo de un grupo paga algo de otro.
+
+## Alcance
+- IN: filas H2.S2 y H2.S3 del plan de tableros y H1.S1.M19. Decision del dueño del 30/12: programar el modelo A apagado (levanta T11-2 solo para programar).
+- OUT: encenderlo; DevolverElFondoDelGrupoPerfecto, CierreDelCicloDelFondo, FirmasDelReparto, EntregaDeLoRecuperado, RecargoDeLasVencidas (los edita otra sesion); erp, tarifas, publicidad.
+- Ambigüedades: ver REPORTE (recargo duplicado; como paga el moroso; aporte al fondo en el cobro).
+
+## H1 — Modelo A programado y apagado
+**CA:** apagado = igual que hoy; encendido en pruebas = asientos cuadrados, idempotente, con carrera y contra-asiento.
+**DoD:** pruebas dirigidas en verde con PostgreSQL real; verificadores en verde.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M19 | Cubrir solo expedientes abiertos, con su candado | anular y cubrir a la vez: paga solo abiertos | `CUCoberturaYAnulacionTest` | HECHO |
+| H1.S2.M1 | Reparto de lo incobrable segun ADR-056 A5 | el moroso compensa primero; el resto solo entre cumplidores; residuo asignado | `RepartoDelCierreA5Test` | HECHO |
+| H1.S2.M2 | El cierre cuadra despues de una cobertura | libro neto = billetera = devuelto | `CUCierreDelModeloATest` | HECHO |
+| H1.S2.M3 | `deuda_abonada` mueve la billetera del fondo en la misma transaccion del asiento | dos veces = un movimiento | `CU24RecuperacionEnBilleteraTest` | HECHO |
+| H1.S2.M4 | Un grupo no pasa por CU-29 y por el cierre | en ambos ordenes y a la vez, una sola devolucion | `CUCierreDelModeloATest` | HECHO |
+| H1.S3.M1 | Adaptador de `SaldoDelFondoEnElMayor` y su lectura en nucleo | correcto, limite, invalido | `SaldoDelFondoPorHttpTest`, `CU24RecuperacionEnBilleteraTest` | HECHO |
+| H1.S3.M2 | Adaptador de `CriterioDeResiduo` | orden real de nivel y sorteo | — | TODO |
+| H1.S3.M3 | Crear el fondo de cada grupo al iniciar | repetido no crea dos; sin cuenta configurada no arranca | `CUFondoDelGrupoTest` | HECHO |
+| H1.S3.M4 | Llamar a `AporteAlFondoDelModeloA` | la parte del fondo se cobra | — | TODO |
+| H1.S3.M5 | Llamar a `CoberturaAutomatica` | cubre la vencida una vez | `CUCoberturaDeLasVencidasTest` | HECHO |
+| H1.S3.M6 | Llamar a `RecargoPorMoraAutomatico` | sin recargo doble | — | TODO |
+| H1.S3.M7 | Llamar a `RecuperacionDeLaDeudaConElFondo` | el pago del moroso llega | — | TODO |
+| H1.S3.M8 | Llamar a `SolvenciaPeriodicaDeLosFondos` | tarea con candado | `ModeloACompletoContratoTest` | HECHO |
+| H1.S3.M9 | Cerrar el fondo al terminar el ciclo | `grupos.ciclo_cerrado` cierra una vez | `CUCierreDelModeloATest` | HECHO |
+| H1.S3.M10 | Que la devolucion llegue a cada persona | billetera de cada uno, por `fondo_devuelto` | `CUCierreDelModeloATest` | HECHO |
+| H1.S3.M11 | Oyente de `garantia.cobertura_sin_saldo` | alguien se entera | — | TODO |
+| H1.S3.M12 | Oyente de `garantia.fondo_en_alerta` | alguien se entera | — | TODO |
+| H1.S4.M1 | Apagado = igual que hoy | ningun bean del modelo A con el interruptor apagado; mismos asientos | `ModeloAApagadoTest` | HECHO |
+| H1.S4.M2 | Reversa con contra-asiento de cada movimiento del modelo A | toda operacion tiene su contra-asiento | `CURecargoPorMoraTest` (solo recargo) | A MEDIAS |
+
+## Riesgos
+| Riesgo | Mitigacion |
+|---|---|
+| Encender a medias | `GuardiaDelModeloA` sigue y nombra lo que falta |
