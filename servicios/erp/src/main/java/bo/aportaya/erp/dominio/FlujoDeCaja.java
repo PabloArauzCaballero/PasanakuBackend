@@ -69,7 +69,7 @@ public final class FlujoDeCaja {
     }
 
     private static BigDecimal[] ceros() {
-        return new BigDecimal[] {new BigDecimal("0.00"), new BigDecimal("0.00")};
+        return new BigDecimal[] {BigDecimal.ZERO.setScale(2), BigDecimal.ZERO.setScale(2)};
     }
 
     private FlujoDeCaja() {}

@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class LibrosDeErpTest extends EscenarioDeAnulacion {
 
     private ConsultarLibrosDeErp libros() {
-        return new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio());
+        return new ConsultarLibrosDeErp(new Datos(dsl), new LibrosRepositorio(), 5000);
     }
 
     private UUID cuentaPorCobrar(String monto) {

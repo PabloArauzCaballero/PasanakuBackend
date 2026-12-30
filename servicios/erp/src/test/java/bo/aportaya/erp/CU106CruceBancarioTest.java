@@ -18,7 +18,7 @@ class CU106CruceBancarioTest extends BaseDeErp {
 
     private CruceConElBanco cruce() {
         // El doble del libro no sabe del banco: es el caso «no se pudo leer el mayor».
-        return new CruceConElBanco(new Datos(dsl), new ExtractosDeEmpresaRepositorio(), libro, 3);
+        return new CruceConElBanco(new Datos(dsl), new ExtractosDeEmpresaRepositorio(), libro, 3, 2000);
     }
 
     private static String archivo() {

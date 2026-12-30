@@ -14,7 +14,8 @@ import java.util.UUID;
  */
 public final class RepartoDeLoRecuperado {
 
-    private static final BigDecimal CENTAVO = new BigDecimal("0.01");
+    /** La menor unidad de un importe con dos decimales: el residuo se reparte de a una. */
+    private static final BigDecimal CENTAVO = BigDecimal.valueOf(1, 2);
 
     private RepartoDeLoRecuperado() {}
 
