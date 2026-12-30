@@ -76,7 +76,7 @@ La salida de la CI del PR #1238 es la que vale. En la Mac, antes de subir: `noti
 |---|---|---|
 | 1 | Al aprobar un negocio se vuelve a preguntar el nivel del representante; sin `COMPLETO`, 409 `KYC_REPRESENTANTE`; identidad caída, 503 | `CU143ResolverExpedienteTest` |
 | 2 | El IVA de la factura usa la fecha de la factura, también si al cobrar se anotó otro | `CU32MetodoDelIvaTest` |
-| 3 | La siembra no retira «confirmar reclamo» si nadie activo de Tesorería puede; lo avisa | `RetiroDeConfirmarReclamoTest` |
+| 3 | La siembra no retira «confirmar reclamo» si nadie activo de Tesorería puede; lo avisa | `RetiroDeConfirmarReclamoRepositorioTest` |
 | 4 | Plantilla `TARIFARIO_MODIFICADO_CORREO` | `AvisoDeTarifarioRepositorioTest` |
 | 5 | IVA «por dentro» en la semilla, **provisorio**: 10,50 → IVA 1,37 · IT 0,27 · neto 8,86; con el mismo guion se vuelve a «por fuera» | `CU30ImpuestosDeLaSemillaTest` |
 
