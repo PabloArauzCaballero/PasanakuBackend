@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS erp.resolucion_de_rendicion (
   CONSTRAINT ck_resolucion_de_rendicion_resultado CHECK (resultado IN ('APROBADA', 'RECHAZADA'))
 );
 
-COMMENT ON TABLE erp.resolucion_de_rendicion IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.resolucion_de_rendicion IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] La aprobación o el rechazo de una rendición, dado por otra persona.';
 COMMENT ON COLUMN erp.resolucion_de_rendicion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.resolucion_de_rendicion.rendicion_de_gastos_id IS 'FK, UQ';
 COMMENT ON COLUMN erp.resolucion_de_rendicion.resultado IS 'CK';

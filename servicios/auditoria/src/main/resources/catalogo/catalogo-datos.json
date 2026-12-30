@@ -40298,7 +40298,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Un contrato con un proveedor y su vigencia.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [
     "uq_contrato_con_proveedor_numero",
     "uq_contrato_reemplazado",
@@ -42140,7 +42143,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "El archivo de movimientos del banco de la empresa que alguien cargó, una sola vez.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [
     "uq_extracto_de_empresa_huella"
    ],
@@ -42756,7 +42762,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Cada gasto de una rendición, con su comprobante.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [],
    "columnas": [
     {
@@ -42864,7 +42873,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Cada movimiento de ese archivo, tal como lo informó el banco.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [
     "uq_linea_de_extracto_orden"
    ],
@@ -44665,7 +44677,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Gastos que una persona pagó por la empresa y presenta para que otra los revise.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [],
    "columnas": [
     {
@@ -45033,7 +45048,10 @@
    "nombreModulo": "Contabilidad Financiera y ERP",
    "servicio": "erp",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "La aprobación o el rechazo de una rendición, dado por otra persona.",
+    "porQue": "sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (R-CTB-63); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only."
+   },
    "reglas": [
     "uq_resolucion_de_rendicion"
    ],

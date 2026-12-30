@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS erp.linea_de_extracto_de_empresa (
   CONSTRAINT ck_linea_de_extracto_de_empresa_monto CHECK (monto > 0)
 );
 
-COMMENT ON TABLE erp.linea_de_extracto_de_empresa IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.linea_de_extracto_de_empresa IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Cada movimiento de ese archivo, tal como lo informó el banco.';
 COMMENT ON COLUMN erp.linea_de_extracto_de_empresa.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.linea_de_extracto_de_empresa.extracto_de_empresa_id IS 'FK, IDX';
 COMMENT ON COLUMN erp.linea_de_extracto_de_empresa.referencia IS 'NULL';

@@ -5287,6 +5287,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `contrato_con_proveedor`
 
+**Qué es.** Un contrato con un proveedor y su vigencia.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
+
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `tercero_comercial`. Reglas nombradas: `uq_contrato_con_proveedor_numero`, `uq_contrato_reemplazado`, `ck_contrato_con_proveedor_vigencia`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -5536,6 +5540,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `extracto_de_empresa`
 
+**Qué es.** El archivo de movimientos del banco de la empresa que alguien cargó, una sola vez.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
+
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`. La referencian `linea_de_extracto_de_empresa`. Reglas nombradas: `uq_extracto_de_empresa_huella`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -5583,6 +5591,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `gasto_de_rendicion`
 
+**Qué es.** Cada gasto de una rendición, con su comprobante.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
+
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `rendicion_de_gastos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -5596,6 +5608,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 
 ### `linea_de_extracto_de_empresa`
+
+**Qué es.** Cada movimiento de ese archivo, tal como lo informó el banco.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `extracto_de_empresa`. Reglas nombradas: `uq_linea_de_extracto_orden`.
 
@@ -5786,6 +5802,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 ### `rendicion_de_gastos`
 
+**Qué es.** Gastos que una persona pagó por la empresa y presenta para que otra los revise.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
+
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`. La referencian `gasto_de_rendicion`, `resolucion_de_rendicion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -5834,6 +5854,10 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `pagable_desde` | TIMESTAMPTZ | Atributo que representa pagable desde en el modelo de `resolucion_de_cuenta_de_proveedor`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `resolucion_de_rendicion`
+
+**Qué es.** La aprobación o el rechazo de una rendición, dado por otra persona.
+
+**Por qué existe.** sin el extracto guardado no se puede comparar el banco con el libro ni demostrar qué archivo se usó; sin la rendición y su resolución, un gasto pagado por una persona no deja rastro de quién lo aprobó (`R-CTB-63`); sin el contrato registrado, nadie avisa antes de que venza. Ninguna de estas tablas mueve dinero ni asienta. Son append-only.
 
 **Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `identidad.usuario`, `rendicion_de_gastos`. Reglas nombradas: `uq_resolucion_de_rendicion`.
 

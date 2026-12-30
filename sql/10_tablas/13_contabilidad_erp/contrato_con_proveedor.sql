@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS erp.contrato_con_proveedor (
   CONSTRAINT pk_contrato_con_proveedor PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE erp.contrato_con_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.contrato_con_proveedor IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Un contrato con un proveedor y su vigencia.';
 COMMENT ON COLUMN erp.contrato_con_proveedor.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.contrato_con_proveedor.tercero_comercial_id IS 'FK, IDX';
 COMMENT ON COLUMN erp.contrato_con_proveedor.monto IS 'NULL';

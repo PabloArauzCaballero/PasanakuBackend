@@ -9232,7 +9232,7 @@
           "query": [
             {
               "key": "moneda",
-              "value": "BOB",
+              "value": "BOBUSD",
               "description": "",
               "disabled": false
             },

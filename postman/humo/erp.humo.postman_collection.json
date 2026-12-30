@@ -14808,7 +14808,7 @@
               "query": [
                 {
                   "key": "moneda",
-                  "value": "BOB",
+                  "value": "BOBUSD",
                   "description": "",
                   "disabled": false
                 }
@@ -14895,7 +14895,7 @@
               "query": [
                 {
                   "key": "moneda",
-                  "value": "BOB",
+                  "value": "BOBUSD",
                   "description": "",
                   "disabled": false
                 }
@@ -14947,7 +14947,7 @@
               "query": [
                 {
                   "key": "moneda",
-                  "value": "BOB",
+                  "value": "BOBUSD",
                   "description": "",
                   "disabled": false
                 }

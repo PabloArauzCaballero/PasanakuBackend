@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS erp.rendicion_de_gastos (
   CONSTRAINT pk_rendicion_de_gastos PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE erp.rendicion_de_gastos IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.rendicion_de_gastos IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Gastos que una persona pagó por la empresa y presenta para que otra los revise.';
 COMMENT ON COLUMN erp.rendicion_de_gastos.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.rendicion_de_gastos.rendida_por IS 'FK, IDX';
 COMMENT ON COLUMN erp.rendicion_de_gastos.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';

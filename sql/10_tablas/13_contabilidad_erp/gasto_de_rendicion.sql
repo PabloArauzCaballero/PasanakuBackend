@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS erp.gasto_de_rendicion (
   CONSTRAINT ck_gasto_de_rendicion_monto CHECK (monto > 0)
 );
 
-COMMENT ON TABLE erp.gasto_de_rendicion IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Que cerrar un mes no dependa de un Excel armado a mano';
+COMMENT ON TABLE erp.gasto_de_rendicion IS 'Módulo 13 — Contabilidad Financiera y ERP. [append-only] Cada gasto de una rendición, con su comprobante.';
 COMMENT ON COLUMN erp.gasto_de_rendicion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN erp.gasto_de_rendicion.rendicion_de_gastos_id IS 'FK, IDX';
 COMMENT ON COLUMN erp.gasto_de_rendicion.monto IS 'CK: > 0';
