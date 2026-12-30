@@ -12,52 +12,52 @@
 ## H1 — Los once PR en una rama
 **CA:** Dado cada PR aprobado por quien no lo escribió, cuando se une, entonces los verificadores del repositorio pasan.
 **DoD:** `for f in scripts/verificar_*.py; do python3 $f; done` sin fallas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Unir y resolver
 **CA:** no queda ninguna marca de conflicto ni una regla que contradiga a otra.
 **DoD:** `git grep -nE '^(<<<<<<<|>>>>>>>) '` vacío y los verificadores en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Unir los nueve primeros (#1214, #1216 a #1221, #1223, #1224) | las nueve puntas están en la rama | `git merge-base --is-ancestor` por punta | HECHO |
 | H1.S1.M2 | Unir #1222 | su punta aprobada está en la rama | ídem | HECHO |
 | H1.S1.M3 | Unir #1215 | su punta aprobada está en la rama | ídem | HECHO |
-| H1.S1.M4 | Una cuenta suspendida sigue pagando su cuota con saldo | la cuota sale y el retiro no | prueba de integración de núcleo financiero | TODO |
-| H1.S1.M5 | Bitácora reservada: sin permiso no aparece, con permiso sale sin detalle | las dos reglas valen juntas | `:servicios:auditoria:integrationTest --tests '*Bitacora*'` | TODO |
+| H1.S1.M4 | Una cuenta suspendida sigue pagando su cuota con saldo | la cuota sale y el retiro no | prueba de integración de núcleo financiero | HECHO |
+| H1.S1.M5 | Bitácora reservada: sin permiso no aparece, con permiso sale sin detalle | las dos reglas valen juntas | `:servicios:auditoria:integrationTest --tests '*Bitacora*'` | HECHO |
 
 ## H2 — El conjunto probado
 **CA:** Dado el conjunto, cuando corre la integración continua, entonces termina en verde sin saltear pruebas.
 **DoD:** los checks de GitHub sobre la punta final.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 ### H2.S1 — Pruebas
 **CA:** compila y pasa en la Mac y en la integración continua.
 **DoD:** salidas en `evidencia/`.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Servicios en la Mac | compila, formato, barrido y pruebas de lo cruzado | `gradlew testClasses spotlessCheck testBarrido …` → 0 | TODO |
-| H2.S1.M2 | Portal y app en la Mac | tipos, lint, análisis y pruebas | `yarn … typecheck/lint`, `dart analyze`, `flutter test` → 0 | TODO |
+| H2.S1.M1 | Servicios en la Mac | compila, formato, barrido y pruebas de lo cruzado | `gradlew testClasses spotlessCheck testBarrido …` → 0 | HECHO |
+| H2.S1.M2 | Portal y app en la Mac | tipos, lint, análisis y pruebas | `yarn … typecheck/lint`, `dart analyze`, `flutter test` → 0 | HECHO |
 | H2.S1.M3 | Revisión independiente de la unión | veredicto APRUEBA sobre la punta exacta | informe de quien revisa | HECHO |
-| H2.S1.M4 | Integración continua completa | todos los checks en verde | `gh api …/check-runs` | TODO |
+| H2.S1.M4 | Integración continua completa | todos los checks en verde | `gh api …/check-runs` | A MEDIAS |
 
 ## H3 — En dev y en test
 **CA:** Dado el verde, cuando se fusiona, entonces `dev` y `test` tienen el mismo contenido.
 **DoD:** `git diff origin/dev origin/test` vacío.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 ### H3.S1 — Fusiones
 **CA:** las dos fusiones hechas por PR.
 **DoD:** los dos PR en estado `merged`.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Fusionar a `dev` | PR fusionado y `dev` en verde | `gh api …/pulls/<n>` → merged | TODO |
-| H3.S1.M2 | Fusionar a `test` | PR fusionado y contenido igual al de `dev` | `git diff origin/dev origin/test` vacío | TODO |
+| H3.S1.M1 | Fusionar a `dev` | PR fusionado y `dev` en verde | `gh api …/pulls/<n>` → merged | A MEDIAS |
+| H3.S1.M2 | Fusionar a `test` | PR fusionado y contenido igual al de `dev` | `git diff origin/dev origin/test` vacío | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
