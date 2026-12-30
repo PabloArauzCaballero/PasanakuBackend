@@ -31,7 +31,7 @@
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
-#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo, o su devolucion quedo pendiente (R-BIL-51)
 #   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
 #   AP-CU19-09  TIENE_PARTE           · quien pago la cuota, o es su titular, no decide su reembolso (R-BIL-57)
 #   AP-CU25-18  SIN_RECARGO_POR_DEVOLVER · ese pago no es de un recargo que haya que devolver

@@ -62,7 +62,17 @@ Docker y Kafka (no se levanta Docker en la Mac; `CU80AvisosDelExpedienteKafkaTes
 ## Desvíos del plan
 La integración corrió contra una PostgreSQL local (`ComoElServicio` y `pesado-db.sh`) y no contra el contenedor.
 
+## Arreglos tras la aprobación de c009f3298
+
+- Motivo propio `APORTE_EN_RESTITUCION` cuando la devolución quedó pendiente: en el rechazo del libro y en `aporte_cerrado` (campo opcional `motivo`). El texto dice que todavía no se pagó; el mismo criterio en `AP-CU19-07`. No se dice cómo ni cuándo se paga.
+- Backoffice: «Retirar mi pedido» en Contabilidad > Devoluciones, solo sobre el reverso propio pendiente; el diálogo de motivo se comparte con Devoluciones por autorizar.
+- Salida: nucleo 321/0 (unidad) y 65/0 (integración `CU245*`, `CU215*`, `CUConsumoDeReembolsos*`); aportes 138/0 (unidad) y 140/0 (integración `CU19*`, `CU14Reversa*`); backoffice 460/0 (contabilidad, por autorizar, tareas por rol), lint y typecheck rc=0.
+- No cubierto: Docker, Kafka, e2e, `test:a11y`, capturas de la pantalla.
+
 ## Riesgos residuales
+- **Riesgo previo, sin arreglar (entrega con restitución que devuelve el banco).** Una entrega cuyo reverso quedó como restitución y que después el banco devuelve cae en `ReversarConBilletera` con `AP-CU14-01` «ya volvió por otra vía». El mensaje es falso (no volvió por otra vía) y la plata que sí volvió del banco queda sin asentar ni mover: el evento se reintenta y termina en la cola de fallidos.
+- **Rescate de inversiones (CU-125) y `fn_bil_restituido`** (verificado solo por lectura, sin tocar). El límite R-BIL-39 (`fn_bil_capital_en_custodia`) no descuenta restituciones: cuenta solo reversos con transacción. Para que haya restitución de una `INVERSION`, la custodia tiene que no alcanzar (`permite_saldo_negativo = false`) aun con capital vivo en la orden, cosa que R-BIL-39 impide mientras todo movimiento de custodia esté atado a su orden. No encontré un camino normal; queda como hueco latente: si la custodia estuviera corta (por ejemplo, rescates anteriores a la regla, sin orden) y después se repusiera, un rescate de esa orden pagaría el capital que ya figura como restitución pendiente. Restituir un `RESCATE_INVERSION` no tiene ese problema: el capital no vuelve a la orden.
+- **Orden de despliegue del motivo nuevo:** con un `aportes` anterior, `APORTE_EN_RESTITUCION` del libro se anota como «Se cerró sin devolver nada», pero el aviso de cierre del grupo se sigue anotando como «ya se devolvió». Desplegar `aportes` antes que o junto con `nucleo-financiero`.
 - Permisos: pedir un reverso exige `REVERSO_SOLICITAR` (semillas y menú cambian); quien solo autoriza ya no pide.
 - Despliegue: el esquema de CU-245 (`acto_de_restitucion`, `cuota_de_restitucion`, reglas) va antes que el servicio.
 - Variables nuevas en `docker-compose.coolify.yml`: seis `CUENTA_LOGICA_RESTITUCION_*` (vacías, sin decisión) y

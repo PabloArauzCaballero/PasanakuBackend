@@ -77,3 +77,10 @@ export function devolucionesDe() {
       firstValueFrom(http.post<unknown>(`${gateway}/billetera/reversos`, { transaccionOriginalId, tipo, motivo }, { context: contextoIdempotente() })),
   }
 }
+
+/** El segundo acto de CU-14 cuando es lo propio: quien pidió el reverso lo retira con su motivo. Aparte para que solo lo «pida» quien lo ofrece. */
+export function retiroDeReverso() {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (solicitudId: string, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}/billetera/reversos/${solicitudId}/rechazo`, { motivo }))
+}

@@ -179,7 +179,7 @@ public class ConsumoDeReembolsos {
             List.of(quienRecibe, aporte.cuentaDestino()).stream().sorted().forEach(id -> cuentas.bloquear(dsl, id));
             // Con las billeteras tomadas: el cierre del grupo toma las mismas, asi que ya decidio o todavia no empezo.
             if (r.monto().monto().compareTo(devoluciones.devolvible(dsl, aporte.transaccionId())) > 0) {
-                outbox.emitir(dsl, rechazo(r));
+                outbox.emitir(dsl, rechazo(r, devoluciones.dejoRestitucion(dsl, aporte.transaccionId())));
                 return Salida.sinEfecto(Resultado.RECHAZADO);
             }
             var pagador = cuentas.ver(dsl, quienRecibe).orElseThrow();
@@ -252,7 +252,8 @@ public class ConsumoDeReembolsos {
         outbox.emitir(dsl, AvisoDeReembolsoAplicado.de(r, aporte, original, devolucion));
     }
 
-    private static EventoDominio rechazo(ReembolsoEjecutado r) {
+    /** Con restitucion la persona no recibio nada: no se dice que ya se devolvio. */
+    private static EventoDominio rechazo(ReembolsoEjecutado r, boolean enRestitucion) {
         return new EventoDominio(
                 "nucleo_financiero.reembolso_rechazado",
                 "reembolso",
@@ -260,7 +261,7 @@ public class ConsumoDeReembolsos {
                 Map.of(
                         "reembolsoId", r.reembolsoId().toString(),
                         "pagoId", r.pagoId().toString(),
-                        "motivo", "APORTE_YA_DEVUELTO"),
+                        "motivo", String.valueOf(enRestitucion ? "APORTE_EN_RESTITUCION" : "APORTE_YA_DEVUELTO")),
                 r.correlationId());
     }
 

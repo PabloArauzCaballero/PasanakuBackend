@@ -65,6 +65,13 @@ class CU245UnaSolaDevolucionTest extends BaseDeReparto {
         return conRolReal(() -> reembolsos.procesar(pedido)).resultado();
     }
 
+    private static String motivoAvisado(String tipo, Caso k) {
+        return String.valueOf(dslFixtura.fetchValue(
+                "SELECT payload->>'motivo' FROM nucleo_financiero.evento_dominio WHERE tipo = ? AND payload->>'pagoId' = ?",
+                tipo,
+                k.cuota().pagoId().toString()));
+    }
+
     private int restituciones(Caso k) {
         return contar(
                 "SELECT count(*)::int FROM nucleo_financiero.reverso_transaccion WHERE transaccion_original_id = ? AND transaccion_reverso_id IS NULL",
@@ -81,6 +88,7 @@ class CU245UnaSolaDevolucionTest extends BaseDeReparto {
 
         assertThat(reembolsar(k)).isEqualTo(Resultado.RECHAZADO);
 
+        assertThat(motivoAvisado("nucleo_financiero.reembolso_rechazado", k)).isEqualTo("APORTE_EN_RESTITUCION");
         assertThat(saldoDelLibro(k.c().billetera())).isEqualByComparingTo(antes);
         assertThat(catchThrowable(() -> dslFixtura.execute(
                         """
@@ -212,6 +220,7 @@ class CU245UnaSolaDevolucionTest extends BaseDeReparto {
                                 k.a().grupo())
                         .toString())
                 .isEqualTo("REPARTIDO");
+        assertThat(motivoAvisado("nucleo_financiero.aporte_cerrado", k)).isEqualTo("APORTE_EN_RESTITUCION");
     }
 
     @Test

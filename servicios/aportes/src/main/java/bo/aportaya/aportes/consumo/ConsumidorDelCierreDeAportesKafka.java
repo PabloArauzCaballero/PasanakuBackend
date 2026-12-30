@@ -75,8 +75,11 @@ public class ConsumidorDelCierreDeAportesKafka {
     }
 
     static AporteCerrado cerrado(ConsumerRecord<String, String> registro) {
-        return new AporteCerrado(
-                UUID.fromString(cabecera(registro, "correlation_id")), uuid(cuerpo(registro), "pagoId"));
+        JsonNode cuerpo = cuerpo(registro);
+        UUID correlacion = UUID.fromString(cabecera(registro, "correlation_id"));
+        return cuerpo.hasNonNull("motivo")
+                ? new AporteCerrado(correlacion, uuid(cuerpo, "pagoId"), texto(cuerpo, "motivo"))
+                : new AporteCerrado(correlacion, uuid(cuerpo, "pagoId"));
     }
 
     static ReembolsoRechazado rechazado(ConsumerRecord<String, String> registro) {
