@@ -92,6 +92,19 @@ public class FrenoDelNegocio {
         }
     }
 
+    /**
+     * Antes de un reverso que puede sacar plata de un negocio: pregunta y anota, fuera de la transaccion que la mueve. Falso si no
+     * se pudo saber, y entonces no se mueve.
+     */
+    public boolean refrescar(UUID socioId, ContextoSesion ctx) {
+        var respuesta = preguntar(socioId);
+        respuesta.ifPresent(f -> transaccion.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
+            sabido.anotar(dsl, socioId, f, ahora());
+            return null;
+        })));
+        return respuesta.isPresent();
+    }
+
     /** Dentro de la transaccion que saca la plata, con la billetera ya bloqueada. */
     public void exigirLibre(DSLContext dsl, UUID cuentaId, UUID socioId, Optional<Freno> respuesta) {
         sabido.anotar(dsl, socioId, respuesta.orElseThrow(FrenoDelNegocio::noSeSabe), ahora());

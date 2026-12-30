@@ -32,15 +32,15 @@
 | H1.S2.M1 | Retirar (a1 H4.S2.M1) | feliz, peor y límite con veredicto | guion de retiro → 0 MAL | HECHO |
 | H1.S2.M2 | Pagar a un negocio (a1 H4.S2.M2) | feliz, peor y límite con veredicto | guion de compra → 0 MAL | HECHO |
 | H1.S2.M3 | Umbral de reporte por HTTP (a1 H4.S3.M2) | la operación que cruza se completa y queda registrada | guion de umbral → 0 MAL | HECHO |
-| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | A MEDIAS (registro y entrega completa corrieron; la cuota por QR externo no tiene emisión en dev) |
+| H1.S2.M4 | Ciclo de grupo iniciado con QR externo (a1 H4.S3.M11) | registro al sumar y pozo entero | guion de grupo → 0 MAL | A MEDIAS — registro y entrega completa corrieron (repetido el 2026-12-30: ciclo hasta grupo FINALIZADO con cuota por saldo). La cuota por QR externo sigue sin emisión en `dev`: `CU21EmitirOrdenDeCobro` no tiene ningún llamador (comprobado el 2026-12-30). Falta que `aportes` publique esa emisión (lote de `aportes`) y repetir `guiones/grupo_umbral.py` |
 | H1.S2.M5 | Devolución del fondo (a1 H4.S4.M6) | con el interruptor apagado nada, encendido una vez | guion de fondo → 0 MAL | HECHO |
 | H1.S2.M6 | Comisión devuelta (a1 H4.S4.M7) | un asiento por devolución, a cuenta de movimiento | guion de comisión → 0 MAL | HECHO |
 | H1.S2.M7 | Sello de un grupo de más de un año (t2 H3.S3.M7) | se sella y la cola muerta queda vacía | guion de sello → 0 MAL | HECHO |
 | H1.S2.M8 | App contra el stack (t2 H3.S3.M8) | ingresa y paga | navegador contra el gateway | HECHO |
 | H1.S2.M9 | Fotos y audios del chat (t2 H3.S5.M5) | las dos partes sí, nadie más | recorrido `adj` → todo OK | HECHO |
-| H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | A MEDIAS (quedan filas de dinero e identidad sin probar en pantalla; la matriz está en otra rama) |
+| H1.S2.M10 | Matriz de lo mostrado (t2 H3.S5.M10) | ninguna fila de dinero o identidad en «sin probar» | `grep` sobre la matriz → 0 | A MEDIAS — espejo de t2 H3.S5.M10. **2026-12-30:** matriz versión 9 en `../2026-12-25-t2-integracion/`; quedan seis casillas de dinero o identidad, con lo que falta en cada una |
 | H1.S2.M11 | La respuesta llega a soporte (e4-app-marketplace H7.S1.M2) | 0 diferencias de contrato y llega | guion de reclamo → 0 MAL | HECHO CONTRA UN DOBLE (regla 65: correcto, límite e inválido, 14 pruebas; la comparación con el contrato publicado y el recorrido real siguen pendientes y la fila de origen abierta) |
-| H1.S2.M12 | Cuenta suspendida (e4-cuenta-suspendida H1.S3.M3) | suspender, responder, pagar y volver | guion de suspensión → 0 MAL | HECHO CONTRA UN DOBLE (regla 65: correcto, límite e inválido, 16 pruebas; E17 y E1 reales pendientes y la fila de origen abierta) |
+| H1.S2.M12 | Cuenta suspendida (e4-cuenta-suspendida H1.S3.M3) | suspender, responder, pagar y volver | guion de suspensión → 0 MAL | HECHO — primero contra un doble (16 pruebas); el 2026-12-30 con E17 y E1 reales: `../2026-12-25-e4-cuenta-suspendida/evidencia/H1.S3.M3-suspension-real.txt` |
 | H1.S2.M13 | Reclamo con la cuenta real (e4-reclamo-que-frena H1.S2.M2) | sin persona inventada | `h14.py` y su recorrido | HECHO |
 | H1.S2.M14 | Soporte, publicidad y núcleo (e5-soporte H7.S2.M5) | el caso completo, con el dinero | guion de reclamo → mayor cuadrado | HECHO CONTRA UN DOBLE (regla 65: correcto, límite e inválido, 11 pruebas; E3 y E11 reales y el dinero pendientes, fila de origen abierta) |
 

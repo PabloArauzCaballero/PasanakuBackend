@@ -28,8 +28,8 @@ class LecturaDeMovimientosTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Path RAIZ =
             Path.of("").toAbsolutePath().resolve("../..").normalize();
-    private static final Path DOBLE_DE_VENTA_EN_LOCAL =
-            Path.of("src/test/resources/pactos-en-camino/publicidad-notificaciones-venta-en-local.json");
+    private static final Path PACTO_DE_VENTA_EN_LOCAL =
+            RAIZ.resolve("contratos/pactos/publicidad-notificaciones-venta-en-local.json");
 
     private static JsonNode json(Path ruta) throws IOException {
         return JSON.readTree(Files.readString(ruta));
@@ -127,9 +127,9 @@ class LecturaDeMovimientosTest {
     }
 
     @Test
-    @DisplayName("pacto del pago en el local (doble declarado): avisa a cada uno del negocio, sin importe")
+    @DisplayName("pacto del pago en el local: avisa a cada uno del negocio, sin importe")
     void pactoDeVentaEnLocal() throws IOException {
-        JsonNode pacto = json(DOBLE_DE_VENTA_EN_LOCAL);
+        JsonNode pacto = json(PACTO_DE_VENTA_EN_LOCAL);
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 
@@ -209,11 +209,9 @@ class LecturaDeMovimientosTest {
         "publicidad-notificaciones-reclamo-de-entrega-abierto, 1",
         "publicidad-notificaciones-reclamo-de-entrega-terminado, 3"
     })
-    @DisplayName(
-            "pactos (definitivo, o doble declarado si no llego): cada ejemplo avisa a quien le toca, con plantillas que existen")
-    void pactosEnCamino(String nombre, int personas) throws IOException {
-        var doble = Path.of("src/test/resources/pactos-en-camino/" + nombre + ".json");
-        JsonNode pacto = Files.exists(doble) ? json(doble) : pacto(nombre);
+    @DisplayName("cada ejemplo de pacto avisa a quien le toca, con plantillas que existen")
+    void pactosDeSusProductores(String nombre, int personas) throws IOException {
+        JsonNode pacto = pacto(nombre);
 
         var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
 

@@ -38,7 +38,9 @@ String _deSoporte(String codigo, {int estado = 422}) {
 
 /// El texto que muestra la app ante [codigo]: el del catálogo general o el de su pantalla.
 String _textoDe(String servicio, String codigo) {
-  if (codigo.startsWith('AP-CU160-') || codigo.startsWith('AP-CU162-')) {
+  // Los de CU-162 que publica la tienda son de quien compra; el resto son del hilo de soporte.
+  if (servicio != 'publicidad' &&
+      (codigo.startsWith('AP-CU160-') || codigo.startsWith('AP-CU162-'))) {
     return _deSoporte(codigo);
   }
   if (servicio == 'conversaciones') {

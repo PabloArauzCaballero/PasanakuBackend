@@ -144,7 +144,12 @@ public class CU45AtenderRequerimiento {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             if (!requerimientos.preparar(
-                    dsl, entrada.requerimientoId(), ctx.usuarioId(), entrada.respuestaUrl(), ahora)) {
+                    dsl,
+                    entrada.requerimientoId(),
+                    ctx.usuarioId(),
+                    entrada.respuestaUrl(),
+                    entrada.hashRespuesta(),
+                    ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento ya fue respondido o archivado.");
             }
             outbox.emitir(
@@ -171,7 +176,12 @@ public class CU45AtenderRequerimiento {
 
         return datos.conContexto(ctx, dsl -> {
             if (!requerimientos.aprobar(
-                    dsl, entrada.requerimientoId(), ctx.usuarioId(), entrada.respuestaUrl(), ahora)) {
+                    dsl,
+                    entrada.requerimientoId(),
+                    ctx.usuarioId(),
+                    entrada.respuestaUrl(),
+                    entrada.hashRespuesta(),
+                    ahora)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(45, 8),
                         "La respuesta cambio o ya fue resuelta por otra persona. Volve a abrirla antes de aprobar.");
@@ -221,7 +231,11 @@ public class CU45AtenderRequerimiento {
             boolean exigeBloqueoDeSaldo) {}
 
     public record EntradaRespuesta(
-            UUID requerimientoId, String numeroOficio, OffsetDateTime plazoRespuesta, String respuestaUrl) {}
+            UUID requerimientoId,
+            String numeroOficio,
+            OffsetDateTime plazoRespuesta,
+            String respuestaUrl,
+            String hashRespuesta) {}
 
     public record SalidaRequerimiento(
             UUID requerimientoId, UUID bloqueoSaldoId, int accesosRegistrados, String respuestaUrl) {}

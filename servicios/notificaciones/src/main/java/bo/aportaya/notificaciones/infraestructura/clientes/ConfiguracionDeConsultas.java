@@ -1,9 +1,11 @@
 package bo.aportaya.notificaciones.infraestructura.clientes;
 
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
+import bo.aportaya.notificaciones.dominio.puertos.DeQuienEsElReclamo;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.PermisosDeAvisosComerciales;
 import bo.aportaya.notificaciones.dominio.puertos.PermisosVigentes;
+import bo.aportaya.notificaciones.dominio.puertos.PersonasALasQueLesRige;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicioConfigurada;
 import java.net.URI;
@@ -15,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 /**
- * D-16 · los cuatro clientes con que notificaciones le pregunta a los dueños (grupos, aportes, entregas,
+ * D-16 · los clientes con que notificaciones le pregunta a los dueños (grupos, aportes, identidad,
  * nucleo-financiero). Los adaptadores existen siempre; la CREDENCIAL solo cuando las consultas están encendidas
  * ({@code aportaya.notificaciones.consultas.habilitado}). Apagadas (por omisión, porque los endpoints del productor
  * todavía no existen) la credencial es {@link CredencialDeServicio#ninguna()} y toda consulta falla cerrada sin salir.
@@ -97,5 +99,27 @@ public class ConfiguracionDeConsultas {
             CredencialDeServicio credencial,
             ResilienciaDeConsultas resiliencia) {
         return new PermisosVigentesPorHttp(new ClienteDelDueno(constructor, url, "identidad", credencial, resiliencia));
+    }
+
+    /** CU-34: a quienes avisar un precio nuevo. Sin credencial contesta «no disponible» y el aviso no sale. */
+    @Bean
+    PersonasALasQueLesRige personasALasQueLesRige(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.nucleo-financiero}") String url,
+            CredencialDeServicio credencial,
+            ResilienciaDeConsultas resiliencia) {
+        return new PersonasALasQueLesRigePorHttp(
+                new ClienteDelDueno(constructor, url, "nucleo-financiero", credencial, resiliencia));
+    }
+
+    /** CU-52 y CU-53: de quien es el reclamo que se resolvio. */
+    @Bean
+    DeQuienEsElReclamo deQuienEsElReclamo(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.cumplimiento}") String url,
+            CredencialDeServicio credencial,
+            ResilienciaDeConsultas resiliencia) {
+        return new DeQuienEsElReclamoPorHttp(
+                new ClienteDelDueno(constructor, url, "cumplimiento", credencial, resiliencia));
     }
 }

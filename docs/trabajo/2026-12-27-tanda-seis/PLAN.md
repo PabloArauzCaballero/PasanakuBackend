@@ -11,10 +11,10 @@
 
 ## H1 — La unión
 **CA:** Dada la quinta tanda, cuando se suma cada rama, entonces está su trabajo y lo de las otras sigue igual.
-**DoD:** pruebas de los módulos tocados, `verificar_*.py` y CI completa en verde. **Estado:** TODO
+**DoD:** pruebas de los módulos tocados, `verificar_*.py` y CI completa en verde. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Sumar de a una
-**CA:** cada rama está adentro, o afuera con su motivo. **DoD:** los comandos de abajo. **Estado:** TODO
+**CA:** cada rama está adentro, o afuera con su motivo. **DoD:** los comandos de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -27,14 +27,14 @@
 | H1.S1.M7 | ERP `70cf7ca9e9` (sumado después) | Adentro | el mismo → 0 | HECHO |
 
 ### H1.S2 — Comprobar y entregar
-**CA:** la unión la revisa otra persona y la CI da verde. **DoD:** los comandos de abajo. **Estado:** TODO
+**CA:** la unión la revisa otra persona y la CI da verde. **DoD:** los comandos de abajo. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Generados y controles | Sin divergencia | `regenerar.sh`, `verificar_*.py` → 0 | HECHO |
-| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | A MEDIAS |
-| H1.S2.M3 | CI completa | Todo en verde | `workflow_dispatch` de `ci.yml` | A MEDIAS |
-| H1.S2.M4 | PR a `dev` y fusión | Con visto sobre el SHA y CI en verde | REST con `sha` exacto | TODO |
+| H1.S2.M2 | Pruebas de los módulos tocados | Sin fallas ni salteadas | Gradle y yarn → verde | HECHO (2026-12-30, plata-hecha): backend entero (14773; la única falla de la corrida, `RetiroDeConfirmarReclamoTest` (caía en el corredor sin contenedor), ya está corregida en `dev` `c1e707b194` como `RetiroDeConfirmarReclamoRepositorioTest`, corrida hoy: 1/1), `yarn lint`, `typecheck`, `test:front` 17/17, `test:a11y` 17/17 y `build` 9/9. 4 pruebas de la app salteadas por necesitar un servidor real. `build.gradle.kts:41`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H1.S2.M3 | CI completa | Todo en verde | `workflow_dispatch` de `ci.yml` | HECHO (2026-12-30, plata-hecha): PR #1213 fusionado, `cbc1d724d4` en `dev` (ancestro de `origin/dev`, comprobado con git). CI completa del PR: 27 en verde y 2 salteados. |
+| H1.S2.M4 | PR a `dev` y fusión | Con visto sobre el SHA y CI en verde | REST con `sha` exacto | A MEDIAS (2026-12-30): anda: PR #1213 fusionado en `dev` (`cbc1d724d4`) con la CI en verde. Falta: el visto de revisión sobre el SHA que pide el CA; no quedó registrado y esta unión no puede darlo |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

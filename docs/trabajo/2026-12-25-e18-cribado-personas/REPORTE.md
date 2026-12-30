@@ -57,7 +57,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S2.M15 | TODO | Que `identidad` emita su aviso (E17, rama -h9) y la prueba de R4 |
+| H3.S2.M15 | A MEDIAS | Anda con CU-134 y el cribado (2026-12-30). Falta que `identidad` emita la 107 (diligencia vencida) y la prueba de R4 sobre las tres |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia

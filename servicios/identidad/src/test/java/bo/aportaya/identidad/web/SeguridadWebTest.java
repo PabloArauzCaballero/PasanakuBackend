@@ -51,6 +51,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.CU197InvitacionDeOperador.class,
             bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
+            bo.aportaya.identidad.aplicacion.CU08RevisarAccesos.class,
+            bo.aportaya.identidad.aplicacion.SolicitudesDeFicha.class,
             bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
             bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.CU135GobernarRoles.class,

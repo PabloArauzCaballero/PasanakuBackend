@@ -12,6 +12,7 @@ import bo.aportaya.auditoria.web.generado.modelo.PaginaDeDefinicionesDeReporte;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeEjecucionesDeReporte;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaReporte;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
@@ -61,6 +62,7 @@ public class ReportesController implements ReportesApi {
     // Catalogo e historial (backoffice carril A · A6). El permiso de CADA reporte lo verifica la ejecucion.
     @Override
     @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<PaginaDeDefinicionesDeReporte> listarDefinicionesDeReporte(
             Integer limite, String despuesDe, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-58", "catalogo");
@@ -75,6 +77,7 @@ public class ReportesController implements ReportesApi {
 
     @Override
     @Permiso("AUDITORIA_LEER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<PaginaDeEjecucionesDeReporte> listarEjecucionesDeReporte(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         Traza.marcarCasoDeUso("CU-58", "historial");

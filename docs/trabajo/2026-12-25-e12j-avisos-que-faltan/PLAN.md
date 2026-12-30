@@ -17,9 +17,9 @@
 - `LecturaDeMovimientos` llega a 300 líneas: lo de compras pasa a una clase propia.
 
 ## H1 — Los tres avisos
-**CA:** Dado el evento, entonces cada persona tiene su aviso, una vez. **DoD:** pruebas con base real y regresión. **Estado:** A MEDIAS (falta H1.S1.M5)
+**CA:** Dado el evento, entonces cada persona tiene su aviso, una vez. **DoD:** pruebas con base real y regresión. **Estado:** HECHO
 ### H1.S1 — Avisos contra dobles
-**CA:** los seis eventos avisan. **DoD:** la tabla. **Estado:** A MEDIAS (falta H1.S1.M5)
+**CA:** los seis eventos avisan. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Lo de compras a su clase | mismas pruebas en verde | `LecturaDeMovimientosTest` → verde | HECHO |
@@ -27,7 +27,7 @@
 | H1.S1.M3 | Pago automático apagado, de día | a las 00:30 queda en la app y sale a las 8:00 | el mismo → verde | HECHO |
 | H1.S1.M4 | Reclamo de entrega abierto y resuelto | fecha límite, y un texto por resultado | el mismo → verde | HECHO |
 | H1.S1.M6 | Pago por QR recibido y sin aplicar, y cómo se resolvió (condición de la orquestadora) | dice que no pague de nuevo; nunca después de resuelto | `AvisosQueFaltabanRepositorioTest` → verde | HECHO |
-| H1.S1.M5 | Lo mismo contra los eventos reales | los pactos definitivos pasan | pruebas de pacto → verde | A MEDIAS (2026-12-27): reparto y pago sin aplicar (y su resolución) pasan contra el pacto definitivo; grupo iniciado, desembolso acreditado, pago automático apagado y reclamo sin pacto definitivo ([salida](../2026-12-27-cierre-recorridos/evidencia/pactos-avisos.txt)) |
+| H1.S1.M5 | Lo mismo contra los eventos reales | los pactos definitivos pasan | pruebas de pacto → verde | HECHO (2026-12-30): grupo iniciado, desembolso, pago automático apagado y reclamo abierto y terminado pasan a `contratos/pactos/`, cada uno contra su productor; `evidencia/pactos-definitivos.txt` |
 ### H1.S2 — Gates
 **CA:** todo en verde. **DoD:** salidas pegadas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |

@@ -50,7 +50,10 @@ export async function ingresar(page: Page, op: Operador): Promise<void> {
   await page.getByLabel('Correo o teléfono').fill(op.correo)
   await page.getByLabel('Contraseña', { exact: true }).fill(op.clave)
   await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByLabel('Código de verificación').fill(await codigoNuevo(op))
+  await page.getByRole('textbox', { name: /Código (del autenticador|de verificación)/ }).fill(await codigoNuevo(op))
+  const entrar = page.getByRole('button', { name: 'Entrar' })
+  // Según la versión del ingreso, el sexto dígito envía solo o queda el botón.
+  if (await entrar.isEnabled().catch(() => false)) await entrar.click().catch(() => undefined)
   await page.waitForURL(/\/tablero$/, { timeout: 40_000 })
 }
 export async function ir(page: Page, ruta: string): Promise<void> {

@@ -9,11 +9,15 @@ public final class InformeDeAccesos {
 
     private InformeDeAccesos() {}
 
-    /** VIVOS: toda asignacion vigente · POR_VENCER: vence dentro del horizonte · SIN_TOTP: rol GLOBAL sin TOTP. */
+    /**
+     * VIVOS: toda asignacion vigente · POR_VENCER: vence dentro del horizonte · SIN_TOTP: rol GLOBAL sin TOTP · SIN_USO: rol
+     * GLOBAL cuyo titular no abre ni renueva una sesion desde hace mas que el plazo.
+     */
     public enum Seccion {
         VIVOS,
         POR_VENCER,
-        SIN_TOTP
+        SIN_TOTP,
+        SIN_USO
     }
 
     /** Una asignacion vigente con lo que la revision necesita ver. Nunca correo ni telefono. */
@@ -28,5 +32,6 @@ public final class InformeDeAccesos {
             UUID otorgadaPor,
             OffsetDateTime otorgadaEn,
             Optional<OffsetDateTime> vigenteHasta,
-            boolean totpConfirmado) {}
+            boolean totpConfirmado,
+            Optional<OffsetDateTime> ultimoAccesoEn) {}
 }

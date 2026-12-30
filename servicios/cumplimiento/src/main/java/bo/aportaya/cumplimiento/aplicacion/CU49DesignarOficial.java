@@ -45,8 +45,8 @@ public class CU49DesignarOficial {
     /** Cuanto tiene alguien recien ingresado antes de contar como pendiente. */
     private final int plazoDeCapacitacionDesdeElAlta;
 
-    /** Roles operativos que hacen incompatible la designacion (R-SEG-04). */
-    private final Set<String> rolesIncompatibles;
+    /** Funciones operativas que hacen incompatible la designacion (R-SEG-04). */
+    private final Set<String> funcionesIncompatibles;
 
     public CU49DesignarOficial(
             Datos datos,
@@ -55,14 +55,14 @@ public class CU49DesignarOficial {
             Reloj reloj,
             @Value("${aportaya.oficial.dias-para-comunicar}") int diasParaComunicar,
             @Value("${aportaya.oficial.plazo-de-capacitacion}") int plazoDeCapacitacionDesdeElAlta,
-            Set<String> rolesIncompatibles) {
+            Set<String> funcionesIncompatibles) {
         this.datos = datos;
         this.gobierno = gobierno;
         this.outbox = outbox;
         this.reloj = reloj;
         this.diasParaComunicar = diasParaComunicar;
         this.plazoDeCapacitacionDesdeElAlta = plazoDeCapacitacionDesdeElAlta;
-        this.rolesIncompatibles = rolesIncompatibles;
+        this.funcionesIncompatibles = funcionesIncompatibles;
     }
 
     @Transactional
@@ -73,8 +73,8 @@ public class CU49DesignarOficial {
             throw new ErrorDeNegocio(CodigoError.de(49, 3), "La designacion exige acta del directorio.");
         }
         // AP-CU49-02 · R-SEG-04.
-        var choque = entrada.rolesDelDesignado().stream()
-                .filter(rolesIncompatibles::contains)
+        var choque = entrada.permisosDelDesignado().stream()
+                .filter(funcionesIncompatibles::contains)
                 .toList();
         if (!choque.isEmpty()) {
             throw new ErrorDeNegocio(
@@ -198,7 +198,7 @@ public class CU49DesignarOficial {
             String tipo,
             LocalDate fechaDesignacion,
             String actaDesignacion,
-            Set<String> rolesDelDesignado) {}
+            Set<String> permisosDelDesignado) {}
 
     public record EntradaBaja(LocalDate fechaBaja, String actaDeRelevo) {}
 

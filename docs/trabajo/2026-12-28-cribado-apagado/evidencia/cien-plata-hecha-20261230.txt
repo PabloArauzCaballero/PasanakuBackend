@@ -1,0 +1,71 @@
+Lote plata-hecha · 2026-12-30 · código probado: origin/dev 737e740c3f
+Corrida única: ./gradlew check integrationTest contractTest testBarrido --continue  (51 min)
+Total: 14773 pruebas, 1 falla (identidad, RetiroDeConfirmarReclamoTest, ya corregida en dev c1e707b194; ver REPORTE del lote), 0 salteadas.
+
+## clases *Cribado*: 18 · 133 pruebas · 0 fallas · 0 salteadas
+   cumplimiento:contractTest FuentesDelCribadoPactoContratoTest = 6
+   cumplimiento:integrationTest BandejaDeCribadosRepositorioTest = 4
+   cumplimiento:integrationTest CU143CribadoDeContraparteTest = 17
+   cumplimiento:integrationTest CU143PactoDeCribadoTest = 5
+   cumplimiento:integrationTest CU143ResolverCribadoTest = 11
+   cumplimiento:integrationTest CribadoDeBeneficiariosRepositorioTest = 5
+   cumplimiento:integrationTest CribadoDePersonasRepositorioTest = 8
+   cumplimiento:integrationTest CribadoDePuntaAPuntaRepositorioTest = 1
+   cumplimiento:test CotejoDeCribadosTest = 21
+   cumplimiento:webTest CribadosControllerWebTest = 17
+   cumplimiento:webTest CribadosDePersonasWebTest = 9
+   cumplimiento:webTest CribadosDecisionWebTest = 5
+   cumplimiento:webTest CribadosRepresentanteWebTest = 5
+   entregas:integrationTest ReservaDelCribadoRepositorioTest = 1
+   identidad:integrationTest PersonasParaCribadoRepositorioTest = 3
+   identidad:webTest PersonasParaCribadoPactoWebTest = 2
+   publicidad:integrationTest CU143PactoDeCribadoTest = 3
+   publicidad:integrationTest CU143RepresentanteYCribadoTest = 10
+## clases *CU143*: 18 · 115 pruebas · 0 fallas · 0 salteadas
+   cumplimiento:integrationTest CU143CribadoDeContraparteTest = 17
+   cumplimiento:integrationTest CU143DecidirCoincidenciaTest = 7
+   cumplimiento:integrationTest CU143MarcaDeListasSimuladasTest = 2
+   cumplimiento:integrationTest CU143PactoDeCribadoTest = 5
+   cumplimiento:integrationTest CU143ResolverCribadoTest = 11
+   publicidad:integrationTest CU143AbrirExpedienteTest = 4
+   publicidad:integrationTest CU143AvisoAntesDelControlTest = 5
+   publicidad:integrationTest CU143CargarExpedienteTest = 9
+   publicidad:integrationTest CU143CoincidenciaPorAclararTest = 6
+   publicidad:integrationTest CU143CoincidenciasTest = 3
+   publicidad:integrationTest CU143DocumentosDelExpedienteTest = 8
+   publicidad:integrationTest CU143FrenoParaElDineroTest = 4
+   publicidad:integrationTest CU143FrenoPorCoincidenciaTest = 6
+   publicidad:integrationTest CU143ListasSimuladasTest = 4
+   publicidad:integrationTest CU143MigracionDeControlesTest = 2
+   publicidad:integrationTest CU143PactoDeCribadoTest = 3
+   publicidad:integrationTest CU143RepresentanteYCribadoTest = 10
+   publicidad:integrationTest CU143ResolverExpedienteTest = 9
+## clases *Barrido*: 28 · 56 pruebas · 0 fallas · 0 salteadas
+   aportes:testBarrido BarridoTest = 2
+   aportes:testBarrido SinImportesEnLogsBarridoTest = 2
+   auditoria:testBarrido BarridoTest = 2
+   comun-mensajeria:testBarrido BarridoTest = 2
+   comun-pruebas:testBarrido MetricasPorInstanciaBarridoTest = 1
+   comun-pruebas:testBarrido PlataformaBarridoTest = 2
+   comun-pruebas:testBarrido SalidasSensiblesBarridoTest = 2
+   comun-pruebas:testBarrido SecretosSinDefaultBarridoTest = 1
+   comun-pruebas:testBarrido SinHilosVirtualesBarridoTest = 3
+   comun-pruebas:testBarrido SpringSinSuperficieVulnerableBarridoTest = 2
+   comun-web:testBarrido BarridoTest = 3
+   conversaciones:testBarrido BarridoTest = 2
+   cumplimiento:testBarrido BarridoTest = 2
+   entregas:testBarrido BarridoTest = 2
+   erp:testBarrido BarridoTest = 2
+   garantia:testBarrido BarridoTest = 2
+   grupos:testBarrido BarridoTest = 2
+   identidad:testBarrido BarridoTest = 3
+   identidad:testBarrido EscritoresDeAccesosBarridoTest = 1
+   inversiones:testBarrido BarridoTest = 2
+   kyc:testBarrido BarridoTest = 2
+   notificaciones:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido BarridoTest = 2
+   nucleo-financiero:testBarrido SinImportesEnLogsBarridoTest = 2
+   organizador:testBarrido BarridoTest = 2
+   publicidad:testBarrido BarridoTest = 2
+   tarifas:testBarrido BarridoTest = 2
+   transparencia:testBarrido BarridoTest = 2

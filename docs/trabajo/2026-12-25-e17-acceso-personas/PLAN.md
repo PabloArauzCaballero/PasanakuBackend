@@ -24,7 +24,7 @@
 
 **CA:** Dada una persona con su correo verificado que olvidó la clave, cuando pide el código y elige una clave nueva, entonces entra con ella, sus otras sesiones se cierran, recibe el aviso y no puede retirar por 24 horas.
 **DoD:** pruebas contra PostgreSQL con el rol `svc_identidad`, app en tres anchos y dos temas, recorrido con servicios reales, revisión de R4.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: las 30 microtareas están hechas; quedan los pasos fuera de la tabla
 
 ### H1.S1 — Servidor, por correo
 
@@ -71,7 +71,7 @@
 
 **CA:** Dado un pedido de alta con una persona menor, una fecha imposible o un nombre vacío, cuando llega al servidor, entonces no se crea nada y se señala el campo.
 **DoD:** pruebas de servicio y de base con rol real.
-**Estado:** EN CURSO (rama `-h5`, #1098: hecho y aprobado por R4; falta el CI)
+**Estado:** A MEDIAS (rama `-h5`, #1098: hecho y aprobado por R4; falta el CI)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -85,20 +85,20 @@
 
 **CA:** Dada una cuenta con intentos fallidos ajenos, cuando su dueña entra desde su dispositivo conocido, entonces entra.
 **DoD:** pruebas de concurrencia con rol real.
-**Estado:** EN CURSO (rama `-h8`; condición 35)
+**Estado:** HECHO (2026-12-30; la condición 35 está en `dev`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | TODO |
-| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | TODO |
-| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | TODO |
-| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | TODO |
+| H3.S1.M1 | Punto de partida | Observado con el servicio real | notas de la sesión, sin publicar el detalle | HECHO (2026-12-30: observado con Kong, identidad y notificaciones reales; [recorrido](evidencia/h3-ingreso-con-intentos-ajenos.txt)) |
+| H3.S1.M2 | Contar por dispositivo conocido y por el resto | El dispositivo conocido tiene su propio conteo | `integrationTest --tests '*IntentosPorDispositivo*'` | HECHO (2026-12-30: Las clases del DoD no existen; los casos están en `CU04FrenoDeIngresoTest`: `doscientosIntentos` (200 intentos ajenos y la dueña entra desde su teléfono conocido), `laDuenaSeEquivoca` (su teléfono cuenta aparte), `recuperarYRevocar` (un teléfono revocado deja de ser conocido); [corrida](evidencia/h3-casos-20261230.txt)) |
+| H3.S1.M3 | Demora creciente y tope por origen | Repartir intentos entre dispositivos u orígenes no da más intentos sobre una cuenta | `integrationTest --tests '*IntentosRepartidos*'` | HECHO (2026-12-30: Las clases del DoD no existen; casos: `CU04FrenoDeIngresoTest.laMismaRed` (cambiar de teléfono o de dirección en la misma red no da intentos), `.laEsperaCrece` (la demora se duplica), `.doscientosIntentos` (repartir entre redes llega al techo de la cuenta), `CU04TopePorOrigenTest` (un origen contra muchas cuentas), `CU04ConcurrenciaTest` (en paralelo); [corrida](evidencia/h3-casos-20261230.txt)) |
+| H3.S1.M4 | Destrabarse con un código | La dueña entra desde un dispositivo nuevo con el código de su correo | `integrationTest --tests '*DestrabarConCodigo*'` | HECHO (2026-12-30: La clase del DoD no existe; caso: `CU04FrenoDeIngresoTest.elPasoMas` (teléfono nuevo: sale el código al correo, código malo no entra, código bueno entra y el teléfono queda conocido). En esa prueba el segundo factor es un doble; el real se vio en el recorrido, pasos 9 a 12; [corrida](evidencia/h3-casos-20261230.txt)) |
 
 ## H4 — Una cuenta suspendida puede pagar su cuota (P1, rama `-h4`)
 
 **CA:** Dada una cuenta suspendida con una cuota pendiente, cuando la paga, entonces queda pagada; y su sesión no puede nada más.
 **DoD:** recorrido con identidad, grupos y aportes reales, antes y después.
-**Estado:** EN CURSO (falta la revisión de R4)
+**Estado:** A MEDIAS (falta la revisión de R4)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|

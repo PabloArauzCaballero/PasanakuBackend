@@ -189,6 +189,21 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo
   ADD CONSTRAINT fk_instrumento_fondeo_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion DROP CONSTRAINT IF EXISTS fk_liberacion_de_devolucion_aprobada_por;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion
+  ADD CONSTRAINT fk_liberacion_de_devolucion_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion DROP CONSTRAINT IF EXISTS fk_liberacion_de_devolucion_pedida_por;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion
+  ADD CONSTRAINT fk_liberacion_de_devolucion_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion DROP CONSTRAINT IF EXISTS fk_liberacion_de_devolucion_solicitud_reverso_id;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion
+  ADD CONSTRAINT fk_liberacion_de_devolucion_solicitud_reverso_id
+  FOREIGN KEY (solicitud_reverso_id) REFERENCES nucleo_financiero.solicitud_reverso (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.movimiento_billetera DROP CONSTRAINT IF EXISTS fk_movimiento_billetera_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.movimiento_billetera
   ADD CONSTRAINT fk_movimiento_billetera_cuenta_billetera_id

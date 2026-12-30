@@ -420,6 +420,7 @@ ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.reporte_regulatorio ALTER COLUMN url_archivo DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN bloqueo_saldo_id DROP NOT NULL;
+ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN hash_respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN preparada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN preparada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.requerimiento_autoridad ALTER COLUMN registrado_por DROP NOT NULL;
@@ -804,6 +805,7 @@ ALTER TABLE identidad.restriccion_usuario ALTER COLUMN motivo_levantamiento DROP
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN referencia_origen_id DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN valor_limite DROP NOT NULL;
 ALTER TABLE identidad.restriccion_usuario ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE identidad.revision_de_acceso ALTER COLUMN observacion DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN clase_catalogo DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_en DROP NOT NULL;
 ALTER TABLE identidad.rol ALTER COLUMN creado_por DROP NOT NULL;
@@ -820,6 +822,9 @@ ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN motivo_resolucion DROP N
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_cambio_rol ALTER COLUMN rol_id DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN motivo_resolucion DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE identidad.solicitud_de_ficha ALTER COLUMN resuelta_por DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN completada_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_en DROP NOT NULL;
 ALTER TABLE identidad.solicitud_recuperacion_acceso ALTER COLUMN decidida_por DROP NOT NULL;
@@ -1052,6 +1057,9 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN socio_comercial_id
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN token_proveedor DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN verificado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion ALTER COLUMN aprobada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion ALTER COLUMN aprobada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.liberacion_de_devolucion ALTER COLUMN usada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.movimiento_contable ALTER COLUMN auxiliar_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.movimiento_custodia ALTER COLUMN movimiento_bancario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN acreditada_en DROP NOT NULL;
@@ -1185,6 +1193,8 @@ ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_decision DROP NOT NU
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_motivo DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_responder_hasta DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_respondido_en DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_respuesta DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN reclamo_terminado_en DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
 ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN sucursal_socio_id DROP NOT NULL;

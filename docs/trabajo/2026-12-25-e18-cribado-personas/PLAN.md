@@ -112,7 +112,7 @@
 
 ### H3.S2 — Primera vuelta de revisión (R1, R4 y la orquestadora)
 **CA:** nada delata la causa, nadie decide sobre lo suyo y el control no frena a quien no corresponde. **DoD:** pruebas de cada fila.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS: falta M15
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@
 | H3.S2.M9 | Candados en un solo orden | Dos corridas a la vez no se traban | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
 | H3.S2.M11 | Un caso propio no deja hueco | Los conteos y la numeración que ve esa persona no delatan que falta uno; el caso queda asignado a otra y visible para el Oficial, y si es el Oficial, para su reemplazo o Dirección | prueba del listado con y sin caso propio → verde | HECHO |
 | H3.S2.M10 | Causa común, lado que consume | `nucleo-financiero` y `entregas` suman el origen `identidad`: puede si ninguno lo impide, con el mismo rechazo; el plazo avisa solo si cambia el total | `integrationTest --tests '*Salidas*' --tests '*Plazos*' --tests '*TurnoRetenido*'` y `contractTest` → verde | HECHO |
-| H3.S2.M15 | Causa común, de punta a punta | La medida de CU-134 y la 107 salen de `identidad` por ese aviso; ni el perfil ni los tiempos las distinguen | prueba de R4 sobre las tres causas, con lo de E17 (-h9) | TODO |
+| H3.S2.M15 | Causa común, de punta a punta | La medida de CU-134 y la 107 salen de `identidad` por ese aviso; ni el perfil ni los tiempos las distinguen | prueba de R4 sobre las tres causas, con lo de E17 (-h9) | A MEDIAS · 2026-12-30: andan CU-134 y el cribado (`CuentasRestringidasRepositorioTest`, `SalidasPorOrigenRepositorioTest.losDos`: mismo código y mensaje); falta la 107 (diligencia vencida), que `identidad` no emite, y la prueba de R4 sobre las tres |
 | H3.S2.M16 | Nadie que ya opera se toma por un alta al encender | Con el control apagado se anota igual a quien se aprueba, sin frenarlo; y no se puede encender si `kyc` no informa la primera aprobación | `:servicios:cumplimiento:{test,integrationTest} --tests '*GuardiaDelControl*' '*PrimerRecorrido*'` → verde | HECHO |
 | H3.S2.M17 | Las alarmas de Cumplimiento son reservadas | ALR-07, 08, 40 y 42 van a la Oficialía y escalan a la Jefatura de cumplimiento, a nadie más | `*AlarmasContrato*` y `ensayo_alarmas.sh` → verde | HECHO |
 | H3.S2.M12 | Subir de nivel a quien está en revisión (CU-02) | Quien opera recibe lo mismo que con cualquier diligencia que espera; el pedido queda guardado y no se completa | `:servicios:cumplimiento:integrationTest --tests '*CU02EnRevision*'` → verde | HECHO |

@@ -1,4 +1,4 @@
-> **AVANCE: 38 / 40 — 95 %.**
+> **AVANCE: 40 / 40 — 100 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
@@ -25,14 +25,16 @@
 | H8.S1.M10 | ALR-11 mira cada par evento y consumidor: ve la devolución que no llegó a las billeteras y lo que pidieron los socios. «Sin medición» va en gris | `AlarmasDeDineroContratoTest`; `AlarmaDineroSinAsentarRepositorioTest` con base real, que falla con la función anterior; Grafana real | PASS |
 
 ## A medias
-### H4.S1.M5 — El acto en `identidad` y encender los cambios
-- **Qué anda:** `identidad` firma el acto y solo ese para `aportaya-notificaciones`; la evidencia pasa por el verificador de referencia del
-  consumidor (prueba de contrato) y la pantalla ofrece los cambios.
-- **Qué falta exactamente:** repetir el ciclo por HTTP, dos personas y sin dobles, con las versiones de hoy de los dos servicios.
+ninguna
 
 ## Pendiente
 **H8.S1.M8 — BLOQUEADO:** el correo de las críticas contra `identidad` real. Lo destraba la operación `POST /interno/avisos/superusuarios` (E13). Mientras
 tanto nace apagado y las críticas llegan solo a la campana.
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+H4.S1.M5 y H8.S1.M8 contra la pila local completa: [`evidencia/ciclo-real-20261230.txt`](./evidencia/ciclo-real-20261230.txt).
+No cubierto: el correo no llegó a un buzón real (proveedor simulado). En un servidor hacen falta `GMAIL_ENABLED=true`,
+`ALARMAS_CORREO_HABILITADO=true` y el despachador de envíos prendido; lo hace quien opera TEST.
 
 ## Evidencia
 ```text

@@ -83,6 +83,15 @@ class VinculosPorHttpTest {
     }
 
     @Test
+    @DisplayName("limite · si falta la declaracion no es «ajena» ni «parte»: tiene su propio estado")
+    void faltaDeclaracion() {
+        contesta(SOCIO, PERSONA, ",\"vinculado\":true,\"faltaDeclaracion\":true");
+        assertThat(preguntar()).isEqualTo(Vinculo.FALTA_DECLARACION);
+        contesta(SOCIO, PERSONA, ",\"vinculado\":false,\"faltaDeclaracion\":null");
+        assertThat(preguntar()).isEqualTo(Vinculo.AJENA);
+    }
+
+    @Test
     @DisplayName("invalido · otra persona, otro negocio, sin decir si hay vinculo, 404, 500 o lento: nunca «ajena»")
     void noSeSabe() {
         contesta(SOCIO, UUID.randomUUID(), ",\"vinculado\":false");

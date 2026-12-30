@@ -45,10 +45,10 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ## H1 — Contrato publicado para E2
 **CA:** Dado E2 sin el servidor, cuando lee la rama, entonces tiene rutas, campos y códigos para retiro, simulación y QR.
-**DoD:** contrato válido + clientes generados. **Estado:** TODO
+**DoD:** contrato válido + clientes generados. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Contrato OpenAPI
-**CA:** aditivo sobre 2.1.0. **DoD:** compila la interfaz generada. **Estado:** TODO
+**CA:** aditivo sobre 2.1.0. **DoD:** compila la interfaz generada. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `nucleo-financiero.yaml` 2.2.0 y `entregas.yaml` 5.2.0 | Solo agrega | `./gradlew :servicios:nucleo-financiero:compileJava` → exit 0 | HECHO (exit 0; 2.2.0 y 5.2.0) |
@@ -56,10 +56,10 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ## H2 — Retiro de punta a punta
 **CA:** Dada una cuenta de cobro verificada y fuera de enfriamiento, cuando la persona retira con evidencia ligada, entonces el saldo se retiene, la orden sale sola al proveedor y termina PAGADA (con asiento) o RECHAZADA (saldo devuelto).
-**DoD:** integración con PostgreSQL real y rol real + regresión CU11. **Estado:** TODO
+**DoD:** integración con PostgreSQL real y rol real + regresión CU11. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H2.S1 — Destino y segundo factor
-**CA:** Solo la cuenta propia, verificada y pasada su espera. **DoD:** tests dirigidos. **Estado:** TODO
+**CA:** Solo la cuenta propia, verificada y pasada su espera. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | `entregas` informa `moneda` en «mi cuenta» | El campo viaja | `:servicios:entregas:webTest --tests '*CuentaDeCobro*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
@@ -68,7 +68,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H2.S1.M4 | `entregas` responde «mi cuenta» con su rol real `svc_entregas` | La propia sí, la ajena no | `:servicios:entregas:integrationTest --tests '*CU18MiCuentaConRolReal*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
 
 ### H2.S2 — Despacho y resolución
-**CA:** Ninguna orden queda retenida sin quien la mueva. **DoD:** tests dirigidos. **Estado:** TODO
+**CA:** Ninguna orden queda retenida sin quien la mueva. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | Trabajo que despacha AUTORIZADA y resuelve EN_PROCESO | Repetirlo no paga dos veces | `--tests '*CU11Despacho*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
@@ -77,7 +77,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H2.S2.M4 | La persona lista y ve sus retiros | Ajeno → 404 | `webTest --tests '*MisRetiros*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
 
 ### H2.S3 — Asiento y reversa
-**CA:** debe = haber y la reversa deja las cuentas en 0. **DoD:** evidencia 91.6. **Estado:** TODO
+**CA:** debe = haber y la reversa deja las cuentas en 0. **DoD:** evidencia 91.6. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S3.M1 | Asiento del retiro de la persona en la misma transacción del pago | D saldo usuarios / H custodia + ingresos | `--tests '*CU11RetiroDePuntaAPunta*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
@@ -85,10 +85,10 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ## H3 — Simulación solo de prueba
 **CA:** Con flag y perfil de prueba se resuelve un desembolso; en producción el proceso no arranca con el flag.
-**DoD:** arranque por perfil. **Estado:** TODO
+**DoD:** arranque por perfil. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H3.S1 — Doble del desembolso
-**CA:** El doble solo contesta como proveedor. **DoD:** tests dirigidos. **Estado:** TODO
+**CA:** El doble solo contesta como proveedor. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Doble `RETIRO_DESEMBOLSO_MODO=prueba` y ruta `/pagos-de-prueba/retiros/{id}/desembolso` | PAGADO, RECHAZADO; ajeno 404 | `--tests '*CU11RetiroDePuntaAPunta*'` y `webTest --tests '*PagosDePrueba*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
@@ -96,10 +96,10 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ## H4 — Pago inmediato a un negocio por QR
 **CA:** Dado el QR de un negocio ACTIVO, cuando una persona paga, entonces el negocio tiene el saldo al instante, una sola vez y con asiento.
-**DoD:** integración + rol real. **Estado:** TODO
+**DoD:** integración + rol real. **Estado:** A MEDIAS (2026-12-30): H4.S1 hecha; de H4.S2 queda M6 a medias
 
 ### H4.S1 — QR
-**CA:** El QR interno funciona con el rol real. **DoD:** tests dirigidos. **Estado:** TODO
+**CA:** El QR interno funciona con el rol real. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Arreglar D7: QR entre personas con el rol real | Emitir, leer y pagar PASS como `svc_nucleo_financiero` | `--tests '*CU12PagoPorQrRechazado*'` PASS | HECHO (`evidencia/regresion-1.txt`) |
@@ -110,7 +110,7 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 
 ### H4.S2 — Confirmación propia para cada acto (PR 2)
 **CA:** Dada una persona, cuando transfiere o compra sin su segundo factor, entonces no se mueve ni se aparta saldo; y la confirmación de un acto no sirve para otro.
-**DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** EN CURSO
+**DoD:** matriz de cruce entre los cuatro propósitos con el rol real. **Estado:** A MEDIAS (2026-12-30): todas las filas hechas menos M6 (a medias, ver su nota); M12 descartada por el dueño
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H4.S2.M1 | identidad firma `PAGO_QR`, `TRANSFERENCIA` y `COMPRA` (2.7.0) | Cada uno con su huella del pacto; sin ligadura AP-CU04-12 | `:servicios:identidad:integrationTest --tests '*CU04StepUp*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
@@ -119,34 +119,34 @@ No verificado: el texto completo de EMVCo y del conjunto de códigos externos de
 | H4.S2.M4 | Cruce de los cuatro actos | Solo pasa la evidencia propia | `integrationTest --tests '*CU12ConfirmacionCruzada*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
 | H4.S2.M5 | Interruptores de convivencia: encendidos por omisión, apagados solo en TEST desplegado, con aviso al arrancar y métrica; en producción impiden arrancar | Contexto no levanta en producción | `integrationTest --tests '*ArranqueSimulaciones*'` PASS; con los nombres de variable del compose, `*CU13ConvivenciaSinConfirmar*` PASS | HECHO (`evidencia/regresion-4.txt`) |
 | H4.S2.M8 | AP-CU04-11 informa desde cuándo se puede volver a confirmar (`detalle.habilitadoDesde`) | La persona recibe la fecha, con el rol real | `:servicios:identidad:integrationTest --tests '*CU04StepUpDePersonaConRolReal*'` PASS | HECHO (`evidencia/regresion-4.txt`) |
-| H4.S2.M9 | Comisión cero del pago por QR, explícita en la configuración (decisión del usuario) | Con una tarifa cargada para la tienda, el QR sigue en cero | `integrationTest --tests '*CU12PagoANegocioPorQr*'` PASS | TODO: PR siguiente |
-| H4.S2.M10 | Cotizar retiro y recarga con los nombres del catálogo de `tarifas` (hallazgo de T2) | Con una tarifa cargada en el catálogo, se cobra | `integrationTest --tests '*ContraTarifasReal*'` PASS | TODO: PR siguiente |
-| H4.S2.M11 | 24 horas de espera para una cuenta nueva (decisión del usuario): unidad, borde y cómo se carga | 23:59 rechaza, 24:00 deja, y el rechazo dice desde cuándo | `:servicios:nucleo-financiero:integrationTest --tests '*CU11RetiroRechazado*'` PASS | TODO: PR siguiente |
-| H4.S2.M12 | Segunda confirmación al pagar una cuota con saldo (`PAGO_CUOTA`, decisión del usuario) | Sin ella no se mueve saldo | pruebas de `aportes` e identidad | TODO: PR siguiente |
+| H4.S2.M9 | Comisión cero del pago por QR, explícita en la configuración (decisión del usuario) | Con una tarifa cargada para la tienda, el QR sigue en cero | `integrationTest --tests '*CU12PagoANegocioPorQr*'` PASS | HECHO (2026-12-30, plata-hecha): `:servicios:nucleo-financiero:integrationTest` `CU12PagoANegocioPorQrTest` 5/5: con tarifa cargada la comisión en el local es cero. `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU12PagoANegocioPorQrTest.java:84`. Entró con `417ba10459` (PR #1208). Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H4.S2.M10 | Cotizar retiro y recarga con los nombres del catálogo de `tarifas` (hallazgo de T2) | Con una tarifa cargada en el catálogo, se cobra | `integrationTest --tests '*ContraTarifasReal*'` PASS | HECHO (2026-12-30, plata-hecha): `:servicios:nucleo-financiero:integrationTest` `*ContraTarifasReal*` 9/9 con la `tarifas` real y `RETIRO_EJECUTADO`; recarga con `RECARGA_ACREDITADA` en `CotizadorPorHttpTest` (con doble). `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU12ContraTarifasRealTest.java:51`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H4.S2.M11 | 24 horas de espera para una cuenta nueva (decisión del usuario): unidad, borde y cómo se carga | 23:59 rechaza, 24:00 deja, y el rechazo dice desde cuándo | `:servicios:nucleo-financiero:integrationTest --tests '*CU11RetiroRechazado*'` PASS | HECHO (2026-12-30, plata-hecha): `CU11RetiroRechazadoTest` 10/10 (el rechazo dice desde cuándo), `EnfriamientoDeCuentasPorRegistroTest` 4/4 (1 día = 24 h) y el borde 23:59 / 24:00, agregado hoy: `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/dominio/EsperaDeCuentaNuevaTest.java:23`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H4.S2.M12 | Segunda confirmación al pagar una cuota con saldo (`PAGO_CUOTA`, decisión del usuario) | Sin ella no se mueve saldo | pruebas de `aportes` e identidad | DESCARTADO (decisión del dueño, 2026-12-30): pagar una cuota con saldo no pide una segunda confirmación. No pide código. |
 | H4.S2.M6 | Encender los dos interruptores en TEST: la omisión de `docker-compose.coolify.yml` pasa a `true` | Los dos en `true` en el compose desplegado | `python3 scripts/generar_compose.py --coolify` sin diff | HECHO el 2026-12-30: las dos omisiones del compose en `true` (`scripts/generar_compose.py`), regenerado sin diff (`evidencia/h4s2m6.txt`); TEST ya corría en `true` |
 | H4.S2.M7 | El correo del código dice qué se autoriza | Un texto por operación, sin cuenta ni importe | `:servicios:identidad:test --tests '*PlantillaCorreo*'` PASS | HECHO (`docs/trabajo/2026-12-27-cierre-dinero/evidencia/m7-correo.txt`) |
 | H4.S2.M18 | Transferir: distinguir «no se pudo comprobar» de «no existe», rechazar transferirse a una misma y mensajes claros para importe cero o texto inválido (P2 de A1) | Cada caso con su mensaje | servidor: `*ResolverDestino*` (plan e1-transferir-claro); app: `flutter test test/widget/pantalla_transferir_test.dart` PASS | HECHO (`docs/trabajo/2026-12-27-cierre-dinero/evidencia/m6-transferir.txt`) |
 
 ## H5 — Libro de asientos para operadores
 **CA:** Un operador con permiso filtra por operación, fecha y cuenta, pagina sin repetir y su lectura queda registrada.
-**DoD:** integración + matriz negativa. **Estado:** TODO
+**DoD:** integración + matriz negativa. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H5.S1 — Consulta
-**CA:** solo lectura, paginada. **DoD:** tests dirigidos. **Estado:** TODO
+**CA:** solo lectura, paginada. **DoD:** tests dirigidos. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | `GET /contabilidad/asientos` y `/{id}` con rastro de lectura | Páginas disjuntas; sin permiso 403 | `--tests '*LibroDeAsientos*'` PASS | HECHO (`evidencia/regresion-2.txt`) |
 
 ## H6 — Regresión y entrega
-**CA:** nada de lo existente se rompe. **DoD:** gates. **Estado:** TODO
+**CA:** nada de lo existente se rompe. **DoD:** gates. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H6.S1 — Gates
-**CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
+**CA:** verde. **DoD:** salidas pegadas. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Regresión de `nucleo-financiero` y `entregas` | 0 fallos | `check`, `test`, `webTest`, `integrationTest` | HECHO (`evidencia/regresion-2.txt`) |
-| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | A MEDIAS: al día gateway, compose, postman, catálogos, simulado, flujos y clientes Dart; 32 esquemas de eventos con deriva que ya estaban en `dev` |
-| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | A MEDIAS: PR 1 y PR 2 abiertos; faltan los de M9 a M12 y M6 |
+| H6.S1.M2 | Generados al día (gateway, compose, postman, catálogos, flujos) | sin deriva | scripts `--verificar` | HECHO (2026-12-30, plata-hecha): `registrar_esquemas.py extraer --verificar`: 312 en el código, 312 en disco, 0 con deriva; `scripts/regenerar.sh`: sin cambios. `scripts/regenerar.sh:1`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
+| H6.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL del PR | HECHO (2026-12-30, plata-hecha): PR #1162 fusionado, `9ab76f4d8c` en `dev` (ancestro de `origin/dev`, comprobado con git). PR #1036 (`8fda1af6e8`) y #1162; M9 a M11 entraron con `417ba10459`. Lo de M6 sigue en su fila. |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

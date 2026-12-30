@@ -27,9 +27,15 @@ class RescateSinCorreoRepositorioTest extends BaseDeAccesoDeOperador {
 
     @BeforeEach
     void roles() {
+        // La base se comparte entre clases: otra pudo crear el rol antes, sin marca de fabrica. Se deja como el
+        // catalogo.
         for (String rol : new String[] {"SUPER_ADMIN", "ADMIN_PLATAFORMA"}) {
             siembra.execute(
-                    "INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema) VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true) ON CONFLICT (codigo) DO NOTHING",
+                    """
+                    INSERT INTO identidad.rol (id, codigo, nombre, ambito, departamento, es_sistema)
+                    VALUES (gen_random_uuid(), ?, ?, 'GLOBAL', 'SISTEMAS', true)
+                    ON CONFLICT (codigo) DO UPDATE SET es_sistema = true, retirado_en = NULL
+                    """,
                     rol,
                     rol);
         }

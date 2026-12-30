@@ -1,0 +1,10 @@
+2026-12-30 · H3.S1.M2 a M4 · rama claude/cien-roles-20261230 · PostgreSQL 16, roles svc_*.
+
+identidad completo: test 385 · integrationTest 879 · webTest 302 · contractTest 26 · fallos 0 · saltados 0
+integrationTest '*CU04TopePorOrigen*' '*CU04Freno*' '*CU04Concurrencia*'   14 pruebas, 0 fallos
+  CU04FrenoDeIngresoTest   telefono conocido aparte (doscientosIntentos, laDuenaSeEquivoca), demora que se duplica (laEsperaCrece),
+                           cambiar de telefono o de direccion en la misma red no da intentos (laMismaRed), techo por persona y
+                           entrada desde un telefono nuevo con el codigo de su correo (elPasoMas)
+  CU04TopePorOrigenTest    NUEVO: 100 fallos de un origen contra cuentas distintas frenan la siguiente; el telefono conocido y
+                           otra red entran; pasada la hora se vuelve
+No cubierto: el tope por origen con Kong delante y con muchas personas detras de una misma direccion.

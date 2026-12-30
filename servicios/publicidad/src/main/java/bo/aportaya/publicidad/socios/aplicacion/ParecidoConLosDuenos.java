@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.socios.aplicacion;
 
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.DocumentosEnKyc;
+import bo.aportaya.publicidad.socios.dominio.DocumentosEnKyc.Comparacion;
 import bo.aportaya.publicidad.socios.dominio.NombreDePersona;
 import bo.aportaya.publicidad.socios.infraestructura.PartesDeclaradasRepositorio.Dueno;
 import jakarta.annotation.PreDestroy;
@@ -57,28 +58,35 @@ public class ParecidoConLosDuenos {
         hilos.shutdown();
     }
 
+    /** Si es uno de los duenos, y si ademas quedo algun documento suyo sin poder comparar. */
+    public record Cotejado(boolean coincide, boolean sinDocumento) {}
+
     public boolean es(UUID usuarioId, List<Dueno> duenos) {
-        if (duenos.isEmpty()) {
-            return false;
-        }
+        return !duenos.isEmpty() && cotejar(usuarioId, duenos).coincide();
+    }
+
+    /** Sin duenos declarados igual pregunta a kyc: hace falta saber si la persona tiene un documento que comparar. */
+    public Cotejado cotejar(UUID usuarioId, List<Dueno> duenos) {
         var documentos = duenos.stream().map(Dueno::documento).distinct().toList();
         long limite = System.nanoTime() + plazo.toNanos();
-        var porDocumento = aparte(() -> kyc.comparar(usuarioId, documentos)
-                .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida)
-                .coincide());
-        var porNombre = aparte(() -> mismoNombre(usuarioId, duenos));
-        Boolean documento = esperar(porDocumento, limite);
-        if (Boolean.TRUE.equals(documento)) {
-            return true;
+        var porDocumento =
+                aparte(() -> kyc.comparar(usuarioId, documentos).orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida));
+        var porNombre = duenos.isEmpty()
+                ? CompletableFuture.completedFuture(false)
+                : aparte(() -> mismoNombre(usuarioId, duenos));
+        var documento = esperar(porDocumento, limite);
+        if (documento != null && documento.coincide()) {
+            return new Cotejado(true, false);
         }
         Boolean nombre = esperar(porNombre, limite);
+        boolean sinDocumento = documento == Comparacion.SIN_COMPARAR;
         if (Boolean.TRUE.equals(nombre)) {
-            return true;
+            return new Cotejado(true, sinDocumento);
         }
         if (documento == null || nombre == null) {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }
-        return false;
+        return new Cotejado(false, sinDocumento);
     }
 
     /** Si identidad no conoce a la persona no hay con que comparar: es lo mismo que no haber respondido. */
@@ -95,9 +103,9 @@ public class ParecidoConLosDuenos {
     }
 
     /** Con la traza de quien llama, para que la bitacora del cliente se pueda cruzar. */
-    private CompletableFuture<Boolean> aparte(Supplier<Boolean> pregunta) {
+    private <T> CompletableFuture<T> aparte(Supplier<T> pregunta) {
         Map<String, String> traza = MDC.getCopyOfContextMap();
-        Supplier<Boolean> conTraza = () -> {
+        Supplier<T> conTraza = () -> {
             if (traza != null) {
                 MDC.setContextMap(traza);
             }
@@ -115,7 +123,7 @@ public class ParecidoConLosDuenos {
     }
 
     /** Nulo si no contesto a tiempo o fallo. */
-    private static Boolean esperar(CompletableFuture<Boolean> pregunta, long limite) {
+    private static <T> T esperar(CompletableFuture<T> pregunta, long limite) {
         try {
             return pregunta.completeOnTimeout(null, Math.max(0, limite - System.nanoTime()), TimeUnit.NANOSECONDS)
                     .join();

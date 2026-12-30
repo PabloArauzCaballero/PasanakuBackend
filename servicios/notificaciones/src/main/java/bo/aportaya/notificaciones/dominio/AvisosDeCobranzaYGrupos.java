@@ -27,6 +27,8 @@ final class AvisosDeCobranzaYGrupos {
             // Regulatorio
             hecho("RECLAMO_RECIBIDO", "Recibimos tu reclamo", "Mirá el plazo de respuesta en la app.", BANDEJA),
             hecho("RECLAMO_RESUELTO", "Respondimos tu reclamo", "Leé la respuesta en la app.", BANDEJA),
+            hecho("RECLAMO_PRORROGADO", "Novedades de tu reclamo", "Mirá la fecha nueva en la app.", BANDEJA),
+            hecho("RECLAMO_INSTANCIA_RESUELTA", "Se resolvió tu reclamo", "Mirá cómo seguir en la app.", BANDEJA),
             hecho("DOCUMENTOS_FALTANTES", "Nos falta un documento tuyo", "Mirá cuál en la app.", PERFIL),
             hecho("SANCION_REVOCADA", "Aceptamos lo que nos pediste", "Mirá el detalle en la app.", BANDEJA),
             hecho("SANCION_CONFIRMADA", "Respondimos lo que nos pediste", "Mirá el detalle en la app.", AYUDA),

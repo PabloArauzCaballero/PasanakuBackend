@@ -17,10 +17,10 @@
 
 ## H1 — No se sale debiendo una cuota vencida
 **CA:** Dada una persona con una cuota vencida, cuando pide irse por cualquier camino, entonces se rechaza con el importe y sigue adentro.
-**DoD:** pruebas con PostgreSQL y rol real. **Estado:** A MEDIAS (falta el PR)
+**DoD:** pruebas con PostgreSQL y rol real. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — Servidor
-**CA:** el del hito. **DoD:** las filas. **Estado:** A MEDIAS (falta el PR)
+**CA:** el del hito. **DoD:** las filas. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `aportes` informa lo vencido por fecha, también en gracia | Vence hoy: no; venció ayer: sí | `*CU21CuotasDelRetirado*` | HECHO |
@@ -29,11 +29,11 @@
 | H1.S1.M4 | El traspaso tampoco la saltea | Rechazo de CU-64 por mora | `*TraspasoKycDelEntranteWebTest*` | HECHO |
 | H1.S1.M5 | Un camino nuevo que saque a alguien hace fallar una prueba | Lista cerrada de quienes escriben una salida | `test --tests '*SalidasDelGrupo*'` | HECHO |
 | H1.S1.M7 | Antes de pedirlo, la persona ve cuánto se le devolvería y desde cuándo (pedido de la orquestadora) | La misma cuenta que el pedido; no escribe; nadie ve la ajena | `*CU65RetiroConCuotaVencida*`, `*GruposRetiroWebTest*` | HECHO |
-| H1.S1.M6 | Regresión, controles y PR | 0 fallos | suites y URL | A MEDIAS: regresión y controles en verde; falta abrir el PR, que espera turno |
+| H1.S1.M6 | Regresión, controles y PR | 0 fallos | suites y URL | HECHO (2026-12-30, plata-hecha): PR #1162 fusionado, `9ab76f4d8c` en `dev` (ancestro de `origin/dev`, comprobado con git). Regresión de hoy: backend completo, `verificar_*.py` en verde. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## H2 — Cada cuota se devuelve una sola vez (P1 de R1)
 **CA:** Dada una cuota de quien se fue, cuando se reembolsa, se reversa y termina el grupo, en cualquier orden o a la vez, entonces la
-persona recibe a lo sumo lo que aportó. **DoD:** pruebas con PostgreSQL y rol real, regla en la base. **Estado:** A MEDIAS (falta la revisión)
+persona recibe a lo sumo lo que aportó. **DoD:** pruebas con PostgreSQL y rol real, regla en la base. **Estado:** HECHO (2026-12-30, plata-hecha)
 ### H2.S1 — Núcleo y aportes
 **CA:** el del hito. **DoD:** las filas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
@@ -47,7 +47,7 @@ persona recibe a lo sumo lo que aportó. **DoD:** pruebas con PostgreSQL y rol r
 ## H3 — Al cerrar el grupo, todo cuadra o se ve (P1 de R2 y R1, condición 135)
 **CA:** Dado cualquier orden de pagos, débitos, retiros, reembolsos, reversos y cierre, también a la vez, cuando el grupo termina,
 entonces cada persona recibe lo que le toca, el grupo queda en cero y lo que no cuadre lo ve Tesorería.
-**DoD:** historias al azar contra PostgreSQL y rol real. **Estado:** A MEDIAS (falta la revisión)
+**DoD:** historias al azar contra PostgreSQL y rol real. **Estado:** HECHO (2026-12-30, plata-hecha)
 ### H3.S1 — Un solo lugar para lo devuelto y un cierre que se retoma
 **CA:** el del hito. **DoD:** las filas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
@@ -66,7 +66,7 @@ entonces cada persona recibe lo que le toca, el grupo queda en cero y lo que no 
 ## H4 — Un reembolso solo pedido no frena la reversa (condición 172)
 **CA:** Dado un pago con un reembolso, cuando un operador reversa ese pago en cualquier orden o a la vez, entonces la plata vuelve una sola
 vez, la cuota queda pendiente si volvió, y nadie pierde por un reembolso que solo estaba pedido.
-**DoD:** pruebas con PostgreSQL, en los dos servicios, que fallan sin el arreglo. **Estado:** A MEDIAS (falta la revisión)
+**DoD:** pruebas con PostgreSQL, en los dos servicios, que fallan sin el arreglo. **Estado:** HECHO (2026-12-30, plata-hecha)
 ### H4.S1 — Solo cuenta como devuelto lo que se devolvió
 **CA:** el del hito. **DoD:** las filas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |

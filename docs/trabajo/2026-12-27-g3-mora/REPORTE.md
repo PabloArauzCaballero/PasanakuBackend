@@ -1,4 +1,4 @@
-> **AVANCE: 25 / 26 — 96 %.**
+> **AVANCE: 26 / 26 — 100 %.**
 
 # Reporte — Mora, tope del recargo por grupo y grupo perfecto
 

@@ -9,6 +9,8 @@ import { PantallaAccesos } from './pantalla-accesos'
 
 export const GW_ACCESOS = 'http://gw/api/v1'
 export const URL_INFORME = `${GW_ACCESOS}/usuarios-internos/accesos/informe`
+export const URL_REVISIONES = `${GW_ACCESOS}/usuarios-internos/accesos/revisiones`
+export const URL_FICHAS = `${GW_ACCESOS}/usuarios-internos/fichas-pendientes`
 export const URL_REVOCAR = `${GW_ACCESOS}/usuarios-internos/asignaciones/0a000000-0000-4000-8000-000000000001/revocacion`
 export function paginaDePrueba(seccion: SeccionDeAccesos, pagina = 1, total = 1): PaginaDeAccesos {
   return {
@@ -26,6 +28,9 @@ export function montarAccesos(permisos: string[] = ['ACCESOS_ADMINISTRAR']) {
   const http = TestBed.inject(HttpTestingController)
   const fixture = TestBed.createComponent(PantallaAccesos)
   fixture.detectChanges()
+  // La constancia de revisión pide lo suyo al montar; cada prueba de la tabla la da por vacía.
+  http.expectOne(URL_REVISIONES).flush({ items: [] })
+  for (const pedido of http.match(URL_FICHAS)) pedido.flush({ sinFicha: [], pendientes: [] })
   return { http, fixture }
 }
 

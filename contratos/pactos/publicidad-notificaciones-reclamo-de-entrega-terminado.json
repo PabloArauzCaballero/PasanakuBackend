@@ -1,0 +1,31 @@
+{
+  "productor": "publicidad",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-30",
+  "descripcion": "Como termino el reclamo. Productor verificado por las pruebas de CU162 contra el esquema del evento.",
+  "topico": "aportaya.publicidad.reclamo_de_entrega_terminado",
+  "tipo": "publicidad.reclamo_de_entrega_terminado",
+  "agregado": "reclamo_de_entrega",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "consumidorExige": [
+    "clienteId",
+    "compraId",
+    "destinatariosDelNegocio",
+    "resultado"
+  ],
+  "ejemplo": {
+    "reclamoId": "ea000000-0000-4000-8000-000000000331",
+    "compraId": "ea000000-0000-4000-8000-000000000332",
+    "clienteId": "ea000000-0000-4000-8000-000000000333",
+    "destinatariosDelNegocio": [
+      "ea000000-0000-4000-8000-000000000334",
+      "ea000000-0000-4000-8000-000000000335"
+    ],
+    "resultado": "A_FAVOR_DEL_CLIENTE",
+    "ocurridoEn": "2026-12-28T12:00:00Z"
+  }
+}

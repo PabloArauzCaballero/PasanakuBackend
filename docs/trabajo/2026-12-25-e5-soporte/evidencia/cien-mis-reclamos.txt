@@ -1,0 +1,5 @@
+2026-12-30 · rama claude/cien-compras-20261230
+$ flutter test test/widget/soporte/mis_reclamos_test.dart test/unidad/acceso_a_rutas_test.dart
+00:02 +20: All tests passed!
+$ gradlew :servicios:cumplimiento:integrationTest --tests '*CU52MisReclamos*'   -> tests 3 fail 0 err 0
+$ gradlew :servicios:cumplimiento:webTest --tests '*ReclamoPropio*'             -> tests 6 fail 0 err 0

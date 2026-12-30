@@ -127,6 +127,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
 
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<SalidaEndpointsDelDia> listarEndpointsDelDia(Integer limite) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "endpoints-del-dia");
         var salida = endpointsDelDia.consultar(limite == null ? 25 : limite);
@@ -136,6 +137,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** operacion/estado · la salud de cada servicio, preguntada ahora (o hace menos de 10 s). */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<SalidaSaludDeServicios> consultarSaludDeServicios() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "salud-de-servicios");
         var salida = saludDeServicios.consultar();
@@ -157,6 +159,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** sistemas/servicios · the card of one service from the generated catalogue, with its health, SLO and incidents. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<FichaDeServicio> obtenerFichaDeServicio(String id) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "ficha-de-servicio");
         return fichaDeServicio
@@ -176,6 +179,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     @Deprecated(since = "2026-10-21")
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<CatalogoDeDatos> obtenerCatalogoDeDatos() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "catalogo-de-datos");
         try {
@@ -193,6 +197,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** Sistemas › Outbox: lo que cada relevo publica en Prometheus. Traduce y delega. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<SalidaOutboxPorServicio> consultarOutboxPorServicio() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "operacion/outbox");
         var salida = outbox.consultar();
@@ -202,6 +207,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** Sistemas › Incidentes: una pagina de auditoria.incidente_operativo. Traduce y delega. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<PaginaDeIncidentesOperativos> listarIncidentesOperativos(
             EstadoDeIncidenteOperativo estado,
             SeveridadDeIncidenteOperativo severidad,
@@ -220,6 +226,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** Catalogo de datos · H2 — las cifras, los esquemas y los modulos, sin una columna. Traduce y delega. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<ResumenDelCatalogo> obtenerResumenDelCatalogo() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "catalogo-de-datos/resumen");
         return ResponseEntity.ok(MapeoDeCatalogo.aContrato(catalogo.resumen(sesion.actual())));
@@ -228,6 +235,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** Catalogo de datos · H2 — una pagina de la lista, filtrada en el servidor. Traduce y delega. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<PaginaDeTablasDelCatalogo> listarTablasDelCatalogo(
             String q,
             String esquema,
@@ -255,6 +263,7 @@ public class IndicadoresController extends RutasDeArchivoDeTablero {
     /** Catalogo de datos · H2 — la ficha de una tabla con su gobierno y sus revisiones; 404 si no esta. */
     @Override
     @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo("LECTURA_GENERAL")
     public ResponseEntity<TablaDelCatalogo> obtenerTablaDelCatalogo(String esquema, String tabla) {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "catalogo-de-datos/" + esquema + "." + tabla);
         return catalogo.tabla(esquema, tabla, sesion.actual())

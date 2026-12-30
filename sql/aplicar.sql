@@ -43,6 +43,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/rol.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
 \ir 10_tablas/01_identidad_usuarios/excepcion_segregacion.sql
+\ir 10_tablas/01_identidad_usuarios/solicitud_de_ficha.sql
+\ir 10_tablas/01_identidad_usuarios/revision_de_acceso.sql
 \ir 10_tablas/01_identidad_usuarios/decision_de_acceso.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
@@ -288,6 +290,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/retencion_saldo.sql
 \ir 10_tablas/10_billetera_custodia/reverso_transaccion.sql
 \ir 10_tablas/10_billetera_custodia/solicitud_reverso.sql
+\ir 10_tablas/10_billetera_custodia/liberacion_de_devolucion.sql
 \ir 10_tablas/10_billetera_custodia/acto_de_restitucion.sql
 \ir 10_tablas/10_billetera_custodia/aviso_de_restitucion.sql
 \ir 10_tablas/10_billetera_custodia/cuota_de_restitucion.sql
@@ -477,6 +480,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/14_publicidad_campanas/sucursal_usuario_socio.sql
 \ir 10_tablas/14_publicidad_campanas/beneficiario_final_socio.sql
 \ir 10_tablas/14_publicidad_campanas/representante_legal_anterior.sql
+\ir 10_tablas/14_publicidad_campanas/declaracion_sin_vinculo.sql
 \ir 10_tablas/14_publicidad_campanas/coincidencia_por_aclarar.sql
 \ir 10_tablas/14_publicidad_campanas/cribado_de_socio.sql
 \ir 10_tablas/14_publicidad_campanas/actuacion_expediente_kyb.sql

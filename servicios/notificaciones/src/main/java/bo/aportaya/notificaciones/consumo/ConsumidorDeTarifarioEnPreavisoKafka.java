@@ -14,7 +14,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/** El borde con Kafka de {@link RecorridoDelAvisoDeTarifario}. Apagado por omision: falta el contrato de la lista. */
+/** El borde con Kafka de {@link RecorridoDelAvisoDeTarifario}. Apagado por omision. */
 @Component
 @ConditionalOnProperty(name = "aportaya.notificaciones.aviso-de-tarifario.habilitado", havingValue = "true")
 public class ConsumidorDeTarifarioEnPreavisoKafka {

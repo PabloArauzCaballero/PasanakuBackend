@@ -1,0 +1,10 @@
+# Corrida del 2026-12-30, rama claude/cien-avisos-20261230 (BUILD SUCCESSFUL in 14m 48s)
+grupos test clases=30 casos=164 fallas=0 omitidos=0
+grupos webTest clases=44 casos=292 fallas=0 omitidos=0
+grupos integrationTest clases=95 casos=580 fallas=0 omitidos=0
+grupos contractTest clases=4 casos=13 fallas=0 omitidos=0
+entregas test clases=25 casos=124 fallas=0 omitidos=0
+entregas webTest clases=27 casos=138 fallas=0 omitidos=0
+entregas contractTest clases=1 casos=3 fallas=0 omitidos=0
+entregas integrationTest: 459 casos, 0 fallas (corrida completa del mismo dia)
+PR #1089 fusionado en dev: 1461492d5c

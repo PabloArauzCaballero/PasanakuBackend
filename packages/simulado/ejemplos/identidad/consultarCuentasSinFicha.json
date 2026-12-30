@@ -1,0 +1,80 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarCuentasSinFicha",
+  "metodo": "get",
+  "ruta": "/usuarios-internos/fichas-pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "sinFicha": [
+          {
+            "usuarioId": "cfa60eb8-b898-4c2c-873e-f294883f0ae4",
+            "nombre": "nombre",
+            "roles": [
+              "roles[0]"
+            ]
+          }
+        ],
+        "pendientes": [
+          {
+            "id": "ed9c9ba4-3216-4476-8f8a-0fd21fb3301a",
+            "usuarioId": "754ff236-3f0b-4d46-8a44-af70b45b4f7c",
+            "usuarioNombre": "usuarioNombre",
+            "departamento": "departamento",
+            "cargo": "cargo",
+            "motivo": "motivo",
+            "estado": "PENDIENTE",
+            "pedidaPor": "4bdfffc3-1764-4bf7-8cbb-d43463442bba",
+            "pedidaPorNombre": "pedidaPorNombre",
+            "pedidaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "sinFicha": [],
+        "pendientes": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "sinFicha": [
+          {
+            "usuarioId": "cfa60eb8-b898-4c2c-873e-f294883f0ae4",
+            "nombre": "nombre",
+            "roles": [
+              "roles[0]"
+            ]
+          }
+        ],
+        "pendientes": [
+          {
+            "id": "ed9c9ba4-3216-4476-8f8a-0fd21fb3301a",
+            "usuarioId": "754ff236-3f0b-4d46-8a44-af70b45b4f7c",
+            "usuarioNombre": "usuarioNombre",
+            "departamento": "departamento",
+            "cargo": "cargo",
+            "motivo": "motivo",
+            "estado": "PENDIENTE",
+            "pedidaPor": "4bdfffc3-1764-4bf7-8cbb-d43463442bba",
+            "pedidaPorNombre": "pedidaPorNombre",
+            "pedidaEn": "2026-01-15T10:30:00Z"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU08-26",
+        "mensaje": "Sin ficha pendiente",
+        "detalle": {},
+        "trazaId": "traza-consultarCuentasSinFicha-rechazo"
+      }
+    }
+  }
+}

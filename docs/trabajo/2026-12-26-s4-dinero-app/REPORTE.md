@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 25 — 96 %.** Falta terminar la suite de la app sobre H7. Aparte, 2 descartadas: la cuota con código no entra en esta entrega.
+> **AVANCE: 25 / 25 — 100 %.** Aparte, 2 descartadas: la cuota con código no entra en esta entrega. (H7.S1.M2 cerrada el 2026-12-30 con la suite completa: [salida](evidencia/H7.S1.M2-suite-completa.txt); la sección «A medias» de abajo es del corte anterior.)
 
 # Reporte — Dinero en la app: cuenta destino, reintentos, recarga sin QR y transferencia repetida
 

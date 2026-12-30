@@ -1,0 +1,19 @@
+0 scripts/verificar_boveda.py :: TODO OK
+0 scripts/verificar_carriles.py :: TODO OK (con avisos)
+0 scripts/verificar_contratos_limites.py :: Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+0 scripts/verificar_criterios.py :: Sin divergencias entre la boveda y el codigo.
+0 scripts/verificar_dinero_del_erp.py ::   OK    · el ERP y el borde dicen lo mismo sobre pagos y cobros
+0 scripts/verificar_estados_frontend.py ::   OK    · pantallas con datos de red resuelven los cuatro estados 
+0 scripts/verificar_eventos_sin_oyente.py :: AVISO `tarifas.tarifario_en_preaviso` ya esta resuelto: sacalo con --bajar.
+0 scripts/verificar_frontend.py :: TODO OK
+0 scripts/verificar_identidad_local.py :: OK · 3701 archivos, 0 lugar(es) que fijan la identidad fuera de la transaccion
+0 scripts/verificar_maqueta.py :: TODO OK
+0 scripts/verificar_matriz_negativa.py :: TOTAL con=563 huecos=0
+0 scripts/verificar_narrativas.py :: Sin fallas.
+0 scripts/verificar_porcentajes.py :: Cada porcentaje sembrado esta en su unidad y rango (26 comprobados).
+0 scripts/verificar_pruebas_web.py :: La capa web esta cubierta segun ADR-043.
+0 scripts/verificar_rol_real.py :: TOTAL operaciones=942 con_rol_real=921 huecos=21
+0 scripts/verificar_rutas_frontend.py :: TODO OK
+0 scripts/verificar_rutas_llamadas.py :: faltan: 0 · operationId inexistentes: 0 · sin resolver: 0 · excepciones: ['GET /version', 'HEAD /index.html']
+0 scripts/verificar_seguridad.py :: TODO OK · 51 aviso(s)
+0 scripts/verificar_tarifas.py :: Cada operacion que se cotiza tiene su tarifa (3 comprobadas).

@@ -31,8 +31,11 @@ public class ConsultarTitularDeRetiro {
         this.reloj = reloj;
     }
 
+    /** {@code negocio}: para declarar que no se tiene relacion con el. */
+    public record Sobre(String nombre, UUID negocio) {}
+
     @Transactional
-    public String ver(UUID ordenId, String ip, ContextoSesion ctx) {
+    public Sobre ver(UUID ordenId, String ip, ContextoSesion ctx) {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
@@ -46,7 +49,7 @@ public class ConsultarTitularDeRetiro {
                             "Liberacion del retiro " + ordenId + " (CU-149)",
                             ip,
                             reloj.ahora().atOffset(ZoneOffset.UTC));
-                    return titular.nombre();
+                    return new Sobre(titular.nombre(), titular.negocio());
                 }));
     }
 }

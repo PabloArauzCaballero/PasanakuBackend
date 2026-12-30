@@ -4,26 +4,26 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**451 con prueba negativa · 0 huecos** sobre 451 endpoints con identificador de recurso.
+**566 con prueba negativa · 0 huecos** sobre 566 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 29 | 0 |
-| auditoria | 22 | 0 |
-| conversaciones | 42 | 0 |
-| cumplimiento | 17 | 0 |
-| entregas | 16 | 0 |
-| erp | 23 | 0 |
-| garantia | 21 | 0 |
-| grupos | 31 | 0 |
-| identidad | 40 | 0 |
+| aportes | 30 | 0 |
+| auditoria | 31 | 0 |
+| conversaciones | 49 | 0 |
+| cumplimiento | 34 | 0 |
+| entregas | 17 | 0 |
+| erp | 31 | 0 |
+| garantia | 27 | 0 |
+| grupos | 34 | 0 |
+| identidad | 55 | 0 |
 | inversiones | 9 | 0 |
-| kyc | 10 | 0 |
+| kyc | 12 | 0 |
 | notificaciones | 23 | 0 |
-| nucleo-financiero | 45 | 0 |
+| nucleo-financiero | 60 | 0 |
 | organizador | 18 | 0 |
-| publicidad | 81 | 0 |
-| tarifas | 12 | 0 |
+| publicidad | 105 | 0 |
+| tarifas | 19 | 0 |
 | transparencia | 12 | 0 |
 
 ## Huecos
@@ -56,6 +56,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
+| conversaciones | calificarMiTicket | CU160CalificarAtencionTest.java#ajenoYBase (calificar.calificar) |
 | entregas | recibirAvisoDelProveedorDeDesembolso | AvisoDelProveedorWebTest.java#firmaInvalida (declarado) |
 | grupos | canjearInvitacion | CU69CanjeTest.java#canjeAjenoNoSeApropiaLaInvitacion (declarado) |
 | grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
@@ -74,6 +75,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
 | publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
 | publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | consultarParticipacionEnExpediente | CU143CoincidenciasTest.java#quienIntervino (coincidencias.intervino) |
 | publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
@@ -111,6 +113,7 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | cumplimiento | prepararRespuestaDeRequerimiento | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
 | cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
 | cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
+| cumplimiento | liberarSalidasDePersona | cola de cribados: lo acota OFICIAL_CUMPLIMIENTO y exige otra persona que quien descarto (R-UIF-29) |
 | erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |
 | erp | aprobarOrdenDeCompra | ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona |
 | erp | registrarCobro | ERP de la empresa: lo acota CONTABILIDAD_ERP_COBRAR; la cuenta por cobrar es de un tercero contable, no de un usuario |

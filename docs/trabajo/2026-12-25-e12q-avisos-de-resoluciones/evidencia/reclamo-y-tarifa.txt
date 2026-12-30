@@ -1,0 +1,21 @@
+# Avisos de reclamo y aviso de tarifa · 2026-12-30 · rama claude/cien-avisos-20261230
+
+## Suites completas (:test :webTest :integrationTest :contractTest), con PostgreSQL y Kafka reales
+nucleo-financiero test clases=56 casos=321 fallas=0 omitidos=0
+nucleo-financiero webTest clases=49 casos=271 fallas=0 omitidos=0
+nucleo-financiero integrationTest clases=320 casos=1592 fallas=0 omitidos=0
+nucleo-financiero contractTest clases=12 casos=51 fallas=0 omitidos=0
+cumplimiento test clases=21 casos=112 fallas=0 omitidos=0
+cumplimiento webTest clases=28 casos=212 fallas=0 omitidos=0
+cumplimiento integrationTest clases=15 casos=77 fallas=0 omitidos=0
+cumplimiento contractTest clases=4 casos=13 fallas=0 omitidos=0
+notificaciones (corrida completa anterior a la prueba de punta a punta): test 258 · webTest 111 · integrationTest 471 · contractTest 1 · 0 fallas
+
+## Pruebas dirigidas
+testsuite name="bo.aportaya.notificaciones.CU80AvisosDeReclamoYTarifaKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.cumplimiento.CU52DestinatarioDelAvisoTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.tarifas.CU34AvisoDeTarifarioTest" tests="7" skipped="0" failures="0" errors="0"
+
+## ./gradlew spotlessCheck testBarrido -> BUILD SUCCESSFUL
+
+## sql/60_semillas/sembrar.sql dos veces: mismos conteos (116 eventos, 354 plantillas, 394 versiones)

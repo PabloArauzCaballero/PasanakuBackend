@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 14 — 50,0 %.**
+> **AVANCE: 11 / 15 — 73,3 % (las 4 restantes están descartadas por reemplazo).**
 
 # Reporte — La persona se entera de lo que se resolvió sobre ella (condición 75)
 
@@ -17,17 +17,22 @@
 | H2.S1.M2 | Se le avisa cada recargo una vez, con el importe en la app y el correo y no en el teléfono (2026-12-27) | la misma y `CU21Test` | PASS |
 
 ## A medias
-### H1.S2.M1 — Avisos
-- Qué anda: ocho avisos: documento faltante; sanción y su apelación; expediente de cuenta abierto, confirmado, sin efecto y firme; entrega liberada (`LecturaDeResolucionesTest`, PASS).
-- Qué no anda: los tres del reclamo (respondido, prorrogado, resuelto en instancia superior), fuera desde el 2026-12-27.
-- Qué falta exactamente: lo de H1.S1.M1.
-- Dónde quedó: `…-h18` tiene los textos.
+ninguna
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M1 | BLOQUEADO | `EventosReservadosContratoTest` solo admite cuatro eventos de `cumplimiento` con persona, y estos tres no están. Propuesta para avisar sin sumarla: el evento sigue llevando solo el identificador del reclamo, y `notificaciones` le pide a `cumplimiento` de quién es, su código y el resultado, por HTTP interno y con su credencial de servicio (el mismo camino que ya usa con `grupos` para los destinatarios de un aviso). Hacen falta: esa lectura en `cumplimiento`, solo para `SERVICIO_NOTIFICACIONES` y con rastro; su pacto; y que, si no responde, el evento se reintente en vez de perderse. Los textos ya escritos están en `…-h18` |
-| H3 (5 microtareas) | TODO | Va para PRODUCCIÓN, condición 137 |
+ninguna
+
+## Cierre del 2026-12-30 (rama `claude/cien-avisos-20261230`)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M4, H1.S2.M1 | Los tres avisos del reclamo. `notificaciones` pregunta a `cumplimiento` de quién es; el evento no cambia | suites y `CU80AvisosDeReclamoYTarifaKafkaTest` | PASS |
+| H3.S2.M1, M2 | Aviso de precio nuevo a quien tiene la billetera activa o limitada, por tandas, retomable, una vez por persona | las mismas y `CU34AvisoDeTarifarioTest` | PASS |
+
+Salidas en [`evidencia/reclamo-y-tarifa.txt`](./evidencia/reclamo-y-tarifa.txt). Para que salgan en un ambiente:
+`NOTIFICACIONES_CONSULTAS_HABILITADO=true` con la cuenta `SERVICIO_NOTIFICACIONES`; el de tarifa pide además
+`NOTIFICACIONES_AVISO_DE_TARIFARIO_HABILITADO=true` y después `TARIFAS_PREAVISO_DESDE_CONSTANCIA=true`. No se prendió ninguno.
+No cubierto: recorrido con los procesos de `cumplimiento`, `nucleo-financiero` y `notificaciones` levantados juntos; las
+lecturas entre ellos se probaron cada una de su lado contra el pacto.
 
 ## Evidencia
 ```text

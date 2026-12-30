@@ -1,0 +1,13 @@
+2026-12-30 · claude/f1-union-nube-20261230 · en la Mac.
+
+ng test --include='src/app/rutas/soporte/**/*.spec.ts' (apps/backoffice)
+ Test Files  8 passed (8)
+      Tests  53 passed (53)
+
+./gradlew :servicios:conversaciones:test webTest integrationTest --continue (PostgreSQL 16 local)
+test: 64 pruebas, 0 salteadas, 0 fallas, 0 errores
+webTest: 150 pruebas, 0 salteadas, 0 fallas, 0 errores
+integrationTest: 285 pruebas, 0 salteadas, 0 fallas, 0 errores
+memoriaTest: en la misma corrida fallo por datos repetidos, porque en la Mac comparte base con integrationTest (en la CI cada
+tarea tiene la suya). Sola, sobre una base nueva: ./gradlew :servicios:conversaciones:memoriaTest -> CU152MemoriaMinioRealTest
+1 prueba, 0 salteadas, 0 fallas, BUILD SUCCESSFUL.

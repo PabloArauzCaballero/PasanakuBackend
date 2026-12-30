@@ -1,0 +1,78 @@
+{
+  "servicio": "identidad",
+  "operacion": "registrarRevisionDeAcceso",
+  "metodo": "post",
+  "ruta": "/usuarios-internos/accesos/revisiones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "ba76b0cb-a0c5-4fcf-8ab3-0f045b3c709a",
+        "revisadaPor": "398ad13e-764f-4d10-8fc5-0c2eafdaae4e",
+        "revisadaPorNombre": "revisadaPorNombre",
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "asignacionesVivas": 1,
+        "asignacionesSinUso": 1,
+        "diasSinUso": 1,
+        "observacion": "observacion"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "ba76b0cb-a0c5-4fcf-8ab3-0f045b3c709a",
+        "revisadaPor": "398ad13e-764f-4d10-8fc5-0c2eafdaae4e",
+        "revisadaPorNombre": "revisadaPorNombre",
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "asignacionesVivas": 0,
+        "asignacionesSinUso": 0,
+        "diasSinUso": 0,
+        "observacion": "observacion"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "ba76b0cb-a0c5-4fcf-8ab3-0f045b3c709a",
+        "revisadaPor": "398ad13e-764f-4d10-8fc5-0c2eafdaae4e",
+        "revisadaPorNombre": "revisadaPorNombre",
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "asignacionesVivas": 1,
+        "asignacionesSinUso": 1,
+        "diasSinUso": 1,
+        "observacion": "observacion"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "ba76b0cb-a0c5-4fcf-8ab3-0f045b3c709a",
+        "revisadaPor": "398ad13e-764f-4d10-8fc5-0c2eafdaae4e",
+        "revisadaPorNombre": "revisadaPorNombre",
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "asignacionesVivas": 1,
+        "asignacionesSinUso": 1,
+        "diasSinUso": 1,
+        "observacion": "observacion"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU08-25",
+        "mensaje": "Cuenta con cargo",
+        "detalle": {},
+        "trazaId": "traza-registrarRevisionDeAcceso-rechazo"
+      }
+    }
+  }
+}

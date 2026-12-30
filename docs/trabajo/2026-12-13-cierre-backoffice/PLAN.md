@@ -34,9 +34,9 @@ DoD: pruebas del backend y frontend afectado.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Completar triple factor | Tres factores exigidos por el servidor | pruebas de autenticación | TODO — movida el 2026-12-25 a la sesión S2 (session_017i5ct8neDMmvjLKgN9Rboj, rama `claude/s2-triple-factor-20261225`), que la lleva en su propio plan `docs/trabajo/2026-12-25-*` de esa rama; el estado real se lee allí |
-| H2.S1.M2 | Migrar visuales por módulo | Primitivas compartidas en módulos del checkpoint | capturas inspeccionadas y pruebas UI | TODO — movida el 2026-12-25 a la sesión S3 (session_017i5ct6yWWjG1BLrDbnH486, rama `claude/s3-backoffice-visuales-20261225`), en su propio plan `docs/trabajo/2026-12-25-*` de esa rama |
-| H2.S1.M3 | Resolver pendientes pequeños | Guías enlazadas y código muerto retirado | regresión afectada | TODO — movida el 2026-12-25 a la sesión S3 (session_017i5ct6yWWjG1BLrDbnH486, rama `claude/s3-backoffice-visuales-20261225`), en su propio plan `docs/trabajo/2026-12-25-*` de esa rama |
+| H2.S1.M1 | Completar triple factor | Tres factores exigidos por el servidor | pruebas de autenticación | HECHO — 2026-12-30: en `dev` (`TripleFactorSuperAdmin.java:39`; plan `2026-12-25-triple-factor` 6/6). TripleFactor unitarias 9 e integración 9, 0 fallas → `evidencia/H2-cierre-20261230.txt` |
+| H2.S1.M2 | Migrar visuales por módulo | Primitivas compartidas en módulos del checkpoint | capturas inspeccionadas y pruebas UI | HECHO — 2026-12-30: en `dev` (#969; plan `2026-12-25-backoffice-visuales` 11/11). e2e visual 24/24 y capturas de tarifario, mensajería y catálogos miradas; contra dobles de la API → `evidencia/H2-cierre-20261230.txt` |
+| H2.S1.M3 | Resolver pendientes pequeños | Guías enlazadas y código muerto retirado | regresión afectada | HECHO — 2026-12-30: entró con #969. Regresión del backoffice: `test:front` 388 archivos y `test:a11y` 59, en verde → `evidencia/H2-cierre-20261230.txt` |
 
 ## H3 — Verificar entrega real
 CA: recorridos contra servicios reales y TEST demostrados.
@@ -48,8 +48,8 @@ DoD: reporte versionado y resultados enlazados.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Verificar integración real | Alta y firma con correo/TOTP completadas | recorrido TEST con evidencia | BLOQUEADO — DECISION_REQUIRED (S1 2026-12-25): exige el código en TEST; la promoción #961 (→test) es una acción sobre un entorno compartido que decide Pablo/el usuario. Al promover: recorrido de alta y firma con correo/TOTP en TEST |
-| H3.S1.M2 | Entregar cambios | Commits remotos y reporte disponibles | GitHub y REPORTE.md | TODO |
+| H3.S1.M1 | Verificar integración real | Alta y firma con correo/TOTP completadas | recorrido TEST con evidencia | BLOQUEADO — el código ya está en `test` (promociones #1233 a #1245); falta una persona con acceso: en TEST, dar de alta un SUPER_ADMIN, entrar con contraseña, código por correo y autenticador, y guardar la evidencia sin códigos. Lo hace el dueño. · SIMULACION-65: aceptado\|límite\|inválido cubiertos por `CU04TripleFactorTest` y `CU04TripleFactorRenovacionTest` contra base real (no equivale a TEST) |
+| H3.S1.M2 | Entregar cambios | Commits remotos y reporte disponibles | GitHub y REPORTE.md | HECHO — commits en `dev` (#960, #969) y `REPORTE.md` versionado; filas H2 comprobadas el 2026-12-30 |
 
 ## Riesgos
 - Los archivos generados se regeneran con los comandos del proyecto.

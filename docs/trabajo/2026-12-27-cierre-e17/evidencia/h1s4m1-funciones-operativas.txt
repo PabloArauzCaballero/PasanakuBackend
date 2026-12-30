@@ -1,0 +1,9 @@
+CU-49 · el oficial de cumplimiento sin funciones operativas, por permisos (commit 954bd59afc traído a la base, 2026-12-30)
+
+  ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:integrationTest :servicios:cumplimiento:webTest \
+            :plataforma:comun-pruebas:contractTest :plataforma:comun-pruebas:testBarrido   -> salida 0
+  cumplimiento: test 112, webTest 211, integrationTest 673; 0 fallos, 0 saltados
+  comun-pruebas: contractTest 121, testBarrido 11; 0 fallos
+
+Código: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/dominio/FuncionesOperativas.java
+Prueba: servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU49FuncionesOperativasTest.java

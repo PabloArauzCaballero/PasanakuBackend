@@ -1,0 +1,29 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-52: se amplio el plazo de un reclamo. La clave del mensaje es el reclamo.",
+ "topico": "aportaya.cumplimiento.reclamo_prorrogado",
+ "tipo": "cumplimiento.reclamo_prorrogado",
+ "agregado": "reclamo_cliente",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "prorrogaHasta": "instante ISO-8601",
+  "comunicadaAlCliente": "instante ISO-8601"
+ },
+ "consumidorExige": [
+  "prorrogaHasta"
+ ],
+ "ejemplo": {
+  "prorrogaHasta": "2027-01-20T23:59:59-04:00",
+  "comunicadaAlCliente": "2026-12-30T12:00:00-04:00"
+ },
+ "garantias": [
+  "no lleva persona, codigo, motivo ni respuesta: la persona y el codigo se piden con la clave del mensaje (pacto cumplimiento-notificaciones-destinatario-de-reclamo)",
+  "un aviso por hecho"
+ ]
+}

@@ -12,7 +12,7 @@
 ## H1 — La duda se distingue de la respuesta
 **CA:** Dado un `aportes` o un `cumplimiento` que no contesta lo pactado, cuando `garantia` pregunta, entonces no concluye nada, no escribe nada y lo dice con un error propio y reintentable.
 **DoD:** pruebas de `garantia` y `aportes` en verde, contratos y pacto regenerados, `verificar_*` en 0.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — La deuda
 **CA:** Solo el código pactado significa «no existe».
@@ -38,12 +38,12 @@
 ### H1.S3 — Contratos y cierre
 **CA:** Contratos, documentos, clientes y ejemplos dicen lo mismo que el código.
 **DoD:** `verificar_*` en 0
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | aportes 4.9.0, garantia 5.6.0, CU-21, CU-26 y CU-27 | Códigos declarados en los dos lados | `python3 scripts/verificar_criterios.py` → 0 | A MEDIAS: cambio traído; su comando no se repitió al traerlo |
-| H1.S3.M2 | Clientes, ejemplos y catálogos regenerados | Segunda corrida sin diferencias | `bash scripts/regenerar.sh` → sin cambios | A MEDIAS: cambio traído; su comando no se repitió al traerlo |
+| H1.S3.M1 | aportes 4.9.0, garantia 5.6.0, CU-21, CU-26 y CU-27 | Códigos declarados en los dos lados | `python3 scripts/verificar_criterios.py` → 0 | HECHO (2026-12-30): `verificar_criterios.py` → 0; `evidencia/cierre-20261230.txt` |
+| H1.S3.M2 | Clientes, ejemplos y catálogos regenerados | Segunda corrida sin diferencias | `bash scripts/regenerar.sh` → sin cambios | HECHO (2026-12-30): `regenerar.sh` completo, sin cambios; misma evidencia |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

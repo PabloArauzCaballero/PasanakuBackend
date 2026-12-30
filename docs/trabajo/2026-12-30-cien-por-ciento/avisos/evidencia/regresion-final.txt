@@ -1,0 +1,19 @@
+# Regresion final de la rama · 2026-12-30
+./gradlew spotlessCheck testBarrido y :test :webTest :contractTest :integrationTest de publicidad, notificaciones, cumplimiento y nucleo-financiero
+BUILD SUCCESSFUL in 21m 6s
+publicidad test clases=40 casos=268 fallas=0 omitidos=0
+publicidad webTest clases=42 casos=262 fallas=0 omitidos=0
+publicidad integrationTest clases=119 casos=696 fallas=0 omitidos=0
+publicidad contractTest clases=3 casos=31 fallas=0 omitidos=0
+notificaciones test clases=39 casos=258 fallas=0 omitidos=0
+notificaciones webTest clases=16 casos=111 fallas=0 omitidos=0
+notificaciones integrationTest clases=85 casos=472 fallas=0 omitidos=0
+notificaciones contractTest clases=1 casos=1 fallas=0 omitidos=0
+cumplimiento test clases=21 casos=112 fallas=0 omitidos=0
+cumplimiento webTest clases=28 casos=212 fallas=0 omitidos=0
+cumplimiento integrationTest clases=121 casos=671 fallas=0 omitidos=0
+cumplimiento contractTest clases=4 casos=13 fallas=0 omitidos=0
+nucleo-financiero test clases=56 casos=321 fallas=0 omitidos=0
+nucleo-financiero webTest clases=49 casos=271 fallas=0 omitidos=0
+nucleo-financiero integrationTest clases=320 casos=1592 fallas=0 omitidos=0
+nucleo-financiero contractTest clases=12 casos=51 fallas=0 omitidos=0

@@ -1,0 +1,30 @@
+{
+  "productor": "entregas",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-30",
+  "descripcion": "El turno se acredito. usuarioId no va si el turno no dice de quien es: no se avisa a nadie. Productor verificado por DesembolsoAcreditadoPactoContratoTest.",
+  "topico": "aportaya.entregas.desembolso_acreditado",
+  "tipo": "entregas.desembolso_acreditado",
+  "agregado": "orden_desembolso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "consumidorExige": [
+    "usuarioId",
+    "entregaId",
+    "monto",
+    "moneda",
+    "acreditadoEn"
+  ],
+  "ejemplo": {
+    "entregaId": "ea000000-0000-4000-8000-000000000401",
+    "grupoId": "ea000000-0000-4000-8000-000000000402",
+    "usuarioId": "ea000000-0000-4000-8000-000000000403",
+    "acreditadoEn": "2026-12-25T12:00:00Z",
+    "referenciaProveedor": "ref-sintetica",
+    "monto": "6000.00",
+    "moneda": "BOB"
+  }
+}

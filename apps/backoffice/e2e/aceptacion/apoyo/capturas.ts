@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { CAPTURAS, EVIDENCIA, MODO, TEMAS, VIEWPORTS, type Tema, type Viewport } from './entorno'
+import { capturaDiagnosticada } from '../../apoyo/captura-diagnosticada'
 
 /**
  * Capturas por viewport (móvil/tablet/escritorio) y tema (claro/oscuro) de UN estado, con:
@@ -44,7 +45,7 @@ export async function capturarEstado(page: Page, flujo: string, nombre: string, 
       await page.addStyleTag({ content: '*,*::before,*::after{transition:none !important;animation:none !important}' })
       await page.evaluate(() => document.fonts.ready)
       const archivo = `${flujo}-${nombre}-${vp}-${tema}.png`
-      await page.screenshot({ path: path.join(CAPTURAS, archivo), fullPage: true })
+      await capturaDiagnosticada(page, path.join(CAPTURAS, archivo))
       const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       const violaciones = await auditarAxe(page)
       appendFileSync(INDICE, JSON.stringify({ archivo, url: page.url().replace(/#.*$/, ''), desborde, axe: violaciones.length }) + '\n')

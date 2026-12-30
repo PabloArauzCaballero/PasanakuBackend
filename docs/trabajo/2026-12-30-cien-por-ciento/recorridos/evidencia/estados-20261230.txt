@@ -1,0 +1,3 @@
+# 2026-12-30 · el lector de estados (plan_lib) contra la nota de cada fila, en los planes del lote
+$ python3 estados.py   (compara la primera palabra de estado de la ultima celda con lo que lee plan_lib.parse_plan)
+19 planes, 738 filas comparadas, 0 diferencias

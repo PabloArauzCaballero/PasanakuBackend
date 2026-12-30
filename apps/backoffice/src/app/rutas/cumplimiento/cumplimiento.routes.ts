@@ -5,6 +5,7 @@ import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
 import { rutasDeCoincidencias } from './coincidencias/coincidencias.routes'
 import { rutasDeDerechos } from './derechos/derechos.routes'
 import { rutasDeDescargos } from './descargos/descargos.routes'
+import { rutasDeDevoluciones } from './devoluciones/devoluciones.routes'
 import { rutasDeIncidentes } from './incidentes/incidentes.routes'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
@@ -125,6 +126,7 @@ export const rutasCumplimiento: Routes = [
     loadComponent: () => import('./bloqueos/bandeja-de-bloqueos').then((m) => m.BandejaDeBloqueos),
     title: 'Bloqueos de autoridad · AportaYa',
   },
+  ...rutasDeDevoluciones(guardiaDe),
   ...rutasDeDerechos(guardiaDe),
   {
     // CU-134: los códigos de `buscarParticipantes` y `abrirFichaDeParticipante` (identidad.yaml).

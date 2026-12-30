@@ -142,7 +142,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 5.13.0
+  version: 5.15.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -201,6 +201,14 @@ info:
     acepta un mes terminado y existente (AP-CU114-04 y 05), en la moneda de la cuenta (06); rechaza `cuentaPorCobrarId` con
     valor (07: la cuenta la abre erp al consumir la factura) y un comprobante ya usado (08) o que no coincide en importe,
     moneda o estado (09). `crearCampana` y `aprobarCampana` rechazan una moneda distinta a la de la cuenta (AP-CU111-05).
+
+
+    5.15.0 (2026-12-30) · ADITIVO. `declararSinVinculo` (CU-145): quien firma por un negocio declara que no tiene relacion
+    con el; `faltaDeclaracion` en la consulta interna de vinculo (R-PUB-54). Con la regla apagada no se puede declarar.
+
+
+    5.14.0 (2026-12-30) · ADITIVO. `reclamo` en `MiCompra` y `responderReclamoDeEntrega` (CU-162): quien compro ve el
+    reclamo del negocio y cuenta una vez que paso.
 
 
     5.9.0 (2026-12-27) · ADITIVO. `reclamarEntregaDeVenta` (CU-162). Con un reclamo abierto, `cancelar` responde AP-CU139-06.
@@ -450,6 +458,39 @@ paths:
           # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/reclamo/respuesta:
+    post:
+      operationId: responderReclamoDeEntrega     # CU-162 (5.14.0)
+      summary: 'Quien compro cuenta que no la recibio'
+      description: >-
+        Solo quien compro (otra persona, o una compra sin reclamo: 404). Una sola respuesta mientras nadie decidio; el
+        texto entra al hilo de soporte. No mueve dinero: la retencion sigue congelada. Repetir el mismo texto devuelve
+        como quedo. Decir que si la recibio no va por aca: eso es mostrar el codigo.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaDeReclamo' }
+      responses:
+        '200':
+          description: 'Como quedo el reclamo'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReclamoDeCompra' }
+        '404': { description: 'No existe, es ajena o no tiene reclamo' }
+        '409':
+          description: 'AP-CU162-11 RECLAMO_YA_RESPONDIDO · AP-CU162-12 RECLAMO_YA_DECIDIDO · AP-CU162-13 MOTIVO_VACIO'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin rol de participante
         '401':
@@ -3420,6 +3461,34 @@ paths:
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
+  /socios/{socioId}/declaraciones-sin-vinculo:
+    post:
+      operationId: declararSinVinculo             # CU-145 (5.15.0)
+      summary: Declarar que no se tiene relacion con un negocio
+      description: >-
+        Quien va a firmar por un negocio y no tiene un documento que se pueda comparar lo declara por si mismo. Vale un año o
+        hasta que cambie el representante legal; repetirlo con una vigente devuelve la misma. Quien figura como parte no puede
+        (409 AP-CU145-17). Exige TESORERIA_OPERAR o CUMPLIMIENTO_CASOS_DECIDIR.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeclaracionSinVinculo' }
+      responses:
+        '201':
+          description: Declarado, con su vencimiento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeclaracionSinVinculo' }
+        '404': { description: El negocio no existe }
+        '409': { description: 'AP-CU145-17: la declaracion no se pide todavia (regla apagada), sin marcarla, o figura como parte' }
+        '503': { description: 'AP-CU143-08: kyc o identidad no contestaron a tiempo' }
+        '403': { description: Sin TESORERIA_OPERAR }
+        '401': { description: Sin token }
+
   /socios/interno/{socioId}/vinculos/{usuarioId}:
     get:
       operationId: consultarVinculoConElNegocio         # CU-145 (4.2.0, interna)
@@ -5227,6 +5296,28 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/Sucursal' }
             - { type: 'null' }
+        reclamo:
+          description: '5.14.0 · el reclamo del negocio por una entrega sin codigo; null si no lo hay.'
+          oneOf:
+            - { $ref: '#/components/schemas/ReclamoDeCompra' }
+            - { type: 'null' }
+    ReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, abiertoEn, venceEn, estado]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        abiertoEn: { type: string, format: date-time }
+        venceEn: { type: string, format: date-time, description: 'Hasta cuando se le pide contar que paso' }
+        estado: { type: string, enum: [ABIERTO, EN_REVISION, RESUELTO] }
+        resultado: { type: [string, 'null'], enum: [A_FAVOR_DEL_NEGOCIO, A_FAVOR_DEL_CLIENTE, ENTREGADA_CON_CODIGO, null] }
+        miRespuestaEn: { type: [string, 'null'], format: date-time }
+    EntradaRespuestaDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 1000 }
     PaginaDeComprasTrabadas:
       type: object
       additionalProperties: false
@@ -5996,6 +6087,25 @@ components:
         socioId: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
         vinculado: { type: boolean }
+        faltaDeclaracion:
+          type: boolean
+          x-field-extra-annotation: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)"
+          description: >-
+            Cierto (con `vinculado` cierto) si no puede firmar hasta declarar que no tiene relacion con el negocio
+            (R-PUB-54). Solo con la regla encendida; si no, no viene.
+    EntradaDeclaracionSinVinculo:
+      type: object
+      additionalProperties: false
+      required: [declaroNoTenerRelacion]
+      properties:
+        declaroNoTenerRelacion: { type: boolean }
+    DeclaracionSinVinculo:
+      type: object
+      additionalProperties: false
+      required: [socioId, venceEn]
+      properties:
+        socioId: { type: string, format: uuid }
+        venceEn: { type: string, format: date-time }
   responses:
     BilleteraNoDisponible:
       description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma

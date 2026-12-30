@@ -1,0 +1,14 @@
+$ gh api .../actions/runs/52810208147/jobs   (2026-12-30)
+Frontend — E2E del backoffice (parte 1 de 3) | success
+Frontend — E2E del backoffice (parte 2 de 3) | success
+Frontend — E2E del backoffice (parte 3 de 3) | success
+(la corrida quedó «cancelled» en conjunto; los tres trabajos de E2E del backoffice terminaron en verde)
+$ unzip -Z1 <artifact 18266448673> | grep cierre-flujos
+.playwright/backoffice/visual/l5/cierre-flujos-ajustado-movil-light.png
+.playwright/backoffice/visual/l5/cierre-flujos-ajustado-movil-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-escritorio-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-escritorio-light.png
+.playwright/backoffice/visual/l5/cierre-flujos-movil-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-movil-light.png
+.playwright/backoffice/visual/l5/cierre-flujos-tablet-dark.png
+.playwright/backoffice/visual/l5/cierre-flujos-tablet-light.png

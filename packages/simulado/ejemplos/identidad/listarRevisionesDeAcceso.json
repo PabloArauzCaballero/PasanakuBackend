@@ -1,0 +1,57 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarRevisionesDeAcceso",
+  "metodo": "get",
+  "ruta": "/usuarios-internos/accesos/revisiones",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "e25706d9-dbbe-44bb-89e9-1262be151b94",
+            "revisadaPor": "7f03110c-9bfa-4134-84f9-b0381afdb240",
+            "revisadaPorNombre": "revisadaPorNombre",
+            "revisadaEn": "2026-01-15T10:30:00Z",
+            "asignacionesVivas": 1,
+            "asignacionesSinUso": 1,
+            "diasSinUso": 1,
+            "observacion": "observacion"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "e25706d9-dbbe-44bb-89e9-1262be151b94",
+            "revisadaPor": "7f03110c-9bfa-4134-84f9-b0381afdb240",
+            "revisadaPorNombre": "revisadaPorNombre",
+            "revisadaEn": "2026-01-15T10:30:00Z",
+            "asignacionesVivas": 1,
+            "asignacionesSinUso": 1,
+            "diasSinUso": 1,
+            "observacion": "observacion"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU08-25",
+        "mensaje": "Cuenta con cargo",
+        "detalle": {},
+        "trazaId": "traza-listarRevisionesDeAcceso-rechazo"
+      }
+    }
+  }
+}

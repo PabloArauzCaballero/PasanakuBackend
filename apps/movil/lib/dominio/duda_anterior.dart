@@ -67,10 +67,9 @@ final dudaAnteriorProvider = FutureProvider.autoDispose<DudaResuelta?>((
 
 /// Qué pasa con la clave de una operación que quedó en duda, en el teléfono y en memoria a la vez.
 class Repeticion {
-  const Repeticion(this._almacen, this._claves, this._enUso, this._ahora);
+  const Repeticion(this._almacen, this._claves, this._ahora);
   final AlmacenDeOperacionEnDuda _almacen;
   final Idempotencia _claves;
-  final String? Function(String formularioId) _enUso;
   final DateTime Function() _ahora;
 
   /// La que quedó para repetir, de una vez anterior.
@@ -89,9 +88,8 @@ class Repeticion {
   Future<void> terminar(OperacionEnDuda o) async {
     await _almacen.terminar(o.clave);
     final formulario = o.formularioId;
-    if (formulario != null && _enUso(formulario) == o.clave) {
-      _claves.cerrar(formulario);
-    }
+    // Por la clave: `cerrar` mira antes de quién es el teléfono y no toca un intento posterior ni ajeno.
+    if (formulario != null) _claves.cerrar(formulario, clave: o.clave);
   }
 
   void _usar(OperacionEnDuda o) {
@@ -105,7 +103,6 @@ final repeticionProvider = Provider<Repeticion>(
   (ref) => Repeticion(
     ref.watch(almacenDeOperacionEnDudaProvider),
     ref.watch(idempotenciaProvider.notifier),
-    (formulario) => ref.read(idempotenciaProvider)[formulario]?.clave,
     ref.watch(ahoraProvider),
   ),
 );

@@ -21,17 +21,17 @@
 - Ambigüedades: ninguna.
 
 ## H1 — El aviso
-**CA:** Dada una transferencia reciente, cuando se manda otra igual, entonces se avisa y la persona decide. **DoD:** los de abajo. **Estado:** A MEDIAS
+**CA:** Dada una transferencia reciente, cuando se manda otra igual, entonces se avisa y la persona decide. **DoD:** los de abajo. **Estado:** HECHO (2026-12-30, plata-hecha)
 
 ### H1.S1 — En el servidor
-**CA:** ídem. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO (2026-12-30, plata-hecha)
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Avisa y se confirma | AP-CU12-25 sin mover saldo ni gastar el código; con `esOtro`, la misma clave y el mismo código, sale | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas | HECHO |
 | H1.S1.M2 | Cuándo avisa | Borde de los cinco minutos; otro importe u otra persona, no; reversada, no; misma clave, la original | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas | HECHO |
 | H1.S1.M3 | A la vez | Seis iguales con claves distintas: sale una | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*TransferenciaIgual*'` → 8 pruebas | HECHO |
 | H1.S1.M4 | El QR no cambia | Pagar dos veces el QR estático de una persona sigue saliendo | `*CU12PagoPorQrIgual*` | HECHO |
-| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | A MEDIAS: las dirigidas y `testBarrido` pasan; falta `nucleo-financiero` completo, `lint` y `test:front` |
+| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido`, `lint`, `test:front` | HECHO (2026-12-30, plata-hecha): `nucleo-financiero` completo, `testBarrido`, `yarn lint` (12/12) y `yarn test:front` (17/17): 0 fallas. `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU12TransferenciaIgualTest.java:68`. Evidencia: `evidencia/cien-plata-hecha-20261230.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
