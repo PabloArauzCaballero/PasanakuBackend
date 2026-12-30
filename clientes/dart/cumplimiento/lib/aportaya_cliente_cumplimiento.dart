@@ -95,6 +95,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_reportes_regul
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_requerimientos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_tareas_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pedido_de_cierre_del_aviso.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/pedidos_de_autoridad_vencidos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/prueba_de_continuidad_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/reclamo_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/registro_fuera_de_reporte.dart';
