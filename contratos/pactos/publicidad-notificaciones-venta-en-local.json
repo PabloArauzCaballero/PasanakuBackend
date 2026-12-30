@@ -1,0 +1,30 @@
+{
+  "productor": "publicidad",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-30",
+  "descripcion": "Pago con QR en el local de un negocio. Sale de nucleo_financiero.qr_pagado; sin importe ni datos de quien pago; hasta 20 destinatarios por evento. Productor verificado por VentaEnElLocalRepositorioTest.",
+  "topico": "aportaya.publicidad.venta_en_local",
+  "tipo": "publicidad.venta_en_local",
+  "agregado": "venta_en_local",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "consumidorExige": [
+    "transaccionId",
+    "socioId",
+    "destinatariosDelNegocio",
+    "ocurridoEn"
+  ],
+  "ejemplo": {
+    "transaccionId": "ea000000-0000-4000-8000-000000000071",
+    "socioId": "ea000000-0000-4000-8000-000000000072",
+    "destinatariosDelNegocio": [
+      "ea000000-0000-4000-8000-000000000073",
+      "ea000000-0000-4000-8000-000000000074"
+    ],
+    "ocurridoEn": "2026-12-25T12:00:00Z"
+  }
+}
